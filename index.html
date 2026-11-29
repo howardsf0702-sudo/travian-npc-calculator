@@ -20,6 +20,11 @@ h1{font-size:22px;margin:4px 2px 4px}.sub{font-size:13px;color:#66717d;margin:0 
 label{font-size:12px;color:#66717d;display:block;margin-bottom:5px}
 input[type=number],input[type=text]{width:100%;min-height:46px;border:1px solid #cfd7df;border-radius:11px;padding:9px 11px;font-size:17px;background:#fff}
 input:focus{outline:2px solid #dbeafe;border-color:#6ea8fe}
+.resource-field{background:linear-gradient(180deg,#fbfcfd,#f4f7fa);border:1px solid #e1e7ec;border-radius:14px;padding:10px}
+.resource-field label{display:flex;align-items:center;gap:7px;font-weight:800;color:#4f5963;font-size:13px}
+.res-icon{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);font-size:17px}
+.grain-icon{background:#fff7d6}.wood-icon{background:#eef8e9}.clay-icon{background:#fff0e8}.iron-icon{background:#eef1f5}
+.resource-field input{margin-top:4px;border-color:#d4dce4;background:#fff}
 table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden}
 th{font-size:11px;color:#6a737c;text-align:right;background:#f7f9fb;padding:8px 5px}
 th:first-child,td:first-child{text-align:left}
@@ -47,10 +52,10 @@ button.secondary{background:#6b7280;margin-top:8px}
 <section class="card">
 <div class="title">① 目前資源</div>
 <div class="grid">
-<div><label>NPC 米</label><input id="grain" type="number" min="0" value="640000"></div>
-<div><label>目前木頭</label><input id="wood" type="number" min="0" value="0"></div>
-<div><label>目前泥磚</label><input id="clay" type="number" min="0" value="0"></div>
-<div><label>目前鐵</label><input id="iron" type="number" min="0" value="180000"></div>
+<div class="resource-field grain-field"><label><span class="res-icon grain-icon">🌾</span> NPC 米</label><input id="grain" type="number" min="0" value=""></div>
+<div class="resource-field wood-field"><label><span class="res-icon wood-icon">🪵</span> 目前木頭</label><input id="wood" type="number" min="0" value=""></div>
+<div class="resource-field clay-field"><label><span class="res-icon clay-icon">🧱</span> 目前泥磚</label><input id="clay" type="number" min="0" value=""></div>
+<div class="resource-field iron-field"><label><span class="res-icon iron-icon">⛓️</span> 目前鐵</label><input id="iron" type="number" min="0" value=""></div>
 </div>
 </section>
 
@@ -71,8 +76,8 @@ button.secondary{background:#6b7280;margin-top:8px}
 
 <script>
 const DEFAULTS=[
-{k:"club1",n:"棍棒兵①",w:95,c:75,i:40,g:40,t:45,f:1},
-{k:"knight1",n:"條頓騎士①",w:450,c:515,i:480,g:80,t:166,f:1},
+{k:"club1",n:"棍棒兵",w:95,c:75,i:40,g:40,t:45,f:1},
+{k:"knight1",n:"條頓騎士",w:450,c:515,i:480,g:80,t:166,f:1},
 {k:"ram",n:"衝撞車",w:1000,c:300,i:350,g:70,t:261,f:0},
 {k:"catapult",n:"投石車",w:900,c:1200,i:600,g:60,t:560,f:0},
 {k:"club2",n:"大棍",w:285,c:225,i:120,g:120,t:45,f:1},
