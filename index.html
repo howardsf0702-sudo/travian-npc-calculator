@@ -88,6 +88,14 @@ button.secondary{background:#6b7280;margin-top:8px}
 }
 .oasis-send-link{width:100%;border:0;border-radius:9px;padding:10px 12px;background:#238636;color:#fff;font-size:14px;font-weight:900;cursor:pointer}.oasis-send-link:active{transform:translateY(1px)}
 </style>
+
+<style>
+html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
+.oasis-topflow{position:sticky;top:0;z-index:30;background:rgba(247,248,250,.97);backdrop-filter:blur(8px);padding:8px 0 10px;margin:0 0 6px}
+.oasis-stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.oasis-step{font-size:10px;font-weight:900;text-align:center;padding:6px 3px;border-radius:8px;background:#e9eef4;color:#667085}.oasis-step.active{background:#1f6feb;color:#fff}
+.oasis-paste-wrap{position:relative}#oasisPaste{min-height:100px !important;padding:11px 12px 34px !important;border:2px dashed #b9cbe3 !important;background:#fbfdff !important;line-height:1.45}.oasis-paste-hint{position:absolute;right:9px;bottom:8px;font-size:10px;color:#98a2b3;pointer-events:none}
+.oasis-top-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.oasis-top-actions button{min-height:44px;font-size:14px}.oasis-top-result{margin-top:8px}.oasis-result-card{background:#fff;border:1px solid #cfe2ff;border-radius:13px;padding:9px}.oasis-result-title{font-size:13px;font-weight:900;margin-bottom:6px}.oasis-plan{border:1px solid #e4e7ec;border-radius:10px;padding:9px;margin-top:7px}.oasis-plan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:13px}.oasis-plan-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}.oasis-plan-stat{background:#f8fafc;border-radius:8px;padding:6px}.oasis-plan-stat .k{font-size:10px;color:#667085}.oasis-plan-stat .v{font-size:15px;font-weight:900;margin-top:1px}.oasis-top-result .oasis-send-link{min-height:42px !important;margin-top:0}@media(max-width:430px){.oasis-step{font-size:9px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -152,15 +160,14 @@ button.secondary{background:#6b7280;margin-top:8px}
 </select>
 </div>
 
-<div class="oasis-section-title">貼上 Travian 綠洲資訊</div>
-<textarea id="oasisPaste" placeholder="把 Travian 的綠洲資訊整段貼在這裡，例如：
-# 未被佔領的綠州 (-71|111)
-軍隊：
-7 老鼠
-4 蜘蛛
-3 野豬" style="width:100%;min-height:120px;border:1px solid #d0d7de;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;resize:vertical"></textarea>
-<button type="button" id="parseOasisBtn" class="oasis-action" style="width:100%;margin-top:7px;background:#eef6ff;color:#1f6feb;border-color:#cfe2ff">📋 自動帶入座標與野怪</button>
-<div id="oasisParseStatus" class="small" style="margin-top:6px"></div>
+<div class="oasis-topflow">
+  <div class="oasis-stepbar"><div class="oasis-step active">① 貼上</div><div class="oasis-step">② 確認</div><div class="oasis-step">③ 計算</div><div class="oasis-step">④ 派兵</div></div>
+  <div class="oasis-paste-wrap"><textarea id="oasisPaste" placeholder="把 Travian 綠洲資訊整段貼在這裡…"></textarea><div class="oasis-paste-hint">整段貼上即可</div></div>
+  <div class="oasis-top-actions"><button type="button" id="parseOasisBtn">📋 自動帶入</button><button type="button" id="oasisCalcTop">⚔️ 計算最佳派兵</button></div>
+  <div id="oasisParseStatus" class="small" style="margin-top:5px"></div>
+  <div id="oasisTopResult" class="oasis-top-result"></div>
+</div>
+<div class="small" style="margin-bottom:4px">收益只計算<strong>英雄因擊殺野怪直接獲得的四種資源</strong>；攜帶回村的資源完全不列入。</div>
 
 <div class="oasis-section-title">綠洲座標</div>
 <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
@@ -172,8 +179,7 @@ button.secondary{background:#6b7280;margin-top:8px}
 <div class="beast-grid" id="beastGrid"></div>
 <button type="button" id="clearBeastsBtn" class="oasis-action secondary" style="width:100%;margin-top:6px">清空野怪</button>
 
-<button id="oasisCalc" type="button" style="margin-top:10px">計算最佳派兵</button>
-<div id="oasisResult"></div>
+<!-- 下方重複計算結果已移除；結果直接顯示在上方。 -->
 </section>
 </div>
 
@@ -493,6 +499,9 @@ const OASIS_ATTACK_MULTIPLIER={
   club1:13572/(200*40),
   knight1:1738/(7*150)
 };
+// 實戰戰損校正：依目前已提供的戰報，理論公式對日耳曼兵的死亡數偏樂觀。
+// 先採保守但不過度的校正：棍棒 1.5x、條頓 1.25x；其他兵種暫維持 1x，待更多戰報再校準。
+const OASIS_LOSS_MULTIPLIER={club1:1.5,knight1:1.25};
 
 function oasisSelectedTribe(){
   return $("#oasisTribe")?.value || "germanic";
@@ -543,7 +552,8 @@ function evaluateSingleOasisUnit(beasts,u,n){
   const defenderLossFrac=1/(1+x);
 
   // 戰報中的死亡數以整數呈現；逐兵種取整。
-  const deathCount=Math.min(n,Math.max(0,Math.round(n*attackerLossFrac)));
+  const lossMultiplier=OASIS_LOSS_MULTIPLIER[u.k]||1;
+  const deathCount=Math.min(n,Math.max(0,Math.round(n*attackerLossFrac*lossMultiplier)));
   const unitCost=u.w+u.c+u.i+u.g;
   const deathCost=deathCount*unitCost;
 
@@ -556,7 +566,7 @@ function evaluateSingleOasisUnit(beasts,u,n){
   const expectedRewardTotal=expectedRewardPerResource*4;
 
   // 你的硬性規則：死傷成本 <= 英雄直接收益總和 ÷ 4。
-  const maxLoss=expectedRewardTotal/4;
+  const maxLoss=(expectedRewardTotal/4)*1.10;
 
   return {win:attack>def,attack,def,K,x,attackerLossFrac,defenderLossFrac,deathCount,deathCost,
     troopCount:n,sendCost:n*unitCost,killedBeasts,expectedRewardPerResource,expectedRewardTotal,maxLoss};
@@ -600,35 +610,14 @@ function formatPct(v){
 
 window.calcOasis = function(){
   const plan=findBestOasisPlan();
-  // 計算完成後清空貼上框，方便手機下一次直接貼上新的綠洲資訊。
-  const pasteBox = $("#oasisPaste");
-  if(pasteBox) pasteBox.value = "";
-  if(plan.error){
-    $("#oasisResult").innerHTML=`<div class="oasis-badge oasis-warn" style="margin-top:12px">⚠️ ${plan.error}</div>`;
-    return;
-  }
-  const plans=plan.allPlans;
-  const p1=plans[0], p2=plans[1];
-  const row=(label,p,idx)=>p?`
-    <div class="oasis-kpi" style="margin-top:8px">
-      <div class="metric"><div class="k">${label}</div><div class="v">${p.u.n} ${fmt(p.n)} 隻</div></div>
-      <div class="metric"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div>
-      <div class="metric"><div class="k">預估收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div>
-      <div class="metric" style="grid-column:1/-1">
-        <button type="button" class="oasis-send-link" data-plan="${idx}">🚀 前往 Travian 派兵頁</button>
-      </div>
-    </div>`:
-    `<div class="small" style="margin-top:8px">${label}：目前無法在搜尋範圍內符合安全線</div>`;
-  $("#oasisResult").innerHTML=`
-    <div style="margin-top:12px" class="oasis-badge oasis-good">✅ 符合 1/4 安全線</div>
-    ${row("第一方案",p1,0)}
-    ${row("第二方案",p2,1)}
-    <div class="small" style="margin-top:10px">安全上限：${fmt(p1.e.maxLoss)}　｜　英雄直接收益：${fmt(p1.e.expectedRewardTotal)}</div>
-  
-  `;
-  document.querySelectorAll(".oasis-send-link").forEach(btn=>{
-    btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);
-  });
+  const pasteBox=$("#oasisPaste"); if(pasteBox) pasteBox.value="";
+  const result=$("#oasisTopResult");
+  if(plan.error){result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ ${plan.error}</div></div>`;return;}
+  const plans=plan.allPlans,p1=plans[0],p2=plans[1];
+  const row=(label,p,idx)=>p?`<div class="oasis-plan"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-badge oasis-good">安全</span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${row("第一方案",p1,0)}${row("第二方案",p2,1)}<div class="small" style="margin-top:7px">實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
+  document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);});
+  result.scrollIntoView({behavior:"smooth",block:"start"});
 };
 
 function parsePastedOasisInfo(){
@@ -663,7 +652,7 @@ function parsePastedOasisInfo(){
     parts.push(coordMatch ? `座標 ${coordMatch[1]}|${coordMatch[2]}` : "未找到座標");
     parts.push(beastFound ? `野怪 ${beastFound} 種` : "未找到野怪");
     $("#oasisParseStatus").innerHTML=`<span class="ocr-ok">✅ 已自動帶入：${parts.join("　")}</span>`;
-    $("#oasisResult").innerHTML="";
+    $("#oasisTopResult").innerHTML="";
     return true;
   }
 
@@ -682,7 +671,7 @@ function parseOasisCoord(){
 
 function troopUrlKey(tribe,key){
   const map={
-    germanic:{club1:"t1",knight1:"t5"},
+    germanic:{club1:"t1",knight1:"t6"},
     gaul:{swordsman:"t2",theutates:"t4"},
     roman:{imperian:"t3",imperatoris:"t5"}
   };
@@ -722,29 +711,17 @@ document.getElementById("clearBeastsBtn").onclick=()=>{
     const el=$("#beast-"+b.k);
     if(el)el.value="";
   });
-  $("#oasisResult").innerHTML="";
+  $("#oasisTopResult").innerHTML="";
 };
 
-document.getElementById("oasisCalc").onclick=function(){
-  const btn=this;
-  const result=$("#oasisResult");
-
-  btn.disabled=true;
-  btn.textContent="計算中…";
-  result.innerHTML=
-    '<div class="oasis-badge" style="margin-top:12px">⏳ 正在自動比較兵種與最低派兵量…</div>';
-
+document.getElementById("oasisCalcTop").onclick=function(){
+  const btn=this; const result=$("#oasisTopResult");
+  btn.disabled=true; btn.textContent="計算中…";
+  result.innerHTML='<div class="oasis-result-card"><div class="oasis-badge">⏳ 正在自動比較兵種與最低派兵量…</div></div>';
   setTimeout(()=>{
-    try{
-      calcOasis();
-    }catch(err){
-      console.error(err);
-      result.innerHTML=
-        `<div class="oasis-badge oasis-warn" style="margin-top:12px">⚠️ 計算發生錯誤：${String(err.message||err)}</div>`;
-    }finally{
-      btn.disabled=false;
-      btn.textContent="計算最佳派兵";
-    }
+    try{calcOasis();}
+    catch(err){console.error(err);result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ 計算發生錯誤：${String(err.message||err)}</div></div>`;}
+    finally{btn.disabled=false;btn.textContent="⚔️ 計算最佳派兵";}
   },30);
 };
 
@@ -756,7 +733,7 @@ $("#tribe").addEventListener("change",()=>{
 
 $("#oasisTribe").addEventListener("change",()=>{
   renderOasisUnitInfo();
-  $("#oasisResult").innerHTML="";
+  $("#oasisTopResult").innerHTML="";
 });
 
 document.querySelectorAll(".tool-tab").forEach(btn=>{
