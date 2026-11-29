@@ -252,7 +252,15 @@ function currentUnits(){
   const siege = units.filter(u => u.k==="ram" || u.k==="catapult" || u.k==="firecatapult");
   const large = units.filter(u => u.k.endsWith("2"));
   const byCost = (a,b) => (a.w+a.c+a.i+a.g) - (b.w+b.c+b.i+b.g);
-  return [...normal.sort(byCost), ...siege.sort(byCost), ...large.sort(byCost)];
+  const priority = ["club1","knight1","ram","catapult","club2","knight2"];
+  const rank = new Map(priority.map((k,i)=>[k,i]));
+  return [...normal.sort(byCost), ...siege.sort(byCost), ...large.sort(byCost)]
+    .sort((a,b)=>{
+      const ra=rank.has(a.k)?rank.get(a.k):999;
+      const rb=rank.has(b.k)?rank.get(b.k):999;
+      if(ra!==rb) return ra-rb;
+      return 0;
+    });
 }
 
 function render(){
