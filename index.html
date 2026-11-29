@@ -86,6 +86,7 @@ const DEFAULTS=[
 
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function tm(sec){sec=Math.round(sec);let h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?String(h).padStart(2,"0")+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
 
 function render(){
@@ -236,7 +237,7 @@ function solve(){
  </div></section>
  <section class="card"><div class="title">④ 生產結果</div>
  <div class="scroll"><table><thead><tr><th>兵種</th><th>數量</th><th>完成</th><th>木</th><th>泥</th><th>鐵</th></tr></thead>
- <tbody>${rows.map(r=>`<tr><td><b>${r.n}</b></td><td>${fmt(r.cnt)}</td><td class="ok">${tm(r.time)}</td><td>${fmt(r.w)}</td><td>${fmt(r.c)}</td><td>${fmt(r.i)}</td></tr>`).join("")}</tbody></table></div>
+ <tbody>${rows.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td>${fmt(r.cnt)}</td><td class="ok">${tm(r.time)}</td><td>${fmt(r.w)}</td><td>${fmt(r.c)}</td><td>${fmt(r.i)}</td></tr>`).join("")}</tbody></table></div>
  <p class="small">完成時間最大差：<b>${tm(Math.max(...best.times)-Math.min(...best.times))}</b></p></section>
  <section class="card"><div class="title">⑤ 最後資源</div>
  <div class="scroll"><table><thead><tr><th>資源</th><th>原本</th><th>NPC換入</th><th>生產消耗</th><th>最後剩餘</th></tr></thead>
