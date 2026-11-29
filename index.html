@@ -600,6 +600,9 @@ function formatPct(v){
 
 window.calcOasis = function(){
   const plan=findBestOasisPlan();
+  // 計算完成後清空貼上框，方便手機下一次直接貼上新的綠洲資訊。
+  const pasteBox = $("#oasisPaste");
+  if(pasteBox) pasteBox.value = "";
   if(plan.error){
     $("#oasisResult").innerHTML=`<div class="oasis-badge oasis-warn" style="margin-top:12px">⚠️ ${plan.error}</div>`;
     return;
