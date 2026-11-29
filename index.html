@@ -503,8 +503,6 @@ const OASIS_ATTACK_MULTIPLIER={
 // 目前校正：兩種兵種先回到 Travian 戰損公式本身，不額外放大死亡數；
 // 最低安全兵力另在搜尋結果加入約 5% 的實戰緩衝。
 const OASIS_LOSS_MULTIPLIER={club1:1,knight1:1};
-// 最低安全兵力的額外緩衝：兩種日耳曼兵都保留約 5%，避免路程中野怪增加後剛好踩線。
-const OASIS_BUFFER_MULTIPLIER={club1:1.05,knight1:1.05};
 
 function oasisSelectedTribe(){
   return $("#oasisTribe")?.value || "germanic";
@@ -569,7 +567,7 @@ function evaluateSingleOasisUnit(beasts,u,n){
   const expectedRewardTotal=expectedRewardPerResource*4;
 
   // 你的硬性規則：死傷成本 <= 英雄直接收益總和 ÷ 4。
-  const maxLoss=(expectedRewardTotal/4)*1.10;
+  const maxLoss=(expectedRewardTotal/4);
 
   return {win:attack>def,attack,def,K,x,attackerLossFrac,defenderLossFrac,deathCount,deathCost,
     troopCount:n,sendCost:n*unitCost,killedBeasts,expectedRewardPerResource,expectedRewardTotal,maxLoss};
@@ -591,7 +589,7 @@ function findMinimumSafeForUnit(beasts,u){
   }
   // 找到理論最低安全兵力後，再預留約 5% 的實戰緩衝，
   // 避免綠洲在移動期間新增野怪時剛好卡在臨界值。
-  const bufferedN=Math.ceil(lo*(OASIS_BUFFER_MULTIPLIER[u.k]||1.05));
+  const bufferedN=Math.ceil(lo*1.05);
   const e=evaluateSingleOasisUnit(beasts,u,bufferedN);
   return e?{u,n:bufferedN,e,safe:true}:null;
 }
