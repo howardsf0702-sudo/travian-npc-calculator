@@ -87,7 +87,7 @@ function render(){
  const box=$("#units");box.innerHTML="";
  DEFAULTS.forEach(u=>{
   const d=document.createElement("div");d.className="unitrow"+(u.f?" fixed":"");d.dataset.k=u.k;
-  d.innerHTML=`<input class="check" type="checkbox" ${u.f?"checked disabled":""}>
+  d.innerHTML=`<input class="check" type="checkbox" checked>
   <input class="name" type="text" value="${u.n}">
   <input class="w" type="number" value="${u.w}" min="1" title="木">
   <input class="c" type="number" value="${u.c}" min="1" title="泥">
@@ -109,41 +109,87 @@ function read(){
    每個目標時間只取 floor/ceil，避免手機瀏覽器暴力枚舉卡死。 */
 function solve(){
  const G=+$("#grain").value,W=+$("#wood").value,C=+$("#clay").value,I=+$("#iron").value,U=read();
- if(!Number.isFinite(G)||G<0||[W,C,I].some(x=>!Number.isFinite(x)||x<0)||U.length<4) throw Error("請確認資源與生產線資料。");
+ if(!Number.isFinite(G)||G<0||[W,C,I].some(x=>!Number.isFinite(x)||x<0)||U.length<1) throw Error("請至少勾選一條生產線，並確認資源資料。");
 
  let best=null;
+
  function test(cnt){
-  const req=[0,0,0], times=[], grainNeed=0;
-  cnt.forEach((n,j)=>{req[0]+=n*U[j].w;req[1]+=n*U[j].c;req[2]+=n*U[j].i;grainNeed+=n*(U[j].t?0:0);times.push(n*U[j].t)});
-  const npc=[Math.max(0,req[0]-W),Math.max(0,req[1]-C),Math.max(0,req[2]-I)];
-  const npcNeed=npc[0]+npc[1]+npc[2];
-  const maxTime=Math.max(...times),minTime=Math.min(...times),spread=maxTime-minTime;
-  if(npcNeed>G)return;
-  // 以「三種資源剩餘總量」作主要評分；理想是 0。
-  const rem=[W+npc[0]-req[0],C+npc[1]-req[1],I+npc[2]-req[2]];
-  const leftover=rem.reduce((a,b)=>a+b,0);
-  const imbalance=Math.max(...rem)-Math.min(...rem);
-  const score=[leftover,spread,imbalance,maxTime];
-  if(!best||score.some((v,k)=>v<best.score[k] || (v>best.score[k]&&score.slice(0,k).every((x,z)=>x===best.score[z])))){
-    best={score,cnt:[...cnt],req,npc,times,rem};
+  const req=[0,0,0],times=[];
+  cnt.forEach((n,j)=>{
+    req[0]+=n*U[j].w; req[1]+=n*U[j].c; req[2]+=n*U[j].i;
+    times.push(n*U[j].t);
+  });
+
+  const deficits=[Math.max(0,req[0]-W),Math.max(0,req[1]-C),Math.max(0,req[2]-I)];
+  const minNpc=deficits[0]+deficits[1]+deficits[2];
+  if(minNpc>G) return;
+
+  /* 先把 NPC 米盡可能用完。
+     多出的 NPC 米會分配到最終最少的資源；因此評分時，
+     「剩餘資源總量」代表真正沒有被生產消耗掉的資源。 */
+  let extra=G-minNpc;
+  const npc=deficits.slice();
+  while(extra>0){
+    let j=0;
+    const rem=[
+      W+npc[0]-req[0],
+      C+npc[1]-req[1],
+      I+npc[2]-req[2]
+    ];
+    if(rem[1]<rem[j])j=1;
+    if(rem[2]<rem[j])j=2;
+    const add=Math.min(extra,Math.max(1,Math.ceil(extra/3)));
+    npc[j]+=add; extra-=add;
   }
+
+  const rem=[W+npc[0]-req[0],C+npc[1]-req[1],I+npc[2]-req[2]];
+  const leftover=rem[0]+rem[1]+rem[2];
+  const spread=Math.max(...times)-Math.min(...times);
+  const totalTime=times.reduce((a,b)=>a+b,0);
+
+  /* 目標：
+     1. 資源剩餘越少越好
+     2. 完成時間越同步越好
+     3. 在相同條件下，總產量/總工時較大的組合優先 */
+  const score=[leftover,spread,-totalTime];
+  let better=false;
+  if(!best) better=true;
+  else{
+    for(let k=0;k<score.length;k++){
+      if(score[k]!==best.score[k]){better=score[k]<best.score[k];break;}
+    }
+  }
+  if(better)best={score,cnt:[...cnt],req,npc,times,rem};
  }
+
  function near(target){
-  const opts=U.map(u=>{let x=target/u.t,f=Math.max(1,Math.floor(x)),c=Math.max(1,Math.ceil(x));return [...new Set([f,c])].slice(0,2)});
-  function rec(k,a){if(k===opts.length){test(a);return}for(const x of opts[k])rec(k+1,a.concat(x))}
+  const opts=U.map(u=>{
+    const x=target/u.t;
+    const f=Math.max(1,Math.floor(x)),c=Math.max(1,Math.ceil(x));
+    return [...new Set([f,c])];
+  });
+  function rec(k,a){
+    if(k===opts.length){test(a);return;}
+    for(const x of opts[k])rec(k+1,a.concat(x));
+  }
   rec(0,[]);
  }
+
+ /* 搜尋共同完成時間；手機可負荷的有限搜尋 */
  for(let t=60;t<=43200;t+=30)near(t);
- if(!best)throw Error("目前資源不足以啟動這些生產線。");
+ if(!best)throw Error("目前資源＋NPC 米不足以啟動目前勾選的生產線。");
+
  const center=Math.round(best.times.reduce((a,b)=>a+b,0)/best.times.length);
  for(let t=Math.max(60,center-300);t<=Math.min(43200,center+300);t++)near(t);
 
- // 若仍有 NPC 米沒用完，不能直接變成「資源剩餘」；
- // 額外 NPC 換入的資源會被視為庫存，並在結果中明確顯示。
  const npc=best.npc;
- const rows=U.map((u,j)=>({n:u.n,cnt:best.cnt[j],time:best.times[j],w:best.cnt[j]*u.w,c:best.cnt[j]*u.c,i:best.cnt[j]*u.i}));
+ const rows=U.map((u,j)=>({
+   n:u.n,cnt:best.cnt[j],time:best.times[j],
+   w:best.cnt[j]*u.w,c:best.cnt[j]*u.c,i:best.cnt[j]*u.i
+ }));
  const final=best.rem;
  const npcTotal=npc[0]+npc[1]+npc[2];
+
  $("#result").innerHTML=`
  <section class="card"><div class="title">③ NPC 分配</div>
  <div class="metricgrid">
@@ -158,7 +204,8 @@ function solve(){
  <p class="small">完成時間最大差：<b>${tm(Math.max(...best.times)-Math.min(...best.times))}</b></p></section>
  <section class="card"><div class="title">⑤ 最後資源</div>
  <div class="scroll"><table><thead><tr><th>資源</th><th>原本</th><th>NPC換入</th><th>生產消耗</th><th>最後剩餘</th></tr></thead>
- <tbody>${["木頭","泥磚","鐵"].map((n,j)=>`<tr><td>${n}</td><td>${fmt([W,C,I][j])}</td><td>${fmt(npc[j])}</td><td>${fmt(best.req[j])}</td><td><b>${fmt(final[j])}</b></td></tr>`).join("")}</tbody></table></div></section>`;
+ <tbody>${["木頭","泥磚","鐵"].map((n,j)=>`<tr><td>${n}</td><td>${fmt([W,C,I][j])}</td><td>${fmt(npc[j])}</td><td>${fmt(best.req[j])}</td><td><b>${fmt(final[j])}</b></td></tr>`).join("")}</tbody></table></div>
+ <p class="small">本次使用 ${U.length} 條生產線；NPC 米 ${npcTotal===G?"已全部用完":"未全部用完"}。</p></section>`;
  localStorage.setItem("travian_inputs",JSON.stringify({g:G,w:W,c:C,i:I}));
 }
 
