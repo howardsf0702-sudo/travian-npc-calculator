@@ -86,6 +86,7 @@ const DEFAULTS=[
 
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function tm(sec){sec=Math.round(sec);let h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?String(h).padStart(2,"0")+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
 
 function render(){
