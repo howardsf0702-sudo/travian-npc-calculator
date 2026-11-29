@@ -87,6 +87,42 @@ button.secondary{background:#6b7280;margin-top:8px}
   .beast-item{grid-template-columns:28px 1fr 78px}
 }
 .oasis-send-link{width:100%;border:0;border-radius:9px;padding:10px 12px;background:#238636;color:#fff;font-size:14px;font-weight:900;cursor:pointer}.oasis-send-link:active{transform:translateY(1px)}
+
+/* ===== V76 Dark Mode ===== */
+:root{color-scheme:dark}
+body{background:linear-gradient(180deg,#0b1016 0%,#111821 100%);color:#e6edf3}
+.wrap{color:#e6edf3}
+.sub,.small,label,.tribe-badge,.oasis-lossrow .loss-cost,.metric .k,.oasis-section-title{color:#9aa7b5}
+.card{background:#151d26;border-color:#283442;box-shadow:0 4px 16px rgba(0,0,0,.28)}
+.title{color:#f0f6fc}
+input[type=number],input[type=text],textarea,select{background:#0f161e!important;color:#e6edf3!important;border-color:#344352!important}
+input:focus,textarea:focus,select:focus{outline:2px solid #1f6feb;border-color:#4d8fe8}
+.resource-field,.tribe-select{background:linear-gradient(180deg,#18222d,#131b24);border-color:#2d3a48}
+.resource-field label,.tribe-select label{color:#d5dde5}
+.resource-field input{background:#0f161e!important;border-color:#344352!important}
+.tool-tab{background:#1b2632;color:#b9c5d0;border-color:#344352}
+.tool-tab.active{background:#1f6feb;color:#fff;border-color:#1f6feb}
+.oasis-lossrow,.beast-item,.oasis-plan,.oasis-result-card{background:#111922;border-color:#2c3947;color:#e6edf3}
+.oasis-action{background:#1b2632;color:#d5dde5;border-color:#344352}
+.oasis-action:hover{background:#253342}
+.oasis-action.secondary{background:#151f29;color:#d5dde5}
+.oasis-badge{background:#26313d;color:#d5dde5}
+.oasis-good{background:#123522;color:#7ee2a8}
+.oasis-bad{background:#3a181b;color:#ff9b9f}
+.oasis-warn{background:#3a2d12;color:#f4c76d}
+.metric{background:#1a2530;border-color:#2c3947}
+.oasis-plan-stat{background:#18232e}
+.oasis-plan-stat .k{color:#9aa7b5}
+.oasis-paste-wrap textarea{background:#0f161e!important;border-color:#41627f!important;color:#e6edf3!important}
+.oasis-step{background:#1b2632;color:#8f9baa}
+.oasis-step.active{background:#1f6feb;color:#fff}
+.status{color:#66a3ff}
+button.secondary{background:#3b4652}
+th{background:#1b2632;color:#9aa7b5}
+td{border-top-color:#293541}
+.oasis-card strong{color:#66a3ff}
+.oasis-send-link{background:#238636!important}
+
 </style>
 
 <style>
@@ -95,6 +131,29 @@ html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transfor
 .oasis-stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.oasis-step{font-size:10px;font-weight:900;text-align:center;padding:6px 3px;border-radius:8px;background:#e9eef4;color:#667085}.oasis-step.active{background:#1f6feb;color:#fff}
 .oasis-paste-wrap{position:relative}#oasisPaste{min-height:100px !important;padding:11px 12px 34px !important;border:2px dashed #b9cbe3 !important;background:#fbfdff !important;line-height:1.45}.oasis-paste-hint{position:absolute;right:9px;bottom:8px;font-size:10px;color:#98a2b3;pointer-events:none}
 .oasis-top-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.oasis-top-actions button{min-height:44px;font-size:14px}.oasis-top-result{margin-top:8px}.oasis-result-card{background:#fff;border:1px solid #cfe2ff;border-radius:13px;padding:9px}.oasis-result-title{font-size:13px;font-weight:900;margin-bottom:6px}.oasis-plan{border:1px solid #e4e7ec;border-radius:10px;padding:9px;margin-top:7px}.oasis-plan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:13px}.oasis-plan-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}.oasis-plan-stat{background:#f8fafc;border-radius:8px;padding:6px}.oasis-plan-stat .k{font-size:10px;color:#667085}.oasis-plan-stat .v{font-size:15px;font-weight:900;margin-top:1px}.oasis-top-result .oasis-send-link{min-height:42px !important;margin-top:0}@media(max-width:430px){.oasis-step{font-size:9px}}
+</style>
+
+<style>
+body.light-mode{background:linear-gradient(#eef4fb,#f7f8fa);color:#20252b}
+body.light-mode .wrap{color:#20252b}
+body.light-mode .sub,body.light-mode .small,body.light-mode label,body.light-mode .tribe-badge,body.light-mode .oasis-lossrow .loss-cost,body.light-mode .metric .k,body.light-mode .oasis-section-title{color:#66717d}
+body.light-mode .card{background:#fff;border-color:#dfe5ea;box-shadow:0 3px 12px rgba(0,0,0,.04)}
+body.light-mode input[type=number],body.light-mode input[type=text],body.light-mode textarea,body.light-mode select{background:#fff!important;color:#20252b!important;border-color:#cfd7df!important}
+body.light-mode .resource-field,body.light-mode .tribe-select{background:linear-gradient(180deg,#fbfcfd,#f4f7fa);border-color:#e1e7ec}
+body.light-mode .resource-field label,body.light-mode .tribe-select label{color:#4f5963}
+body.light-mode .tool-tab{background:#e9eef4;color:#4b5563;border-color:#d6dee7}
+body.light-mode .oasis-lossrow,body.light-mode .beast-item,body.light-mode .oasis-plan,body.light-mode .oasis-result-card{background:#fff;border-color:#e5e9ed;color:#20252b}
+body.light-mode .oasis-action{background:#f5f7fa;color:#344054;border-color:#d0d7de}
+body.light-mode .oasis-action.secondary{background:#fff;color:#344054}
+body.light-mode .metric{background:#f6f8fa;border-color:#e5e9ed}
+body.light-mode .oasis-plan-stat{background:#f8fafc}
+body.light-mode .oasis-step{background:#e9eef4;color:#667085}
+body.light-mode th{background:#f7f9fb;color:#6a737c}
+body.light-mode td{border-top-color:#edf0f2}
+body.light-mode .oasis-badge{background:#eef2f6;color:#344054}
+body.light-mode .oasis-good{background:#eaf7ef;color:#16794b}
+body.light-mode .oasis-bad{background:#fff0f0;color:#b42318}
+body.light-mode .oasis-warn{background:#fff7e6;color:#9a6700}
 </style>
 </head>
 <body>
@@ -106,7 +165,8 @@ html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transfor
   <button type="button" class="tool-tab active" data-page="npcPage">⚙️ NPC 同步計算</button>
   <button type="button" class="tool-tab" data-page="oasisPage">⚔️ 清野收益評估</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC & Oasis Calculator｜V74</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC & Oasis Calculator｜V76</div>
+<div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button type="button" id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;">☀️ 淺色模式</button></div>
 
 <div id="npcPage" class="tool-page active">
 <section class="card">
@@ -778,5 +838,29 @@ try{
   render();
 }catch(e){}
 
+</script>
+
+<script>
+(function(){
+  const key='travianDarkMode';
+  const btn=document.getElementById('darkModeToggle');
+  if(!btn)return;
+  const apply=(dark)=>{
+    document.documentElement.style.colorScheme=dark?'dark':'light';
+    document.body.classList.toggle('light-mode',!dark);
+    btn.textContent=dark?'☀️ 淺色模式':'🌙 深色模式';
+    btn.style.background=dark?'#1b2632':'#eef2f6';
+    btn.style.color=dark?'#d5dde5':'#344054';
+    btn.style.borderColor=dark?'#344352':'#d0d7de';
+  };
+  // Dark mode is the default; user can switch back to light mode.
+  let dark=localStorage.getItem(key)!=='light';
+  apply(dark);
+  btn.addEventListener('click',()=>{
+    dark=!dark;
+    localStorage.setItem(key,dark?'dark':'light');
+    apply(dark);
+  });
+})();
 </script>
 </body></html>
