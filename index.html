@@ -106,6 +106,7 @@ html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transfor
   <button type="button" class="tool-tab active" data-page="npcPage">⚙️ NPC 同步計算</button>
   <button type="button" class="tool-tab" data-page="oasisPage">⚔️ 清野收益評估</button>
 </div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC & Oasis Calculator｜V73</div>
 
 <div id="npcPage" class="tool-page active">
 <section class="card">
@@ -252,7 +253,13 @@ function currentUnits(){
   const siege = units.filter(u => u.k==="ram" || u.k==="catapult" || u.k==="firecatapult");
   const large = units.filter(u => u.k.endsWith("2"));
   const byCost = (a,b) => (a.w+a.c+a.i+a.g) - (b.w+b.c+b.i+b.g);
-  const priority = ["club1","knight1","ram","catapult","club2","knight2"];
+  const tribe = $("#tribe").value;
+  const priorityByTribe = {
+    germanic: ["club1","knight1","ram","catapult","club2","knight2"],
+    roman: ["imperian","imperatoris","caesaris","firecatapult","ram","imperian2","imperatoris2","caesaris2"],
+    gaul: ["swordsman","theutates","haeduan","catapult","ram","swordsman2","theutates2","haeduan2"]
+  };
+  const priority = priorityByTribe[tribe] || [];
   const rank = new Map(priority.map((k,i)=>[k,i]));
   return [...normal.sort(byCost), ...siege.sort(byCost), ...large.sort(byCost)]
     .sort((a,b)=>{
