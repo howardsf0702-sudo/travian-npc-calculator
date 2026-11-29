@@ -26,8 +26,8 @@ th:first-child,td:first-child{text-align:left}
 td{padding:8px 5px;border-top:1px solid #edf0f2;text-align:right;font-size:13px}
 .unitrow{display:grid;grid-template-columns:34px 1fr repeat(4,54px);gap:5px;align-items:center;margin:7px 0}
 .unitrow .name{min-width:0}.unitrow input[type=number]{min-height:38px;font-size:13px;padding:5px}
-.check{width:24px;height:24px;accent-color:#1f6feb;margin:0}
-.fixed{opacity:.65}.fixed .check{accent-color:#7b8794}
+.check{width:24px;height:24px;accent-color:#1f6feb !important;margin:0}
+.fixed{opacity:1}.fixed .check{accent-color:#1f6feb}
 .scroll{overflow-x:auto}
 button{width:100%;min-height:48px;border:0;border-radius:12px;font-size:16px;font-weight:800;background:#1f6feb;color:#fff}
 button.secondary{background:#6b7280;margin-top:8px}
@@ -213,7 +213,16 @@ $("#calc").onclick=()=>{
  $("#calc").disabled=true;$("#calc").textContent="計算中…";$("#status").textContent="正在搜尋最佳同步組合…";
  setTimeout(()=>{try{solve();$("#status").textContent="計算完成"}catch(e){$("#status").textContent=e.message}finally{$("#calc").disabled=false;$("#calc").textContent="開始計算"}},30);
 };
-$("#reset").onclick=()=>{localStorage.removeItem("travian_inputs");render();location.reload()};
+$("#reset").onclick=()=>{
+  localStorage.removeItem("travian_inputs");
+  $("#grain").value="";
+  $("#wood").value="";
+  $("#clay").value="";
+  $("#iron").value="";
+  render();
+  $("#result").innerHTML="";
+  $("#status").textContent="";
+};
 render();
 try{const x=JSON.parse(localStorage.getItem("travian_inputs")||"null");if(x){$("#grain").value=x.g;$("#wood").value=x.w;$("#clay").value=x.c;$("#iron").value=x.i}}catch(e){}
 </script>
