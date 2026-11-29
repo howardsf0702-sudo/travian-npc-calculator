@@ -47,7 +47,7 @@ button.secondary{background:#6b7280;margin-top:8px}
 <body>
 <div class="wrap">
 <h1>⚔️ Travian NPC 同步計算器</h1>
-<p class="sub">資源吃乾淨優先，同時讓各生產線盡量同步。<span style="font-size:10px;color:#8a949e;margin-left:6px">V5</span></p>
+<p class="sub">資源吃乾淨優先，同時讓各生產線盡量同步。<span style="font-size:10px;color:#8a949e;margin-left:6px">V6</span></p>
 
 <section class="card">
 <div class="title">① 目前資源</div>
@@ -180,12 +180,43 @@ function solve(){
   rec(0,[]);
  }
 
- /* 搜尋共同完成時間；手機可負荷的有限搜尋 */
- for(let t=60;t<=43200;t+=30)near(t);
- if(!best)throw Error("目前資源＋NPC 米不足以啟動目前勾選的生產線。");
+ /* 搜尋共同完成時間。
+    舊版把上限寫死成 12 小時，導致只勾單一兵種時提早停止，
+    例如 640,000 米＋棍棒兵其實可以生產約 3,047 隻，
+    但舊版只搜尋到 12 小時（960 隻）。
+    現在上限依目前總資源池動態計算。 */
+ const totalPool=Math.max(0,G+W+C+I);
+ const maxCommonTime=Math.max(60,Math.min(...U.map(u=>{
+   const maxN=Math.floor(totalPool/(u.w+u.c+u.i));
+   return Math.max(60,maxN*u.t);
+ })));
 
- const center=Math.round(best.times.reduce((a,b)=>a+b,0)/best.times.length);
- for(let t=Math.max(60,center-300);t<=Math.min(43200,center+300);t++)near(t);
+ /* 單一生產線直接求最大可生產量，避免不必要搜尋 */
+ if(U.length===1){
+   const u=U[0];
+   /* 精確找出單線最大可生產量：除了總資源池，
+      還要滿足「三種資源缺口總和 <= NPC 米」的限制。 */
+   let lo=0,hi=Math.max(0,Math.floor(totalPool/(u.w+u.c+u.i)));
+   while(lo<hi){
+     const mid=Math.ceil((lo+hi)/2);
+     const dw=Math.max(0,mid*u.w-W);
+     const dc=Math.max(0,mid*u.c-C);
+     const di=Math.max(0,mid*u.i-I);
+     if(dw+dc+di<=G) lo=mid;
+     else hi=mid-1;
+   }
+   if(lo<1)throw Error("目前資源＋NPC 米不足以生產 1 隻所選兵種。");
+   test([lo]);
+ }else{
+   const step=30;
+   for(let t=60;t<=maxCommonTime;t+=step)near(t);
+   if(!best)throw Error("目前資源＋NPC 米不足以啟動目前勾選的生產線。");
+
+   const center=Math.round(best.times.reduce((a,b)=>a+b,0)/best.times.length);
+   const fineStart=Math.max(60,center-300);
+   const fineEnd=Math.min(maxCommonTime,center+300);
+   for(let t=fineStart;t<=fineEnd;t++)near(t);
+ }
 
  const npc=best.npc;
  const rows=U.map((u,j)=>({
