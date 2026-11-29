@@ -190,6 +190,26 @@ body:not(.light-mode) .oasis-step.active{
   background:#1f6feb !important;
   color:#fff !important;
 }
+<style>
+.npc-history-card{margin-top:10px}
+.npc-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.npc-history-title{font-size:14px;font-weight:900}
+.npc-history-sub{font-size:10px;color:#8f9baa;margin-top:2px}
+.npc-history-clear{width:auto!important;min-height:32px!important;padding:6px 10px!important;font-size:11px!important;background:#27323d!important;border:1px solid #3b4855!important;color:#c8d1da!important}
+.npc-history-list{display:grid;gap:7px;margin-top:9px}
+.npc-history-item{border:1px solid #2c3947;border-radius:10px;background:#151d26;padding:9px}
+.npc-history-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.npc-history-time{font-size:10px;color:#9aa7b5}
+.npc-history-meta{font-size:11px;font-weight:800;color:#e6edf3}
+.npc-history-units{font-size:12px;color:#f0f6fc;margin-top:6px;line-height:1.55}
+.npc-history-detail{margin-top:6px;padding-top:6px;border-top:1px solid #2c3947;font-size:10px;color:#aeb8c2;line-height:1.6}
+.npc-history-restore{margin-top:7px!important;min-height:34px!important;font-size:11px!important;background:#1f6feb!important}
+body.light-mode .npc-history-item{background:#fff;border-color:#e1e6eb;color:#20252b}
+body.light-mode .npc-history-meta,body.light-mode .npc-history-units{color:#20252b}
+body.light-mode .npc-history-time,body.light-mode .npc-history-detail,body.light-mode .npc-history-sub{color:#66717d}
+body.light-mode .npc-history-detail{border-top-color:#e5e9ed}
+body.light-mode .npc-history-clear{background:#f1f4f7!important;border-color:#d0d7de!important;color:#344054!important}
+</style>
 </style>
 </head>
 <body>
@@ -200,7 +220,7 @@ body:not(.light-mode) .oasis-step.active{
 <button class="tool-tab active" data-page="npcPage" type="button">⚙️ NPC 同步計算</button>
 <button class="tool-tab" data-page="oasisPage" type="button">⚔️ 清野收益評估</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V79</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V81</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -234,6 +254,7 @@ body:not(.light-mode) .oasis-step.active{
 <button class="secondary" id="reset">恢復預設</button>
 </section>
 <div id="result"></div>
+<div id="npcHistory" class="card npc-history-card" style="display:none"></div>
 </div>
 <div class="tool-page" id="oasisPage">
 <section class="card oasis-card">
@@ -383,6 +404,78 @@ function read(){
     }));
 }
 
+const NPC_HISTORY_KEY="travian_npc_history";
+
+function loadNpcHistory(){
+  try{
+    const x=JSON.parse(localStorage.getItem(NPC_HISTORY_KEY)||"[]");
+    return Array.isArray(x)?x.slice(0,5):[];
+  }catch(e){return []}
+}
+
+function saveNpcHistory(record){
+  const history=loadNpcHistory();
+  history.unshift(record);
+  localStorage.setItem(NPC_HISTORY_KEY,JSON.stringify(history.slice(0,5)));
+  renderNpcHistory();
+}
+
+function renderNpcHistory(){
+  const box=$("#npcHistory");
+  if(!box)return;
+  const history=loadNpcHistory();
+  if(!history.length){box.style.display="none";box.innerHTML="";return;}
+  box.style.display="block";
+  box.innerHTML=`<div class="npc-history-head">
+    <div><div class="npc-history-title">🕘 最近 5 次 NPC 計算紀錄</div><div class="npc-history-sub">保留最近成功計算的 5 筆，方便資源數據跑掉時回頭確認兵種與數量。</div></div>
+    <button class="npc-history-clear" id="clearNpcHistory" type="button">清空紀錄</button>
+  </div>
+  <div class="npc-history-list">${history.map((r,idx)=>{
+    const units=(r.units||[]).map(u=>`${u.n} × ${fmt(u.cnt)}`).join("、")||"—";
+    const npc=`木 ${fmt(r.npc?.[0]||0)}／泥 ${fmt(r.npc?.[1]||0)}／鐵 ${fmt(r.npc?.[2]||0)}`;
+    const input=`木 ${fmt(r.input?.w||0)}／泥 ${fmt(r.input?.c||0)}／鐵 ${fmt(r.input?.i||0)}／米 ${fmt(r.input?.g||0)}`;
+    return `<div class="npc-history-item">
+      <div class="npc-history-item-head"><span class="npc-history-meta">${r.tribeName||r.tribe} · ${r.time||""}</span><span class="npc-history-time">第 ${idx+1} 筆</span></div>
+      <div class="npc-history-units">⚔️ ${units}</div>
+      <div class="npc-history-detail">原始資源：${input}<br>NPC：${npc}<br>完成時間：${(r.units||[]).map(u=>`${u.n} ${tm(u.time)}`).join("、")||"—"}</div>
+      <button class="npc-history-restore" type="button" data-history-index="${idx}">↩️ 恢復這筆資料</button>
+    </div>`;
+  }).join("")}</div>`;
+
+  $("#clearNpcHistory").onclick=()=>{
+    localStorage.removeItem(NPC_HISTORY_KEY);
+    renderNpcHistory();
+  };
+  box.querySelectorAll(".npc-history-restore").forEach(btn=>{
+    btn.onclick=()=>restoreNpcHistory(+btn.dataset.historyIndex);
+  });
+}
+
+function restoreNpcHistory(index){
+  const r=loadNpcHistory()[index];
+  if(!r)return;
+  $("#tribe").value=r.tribe||"germanic";
+  $("#grain").value=r.input?.g??"";
+  $("#wood").value=r.input?.w??"";
+  $("#clay").value=r.input?.c??"";
+  $("#iron").value=r.input?.i??"";
+  render();
+  const byKey=new Map((r.units||[]).map(u=>[u.k,u]));
+  document.querySelectorAll(".unitrow").forEach(row=>{
+    const u=byKey.get(row.dataset.k);
+    if(!u)return;
+    row.querySelector(".check").checked=true;
+    row.querySelector(".name").value=u.n;
+    row.querySelector(".w").value=u.w;
+    row.querySelector(".c").value=u.c;
+    row.querySelector(".i").value=u.i;
+    row.querySelector(".t").value=u.t;
+  });
+  localStorage.setItem("travian_tribe",$("#tribe").value);
+  $("#status").textContent="已恢復歷史資料，可直接重新計算。";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
 function solve(){
   const G=+$("#grain").value,W=+$("#wood").value,C=+$("#clay").value,I=+$("#iron").value,U=read();
   if(!Number.isFinite(G)||G<0||[W,C,I].some(x=>!Number.isFinite(x)||x<0)||U.length<1)
@@ -518,6 +611,15 @@ function solve(){
   <div class="scroll"><table><thead><tr><th>資源</th><th>原本</th><th>NPC換入</th><th>生產消耗</th><th>最後剩餘</th></tr></thead>
   <tbody>${["木頭","泥磚","鐵"].map((n,j)=>`<tr><td>${n}</td><td>${fmt([W,C,I][j])}</td><td>${fmt(npc[j])}</td><td>${fmt(best.req[j])}</td><td><b>${fmt(final[j])}</b></td></tr>`).join("")}</tbody></table></div>
   <p class="small">本次使用 ${U.length} 條生產線；NPC 米 ${npcTotal===G?"已全部用完":"未全部用完"}。</p></section>`;
+
+  saveNpcHistory({
+    time:new Date().toLocaleString("zh-TW",{hour12:false}),
+    tribe:$("#tribe").value,
+    tribeName:TRIBES[$("#tribe").value]?.name||$("#tribe").value,
+    input:{g:G,w:W,c:C,i:I},
+    npc:[...npc],
+    units:rows.map((r,j)=>({k:U[j].k,n:r.n,cnt:r.cnt,time:r.time,w:U[j].w,c:U[j].c,i:U[j].i,t:U[j].t}))
+  });
 
   localStorage.setItem("travian_inputs",JSON.stringify({
     tribe:$("#tribe").value,g:G,w:W,c:C,i:I
@@ -847,6 +949,7 @@ document.querySelectorAll(".tool-tab").forEach(btn=>{
 renderBeasts();
 renderOasisUnitInfo();
 render();
+renderNpcHistory();
 // 每次重新進入工具時，清空上次暫存的木頭／泥磚／鐵數值，避免帶入舊資料。
 try{ localStorage.removeItem("travian_inputs"); }catch(e){}
 try{
