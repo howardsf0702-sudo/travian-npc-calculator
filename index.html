@@ -163,7 +163,7 @@ html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transfor
 <div class="oasis-topflow">
   <div class="oasis-stepbar"><div class="oasis-step active">① 貼上</div><div class="oasis-step">② 確認</div><div class="oasis-step">③ 計算</div><div class="oasis-step">④ 派兵</div></div>
   <div class="oasis-paste-wrap"><textarea id="oasisPaste" placeholder="把 Travian 綠洲資訊整段貼在這裡…"></textarea><div class="oasis-paste-hint">整段貼上即可</div></div>
-  <div class="oasis-top-actions"><button type="button" id="parseOasisBtn">📋 自動帶入</button><button type="button" id="oasisCalcTop">⚔️ 計算最佳派兵</button></div>
+  <div class="oasis-top-actions"><button type="button" id="oasisCalcTop">⚔️ 計算最佳派兵</button></div>
   <div id="oasisParseStatus" class="small" style="margin-top:5px"></div>
   <div id="oasisTopResult" class="oasis-top-result"></div>
 </div>
@@ -188,11 +188,11 @@ const TRIBES={
   germanic:{
     name:"日耳曼人",
     units:[
-      {k:"club1",n:"棍棒兵",w:95,c:75,i:40,g:40,t:45,f:1,a:40,type:"inf"},
+      {k:"club1",n:"棍棒兵",w:95,c:75,i:40,g:40,t:45,f:1,a:40,type:"inf",minOasis:150},
       {k:"spear",n:"矛兵",w:145,c:70,i:85,g:40,t:560,f:1,a:10,type:"inf"},
       {k:"scout",n:"遊俠",w:370,c:270,i:290,g:75,t:1200,f:1,a:0,type:"inf"},
       {k:"axeman",n:"斧頭兵",w:130,c:120,i:170,g:70,t:600,f:1,a:60,type:"inf"},
-      {k:"knight1",n:"條頓騎士",w:450,c:515,i:480,g:80,t:166,f:1,a:150,type:"cav"},
+      {k:"knight1",n:"條頓騎士",w:450,c:515,i:480,g:80,t:166,f:1,a:150,type:"cav",minOasis:50},
       {k:"ram",n:"衝撞車",w:1000,c:300,i:350,g:70,t:261,f:0},
       {k:"catapult",n:"投石車",w:900,c:1200,i:600,g:60,t:560,f:0},
       {k:"club2",n:"大棍棒兵",w:285,c:225,i:120,g:120,t:45,f:1,a:120,type:"inf"},
@@ -574,7 +574,8 @@ function evaluateSingleOasisUnit(beasts,u,n){
 }
 
 function findMinimumSafeForUnit(beasts,u){
-  let lo=1,hi=1;
+  const minOasis=u.minOasis||1;
+  let lo=minOasis,hi=Math.max(1,minOasis);
   while(hi<200000){
     const e=evaluateSingleOasisUnit(beasts,u,hi);
     if(e&&e.win&&e.deathCost<=e.maxLoss)break;
@@ -589,7 +590,7 @@ function findMinimumSafeForUnit(beasts,u){
   }
   // 找到理論最低安全兵力後，再預留約 5% 的實戰緩衝，
   // 避免綠洲在移動期間新增野怪時剛好卡在臨界值。
-  const bufferedN=Math.ceil(lo*1.05);
+  const bufferedN=Math.max(minOasis,Math.ceil(lo*1.05));
   const e=evaluateSingleOasisUnit(beasts,u,bufferedN);
   return e?{u,n:bufferedN,e,safe:true}:null;
 }
@@ -701,10 +702,6 @@ function openTravianSendPage(plan){
   const url=`${base}/build.php?${params.toString()}`;
   window.open(url,"_blank");
 }
-
-document.getElementById("parseOasisBtn").onclick=()=>{
-  parsePastedOasisInfo();
-};
 
 document.getElementById("oasisPaste").addEventListener("paste",()=>{
   setTimeout(()=>parsePastedOasisInfo(),0);
