@@ -1,0 +1,9 @@
+{
+  "name":"Travian NPC 同步計算器",
+  "short_name":"Travian NPC",
+  "start_url":"./index.html",
+  "display":"standalone",
+  "background_color":"#f4f6f8",
+  "theme_color":"#1f6feb",
+  "lang":"zh-Hant"
+}

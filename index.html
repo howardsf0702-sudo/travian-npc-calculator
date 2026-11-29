@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f6feb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Travian NPC">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Travian NPC 同步計算器</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#eef4fb,#f7f8fa);min-height:100vh}
+.wrap{width:min(760px,100%);margin:auto;padding:14px 12px 40px}
+h1{font-size:22px;margin:4px 2px 4px}.sub{font-size:13px;color:#66717d;margin:0 2px 14px}
+.card{background:#fff;border:1px solid #dfe5ea;border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 3px 12px rgba(0,0,0,.04)}
+.title{font-weight:800;font-size:17px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:12px;color:#66717d;display:block;margin-bottom:5px}
+input[type=number],input[type=text]{width:100%;min-height:46px;border:1px solid #cfd7df;border-radius:11px;padding:9px 11px;font-size:17px;background:#fff}
+input:focus{outline:2px solid #dbeafe;border-color:#6ea8fe}
+table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden}
+th{font-size:11px;color:#6a737c;text-align:right;background:#f7f9fb;padding:8px 5px}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 5px;border-top:1px solid #edf0f2;text-align:right;font-size:13px}
+.unitrow{display:grid;grid-template-columns:34px 1fr repeat(4,54px);gap:5px;align-items:center;margin:7px 0}
+.unitrow .name{min-width:0}.unitrow input[type=number]{min-height:38px;font-size:13px;padding:5px}
+.check{width:24px;height:24px;accent-color:#1f6feb;margin:0}
+.fixed{opacity:.65}.fixed .check{accent-color:#7b8794}
+.scroll{overflow-x:auto}
+button{width:100%;min-height:48px;border:0;border-radius:12px;font-size:16px;font-weight:800;background:#1f6feb;color:#fff}
+button.secondary{background:#6b7280;margin-top:8px}
+.status{text-align:center;min-height:22px;margin-top:9px;color:#1f6feb;font-size:13px;font-weight:700}
+.metricgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{background:#f6f8fa;border-radius:11px;padding:10px}
+.metric .k{font-size:11px;color:#69737d}.metric .v{font-size:18px;font-weight:800;margin-top:2px}
+.small{font-size:12px;color:#6a737c}.ok{color:#16794b;font-weight:800}
+@media(min-width:600px){.wrap{padding-top:24px}.unitrow{grid-template-columns:38px 1fr repeat(4,72px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⚔️ Travian NPC 同步計算器</h1>
+<p class="sub">資源吃乾淨優先，同時讓各生產線盡量同步。</p>
+
+<section class="card">
+<div class="title">① 目前資源</div>
+<div class="grid">
+<div><label>NPC 米</label><input id="grain" type="number" min="0" value="640000"></div>
+<div><label>目前木頭</label><input id="wood" type="number" min="0" value="0"></div>
+<div><label>目前泥磚</label><input id="clay" type="number" min="0" value="0"></div>
+<div><label>目前鐵</label><input id="iron" type="number" min="0" value="180000"></div>
+</div>
+</section>
+
+<section class="card">
+<div class="title">② 生產線</div>
+<div class="small">四條固定生產線＋攻城器械自由勾選；衝撞車與投石車可以同時勾。</div>
+<div id="units"></div>
+</section>
+
+<section class="card">
+<button id="calc">開始計算</button>
+<div id="status" class="status"></div>
+<button id="reset" class="secondary">恢復預設</button>
+</section>
+
+<div id="result"></div>
+</div>
+
+<script>
+const DEFAULTS=[
+{k:"club1",n:"棍棒兵①",w:95,c:75,i:40,g:40,t:45,f:1},
+{k:"knight1",n:"條頓騎士①",w:450,c:515,i:480,g:80,t:166,f:1},
+{k:"ram",n:"衝撞車",w:1000,c:300,i:350,g:70,t:261,f:0},
+{k:"catapult",n:"投石車",w:900,c:1200,i:600,g:60,t:560,f:0},
+{k:"club2",n:"大棍",w:285,c:225,i:120,g:120,t:45,f:1},
+{k:"knight2",n:"大條",w:1350,c:1545,i:1440,g:240,t:166,f:1}
+];
+
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+function tm(sec){sec=Math.round(sec);let h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?String(h).padStart(2,"0")+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+
+function render(){
+ const box=$("#units");box.innerHTML="";
+ DEFAULTS.forEach(u=>{
+  const d=document.createElement("div");d.className="unitrow"+(u.f?" fixed":"");d.dataset.k=u.k;
+  d.innerHTML=`<input class="check" type="checkbox" ${u.f?"checked disabled":""}>
+  <input class="name" type="text" value="${u.n}">
+  <input class="w" type="number" value="${u.w}" min="1" title="木">
+  <input class="c" type="number" value="${u.c}" min="1" title="泥">
+  <input class="i" type="number" value="${u.i}" min="1" title="鐵">
+  <input class="t" type="number" value="${u.t}" min="1" title="秒/隻">`;
+  box.appendChild(d);
+ });
+}
+
+function read(){
+ return [...document.querySelectorAll(".unitrow")].filter(r=>r.querySelector(".check").checked).map(r=>({
+  k:r.dataset.k,n:r.querySelector(".name").value||"兵種",
+  w:+r.querySelector(".w").value,c:+r.querySelector(".c").value,
+  i:+r.querySelector(".i").value,t:+r.querySelector(".t").value
+ }));
+}
+
+/* 以「資源利用率優先、時間同步次之」搜尋。
+   每個目標時間只取 floor/ceil，避免手機瀏覽器暴力枚舉卡死。 */
+function solve(){
+ const G=+$("#grain").value,W=+$("#wood").value,C=+$("#clay").value,I=+$("#iron").value,U=read();
+ if(!Number.isFinite(G)||G<0||[W,C,I].some(x=>!Number.isFinite(x)||x<0)||U.length<4) throw Error("請確認資源與生產線資料。");
+
+ let best=null;
+ function test(cnt){
+  const req=[0,0,0], times=[], grainNeed=0;
+  cnt.forEach((n,j)=>{req[0]+=n*U[j].w;req[1]+=n*U[j].c;req[2]+=n*U[j].i;grainNeed+=n*(U[j].t?0:0);times.push(n*U[j].t)});
+  const npc=[Math.max(0,req[0]-W),Math.max(0,req[1]-C),Math.max(0,req[2]-I)];
+  const npcNeed=npc[0]+npc[1]+npc[2];
+  const maxTime=Math.max(...times),minTime=Math.min(...times),spread=maxTime-minTime;
+  if(npcNeed>G)return;
+  // 以「三種資源剩餘總量」作主要評分；理想是 0。
+  const rem=[W+npc[0]-req[0],C+npc[1]-req[1],I+npc[2]-req[2]];
+  const leftover=rem.reduce((a,b)=>a+b,0);
+  const imbalance=Math.max(...rem)-Math.min(...rem);
+  const score=[leftover,spread,imbalance,maxTime];
+  if(!best||score.some((v,k)=>v<best.score[k] || (v>best.score[k]&&score.slice(0,k).every((x,z)=>x===best.score[z])))){
+    best={score,cnt:[...cnt],req,npc,times,rem};
+  }
+ }
+ function near(target){
+  const opts=U.map(u=>{let x=target/u.t,f=Math.max(1,Math.floor(x)),c=Math.max(1,Math.ceil(x));return [...new Set([f,c])].slice(0,2)});
+  function rec(k,a){if(k===opts.length){test(a);return}for(const x of opts[k])rec(k+1,a.concat(x))}
+  rec(0,[]);
+ }
+ for(let t=60;t<=43200;t+=30)near(t);
+ if(!best)throw Error("目前資源不足以啟動這些生產線。");
+ const center=Math.round(best.times.reduce((a,b)=>a+b,0)/best.times.length);
+ for(let t=Math.max(60,center-300);t<=Math.min(43200,center+300);t++)near(t);
+
+ // 若仍有 NPC 米沒用完，不能直接變成「資源剩餘」；
+ // 額外 NPC 換入的資源會被視為庫存，並在結果中明確顯示。
+ const npc=best.npc;
+ const rows=U.map((u,j)=>({n:u.n,cnt:best.cnt[j],time:best.times[j],w:best.cnt[j]*u.w,c:best.cnt[j]*u.c,i:best.cnt[j]*u.i}));
+ const final=best.rem;
+ const npcTotal=npc[0]+npc[1]+npc[2];
+ $("#result").innerHTML=`
+ <section class="card"><div class="title">③ NPC 分配</div>
+ <div class="metricgrid">
+ <div class="metric"><div class="k">木頭</div><div class="v">${fmt(npc[0])}</div></div>
+ <div class="metric"><div class="k">泥磚</div><div class="v">${fmt(npc[1])}</div></div>
+ <div class="metric"><div class="k">鐵</div><div class="v">${fmt(npc[2])}</div></div>
+ <div class="metric"><div class="k">NPC 米使用</div><div class="v">${fmt(npcTotal)}</div></div>
+ </div></section>
+ <section class="card"><div class="title">④ 生產結果</div>
+ <div class="scroll"><table><thead><tr><th>兵種</th><th>數量</th><th>完成</th><th>木</th><th>泥</th><th>鐵</th></tr></thead>
+ <tbody>${rows.map(r=>`<tr><td><b>${r.n}</b></td><td>${fmt(r.cnt)}</td><td class="ok">${tm(r.time)}</td><td>${fmt(r.w)}</td><td>${fmt(r.c)}</td><td>${fmt(r.i)}</td></tr>`).join("")}</tbody></table></div>
+ <p class="small">完成時間最大差：<b>${tm(Math.max(...best.times)-Math.min(...best.times))}</b></p></section>
+ <section class="card"><div class="title">⑤ 最後資源</div>
+ <div class="scroll"><table><thead><tr><th>資源</th><th>原本</th><th>NPC換入</th><th>生產消耗</th><th>最後剩餘</th></tr></thead>
+ <tbody>${["木頭","泥磚","鐵"].map((n,j)=>`<tr><td>${n}</td><td>${fmt([W,C,I][j])}</td><td>${fmt(npc[j])}</td><td>${fmt(best.req[j])}</td><td><b>${fmt(final[j])}</b></td></tr>`).join("")}</tbody></table></div></section>`;
+ localStorage.setItem("travian_inputs",JSON.stringify({g:G,w:W,c:C,i:I}));
+}
+
+$("#calc").onclick=()=>{
+ $("#calc").disabled=true;$("#calc").textContent="計算中…";$("#status").textContent="正在搜尋最佳同步組合…";
+ setTimeout(()=>{try{solve();$("#status").textContent="計算完成"}catch(e){$("#status").textContent=e.message}finally{$("#calc").disabled=false;$("#calc").textContent="開始計算"}},30);
+};
+$("#reset").onclick=()=>{localStorage.removeItem("travian_inputs");render();location.reload()};
+render();
+try{const x=JSON.parse(localStorage.getItem("travian_inputs")||"null");if(x){$("#grain").value=x.g;$("#wood").value=x.w;$("#clay").value=x.c;$("#iron").value=x.i}}catch(e){}
+</script>
+</body></html>
