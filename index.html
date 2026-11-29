@@ -154,6 +154,43 @@ body.light-mode .oasis-badge{background:#eef2f6;color:#344054}
 body.light-mode .oasis-good{background:#eaf7ef;color:#16794b}
 body.light-mode .oasis-bad{background:#fff0f0;color:#b42318}
 body.light-mode .oasis-warn{background:#fff7e6;color:#9a6700}
+
+/* V79.2 - dark mode fix for oasis top flow / paste / result area */
+body:not(.light-mode) .oasis-topflow{
+  background:rgba(11,16,22,.97) !important;
+}
+body:not(.light-mode) #oasisPaste{
+  background:#0f161e !important;
+  color:#e6edf3 !important;
+  border-color:#41627f !important;
+}
+body:not(.light-mode) .oasis-paste-hint{color:#8f9baa !important}
+body:not(.light-mode) .oasis-result-card{
+  background:#111922 !important;
+  border-color:#2c3947 !important;
+  color:#e6edf3 !important;
+}
+body:not(.light-mode) .oasis-result-title{color:#e6edf3 !important}
+body:not(.light-mode) .oasis-plan{
+  background:#151d26 !important;
+  border-color:#2c3947 !important;
+  color:#e6edf3 !important;
+}
+body:not(.light-mode) .oasis-plan-head{color:#e6edf3 !important}
+body:not(.light-mode) .oasis-plan-stat{
+  background:#1a2530 !important;
+  color:#e6edf3 !important;
+}
+body:not(.light-mode) .oasis-plan-stat .k{color:#9aa7b5 !important}
+body:not(.light-mode) .oasis-plan-stat .v{color:#f0f6fc !important}
+body:not(.light-mode) .oasis-step{
+  background:#1b2632 !important;
+  color:#9aa7b5 !important;
+}
+body:not(.light-mode) .oasis-step.active{
+  background:#1f6feb !important;
+  color:#fff !important;
+}
 </style>
 </head>
 <body>
