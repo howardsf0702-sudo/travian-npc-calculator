@@ -129,7 +129,12 @@ td{border-top-color:#293541}
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 .oasis-topflow{position:sticky;top:0;z-index:30;background:rgba(247,248,250,.97);backdrop-filter:blur(8px);padding:8px 0 10px;margin:0 0 6px}
 .oasis-stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.oasis-step{font-size:10px;font-weight:900;text-align:center;padding:6px 3px;border-radius:8px;background:#e9eef4;color:#667085}.oasis-step.active{background:#1f6feb;color:#fff}
-.oasis-paste-wrap{position:relative}#oasisPaste{min-height:118px !important;padding:11px 12px 44px !important;border:2px dashed #b9cbe3 !important;background:#fbfdff !important;line-height:1.45}.oasis-paste-hint{position:absolute;right:9px;bottom:8px;font-size:10px;color:#98a2b3;pointer-events:none}.oasis-paste-button{position:absolute;left:50%;bottom:31px;transform:translateX(-50%);width:auto!important;min-height:38px!important;padding:7px 15px!important;border-radius:999px!important;font-size:12px!important;font-weight:900!important;white-space:nowrap;box-shadow:0 2px 8px rgba(31,111,235,.16)}.oasis-paste-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}.oasis-mini-btn{min-height:36px!important;padding:6px 8px!important;font-size:11px!important;background:#eef4fb!important;border:1px solid #cfe0f5!important;color:#24527d!important}.oasis-mini-btn.danger{background:#fff5f5!important;border-color:#f0c9c9!important;color:#9f2d2d!important}
+.oasis-paste-wrap{position:relative}#oasisPaste{min-height:118px !important;padding:11px 12px 44px !important;border:2px dashed #b9cbe3 !important;background:#fbfdff !important;line-height:1.45}.oasis-paste-hint{position:absolute;right:9px;bottom:8px;font-size:10px;color:#98a2b3;pointer-events:none}.oasis-paste-button{position:absolute;left:50%;bottom:31px;transform:translateX(-50%);width:auto!important;min-height:38px!important;padding:7px 15px!important;border-radius:999px!important;font-size:12px!important;font-weight:900!important;white-space:nowrap;box-shadow:0 2px 8px rgba(31,111,235,.16)}.oasis-paste-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+@media(max-width:600px){
+  #oasisPaste{min-height:150px !important;font-size:16px !important;-webkit-user-select:text !important;user-select:text !important;touch-action:manipulation}
+  .oasis-paste-button{bottom:42px;min-height:44px!important;padding:9px 17px!important;font-size:13px!important}
+  .oasis-paste-hint{font-size:10px;left:9px;right:9px;text-align:center}
+}.oasis-mini-btn{min-height:36px!important;padding:6px 8px!important;font-size:11px!important;background:#eef4fb!important;border:1px solid #cfe0f5!important;color:#24527d!important}.oasis-mini-btn.danger{background:#fff5f5!important;border-color:#f0c9c9!important;color:#9f2d2d!important}
 .oasis-top-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.oasis-top-actions button{min-height:44px;font-size:14px}.oasis-top-result{margin-top:8px}.oasis-result-card{background:#fff;border:1px solid #cfe2ff;border-radius:13px;padding:9px}.oasis-result-title{font-size:13px;font-weight:900;margin-bottom:6px}.oasis-plan{border:1px solid #e4e7ec;border-radius:10px;padding:9px;margin-top:7px}.oasis-plan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:13px}.oasis-plan-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}.oasis-plan-stat{background:#f8fafc;border-radius:8px;padding:6px}.oasis-plan-stat .k{font-size:10px;color:#667085}.oasis-plan-stat .v{font-size:15px;font-weight:900;margin-top:1px}.oasis-top-result .oasis-send-link{min-height:42px !important;margin-top:0}@media(max-width:430px){.oasis-step{font-size:9px}}
 </style>
 <style>
@@ -350,8 +355,8 @@ body.light-mode .train-history-head,body.light-mode .train-history-res{color:#66
 <div class="oasis-stepbar"><div class="oasis-step active">① 貼上</div><div class="oasis-step">② 確認</div><div class="oasis-step">③ 計算</div><div class="oasis-step">④ 派兵</div></div>
 <div class="oasis-paste-wrap" id="oasisPasteWrap">
   <textarea id="oasisPaste" placeholder="把 Travian 綠洲資訊整段貼在這裡…"></textarea>
-  <button class="oasis-paste-button" id="oasisOneTapPaste" type="button">📋 點一下後貼上 Travian 資料</button>
-  <div class="oasis-paste-hint">點一下按鈕後，在輸入框長按「貼上」；貼上後會自動解析</div>
+  <button class="oasis-paste-button" id="oasisOneTapPaste" type="button">📋 一鍵從剪貼簿貼上</button>
+  <div class="oasis-paste-hint">手機建議直接點「一鍵從剪貼簿貼上」；若失敗，再長按輸入框貼上</div>
 </div>
 <div class="oasis-paste-actions">
   <button class="oasis-mini-btn" id="oasisRestorePaste" type="button">↩️ 恢復上次貼上</button>
@@ -1040,12 +1045,31 @@ function restoreLastOasisPaste(){
   }catch(e){}
 }
 
-function oneTapPasteOasis(){
+async function oneTapPasteOasis(){
   const box=$("#oasisPaste");
   if(!box)return;
-  box.focus();
   box.scrollIntoView({behavior:"smooth",block:"center"});
-  $("#oasisParseStatus").innerHTML='<span style="color:#9a6700;font-weight:800">請在輸入框長按「貼上」。貼上後會自動解析，不會再要求讀取剪貼簿權限。</span>';
+
+  // 手機版優先直接讀取使用者剛複製的 Travian 內容。
+  // 此函式只會在使用者主動點擊按鈕時執行，符合瀏覽器的 clipboard 權限模型。
+  try{
+    if(navigator.clipboard && typeof navigator.clipboard.readText === "function"){
+      const raw=await navigator.clipboard.readText();
+      if(raw && raw.trim()){
+        box.value=raw;
+        saveLastOasisPaste(raw);
+        parsePastedOasisInfo();
+        box.focus({preventScroll:true});
+        return;
+      }
+    }
+  }catch(e){
+    // iOS 某些情況會拒絕直接讀取剪貼簿，下面改走原生長按貼上。
+  }
+
+  box.focus();
+  try{ box.setSelectionRange(box.value.length,box.value.length); }catch(e){}
+  $("#oasisParseStatus").innerHTML='<span style="color:#9a6700;font-weight:800">📱 請長按下方輸入框 → 選「貼上」。貼上後會自動解析。</span>';
 }
 
 // 使用瀏覽器原生 paste 事件：使用者主動貼上時才讀取資料，不呼叫 clipboard.readText()，因此不會跳出「允許讀取剪貼簿」權限視窗。
