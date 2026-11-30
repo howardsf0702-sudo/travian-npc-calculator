@@ -1427,6 +1427,16 @@ try{
         item.history=item.history.slice(-60); imported++;
       });
       save();
+      // V120：從 Travian 自動匯入後，直接切到「🎯 敵村人口監控」頁，
+      // 不再停留在預設的 NPC 頁。
+      const enemyTab=document.querySelector('.tool-tab[data-page="enemyPage"]');
+      if(enemyTab){
+        enemyTab.click();
+      }else{
+        document.querySelectorAll('.tool-page').forEach(p=>p.classList.remove('active'));
+        const enemyPage=document.getElementById('enemyPage');
+        if(enemyPage)enemyPage.classList.add('active');
+      }
       status.textContent=`📡 已從 Travian 自動匯入 ${imported} 座村莊。`;
       render();
       // 匯入完成後清掉 query string，避免重新整理時重複匯入。
