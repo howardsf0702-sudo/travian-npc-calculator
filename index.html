@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V130</title>
+<title>Travian 工具箱 V135</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -300,7 +300,7 @@ body.light-mode .train-history-head,body.light-mode .train-history-res{color:#66
 <button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V130</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V135</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -901,11 +901,18 @@ function findMinimumSafeForUnit(beasts,u){
   const bufferedN=Math.max(minOasis,Math.ceil(lo*1.05));
 
   // 最終派兵量調整：
-  // 棍棒兵無條件進位到百位數；條頓騎士再額外增加 50 隻。
-  // 這是在原本安全線計算完成後才套用，不改變原本的計算邏輯。
-  let finalN=bufferedN;
-  if(u.k==="club1") finalN=Math.ceil(bufferedN/100)*100;
-  if(u.k==="knight1") finalN=bufferedN+50;
+  // 棍棒兵：先把原本安全線＋5%緩衝後的兵力進位到整百，再乘 1.15。
+  // 條頓騎士：先在原本安全線＋5%緩衝後的兵力增加 50 隻，再乘 1.15。
+  // 最終數量向上取整，方便實際派兵。
+  let finalN;
+  if(u.k==="club1") {
+    const roundedBaseN=Math.ceil(bufferedN/100)*100;
+    finalN=Math.ceil(roundedBaseN*1.15);
+  } else if(u.k==="knight1") {
+    finalN=Math.ceil((bufferedN+50)*1.15);
+  } else {
+    finalN=Math.ceil(bufferedN*1.15);
+  }
 
   // 用實際最終派出的數量重新計算戰損／收益，讓畫面與派兵按鈕完全一致。
   const e=evaluateSingleOasisUnit(beasts,u,finalN);
