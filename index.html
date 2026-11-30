@@ -256,6 +256,9 @@ body:not(.light-mode) .train-breakdown th,body:not(.light-mode) .train-breakdown
 .enemy-watch-btn{display:inline-flex;align-items:center;gap:6px;width:auto!important;min-height:36px!important;padding:7px 11px!important;border:1px solid #334455!important;border-radius:10px!important;background:#15202b!important;color:#e6edf3!important;cursor:pointer!important;font-size:12px!important;font-weight:700!important}
 .enemy-watch-btn:hover{border-color:#4c8ed9!important;background:#1a2a3a!important}
 .enemy-watch-btn .pop{font-weight:800;color:#8fd3ff}.enemy-watch-empty{font-size:12px;color:#667085;padding:8px 0}
+.enemy-watch-btn{position:relative;user-select:none}.enemy-watch-btn.dragging{opacity:.45;transform:scale(.98)}.enemy-watch-btn.drag-over{border-color:#2f81f7!important;box-shadow:0 0 0 2px rgba(47,129,247,.22)}
+.enemy-watch-drag{font-size:12px;opacity:.7;cursor:grab}.enemy-watch-btn:active .enemy-watch-drag{cursor:grabbing}
+.enemy-watch-order-note{font-size:11px;color:#667085;margin-top:8px}.enemy-watch-reset{font-size:11px!important;min-height:30px!important;padding:5px 9px!important;width:auto!important;background:#3a4654!important;color:#fff!important;border:0!important;border-radius:8px!important;cursor:pointer!important}
 body:not(.light-mode) .enemy-watch{background:#111a23;border-color:#334455;color:#e6edf3}
 body:not(.light-mode) .enemy-watch-sub{color:#aab7c4}
 @media(max-width:700px){.enemy-watch-btn{flex:1 1 auto;justify-content:center}}
@@ -1304,6 +1307,20 @@ try{
     const url=`${base}/build.php?${params.toString()}`;
     window.open(url,"_blank");
   }
+  const WATCH_ORDER_KEY='travianEnemyWatchOrderV117';
+  let watchOrder=[];
+  try{watchOrder=JSON.parse(localStorage.getItem(WATCH_ORDER_KEY)||'[]');if(!Array.isArray(watchOrder))watchOrder=[];}catch(e){watchOrder=[];}
+  const watchKey=g=>g.playerId?`id:${g.playerId}`:`name:${clean(g.player).toLowerCase()}`;
+  function saveWatchOrder(){try{localStorage.setItem(WATCH_ORDER_KEY,JSON.stringify(watchOrder));}catch(e){}}
+  function orderedGroups(groups){
+    const byKey=new Map(groups.map(g=>[g.key,g]));
+    const out=[];
+    watchOrder.forEach(k=>{if(byKey.has(k)){out.push(byKey.get(k));byKey.delete(k);}});
+    byKey.forEach(g=>out.push(g));
+    watchOrder=out.map(g=>g.key);
+    saveWatchOrder();
+    return out;
+  }
   function renderWatchlist(){
     if(!watchlist)return;
     if(!data.length){watchlist.innerHTML='<div class="enemy-watch enemy-watch-empty">目前還沒有監測玩家。</div>';return;}
@@ -1313,13 +1330,29 @@ try{
       if(!map.has(pk)){map.set(pk,{key:pk,player:v.player,playerId:v.playerId,villages:[]});groups.push(map.get(pk));}
       map.get(pk).villages.push({v,idx});
     });
-    // 固定依「加入監測名單的順序」顯示，不因重新貼上的村莊順序改變。
-    watchlist.innerHTML=`<div class="enemy-watch"><div class="enemy-watch-head"><div><div class="enemy-watch-title">📌 快速查看監測玩家</div><div class="enemy-watch-sub">點玩家名稱即可跳到下方對應的村莊資料，不用一直往下滑。</div></div><div class="enemy-watch-sub">共 ${groups.length} 名玩家</div></div><div class="enemy-watch-list">${groups.map((g,gi)=>{const total=g.villages.reduce((sum,x)=>sum+stats(x.v).cur,0);return `<button type="button" class="enemy-watch-btn" data-watch="${gi}">👤 ${esc(g.player)} <span class="pop">${fmt(total)}</span></button>`;}).join('')}</div></div>`;
-    watchlist.querySelectorAll('[data-watch]').forEach(btn=>btn.addEventListener('click',()=>{
-      const gi=Number(btn.dataset.watch);
-      const target=$('enemyPlayer_'+gi);
-      if(target){target.scrollIntoView({behavior:'smooth',block:'start'});target.style.outline='2px solid #2f81f7';setTimeout(()=>target.style.outline='',900);}
-    }));
+    const ordered=orderedGroups(groups);
+    watchlist.innerHTML=`<div class="enemy-watch"><div class="enemy-watch-head"><div><div class="enemy-watch-title">📌 快速查看監測玩家</div><div class="enemy-watch-sub">拖曳玩家名稱可自訂順序；點擊玩家名稱即可跳到下方資料。</div></div><div style="display:flex;align-items:center;gap:8px"><div class="enemy-watch-sub">共 ${ordered.length} 名玩家</div><button type="button" class="enemy-watch-reset" id="enemyWatchReset">↺ 恢復自動順序</button></div></div><div class="enemy-watch-list" id="enemyWatchDragList">${ordered.map((g,gi)=>{const total=g.villages.reduce((sum,x)=>sum+stats(x.v).cur,0);return `<button type="button" class="enemy-watch-btn" draggable="true" data-watch="${gi}" data-watch-key="${esc(g.key)}"><span class="enemy-watch-drag">☷</span> 👤 ${esc(g.player)} <span class="pop">${fmt(total)}</span></button>`;}).join('')}</div><div class="enemy-watch-order-note">💡 拖曳 ☷ 可把最重要的敵人固定到最前面，順序會自動保存。</div></div>`;
+    const dragList=$('enemyWatchDragList');
+    let dragKey=null;
+    dragList.querySelectorAll('[data-watch]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const gi=Number(btn.dataset.watch);
+        const target=$('enemyPlayer_'+ordered[gi].key.replace(/[^a-zA-Z0-9_-]/g,'_'));
+        if(target){target.scrollIntoView({behavior:'smooth',block:'start'});target.style.outline='2px solid #2f81f7';setTimeout(()=>target.style.outline='',900);}
+      });
+      btn.addEventListener('dragstart',e=>{dragKey=btn.dataset.watchKey;btn.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragKey);});
+      btn.addEventListener('dragend',()=>{dragKey=null;btn.classList.remove('dragging');dragList.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));});
+      btn.addEventListener('dragover',e=>{e.preventDefault();if(btn.dataset.watchKey!==dragKey)btn.classList.add('drag-over');e.dataTransfer.dropEffect='move';});
+      btn.addEventListener('dragleave',()=>btn.classList.remove('drag-over'));
+      btn.addEventListener('drop',e=>{
+        e.preventDefault();btn.classList.remove('drag-over');
+        const from=watchOrder.indexOf(dragKey), to=watchOrder.indexOf(btn.dataset.watchKey);
+        if(from<0||to<0||from===to)return;
+        watchOrder.splice(from,1);watchOrder.splice(to,0,dragKey);saveWatchOrder();renderWatchlist();
+      });
+    });
+    const reset=$('enemyWatchReset');
+    reset?.addEventListener('click',()=>{watchOrder=ordered.map(g=>g.key);saveWatchOrder();watchOrder=[];try{localStorage.removeItem(WATCH_ORDER_KEY);}catch(e){}renderWatchlist();});
   }
   function renderList(){
     if(!data.length){list.innerHTML='<div class="enemy-empty">還沒有敵村紀錄。</div>';return;}
@@ -1335,7 +1368,8 @@ try{
       const total=g.villages.reduce((sum,x)=>sum+stats(x.v).cur,0);
       const latest=Math.max(...g.villages.map(x=>x.v.history?.[x.v.history.length-1]?.ts||0));
       const abnormal=g.villages.filter(x=>['red','yellow'].includes(statusInfo(x.v)[1])).length;
-      return `<div class="enemy-card" id="enemyPlayer_${gi}" style="margin-bottom:14px">
+      const playerAnchor=(g.key||`player-${gi}`).replace(/[^a-zA-Z0-9_-]/g,'_');
+      return `<div class="enemy-card" id="enemyPlayer_${playerAnchor}" style="margin-bottom:14px">
         <div class="enemy-head">
           <div><div class="enemy-name">👤 ${esc(g.player)} <span style="font-size:12px;font-weight:600">｜${g.villages.length} 座村莊</span></div>
           <div class="enemy-meta">${g.playerId?'玩家 ID '+esc(g.playerId)+'｜':''}目前總人口 ${fmt(total)}｜${latest?'最後更新 '+new Date(latest).toLocaleString('zh-TW',{hour12:false}):''}</div></div>
