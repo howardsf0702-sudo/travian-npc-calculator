@@ -1407,6 +1407,32 @@ try{
     save();paste.value='';preview.innerHTML='';status.textContent=`✅ 已解析並記錄 ${rows.length} 座村莊。相同玩家＋村名會更新原本紀錄，不會重複建立。`;render();
   });
   clearBtn.addEventListener('click',()=>{paste.value='';preview.innerHTML='';status.textContent='已清除貼上內容。';});
+  // V119：允許 Tampermonkey / Userscript 從 Travian 頁面透過 URL 直接匯入監控資料。
+  // 格式：?enemyImport=<encodeURIComponent(JSON.stringify([row,...]))>
+  (function importFromUrl(){
+    try{
+      const raw=new URLSearchParams(location.search).get('enemyImport');
+      if(!raw)return;
+      const rows=JSON.parse(raw);
+      if(!Array.isArray(rows)||!rows.length)return;
+      const now=Date.now(); let imported=0;
+      rows.forEach(r=>{
+        if(!r || !r.player || !Number.isFinite(Number(r.population)))return;
+        const k=keyOf(r.player,r.village||'未命名村莊');
+        let item=data.find(x=>x.key===k);
+        if(!item){item={key:k,player:r.player,village:r.village||'未命名村莊',history:[]};data.push(item);}
+        Object.assign(item,{player:r.player,village:r.village||'未命名村莊',role:r.role||'',coords:r.coords||'',tribe:r.tribe||'',alliance:r.alliance||'',distance:r.distance??null,villageId:r.villageId||'',playerId:r.playerId||'',allianceId:r.allianceId||'',resourceRatio:r.resourceRatio||'',dispatchUrl:r.dispatchUrl||item.dispatchUrl||'',mapUrl:r.mapUrl||item.mapUrl||''});
+        const last=item.history[item.history.length-1];
+        if(!last||last.pop!==Number(r.population))item.history.push({ts:now,pop:Number(r.population)});
+        item.history=item.history.slice(-60); imported++;
+      });
+      save();
+      status.textContent=`📡 已從 Travian 自動匯入 ${imported} 座村莊。`;
+      render();
+      // 匯入完成後清掉 query string，避免重新整理時重複匯入。
+      history.replaceState(null,'',location.pathname+location.hash);
+    }catch(e){ console.warn('Travian enemyImport failed',e); }
+  })();
   render();
 })();
 // ==================== V85 多兵種訓練計算機 ====================
