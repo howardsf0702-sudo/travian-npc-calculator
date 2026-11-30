@@ -236,7 +236,7 @@ body:not(.light-mode) .train-breakdown th,body:not(.light-mode) .train-breakdown
 </style>
 
 <style>
-/* V86 敵村人口監控 */
+/* V109 敵村人口監控 */
 .enemy-card{border:1px solid #d9e2ea;border-radius:14px;padding:12px;margin:10px 0;background:#fff}
 .enemy-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .enemy-name{font-size:17px;font-weight:800}.enemy-meta{font-size:12px;color:#667085}
@@ -285,7 +285,7 @@ body.light-mode .train-history-head,body.light-mode .train-history-res{color:#66
 <button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V86</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V107</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -1141,16 +1141,16 @@ try{
 
 
 <script>
-// ==================== V96 敵村人口監控：同一玩家集中管理多村 ====================
+// ==================== V116 敵村人口監控：修正 Unicode 負號座標 ====================
 (function(){
-  const KEY='travianEnemyPopulationV96';
+  const KEY='travianEnemyPopulationV99';
   const $=id=>document.getElementById(id);
   const paste=$('enemyPaste'), parseBtn=$('enemyParse'), clearBtn=$('enemyClearPaste');
   const list=$('enemyList'), overview=$('enemyOverview'), status=$('enemyStatus'), preview=$('enemyParsedPreview');
   if(!paste||!parseBtn||!clearBtn||!list||!overview)return;
   let data=[];
   try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[];}catch(e){data=[];}
-  if(!data.length){try{const legacy=JSON.parse(localStorage.getItem('travianEnemyPopulationV92')||'[]');if(Array.isArray(legacy)&&legacy.length)data=legacy;}catch(e){}}
+  if(!data.length){for(const legacyKey of ['travianEnemyPopulationV98','travianEnemyPopulationV97','travianEnemyPopulationV96','travianEnemyPopulationV92']){try{const legacy=JSON.parse(localStorage.getItem(legacyKey)||'[]');if(Array.isArray(legacy)&&legacy.length){data=legacy;break;}}catch(e){}}}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}};
   const fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
   const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -1196,8 +1196,19 @@ try{
       }
 
       let village=heading, coords='';
-      const cm=heading.match(/\(\s*(-?\d+)\s*[|｜]\s*(-?\d+)\s*\)\s*$/);
-      if(cm){ coords=`${cm[1]}|${cm[2]}`; village=heading.slice(0,cm.index).trim(); }
+      // Travian 複製文字可能在座標附近插入不可見的 Unicode / 雙向文字，
+      // 因此不要要求座標一定位於標題最後；直接從整段區塊抓第一組 (X|Y)。
+      // Travian 複製的負號常是 Unicode U+2212「−」，不是 ASCII '-'。
+      // 先統一所有常見負號，再抓座標，避免 -14 被解析成 14。
+      const coordBlock=block
+        .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'')
+        .replace(/[−﹣－–—]/g,'-');
+      const cm=coordBlock.match(/(?:\(\s*)?(-?\d+)\s*[|｜]\s*(-?\d+)(?:\s*\))?/);
+      if(cm){
+        coords=`${cm[1]}|${cm[2]}`;
+        const hm=heading.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').match(/\(\s*-?\d+\s*[|｜]\s*-?\d+\s*\)\s*$/);
+        if(hm) village=heading.replace(hm[0],'').trim();
+      }
       const roleMatch=village.match(/\(([^()]*)\)\s*$/);
       const role=(roleMatch?.[1]||'').trim();
       if(roleMatch) village=village.slice(0,roleMatch.index).trim();
@@ -1215,6 +1226,16 @@ try{
       const playerId=pidm?pidm[1]:'';
       const aidm=block.match(/alliance\/(\d+)/i);
       const allianceId=aidm?aidm[1]:'';
+      const dispatchm=block.match(/https?:\/\/[^\s)]+\/building\?id=16[^\s)]*targetMapId=(\d+)/i);
+      const dispatchUrl=dispatchm?dispatchm[0].replace(/\\/g,''):'';
+      // 地圖網址：Travian 複製 Markdown 時可能把 & 變成 \&，因此同時支援兩種格式。
+      const mapm=block.match(/https?:\/\/[^\s)]+\/map\?x=([^&\s\\]+)(?:\\?&|&|\\?&amp;|&amp;)y=([^\s)]+)/i);
+      let mapUrl=mapm?mapm[0].replace(/\\/g,'').replace(/&amp;/g,'&'):'';
+      // 若原始文字沒有保留地圖連結，只要有座標就直接組出 Asia 21 x2 地圖網址。
+      if(!mapUrl && coords){
+        const [mx,my]=coords.split('|');
+        mapUrl=`https://ts21.x2.asia.travian.com/map?x=${encodeURIComponent(mx)}&y=${encodeURIComponent(my)}`;
+      }
       let resourceRatio='';
       const rm=block.match(/\|\s*([^\n|]+)\s*\|\s*([^\n|]+)\s*\|\s*([^\n|]+)\s*\|\s*([^\n|]+)\s*\|/);
       if(rm && rm.slice(1,5).every(x=>/^\s*\d+\s*$/.test(x))) resourceRatio=rm.slice(1,5).map(x=>clean(x)).join(':');
@@ -1222,7 +1243,7 @@ try{
       // 村名／持有人／人口三者只要成立，就視為有效資料。
       if(player && Number.isFinite(population)){
         if(!village) village='未命名村莊';
-        out.push({player,village,role,coords,tribe,alliance,population,distance,villageId,playerId,allianceId,resourceRatio});
+        out.push({player,village,role,coords,tribe,alliance,population,distance,villageId,playerId,allianceId,resourceRatio,dispatchUrl,mapUrl});
       }
     }
     return out;
@@ -1240,6 +1261,34 @@ try{
     const ranked=data.map(v=>({v,s:stats(v)})).sort((a,b)=>b.s.d7-a.s.d7).slice(0,5);
     const totalPop=data.reduce((sum,v)=>sum+stats(v).cur,0);
     overview.innerHTML=`<div class="enemy-grid"><div class="enemy-metric"><div class="k">監控玩家</div><div class="v">${players.length}</div></div><div class="enemy-metric"><div class="k">監控村莊</div><div class="v">${data.length}</div></div><div class="enemy-metric"><div class="k">目前總人口</div><div class="v">${fmt(totalPop)}</div></div><div class="enemy-metric"><div class="k">異常發展村</div><div class="v">${data.filter(v=>['red','yellow'].includes(statusInfo(v)[1])).length}</div></div></div><div class="enemy-rank"><b>📈 7日人口增加排行</b><br>${ranked.map((x,i)=>`${i+1}. ${esc(x.v.player)}｜${esc(x.v.village)}：${x.s.d7>=0?'▲':'▼'} ${fmt(Math.abs(x.s.d7))}`).join('<br>')}</div>`;
+  }
+  function openEnemyDispatchPage(v){
+    const base="https://ts21.x2.asia.travian.com";
+    // 先讀已保存座標；若舊紀錄沒有 coords，從 mapUrl 再反推一次。
+    // 優先從 Travian 原始地圖網址取得座標，因為它保留真正的正負號。
+    let m=null;
+    if(v?.mapUrl){
+      const mapText=String(v.mapUrl)
+        .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'')
+        .replace(/[−﹣－–—]/g,'-');
+      const mm=mapText.match(/[?&]x=(-?\d+)[^#]*[?&]y=(-?\d+)/i);
+      if(mm) m=[null,mm[1],mm[2]];
+    }
+    if(!m){
+      const c=String(v?.coords||'')
+        .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'')
+        .replace(/[−﹣－–—]/g,'-').trim();
+      m=c.match(/(-?\d+)\s*[|｜]\s*(-?\d+)/);
+    }
+    if(!m){ alert("這座村莊沒有可用的座標。請重新貼上 Travian 村莊資訊。"); return; }
+    const params=new URLSearchParams();
+    params.set("id","39");
+    params.set("tt","2");
+    params.set("x",m[1]);
+    params.set("y",m[2]);
+    params.set("eventType","4");
+    const url=`${base}/build.php?${params.toString()}`;
+    window.open(url,"_blank");
   }
   function renderList(){
     if(!data.length){list.innerHTML='<div class="enemy-empty">還沒有敵村紀錄。</div>';return;}
@@ -1270,11 +1319,13 @@ try{
             <div class="${si[1]==='red'?'enemy-down':si[1]==='blue'?'enemy-up':'enemy-flat'}"><b>${si[0]}</b></div></div>
             <div class="enemy-grid"><div class="enemy-metric"><div class="k">目前人口</div><div class="v">${fmt(s.cur)}</div></div><div class="enemy-metric"><div class="k">24h</div><div class="v ${s.d1>0?'enemy-up':s.d1<0?'enemy-down':''}">${s.d1>=0?'▲':'▼'} ${fmt(Math.abs(s.d1))}</div></div><div class="enemy-metric"><div class="k">3日</div><div class="v ${s.d3>0?'enemy-up':s.d3<0?'enemy-down':''}">${s.d3>=0?'▲':'▼'} ${fmt(Math.abs(s.d3))}</div></div><div class="enemy-metric"><div class="k">7日</div><div class="v ${s.d7>0?'enemy-up':s.d7<0?'enemy-down':''}">${s.d7>=0?'▲':'▼'} ${fmt(Math.abs(s.d7))}</div></div></div>
             ${si[1]?`<div class="enemy-alert ${si[1]}">${si[0]}：人口變化只是發展訊號，不能單獨證明爆兵或出兵。</div>`:''}
-            <div class="enemy-actions"><button class="secondary enemy-mini" data-view="${idx}">📜 查看歷史</button><button class="secondary enemy-mini" data-delete="${idx}">🗑️ 刪除村莊</button></div><div id="enemyHist_${idx}" style="display:none"></div>
+            <div class="enemy-actions"><button class="enemy-mini dispatch-btn" type="button" data-dispatch="${idx}" style="width:auto!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important;background:#1f6feb!important;color:#fff!important;cursor:pointer">⚔️ 發兵</button><button class="secondary enemy-mini" data-view="${idx}">📜 查看歷史</button><button class="secondary enemy-mini" data-delete="${idx}">🗑️ 刪除村莊</button></div><div id="enemyHist_${idx}" style="display:none"></div>
           </div>`;
         }).join('')}
       </div>`;
     }).join('');
+    list.querySelectorAll('[data-map]').forEach(btn=>btn.addEventListener('click',()=>{const v=data[Number(btn.dataset.map)];if(v?.mapUrl)window.open(v.mapUrl,'_blank');}));
+    list.querySelectorAll('[data-dispatch]').forEach(btn=>btn.addEventListener('click',()=>openEnemyDispatchPage(data[Number(btn.dataset.dispatch)])));
     list.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.view),box=$('enemyHist_'+i);if(box.style.display==='none'){box.style.display='block';box.innerHTML=`<table class="enemy-table"><thead><tr><th>時間</th><th>人口</th><th>變化</th></tr></thead><tbody>${(data[i].history||[]).slice().reverse().map((x,j,a)=>{const prev=a[j+1]?.pop,d=prev==null?null:x.pop-prev;return `<tr><td>${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</td><td>${fmt(x.pop)}</td><td class="${d>0?'enemy-up':d<0?'enemy-down':''}">${d==null?'—':(d>=0?'▲ ':'▼ ')+fmt(Math.abs(d))}</td></tr>`}).join('')}</tbody></table>`;btn.textContent='🔼 收起歷史';}else{box.style.display='none';btn.textContent='📜 查看歷史';}}));
     list.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(confirm('確定刪除這座村莊的全部人口歷史？')){data.splice(Number(btn.dataset.delete),1);save();render();}}));
   }
@@ -1287,8 +1338,8 @@ try{
     const rows=parseVillages(paste.value);
     if(!rows.length){status.textContent='⚠️ 沒有辨識到完整的村莊資料。請把 Travian 村莊資訊整段貼上。';preview.innerHTML='';return;}
     const now=Date.now();
-    rows.forEach(r=>{const k=keyOf(r.player,r.village);let item=data.find(x=>x.key===k);if(!item){item={key:k,player:r.player,village:r.village,history:[]};data.push(item);}Object.assign(item,{player:r.player,village:r.village,role:r.role,coords:r.coords,tribe:r.tribe,alliance:r.alliance,distance:r.distance,villageId:r.villageId,playerId:r.playerId,allianceId:r.allianceId,resourceRatio:r.resourceRatio});const last=item.history[item.history.length-1];if(!last||last.pop!==r.population)item.history.push({ts:now,pop:r.population});item.history=item.history.slice(-60);});
-    save();previewParsed(rows);status.textContent=`✅ 已解析並記錄 ${rows.length} 座村莊。相同玩家＋村名會更新原本紀錄，不會重複建立。`;render();
+    rows.forEach(r=>{const k=keyOf(r.player,r.village);let item=data.find(x=>x.key===k);if(!item){item={key:k,player:r.player,village:r.village,history:[]};data.push(item);}Object.assign(item,{player:r.player,village:r.village,role:r.role,coords:r.coords,tribe:r.tribe,alliance:r.alliance,distance:r.distance,villageId:r.villageId,playerId:r.playerId,allianceId:r.allianceId,resourceRatio:r.resourceRatio,dispatchUrl:r.dispatchUrl||item.dispatchUrl||'',mapUrl:r.mapUrl||item.mapUrl||''});const last=item.history[item.history.length-1];if(!last||last.pop!==r.population)item.history.push({ts:now,pop:r.population});item.history=item.history.slice(-60);});
+    save();paste.value='';preview.innerHTML='';status.textContent=`✅ 已解析並記錄 ${rows.length} 座村莊。相同玩家＋村名會更新原本紀錄，不會重複建立。`;render();
   });
   clearBtn.addEventListener('click',()=>{paste.value='';preview.innerHTML='';status.textContent='已清除貼上內容。';});
   render();
