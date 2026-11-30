@@ -246,7 +246,7 @@ body:not(.light-mode) .train-breakdown th,body:not(.light-mode) .train-breakdown
 .enemy-form{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:8px;align-items:end}
 .enemy-form label{font-size:11px;color:#667085;display:block;margin-bottom:4px}.enemy-form input{width:100%;box-sizing:border-box}
 .enemy-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}.enemy-table th,.enemy-table td{padding:7px 5px;border-top:1px solid #e5e9ed;text-align:right;white-space:nowrap}.enemy-table th:first-child,.enemy-table td:first-child{text-align:left}
-.enemy-chart{width:100%;height:180px;display:block;margin-top:8px}.enemy-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.enemy-mini{width:auto!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
+.enemy-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.enemy-mini{width:auto!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
 .enemy-alert{font-size:12px;font-weight:700;margin-top:8px;padding:7px 9px;border-radius:9px;background:#fff4e5;color:#9a6700}.enemy-alert.red{background:#fef3f2;color:#b42318}.enemy-alert.blue{background:#eff8ff;color:#175cd3}
 .enemy-empty{text-align:center;color:#667085;padding:22px 10px}.enemy-rank{font-size:12px;color:#667085;margin-top:8px}
 body:not(.light-mode) .enemy-card{background:#111a23;border-color:#334455;color:#e6edf3}.body:not(.light-mode){}
@@ -1107,15 +1107,14 @@ try{
 <div class="tool-page" id="enemyPage">
 <section class="card">
 <div class="title">🎯 敵村人口監控</div>
-<div class="small" style="margin:-4px 0 10px;color:#667085">輸入敵人的村莊人口，每次更新會自動留下歷史紀錄，方便觀察發展速度與異常變化。</div>
-<div class="enemy-form">
-  <div><label>玩家名稱</label><input id="enemyPlayer" type="text" placeholder="例如 Giselle"></div>
-  <div><label>村莊名稱</label><input id="enemyVillage" type="text" placeholder="例如 01 Palazzo"></div>
-  <div><label>目前人口</label><input id="enemyPop" type="number" min="0" step="1" inputmode="numeric" placeholder="例如 1024"></div>
-  <div><label>備註（選填）</label><input id="enemyNote" type="text" placeholder="例如 主村／15C"></div>
-  <button id="enemyAdd" type="button">📌 記錄人口</button>
+<div class="small" style="margin:-4px 0 10px;color:#667085">把 Travian 村莊資訊整段貼進來，系統會自動抓取需要的情報並建立／更新紀錄。</div>
+<textarea id="enemyPaste" style="width:100%;min-height:230px;resize:vertical;padding:12px;border:2px dashed #41627f;border-radius:14px;background:#0f161e;color:inherit;line-height:1.5" placeholder="把 Travian 村莊資訊貼在這裡…"></textarea>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+  <button id="enemyParse" type="button" style="flex:1;min-width:180px">📋 解析並記錄</button>
+  <button id="enemyClearPaste" type="button" class="secondary" style="flex:1;min-width:120px">🗑️ 清除</button>
 </div>
 <div class="small" id="enemyStatus" style="margin-top:8px"></div>
+<div id="enemyParsedPreview" style="margin-top:10px"></div>
 </section>
 <section class="card">
 <div class="title">📊 監控總覽</div>
@@ -1123,7 +1122,7 @@ try{
 </section>
 <section class="card">
 <div class="title">👤 敵人／村莊列表</div>
-<div class="small" style="margin:-4px 0 8px;color:#667085">點「查看」可看該村完整人口歷史；資料只保存在這台裝置的瀏覽器。</div>
+<div class="small" style="margin:-4px 0 8px;color:#667085">系統會保留每座村的歷史人口，以純文字方式記錄，並自動計算 24 小時／3 日／7 日變化。</div>
 <div id="enemyList"></div>
 </section>
 </div>
@@ -1142,86 +1141,158 @@ try{
 
 
 <script>
-// ==================== V86 敵村人口監控 ====================
+// ==================== V96 敵村人口監控：同一玩家集中管理多村 ====================
 (function(){
-  const KEY='travianEnemyPopulationV86';
+  const KEY='travianEnemyPopulationV96';
   const $=id=>document.getElementById(id);
-  const player=$('enemyPlayer'), village=$('enemyVillage'), pop=$('enemyPop'), note=$('enemyNote');
-  const list=$('enemyList'), overview=$('enemyOverview'), status=$('enemyStatus');
-  if(!player||!village||!pop||!list||!overview)return;
+  const paste=$('enemyPaste'), parseBtn=$('enemyParse'), clearBtn=$('enemyClearPaste');
+  const list=$('enemyList'), overview=$('enemyOverview'), status=$('enemyStatus'), preview=$('enemyParsedPreview');
+  if(!paste||!parseBtn||!clearBtn||!list||!overview)return;
   let data=[];
-  try{data=JSON.parse(localStorage.getItem(KEY)||'[]'); if(!Array.isArray(data))data=[];}catch(e){data=[];}
+  try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[];}catch(e){data=[];}
+  if(!data.length){try{const legacy=JSON.parse(localStorage.getItem('travianEnemyPopulationV92')||'[]');if(Array.isArray(legacy)&&legacy.length)data=legacy;}catch(e){}}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}};
-  const fmt=n=>Math.round(n||0).toLocaleString('zh-TW');
+  const fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
   const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  function keyOf(p,v){return p.trim().toLowerCase()+'||'+v.trim().toLowerCase();}
-  function getVillage(k){return data.find(x=>x.key===k);}
+  const clean=s=>String(s||'').replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'').replace(/\\/g,'').trim();
+  function keyOf(player,village){return clean(player).toLowerCase()+'||'+clean(village).toLowerCase();}
+  function normalizeBlock(b){return clean(b).replace(/\r/g,'');}
+  function parseVillages(raw){
+    // V95：不再依賴「# 村名」才能解析。Travian 複製內容只要包含
+    // 持有人／人口等欄位即可辨識；同時處理方向控制字元、全形分隔符與 Markdown。
+    raw=normalizeBlock(raw);
+    const headingMatches=[...raw.matchAll(/(?:^|\n)\s*#\s*([^\n]+)$/gm)];
+    let blocks=[];
+    if(headingMatches.length){
+      for(let i=0;i<headingMatches.length;i++){
+        const start=headingMatches[i].index+(headingMatches[i][0].startsWith('\n')?1:0);
+        const end=i+1<headingMatches.length?headingMatches[i+1].index:raw.length;
+        blocks.push(raw.slice(start,end));
+      }
+    }else{
+      blocks=[raw];
+    }
+
+    const cleanField=x=>clean(x)
+      .replace(/\[\*\*(.*?)\*\*\]\([^)]*\)/g,'$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
+      .replace(/\*\*(.*?)\*\*/g,'$1')
+      .trim();
+    const get=(block,label)=>{
+      const re=new RegExp('(?:^|\\n)\\s*'+label+'\\s*[:：]\\s*([^\\n]+)','im');
+      const m=block.match(re); return m?cleanField(m[1]):'';
+    };
+    const out=[];
+
+    for(const block0 of blocks){
+      const block=normalizeBlock(block0);
+      let heading=(block.match(/^#\s*(.+)$/m)||[])[1]||'';
+      heading=cleanField(heading).replace(/[−﹣－–—]/g,'-');
+
+      // 若標題被 Travian 複製流程吃掉，從整段文字第一個有效行補抓村名。
+      if(!heading){
+        const first=block.split('\n').map(x=>clean(x).trim()).find(x=>x && !/^(派遣部隊|派遣商人|加入掠奪清單|資源分配|種族|公會|持有人|人口|距離)/.test(x));
+        if(first && !/^(中心地圖|顯示村莊報告)$/.test(first)) heading=first;
+      }
+
+      let village=heading, coords='';
+      const cm=heading.match(/\(\s*(-?\d+)\s*[|｜]\s*(-?\d+)\s*\)\s*$/);
+      if(cm){ coords=`${cm[1]}|${cm[2]}`; village=heading.slice(0,cm.index).trim(); }
+      const roleMatch=village.match(/\(([^()]*)\)\s*$/);
+      const role=(roleMatch?.[1]||'').trim();
+      if(roleMatch) village=village.slice(0,roleMatch.index).trim();
+
+      const tribe=get(block,'種族');
+      const alliance=get(block,'公會');
+      const player=get(block,'持有人');
+      const popm=block.match(/(?:^|\n)\s*人口\s*[:：]\s*(?:\*\*\s*)?([0-9][0-9,]*)/i);
+      const population=popm?parseInt(popm[1].replace(/,/g,''),10):NaN;
+      const distm=block.match(/距離\s*[:：]\s*(?:\*\*\s*)?([0-9.]+)\s*資源田/i);
+      const distance=distm?Number(distm[1]):null;
+      const vidm=block.match(/report\/overview\?villageId=(\d+)/i);
+      const villageId=vidm?vidm[1]:'';
+      const pidm=block.match(/profile\/(\d+)/i);
+      const playerId=pidm?pidm[1]:'';
+      const aidm=block.match(/alliance\/(\d+)/i);
+      const allianceId=aidm?aidm[1]:'';
+      let resourceRatio='';
+      const rm=block.match(/\|\s*([^\n|]+)\s*\|\s*([^\n|]+)\s*\|\s*([^\n|]+)\s*\|\s*([^\n|]+)\s*\|/);
+      if(rm && rm.slice(1,5).every(x=>/^\s*\d+\s*$/.test(x))) resourceRatio=rm.slice(1,5).map(x=>clean(x)).join(':');
+
+      // 村名／持有人／人口三者只要成立，就視為有效資料。
+      if(player && Number.isFinite(population)){
+        if(!village) village='未命名村莊';
+        out.push({player,village,role,coords,tribe,alliance,population,distance,villageId,playerId,allianceId,resourceRatio});
+      }
+    }
+    return out;
+  }
   function stats(v){
-    const h=v.history||[]; if(!h.length)return {cur:0,d1:0,d3:0,d7:0,avg7:0};
+    const h=v.history||[];if(!h.length)return{cur:0,d1:0,d3:0,d7:0};
     const cur=h[h.length-1].pop;
-    const diff=(days)=>{const cutoff=Date.now()-days*86400000; let old=null; for(let i=h.length-1;i>=0;i--){if(h[i].ts<=cutoff){old=h[i];break;}} return old?cur-old.pop:0;};
-    const cutoff=Date.now()-7*86400000; const recent=h.filter(x=>x.ts>=cutoff); const avg7=recent.length>1?recent.reduce((a,b,i)=>i?a+(b.pop-recent[i-1].pop):a,0)/(recent.length-1):0;
-    return {cur,d1:diff(1),d3:diff(3),d7:diff(7),avg7};
+    const diff=days=>{const cut=Date.now()-days*86400000;for(let i=h.length-1;i>=0;i--)if(h[i].ts<=cut)return cur-h[i].pop;return 0;};
+    return{cur,d1:diff(1),d3:diff(3),d7:diff(7)};
   }
-  function statusInfo(v){
-    const s=stats(v), base=Math.max(1,Math.abs(s.avg7));
-    if(s.d1>=50 || s.d7>=100)return ['🔴 高速成長','red'];
-    if(s.d1>=25 || s.d7>=50 || (s.d1>0 && s.d1>base*1.8))return ['🟡 發展加速',''];
-    if(s.d1<0)return ['🔵 人口下降','blue'];
-    return ['🟢 正常',''];
-  }
+  function statusInfo(v){const s=stats(v);if(s.d1>=50||s.d7>=100)return['🔴 高速成長','red'];if(s.d1>=25||s.d7>=50)return['🟡 發展加速','yellow'];if(s.d1<0)return['🔵 人口下降','blue'];return['🟢 正常',''];}
   function renderOverview(){
-    if(!data.length){overview.innerHTML='<div class="enemy-empty">目前還沒有監控資料。先在上方輸入一個敵村人口吧。</div>';return;}
+    if(!data.length){overview.innerHTML='<div class="enemy-empty">目前還沒有監控資料。把 Travian 村莊資訊貼上並解析即可。</div>';return;}
+    const players=[...new Set(data.map(x=>clean(x.player).toLowerCase()))];
     const ranked=data.map(v=>({v,s:stats(v)})).sort((a,b)=>b.s.d7-a.s.d7).slice(0,5);
-    overview.innerHTML=`<div class="enemy-grid">
-      <div class="enemy-metric"><div class="k">監控玩家</div><div class="v">${new Set(data.map(x=>x.player)).size}</div></div>
-      <div class="enemy-metric"><div class="k">監控村莊</div><div class="v">${data.length}</div></div>
-      <div class="enemy-metric"><div class="k">今日有更新</div><div class="v">${data.filter(v=>{const t=v.history?.[v.history.length-1]?.ts||0;return Date.now()-t<86400000;}).length}</div></div>
-      <div class="enemy-metric"><div class="k">異常發展</div><div class="v">${data.filter(v=>statusInfo(v)[1]==='red'||statusInfo(v)[0].includes('加速')).length}</div></div>
-    </div>
-    <div class="enemy-rank"><b>📈 7日人口增加排行</b><br>${ranked.map((x,i)=>`${i+1}. ${esc(x.v.player)}｜${esc(x.v.village)}：${x.s.d7>=0?'▲':'▼'} ${fmt(Math.abs(x.s.d7))}`).join('<br>')}</div>`;
-  }
-  function draw(canvas,h){
-    const ctx=canvas.getContext('2d'), dpr=window.devicePixelRatio||1, w=canvas.clientWidth||600, hpx=canvas.clientHeight||180;
-    canvas.width=w*dpr;canvas.height=hpx*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,hpx);
-    if(!h.length)return;
-    const vals=h.map(x=>x.pop), min=Math.min(...vals), max=Math.max(...vals), pad=18, span=Math.max(1,max-min);
-    ctx.strokeStyle=getComputedStyle(document.body).color;ctx.globalAlpha=.16;ctx.beginPath();ctx.moveTo(pad,pad);ctx.lineTo(pad,hpx-pad);ctx.lineTo(w-pad,hpx-pad);ctx.stroke();ctx.globalAlpha=1;
-    ctx.beginPath();h.forEach((x,i)=>{const xx=pad+(w-pad*2)*(i/Math.max(1,h.length-1));const yy=hpx-pad-(hpx-pad*2)*(x.pop-min)/span;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.strokeStyle='#3b82f6';ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle=getComputedStyle(document.body).color;ctx.font='11px sans-serif';ctx.fillText(fmt(max),pad+4,12);ctx.fillText(fmt(min),pad+4,hpx-4);
+    const totalPop=data.reduce((sum,v)=>sum+stats(v).cur,0);
+    overview.innerHTML=`<div class="enemy-grid"><div class="enemy-metric"><div class="k">監控玩家</div><div class="v">${players.length}</div></div><div class="enemy-metric"><div class="k">監控村莊</div><div class="v">${data.length}</div></div><div class="enemy-metric"><div class="k">目前總人口</div><div class="v">${fmt(totalPop)}</div></div><div class="enemy-metric"><div class="k">異常發展村</div><div class="v">${data.filter(v=>['red','yellow'].includes(statusInfo(v)[1])).length}</div></div></div><div class="enemy-rank"><b>📈 7日人口增加排行</b><br>${ranked.map((x,i)=>`${i+1}. ${esc(x.v.player)}｜${esc(x.v.village)}：${x.s.d7>=0?'▲':'▼'} ${fmt(Math.abs(x.s.d7))}`).join('<br>')}</div>`;
   }
   function renderList(){
     if(!data.length){list.innerHTML='<div class="enemy-empty">還沒有敵村紀錄。</div>';return;}
-    list.innerHTML=data.map((v,idx)=>{
-      const s=stats(v), si=statusInfo(v), last=v.history?.[v.history.length-1];
-      return `<div class="enemy-card">
-        <div class="enemy-head"><div><div class="enemy-name">🎯 ${esc(v.player)} <span style="font-size:12px;font-weight:600">｜${esc(v.village)}</span></div><div class="enemy-meta">${esc(v.note||'')} ${last?'｜最後更新 '+new Date(last.ts).toLocaleString('zh-TW',{hour12:false}):''}</div></div><div class="${si[1]==='red'?'enemy-down':si[1]==='blue'?'enemy-up':'enemy-flat'}"><b>${si[0]}</b></div></div>
-        <div class="enemy-grid"><div class="enemy-metric"><div class="k">目前人口</div><div class="v">${fmt(s.cur)}</div></div><div class="enemy-metric"><div class="k">24h</div><div class="v ${s.d1>0?'enemy-up':s.d1<0?'enemy-down':''}">${s.d1>=0?'▲':'▼'} ${fmt(Math.abs(s.d1))}</div></div><div class="enemy-metric"><div class="k">3日</div><div class="v ${s.d3>0?'enemy-up':s.d3<0?'enemy-down':''}">${s.d3>=0?'▲':'▼'} ${fmt(Math.abs(s.d3))}</div></div><div class="enemy-metric"><div class="k">7日</div><div class="v ${s.d7>0?'enemy-up':s.d7<0?'enemy-down':''}">${s.d7>=0?'▲':'▼'} ${fmt(Math.abs(s.d7))}</div></div></div>
-        ${si[1]?`<div class="enemy-alert ${si[1]}">${si[0]}：${s.d1>0?'最近人口增加速度值得注意。':'近期人口有下降紀錄。'} 人口資料本身不能直接證明爆兵或出兵。</div>`:''}
-        <canvas class="enemy-chart" id="enemyChart_${idx}"></canvas>
-        <div class="enemy-actions"><button class="secondary enemy-mini" data-view="${idx}">📜 查看歷史</button><button class="secondary enemy-mini" data-delete="${idx}">🗑️ 刪除村莊</button></div>
-        <div id="enemyHist_${idx}" style="display:none"></div>
+    // 同一玩家的不同村莊集中在同一張玩家卡片內；每座村莊仍保留自己的歷史人口。
+    const groups=[];
+    const map=new Map();
+    data.forEach((v,idx)=>{
+      const pk=(v.playerId?`id:${v.playerId}`:`name:${clean(v.player).toLowerCase()}`);
+      if(!map.has(pk)){const g={player:v.player,playerId:v.playerId,villages:[]};map.set(pk,g);groups.push(g);}
+      map.get(pk).villages.push({v,idx});
+    });
+    list.innerHTML=groups.map((g,gi)=>{
+      const total=g.villages.reduce((sum,x)=>sum+stats(x.v).cur,0);
+      const latest=Math.max(...g.villages.map(x=>x.v.history?.[x.v.history.length-1]?.ts||0));
+      const abnormal=g.villages.filter(x=>['red','yellow'].includes(statusInfo(x.v)[1])).length;
+      return `<div class="enemy-card" style="margin-bottom:14px">
+        <div class="enemy-head">
+          <div><div class="enemy-name">👤 ${esc(g.player)} <span style="font-size:12px;font-weight:600">｜${g.villages.length} 座村莊</span></div>
+          <div class="enemy-meta">${g.playerId?'玩家 ID '+esc(g.playerId)+'｜':''}目前總人口 ${fmt(total)}｜${latest?'最後更新 '+new Date(latest).toLocaleString('zh-TW',{hour12:false}):''}</div></div>
+          <div class="enemy-flat"><b>${abnormal?`🚨 ${abnormal} 座異常發展`:'🟢 監控中'}</b></div>
+        </div>
+        <div class="enemy-rank" style="margin-top:10px"><b>🏰 村莊</b></div>
+        ${g.villages.map(({v,idx})=>{
+          const s=stats(v),si=statusInfo(v),last=v.history?.[v.history.length-1];
+          return `<div class="enemy-card" style="margin-top:8px;background:transparent">
+            <div class="enemy-head"><div><div class="enemy-name">🏰 ${esc(v.village)} ${v.role?'｜'+esc(v.role):''}</div>
+            <div class="enemy-meta">${esc([v.coords,v.tribe,v.alliance,v.distance!=null?'距離 '+v.distance:v.resourceRatio?'資源 '+v.resourceRatio:''].filter(Boolean).join('｜'))}${last?'｜最後更新 '+new Date(last.ts).toLocaleString('zh-TW',{hour12:false}):''}</div></div>
+            <div class="${si[1]==='red'?'enemy-down':si[1]==='blue'?'enemy-up':'enemy-flat'}"><b>${si[0]}</b></div></div>
+            <div class="enemy-grid"><div class="enemy-metric"><div class="k">目前人口</div><div class="v">${fmt(s.cur)}</div></div><div class="enemy-metric"><div class="k">24h</div><div class="v ${s.d1>0?'enemy-up':s.d1<0?'enemy-down':''}">${s.d1>=0?'▲':'▼'} ${fmt(Math.abs(s.d1))}</div></div><div class="enemy-metric"><div class="k">3日</div><div class="v ${s.d3>0?'enemy-up':s.d3<0?'enemy-down':''}">${s.d3>=0?'▲':'▼'} ${fmt(Math.abs(s.d3))}</div></div><div class="enemy-metric"><div class="k">7日</div><div class="v ${s.d7>0?'enemy-up':s.d7<0?'enemy-down':''}">${s.d7>=0?'▲':'▼'} ${fmt(Math.abs(s.d7))}</div></div></div>
+            ${si[1]?`<div class="enemy-alert ${si[1]}">${si[0]}：人口變化只是發展訊號，不能單獨證明爆兵或出兵。</div>`:''}
+            <div class="enemy-actions"><button class="secondary enemy-mini" data-view="${idx}">📜 查看歷史</button><button class="secondary enemy-mini" data-delete="${idx}">🗑️ 刪除村莊</button></div><div id="enemyHist_${idx}" style="display:none"></div>
+          </div>`;
+        }).join('')}
       </div>`;
     }).join('');
-    data.forEach((v,i)=>{const c=$('enemyChart_'+i); if(c)draw(c,v.history||[]);});
-    list.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{
-      const i=Number(btn.dataset.view), box=$('enemyHist_'+i); if(box.style.display==='none'){box.style.display='block';box.innerHTML=`<table class="enemy-table"><thead><tr><th>時間</th><th>人口</th><th>變化</th></tr></thead><tbody>${(data[i].history||[]).slice().reverse().map((x,j,a)=>{const prev=a[j+1]?.pop;const d=prev==null?null:x.pop-prev;return `<tr><td>${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</td><td>${fmt(x.pop)}</td><td class="${d>0?'enemy-up':d<0?'enemy-down':''}">${d==null?'—':(d>=0?'▲ ':'▼ ')+fmt(Math.abs(d))}</td></tr>`}).join('')}</tbody></table>`;btn.textContent='🔼 收起歷史';}else{box.style.display='none';btn.textContent='📜 查看歷史';}}));
+    list.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.view),box=$('enemyHist_'+i);if(box.style.display==='none'){box.style.display='block';box.innerHTML=`<table class="enemy-table"><thead><tr><th>時間</th><th>人口</th><th>變化</th></tr></thead><tbody>${(data[i].history||[]).slice().reverse().map((x,j,a)=>{const prev=a[j+1]?.pop,d=prev==null?null:x.pop-prev;return `<tr><td>${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</td><td>${fmt(x.pop)}</td><td class="${d>0?'enemy-up':d<0?'enemy-down':''}">${d==null?'—':(d>=0?'▲ ':'▼ ')+fmt(Math.abs(d))}</td></tr>`}).join('')}</tbody></table>`;btn.textContent='🔼 收起歷史';}else{box.style.display='none';btn.textContent='📜 查看歷史';}}));
     list.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(confirm('確定刪除這座村莊的全部人口歷史？')){data.splice(Number(btn.dataset.delete),1);save();render();}}));
   }
   function render(){renderOverview();renderList();}
-  $('enemyAdd').addEventListener('click',()=>{
-    const p=player.value.trim(),v=village.value.trim(),n=note.value.trim(),num=Math.floor(Number(pop.value));
-    if(!p||!v||!Number.isFinite(num)||num<0){status.textContent='⚠️ 請至少填寫玩家、村莊與正確人口。';return;}
-    const k=keyOf(p,v);let item=getVillage(k);if(!item){item={key:k,player:p,village:v,note:n,history:[]};data.push(item);} item.note=n||item.note;
-    item.history.push({ts:Date.now(),pop:num});item.history=item.history.slice(-60);save();status.textContent=`✅ 已記錄 ${p}｜${v}：${fmt(num)} 人口`;
-    pop.value='';render();
+  function previewParsed(rows){
+    if(!rows.length){preview.innerHTML='';return;}
+    preview.innerHTML=`<div style="border:1px solid #41627f;border-radius:12px;padding:10px"><b>🔎 解析到 ${rows.length} 座村莊</b><div class="small" style="margin-top:5px">${rows.map(x=>`${esc(x.player)}｜${esc(x.village)}｜人口 ${fmt(x.population)}${x.coords?'｜'+esc(x.coords):''}`).join('<br>')}</div></div>`;
+  }
+  parseBtn.addEventListener('click',()=>{
+    const rows=parseVillages(paste.value);
+    if(!rows.length){status.textContent='⚠️ 沒有辨識到完整的村莊資料。請把 Travian 村莊資訊整段貼上。';preview.innerHTML='';return;}
+    const now=Date.now();
+    rows.forEach(r=>{const k=keyOf(r.player,r.village);let item=data.find(x=>x.key===k);if(!item){item={key:k,player:r.player,village:r.village,history:[]};data.push(item);}Object.assign(item,{player:r.player,village:r.village,role:r.role,coords:r.coords,tribe:r.tribe,alliance:r.alliance,distance:r.distance,villageId:r.villageId,playerId:r.playerId,allianceId:r.allianceId,resourceRatio:r.resourceRatio});const last=item.history[item.history.length-1];if(!last||last.pop!==r.population)item.history.push({ts:now,pop:r.population});item.history=item.history.slice(-60);});
+    save();previewParsed(rows);status.textContent=`✅ 已解析並記錄 ${rows.length} 座村莊。相同玩家＋村名會更新原本紀錄，不會重複建立。`;render();
   });
-  [player,village,pop,note].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')$('enemyAdd').click();}));
+  clearBtn.addEventListener('click',()=>{paste.value='';preview.innerHTML='';status.textContent='已清除貼上內容。';});
   render();
 })();
-</script>
-
-<script>
 // ==================== V85 多兵種訓練計算機 ====================
 (function(){
   const rowsEl=document.getElementById('trainRows');
