@@ -1130,6 +1130,23 @@ try{
 <div id="enemyParsedPreview" style="margin-top:10px"></div>
 </section>
 <section class="card">
+<div class="title">📥 map.sql 更新監控</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px">
+  <a href="https://ts21.x2.asia.travian.com/map.sql" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:#41627f;color:#fff;text-decoration:none;font-weight:700">⬇️ 下載最新 map.sql</a>
+</div>
+<div class="small" style="margin:-4px 0 10px;color:#667085">匯入 Travian 每日 map.sql 快照。系統<strong>只會更新目前已在監控名單中的「玩家＋指定村莊」</strong>，不會自動新增同一玩家的其他村莊。</div>
+<div id="enemyMapSqlDrop" style="border:2px dashed #41627f;border-radius:14px;padding:16px;text-align:center;cursor:pointer">
+  <div style="font-size:18px">📄 拖曳 map.sql 到這裡</div>
+  <div class="small" style="margin-top:5px">或點擊選擇檔案</div>
+  <input id="enemyMapSqlFile" type="file" accept=".sql,text/plain,application/sql" style="display:none">
+</div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+  <button id="enemyMapSqlImport" type="button" style="flex:1;min-width:180px">🔄 匯入並更新監控</button>
+  <button id="enemyMapSqlClear" type="button" class="secondary" style="flex:1;min-width:120px">🗑️ 清除選擇</button>
+</div>
+<div class="small" id="enemyMapSqlStatus" style="margin-top:8px"></div>
+</section>
+<section class="card">
 <div class="title">📊 監控總覽</div>
 <div id="enemyOverview"></div>
 </section>
@@ -1138,7 +1155,7 @@ try{
 <div id="enemyWatchlist"></div>
 </section>
 <section class="card">
-<div class="title">👤 敵人／村莊列表</div>
+<div class="title" style="display:flex;align-items:center;justify-content:space-between;gap:10px">👤 敵人／村莊列表 <button id="enemyDeleteAll" type="button" class="secondary enemy-mini" style="width:auto!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important">🗑️ 一鍵刪除全部監控</button></div>
 <div class="small" style="margin:-4px 0 8px;color:#667085">系統會保留每座村的歷史人口，以純文字方式記錄，並自動計算 24 小時／3 日／7 日變化。</div>
 <div id="enemyList"></div>
 </section>
@@ -1163,7 +1180,8 @@ try{
   const KEY='travianEnemyPopulationV99';
   const $=id=>document.getElementById(id);
   const paste=$('enemyPaste'), parseBtn=$('enemyParse'), clearBtn=$('enemyClearPaste');
-  const list=$('enemyList'), overview=$('enemyOverview'), watchlist=$('enemyWatchlist'), status=$('enemyStatus'), preview=$('enemyParsedPreview');
+  const mapSqlDrop=$('enemyMapSqlDrop'), mapSqlFile=$('enemyMapSqlFile'), mapSqlImport=$('enemyMapSqlImport'), mapSqlClear=$('enemyMapSqlClear'), mapSqlStatus=$('enemyMapSqlStatus');
+  const list=$('enemyList'), overview=$('enemyOverview'), watchlist=$('enemyWatchlist'), status=$('enemyStatus'), preview=$('enemyParsedPreview'), deleteAllBtn=$('enemyDeleteAll');
   if(!paste||!parseBtn||!clearBtn||!list||!overview)return;
   let data=[];
   try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[];}catch(e){data=[];}
@@ -1394,11 +1412,108 @@ try{
     list.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.view),box=$('enemyHist_'+i);if(box.style.display==='none'){box.style.display='block';box.innerHTML=`<table class="enemy-table"><thead><tr><th>時間</th><th>人口</th><th>變化</th></tr></thead><tbody>${(data[i].history||[]).slice().reverse().map((x,j,a)=>{const prev=a[j+1]?.pop,d=prev==null?null:x.pop-prev;return `<tr><td>${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</td><td>${fmt(x.pop)}</td><td class="${d>0?'enemy-up':d<0?'enemy-down':''}">${d==null?'—':(d>=0?'▲ ':'▼ ')+fmt(Math.abs(d))}</td></tr>`}).join('')}</tbody></table>`;btn.textContent='🔼 收起歷史';}else{box.style.display='none';btn.textContent='📜 查看歷史';}}));
     list.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(confirm('確定刪除這座村莊的全部人口歷史？')){data.splice(Number(btn.dataset.delete),1);save();render();}}));
   }
+  deleteAllBtn?.addEventListener('click',()=>{
+    if(!data.length){alert('目前沒有監控村莊。');return;}
+    if(!confirm(`確定要刪除全部 ${data.length} 座監控村莊及其人口歷史嗎？\n\n這個動作無法復原。`))return;
+    data=[];
+    save();
+    try{localStorage.removeItem(WATCH_ORDER_KEY);}catch(e){}
+    watchOrder=[];
+    render();
+    status.textContent='🗑️ 已刪除全部監控村莊。';
+  });
   function render(){renderOverview();renderWatchlist();renderList();}
   function previewParsed(rows){
     if(!rows.length){preview.innerHTML='';return;}
     preview.innerHTML=`<div style="border:1px solid #41627f;border-radius:12px;padding:10px"><b>🔎 解析到 ${rows.length} 座村莊</b><div class="small" style="margin-top:5px">${rows.map(x=>`${esc(x.player)}｜${esc(x.village)}｜人口 ${fmt(x.population)}${x.coords?'｜'+esc(x.coords):''}`).join('<br>')}</div></div>`;
   }
+  // V125：map.sql 只更新「目前已監控的玩家＋指定村莊」，絕不新增同玩家其他村莊。
+  let selectedMapSqlFile=null;
+  const sqlDecode=x=>String(x??'').replace(/''/g,"'").replace(/\\'/g,"'").replace(/\\\\/g,'\\');
+  function splitSqlFields(body){
+    const out=[]; let cur='', q=false;
+    for(let i=0;i<body.length;i++){
+      const ch=body[i];
+      if(ch==="'"){
+        if(q && body[i+1]==="'"){cur+="''";i++;continue;}
+        q=!q; cur+=ch; continue;
+      }
+      if(ch===',' && !q){out.push(cur.trim());cur='';}
+      else cur+=ch;
+    }
+    out.push(cur.trim()); return out;
+  }
+  function sqlValue(x){
+    x=String(x??'').trim();
+    if(/^NULL$/i.test(x))return null;
+    if(x.length>=2 && x[0]==="'" && x[x.length-1]==="'")return sqlDecode(x.slice(1,-1));
+    return x;
+  }
+  function parseMapSqlRows(text){
+    const rows=[];
+    // 官方 map.sql 的核心資料表：x_world。支援單行 INSERT，也支援同一 INSERT 裡多組 VALUES。
+    const re=/INSERT\\s+INTO\\s+[`"]?x_world[`"]?\\s+VALUES\\s*([\\s\\S]*?)(?:;|$)/gi;
+    let m;
+    while((m=re.exec(text))){
+      const chunk=m[1];
+      const tuples=[]; let start=-1, depth=0, q=false;
+      for(let i=0;i<chunk.length;i++){
+        const ch=chunk[i];
+        if(ch==="'"){
+          if(q && chunk[i+1]==="'"){i++;continue;}
+          q=!q; continue;
+        }
+        if(!q){
+          if(ch==='('){if(depth===0)start=i;depth++;}
+          else if(ch===')'){depth--;if(depth===0&&start>=0){tuples.push(chunk.slice(start+1,i));start=-1;}}
+        }
+      }
+      for(const body of tuples){
+        const f=splitSqlFields(body); if(f.length<11)continue;
+        const villageId=sqlValue(f[4]), village=sqlValue(f[5]), playerId=sqlValue(f[6]), player=sqlValue(f[7]), allianceId=sqlValue(f[8]), alliance=sqlValue(f[9]), population=Number(sqlValue(f[10]));
+        const x=Number(sqlValue(f[1])), y=Number(sqlValue(f[2])), tribe=Number(sqlValue(f[3]));
+        if(!player || !village || !Number.isFinite(population))continue;
+        rows.push({x,y,tribe,villageId,village,playerId,player,allianceId,alliance,population});
+      }
+    }
+    return rows;
+  }
+  function normalizeName(s){return clean(s).replace(/\\/g,'').trim().toLowerCase();}
+  function monitoredKeySet(){return new Set(data.map(v=>keyOf(v.player,v.village)));}
+  function updateFromMapSql(text){
+    const all=parseMapSqlRows(text), targets=monitoredKeySet();
+    const now=Date.now(); let matched=0, updated=0;
+    for(const r of all){
+      const k=keyOf(r.player,r.village);
+      if(!targets.has(k))continue;
+      const item=data.find(x=>x.key===k); if(!item)continue;
+      matched++;
+      const coords=Number.isFinite(r.x)&&Number.isFinite(r.y)?`${r.x}|${r.y}`:item.coords||'';
+      const mapUrl=coords?`https://ts21.x2.asia.travian.com/map?x=${encodeURIComponent(r.x)}&y=${encodeURIComponent(r.y)}`:(item.mapUrl||'');
+      Object.assign(item,{player:r.player,village:r.village,coords,tribe:r.tribe?({1:'羅馬人',2:'日耳曼人',3:'高盧人',5:'納塔爾'}[r.tribe]||String(r.tribe)):item.tribe||'',alliance:(r.alliance!=null ? r.alliance : (item.alliance||'')),villageId:String(r.villageId!=null ? r.villageId : (item.villageId||'')),playerId:String(r.playerId!=null ? r.playerId : (item.playerId||'')),allianceId:String(r.allianceId!=null ? r.allianceId : (item.allianceId||'')),mapUrl});
+      const last=item.history?.[item.history.length-1];
+      if(!last || Number(last.pop)!==r.population){
+        item.history=item.history||[]; item.history.push({ts:now,pop:r.population}); item.history=item.history.slice(-60); updated++;
+      }
+    }
+    return {all:all.length, monitored:data.length, matched, updated};
+  }
+  function importMapSqlFile(file){
+    if(!file){mapSqlStatus.textContent='⚠️ 請先選擇 map.sql 檔案。';return;}
+    file.text().then(text=>{
+      try{
+        const r=updateFromMapSql(text); save(); render();
+        mapSqlStatus.textContent=`✅ map.sql 匯入完成：檔案共解析 ${r.all.toLocaleString('zh-TW')} 座村莊；目前監控 ${r.monitored} 座；匹配到 ${r.matched} 座；更新人口 ${r.updated} 座。`;
+      }catch(e){console.error(e);mapSqlStatus.textContent='❌ map.sql 解析失敗，請確認使用的是 Travian 的 map.sql。';}
+    }).catch(()=>{mapSqlStatus.textContent='❌ 無法讀取 map.sql 檔案。';});
+  }
+  mapSqlDrop?.addEventListener('click',()=>mapSqlFile?.click());
+  mapSqlFile?.addEventListener('change',()=>{selectedMapSqlFile=mapSqlFile.files?.[0]||null; if(selectedMapSqlFile)mapSqlStatus.textContent=`📄 已選擇：${selectedMapSqlFile.name}`;});
+  mapSqlDrop?.addEventListener('dragover',e=>{e.preventDefault();mapSqlDrop.style.opacity='0.75';});
+  mapSqlDrop?.addEventListener('dragleave',()=>{mapSqlDrop.style.opacity='1';});
+  mapSqlDrop?.addEventListener('drop',e=>{e.preventDefault();mapSqlDrop.style.opacity='1';selectedMapSqlFile=e.dataTransfer.files?.[0]||null;if(selectedMapSqlFile)mapSqlStatus.textContent=`📄 已選擇：${selectedMapSqlFile.name}`;});
+  mapSqlImport?.addEventListener('click',()=>importMapSqlFile(selectedMapSqlFile||mapSqlFile?.files?.[0]));
+  mapSqlClear?.addEventListener('click',()=>{selectedMapSqlFile=null;if(mapSqlFile)mapSqlFile.value='';mapSqlStatus.textContent='已清除選擇。';});
   parseBtn.addEventListener('click',()=>{
     const rows=parseVillages(paste.value);
     if(!rows.length){status.textContent='⚠️ 沒有辨識到完整的村莊資料。請把 Travian 村莊資訊整段貼上。';preview.innerHTML='';return;}
