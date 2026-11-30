@@ -48,7 +48,7 @@ button.secondary{background:#6b7280;margin-top:8px}
 .metric{background:#f6f8fa;border-radius:11px;padding:10px}
 .metric .k{font-size:11px;color:#69737d}.metric .v{font-size:18px;font-weight:800;margin-top:2px}
 .small{font-size:12px;color:#6a737c}.ok{color:#16794b;font-weight:800}
-.tool-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tool-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .tool-tab{min-height:46px;background:#e9eef4;color:#4b5563;border:1px solid #d6dee7;border-radius:12px;font-size:14px}
 .tool-tab.active{background:#1f6feb;color:#fff;border-color:#1f6feb;box-shadow:0 3px 8px rgba(31,111,235,.18)}
 .tool-page{display:none}
@@ -129,7 +129,7 @@ td{border-top-color:#293541}
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 .oasis-topflow{position:sticky;top:0;z-index:30;background:rgba(247,248,250,.97);backdrop-filter:blur(8px);padding:8px 0 10px;margin:0 0 6px}
 .oasis-stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.oasis-step{font-size:10px;font-weight:900;text-align:center;padding:6px 3px;border-radius:8px;background:#e9eef4;color:#667085}.oasis-step.active{background:#1f6feb;color:#fff}
-.oasis-paste-wrap{position:relative}#oasisPaste{min-height:100px !important;padding:11px 12px 34px !important;border:2px dashed #b9cbe3 !important;background:#fbfdff !important;line-height:1.45}.oasis-paste-hint{position:absolute;right:9px;bottom:8px;font-size:10px;color:#98a2b3;pointer-events:none}
+.oasis-paste-wrap{position:relative}#oasisPaste{min-height:118px !important;padding:11px 12px 44px !important;border:2px dashed #b9cbe3 !important;background:#fbfdff !important;line-height:1.45}.oasis-paste-hint{position:absolute;right:9px;bottom:8px;font-size:10px;color:#98a2b3;pointer-events:none}.oasis-paste-button{position:absolute;left:50%;bottom:31px;transform:translateX(-50%);width:auto!important;min-height:38px!important;padding:7px 15px!important;border-radius:999px!important;font-size:12px!important;font-weight:900!important;white-space:nowrap;box-shadow:0 2px 8px rgba(31,111,235,.16)}.oasis-paste-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}.oasis-mini-btn{min-height:36px!important;padding:6px 8px!important;font-size:11px!important;background:#eef4fb!important;border:1px solid #cfe0f5!important;color:#24527d!important}.oasis-mini-btn.danger{background:#fff5f5!important;border-color:#f0c9c9!important;color:#9f2d2d!important}
 .oasis-top-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.oasis-top-actions button{min-height:44px;font-size:14px}.oasis-top-result{margin-top:8px}.oasis-result-card{background:#fff;border:1px solid #cfe2ff;border-radius:13px;padding:9px}.oasis-result-title{font-size:13px;font-weight:900;margin-bottom:6px}.oasis-plan{border:1px solid #e4e7ec;border-radius:10px;padding:9px;margin-top:7px}.oasis-plan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:13px}.oasis-plan-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}.oasis-plan-stat{background:#f8fafc;border-radius:8px;padding:6px}.oasis-plan-stat .k{font-size:10px;color:#667085}.oasis-plan-stat .v{font-size:15px;font-weight:900;margin-top:1px}.oasis-top-result .oasis-send-link{min-height:42px !important;margin-top:0}@media(max-width:430px){.oasis-step{font-size:9px}}
 </style>
 <style>
@@ -163,6 +163,9 @@ body:not(.light-mode) #oasisPaste{
   color:#e6edf3 !important;
   border-color:#41627f !important;
 }
+body:not(.light-mode) .oasis-paste-button{background:#1f6feb!important;color:#fff!important;border-color:#1f6feb!important}
+body:not(.light-mode) .oasis-mini-btn{background:#1b2632!important;border-color:#344352!important;color:#d5dde5!important}
+body:not(.light-mode) .oasis-mini-btn.danger{background:#301c20!important;border-color:#5b3037!important;color:#ffb3b8!important}
 body:not(.light-mode) .oasis-paste-hint{color:#8f9baa !important}
 body:not(.light-mode) .oasis-result-card{
   background:#111922 !important;
@@ -209,18 +212,80 @@ body.light-mode .npc-history-meta,body.light-mode .npc-history-units{color:#2025
 body.light-mode .npc-history-time,body.light-mode .npc-history-detail,body.light-mode .npc-history-sub{color:#66717d}
 body.light-mode .npc-history-detail{border-top-color:#e5e9ed}
 body.light-mode .npc-history-clear{background:#f1f4f7!important;border-color:#d0d7de!important;color:#344054!important}
+
+/* V85 多兵種訓練計算機 */
+.train-unit-card{border:1px solid #dfe5eb;border-radius:12px;background:#fff;padding:12px;margin-top:8px}
+.train-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.train-field label{display:block;font-size:12px;font-weight:800;color:#667085;margin-bottom:4px}
+.train-field select,.train-field input{width:100%;min-height:44px;border:1px solid #d0d7de;border-radius:9px;padding:8px 10px;font-size:15px;background:#fff;color:#20252b}
+.train-result{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.train-result .metric{border:1px solid #e5e9ed;background:#f8fafc}
+.train-total{margin-top:10px;border-radius:11px;padding:11px 12px;background:#eef6ff;color:#1f6feb;font-weight:900;text-align:center}
+.train-breakdown{margin-top:10px;overflow-x:auto}
+.train-breakdown table{width:100%;border-collapse:collapse;font-size:12px}
+.train-breakdown th,.train-breakdown td{padding:7px 6px;border-top:1px solid #e5e9ed;text-align:right;white-space:nowrap}
+.train-breakdown th:first-child,.train-breakdown td:first-child{text-align:left}
+body:not(.light-mode) .train-unit-card{background:#111a23;border-color:#334455;color:#e6edf3}
+body:not(.light-mode) .train-field label{color:#aab7c4}
+body:not(.light-mode) .train-field select,body:not(.light-mode) .train-field input{background:#0f161e;color:#e6edf3;border-color:#41627f}
+body:not(.light-mode) .train-result .metric{background:#151f29;border-color:#334455;color:#e6edf3}
+body:not(.light-mode) .train-total{background:#10283d;color:#7db7ff}
+body:not(.light-mode) .train-breakdown th,body:not(.light-mode) .train-breakdown td{border-top-color:#334455}
+@media(max-width:430px){.train-grid{grid-template-columns:1fr}.train-result{grid-template-columns:1fr 1fr}}
 </style>
+</style>
+
+<style>
+/* V86 敵村人口監控 */
+.enemy-card{border:1px solid #d9e2ea;border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+.enemy-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.enemy-name{font-size:17px;font-weight:800}.enemy-meta{font-size:12px;color:#667085}
+.enemy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.enemy-metric{padding:9px;border-radius:10px;background:#f4f7fa;text-align:center}.enemy-metric .k{font-size:11px;color:#667085}.enemy-metric .v{font-size:18px;font-weight:800;margin-top:2px}
+.enemy-up{color:#137333}.enemy-down{color:#b42318}.enemy-flat{color:#667085}
+.enemy-form{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:8px;align-items:end}
+.enemy-form label{font-size:11px;color:#667085;display:block;margin-bottom:4px}.enemy-form input{width:100%;box-sizing:border-box}
+.enemy-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}.enemy-table th,.enemy-table td{padding:7px 5px;border-top:1px solid #e5e9ed;text-align:right;white-space:nowrap}.enemy-table th:first-child,.enemy-table td:first-child{text-align:left}
+.enemy-chart{width:100%;height:180px;display:block;margin-top:8px}.enemy-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.enemy-mini{width:auto!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
+.enemy-alert{font-size:12px;font-weight:700;margin-top:8px;padding:7px 9px;border-radius:9px;background:#fff4e5;color:#9a6700}.enemy-alert.red{background:#fef3f2;color:#b42318}.enemy-alert.blue{background:#eff8ff;color:#175cd3}
+.enemy-empty{text-align:center;color:#667085;padding:22px 10px}.enemy-rank{font-size:12px;color:#667085;margin-top:8px}
+body:not(.light-mode) .enemy-card{background:#111a23;border-color:#334455;color:#e6edf3}.body:not(.light-mode){}
+body:not(.light-mode) .enemy-meta,body:not(.light-mode) .enemy-form label,body:not(.light-mode) .enemy-metric .k,body:not(.light-mode) .enemy-rank{color:#aab7c4}
+body:not(.light-mode) .enemy-metric{background:#151f29}.body:not(.light-mode){}
+body:not(.light-mode) .enemy-table th,body:not(.light-mode) .enemy-table td{border-top-color:#334455}
+@media(max-width:700px){.enemy-grid{grid-template-columns:1fr 1fr}.enemy-form{grid-template-columns:1fr 1fr}.enemy-form button{grid-column:1/-1}}
+</style>
+
+<style>
+.train-current-card{margin-top:10px}
+.train-current-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.train-current-resource{padding:13px;border:1px solid #334155;border-radius:12px;background:rgba(15,23,42,.35)}
+.train-current-resource div{font-size:13px;color:#cbd5e1}
+.train-current-resource b{display:block;margin-top:4px;font-size:22px}
+.train-current-grand{margin-top:10px;padding:12px;border-radius:10px;text-align:center;font-weight:800;background:rgba(37,99,235,.14)}
+body.light-mode .train-current-resource{background:#fff;border-color:#d0d7de}
+body.light-mode .train-current-resource div{color:#667085}
+.train-history-card{margin-top:10px}
+.train-history-item{padding:12px;border:1px solid #334155;border-radius:12px;background:rgba(15,23,42,.35);margin-bottom:8px}
+.train-history-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#cbd5e1}
+.train-history-units{margin-top:7px;font-size:14px;line-height:1.55;font-weight:700}
+.train-history-res{margin-top:8px;font-size:12px;color:#cbd5e1;line-height:1.6}
+.train-history-grand{margin-top:5px;font-size:12px;font-weight:800}
+body.light-mode .train-history-item{background:#fff;border-color:#d0d7de}
+body.light-mode .train-history-head,body.light-mode .train-history-res{color:#667085}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>⚔️ Travian 工具箱</h1>
-<p class="sub">NPC 資源同步＋清野收益評估</p>
+<p class="sub">NPC 資源同步＋清野收益評估＋兵力訓練＋敵村人口監控</p>
 <div class="tool-tabs">
 <button class="tool-tab active" data-page="npcPage" type="button">⚙️ NPC 同步計算</button>
 <button class="tool-tab" data-page="oasisPage" type="button">⚔️ 清野收益評估</button>
+<button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
+<button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V81</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V86</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -270,7 +335,15 @@ body.light-mode .npc-history-clear{background:#f1f4f7!important;border-color:#d0
 </div>
 <div class="oasis-topflow">
 <div class="oasis-stepbar"><div class="oasis-step active">① 貼上</div><div class="oasis-step">② 確認</div><div class="oasis-step">③ 計算</div><div class="oasis-step">④ 派兵</div></div>
-<div class="oasis-paste-wrap"><textarea id="oasisPaste" placeholder="把 Travian 綠洲資訊整段貼在這裡…"></textarea><div class="oasis-paste-hint">整段貼上即可</div></div>
+<div class="oasis-paste-wrap" id="oasisPasteWrap">
+  <textarea id="oasisPaste" placeholder="把 Travian 綠洲資訊整段貼在這裡…"></textarea>
+  <button class="oasis-paste-button" id="oasisOneTapPaste" type="button">📋 點一下後貼上 Travian 資料</button>
+  <div class="oasis-paste-hint">點一下按鈕後，在輸入框長按「貼上」；貼上後會自動解析</div>
+</div>
+<div class="oasis-paste-actions">
+  <button class="oasis-mini-btn" id="oasisRestorePaste" type="button">↩️ 恢復上次貼上</button>
+  <button class="oasis-mini-btn danger" id="oasisClearPaste" type="button">🗑️ 清除貼上</button>
+</div>
 <div class="oasis-top-actions"><button id="oasisCalcTop" type="button">⚔️ 計算最佳派兵</button></div>
 <div class="small" id="oasisParseStatus" style="margin-top:5px"></div>
 <div class="oasis-top-result" id="oasisTopResult"></div>
@@ -790,8 +863,17 @@ function findMinimumSafeForUnit(beasts,u){
   // 找到理論最低安全兵力後，再預留約 5% 的實戰緩衝，
   // 避免綠洲在移動期間新增野怪時剛好卡在臨界值。
   const bufferedN=Math.max(minOasis,Math.ceil(lo*1.05));
-  const e=evaluateSingleOasisUnit(beasts,u,bufferedN);
-  return e?{u,n:bufferedN,e,safe:true}:null;
+
+  // 最終派兵量調整：
+  // 棍棒兵無條件進位到百位數；條頓騎士再額外增加 50 隻。
+  // 這是在原本安全線計算完成後才套用，不改變原本的計算邏輯。
+  let finalN=bufferedN;
+  if(u.k==="club1") finalN=Math.ceil(bufferedN/100)*100;
+  if(u.k==="knight1") finalN=bufferedN+50;
+
+  // 用實際最終派出的數量重新計算戰損／收益，讓畫面與派兵按鈕完全一致。
+  const e=evaluateSingleOasisUnit(beasts,u,finalN);
+  return e?{u,n:finalN,e,safe:true,rawN:bufferedN}:null;
 }
 
 function findBestOasisPlan(){
@@ -902,8 +984,62 @@ function openTravianSendPage(plan){
   window.open(url,"_blank");
 }
 
+const OASIS_LAST_PASTE_KEY="travian_oasis_last_paste";
+
+function saveLastOasisPaste(raw){
+  try{
+    if(raw && raw.trim()) localStorage.setItem(OASIS_LAST_PASTE_KEY,raw);
+  }catch(e){}
+}
+
+function restoreLastOasisPaste(){
+  const box=$("#oasisPaste");
+  if(!box)return;
+  try{
+    const raw=localStorage.getItem(OASIS_LAST_PASTE_KEY)||"";
+    if(!raw){
+      $("#oasisParseStatus").innerHTML='<span style="color:#9a6700;font-weight:800">目前沒有上次貼上的資料。</span>';
+      return;
+    }
+    box.value=raw;
+    parsePastedOasisInfo();
+    box.focus();
+  }catch(e){}
+}
+
+function oneTapPasteOasis(){
+  const box=$("#oasisPaste");
+  if(!box)return;
+  box.focus();
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+  $("#oasisParseStatus").innerHTML='<span style="color:#9a6700;font-weight:800">請在輸入框長按「貼上」。貼上後會自動解析，不會再要求讀取剪貼簿權限。</span>';
+}
+
+// 使用瀏覽器原生 paste 事件：使用者主動貼上時才讀取資料，不呼叫 clipboard.readText()，因此不會跳出「允許讀取剪貼簿」權限視窗。
+$("#oasisPaste").addEventListener("paste",()=>{
+  setTimeout(()=>{
+    const raw=$("#oasisPaste").value||"";
+    if(raw.trim()){
+      saveLastOasisPaste(raw);
+      parsePastedOasisInfo();
+    }
+  },0);
+});
+
+document.getElementById("oasisOneTapPaste").addEventListener("click",oneTapPasteOasis);
+document.getElementById("oasisRestorePaste").addEventListener("click",restoreLastOasisPaste);
+document.getElementById("oasisClearPaste").addEventListener("click",()=>{
+  $("#oasisPaste").value="";
+  $("#oasisParseStatus").textContent="已清除目前貼上資料。";
+  $("#oasisTopResult").innerHTML="";
+  try{localStorage.removeItem(OASIS_LAST_PASTE_KEY)}catch(e){}
+});
+
 document.getElementById("oasisPaste").addEventListener("paste",()=>{
-  setTimeout(()=>parsePastedOasisInfo(),0);
+  setTimeout(()=>{
+    saveLastOasisPaste($("#oasisPaste").value);
+    parsePastedOasisInfo();
+  },0);
 });
 
 document.getElementById("clearBeastsBtn").onclick=()=>{
@@ -965,6 +1101,267 @@ try{
   render();
 }catch(e){}
 
+</script>
+
+
+<div class="tool-page" id="enemyPage">
+<section class="card">
+<div class="title">🎯 敵村人口監控</div>
+<div class="small" style="margin:-4px 0 10px;color:#667085">輸入敵人的村莊人口，每次更新會自動留下歷史紀錄，方便觀察發展速度與異常變化。</div>
+<div class="enemy-form">
+  <div><label>玩家名稱</label><input id="enemyPlayer" type="text" placeholder="例如 Giselle"></div>
+  <div><label>村莊名稱</label><input id="enemyVillage" type="text" placeholder="例如 01 Palazzo"></div>
+  <div><label>目前人口</label><input id="enemyPop" type="number" min="0" step="1" inputmode="numeric" placeholder="例如 1024"></div>
+  <div><label>備註（選填）</label><input id="enemyNote" type="text" placeholder="例如 主村／15C"></div>
+  <button id="enemyAdd" type="button">📌 記錄人口</button>
+</div>
+<div class="small" id="enemyStatus" style="margin-top:8px"></div>
+</section>
+<section class="card">
+<div class="title">📊 監控總覽</div>
+<div id="enemyOverview"></div>
+</section>
+<section class="card">
+<div class="title">👤 敵人／村莊列表</div>
+<div class="small" style="margin:-4px 0 8px;color:#667085">點「查看」可看該村完整人口歷史；資料只保存在這台裝置的瀏覽器。</div>
+<div id="enemyList"></div>
+</section>
+</div>
+<div class="tool-page" id="trainingPage">
+<section class="card">
+<div class="title">🪖 兵力訓練計算機</div>
+<div class="small" style="margin:-4px 0 10px;color:#667085">可一次加入多種兵種，輸入各自數量後會自動即時更新四種資源總需求。</div>
+<div id="trainRows"></div>
+<div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+<button type="button" id="trainAddRow" class="secondary" style="flex:1;min-width:180px">＋ 新增兵種</button>
+<button type="button" id="trainCalc" style="flex:1;min-width:180px">🧮 計算總資源</button>
+</div>
+</section>
+<div id="trainResult"></div>
+</div>
+
+
+<script>
+// ==================== V86 敵村人口監控 ====================
+(function(){
+  const KEY='travianEnemyPopulationV86';
+  const $=id=>document.getElementById(id);
+  const player=$('enemyPlayer'), village=$('enemyVillage'), pop=$('enemyPop'), note=$('enemyNote');
+  const list=$('enemyList'), overview=$('enemyOverview'), status=$('enemyStatus');
+  if(!player||!village||!pop||!list||!overview)return;
+  let data=[];
+  try{data=JSON.parse(localStorage.getItem(KEY)||'[]'); if(!Array.isArray(data))data=[];}catch(e){data=[];}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}};
+  const fmt=n=>Math.round(n||0).toLocaleString('zh-TW');
+  const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  function keyOf(p,v){return p.trim().toLowerCase()+'||'+v.trim().toLowerCase();}
+  function getVillage(k){return data.find(x=>x.key===k);}
+  function stats(v){
+    const h=v.history||[]; if(!h.length)return {cur:0,d1:0,d3:0,d7:0,avg7:0};
+    const cur=h[h.length-1].pop;
+    const diff=(days)=>{const cutoff=Date.now()-days*86400000; let old=null; for(let i=h.length-1;i>=0;i--){if(h[i].ts<=cutoff){old=h[i];break;}} return old?cur-old.pop:0;};
+    const cutoff=Date.now()-7*86400000; const recent=h.filter(x=>x.ts>=cutoff); const avg7=recent.length>1?recent.reduce((a,b,i)=>i?a+(b.pop-recent[i-1].pop):a,0)/(recent.length-1):0;
+    return {cur,d1:diff(1),d3:diff(3),d7:diff(7),avg7};
+  }
+  function statusInfo(v){
+    const s=stats(v), base=Math.max(1,Math.abs(s.avg7));
+    if(s.d1>=50 || s.d7>=100)return ['🔴 高速成長','red'];
+    if(s.d1>=25 || s.d7>=50 || (s.d1>0 && s.d1>base*1.8))return ['🟡 發展加速',''];
+    if(s.d1<0)return ['🔵 人口下降','blue'];
+    return ['🟢 正常',''];
+  }
+  function renderOverview(){
+    if(!data.length){overview.innerHTML='<div class="enemy-empty">目前還沒有監控資料。先在上方輸入一個敵村人口吧。</div>';return;}
+    const ranked=data.map(v=>({v,s:stats(v)})).sort((a,b)=>b.s.d7-a.s.d7).slice(0,5);
+    overview.innerHTML=`<div class="enemy-grid">
+      <div class="enemy-metric"><div class="k">監控玩家</div><div class="v">${new Set(data.map(x=>x.player)).size}</div></div>
+      <div class="enemy-metric"><div class="k">監控村莊</div><div class="v">${data.length}</div></div>
+      <div class="enemy-metric"><div class="k">今日有更新</div><div class="v">${data.filter(v=>{const t=v.history?.[v.history.length-1]?.ts||0;return Date.now()-t<86400000;}).length}</div></div>
+      <div class="enemy-metric"><div class="k">異常發展</div><div class="v">${data.filter(v=>statusInfo(v)[1]==='red'||statusInfo(v)[0].includes('加速')).length}</div></div>
+    </div>
+    <div class="enemy-rank"><b>📈 7日人口增加排行</b><br>${ranked.map((x,i)=>`${i+1}. ${esc(x.v.player)}｜${esc(x.v.village)}：${x.s.d7>=0?'▲':'▼'} ${fmt(Math.abs(x.s.d7))}`).join('<br>')}</div>`;
+  }
+  function draw(canvas,h){
+    const ctx=canvas.getContext('2d'), dpr=window.devicePixelRatio||1, w=canvas.clientWidth||600, hpx=canvas.clientHeight||180;
+    canvas.width=w*dpr;canvas.height=hpx*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,hpx);
+    if(!h.length)return;
+    const vals=h.map(x=>x.pop), min=Math.min(...vals), max=Math.max(...vals), pad=18, span=Math.max(1,max-min);
+    ctx.strokeStyle=getComputedStyle(document.body).color;ctx.globalAlpha=.16;ctx.beginPath();ctx.moveTo(pad,pad);ctx.lineTo(pad,hpx-pad);ctx.lineTo(w-pad,hpx-pad);ctx.stroke();ctx.globalAlpha=1;
+    ctx.beginPath();h.forEach((x,i)=>{const xx=pad+(w-pad*2)*(i/Math.max(1,h.length-1));const yy=hpx-pad-(hpx-pad*2)*(x.pop-min)/span;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.strokeStyle='#3b82f6';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=getComputedStyle(document.body).color;ctx.font='11px sans-serif';ctx.fillText(fmt(max),pad+4,12);ctx.fillText(fmt(min),pad+4,hpx-4);
+  }
+  function renderList(){
+    if(!data.length){list.innerHTML='<div class="enemy-empty">還沒有敵村紀錄。</div>';return;}
+    list.innerHTML=data.map((v,idx)=>{
+      const s=stats(v), si=statusInfo(v), last=v.history?.[v.history.length-1];
+      return `<div class="enemy-card">
+        <div class="enemy-head"><div><div class="enemy-name">🎯 ${esc(v.player)} <span style="font-size:12px;font-weight:600">｜${esc(v.village)}</span></div><div class="enemy-meta">${esc(v.note||'')} ${last?'｜最後更新 '+new Date(last.ts).toLocaleString('zh-TW',{hour12:false}):''}</div></div><div class="${si[1]==='red'?'enemy-down':si[1]==='blue'?'enemy-up':'enemy-flat'}"><b>${si[0]}</b></div></div>
+        <div class="enemy-grid"><div class="enemy-metric"><div class="k">目前人口</div><div class="v">${fmt(s.cur)}</div></div><div class="enemy-metric"><div class="k">24h</div><div class="v ${s.d1>0?'enemy-up':s.d1<0?'enemy-down':''}">${s.d1>=0?'▲':'▼'} ${fmt(Math.abs(s.d1))}</div></div><div class="enemy-metric"><div class="k">3日</div><div class="v ${s.d3>0?'enemy-up':s.d3<0?'enemy-down':''}">${s.d3>=0?'▲':'▼'} ${fmt(Math.abs(s.d3))}</div></div><div class="enemy-metric"><div class="k">7日</div><div class="v ${s.d7>0?'enemy-up':s.d7<0?'enemy-down':''}">${s.d7>=0?'▲':'▼'} ${fmt(Math.abs(s.d7))}</div></div></div>
+        ${si[1]?`<div class="enemy-alert ${si[1]}">${si[0]}：${s.d1>0?'最近人口增加速度值得注意。':'近期人口有下降紀錄。'} 人口資料本身不能直接證明爆兵或出兵。</div>`:''}
+        <canvas class="enemy-chart" id="enemyChart_${idx}"></canvas>
+        <div class="enemy-actions"><button class="secondary enemy-mini" data-view="${idx}">📜 查看歷史</button><button class="secondary enemy-mini" data-delete="${idx}">🗑️ 刪除村莊</button></div>
+        <div id="enemyHist_${idx}" style="display:none"></div>
+      </div>`;
+    }).join('');
+    data.forEach((v,i)=>{const c=$('enemyChart_'+i); if(c)draw(c,v.history||[]);});
+    list.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{
+      const i=Number(btn.dataset.view), box=$('enemyHist_'+i); if(box.style.display==='none'){box.style.display='block';box.innerHTML=`<table class="enemy-table"><thead><tr><th>時間</th><th>人口</th><th>變化</th></tr></thead><tbody>${(data[i].history||[]).slice().reverse().map((x,j,a)=>{const prev=a[j+1]?.pop;const d=prev==null?null:x.pop-prev;return `<tr><td>${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</td><td>${fmt(x.pop)}</td><td class="${d>0?'enemy-up':d<0?'enemy-down':''}">${d==null?'—':(d>=0?'▲ ':'▼ ')+fmt(Math.abs(d))}</td></tr>`}).join('')}</tbody></table>`;btn.textContent='🔼 收起歷史';}else{box.style.display='none';btn.textContent='📜 查看歷史';}}));
+    list.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(confirm('確定刪除這座村莊的全部人口歷史？')){data.splice(Number(btn.dataset.delete),1);save();render();}}));
+  }
+  function render(){renderOverview();renderList();}
+  $('enemyAdd').addEventListener('click',()=>{
+    const p=player.value.trim(),v=village.value.trim(),n=note.value.trim(),num=Math.floor(Number(pop.value));
+    if(!p||!v||!Number.isFinite(num)||num<0){status.textContent='⚠️ 請至少填寫玩家、村莊與正確人口。';return;}
+    const k=keyOf(p,v);let item=getVillage(k);if(!item){item={key:k,player:p,village:v,note:n,history:[]};data.push(item);} item.note=n||item.note;
+    item.history.push({ts:Date.now(),pop:num});item.history=item.history.slice(-60);save();status.textContent=`✅ 已記錄 ${p}｜${v}：${fmt(num)} 人口`;
+    pop.value='';render();
+  });
+  [player,village,pop,note].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')$('enemyAdd').click();}));
+  render();
+})();
+</script>
+
+<script>
+// ==================== V85 多兵種訓練計算機 ====================
+(function(){
+  const rowsEl=document.getElementById('trainRows');
+  const resultEl=document.getElementById('trainResult');
+  const addBtn=document.getElementById('trainAddRow');
+  const calcBtn=document.getElementById('trainCalc');
+  if(!rowsEl||!resultEl||!addBtn||!calcBtn)return;
+
+  let rowSeq=0;
+  function unitsFor(tribe){ return (TRIBES[tribe]?.units||[]); }
+  function fmt(n){return Math.round(n).toLocaleString('zh-TW');}
+
+  function tribeOptions(selected){
+    return Object.entries(TRIBES).map(([k,v])=>`<option value="${k}" ${k===selected?'selected':''}>${v.name}</option>`).join('');
+  }
+
+  function unitOptions(tribe, selected){
+    return unitsFor(tribe).map(u=>`<option value="${u.k}" ${u.k===selected?'selected':''}>${u.n}</option>`).join('');
+  }
+
+  function addRow(data={}){
+    const id=++rowSeq;
+    const tribe=data.tribe||'germanic';
+    const unit=data.unit||unitsFor(tribe)[0]?.k||'';
+    const qty=data.qty||'';
+    const div=document.createElement('div');
+    div.className='train-unit-card train-multi-row';
+    div.dataset.id=id;
+    div.innerHTML=`
+      <div class="train-grid">
+        <div class="train-field">
+          <label>部族</label>
+          <select class="train-tribe">${tribeOptions(tribe)}</select>
+        </div>
+        <div class="train-field">
+          <label>兵種</label>
+          <select class="train-unit">${unitOptions(tribe,unit)}</select>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:end;margin-top:9px">
+        <div class="train-field" style="flex:1">
+          <label>生產數量</label>
+          <input class="train-count" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 5000" value="${qty}">
+        </div>
+        <button type="button" class="train-remove secondary" style="width:auto;min-height:42px;padding:8px 12px">刪除</button>
+      </div>`;
+    rowsEl.appendChild(div);
+
+    const tribeEl=div.querySelector('.train-tribe');
+    const unitEl=div.querySelector('.train-unit');
+    tribeEl.addEventListener('change',()=>{
+      unitEl.innerHTML=unitOptions(tribeEl.value);
+      // 變更兵種只修改輸入內容，等按下「計算總資源」才更新結果。
+    });
+    unitEl.addEventListener('change',()=>{});
+    div.querySelector('.train-count').addEventListener('input',()=>{});
+    div.querySelector('.train-remove').addEventListener('click',()=>{
+      if(rowsEl.children.length<=1){
+        div.querySelector('.train-count').value='';
+        return;
+      }
+      div.remove();
+    });
+  }
+
+  function readRows(){
+    return [...rowsEl.querySelectorAll('.train-multi-row')].map(row=>{
+      const tribe=row.querySelector('.train-tribe').value;
+      const key=row.querySelector('.train-unit').value;
+      const qty=Math.floor(Number(row.querySelector('.train-count').value)||0);
+      const u=unitsFor(tribe).find(x=>x.k===key);
+      return {tribe,key,qty,u};
+    }).filter(x=>x.u&&x.qty>0);
+  }
+
+  const HISTORY_KEY='travian_training_history_v89';
+  let lastSnapshot='';
+  let recordTimer=null;
+  let history=[];
+  try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); if(!Array.isArray(history))history=[];}catch(e){history=[];}
+  function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,5)));}catch(e){}}
+  function snapshotOf(data){return JSON.stringify(data.map(x=>({tribe:x.tribe,unit:x.key,qty:x.qty})));}
+  function renderCurrent(data){
+    if(!data.length){return "";}
+    const total={w:0,c:0,i:0,g:0};
+    data.forEach(x=>{total.w+=x.u.w*x.qty; total.c+=x.u.c*x.qty; total.i+=x.u.i*x.qty; total.g+=x.u.g*x.qty;});
+    const grand=total.w+total.c+total.i+total.g;
+    return `<section class="card train-current-card">
+      <div class="title">📦 目前總資源需求</div>
+      <div class="small" style="margin:-4px 0 10px;color:#667085">目前正在計算的兵力會即時更新。</div>
+      <div class="train-current-grid">
+        <div class="train-current-resource"><div>🌲 木材</div><b>${fmt(total.w)}</b></div>
+        <div class="train-current-resource"><div>🧱 泥磚</div><b>${fmt(total.c)}</b></div>
+        <div class="train-current-resource"><div>⛓️ 鐵</div><b>${fmt(total.i)}</b></div>
+        <div class="train-current-resource"><div>🌾 糧食</div><b>${fmt(total.g)}</b></div>
+      </div>
+      <div class="train-current-grand">總資源：${fmt(grand)}</div>
+    </section>`;
+  }
+  function renderHistory(dataForCurrent=[]){
+    const current=renderCurrent(dataForCurrent);
+    const historyHtml=!history.length?"":`<section class="card train-history-card">
+      <div class="title">🕘 最近 5 筆兵力計算</div>
+      <div class="small" style="margin:-4px 0 10px;color:#667085">只記錄最近五筆，不影響上方目前正在計算的數據。</div>
+      <div class="train-history-list">${history.map((r,i)=>`
+        <div class="train-history-item">
+          <div class="train-history-head"><b>第 ${i+1} 筆</b><span>${r.time}</span></div>
+          <div class="train-history-units">${r.units.map(x=>`${x.tribe}｜${x.unit} × ${fmt(x.qty)}`).join('<br>')}</div>
+          <div class="train-history-res">🌲 ${fmt(r.total.w)}　🧱 ${fmt(r.total.c)}　⛓️ ${fmt(r.total.i)}　🌾 ${fmt(r.total.g)}</div>
+          <div class="train-history-grand">總資源：${fmt(r.grand)}</div>
+        </div>`).join('')}</div>
+    </section>`;
+    resultEl.innerHTML=current+historyHtml;
+  }
+  function recordCalculation(data){
+    const snap=snapshotOf(data);
+    if(!data.length||snap===lastSnapshot)return;
+    lastSnapshot=snap;
+    const total={w:0,c:0,i:0,g:0};
+    data.forEach(x=>{total.w+=x.u.w*x.qty; total.c+=x.u.c*x.qty; total.i+=x.u.i*x.qty; total.g+=x.u.g*x.qty;});
+    const grand=total.w+total.c+total.i+total.g;
+    const units=data.map(x=>({tribe:TRIBES[x.tribe].name,unit:x.u.n,qty:x.qty}));
+    const rec={time:new Date().toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}),units,total,grand};
+    history=[rec,...history.filter(x=>JSON.stringify(x.units)!==JSON.stringify(units))].slice(0,5);
+    saveHistory();
+  }
+  function calculate(){
+    const data=readRows();
+    if(!data.length){
+      renderHistory([]);
+      return;
+    }
+    renderHistory(data);
+    recordCalculation(data);
+  }
+
+  addBtn.addEventListener('click',()=>addRow());
+  calcBtn.addEventListener('click',calculate);
+  addRow();
+})();
 </script>
 <script>
 (function(){
