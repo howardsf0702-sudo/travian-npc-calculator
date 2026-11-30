@@ -249,6 +249,16 @@ body:not(.light-mode) .train-breakdown th,body:not(.light-mode) .train-breakdown
 .enemy-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.enemy-mini{width:auto!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
 .enemy-alert{font-size:12px;font-weight:700;margin-top:8px;padding:7px 9px;border-radius:9px;background:#fff4e5;color:#9a6700}.enemy-alert.red{background:#fef3f2;color:#b42318}.enemy-alert.blue{background:#eff8ff;color:#175cd3}
 .enemy-empty{text-align:center;color:#667085;padding:22px 10px}.enemy-rank{font-size:12px;color:#667085;margin-top:8px}
+.enemy-watch{border:1px solid #d9e2ea;border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+.enemy-watch-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.enemy-watch-title{font-size:15px;font-weight:800}.enemy-watch-sub{font-size:11px;color:#667085;margin-top:3px}
+.enemy-watch-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.enemy-watch-btn{display:inline-flex;align-items:center;gap:6px;width:auto!important;min-height:36px!important;padding:7px 11px!important;border:1px solid #334455!important;border-radius:10px!important;background:#15202b!important;color:#e6edf3!important;cursor:pointer!important;font-size:12px!important;font-weight:700!important}
+.enemy-watch-btn:hover{border-color:#4c8ed9!important;background:#1a2a3a!important}
+.enemy-watch-btn .pop{font-weight:800;color:#8fd3ff}.enemy-watch-empty{font-size:12px;color:#667085;padding:8px 0}
+body:not(.light-mode) .enemy-watch{background:#111a23;border-color:#334455;color:#e6edf3}
+body:not(.light-mode) .enemy-watch-sub{color:#aab7c4}
+@media(max-width:700px){.enemy-watch-btn{flex:1 1 auto;justify-content:center}}
 body:not(.light-mode) .enemy-card{background:#111a23;border-color:#334455;color:#e6edf3}.body:not(.light-mode){}
 body:not(.light-mode) .enemy-meta,body:not(.light-mode) .enemy-form label,body:not(.light-mode) .enemy-metric .k,body:not(.light-mode) .enemy-rank{color:#aab7c4}
 body:not(.light-mode) .enemy-metric{background:#151f29}.body:not(.light-mode){}
@@ -1121,6 +1131,10 @@ try{
 <div id="enemyOverview"></div>
 </section>
 <section class="card">
+<div class="title">🎯 監測名單</div>
+<div id="enemyWatchlist"></div>
+</section>
+<section class="card">
 <div class="title">👤 敵人／村莊列表</div>
 <div class="small" style="margin:-4px 0 8px;color:#667085">系統會保留每座村的歷史人口，以純文字方式記錄，並自動計算 24 小時／3 日／7 日變化。</div>
 <div id="enemyList"></div>
@@ -1141,12 +1155,12 @@ try{
 
 
 <script>
-// ==================== V116 敵村人口監控：修正 Unicode 負號座標 ====================
+// ==================== V117 敵村人口監控：監測名單快速跳轉＋Unicode 負號座標 ====================
 (function(){
   const KEY='travianEnemyPopulationV99';
   const $=id=>document.getElementById(id);
   const paste=$('enemyPaste'), parseBtn=$('enemyParse'), clearBtn=$('enemyClearPaste');
-  const list=$('enemyList'), overview=$('enemyOverview'), status=$('enemyStatus'), preview=$('enemyParsedPreview');
+  const list=$('enemyList'), overview=$('enemyOverview'), watchlist=$('enemyWatchlist'), status=$('enemyStatus'), preview=$('enemyParsedPreview');
   if(!paste||!parseBtn||!clearBtn||!list||!overview)return;
   let data=[];
   try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[];}catch(e){data=[];}
@@ -1290,6 +1304,23 @@ try{
     const url=`${base}/build.php?${params.toString()}`;
     window.open(url,"_blank");
   }
+  function renderWatchlist(){
+    if(!watchlist)return;
+    if(!data.length){watchlist.innerHTML='<div class="enemy-watch enemy-watch-empty">目前還沒有監測玩家。</div>';return;}
+    const groups=[]; const map=new Map();
+    data.forEach((v,idx)=>{
+      const pk=(v.playerId?`id:${v.playerId}`:`name:${clean(v.player).toLowerCase()}`);
+      if(!map.has(pk)){map.set(pk,{key:pk,player:v.player,playerId:v.playerId,villages:[]});groups.push(map.get(pk));}
+      map.get(pk).villages.push({v,idx});
+    });
+    // 固定依「加入監測名單的順序」顯示，不因重新貼上的村莊順序改變。
+    watchlist.innerHTML=`<div class="enemy-watch"><div class="enemy-watch-head"><div><div class="enemy-watch-title">📌 快速查看監測玩家</div><div class="enemy-watch-sub">點玩家名稱即可跳到下方對應的村莊資料，不用一直往下滑。</div></div><div class="enemy-watch-sub">共 ${groups.length} 名玩家</div></div><div class="enemy-watch-list">${groups.map((g,gi)=>{const total=g.villages.reduce((sum,x)=>sum+stats(x.v).cur,0);return `<button type="button" class="enemy-watch-btn" data-watch="${gi}">👤 ${esc(g.player)} <span class="pop">${fmt(total)}</span></button>`;}).join('')}</div></div>`;
+    watchlist.querySelectorAll('[data-watch]').forEach(btn=>btn.addEventListener('click',()=>{
+      const gi=Number(btn.dataset.watch);
+      const target=$('enemyPlayer_'+gi);
+      if(target){target.scrollIntoView({behavior:'smooth',block:'start'});target.style.outline='2px solid #2f81f7';setTimeout(()=>target.style.outline='',900);}
+    }));
+  }
   function renderList(){
     if(!data.length){list.innerHTML='<div class="enemy-empty">還沒有敵村紀錄。</div>';return;}
     // 同一玩家的不同村莊集中在同一張玩家卡片內；每座村莊仍保留自己的歷史人口。
@@ -1304,7 +1335,7 @@ try{
       const total=g.villages.reduce((sum,x)=>sum+stats(x.v).cur,0);
       const latest=Math.max(...g.villages.map(x=>x.v.history?.[x.v.history.length-1]?.ts||0));
       const abnormal=g.villages.filter(x=>['red','yellow'].includes(statusInfo(x.v)[1])).length;
-      return `<div class="enemy-card" style="margin-bottom:14px">
+      return `<div class="enemy-card" id="enemyPlayer_${gi}" style="margin-bottom:14px">
         <div class="enemy-head">
           <div><div class="enemy-name">👤 ${esc(g.player)} <span style="font-size:12px;font-weight:600">｜${g.villages.length} 座村莊</span></div>
           <div class="enemy-meta">${g.playerId?'玩家 ID '+esc(g.playerId)+'｜':''}目前總人口 ${fmt(total)}｜${latest?'最後更新 '+new Date(latest).toLocaleString('zh-TW',{hour12:false}):''}</div></div>
@@ -1329,7 +1360,7 @@ try{
     list.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.view),box=$('enemyHist_'+i);if(box.style.display==='none'){box.style.display='block';box.innerHTML=`<table class="enemy-table"><thead><tr><th>時間</th><th>人口</th><th>變化</th></tr></thead><tbody>${(data[i].history||[]).slice().reverse().map((x,j,a)=>{const prev=a[j+1]?.pop,d=prev==null?null:x.pop-prev;return `<tr><td>${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</td><td>${fmt(x.pop)}</td><td class="${d>0?'enemy-up':d<0?'enemy-down':''}">${d==null?'—':(d>=0?'▲ ':'▼ ')+fmt(Math.abs(d))}</td></tr>`}).join('')}</tbody></table>`;btn.textContent='🔼 收起歷史';}else{box.style.display='none';btn.textContent='📜 查看歷史';}}));
     list.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(confirm('確定刪除這座村莊的全部人口歷史？')){data.splice(Number(btn.dataset.delete),1);save();render();}}));
   }
-  function render(){renderOverview();renderList();}
+  function render(){renderOverview();renderWatchlist();renderList();}
   function previewParsed(rows){
     if(!rows.length){preview.innerHTML='';return;}
     preview.innerHTML=`<div style="border:1px solid #41627f;border-radius:12px;padding:10px"><b>🔎 解析到 ${rows.length} 座村莊</b><div class="small" style="margin-top:5px">${rows.map(x=>`${esc(x.player)}｜${esc(x.village)}｜人口 ${fmt(x.population)}${x.coords?'｜'+esc(x.coords):''}`).join('<br>')}</div></div>`;
