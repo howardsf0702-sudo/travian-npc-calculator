@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>V29 - Travian 工具箱 V34 V25</title>
+<title>Travian 工具箱 V129</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -303,7 +303,7 @@ body.light-mode .train-history-head,body.light-mode .train-history-res{color:#66
 <button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V107</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V129</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -355,8 +355,8 @@ body.light-mode .train-history-head,body.light-mode .train-history-res{color:#66
 <div class="oasis-stepbar"><div class="oasis-step active">① 貼上</div><div class="oasis-step">② 確認</div><div class="oasis-step">③ 計算</div><div class="oasis-step">④ 派兵</div></div>
 <div class="oasis-paste-wrap" id="oasisPasteWrap">
   <textarea id="oasisPaste" placeholder="把 Travian 綠洲資訊整段貼在這裡…"></textarea>
-  <button class="oasis-paste-button" id="oasisOneTapPaste" type="button">📋 一鍵從剪貼簿貼上</button>
-  <div class="oasis-paste-hint">手機建議直接點「一鍵從剪貼簿貼上」；若失敗，再長按輸入框貼上</div>
+  <button class="oasis-paste-button" id="oasisOneTapPaste" type="button">📋 點一下輸入框準備貼上</button>
+  <div class="oasis-paste-hint">📱 手機：點一下輸入框後，長按 →「貼上」；不再主動讀取剪貼簿，因此不會每次跳出允許貼上的視窗。</div>
 </div>
 <div class="oasis-paste-actions">
   <button class="oasis-mini-btn" id="oasisRestorePaste" type="button">↩️ 恢復上次貼上</button>
@@ -1045,31 +1045,18 @@ function restoreLastOasisPaste(){
   }catch(e){}
 }
 
-async function oneTapPasteOasis(){
+function oneTapPasteOasis(){
   const box=$("#oasisPaste");
   if(!box)return;
   box.scrollIntoView({behavior:"smooth",block:"center"});
-
-  // 手機版優先直接讀取使用者剛複製的 Travian 內容。
-  // 此函式只會在使用者主動點擊按鈕時執行，符合瀏覽器的 clipboard 權限模型。
+  // iPhone/iPad 不再使用 navigator.clipboard.readText()。
+  // iOS 對網站主動讀取剪貼簿可能每次要求「允許貼上」，而網頁也不能繞過這項安全限制。
+  // 改成只聚焦輸入框，讓使用者使用 iOS 原生「貼上」；貼上後由 paste 事件自動解析。
+  box.focus({preventScroll:true});
   try{
-    if(navigator.clipboard && typeof navigator.clipboard.readText === "function"){
-      const raw=await navigator.clipboard.readText();
-      if(raw && raw.trim()){
-        box.value=raw;
-        saveLastOasisPaste(raw);
-        parsePastedOasisInfo();
-        box.focus({preventScroll:true});
-        return;
-      }
-    }
-  }catch(e){
-    // iOS 某些情況會拒絕直接讀取剪貼簿，下面改走原生長按貼上。
-  }
-
-  box.focus();
-  try{ box.setSelectionRange(box.value.length,box.value.length); }catch(e){}
-  $("#oasisParseStatus").innerHTML='<span style="color:#9a6700;font-weight:800">📱 請長按下方輸入框 → 選「貼上」。貼上後會自動解析。</span>';
+    box.setSelectionRange(box.value.length,box.value.length);
+  }catch(e){}
+  $("#oasisParseStatus").innerHTML='<span style="color:#66a3ff;font-weight:800">📱 已準備好：請長按輸入框 →「貼上」。貼上後會自動解析。</span>';
 }
 
 // 使用瀏覽器原生 paste 事件：使用者主動貼上時才讀取資料，不呼叫 clipboard.readText()，因此不會跳出「允許讀取剪貼簿」權限視窗。
