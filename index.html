@@ -26,6 +26,7 @@ input:focus{outline:2px solid #dbeafe;border-color:#6ea8fe}
 .resource-field label{display:flex;align-items:center;gap:7px;font-weight:800;color:#4f5963;font-size:13px}
 .resource-field.grain-field > label:first-child{display:inline-flex;vertical-align:middle}
 .resource-field.grain-field .remember-npc-grain{display:inline-flex!important;vertical-align:middle;margin-left:8px!important}
+.npc-unit-memory{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:12px;font-weight:500;color:#667085;cursor:pointer;vertical-align:middle}.npc-unit-memory input{width:auto!important;min-height:auto!important;margin:0!important;accent-color:#2d7ff9}
 .resource-field.grain-field > input{display:block;width:100%;box-sizing:border-box}
 .res-icon{display:inline-block;width:34px;height:34px;object-fit:contain;image-rendering:auto;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
 
@@ -695,7 +696,7 @@ body.light-mode .fake-wave-section-title{color:#344054}
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 <button class="tool-tab" data-page="fakeWavePage" type="button">🪄 真假波計算</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V162</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V170</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -719,8 +720,8 @@ body.light-mode .fake-wave-section-title{color:#344054}
 </div>
 </section>
 <section class="card">
-<div class="title">③ 生產線</div>
-<div class="small">所有兵種預設不勾選，可自由勾選；攻城器械也可同時勾選。</div>
+<div class="title">③ 生產線 <label class="npc-unit-memory"><input id="rememberNpcUnits" type="checkbox"> 記憶</label></div>
+<div class="small">勾選「記憶」後，會記住你目前選擇的兵種；下次開啟工具會自動勾回。</div>
 <div id="units"></div>
 </section>
 <section class="card">
@@ -874,7 +875,11 @@ function render(){
       <input class="i" type="number" value="${u.i}" min="1" title="鐵">
       <input class="t" type="number" value="${u.t}" min="0.1" step="0.1" title="秒/隻">`;
     box.appendChild(d);
+    d.querySelector(".check").addEventListener("change",()=>{
+      if($("#rememberNpcUnits")?.checked)saveNpcUnitMemory();
+    });
   });
+  applyNpcUnitMemory();
   $("#status").textContent="";
   $("#result").innerHTML="";
 }
@@ -895,6 +900,45 @@ function read(){
 const NPC_HISTORY_KEY="travian_npc_history";
 const NPC_GRAIN_MEMORY_KEY="travian_npc_grain_memory";
 const NPC_GRAIN_REMEMBER_PREF_KEY="travian_npc_grain_remember_pref";
+const NPC_UNIT_MEMORY_KEY="travian_npc_unit_memory_v1";
+const NPC_UNIT_REMEMBER_PREF_KEY="travian_npc_unit_remember_pref_v1";
+
+function loadNpcUnitMemory(){
+  try{
+    const x=JSON.parse(localStorage.getItem(NPC_UNIT_MEMORY_KEY)||"{}");
+    return x&&typeof x==="object"&&!Array.isArray(x)?x:{};
+  }catch(e){return {};}
+}
+
+function saveNpcUnitMemory(){
+  const remember=$("#rememberNpcUnits")?.checked;
+  localStorage.setItem(NPC_UNIT_REMEMBER_PREF_KEY,remember?"1":"0");
+  if(!remember){
+    localStorage.removeItem(NPC_UNIT_MEMORY_KEY);
+    return;
+  }
+  const tribe=$("#tribe")?.value||"germanic";
+  const keys=[...document.querySelectorAll(".unitrow .check:checked")].map(el=>el.closest(".unitrow")?.dataset.k).filter(Boolean);
+  const mem=loadNpcUnitMemory();
+  mem[tribe]=keys;
+  localStorage.setItem(NPC_UNIT_MEMORY_KEY,JSON.stringify(mem));
+}
+
+function applyNpcUnitMemory(){
+  const rememberPref=localStorage.getItem(NPC_UNIT_REMEMBER_PREF_KEY);
+  const remember=rememberPref===null?true:rememberPref==="1";
+  const cb=$("#rememberNpcUnits");
+  if(cb)cb.checked=remember;
+  if(!remember)return;
+  const tribe=$("#tribe")?.value||"germanic";
+  const mem=loadNpcUnitMemory();
+  const keys=new Set(Array.isArray(mem[tribe])?mem[tribe]:[]);
+  document.querySelectorAll(".unitrow").forEach(row=>{
+    const check=row.querySelector(".check");
+    if(check)check.checked=keys.has(row.dataset.k);
+  });
+}
+
 
 function saveNpcGrainMemory(){
   const checked=$("#rememberNpcGrain")?.checked;
@@ -1125,6 +1169,10 @@ function solve(){
     tribe:$("#tribe").value,g:G,w:W,c:C,i:I
   }));
 }
+
+$("#rememberNpcUnits").onchange=()=>{
+  saveNpcUnitMemory();
+};
 
 $("#rememberNpcGrain").onchange=()=>{
   saveNpcGrainMemory();
