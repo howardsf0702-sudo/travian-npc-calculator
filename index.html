@@ -48,7 +48,7 @@ button.secondary{background:#6b7280;margin-top:8px}
 .metric{background:#f6f8fa;border-radius:11px;padding:10px}
 .metric .k{font-size:11px;color:#69737d}.metric .v{font-size:18px;font-weight:800;margin-top:2px}
 .small{font-size:12px;color:#6a737c}.ok{color:#16794b;font-weight:800}
-.tool-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tool-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
 .tool-tab{min-height:46px;background:#e9eef4;color:#4b5563;border:1px solid #d6dee7;border-radius:12px;font-size:14px}
 .tool-tab.active{background:#1f6feb;color:#fff;border-color:#1f6feb;box-shadow:0 3px 8px rgba(31,111,235,.18)}
 .tool-page{display:none}
@@ -586,6 +586,76 @@ body.light-mode .train-history-head,body.light-mode .train-history-res{color:#66
 }
 </style>
 
+
+<style id="v156-fake-wave">
+.fake-wave-card{border:1px solid #2d3a48;border-radius:14px;padding:14px;margin:10px 0;background:#111a23}
+ .main-wave-highlight{margin-top:10px;padding:16px;border:2px solid #5b8def;border-radius:15px;background:linear-gradient(135deg,#15243a,#101923);box-shadow:0 0 0 1px rgba(91,141,239,.15),0 8px 24px rgba(0,0,0,.22)}
+.main-wave-highlight-title{font-size:16px;font-weight:950;color:#fff;margin-bottom:3px}
+.main-wave-highlight-sub{font-size:12px;color:#aab7c7;margin-bottom:12px}
+.main-wave-big-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.main-wave-big{padding:10px;border-radius:12px;background:#0d151f;border:1px solid #31465e;text-align:center}
+.main-wave-big .k{font-size:12px;color:#b8c5d5;font-weight:800}
+.main-wave-big .v{font-size:28px;line-height:1.15;font-weight:950;margin-top:4px}
+.main-wave-big .good,.main-wave-status.good{color:#7ee2a8}
+.main-wave-big .bad,.main-wave-status.bad{color:#ff9b9f}
+.main-wave-avg{text-align:center;margin-top:10px;font-size:12px;color:#c7d2df}
+.main-wave-status{text-align:center;margin-top:8px;font-weight:950;font-size:13px}
+
+.main-wave-follow-highlight{margin-top:10px;border:1px solid #334b66;border-radius:14px;padding:12px 14px;background:rgba(16,28,43,.78)}
+.main-wave-follow-title{font-size:16px;font-weight:800;color:#f2f5f8;margin-bottom:3px}
+.main-wave-follow-sub{font-size:12px;color:#9fb0c3;margin-bottom:10px}
+.main-wave-follow-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.main-wave-follow-grid>div{display:flex;align-items:center;justify-content:space-between;border:1px solid #2d4258;border-radius:10px;padding:9px 11px;background:#0d1723}
+.main-wave-follow-grid span{font-size:12px;color:#b9c7d5}
+.main-wave-follow-grid strong{font-size:20px;color:#67e8a5}
+.main-wave-follow-total{margin-top:9px;text-align:center;font-size:12px;color:#c5d0db}
+@media(max-width:600px){.main-wave-follow-grid{grid-template-columns:1fr}.main-wave-follow-grid strong{font-size:18px}}
+.compact-result{margin-top:7px;padding:8px 10px}
+.compact-result .fake-wave-row{padding:3px 0;font-size:12px}
+body.light-mode .main-wave-highlight{background:#f4f8ff;border-color:#6b8fe6}
+body.light-mode .main-wave-highlight-title{color:#20252b}
+body.light-mode .main-wave-big{background:#fff;border-color:#d9e2ef}
+body.light-mode .main-wave-big .k{color:#667085}
+.fake-wave-title{font-size:17px;font-weight:950;color:#f0f6fc;margin-bottom:5px}
+.fake-wave-sub{font-size:11px;color:#9aa7b5;line-height:1.5;margin-bottom:12px}
+.fake-wave-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fake-wave-field{padding:10px;border:1px solid #334455;border-radius:11px;background:#151f29}
+.fake-wave-field label{font-size:11px;font-weight:800;color:#aab7c4;margin-bottom:5px}
+.fake-wave-field input{width:100%;min-height:48px;border:1px solid #41627f;border-radius:10px;background:#0f161e;color:#e6edf3;padding:8px 10px;font-size:17px;font-weight:900;text-align:center}
+.fake-wave-rule{margin-top:10px;padding:9px 10px;border-radius:10px;background:#10283d;color:#8fc5ff;font-size:12px;font-weight:800;text-align:center}
+.fake-wave-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.fake-wave-actions button{min-height:48px;font-size:14px}
+.fake-wave-results{margin-top:10px}
+.fake-wave-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fake-wave-kpi{padding:10px;border:1px solid #334455;border-radius:11px;background:#151f29;text-align:center}
+.fake-wave-kpi .k{font-size:10px;color:#9aa7b5}
+.fake-wave-kpi .v{font-size:22px;font-weight:950;color:#f0f6fc;margin-top:3px}
+.fake-wave-section{margin-top:9px;padding:10px;border-radius:11px;border:1px solid #334455;background:#111a23}
+.fake-wave-section-title{font-size:12px;font-weight:900;color:#cbd5e1;margin-bottom:7px}
+.fake-wave-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px;border-top:1px solid #293541}
+.fake-wave-row:first-child{border-top:0}
+.fake-wave-row .good{color:#7ee2a8;font-weight:900}
+.fake-wave-row .bad{color:#ff9b9f;font-weight:900}
+.fake-wave-note{margin-top:8px;font-size:10.5px;color:#8f9baa;line-height:1.5}
+body.light-mode .fake-wave-card,
+body.light-mode .fake-wave-field,
+body.light-mode .fake-wave-kpi,
+body.light-mode .fake-wave-section{background:#fff;border-color:#dfe5ea;color:#20252b}
+body.light-mode .fake-wave-title{color:#20252b}
+body.light-mode .fake-wave-sub,
+body.light-mode .fake-wave-field label,
+body.light-mode .fake-wave-kpi .k,
+body.light-mode .fake-wave-note{color:#66717d}
+body.light-mode .fake-wave-field input{background:#fff;color:#20252b;border-color:#cfd7df}
+body.light-mode .fake-wave-rule{background:#eef6ff;color:#175cd3}
+body.light-mode .fake-wave-section-title{color:#344054}
+@media(max-width:430px){
+  .fake-wave-grid,.fake-wave-kpis,.fake-wave-actions{grid-template-columns:1fr}
+}
+@media(min-width:700px){
+  .fake-wave-card{padding:16px}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -596,8 +666,9 @@ body.light-mode .train-history-head,body.light-mode .train-history-res{color:#66
 <button class="tool-tab" data-page="oasisPage" type="button">⚔️ 清野收益評估</button>
 <button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
+<button class="tool-tab" data-page="fakeWavePage" type="button">🪄 真假波計算</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V155</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V160</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -1493,6 +1564,75 @@ try{
 </script>
 
 
+
+<div class="tool-page" id="fakeWavePage">
+<section class="card fake-wave-card">
+  <div class="fake-wave-title">🪄 真假波計算器</div>
+  <div class="fake-wave-sub">
+    先扣掉假波，再扣掉真波後續波次，最後才算「主力真波第一波」能拿多少棍棒兵／投石車。
+    <strong>真波預設每個目標 8 波＝第 1 波主力＋後 7 波跟波。</strong>
+  </div>
+
+  <div class="fake-wave-section">
+    <div class="fake-wave-section-title">🪄 假波設定</div>
+    <div class="fake-wave-grid">
+      <div class="fake-wave-field">
+        <label for="fakeWaveTargets">🎯 假攻目標數</label>
+        <input id="fakeWaveTargets" type="number" min="0" step="1" value="1" inputmode="numeric">
+      </div>
+      <div class="fake-wave-field">
+        <label for="fakeWavesPerTarget">🌊 每個目標幾波</label>
+        <input id="fakeWavesPerTarget" type="number" min="0" step="1" value="8" inputmode="numeric">
+      </div>
+    </div>
+    <div class="fake-wave-rule">📡 1 假波 = 19 棍棒兵 ＋ 1 投石車</div>
+  </div>
+
+  <div class="fake-wave-section">
+    <div class="fake-wave-section-title">⚔️ 真波設定</div>
+    <div class="fake-wave-grid">
+      <div class="fake-wave-field">
+        <label for="realWaveTargets">🎯 真攻目標數</label>
+        <input id="realWaveTargets" type="number" min="0" step="1" value="1" inputmode="numeric">
+      </div>
+      <div class="fake-wave-field">
+        <label for="realWavesPerTarget">🌊 每個目標幾波</label>
+        <input id="realWavesPerTarget" type="number" min="1" step="1" value="8" inputmode="numeric">
+      </div>
+      <div class="fake-wave-field">
+        <label for="realFollowClubPerWave">🪵 後續每波棍棒兵</label>
+        <input id="realFollowClubPerWave" type="number" min="0" step="1" value="20" inputmode="numeric">
+      </div>
+      <div class="fake-wave-field">
+        <label for="realFollowCatPerWave">🏰 後續每波投石車</label>
+        <input id="realFollowCatPerWave" type="number" min="0" step="1" value="0" inputmode="numeric">
+      </div>
+    </div>
+    <div class="fake-wave-rule">⚔️ 真波：每個目標第 1 波＝主力；後續波次的棍棒兵／投石車可分開設定</div>
+  </div>
+
+  <div class="fake-wave-section">
+    <div class="fake-wave-section-title">⚔️ 你目前可用兵力</div>
+    <div class="fake-wave-grid">
+      <div class="fake-wave-field">
+        <label for="fakeWaveClubAvailable">🪵 棍棒兵</label>
+        <input id="fakeWaveClubAvailable" type="number" min="0" step="1" value="0" inputmode="numeric">
+      </div>
+      <div class="fake-wave-field">
+        <label for="fakeWaveCatapultAvailable">🏰 投石車</label>
+        <input id="fakeWaveCatapultAvailable" type="number" min="0" step="1" value="0" inputmode="numeric">
+      </div>
+    </div>
+  </div>
+
+  <div class="fake-wave-actions">
+    <button id="fakeWaveCalc" type="button">🧮 計算真假波需求</button>
+    <button id="fakeWaveReset" type="button" class="secondary">↺ 重設</button>
+  </div>
+
+  <div id="fakeWaveResult" class="fake-wave-results"></div>
+</section>
+</div>
 <div class="tool-page" id="enemyPage">
 <section class="card">
 <div class="title">🎯 敵村人口監控</div>
@@ -2075,6 +2215,130 @@ try{
   addBtn.addEventListener('click',()=>addRow());
   calcBtn.addEventListener('click',calculate);
   addRow();
+})();
+</script>
+
+<script id="v158-fake-wave-script">
+(function(){
+  const $ = id => document.getElementById(id);
+  const targetsEl = $("fakeWaveTargets");
+  const wavesEl = $("fakeWavesPerTarget");
+  const realTargetsEl = $("realWaveTargets");
+  const realWavesEl = $("realWavesPerTarget");
+  const realFollowClubEl = $("realFollowClubPerWave");
+  const realFollowCatEl = $("realFollowCatPerWave");
+  const clubEl = $("fakeWaveClubAvailable");
+  const catEl = $("fakeWaveCatapultAvailable");
+  const resultEl = $("fakeWaveResult");
+  const calcBtn = $("fakeWaveCalc");
+  const resetBtn = $("fakeWaveReset");
+  if(!targetsEl || !wavesEl || !realTargetsEl || !realWavesEl || !realFollowClubEl || !realFollowCatEl || !clubEl || !catEl || !resultEl || !calcBtn || !resetBtn) return;
+
+  const num = el => Math.max(0, Math.floor(Number(el.value) || 0));
+  const fmt = n => Math.round(n).toLocaleString("zh-TW");
+
+  function calculate(){
+    const fakeTargets = num(targetsEl);
+    const fakeWavesPerTarget = num(wavesEl);
+    const realTargets = num(realTargetsEl);
+    const realWavesPerTarget = Math.max(1, num(realWavesEl));
+    const followClubPerWave = num(realFollowClubEl);
+    const followCatPerWave = num(realFollowCatEl);
+    const availableClub = num(clubEl);
+    const availableCat = num(catEl);
+
+    // 假波：每波 19 棍棒 + 1 投石車
+    const totalFakeWaves = fakeTargets * fakeWavesPerTarget;
+    const fakeClub = totalFakeWaves * 19;
+    const fakeCat = totalFakeWaves;
+
+    // 真波：每個目標第 1 波是主力，後面所有波都是跟波。
+    const followWavesPerTarget = Math.max(0, realWavesPerTarget - 1);
+    const totalRealFollowWaves = realTargets * followWavesPerTarget;
+    const followClub = totalRealFollowWaves * followClubPerWave;
+    const followCat = totalRealFollowWaves * followCatPerWave;
+
+    // 先扣假波，再扣真波後續 7 波，剩下才是主力第一波可用兵力。
+    const mainClub = availableClub - fakeClub - followClub;
+    const mainCat = availableCat - fakeCat - followCat;
+    const totalMainWaves = realTargets;
+
+    const shortClub = Math.max(0, fakeClub + followClub - availableClub);
+    const shortCat = Math.max(0, fakeCat + followCat - availableCat);
+    const enough = mainClub >= 0 && mainCat >= 0;
+
+    const maxFakeWaves = Math.min(Math.floor(availableClub / 19), availableCat);
+    const maxFollowWaves = Math.min(Math.floor(Math.max(0, availableClub - fakeClub) / 20), Math.max(0, availableCat - fakeCat));
+
+    const avgMainClub = totalMainWaves > 0 ? mainClub / totalMainWaves : 0;
+    const avgMainCat = totalMainWaves > 0 ? mainCat / totalMainWaves : 0;
+
+    resultEl.innerHTML = `
+      <div class="main-wave-highlight">
+        <div class="main-wave-highlight-title">🔥 主力真波第一波</div>
+        <div class="main-wave-highlight-sub">${fmt(realTargets)} 個目標 × 每目標 ${fmt(realWavesPerTarget)} 波</div>
+        <div class="main-wave-big-grid">
+          <div class="main-wave-big">
+            <div class="k">🪵 棍棒兵</div>
+            <div class="v ${mainClub >= 0 ? 'good' : 'bad'}">${mainClub >= 0 ? fmt(mainClub) : '不足 ' + fmt(-mainClub)}</div>
+          </div>
+          <div class="main-wave-big">
+            <div class="k">🏰 投石車</div>
+            <div class="v ${mainCat >= 0 ? 'good' : 'bad'}">${mainCat >= 0 ? fmt(mainCat) : '不足 ' + fmt(-mainCat)}</div>
+          </div>
+        </div>
+        <div class="main-wave-avg">平均每個主力第一波：<strong>${fmt(avgMainClub)} 棍棒</strong> ＋ <strong>${fmt(avgMainCat)} 投石</strong></div>
+        <div class="main-wave-status ${enough ? 'good' : 'bad'}">${enough ? '✅ 兵力足夠' : '❌ 兵力不足'}</div>
+      </div>
+
+      <div class="main-wave-follow-highlight">
+        <div class="main-wave-follow-title">⚔️ 真波後續波派兵</div>
+        <div class="main-wave-follow-sub">每個目標第 2～${fmt(realWavesPerTarget)} 波</div>
+        <div class="main-wave-follow-grid">
+          <div><span>🪵 每波棍棒</span><strong>${fmt(followClubPerWave)}</strong></div>
+          <div><span>🏰 每波投石</span><strong>${fmt(followCatPerWave)}</strong></div>
+        </div>
+        <div class="main-wave-follow-total">共 ${fmt(followWavesPerTarget)} 波／每目標：${fmt(followClubPerWave * followWavesPerTarget)} 棍棒 ＋ ${fmt(followCatPerWave * followWavesPerTarget)} 投石</div>
+      </div>
+
+      <div class="fake-wave-section compact-result">
+        <div class="fake-wave-section-title">🪄 假波扣除</div>
+        <div class="fake-wave-row"><span>假波</span><span>${fmt(totalFakeWaves)} 波</span></div>
+        <div class="fake-wave-row"><span>🪵 棍棒</span><span>${fmt(fakeClub)}</span></div>
+        <div class="fake-wave-row"><span>🏰 投石</span><span>${fmt(fakeCat)}</span></div>
+      </div>
+
+      <div class="fake-wave-section compact-result">
+        <div class="fake-wave-section-title">⚔️ 真波後續波扣除</div>
+        <div class="fake-wave-row"><span>後續波</span><span>${fmt(totalRealFollowWaves)} 波</span></div>
+        <div class="fake-wave-row"><span>🪵 棍棒</span><span>${fmt(followClub)}</span></div>
+        <div class="fake-wave-row"><span>🏰 投石</span><span>${fmt(followCat)}</span></div>
+      </div>
+
+      ${shortClub || shortCat ? `<div class="fake-wave-note bad">⚠️ 兵力不足：棍棒短 ${fmt(shortClub)}、投石車短 ${fmt(shortCat)}</div>` : ''}
+    `;
+  }
+
+  function reset(){
+    targetsEl.value = "1";
+    wavesEl.value = "8";
+    realTargetsEl.value = "1";
+    realWavesEl.value = "8";
+    realFollowClubEl.value = "20";
+    realFollowCatEl.value = "0";
+    clubEl.value = "0";
+    catEl.value = "0";
+    resultEl.innerHTML = "";
+  }
+
+  calcBtn.addEventListener("click", calculate);
+  resetBtn.addEventListener("click", reset);
+
+  [targetsEl,wavesEl,realTargetsEl,realWavesEl,realFollowClubEl,realFollowCatEl,clubEl,catEl].forEach(el=>{
+    el.addEventListener("input", ()=>{
+      if(resultEl.innerHTML.trim()) calculate();
+    });
+  });
 })();
 </script>
 <script>
