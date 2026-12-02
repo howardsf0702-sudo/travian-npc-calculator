@@ -597,7 +597,7 @@ body.light-mode .train-history-head,body.light-mode .train-history-res{color:#66
 <button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V153</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V155</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -646,7 +646,7 @@ body.light-mode .train-history-head,body.light-mode .train-history-res{color:#66
 </select>
 </div>
 <div class="oasis-topflow">
-<div class="oasis-stepbar"><div class="oasis-step active">① 貼上</div><div class="oasis-step">② 確認</div><div class="oasis-step">③ 計算</div><div class="oasis-step">④ 派兵</div></div>
+
 <div class="oasis-paste-wrap" id="oasisPasteWrap">
   <div class="oasis-paste-box oasis-direct-paste-box">
     <textarea id="oasisPaste" class="oasis-direct-paste-input" aria-label="貼上 Travian 綠洲資訊" placeholder="📋  點一下這裡，直接貼上 Travian 綠洲資料"></textarea>
@@ -686,6 +686,7 @@ const TRIBES={
       {k:"knight1",n:"條頓騎士",w:450,c:515,i:480,g:80,t:166,f:1,a:150,type:"cav",minOasis:100},
       {k:"ram",n:"衝撞車",w:1000,c:300,i:350,g:70,t:261,f:0},
       {k:"catapult",n:"投石車",w:900,c:1200,i:600,g:60,t:560,f:0},
+      {k:"settler",n:"開拓者",w:5800,c:4400,i:4600,g:5200,t:15500,f:1,a:10,type:"inf",carry:3000,defI:80,defC:80,upkeep:1},
       {k:"club2",n:"大棍棒兵",w:285,c:225,i:120,g:120,t:45,f:1,a:120,type:"inf"},
       {k:"spear2",n:"大矛兵",w:435,c:210,i:255,g:120,t:70,f:1},
       {k:"scout2",n:"大遊俠",w:1110,c:810,i:870,g:225,t:150,f:1},
@@ -703,6 +704,7 @@ const TRIBES={
       {k:"haeduan",n:"海頓聖騎",w:500,c:620,i:675,g:170,t:194,f:1,a:140,type:"cav"},
       {k:"ram",n:"破城槌",w:950,c:555,i:330,g:75,t:337.5,f:0},
       {k:"catapult",n:"投石機",w:960,c:1450,i:630,g:90,t:607.5,f:0},
+      {k:"settler",n:"開拓者",w:4400,c:5600,i:4200,g:3900,t:11350,f:1,a:0,type:"inf",carry:3000,defI:80,defC:80,upkeep:1},
       {k:"phalanx2",n:"大方陣兵",w:300,c:390,i:165,g:90,t:59,f:1},
       {k:"swordsman2",n:"大劍士",w:420,c:450,i:555,g:180,t:81,f:1},
       {k:"theutates2",n:"大雷法師",w:1050,c:1350,i:690,g:180,t:155,f:1},
@@ -720,6 +722,7 @@ const TRIBES={
       {k:"caesaris",n:"將軍騎士",w:550,c:640,i:800,g:180,t:237.6,f:1,a:180,type:"cav"},
       {k:"ram",n:"衝撞車",w:900,c:360,i:500,g:70,t:310.5,f:0},
       {k:"firecatapult",n:"火焰投石機",w:950,c:1350,i:600,g:90,t:607.5,f:0},
+      {k:"settler",n:"開拓者",w:4600,c:4200,i:5800,g:4400,t:13450,f:1,a:0,type:"inf",carry:3000,defI:80,defC:80,upkeep:1},
       {k:"imperian2",n:"大帝國兵",w:450,c:480,i:630,g:240,t:129.6,f:1},
       {k:"imperatoris2",n:"大帝國騎士",w:1650,c:1320,i:960,g:300,t:178.2,f:1},
       {k:"caesaris2",n:"大將軍騎士",w:1650,c:1920,i:2400,g:540,t:237.6,f:1},
