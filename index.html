@@ -696,7 +696,7 @@ body.light-mode .fake-wave-section-title{color:#344054}
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 <button class="tool-tab" data-page="fakeWavePage" type="button">🪄 真假波計算</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V170</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V172</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -1847,7 +1847,17 @@ try{
   function stats(v){
     const h=v.history||[];if(!h.length)return{cur:0,d1:0,d3:0,d7:0};
     const cur=h[h.length-1].pop;
-    const diff=days=>{const cut=Date.now()-days*86400000;for(let i=h.length-1;i>=0;i--)if(h[i].ts<=cut)return cur-h[i].pop;return 0;};
+    const diff=days=>{
+      const cut=Date.now()-days*86400000;
+      let base=null;
+      for(let i=h.length-1;i>=0;i--){
+        if(h[i].ts<=cut){base=h[i];break;}
+      }
+      // 尚未累積滿該時間窗時，使用目前時間窗內最早一筆紀錄。
+      // 這樣剛建立／剛更新的敵村也能立即顯示人口變化。
+      if(!base) base=h[0];
+      return base?cur-base.pop:0;
+    };
     return{cur,d1:diff(1),d3:diff(3),d7:diff(7)};
   }
   function statusInfo(v){const s=stats(v);if(s.d1>=50||s.d7>=100)return['🔴 高速成長','red'];if(s.d1>=25||s.d7>=50)return['🟡 發展加速','yellow'];if(s.d1<0)return['🔵 人口下降','blue'];return['🟢 正常',''];}
@@ -1994,8 +2004,11 @@ try{
         const countEl=div.querySelector('.train-count');
         countEl.value=btn.dataset.qty;
         countEl.dispatchEvent(new Event('input',{bubbles:true}));
-        countEl.focus({preventScroll:true});
-        countEl.setSelectionRange?.(countEl.value.length,countEl.value.length);
+        // 點快速數量後不要重新 focus 輸入框，避免 iPhone 鍵盤再次彈出。
+        countEl.blur();
+        if(document.activeElement && document.activeElement !== document.body){
+          try{ document.activeElement.blur(); }catch(e){}
+        }
       });
     });
     div.querySelector('.train-remove').addEventListener('click',()=>{
