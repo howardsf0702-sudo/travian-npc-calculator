@@ -948,7 +948,7 @@ body.light-mode .fake-wave-section-title{color:#344054}
 <button class="tool-tab" data-page="fakeWavePage" type="button">🪄 真假波計算</button>
 <button class="tool-tab" data-page="attackTimerPage" type="button">⏱️ 攻擊倒數</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V189</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V201</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -2263,8 +2263,13 @@ try{
   }
   render();
 })();
+</script>
+
+<script>
 // ==================== V85 多兵種訓練計算機 ====================
 (function(){
+  // 本模組以元素 ID 取 DOM；主程式的 $ 是 querySelector，不能直接共用。
+  const $=id=>document.getElementById(id);
   const rowsEl=document.getElementById('trainRows');
   const resultEl=document.getElementById('trainResult');
   const addBtn=document.getElementById('trainAddRow');
