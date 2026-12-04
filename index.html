@@ -1120,6 +1120,7 @@ body.light-mode .unitrow:has(.check:checked){background:#eef6ff;border-color:#8d
   .npc-production-actions{margin-left:auto}
 }
 </style>
+
 </head>
 <body>
 <div class="wrap">
@@ -1938,8 +1939,17 @@ window.calcOasis = function(){
   const result=$("#oasisTopResult");
   if(plan.error){result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ ${plan.error}</div></div>`;return;}
   const plans=plan.allPlans,p1=plans[0],p2=plans[1];
-  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估淨收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div><div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px">實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
+  // 以死傷成本較低者作為推薦；若成本相同，則推薦淨收益較高者。
+  let recommendedIndex=-1;
+  if(p1&&p2){
+    if(p1.e.deathCost!==p2.e.deathCost) recommendedIndex=p1.e.deathCost<p2.e.deathCost?0:1;
+    else if(p1.e.expectedRewardTotal!==p2.e.expectedRewardTotal) recommendedIndex=p1.e.expectedRewardTotal>p2.e.expectedRewardTotal?0:1;
+    else recommendedIndex=0;
+  }else if(p1||p2){recommendedIndex=p1?0:1;}
+  const recommended=recommendedIndex===0?p1:p2;
+  const recommendationHtml="";
+  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-plan-badges">${idx===recommendedIndex?'<span class="oasis-badge oasis-recommend-badge">⭐ 推薦</span>':''}<span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估淨收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px">實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);});
   result.scrollIntoView({behavior:"smooth",block:"start"});
 };
