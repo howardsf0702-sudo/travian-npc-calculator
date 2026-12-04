@@ -935,6 +935,68 @@ body.light-mode .fake-wave-section-title{color:#344054}
 .attack-type-btn.false::before{background:#ef727a;box-shadow:0 0 0 2px rgba(239,114,122,.12)}
 .attack-sort-btn{margin-bottom:8px!important;font-size:13px!important;padding:7px 12px!important;min-height:36px!important;width:auto!important}.attack-table-wrap{overflow-x:auto}
 </style>
+<style>
+/* V204：綠洲兩種派兵方案桌面左右並排，手機自動改回上下排列 */
+.oasis-plans-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  align-items:stretch;
+  margin-top:8px;
+}
+.oasis-plans-grid > .oasis-plan{
+  min-width:0;
+  margin-top:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.oasis-plans-grid .oasis-plan-head{
+  align-items:flex-start;
+}
+.oasis-plans-grid .oasis-plan-stats{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.oasis-plans-grid .oasis-send-link{
+  width:100%;
+  margin-top:auto;
+}
+@media(max-width:600px){
+  .oasis-plans-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  .oasis-plans-grid .oasis-plan{
+    padding:7px;
+  }
+  .oasis-plans-grid .oasis-plan-head{
+    gap:4px;
+    flex-wrap:wrap;
+    font-size:11px;
+  }
+  .oasis-plans-grid .oasis-badge{
+    font-size:9px;
+    padding:3px 5px;
+  }
+  .oasis-plans-grid .oasis-plan-stats{
+    grid-template-columns:1fr;
+    gap:5px;
+  }
+  .oasis-plans-grid .oasis-plan-stat{
+    padding:6px;
+  }
+  .oasis-plans-grid .oasis-plan-stat .v{
+    font-size:14px;
+  }
+  .oasis-plans-grid .oasis-send-link{
+    min-height:38px;
+    padding:7px 4px;
+    font-size:11px;
+    line-height:1.2;
+    white-space:normal;
+  }
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1677,7 +1739,7 @@ window.calcOasis = function(){
   if(plan.error){result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ ${plan.error}</div></div>`;return;}
   const plans=plan.allPlans,p1=plans[0],p2=plans[1];
   const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${row("第一方案",p1,0)}${row("第二方案",p2,1)}<div class="small" style="margin-top:7px">實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div><div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px">實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);});
   result.scrollIntoView({behavior:"smooth",block:"start"});
 };
