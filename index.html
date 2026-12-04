@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V205</title>
+<title>Travian 工具箱 V206</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1073,6 +1073,53 @@ body.light-mode .useful-link-en,body.light-mode .useful-link-desc{color:#667788}
 body.light-mode .useful-link-arrow{border-color:#d7e0e8;color:#52677a}
 body.light-mode .useful-link-tag{background:#edf5ff;border-color:#cfe1f5;color:#245b91}
 </style>
+<style>
+/* V207：NPC 生產線精簡表格 */
+.npc-production-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.npc-production-heading .title{margin-bottom:5px}
+.npc-production-actions{display:flex;gap:6px;margin:0 0 5px auto}
+.npc-select-action{
+  width:auto;min-height:29px;padding:4px 10px;font-size:11px;
+  border:1px solid #344b60;border-radius:8px;background:#1b2a38;color:#c9d9e8;
+  box-shadow:none;
+}
+.npc-unit-scroll{overflow-x:auto;padding-bottom:3px;margin-top:9px;-webkit-overflow-scrolling:touch}
+.npc-unit-table{min-width:620px}
+.npc-unit-header,.unitrow{
+  display:grid;grid-template-columns:30px minmax(150px,1fr) repeat(4,78px);
+  gap:6px;align-items:center;
+}
+.npc-unit-header{
+  padding:0 5px 6px;color:#8295a8;font-size:10px;font-weight:800;text-align:center;
+}
+.npc-unit-header span:nth-child(2){text-align:left}
+.unitrow{
+  margin:0 0 5px;padding:4px 5px;border:1px solid #2b3d4e;
+  border-radius:10px;background:rgba(12,21,30,.42);
+}
+.unitrow:has(.check:checked){
+  border-color:#3975a5;background:rgba(29,69,101,.24);
+}
+.unitrow .check{width:19px;height:19px;justify-self:center}
+.unitrow .name{
+  min-width:0;width:100%;min-height:35px;padding:5px 8px;
+  font-size:13px;font-weight:750;
+}
+.unitrow input[type=number]{
+  width:100%;min-width:0;min-height:35px;padding:5px 6px;
+  font-size:12px;text-align:center;
+}
+body.light-mode .npc-select-action{background:#eef3f8;color:#34495e;border-color:#d3dde7}
+body.light-mode .unitrow{background:#f8fafc;border-color:#dce4ec}
+body.light-mode .unitrow:has(.check:checked){background:#eef6ff;border-color:#8db8e4}
+@media(max-width:600px){
+  .npc-unit-table{min-width:610px}
+  .npc-unit-header,.unitrow{grid-template-columns:28px minmax(145px,1fr) repeat(4,76px);gap:5px}
+  .npc-production-actions{margin-left:auto}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1087,7 +1134,7 @@ body.light-mode .useful-link-tag{background:#edf5ff;border-color:#cfe1f5;color:#
 <button class="tool-tab" data-page="attackTimerPage" type="button">⏱️ 攻擊倒數</button>
 <button class="tool-tab" data-page="usefulLinksPage" type="button">🌐 實用網站</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V205</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V206</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -1111,8 +1158,14 @@ body.light-mode .useful-link-tag{background:#edf5ff;border-color:#cfe1f5;color:#
 </div>
 </section>
 <section class="card">
-<div class="title">③ 生產線 <label class="npc-unit-memory"><input id="rememberNpcUnits" type="checkbox"> 記憶</label></div>
-<div class="small">勾選「記憶」後，會記住你目前選擇的兵種；下次開啟工具會自動勾回。</div>
+<div class="npc-production-heading">
+  <div class="title">③ 生產線 <label class="npc-unit-memory"><input id="rememberNpcUnits" type="checkbox"> 記憶</label></div>
+  <div class="npc-production-actions">
+    <button type="button" class="npc-select-action" id="npcSelectAll">全選</button>
+    <button type="button" class="npc-select-action" id="npcClearAll">清空</button>
+  </div>
+</div>
+<div class="small">勾選要同步生產的兵種；資源成本可直接修改，已選兵種會自動排在前面。</div>
 <div id="units"></div>
 </section>
 <section class="card">
@@ -1296,25 +1349,42 @@ function currentUnits(){
 }
 
 function render(){
-  const box=$("#units"); box.innerHTML="";
+  const box=$("#units");
+  box.innerHTML=`<div class="npc-unit-scroll"><div class="npc-unit-table">
+    <div class="npc-unit-header">
+      <span></span><span>兵種</span><span>🪵 木</span><span>🧱 泥</span><span>⚙️ 鐵</span><span>⏱ 秒／隻</span>
+    </div>
+    <div class="npc-unit-rows"></div>
+  </div></div>`;
+  const rowsBox=box.querySelector(".npc-unit-rows");
   currentUnits().forEach(u=>{
     const d=document.createElement("div");
     d.className="unitrow"+(u.f?" fixed":"");
     d.dataset.k=u.k;
-    d.innerHTML=`<input class="check" type="checkbox">
-      <input class="name" type="text" value="${u.n}">
-      <input class="w" type="number" value="${u.w}" min="1" title="木">
-      <input class="c" type="number" value="${u.c}" min="1" title="泥">
-      <input class="i" type="number" value="${u.i}" min="1" title="鐵">
-      <input class="t" type="number" value="${u.t}" min="0.1" step="0.1" title="秒/隻">`;
-    box.appendChild(d);
+    d.innerHTML=`<input class="check" type="checkbox" aria-label="選擇${u.n}">
+      <input class="name" type="text" value="${u.n}" aria-label="兵種名稱">
+      <input class="w" type="number" value="${u.w}" min="1" title="木材成本">
+      <input class="c" type="number" value="${u.c}" min="1" title="泥磚成本">
+      <input class="i" type="number" value="${u.i}" min="1" title="鐵成本">
+      <input class="t" type="number" value="${u.t}" min="0.1" step="0.1" title="訓練秒數／隻">`;
+    rowsBox.appendChild(d);
     d.querySelector(".check").addEventListener("change",()=>{
+      sortNpcUnitRows();
       if($("#rememberNpcUnits")?.checked)saveNpcUnitMemory();
     });
   });
   applyNpcUnitMemory();
+  sortNpcUnitRows();
   $("#status").textContent="";
   $("#result").innerHTML="";
+}
+
+function sortNpcUnitRows(){
+  const rowsBox=$("#units")?.querySelector(".npc-unit-rows");
+  if(!rowsBox)return;
+  [...rowsBox.querySelectorAll(".unitrow")]
+    .sort((a,b)=>Number(b.querySelector(".check").checked)-Number(a.querySelector(".check").checked))
+    .forEach(row=>rowsBox.appendChild(row));
 }
 
 function read(){
@@ -1603,6 +1673,17 @@ function solve(){
   }));
 }
 
+$("#npcSelectAll")?.addEventListener("click",()=>{
+  document.querySelectorAll("#units .unitrow .check").forEach(cb=>cb.checked=true);
+  sortNpcUnitRows();
+  if($("#rememberNpcUnits")?.checked)saveNpcUnitMemory();
+});
+$("#npcClearAll")?.addEventListener("click",()=>{
+  document.querySelectorAll("#units .unitrow .check").forEach(cb=>cb.checked=false);
+  sortNpcUnitRows();
+  if($("#rememberNpcUnits")?.checked)saveNpcUnitMemory();
+});
+
 $("#rememberNpcUnits").onchange=()=>{
   saveNpcUnitMemory();
 };
@@ -1857,7 +1938,7 @@ window.calcOasis = function(){
   const result=$("#oasisTopResult");
   if(plan.error){result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ ${plan.error}</div></div>`;return;}
   const plans=plan.allPlans,p1=plans[0],p2=plans[1];
-  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
+  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估淨收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
   result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div><div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px">實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);});
   result.scrollIntoView({behavior:"smooth",block:"start"});
