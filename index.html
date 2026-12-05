@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V270｜HowardSN</title>
+<title>Travian 工具箱 V273｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1336,12 +1336,7 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
   </div>
   <div class="tt-command-bottom">
     <div class="tt-latest" id="ttLatestReport"><span class="tt-latest-label">最近戰報</span><b>尚無戰報資料</b></div>
-    <div class="tt-quick-links">
-      <button type="button" data-tt-page="oasisPage">🌿 綠洲計算</button>
-      <button type="button" data-tt-page="trainingPage">🪖 兵力訓練</button>
-      <button type="button" data-tt-page="battleMemoirPage">📜 戰役回憶錄</button>
-      <button type="button" data-tt-page="oasisDatabasePage">📊 野怪資料庫</button>
-    </div>
+
   </div>
   <div class="tt-command-foot" id="ttDashboardStatus">數據取自本機已保存的戰報與計算紀錄</div>
 </section>
@@ -1358,7 +1353,7 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
 <button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
 </div>
 <div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V270</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V273</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -1562,6 +1557,11 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
     </div>
     <div class="obd-metrics" id="obdMetrics"></div>
     <div id="obdStorageStatus" class="obd-storage-status">正在檢查資料庫……</div>
+    <div id="obdBadRecordCleanup" style="display:none;margin-top:10px;padding:12px 14px;border:1px solid #9b6b45;border-radius:10px;background:rgba(155,107,69,.12)">
+      <div style="font-weight:800;color:#f0bd82;margin-bottom:5px">⚠️ 發現疑似誤收錄的非戰報資料</div>
+      <div id="obdBadRecordCleanupText" class="small" style="margin-bottom:9px;color:#c6b7a5">只會刪除符合這筆誤收錄特徵的資料，不會清空其他戰報。</div>
+      <button id="obdDeleteBadRecordBtn" class="obd-btn-secondary" type="button" style="border-color:#a85a52;color:#ffd0c9">🗑️ 刪除這筆誤收錄</button>
+    </div>
     <div class="obd-compact-note" style="margin-top:12px;padding:12px 14px;border:1px solid #344352;border-radius:10px;background:#1a2733;color:#91a9bd;font-size:13px;line-height:1.6">
       戰報已自動保存至本機資料庫。為避免頁面過長，這裡不逐筆顯示戰報；需要完整資料時可匯出 JSON 備份。
     </div>
@@ -2535,8 +2535,13 @@ document.querySelectorAll(".tool-tab").forEach(btn=>{
     document.querySelectorAll(".tool-tab").forEach(b=>b.classList.remove("active"));
     document.querySelectorAll(".tool-page").forEach(p=>p.classList.remove("active"));
     btn.classList.add("active");
-    $("#"+btn.dataset.page).classList.add("active");
-    window.scrollTo({top:0,behavior:"smooth"});
+    const target=$("#"+btn.dataset.page);
+    if(!target)return;
+    target.classList.add("active");
+    // 等顯示狀態套用後，再平滑捲動到所選工具區塊頂端。
+    requestAnimationFrame(()=>{
+      target.scrollIntoView({behavior:"smooth",block:"start"});
+    });
   });
 });
 
@@ -4396,6 +4401,7 @@ const countryPresets=[
       console.error(err);
     }
     renderDatabase();
+    refreshBadRecordCleanup();
 
     // V218：由 Travian 戰報頁的一鍵匯入按鈕帶入原始文字，資料庫初始化完成後再解析入庫。
     const importParams = new URLSearchParams(location.search);
@@ -4413,6 +4419,7 @@ const countryPresets=[
           currentRecords.push(importedRecord);
           save(currentRecords);
           renderDatabase();
+          refreshBadRecordCleanup();
           $('obdParseStatus').textContent='✓ Travian 戰報已一鍵解析並自動儲存！目前共 '+currentRecords.length+' 份戰報。';
           $('obdParseStatus').style.color='#69d99a';
         }
@@ -4467,6 +4474,53 @@ const countryPresets=[
     ].map(x=>`<div class="obd-metric"><div class="v">${x[1]}</div><div class="k">${x[0]}</div></div>`).join('');
   }
 
+
+  // V273：針對使用者誤貼的綠洲頁面文字提供單筆清理。
+  // 條件刻意收窄：座標 -65|82、無日期、無攻擊兵力、無野怪與玩家／村莊資料。
+  // 若符合多筆，拒絕自動刪除，避免誤刪正常資料。
+  const isTheAccidentalPageRecord = r =>
+    Number(r?.coord?.x)===-65 &&
+    Number(r?.coord?.y)===82 &&
+    !r?.date &&
+    Number(r?.attacker?.sent||0)===0 &&
+    !(Array.isArray(r?.beasts)&&r.beasts.length) &&
+    !String(r?.player||'').trim() &&
+    !String(r?.village||'').trim() &&
+    /未被佔領的綠州|掠奪荒廢之綠州/.test(String(r?.raw||''));
+
+  const refreshBadRecordCleanup = () => {
+    const box=$('obdBadRecordCleanup');
+    const label=$('obdBadRecordCleanupText');
+    if(!box||!label)return;
+    const matches=load().filter(isTheAccidentalPageRecord);
+    box.style.display=matches.length?'block':'none';
+    label.textContent=matches.length===1
+      ? '已找到 1 筆誤收錄資料：(-65|82)，時間及戰報兵力均未辨識。刪除後其餘資料會完整保留。'
+      : `找到 ${matches.length} 筆符合條件的資料。為避免誤刪，請先匯出備份並聯絡我確認，不會自動刪除。`;
+    $('obdDeleteBadRecordBtn').disabled=matches.length!==1;
+    $('obdDeleteBadRecordBtn').style.opacity=matches.length===1?'1':'.5';
+  };
+
+  $('obdDeleteBadRecordBtn')?.addEventListener('click',()=>{
+    const current=load();
+    const matches=current.filter(isTheAccidentalPageRecord);
+    if(matches.length!==1){
+      refreshBadRecordCleanup();
+      alert('目前符合條件的資料不是剛好 1 筆，為避免誤刪，已取消操作。');
+      return;
+    }
+    const target=matches[0];
+    if(!confirm('確定刪除這筆誤收錄的非戰報資料（座標 -65|82）？\\n\\n其他戰報不會受到影響。')){
+      return;
+    }
+    const next=current.filter(r=>r!==target && r.id!==target.id);
+    save(next); // 同步更新 LocalStorage 快取與 IndexedDB 主資料庫
+    renderDatabase();
+    refreshBadRecordCleanup();
+    $('obdParseStatus').textContent='✓ 已刪除這筆誤收錄資料；其他戰報均已保留。';
+    $('obdParseStatus').style.color='#69d99a';
+  });
+
   $('obdParseBtn').addEventListener('click',()=>{
     try{
       parsedDraft=parseReport($('obdRawInput').value);
@@ -4482,6 +4536,7 @@ const countryPresets=[
       records.push(parsedDraft);
       save(records);
       renderDatabase();
+      refreshBadRecordCleanup();
       // 解析成功即自動入庫；清空貼上框，但保留預覽供核對。
       $('obdRawInput').value='';
       parsedDraft=null;
@@ -4536,7 +4591,7 @@ const countryPresets=[
           ids.add(copy.id);return copy;
         });
         added=result.length;
-        save(result);renderDatabase();
+        save(result);renderDatabase();refreshBadRecordCleanup();
         $('obdParseStatus').textContent=`✓ 完整覆蓋成功！原本 ${current.length} 份，現在資料庫共 ${result.length} 份。已先下載覆蓋前備份。`;
       }else{
         result=current.slice();
@@ -4546,7 +4601,7 @@ const countryPresets=[
           if(!copy.id||seen.has(copy.id))copy.id='obd_import_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
           seen.add(copy.id);result.push(copy);added++;
         });
-        save(result);renderDatabase();
+        save(result);renderDatabase();refreshBadRecordCleanup();
         $('obdParseStatus').textContent=`✓ 合併匯入完成，新增 ${added} 份戰報；原有資料保留，目前共 ${result.length} 份。`;
       }
       $('obdParseStatus').style.color='#69d99a';
@@ -5527,7 +5582,7 @@ body.light-mode button{box-shadow:0 2px 5px rgba(25,45,65,.12)}
 .tt-command-metric span{display:block;color:#b8d0e3;font-size:10px;font-weight:800;white-space:nowrap}
 .tt-command-metric b{display:block;font-size:22px;line-height:1.25;color:#fff;font-weight:950;margin-top:5px;overflow-wrap:anywhere}
 .tt-command-metric small{display:block;color:#89a4ba;font-size:9px;line-height:1.35;margin-top:3px}
-.tt-command-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:11px}
+.tt-command-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;margin-top:11px}
 .tt-latest{min-width:0;color:#d9e8f4;font-size:11px;line-height:1.5}
 .tt-latest-label{display:block;color:#80b9df;font-size:9px;font-weight:900;letter-spacing:.7px}
 .tt-latest b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
@@ -5642,13 +5697,6 @@ body.light-mode .tt-quick-links button{background:linear-gradient(180deg,#52758f
   document.addEventListener('DOMContentLoaded',()=>{
     refresh();
     $('ttDashboardRefresh')?.addEventListener('click',refresh);
-    document.querySelectorAll('[data-tt-page]').forEach(btn=>{
-      btn.addEventListener('click',()=>{
-        const page=btn.getAttribute('data-tt-page');
-        document.querySelector('.tool-tab[data-page="'+page+'"]')?.click();
-        window.scrollTo({top:0,behavior:'smooth'});
-      });
-    });
     window.addEventListener('storage',refresh);
   });
 })();
@@ -5684,4 +5732,11 @@ body.light-mode .tt-achievement-card small{color:#70899b}
 }
 </style>
 
-</body></html>
+<style id="v273-navigation-polish">
+.tool-page{scroll-margin-top:16px}
+.tool-tabs{margin-top:14px;margin-bottom:14px}
+.tt-command-bottom{padding-top:10px;border-top:1px solid rgba(133,174,204,.18)}
+.tt-latest{padding:2px 0}
+@media(max-width:600px){.tool-page{scroll-margin-top:10px}.tool-tabs{gap:7px}}
+</style>
+\n</body></html>
