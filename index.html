@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V260｜HowardSN</title>
+<title>Travian 工具箱 V261｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1307,7 +1307,7 @@ body.light-mode .tool-tabs-hint{color:#64748b}
 <button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
 </div>
 <div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V260</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V261</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -2103,7 +2103,7 @@ function evaluateSingleOasisUnit(beasts,u,n){
     troopCount:n,sendCost:n*unitCost,killedBeasts,expectedRewardPerResource,expectedRewardTotal,maxLoss};
 }
 
-// V260：固定由 CW Laser (-58|82) 出發；日耳曼棍棒兵基礎速度 7 格/小時，Asia x2。
+// V261：固定由 CW Laser (-58|82) 出發；日耳曼棍棒兵基礎速度 7 格/小時，Asia x2。
 // TS20 僅加速超過前 20 格的路段，速度倍率為 1 + 0.2 × 20 = 5。
 function getOasisTravelInfo(){
   const x=Number($("#oasisX")?.value), y=Number($("#oasisY")?.value);
@@ -2124,7 +2124,7 @@ function getOasisSafetyMargin(beasts){
   const total=beasts.reduce((s,b)=>s+b.count,0);
   const types=beasts.filter(b=>b.count>0).length;
 
-  // V260：以最新 351 份日耳曼綠洲戰報校準。
+  // V261：以最新 351 份日耳曼綠洲戰報校準。
   // 棍棒兵樣本 223 場、出兵 116,185、陣亡 1,816；加權傷亡率約 1.56%。
   // 依初始野怪總數分組：6-15 隻約 0.91%、16-30 隻約 1.50%、
   // 31-50 隻約 2.20%、51 隻以上約 1.54%。
@@ -2172,6 +2172,31 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
     let finalN=lo;
     let e=evaluateSingleOasisUnit(beasts,u,finalN);
 
+    // V261：若「最多預估陣亡 1 隻」需要超過 2,000 隻條頓騎士，
+    // 改採與棍棒兵相同的 1/4 安全線（獲勝且死傷成本不超過英雄直接收益的 1/4），
+    // 避免為了把預估陣亡壓到 1 隻而派出過量昂貴騎兵。
+    if(finalN>2000){
+      let qLo=minOasis,qHi=finalN;
+      while(qLo<qHi){
+        const mid=Math.floor((qLo+qHi)/2);
+        const test=evaluateSingleOasisUnit(beasts,u,mid);
+        if(test&&test.win&&test.deathCost<=test.maxLoss)qHi=mid;
+        else qLo=mid+1;
+      }
+      const quarterBase=qLo;
+      const quarterBuffered=Math.max(minOasis,Math.ceil(quarterBase*(1+safetyMargin)));
+      const quarterEval=evaluateSingleOasisUnit(beasts,u,quarterBuffered);
+      if(quarterEval&&quarterEval.win&&quarterEval.deathCost<=quarterEval.maxLoss){
+        return {u,n:quarterBuffered,e:quarterEval,safe:true,rawN:quarterBase,safetyMargin,
+          oneDeathTarget:false,quarterSafetyTarget:true,tkOver2000Fallback:true};
+      }
+      const quarterBaseEval=evaluateSingleOasisUnit(beasts,u,quarterBase);
+      if(quarterBaseEval&&quarterBaseEval.win&&quarterBaseEval.deathCost<=quarterBaseEval.maxLoss){
+        return {u,n:quarterBase,e:quarterBaseEval,safe:true,rawN:quarterBase,safetyMargin,
+          oneDeathTarget:false,quarterSafetyTarget:true,tkOver2000Fallback:true};
+      }
+    }
+
     // 如果這個臨界點已經是 0 死，往下找「最後一個仍能獲勝且剛好死 1 隻」的點。
     if(e&&e.deathCount===0){
       let left=minOasis,right=finalN-1,best=-1;
@@ -2218,7 +2243,7 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
   }
   const bufferedN=Math.max(minOasis,Math.ceil(lo*(1+safetyMargin)));
   let finalN=bufferedN;
-  // V260：棍棒兵不再強制進位到百位，保留安全餘裕後的整數兵數。
+  // V261：棍棒兵不再強制進位到百位，保留安全餘裕後的整數兵數。
   const e=evaluateSingleOasisUnit(beasts,u,finalN);
   return e?{u,n:finalN,e,safe:true,rawN:lo,safetyMargin}:null;
 }
@@ -2257,9 +2282,9 @@ window.calcOasis = function(){
   }else if(p1||p2){recommendedIndex=p1?0:1;}
   const recommended=recommendedIndex===0?p1:p2;
   const recommendationHtml="";
-  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-plan-badges"><span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估淨收益</div><div class="v">${fmt(p.e.expectedRewardTotal-p.e.deathCost)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
+  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-plan-badges"><span class="oasis-badge oasis-good">${p.tkOver2000Fallback ? '改採 1/4 安全線' : (p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全')}</span></span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估淨收益</div><div class="v">${fmt(p.e.expectedRewardTotal-p.e.deathCost)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px">安全餘裕：${(plan.safetyMargin*100).toFixed(0)}%　｜　${plan.safetyReason||""}<br>${travelLine}<br>實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益總額：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px">安全餘裕：${(plan.safetyMargin*100).toFixed(0)}%　｜　${plan.safetyReason||""}${plans.some(p=>p.tkOver2000Fallback)?'<br>條頓騎士需求超過 2,000 隻，已改採「獲勝且死傷成本不超過英雄直接收益 1/4」的安全線。':''}<br>${travelLine}<br>實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益總額：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);});
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
