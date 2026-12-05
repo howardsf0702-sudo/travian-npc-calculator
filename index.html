@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V277｜HowardSN</title>
+<title>Travian 工具箱 V280｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1354,93 +1354,37 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
 <button class="tool-tab" data-page="playerProfilePage" type="button">👤 玩家檔案</button>
 </div>
 <div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V277</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V280</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 
 <div class="tool-page" id="playerProfilePage">
-  <section class="player-profile-hero">
-    <div class="player-profile-kicker">PLAYER DOSSIER · ASIA 21 ×2</div>
-    <div class="player-profile-head">
-      <div>
-        <div class="player-profile-name" id="ppHeroName">⚔️ HowardSN</div>
-        <div class="player-profile-sub" id="ppHeroMeta">日耳曼人 · NT · 18 座村莊 · 遊戲第 65 天</div>
-      </div>
-      <div class="player-profile-emblem">🛡️</div>
-    </div>
-    <div class="player-profile-pop">
-      <strong id="ppHeroPopulation">10,546</strong>
-      <span>總人口</span>
-    </div>
-  </section>
-
-  <section class="card pp-section">
-    <div class="pp-section-head"><div class="title">🏅 排名與等級</div><span class="pp-muted">玩家資料快照</span></div>
-    <div class="pp-stats-grid">
-      <label class="pp-stat"><span>人口排名</span><input id="ppRankPopulation" type="number" min="0" value="61"><small id="ppPopPoints">10,546 人口</small></label>
-      <label class="pp-stat"><span>攻擊者排名</span><input id="ppRankAttack" type="number" min="0" value="3"><small id="ppAttackPoints">293,281 點數</small></label>
-      <label class="pp-stat"><span>防禦者排名</span><input id="ppRankDefense" type="number" min="0" value="319"><small id="ppDefensePoints">674 點數</small></label>
-      <label class="pp-stat"><span>英雄等級</span><input id="ppHeroLevel" type="number" min="0" value="138"><small id="ppHeroXp">480,441 經驗</small></label>
-    </div>
-    <div class="pp-edit-grid">
-      <label>玩家名稱<input id="ppName" value="HowardSN"></label>
-      <label>種族<select id="ppTribe"><option>日耳曼人</option><option>高盧人</option><option>羅馬人</option></select></label>
-      <label>公會<input id="ppAlliance" value="NT"></label>
-      <label>村莊數<input id="ppVillageCount" type="number" min="0" value="18"></label>
-      <label>遊戲天數<input id="ppDays" type="number" min="0" value="65"></label>
-      <label>總人口<input id="ppPopulation" type="number" min="0" value="10546"></label>
-      <label>攻擊點數<input id="ppAttackPoints" type="number" min="0" value="293281"></label>
-      <label>防禦點數<input id="ppDefensePoints" type="number" min="0" value="674"></label>
-      <label>英雄經驗<input id="ppXp" type="number" min="0" value="480441"></label>
-    </div>
-    <div class="pp-actions">
-      <button type="button" class="primary-btn" id="ppSaveBtn">💾 儲存玩家資料</button>
-      <button type="button" class="secondary-btn" id="ppSnapshotBtn">📈 記錄成長快照</button>
-    </div>
-    <div class="pp-status" id="ppStatus">資料已載入，可修改後儲存。</div>
-  </section>
-
-  <section class="card pp-section">
-    <div class="pp-section-head"><div class="title">🏘️ 我的村莊 <span class="pp-count">18</span></div><span class="pp-muted">依人口排序</span></div>
-    <div class="pp-village-wrap">
-      <table class="pp-village-table">
-        <thead><tr><th>村莊名稱</th><th>人口</th><th>座標</th></tr></thead>
-        <tbody id="ppVillageRows"></tbody>
-      </table>
-    </div>
-    <div class="pp-muted pp-village-note">村莊資料可直接編輯；修改後按「儲存村莊資料」。</div>
-    <div class="pp-village-edit" id="ppVillageEdit"></div>
-    <button type="button" class="secondary-btn pp-save-villages" id="ppSaveVillages">💾 儲存村莊資料</button>
-  </section>
-
-  <section class="card pp-section">
-    <div class="pp-section-head"><div class="title">📜 Howard &amp; Showting</div><span class="pp-muted">個人介紹</span></div>
-    <textarea id="ppBio" class="pp-bio" rows="10">One strikes from the shadows. The other stands when everyone else retreats.
-
-Howard may not command the largest army, but he knows when and where to strike.
-
-Showting is the shield behind the spear, always ready to stand beside his allies.
-
-We may not be the strongest warriors in NT, but never underestimate two friends fighting together.
-
-To our allies:
-
-Need a shield? Call Showting.
-Need some chaos? Call Howard.
-
-To our enemies:
-
-Watch your backs. The spear may come from anywhere, and the shield will be waiting when you strike back.
-
-We may not be legends yet. But every legend starts somewhere.</textarea>
-    <button type="button" class="secondary-btn" id="ppSaveBio">💾 儲存個人介紹</button>
-  </section>
-
-  <section class="card pp-section">
-    <div class="pp-section-head"><div class="title">📈 成長紀錄</div><span class="pp-muted">每次記錄都會留下時間</span></div>
-    <div id="ppHistory" class="pp-history"><div class="pp-empty">尚未建立成長快照，按「記錄成長快照」開始追蹤。</div></div>
-  </section>
+ <section class="player-profile-hero">
+  <div class="player-profile-kicker">PLAYER DOSSIER · ASIA 21 ×2</div>
+  <div class="player-profile-head"><div><div class="player-profile-name" id="ppHeroName">⚔️ HowardSN</div><div class="player-profile-sub" id="ppHeroMeta"></div></div><div class="player-profile-emblem">🛡️</div></div>
+  <div class="player-profile-pop"><strong id="ppHeroPopulation">—</strong><span>總人口</span></div>
+ </section>
+ <section class="card pp-section">
+  <div class="pp-section-head"><div class="title">📋 貼上玩家資料</div><span class="pp-muted">複製 Travian 玩家個人資料頁全文</span></div>
+  <textarea id="ppRawPaste" class="pp-bio pp-compact-paste" rows="4" placeholder="在這裡貼上 HowardSN 的玩家資料（包含排名、村莊列表與個人介紹）……"></textarea>
+  <div class="pp-actions"><button type="button" id="ppParseBtn">🔎 解析並儲存</button><button type="button" id="ppClearBtn">清空文字</button><button type="button" id="ppExportBtn">⬇️ 匯出 JSON</button><button type="button" id="ppImportBtn">⬆️ 匯入 JSON</button><input type="file" id="ppImportFile" accept=".json,application/json" style="display:none"></div>
+  <div class="pp-status" id="ppStatus">貼上後按「解析並儲存」；只有辨識成功才會更新紀錄。</div>
+ </section>
+ <section class="card pp-section">
+  <div class="pp-section-head"><div class="title">🏅 排名與等級</div><span class="pp-muted" id="ppUpdated">尚未更新</span></div>
+  <div class="pp-stats-grid">
+   <div class="pp-stat"><span>人口排名</span><div class="pp-value" id="ppRankPopulation">—</div><small id="ppPopPoints">—</small></div>
+   <div class="pp-stat"><span>攻擊者排名</span><div class="pp-value" id="ppRankAttack">—</div><small id="ppAttackPoints">—</small></div>
+   <div class="pp-stat"><span>防禦者排名</span><div class="pp-value" id="ppRankDefense">—</div><small id="ppDefensePoints">—</small></div>
+   <div class="pp-stat"><span>英雄等級</span><div class="pp-value" id="ppHeroLevel">—</div><small id="ppHeroXp">—</small></div>
+  </div>
+ </section>
+ <section class="card pp-section">
+  <div class="pp-section-head"><div class="title">🏘️ 我的村莊 <span id="ppVillageCountLabel"></span></div><span class="pp-muted">依人口排序</span></div>
+  <div class="pp-village-wrap"><table class="pp-village-table"><thead><tr><th>村莊</th><th>人口</th><th>座標</th></tr></thead><tbody id="ppVillageRows"></tbody></table></div>
+ </section>
+ <section class="card pp-section"><div class="pp-section-head"><div class="title">📜 Howard &amp; Showting</div></div><div id="ppBioDisplay" class="pp-bio-display"></div></section>
+ <section class="card pp-section"><div class="pp-section-head"><div class="title">📈 成長紀錄</div><span class="pp-muted">成功解析時自動保存快照</span></div><div id="ppHistory" class="pp-history"></div></section>
 </div>
-
 <div class="tool-page active" id="npcPage">
 <section class="card">
 <div class="title">① 部族</div>
@@ -2566,7 +2510,7 @@ function openTravianSendPage(plan){
 }
 
 
-// V277：成功辨識綠洲資料後，顯示固定於螢幕底部的計算捷徑。
+// V280：成功辨識綠洲資料後，顯示固定於螢幕底部的計算捷徑。
 // 不依賴頁面捲動位置；點擊捷徑會觸發原本的計算按鈕。
 // 使用者主動貼上時才解析，不主動讀取剪貼簿，避免 iOS 每次跳出權限提示。
 $("#oasisPaste").addEventListener("paste",()=>{
@@ -4563,7 +4507,7 @@ const countryPresets=[
   }
 
 
-  // V277：針對使用者誤貼的綠洲頁面文字提供單筆清理。
+  // V280：針對使用者誤貼的綠洲頁面文字提供單筆清理。
   // 條件刻意收窄：座標 -65|82、無日期、無攻擊兵力、無野怪與玩家／村莊資料。
   // 若符合多筆，拒絕自動刪除，避免誤刪正常資料。
   const isTheAccidentalPageRecord = r =>
@@ -5861,7 +5805,7 @@ body.light-mode .tt-achievement-card small{color:#70899b}
 .pp-village-edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .pp-village-row-edit{display:grid;grid-template-columns:minmax(0,1fr) 70px 82px;gap:5px;align-items:center}
 .pp-village-row-edit input{min-width:0;width:100%;padding:7px;border:1px solid #344e63;border-radius:7px;background:#101a23;color:#edf6ff;font-size:10px}
-.pp-bio{width:100%;resize:vertical;min-height:210px;padding:12px;border:1px solid #3b566b;border-radius:10px;background:#101a23;color:#e7f2fa;line-height:1.6}
+.pp-bio{width:100%;resize:vertical;min-height:110px;padding:12px;border:1px solid #3b566b;border-radius:10px;background:#101a23;color:#e7f2fa;line-height:1.6}
 .pp-history{display:grid;gap:8px}
 .pp-history-item{padding:10px 12px;border:1px solid #344e63;border-radius:10px;background:#152431}
 .pp-history-item strong{color:#f2cf7a;font-size:11px}
@@ -5882,57 +5826,118 @@ body.light-mode .pp-history-values span{background:#dceaf3;color:#24465e}
 </style>
 
 
-<script id="v274-player-profile-script">
+<script id="v278-player-profile-script">
 (()=>{
- const KEY='travian_player_profile_v1';
- const defaults={
-  name:'HowardSN',tribe:'日耳曼人',alliance:'NT',villageCount:18,days:65,population:10546,
-  rankPopulation:61,rankAttack:3,attackPoints:293281,rankDefense:319,defensePoints:674,heroLevel:138,heroXp:480441,
-  bio:document.getElementById('ppBio')?.value||'',
-  villages:[
-   ['CW Laser',1136,'-58|82'],['InP Dominion',947,'-59|82'],['Silicon Photonics',928,'-59|83'],['CPO Nexus',858,'-58|83'],
-   ['Photon',642,'-10|30'],['Laser Forge',619,'-61|83'],['ELS Citadel',600,'-54|84'],['Fiber Legion',597,'-53|81'],
-   ['Optical Engine',588,'-59|79'],['SiPh Bastion',587,'-65|79'],['NPO Vanguard',562,'-58|77'],['Lightwave Keep',555,'-59|87'],
-   ['Photon Link',522,'-68|94'],['Photon Foundry',458,'-61|86'],['Optical Grid',442,'-52|93'],['Scale-Out AI',279,'-64|98'],
-   ['Scale-Up AI',172,'-47|93'],['NVLink Nexus',54,'-71|98']
-  ],
-  history:[]
- };
- const $=id=>document.getElementById(id);
- const fmt=n=>Number(n||0).toLocaleString('en-US');
- let data;
- try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){data={...defaults};}
- const fields=['name','tribe','alliance','villageCount','days','population','rankPopulation','rankAttack','attackPoints','rankDefense','defensePoints','heroLevel','heroXp'];
- const ids={name:'ppName',tribe:'ppTribe',alliance:'ppAlliance',villageCount:'ppVillageCount',days:'ppDays',population:'ppPopulation',rankPopulation:'ppRankPopulation',rankAttack:'ppRankAttack',attackPoints:'ppAttackPoints',rankDefense:'ppRankDefense',defensePoints:'ppDefensePoints',heroLevel:'ppHeroLevel',heroXp:'ppXp'};
- function readForm(){fields.forEach(k=>{const el=$(ids[k]);if(el)data[k]=['name','tribe','alliance'].includes(k)?el.value:Number(el.value||0);});data.bio=$('ppBio')?.value||data.bio;}
- function fillForm(){fields.forEach(k=>{const el=$(ids[k]);if(el)el.value=data[k]??'';});$('ppBio').value=data.bio||'';updateHero();}
- function updateHero(){
-  $('ppHeroName').textContent='⚔️ '+(data.name||'HowardSN');
-  $('ppHeroMeta').textContent=`${data.tribe} · ${data.alliance} · ${fmt(data.villageCount)} 座村莊 · 遊戲第 ${fmt(data.days)} 天`;
-  $('ppHeroPopulation').textContent=fmt(data.population);
-  $('ppPopPoints').textContent=fmt(data.population)+' 人口';
-  $('ppAttackPoints').textContent=fmt(data.attackPoints)+' 點數';
-  $('ppDefensePoints').textContent=fmt(data.defensePoints)+' 點數';
-  $('ppHeroXp').textContent=fmt(data.heroXp)+' 經驗';
+const KEY='travian_player_profile_v1', $=id=>document.getElementById(id);
+const fmt=n=>n==null?'—':Number(n).toLocaleString('en-US');
+const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=t=>String(t||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\uFEFF]/g,'').replace(/[−–]/g,'-').replace(/\r/g,'');
+let data={};
+try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function parse(raw){
+ const t=clean(raw), lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
+ const result={}, found=[];
+ function grab(k,re){const m=t.match(re);if(m){result[k]=Number(m[1].replace(/,/g,''));found.push(k);}}
+ const name=lines[0];
+ if(name && !/^(概要|個人資料|詳細資料)/.test(name) && name.length<50){result.name=name;found.push('name');}
+ const tribe=t.match(/種族\s*[：:]\s*(日耳曼人|高盧人|羅馬人)/);if(tribe){result.tribe=tribe[1];found.push('tribe');}
+ const alliance=t.match(/公會\s*[：:]\s*([^\n]+)/);if(alliance){result.alliance=alliance[1].trim();found.push('alliance');}
+ grab('villageCount',/村莊\s*[：:]\s*(\d+)/);
+ grab('days',/遊戲天數\s*[：:]\s*(\d+)/);
+ const ranks=[
+ ['population','rankPopulation',/人口\s+([\d,]+)\s+([\d,]+)\s*人口/],
+ ['attackPoints','rankAttack',/攻擊者\s+([\d,]+)\s+([\d,]+)\s*點數/],
+ ['defensePoints','rankDefense',/防禦者\s+([\d,]+)\s+([\d,]+)\s*點數/],
+ ['heroXp','heroLevel',/英雄等級\s+([\d,]+)\s+([\d,]+)\s*經驗/]
+ ];
+ for(const [val,rank,re] of ranks){const m=t.match(re);if(m){result[rank]=Number(m[1].replace(/,/g,''));result[val]=Number(m[2].replace(/,/g,''));found.push(rank,val);}}
+ const coord=/\(\s*(-?\d+)\s*\|\s*(-?\d+)\s*\)/;
+ const villages=[];
+ let villageStart=lines.findIndex(x=>x.includes('村莊名字'));
+ if(villageStart>=0){
+   const stop=lines.findIndex((x,i)=>i>villageStart && /^(任務概覽|首頁 Discord|©|隱私設定|Privacy settings)$/.test(x));
+   const segment=lines.slice(villageStart+1,stop<0?lines.length:stop);
+   for(let i=0;i<segment.length;i++){
+     const cm=segment[i].match(coord);
+     if(!cm)continue;
+     let pop=null, name=null;
+     const pre=segment[i].slice(0,segment[i].indexOf('(')).trim();
+     const pm=pre.match(/([\d,]+)\s*$/);
+     if(pm)pop=Number(pm[1].replace(/,/g,''));
+     if(pop==null && i>0 && /^[\d,]+$/.test(segment[i-1]))pop=Number(segment[i-1].replace(/,/g,''));
+     let j=i-(pop!=null && i>0 && /^[\d,]+$/.test(segment[i-1])?2:1);
+     while(j>=0 && /^\(.*\)$/.test(segment[j]))j--;
+     if(j>=0)name=segment[j].trim();
+     if(name && pop!=null && !/^(坐標|座標|綠州|村莊名字)/.test(name)){
+       villages.push([name,pop,cm[1]+'|'+cm[2]]);
+     }
+   }
  }
- function save(){localStorage.setItem(KEY,JSON.stringify(data));}
- function renderVillages(){
-  const rows=[...(data.villages||[])].sort((a,b)=>Number(b[1])-Number(a[1]));
-  $('ppVillageRows').innerHTML=rows.map(v=>`<tr><td>${esc(v[0])}</td><td>${fmt(v[1])}</td><td>${esc(v[2])}</td></tr>`).join('');
-  $('ppVillageEdit').innerHTML=(data.villages||[]).map((v,i)=>`<div class="pp-village-row-edit"><input aria-label="村莊名稱" data-village="${i}" data-col="0" value="${esc(v[0])}"><input aria-label="人口" type="number" data-village="${i}" data-col="1" value="${Number(v[1])}"><input aria-label="座標" data-village="${i}" data-col="2" value="${esc(v[2])}"></div>`).join('');
+ if(villages.length){result.villages=villages;found.push('villages');}
+ const bioStart=lines.findIndex(x=>x==='Howard & Showting');
+ if(bioStart>=0){
+  let bioEnd=lines.findIndex((x,i)=>i>bioStart && (/^medal/i.test(x)||x.includes('村莊名字')));
+  if(bioEnd<0)bioEnd=lines.length;
+  const bio=lines.slice(bioStart,bioEnd).filter(x=>!/^medal/i.test(x)).join('\n');
+  if(bio){result.bio=bio;found.push('bio');}
  }
- function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- function renderHistory(){
-  $('ppHistory').innerHTML=(data.history||[]).length?[...data.history].reverse().map(h=>`<div class="pp-history-item"><strong>${esc(h.date)}</strong><div class="pp-history-values"><span>人口 ${fmt(h.population)}</span><span>攻擊排名 #${fmt(h.rankAttack)}</span><span>防禦排名 #${fmt(h.rankDefense)}</span><span>英雄 Lv.${fmt(h.heroLevel)}</span><span>${fmt(h.villageCount)} 村</span></div></div>`).join(''):'<div class="pp-empty">尚未建立成長快照，按「記錄成長快照」開始追蹤。</div>';
- }
- $('ppSaveBtn').addEventListener('click',()=>{readForm();save();updateHero();$('ppStatus').textContent='✓ 玩家資料已儲存至本機。';});
- $('ppSnapshotBtn').addEventListener('click',()=>{readForm();const snap={date:new Date().toLocaleString('zh-TW'),population:data.population,rankAttack:data.rankAttack,rankDefense:data.rankDefense,heroLevel:data.heroLevel,villageCount:data.villageCount};data.history=data.history||[];data.history.push(snap);save();updateHero();renderHistory();$('ppStatus').textContent='✓ 已新增一筆成長快照。';});
- $('ppSaveVillages').addEventListener('click',()=>{document.querySelectorAll('[data-village]').forEach(el=>{const i=Number(el.dataset.village),c=Number(el.dataset.col);data.villages[i][c]=c===1?Number(el.value||0):el.value;});save();renderVillages();$('ppStatus').textContent='✓ 村莊資料已儲存。';});
- $('ppSaveBio').addEventListener('click',()=>{data.bio=$('ppBio').value;save();$('ppStatus').textContent='✓ 個人介紹已儲存。';});
- fillForm();renderVillages();renderHistory();
+ if(!found.some(k=>['rankPopulation','rankAttack','rankDefense','heroLevel','villages'].includes(k)))throw Error('沒有辨識到排名或村莊清單，請貼上完整玩家個人資料。');
+ return {result,found};
+}
+function render(){
+ $('ppHeroName').textContent='⚔️ '+(data.name||'HowardSN');
+ $('ppHeroMeta').textContent=[data.tribe,data.alliance,data.villageCount!=null?fmt(data.villageCount)+' 座村莊':null,data.days!=null?'遊戲第 '+fmt(data.days)+' 天':null].filter(Boolean).join(' · ');
+ $('ppHeroPopulation').textContent=fmt(data.population);
+ for(const [id,key] of [['ppRankPopulation','rankPopulation'],['ppRankAttack','rankAttack'],['ppRankDefense','rankDefense'],['ppHeroLevel','heroLevel']])$(id).textContent=fmt(data[key]);
+ for(const [id,key,suffix] of [['ppPopPoints','population',' 人口'],['ppAttackPoints','attackPoints',' 點數'],['ppDefensePoints','defensePoints',' 點數'],['ppHeroXp','heroXp',' 經驗']])$(id).textContent=fmt(data[key])+suffix;
+ $('ppUpdated').textContent=data.updatedAt?'更新：'+data.updatedAt:'尚未更新';
+ const villages=Array.isArray(data.villages)?[...data.villages].sort((a,b)=>b[1]-a[1]):[];
+ $('ppVillageCountLabel').textContent='('+villages.length+')';
+ $('ppVillageRows').innerHTML=villages.length?villages.map(v=>'<tr><td>'+escapeHtml(v[0])+'</td><td>'+fmt(v[1])+'</td><td>'+escapeHtml(v[2])+'</td></tr>').join(''):'<tr><td colspan="3">尚無村莊資料</td></tr>';
+ $('ppBioDisplay').textContent=data.bio||'尚未匯入個人介紹';
+ const history=Array.isArray(data.history)?data.history:[];
+ $('ppHistory').innerHTML=history.length?[...history].reverse().map(h=>'<div class="pp-history-item"><strong>'+escapeHtml(h.date)+'</strong><div class="pp-history-values"><span>人口 '+fmt(h.population)+'</span><span>攻擊排名 #'+fmt(h.rankAttack)+'</span><span>防禦排名 #'+fmt(h.rankDefense)+'</span><span>英雄 Lv.'+fmt(h.heroLevel)+'</span><span>'+fmt(h.villageCount)+' 村</span></div></div>').join(''):'<div class="pp-empty">尚無成長紀錄</div>';
+}
+$('ppParseBtn').addEventListener('click',()=>{
+ try{
+  const {result,found}=parse($('ppRawPaste').value);
+  data={...data,...result};
+  data.updatedAt=new Date().toLocaleString('zh-TW');
+  data.history=Array.isArray(data.history)?data.history:[];
+  const snap={date:data.updatedAt,population:data.population,rankAttack:data.rankAttack,rankDefense:data.rankDefense,heroLevel:data.heroLevel,villageCount:data.villageCount};
+  if(found.some(k=>['rankPopulation','rankAttack','rankDefense','heroLevel','population'].includes(k)))data.history.push(snap);
+  save();render();
+  $('ppStatus').textContent='✓ 解析成功並已儲存：'+found.join('、')+(result.villages?'；辨識 '+result.villages.length+' 座村莊':'');
+  $('ppRawPaste').value='';
+ }catch(e){$('ppStatus').textContent='⚠️ '+e.message;}
+});
+$('ppClearBtn').addEventListener('click',()=>{$('ppRawPaste').value='';$('ppStatus').textContent='已清空貼上文字，既有紀錄保留。';});
+$('ppExportBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({type:'travian-player-profile',version:1,exportedAt:new Date().toISOString(),profile:data},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='travian-player-profile-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+$('ppImportBtn').addEventListener('click',()=>$('ppImportFile').click());
+$('ppImportFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(parsed.type!=='travian-player-profile'||!parsed.profile||typeof parsed.profile!=='object'||Array.isArray(parsed.profile))throw Error('這不是玩家檔案備份 JSON。');
+  if(!confirm('確定以 JSON 備份覆蓋目前玩家檔案與成長紀錄？'))return;
+  data=parsed.profile;save();render();$('ppStatus').textContent='✓ 已還原玩家檔案 JSON。';
+ }catch(err){$('ppStatus').textContent='⚠️ 匯入失敗：'+err.message;}finally{e.target.value='';}
+});
+render();
 })();
 </script>
 
 
 
-</body></html>
+<style id="v278-profile-readonly-style">
+.pp-stat .pp-value{font-size:25px;font-weight:950;color:#fff;margin:6px 0 4px}
+.pp-bio-display{white-space:pre-wrap;line-height:1.7;padding:14px;border:1px solid #344e63;border-radius:10px;background:#101a23;color:#dceaf5;font-size:12px}
+body.light-mode .pp-stat .pp-value{color:#17364d}
+body.light-mode .pp-bio-display{background:#f7fbfe;color:#17364d}
+</style><style id="v279-compact-player-paste">
+#ppRawPaste.pp-compact-paste{height:112px;min-height:90px;max-height:220px;resize:vertical}
+</style></body></html>
