@@ -1354,17 +1354,10 @@ body.light-mode .obd-storage-status{background:#eef6ff;border-color:#cbdff2;colo
     </div>
     <div class="obd-metrics" id="obdMetrics"></div>
     <div id="obdStorageStatus" class="obd-storage-status">正在檢查資料庫……</div>
-    <div class="obd-filters">
-      <input id="obdSearch" type="search" placeholder="搜尋座標、玩家、村莊或野怪">
-      <select id="obdTribeFilter">
-        <option value="">全部攻擊部族</option>
-        <option value="germanic">日耳曼</option>
-        <option value="gaul">高盧</option>
-        <option value="roman">羅馬</option>
-        <option value="unknown">未辨識</option>
-      </select>
+    <div class="obd-compact-note" style="margin-top:12px;padding:12px 14px;border:1px solid #344352;border-radius:10px;background:#1a2733;color:#91a9bd;font-size:13px;line-height:1.6">
+      戰報已自動保存至本機資料庫。為避免頁面過長，這裡不逐筆顯示戰報；需要完整資料時可匯出 JSON 備份。
     </div>
-    <div id="obdRecordList" class="obd-record-list"></div>
+    <div id="obdRecordList" class="obd-record-list" style="display:none"></div>
     <div class="obd-footnote">注意：資料只存在這個瀏覽器的本機儲存空間。建議定期匯出 JSON 備份；不同裝置之間不會自動同步。</div>
   </section>
 </div>
@@ -4043,6 +4036,41 @@ const countryPresets=[
       console.error(err);
     }
     renderDatabase();
+
+    // V218：由 Travian 戰報頁的一鍵匯入按鈕帶入原始文字，資料庫初始化完成後再解析入庫。
+    const importParams = new URLSearchParams(location.search);
+    const importedRaw = importParams.get('battleReportImport');
+    if(importedRaw){
+      try{
+        const importedRecord = parseReport(importedRaw);
+        const currentRecords = load();
+        const signature = [importedRecord.date,importedRecord.coord.x,importedRecord.coord.y,importedRecord.attacker.sent,importedRecord.attacker.lost,importedRecord.raw.length].join('|');
+        const duplicate = currentRecords.some(r=>[r.date,r.coord?.x,r.coord?.y,r.attacker?.sent,r.attacker?.lost,r.raw?.length].join('|')===signature);
+        if(duplicate){
+          $('obdParseStatus').textContent='⚠ 一鍵匯入完成：這份戰報已存在資料庫，未重複新增。';
+          $('obdParseStatus').style.color='#e5b65c';
+        }else{
+          currentRecords.push(importedRecord);
+          save(currentRecords);
+          renderDatabase();
+          $('obdParseStatus').textContent='✓ Travian 戰報已一鍵解析並自動儲存！目前共 '+currentRecords.length+' 份戰報。';
+          $('obdParseStatus').style.color='#69d99a';
+        }
+        $('obdRawInput').value='';
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('battleReportImport');
+        history.replaceState(null,'',cleanUrl.pathname+cleanUrl.hash);
+        $('oasisDatabasePage')?.scrollIntoView({behavior:'smooth',block:'start'});
+      }catch(err){
+        $('obdRawInput').value=importedRaw;
+        $('obdParseStatus').textContent='⚠ 一鍵匯入但解析失敗：'+err.message+'。原始文字已放入輸入框，請檢查後再按解析。';
+        $('obdParseStatus').style.color='#f0a66d';
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('battleReportImport');
+        history.replaceState(null,'',cleanUrl.pathname+cleanUrl.hash);
+        $('oasisDatabasePage')?.scrollIntoView({behavior:'smooth',block:'start'});
+      }
+    }
   };
   const escapeHtml = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tribeName = t => ({germanic:'日耳曼',gaul:'高盧',roman:'羅馬',unknown:'未辨識'}[t]||'未辨識');
@@ -4070,38 +4098,13 @@ const countryPresets=[
   }
 
   function renderDatabase(){
+    // V220：精簡模式只更新統計數字，不再讀取已移除的搜尋、篩選與逐筆清單元素。
     const records=load();
     $('obdMetrics').innerHTML=[
       ['戰報總數',records.length],
       ['攻擊總兵力',fmt(records.reduce((a,r)=>a+(r.attacker?.sent||0),0))],
       ['實際總損失',fmt(records.reduce((a,r)=>a+(r.attacker?.lost||0),0))]
     ].map(x=>`<div class="obd-metric"><div class="v">${x[1]}</div><div class="k">${x[0]}</div></div>`).join('');
-    const query=($('obdSearch').value||'').trim().toLowerCase();
-    const tribe=$('obdTribeFilter').value;
-    const filtered=records.filter(r=>{
-      if(tribe&&r.tribe!==tribe)return false;
-      const hay=[r.player,r.village,r.coord?.x,r.coord?.y,beastText(r.beasts),r.title].join(' ').toLowerCase();
-      return !query||hay.includes(query);
-    }).sort((a,b)=>(b.date||b.savedAt||'').localeCompare(a.date||a.savedAt||''));
-    const list=$('obdRecordList');
-    if(!filtered.length){
-      list.innerHTML='<div class="obd-empty">'+(records.length?'沒有符合條件的戰報':'目前還沒有戰報。先貼上一份戰報，解析後儲存即可建立資料庫。')+'</div>';
-      return;
-    }
-    list.innerHTML=filtered.map(r=>`<article class="obd-record">
-      <div class="obd-record-head">
-        <div><div class="obd-record-title">${escapeHtml(r.player||'未知玩家')}｜${escapeHtml(r.village||'未知村莊')}</div>
-        <div class="obd-record-meta">${escapeHtml(r.date||'時間未辨識')} · (${r.coord?.x??'?' }|${r.coord?.y??'?'}) · ${tribeName(r.tribe)}</div></div>
-        <span class="obd-record-badge">${escapeHtml(r.title||'戰報')}</span>
-      </div>
-      <div class="obd-record-stats">
-        <div class="obd-record-stat"><div class="k">投入兵力</div><div class="v">${fmt(r.attacker?.sent)}</div></div>
-        <div class="obd-record-stat"><div class="k">實際損失</div><div class="v">${fmt(r.attacker?.lost)}</div></div>
-        <div class="obd-record-stat"><div class="k">攻擊戰鬥力</div><div class="v">${fmt(r.combat?.[0])}</div></div>
-      </div>
-      <div class="obd-record-details"><b>野怪：</b>${escapeHtml(beastText(r.beasts))}<br><b>攻擊兵種：</b>${escapeHtml(attackerText(r))}<br><b>一般掠奪：</b>${fmt(r.loot?.wood)}／${fmt(r.loot?.clay)}／${fmt(r.loot?.iron)}／${fmt(r.loot?.crop)}（合計 ${fmt(Object.values(r.loot||{}).filter(v=>typeof v==='number').reduce((a,v)=>a+v,0))}）<br><b>英雄擊殺獎勵：</b>${r.heroLoot?.found?`${fmt(r.heroLoot.wood)}／${fmt(r.heroLoot.clay)}／${fmt(r.heroLoot.iron)}／${fmt(r.heroLoot.crop)}（合計 ${fmt(r.heroLoot.wood+r.heroLoot.clay+r.heroLoot.iron+r.heroLoot.crop)}）`:'未辨識／未提供'}<br><b>總收益：</b>${fmt(Object.values(r.totalLoot||r.loot||{}).filter(v=>typeof v==='number').reduce((a,v)=>a+v,0))}</div>
-      <div class="obd-record-actions"><button type="button" data-action="raw" data-id="${r.id}">查看原始戰報</button><button type="button" data-action="delete" data-id="${r.id}">刪除</button></div>
-    </article>`).join('');
   }
 
   $('obdParseBtn').addEventListener('click',()=>{
@@ -4134,23 +4137,6 @@ const countryPresets=[
   $('obdClearInputBtn').addEventListener('click',()=>{
     $('obdRawInput').value='';parsedDraft=null;$('obdPreview').style.display='none';
     $('obdParseStatus').textContent='';
-  });
-  $('obdSearch').addEventListener('input',renderDatabase);
-  $('obdTribeFilter').addEventListener('change',renderDatabase);
-  $('obdRecordList').addEventListener('click',e=>{
-    const btn=e.target.closest('button[data-action]');if(!btn)return;
-    const records=load(),id=btn.dataset.id,record=records.find(r=>r.id===id);
-    if(!record)return;
-    if(btn.dataset.action==='raw'){
-      $('obdRawInput').value=record.raw||'';
-      parsedDraft=record;
-      renderPreview(record);
-      $('obdParseStatus').textContent='已載入原始戰報；可重新檢視或複製。';
-      $('obdRawInput').scrollIntoView({behavior:'smooth',block:'center'});
-    }else if(btn.dataset.action==='delete'){
-      if(!confirm('確定刪除這份戰報？'))return;
-      save(records.filter(r=>r.id!==id));renderDatabase();
-    }
   });
   $('obdExportBtn').addEventListener('click',()=>{
     const payload={format:'travian-oasis-battle-database',version:1,exportedAt:new Date().toISOString(),records:load()};
