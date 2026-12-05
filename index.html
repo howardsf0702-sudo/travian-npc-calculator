@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V215</title>
+<title>Travian 工具箱 V221｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1185,6 +1185,79 @@ body.light-mode .obd-btn-secondary,body.light-mode .obd-import-label{background:
   .obd-metric .v{font-size:17px}
   .obd-record-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* V221 Hero header / HowardSN branding */
+.brand-hero{
+  position:relative;
+  overflow:hidden;
+  margin:2px 0 16px;
+  padding:19px 20px 16px;
+  border:1px solid #30465b;
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 88% 0%,rgba(40,116,190,.24),transparent 42%),
+    linear-gradient(135deg,#172534 0%,#101923 58%,#182b3c 100%);
+  box-shadow:0 9px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.brand-hero:before{
+  content:"";
+  position:absolute;
+  left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#8bd5ff,#2879d0 55%,#a7e5ff);
+}
+.brand-topline{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:13px;
+}
+.brand-kicker{
+  color:#8fb6d5;font-size:10px;font-weight:900;
+  letter-spacing:2.2px;text-transform:uppercase;
+}
+.brand-edition{
+  flex:none;padding:5px 8px;border:1px solid #395873;
+  border-radius:999px;background:rgba(37,82,119,.22);
+  color:#a9d8f7;font-size:9px;font-weight:900;letter-spacing:1px;
+}
+.brand-main{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-emblem{
+  flex:none;width:49px;height:49px;display:grid;place-items:center;
+  border:1px solid #52718b;border-radius:14px;
+  background:linear-gradient(145deg,#263e53,#142231);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(0,0,0,.25);
+  font-size:27px;
+}
+.brand-copy{min-width:0}
+.brand-title{
+  margin:0;color:#f4f8fc;font-size:25px;line-height:1.15;
+  font-weight:950;letter-spacing:.3px;
+  text-shadow:0 2px 12px rgba(0,0,0,.28);
+}
+.brand-title span{
+  background:linear-gradient(90deg,#fff 0%,#c6e7ff 58%,#7eb9ed 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand-subtitle{
+  margin:6px 0 0;color:#a7b9ca;font-size:12px;line-height:1.55;
+  letter-spacing:.15px;
+}
+.brand-divider{
+  height:1px;margin:15px 0 10px;
+  background:linear-gradient(90deg,rgba(111,174,220,.65),rgba(111,174,220,.12),transparent);
+}
+.brand-credit{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;color:#8299ad;font-size:10px;letter-spacing:.7px;
+}
+.brand-credit strong{color:#d3e9fa;font-weight:900}
+.brand-credit .powered{color:#83b9e2;font-weight:800}
+@media(max-width:480px){
+  .brand-hero{padding:16px 14px 13px;border-radius:15px}
+  .brand-title{font-size:22px}
+  .brand-emblem{width:44px;height:44px;font-size:24px}
+  .brand-topline{margin-bottom:11px}
+  .brand-credit{font-size:9px}
+}
+
 </style>
 <style>
 .obd-storage-status{margin:7px 0;padding:8px 10px;border:1px solid #35516a;border-radius:9px;background:rgba(39,91,132,.12);color:#9fc8e8;font-size:11px;line-height:1.5}
@@ -1193,8 +1266,24 @@ body.light-mode .obd-storage-status{background:#eef6ff;border-color:#cbdff2;colo
 </head>
 <body>
 <div class="wrap">
-<h1>⚔️ Travian 工具箱</h1>
-<p class="sub">NPC 資源同步＋清野收益評估＋兵力訓練＋敵村人口監控＋攻擊倒數</p>
+<header class="brand-hero">
+  <div class="brand-topline">
+    <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
+    <div class="brand-edition">ASIA 21 ×2</div>
+  </div>
+  <div class="brand-main">
+    <div class="brand-emblem" aria-hidden="true">⚔️</div>
+    <div class="brand-copy">
+      <h1 class="brand-title"><span>Travian Toolkit</span></h1>
+      <p class="brand-subtitle">NPC 資源同步・清野收益評估・兵力訓練・敵村監控・攻擊倒數</p>
+    </div>
+  </div>
+  <div class="brand-divider"></div>
+  <div class="brand-credit">
+    <div>BUILD BY <strong>HOWARDSN</strong></div>
+    <div class="powered">POWERED BY AI ✦</div>
+  </div>
+</header>
 <div class="tool-tabs">
 <button class="tool-tab active" data-page="npcPage" type="button">⚙️ NPC 同步計算</button>
 <button class="tool-tab" data-page="oasisPage" type="button">⚔️ 清野收益評估</button>
@@ -1205,7 +1294,7 @@ body.light-mode .obd-storage-status{background:#eef6ff;border-color:#cbdff2;colo
 <button class="tool-tab" data-page="usefulLinksPage" type="button">🌐 實用網站</button>
 <button class="tool-tab" data-page="oasisDatabasePage" type="button">📊 野怪戰報資料庫</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V215</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V221</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
