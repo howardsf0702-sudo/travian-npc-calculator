@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V280｜HowardSN</title>
+<title>Travian 工具箱 V283｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1354,7 +1354,7 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
 <button class="tool-tab" data-page="playerProfilePage" type="button">👤 玩家檔案</button>
 </div>
 <div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V280</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V283</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 
 <div class="tool-page" id="playerProfilePage">
@@ -1453,7 +1453,8 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
 <div class="oasis-paste-wrap" id="oasisPasteWrap">
   <div class="oasis-paste-box oasis-direct-paste-box">
     <textarea id="oasisPaste" class="oasis-direct-paste-input" aria-label="貼上 Travian 綠洲資訊" placeholder="📋  點一下這裡，直接貼上 Travian 綠洲資料"></textarea>
-    <div class="oasis-paste-hint">📱 這裡本身就是輸入框：點一下後直接使用 iPhone 原生「貼上」。貼上後會自動解析。</div>
+    <button class="oasis-clipboard-paste" id="oasisClipboardPaste" type="button">📋 一鍵讀取剪貼簿並解析</button>
+    <div class="oasis-paste-hint">📱 先在 Travian 複製綠洲資料，再按上方按鈕；若瀏覽器不允許讀取，也可點輸入框使用 iPhone 原生「貼上」。</div>
   </div>
   <div class="oasis-paste-actions">
     <button class="oasis-mini-btn danger" id="oasisClearPaste" type="button">清除</button>
@@ -2510,7 +2511,7 @@ function openTravianSendPage(plan){
 }
 
 
-// V280：成功辨識綠洲資料後，顯示固定於螢幕底部的計算捷徑。
+// V283：成功辨識綠洲資料後，顯示固定於螢幕底部的計算捷徑。
 // 不依賴頁面捲動位置；點擊捷徑會觸發原本的計算按鈕。
 // 使用者主動貼上時才解析，不主動讀取剪貼簿，避免 iOS 每次跳出權限提示。
 $("#oasisPaste").addEventListener("paste",()=>{
@@ -2518,6 +2519,42 @@ $("#oasisPaste").addEventListener("paste",()=>{
     const raw=$("#oasisPaste").value||"";
     if(raw.trim()) parsePastedOasisInfo();
   },0);
+});
+
+// V283：由使用者主動點擊後讀取剪貼簿，填入綠洲欄並沿用原本解析流程。
+document.getElementById("oasisClipboardPaste").addEventListener("click", async ()=>{
+  const status=$("#oasisParseStatus");
+  const btn=$("#oasisClipboardPaste");
+  if(!navigator.clipboard || typeof navigator.clipboard.readText!=="function"){
+    status.textContent="⚠️ 目前瀏覽器不支援一鍵讀取剪貼簿；請點輸入框，使用 iPhone 原生「貼上」。";
+    return;
+  }
+  const oldLabel=btn.textContent;
+  btn.disabled=true;
+  btn.textContent="⏳ 正在讀取剪貼簿…";
+  try{
+    const text=await navigator.clipboard.readText();
+    if(!text || !text.trim()){
+      status.textContent="⚠️ 剪貼簿目前是空的。請先在 Travian 複製綠洲資料，再試一次。";
+      return;
+    }
+    $("#oasisPaste").value=text;
+    $("#oasisPaste").dispatchEvent(new Event("input",{bubbles:true}));
+    const ok=parsePastedOasisInfo();
+    if(ok){
+      status.textContent="✅ 已從剪貼簿貼上並解析綠洲資料！";
+    }
+  }catch(err){
+    const msg=String(err && err.name || "");
+    if(msg==="NotAllowedError" || msg==="SecurityError"){
+      status.textContent="⚠️ 瀏覽器未允許讀取剪貼簿。請確認使用 HTTPS，並允許剪貼簿存取；也可改用輸入框的原生貼上。";
+    }else{
+      status.textContent="⚠️ 讀取剪貼簿失敗，請改用輸入框的原生貼上。";
+    }
+  }finally{
+    btn.disabled=false;
+    btn.textContent=oldLabel;
+  }
 });
 
 document.getElementById("oasisClearPaste").addEventListener("click",()=>{
@@ -4507,7 +4544,7 @@ const countryPresets=[
   }
 
 
-  // V280：針對使用者誤貼的綠洲頁面文字提供單筆清理。
+  // V283：針對使用者誤貼的綠洲頁面文字提供單筆清理。
   // 條件刻意收窄：座標 -65|82、無日期、無攻擊兵力、無野怪與玩家／村莊資料。
   // 若符合多筆，拒絕自動刪除，避免誤刪正常資料。
   const isTheAccidentalPageRecord = r =>
@@ -4793,7 +4830,7 @@ button:focus-visible{
 <style id="v227-paste-scroll-offset">
 #oasisPaste{scroll-margin-top:18px}
 </style>
-\n
+
 <style id="battle-memoir-styles">
 .memoir-intro{background:linear-gradient(135deg,#172a3a,#121b25)!important;border-color:#36516a!important}
 .memoir-input-card textarea{width:100%;min-height:190px;resize:vertical;padding:13px;border:1px solid #40576d;border-radius:12px;background:#0d151e;color:#e8f1f8;line-height:1.55}
@@ -5746,7 +5783,8 @@ body.light-mode .tt-quick-links button{background:linear-gradient(180deg,#52758f
 .tt-achievement-card small{display:block;margin-top:4px;font-size:9px;color:#829db2;line-height:1.35}
 .tt-achievement-card.attack{border-top:2px solid #e5b85e}
 .tt-achievement-card.defense{border-top:2px solid #65b7ec}
-.tt-achievement-card.demolish{border-top:2px solid #e47b69}\n.tt-achievement-card.casualties{border-top:2px solid #b88de8}
+.tt-achievement-card.demolish{border-top:2px solid #e47b69}
+.tt-achievement-card.casualties{border-top:2px solid #b88de8}
 body.light-mode .tt-achievements{background:rgba(235,244,250,.8);border-color:#cbdce8}
 body.light-mode .tt-achievements-heading{color:#183047}
 body.light-mode .tt-achievements-heading small{color:#71899b}
@@ -5940,4 +5978,103 @@ body.light-mode .pp-stat .pp-value{color:#17364d}
 body.light-mode .pp-bio-display{background:#f7fbfe;color:#17364d}
 </style><style id="v279-compact-player-paste">
 #ppRawPaste.pp-compact-paste{height:112px;min-height:90px;max-height:220px;resize:vertical}
-</style></body></html>
+</style>
+<style id="v281-mobile-optimization">
+/* Mobile-first touch layout; desktop styles remain unchanged. */
+@media (max-width: 600px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { min-width: 320px; }
+  .wrap {
+    width: 100%;
+    max-width: 100%;
+    padding: 9px 9px calc(22px + env(safe-area-inset-bottom));
+  }
+  .card {
+    border-radius: 13px;
+    padding: 11px;
+    margin: 8px 0;
+  }
+  .title { font-size: 16px; margin-bottom: 9px; }
+  .tool-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 9px 0 12px;
+  }
+  .tool-tab {
+    min-width: 0;
+    min-height: 47px;
+    padding: 7px 5px;
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  button, .tool-tab, select, input, textarea {
+    touch-action: manipulation;
+  }
+  button { min-height: 46px; }
+  input[type="number"], input[type="text"], select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  #oasisPaste {
+    min-height: 112px !important;
+    max-height: 180px;
+    font-size: 16px !important;
+    line-height: 1.45;
+    padding: 11px !important;
+  }
+  .oasis-paste-box { padding: 8px; border-radius: 13px; }
+  .oasis-paste-hint { font-size: 10px; }
+  .oasis-top-actions button {
+    min-height: 50px !important;
+    font-size: 14px !important;
+  }
+  .oasis-plans-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .oasis-plans-grid .oasis-plan {
+    padding: 10px;
+  }
+  .oasis-plans-grid .oasis-plan-head {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .oasis-plans-grid .oasis-plan-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .oasis-plans-grid .oasis-plan-stat .v { font-size: 17px; }
+  .oasis-send-link { min-height: 46px !important; }
+  .scroll, .pp-village-wrap { -webkit-overflow-scrolling: touch; }
+  .tool-page { scroll-margin-top: 8px; }
+  textarea { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .wrap { padding-left: 7px; padding-right: 7px; }
+  .tool-tabs { gap: 5px; }
+  .tool-tab { font-size: 11px; min-height: 44px; }
+  .oasis-kpi, .metricgrid { gap: 6px; }
+}
+</style>
+
+
+<style id="v283-oasis-clipboard-button">
+.oasis-clipboard-paste{
+  display:block;width:100%;min-height:42px;margin:9px 0 3px;
+  border:1px solid #3c78a7!important;border-radius:10px!important;
+  background:linear-gradient(180deg,#285d83,#183d5b)!important;
+  color:#f2f8ff!important;font-size:13px!important;font-weight:900!important;
+  box-shadow:0 2px 0 rgba(0,0,0,.28);cursor:pointer;
+}
+.oasis-clipboard-paste:disabled{opacity:.65}
+@media(max-width:600px){
+ .oasis-clipboard-paste{min-height:48px;font-size:14px!important;margin-top:8px}
+}
+body.light-mode .oasis-clipboard-paste{
+ background:linear-gradient(180deg,#e8f4ff,#cfe6fb)!important;color:#17466b!important;
+ border-color:#8ab9df!important;
+}
+</style>
+
+</body></html>
