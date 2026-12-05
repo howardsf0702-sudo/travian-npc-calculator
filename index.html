@@ -357,7 +357,7 @@ td{border-top-color:#293541}
 </style>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
-.oasis-topflow{position:sticky;top:0;z-index:30;background:rgba(247,248,250,.97);backdrop-filter:blur(8px);padding:8px 0 10px;margin:0 0 6px}
+.oasis-topflow{position:relative;top:auto;z-index:1;background:rgba(247,248,250,.97);backdrop-filter:none;padding:8px 0 10px;margin:0 0 6px}
 .oasis-stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.oasis-step{font-size:10px;font-weight:900;text-align:center;padding:6px 3px;border-radius:8px;background:#e9eef4;color:#667085}.oasis-step.active{background:#1f6feb;color:#fff}
 .oasis-paste-wrap{margin-top:8px}.oasis-paste-box{position:relative;border:1px solid #314254;border-radius:16px;background:#0d151e;padding:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}#oasisPaste{min-height:126px !important;padding:13px 14px !important;border:1px dashed #49627d !important;border-radius:12px !important;background:#111b25 !important;line-height:1.5;font-size:15px !important}.oasis-paste-button{position:static;width:100%!important;min-height:43px!important;margin-top:9px;padding:9px 14px!important;border-radius:11px!important;font-size:13px!important;font-weight:900!important;box-shadow:none}.oasis-paste-hint{margin:8px 3px 1px;font-size:11px;color:#8f9baa;line-height:1.5}.oasis-paste-actions{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}.oasis-mini-btn{min-height:38px!important;padding:7px 10px!important;font-size:12px!important;background:#1b2632!important;border:1px solid #344352!important;color:#d5dde5!important}.oasis-mini-btn.danger{background:#351a1d!important;border-color:#6f343a!important;color:#ffb1b5!important}
 @media(max-width:600px){#oasisPaste{min-height:145px !important;font-size:16px !important;-webkit-user-select:text !important;user-select:text !important;touch-action:manipulation}.oasis-paste-button{min-height:46px!important;font-size:14px!important}.oasis-paste-hint{font-size:11px}}
@@ -2139,10 +2139,10 @@ window.calcOasis = function(){
   }else if(p1||p2){recommendedIndex=p1?0:1;}
   const recommended=recommendedIndex===0?p1:p2;
   const recommendationHtml="";
-  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-plan-badges">${idx===recommendedIndex?'<span class="oasis-badge oasis-recommend-badge">⭐ 推薦</span>':''}<span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估淨收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
+  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-plan-badges"><span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估淨收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
   result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px">實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);});
-  result.scrollIntoView({behavior:"smooth",block:"start"});
+  // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
 
 function parsePastedOasisInfo(){
@@ -2266,7 +2266,20 @@ function openTravianSendPage(plan){
   params.set(`troop[${tk}]`,String(plan.n));
   params.set("eventType","4");
   const url=`${base}/build.php?${params.toString()}`;
-  window.open(url,"_blank");
+  const sendTab=window.open(url,"_blank");
+  if(!sendTab){
+    alert("瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。");
+    return;
+  }
+  // 派兵頁開在新分頁後，原工具頁自動回到最上方的貼上框，方便連續處理下一座綠洲。
+  setTimeout(()=>{
+    const pasteTarget=$("#oasisPaste");
+    if(pasteTarget){
+      pasteTarget.scrollIntoView({behavior:"smooth",block:"start"});
+    }else{
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+  },120);
 }
 
 
@@ -2301,8 +2314,7 @@ document.getElementById("oasisCalcTop").onclick=function(){
       calcOasis();
       // 計算完成後，自動滑到「棒棒／條騎」方案區，手機可直接選擇
       setTimeout(()=>{
-        const target = result.querySelector('.oasis-plan') || result;
-        target.scrollIntoView({behavior:'smooth', block:'start'});
+        result.scrollIntoView({behavior:'smooth', block:'start'});
       }, 80);
     }
     catch(err){console.error(err);result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ 計算發生錯誤：${String(err.message||err)}</div></div>`;}
@@ -4260,4 +4272,150 @@ const countryPresets=[
   initializeBattleDb();
 })();
 </script>
-</body></html>
+
+<style id="v224-metal-controls">
+/* V224：結果區回歸正常頁面流，避免 sticky 容器覆蓋下方野怪欄位 */
+.oasis-topflow{
+  position:relative!important;
+  top:auto!important;
+  z-index:1!important;
+  backdrop-filter:none!important;
+}
+.oasis-top-result{
+  position:relative!important;
+  z-index:1!important;
+  clear:both;
+  scroll-margin-top:18px;
+}
+.oasis-result-card{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+.oasis-result-card::before{
+  content:"";
+  position:absolute;inset:0 0 auto;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(190,224,255,.38),transparent);
+  pointer-events:none;
+}
+.oasis-plan{position:relative;z-index:0}
+.oasis-plan-stat{border:1px solid rgba(124,158,188,.13)}
+
+/* 全站按鈕：金屬邊框、頂部高光與有深度的陰影 */
+button{
+  border:1px solid #52708a!important;
+  background:linear-gradient(180deg,#52718c 0%,#344e66 48%,#26394c 100%)!important;
+  color:#f3f8fc!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.30),
+    inset 0 -2px 0 rgba(0,0,0,.24),
+    0 3px 0 #172635,
+    0 6px 12px rgba(0,0,0,.28)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.38);
+  transition:transform .12s ease,filter .12s ease,box-shadow .12s ease!important;
+}
+button:hover:not(:disabled){
+  filter:brightness(1.12)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -2px 0 rgba(0,0,0,.2),
+    0 3px 0 #172635,
+    0 8px 16px rgba(0,0,0,.34)!important;
+}
+button:active:not(:disabled),button.btn-pressed{
+  transform:translateY(2px)!important;
+  box-shadow:
+    inset 0 2px 5px rgba(0,0,0,.32),
+    0 1px 0 #172635,
+    0 2px 5px rgba(0,0,0,.22)!important;
+}
+button:disabled{
+  border-color:#354656!important;
+  background:linear-gradient(180deg,#354554,#263442)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+
+/* 主要計算／確認按鈕：藍色鍛造金屬 */
+#oasisCalcTop,#calc,.tool-tab.active,
+button.primary{
+  border-color:#70a9ee!important;
+  background:linear-gradient(180deg,#4595ff 0%,#2376e8 48%,#1555b5 100%)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -2px 0 rgba(0,31,87,.32),
+    0 3px 0 #123d79,
+    0 7px 15px rgba(13,83,174,.32)!important;
+}
+
+/* 派兵按鈕：綠色金屬 */
+button.oasis-send-link,.oasis-top-result .oasis-send-link{
+  border:1px solid #59c77a!important;
+  background:linear-gradient(180deg,#36b85b 0%,#218c43 52%,#176b34 100%)!important;
+  color:#fff!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.32),
+    inset 0 -2px 0 rgba(0,50,18,.3),
+    0 3px 0 #104a27,
+    0 6px 12px rgba(0,0,0,.25)!important;
+}
+
+/* 清除／危險操作：紅色金屬 */
+button.danger,.oasis-mini-btn.danger{
+  border-color:#9b555c!important;
+  background:linear-gradient(180deg,#8b424a 0%,#673039 55%,#48232b 100%)!important;
+  color:#ffe9eb!important;
+}
+
+/* 次要按鈕、工具分頁：拉絲鋼色 */
+button.secondary,.oasis-action,.oasis-mini-btn,.tool-tab:not(.active){
+  border-color:#526579!important;
+  background:linear-gradient(180deg,#3b5064 0%,#293d50 52%,#1d2d3c 100%)!important;
+  color:#e3edf6!important;
+}
+.tool-tab.active{color:#fff!important}
+button:focus-visible{
+  outline:2px solid #9acbff!important;
+  outline-offset:3px;
+}
+@media(max-width:600px){
+  button{box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -2px 0 rgba(0,0,0,.22),
+    0 2px 0 #172635,
+    0 4px 9px rgba(0,0,0,.24)!important}
+}
+</style>
+
+
+<style id="v226-recommended-plan-highlight">
+/* V226：推薦方案使用明顯的金色金屬框，確保深色背景下清楚可辨 */
+.oasis-plan.oasis-plan-recommended{
+  position:relative!important;
+  border:2px solid #e6ad45!important;
+  background:linear-gradient(145deg,#26301f 0%,#1c2930 52%,#172631 100%)!important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,231,170,.30),
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 0 0 1px rgba(230,173,69,.38),
+    0 0 15px rgba(230,173,69,.20),
+    0 5px 14px rgba(0,0,0,.28)!important;
+}
+.oasis-plan.oasis-plan-recommended::before{
+  content:"";
+  position:absolute;
+  left:0;top:10px;bottom:10px;
+  width:4px;border-radius:0 4px 4px 0;
+  background:linear-gradient(180deg,#ffe6a1,#d58b22);
+  box-shadow:0 0 8px rgba(230,173,69,.38);
+  pointer-events:none;
+}
+.oasis-plan.oasis-plan-recommended .oasis-plan-head,
+.oasis-plan.oasis-plan-recommended .oasis-plan-head > span:first-child{
+  color:#ffe0a0!important;
+}
+</style>
+
+<style id="v227-paste-scroll-offset">
+#oasisPaste{scroll-margin-top:18px}
+</style>
+\n</body></html>
