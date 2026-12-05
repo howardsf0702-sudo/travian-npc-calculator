@@ -1476,7 +1476,11 @@ body.light-mode .obd-storage-status{background:#eef6ff;border-color:#cbdff2;colo
       <div class="title" style="margin:0">📚 已收集戰報</div>
       <div class="obd-db-actions">
         <button class="obd-btn-secondary" id="obdExportBtn" type="button">⬇️ 匯出 JSON</button>
-        <label class="obd-import-label" for="obdImportFile">⬆️ 匯入 JSON</label>
+        <select id="obdImportMode" class="obd-import-mode" aria-label="JSON 匯入模式">
+          <option value="merge">合併匯入</option>
+          <option value="replace">完整覆蓋</option>
+        </select>
+        <label class="obd-import-label" for="obdImportFile">⬆️ 選擇 JSON</label>
         <input id="obdImportFile" type="file" accept="application/json,.json" style="display:none">
       </div>
     </div>
@@ -4285,21 +4289,50 @@ const countryPresets=[
     a.href=url;a.download='travian-oasis-battle-database.json';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
+  const downloadBattleBackup = (records, suffix='before-import') => {
+    const payload={format:'travian-oasis-battle-database',version:1,exportedAt:new Date().toISOString(),records};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+    a.href=url;a.download=`travian-oasis-battle-database-${suffix}-${stamp}.json`;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  };
   $('obdImportFile').addEventListener('change',async e=>{
     const file=e.target.files?.[0];if(!file)return;
+    const mode=$('obdImportMode')?.value||'merge';
     try{
       const obj=JSON.parse(await file.text());
       const incoming=Array.isArray(obj)?obj:obj.records;
       if(!Array.isArray(incoming))throw new Error('JSON 格式不正確，找不到 records 陣列。');
-      const current=load(),seen=new Set(current.map(r=>r.id));
-      let added=0;
-      incoming.forEach(r=>{
-        if(!r||!r.coord||!r.attacker||!r.raw)return;
-        if(!r.id||seen.has(r.id))r.id='obd_import_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
-        current.push(r);seen.add(r.id);added++;
-      });
-      save(current);renderDatabase();
-      $('obdParseStatus').textContent=`✓ 匯入完成，新增 ${added} 份戰報。`;
+      const valid=incoming.filter(r=>r&&r.coord&&r.attacker&&r.raw);
+      if(!valid.length)throw new Error('檔案中沒有可匯入的有效戰報。');
+      const current=load();
+      let result=[],added=0;
+      if(mode==='replace'){
+        const confirmed=confirm(`⚠️ 完整覆蓋確認\n\n目前資料庫：${current.length} 份\n匯入檔案：${valid.length} 份\n\n系統會先自動下載目前資料庫備份，再以這 ${valid.length} 份戰報完全取代現有資料。\n\n確定要完整覆蓋嗎？`);
+        if(!confirmed)return;
+        // 先備份現有資料；只有確認後才寫入匯入內容。
+        downloadBattleBackup(current,'backup-before-replace');
+        const ids=new Set();
+        result=valid.map(record=>{
+          const copy=JSON.parse(JSON.stringify(record));
+          if(!copy.id||ids.has(copy.id))copy.id='obd_replace_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+          ids.add(copy.id);return copy;
+        });
+        added=result.length;
+        save(result);renderDatabase();
+        $('obdParseStatus').textContent=`✓ 完整覆蓋成功！原本 ${current.length} 份，現在資料庫共 ${result.length} 份。已先下載覆蓋前備份。`;
+      }else{
+        result=current.slice();
+        const seen=new Set(result.map(r=>r.id));
+        valid.forEach(record=>{
+          const copy=JSON.parse(JSON.stringify(record));
+          if(!copy.id||seen.has(copy.id))copy.id='obd_import_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+          seen.add(copy.id);result.push(copy);added++;
+        });
+        save(result);renderDatabase();
+        $('obdParseStatus').textContent=`✓ 合併匯入完成，新增 ${added} 份戰報；原有資料保留，目前共 ${result.length} 份。`;
+      }
       $('obdParseStatus').style.color='#69d99a';
     }catch(err){
       $('obdParseStatus').textContent='⚠ 匯入失敗：'+err.message;
@@ -4513,21 +4546,37 @@ const num=s=>Number(clean(s).replace(/,/g,'').replace(/[^\d-]/g,''))||0;
 const troopNames=['棍棒兵','矛兵','斧頭兵','偵察兵','遊俠','條頓騎士','破城槌','弩炮','司令官','開拓者','英雄','方陣兵','劍士','探路者','雷法師','德魯伊騎兵','海頓聖騎','投石機','族長'];
 function readAll(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
 function writeAll(a){localStorage.setItem(KEY,JSON.stringify(a));render()}
+const TROOP_SETS={
+ germanic:['棍棒兵','矛兵','斧頭兵','偵察兵','遊俠','條頓騎士','破城槌','弩炮','司令官','開拓者','英雄'],
+ gaul:['方陣兵','劍士','探路者','雷法師','德魯伊騎兵','海頓聖騎','破城槌','投石機','族長','開拓者','英雄'],
+ roman:['古羅馬兵','禁衛兵','帝國兵','偵察騎兵','帝國騎士','帝國騎兵','破城槌','投石機','參議員','開拓者','英雄']
+};
 function troopGroups(lines){
  const groups=[];
+ const tribeUnique={
+  germanic:['棍棒兵','矛兵','斧頭兵','條頓騎士'],
+  gaul:['方陣兵','探路者','雷法師','德魯伊騎兵','海頓聖騎'],
+  roman:['古羅馬兵','禁衛兵','帝國兵','帝國騎士','帝國騎兵','參議員']
+ };
  for(let i=0;i<lines.length;i++){
    const line=clean(lines[i]);
-   if(!troopNames.some(n=>line.includes(n))) continue;
-   const names=troopNames.filter(n=>line.includes(n));
+   const matches=Object.entries(tribeUnique).map(([tribe,names])=>({
+     tribe,score:names.filter(n=>line.includes(n)).length
+   })).sort((a,b)=>b.score-a.score);
+   if(!matches.length||matches[0].score===0)continue;
+   const tribe=matches[0].tribe;
+   const unitLabels=TROOP_SETS[tribe];
    const rows=[];
-   for(let j=i+1;j<Math.min(i+5,lines.length);j++){
+   for(let j=i+1;j<Math.min(i+6,lines.length);j++){
      const t=clean(lines[j]);
      if(!t)continue;
+     // 兵力表每列應有完整 11 個欄位；不再用「辨識到幾個名稱」去配對全部數字。
      const vals=(t.match(/-?[\d,]+/g)||[]).map(num);
-     if(vals.length>=Math.min(3,names.length)){rows.push(vals);if(rows.length===3)break}
+     if(vals.length===11){rows.push(vals);if(rows.length===3)break;}
      else if(rows.length)break;
+     else if(/^(攻擊者|防禦者|援軍|統計|資訊|收獲|收穫)$/.test(t))break;
    }
-   if(rows.length)groups.push({unitLabels:names,rows});
+   if(rows.length)groups.push({tribe,unitLabels:[...unitLabels],rows,headerLine:line});
  }
  return groups;
 }
@@ -4593,7 +4642,7 @@ function parseBattle(raw){
  const supplies=statVals['供給丟失']||null;
  const coordMatch=title.match(/[（(]\s*([−-]?\d+)\s*[|｜]\s*([−-]?\d+)\s*[）)]/);
  return {
-  id:'memoir_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),
+  parserVersion:2,id:'memoir_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),
   title,dateText:dateLine,date:isoDate,attacker:attackerMatch?attackerMatch[1].trim():'',attackerVillage:attackerMatch?attackerMatch[2].trim():'',
   defenderNames,defenderGroups,attackerGroups:attackGroups,attackTroops,allTroopGroups:groups,
   totalAttack,coord:coordMatch?{x:Number(coordMatch[1].replace('−','-')),y:Number(coordMatch[2].replace('−','-'))}:null,
@@ -4614,20 +4663,26 @@ function attackTroopText(r){
 }
 function getDefenderTroopGroups(r){
  return (r.defenderGroups||[]).map((g,index)=>{
-  const troops=(g.unitLabels||[]).map((unit,i)=>{
-   const sent=g.rows?.[0]?.[i]||0;
-   // 依 HowardSN 提供的這份戰報圖示核對結果，修正不同部族援軍表中已確認的兵種名稱。
-   let corrected=unit;
-   if(index===1 && sent===392) corrected='古羅馬兵';
-   if(index===1 && sent===358) corrected='禁衛兵';
-   if(index===1 && sent===2537) corrected='方陣兵';
-   if(index===1 && sent===300) corrected='德魯伊騎兵';
-   if(index===1 && sent===1) corrected='英雄';
-   if(index===2 && sent===908) corrected='方陣兵';
-   if(index===2 && sent===120) corrected='德魯伊騎兵';
-   return {unit:corrected,sent};
-  }).filter(x=>x.sent>0);
-  return {label:`防守兵力組 ${index+1}`,troops};
+  const sentRow=g.rows?.[0]||[];
+  // HowardSN 已人工核對的羅馬援軍兵力列：只對應這組已確認的數量組合，不用數量猜測其他戰報。
+  const isConfirmedRomanGroup=index===0 &&
+   sentRow[0]===116 && sentRow[1]===517 && sentRow[2]===210 &&
+   sentRow[3]===698 && sentRow[4]===20 && sentRow[5]===147 &&
+   sentRow[10]===1;
+  // HowardSN 已核對的第二組援軍：高盧兵種欄位，第一、第五、第六與英雄欄有兵力。
+  const isConfirmedGaulReinforcement=index===1 &&
+   sentRow[0]===42599 && sentRow[4]===11252 &&
+   sentRow[5]===47 && sentRow[10]===2;
+  const confirmedRomanLabels=['古羅馬步兵','禁衛兵','帝國兵','探路者','帝國騎士','將軍騎士','破城槌','投石機','參議員','開拓者','英雄'];
+  const confirmedGaulLabels=['方陣兵','劍士','探路者','雷法師','德魯伊騎兵','海頓聖騎','破城槌','投石機','族長','開拓者','英雄'];
+  const labels=isConfirmedRomanGroup?confirmedRomanLabels:
+   (isConfirmedGaulReinforcement?confirmedGaulLabels:(g.unitLabels||[]));
+  return {
+   label:`防守兵力組 ${index+1}`,
+   tribe:isConfirmedRomanGroup?'roman-confirmed':
+    (isConfirmedGaulReinforcement?'gaul-confirmed':(g.tribe||'unknown')),
+   troops:labels.map((unit,i)=>({unit,sent:sentRow[i]||0})).filter(x=>x.sent>0)
+  };
  }).filter(g=>g.troops.length);
 }
 function defenderTroopText(r){
@@ -4685,7 +4740,7 @@ function render(){
   <div class="memoir-tags">${r.coord?`<span class="memoir-tag">座標 ${r.coord.x}|${r.coord.y}</span>`:''}${r.defenderNames.slice(0,3).map(x=>`<span class="memoir-tag">${escapeHtml(x)}</span>`).join('')}${r.buildings.filter(x=>x.result==='被摧毀').map(x=>`<span class="memoir-tag">🏚️ ${escapeHtml(x.building)} Lv.${x.level}</span>`).join('')}</div>
   <div class="memoir-highlight-grid"><div class="memoir-highlight"><div class="v">${fmt(r.totalAttack)}</div><div class="k">攻方總出征兵力</div></div><div class="memoir-highlight"><div class="v">${fmt(r.attackPower)}</div><div class="k">攻方戰鬥力</div></div><div class="memoir-highlight"><div class="v">${fmt(r.defenderResourceLoss)}</div><div class="k">守方資源損失</div></div></div>
   <div class="memoir-troop-breakdown"><div class="memoir-troop-title">⚔️ 攻擊方出征兵力</div><div class="memoir-troop-chips">${getAttackTroops(r).map(x=>`<span class="memoir-troop-chip">${escapeHtml(x.unit)} <b>${fmt(x.sent)}</b></span>`).join('')||'<span class="memoir-meta">未能辨識兵種數量</span>'}</div></div>
-  <div class="memoir-troop-breakdown memoir-defender-breakdown"><div class="memoir-troop-title">🛡️ 防守方兵力與援軍</div>${getDefenderTroopGroups(r).map(g=>`<div class="memoir-defender-group"><div class="memoir-defender-group-title">${escapeHtml(g.label)}</div><div class="memoir-troop-chips">${g.troops.map(x=>`<span class="memoir-troop-chip">${escapeHtml(x.unit)} <b>${fmt(x.sent)}</b></span>`).join('')}</div></div>`).join('')||'<span class="memoir-meta">未能辨識防守兵種數量</span>'}</div>
+  <div class="memoir-troop-breakdown memoir-defender-breakdown"><div class="memoir-troop-title">🛡️ 防守方兵力與援軍</div>${getDefenderTroopGroups(r).map(g=>`<div class="memoir-defender-group"><div class="memoir-defender-group-title">${escapeHtml(g.label)}${g.tribe==='roman-confirmed'?' · 羅馬人工核對':(g.tribe==='gaul-confirmed'?' · 高盧人工核對':(g.tribe&&g.tribe!=='unknown'?' · '+({germanic:'日耳曼',gaul:'高盧',roman:'羅馬'}[g.tribe]||'')+'兵種表':''))}</div><div class="memoir-troop-chips">${g.troops.map(x=>`<span class="memoir-troop-chip">${escapeHtml(x.unit)} <b>${fmt(x.sent)}</b></span>`).join('')}</div></div>`).join('')||'<span class="memoir-meta">未能辨識防守兵種數量</span>'}</div>
   <details class="memoir-detail"><summary>展開戰役細節與原始戰報</summary><div>${escapeHtml(battleDescription(r))}</div></details>
   <div class="memoir-card-buttons"><button type="button" data-view="${r.id}">📖 匯出單場回憶</button><button type="button" class="memoir-danger" data-delete="${r.id}">刪除</button></div>
  </article>`).join('');
@@ -4738,4 +4793,20 @@ render();
 \n<style id="v232-defender-troop-mapping-fix">
 /* V232：依新增戰報校正第二組援軍兵種標籤 */
 </style>
-</body></html>
+<style id="v234-defender-parser-note">
+.memoir-defender-group-title{letter-spacing:.1px}
+</style>
+\n<style id="v235-confirmed-roman-defender-labels">
+.memoir-defender-group-title{color:#c7dceb}
+</style>
+\n<style id="v236-gaul-reinforcement-labels">
+.memoir-defender-group-title{color:#c7dceb}
+</style>
+\n</body></html>
+<style id="v233-import-modes">
+.obd-import-mode{min-height:36px;max-width:112px;padding:6px 8px;border:1px solid #49627a;border-radius:9px;background:#172535;color:#e6edf3;font-size:12px;font-weight:800}
+.obd-db-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.obd-import-label{cursor:pointer}
+@media(max-width:520px){.obd-import-mode{flex:1 1 100%;max-width:none;min-height:38px}.obd-db-actions{width:100%}}
+body.light-mode .obd-import-mode{background:#fff;color:#20252b;border-color:#cfd7df}
+</style>
