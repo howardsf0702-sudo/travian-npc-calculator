@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V258｜HowardSN</title>
+<title>Travian 工具箱 V259｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1307,7 +1307,7 @@ body.light-mode .tool-tabs-hint{color:#64748b}
 <button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
 </div>
 <div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V258</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V259</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -2103,7 +2103,7 @@ function evaluateSingleOasisUnit(beasts,u,n){
     troopCount:n,sendCost:n*unitCost,killedBeasts,expectedRewardPerResource,expectedRewardTotal,maxLoss};
 }
 
-// V258：固定由 CW Laser (-58|82) 出發；日耳曼棍棒兵基礎速度 7 格/小時，Asia x2。
+// V259：固定由 CW Laser (-58|82) 出發；日耳曼棍棒兵基礎速度 7 格/小時，Asia x2。
 // TS20 僅加速超過前 20 格的路段，速度倍率為 1 + 0.2 × 20 = 5。
 function getOasisTravelInfo(){
   const x=Number($("#oasisX")?.value), y=Number($("#oasisY")?.value);
@@ -2213,7 +2213,7 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
   }
   const bufferedN=Math.max(minOasis,Math.ceil(lo*(1+safetyMargin)));
   let finalN=bufferedN;
-  // V258：棍棒兵不再強制進位到百位，保留安全餘裕後的整數兵數。
+  // V259：棍棒兵不再強制進位到百位，保留安全餘裕後的整數兵數。
   const e=evaluateSingleOasisUnit(beasts,u,finalN);
   return e?{u,n:finalN,e,safe:true,rawN:lo,safetyMargin}:null;
 }
@@ -4905,12 +4905,18 @@ function groupMemoirCampaigns(rows){
  }
  return campaigns.map(c=>{
   const items=c.items;
-  const attack={},enemyTroops={},defenseTroops={},buildings=new Map();
+  const attack={},enemyTroops={},buildings=new Map();
   const defensive=items.some(isDefenseReport);
+  let defenseSnapshot={troops:{},total:0,power:0,report:null};
   items.forEach(r=>{
    if(isDefenseReport(r)){
     getAttackTroops(r).forEach(t=>enemyTroops[t.unit]=(enemyTroops[t.unit]||0)+Number(t.sent||0));
-    Object.entries(getAllDefenderTroops(r)).forEach(([u,n])=>defenseTroops[u]=(defenseTroops[u]||0)+n);
+    // 每份戰報內先合併守軍與援軍；戰役層級只保留單份戰報兵力最高的快照。
+    const snapshot=getAllDefenderTroops(r);
+    const snapshotTotal=Object.values(snapshot).reduce((sum,n)=>sum+n,0);
+    if(snapshotTotal>defenseSnapshot.total){
+     defenseSnapshot={troops:snapshot,total:snapshotTotal,power:Number(r.defensePower||0),report:r};
+    }
    }else{
     getAttackTroops(r).forEach(t=>attack[t.unit]=(attack[t.unit]||0)+Number(t.sent||0));
     Object.entries(getEnemyTroops(r)).forEach(([u,n])=>enemyTroops[u]=(enemyTroops[u]||0)+n);
@@ -4926,11 +4932,12 @@ function groupMemoirCampaigns(rows){
    role:defensive?'defense':'attack',
    attack:defensive?enemyTroops:attack,
    attackTotal:Object.values(defensive?enemyTroops:attack).reduce((a,b)=>a+b,0),
-   defenseTroops,defenseTroopsTotal:Object.values(defenseTroops).reduce((a,b)=>a+b,0),
+   defenseTroops:defenseSnapshot.troops,defenseTroopsTotal:defenseSnapshot.total,
+   defenseSnapshotReport:defenseSnapshot.report,
    enemyTroops,enemyTroopsTotal:Object.values(enemyTroops).reduce((a,b)=>a+b,0),
    buildings:[...buildings.values()],
    attackPower:items.reduce((n,r)=>n+(r.attackPower||0),0),
-   defensePower:items.reduce((n,r)=>n+(r.defensePower||0),0),
+   defensePower:defenseSnapshot.power,
    defenderResourceLoss:items.reduce((n,r)=>n+(r.defenderResourceLoss||0),0),
    attackerResourceLoss:items.reduce((n,r)=>n+(r.attackerResourceLoss||0),0),
    defenderNames:[...new Set(items.flatMap(r=>r.defenderNames||[]))]
@@ -5064,7 +5071,7 @@ function render(){
     <div class="memoir-highlight"><div class="v">${fmt(isDefense?c.attackerResourceLoss:c.defenderResourceLoss)}</div><div class="k">${isDefense?'敵方資源損失':'敵方資源損失'}</div></div>
     <div class="memoir-highlight"><div class="v">${fmt(isDefense?c.defenderResourceLoss:c.attackerResourceLoss)}</div><div class="k">我方資源損失</div></div>
    </div>`}
-   <section class="memoir-campaign-section ${allWiped?'memoir-wipe-troops':(isDefense?'memoir-defense-own-troops':'')}"><div class="memoir-troop-title">${allWiped?'☠️ 陣亡部隊名單':(isDefense?'🛡️ 我方防守兵力':'⚔️ 我方總出征兵力')}</div><div class="memoir-troop-chips">${ownChips||'<span class="memoir-meta">未能辨識</span>'}</div><div class="memoir-campaign-total">${isDefense?'我方投入防守兵力':'我方總出征兵力'}：<b>${fmt(isDefense?c.defenseTroopsTotal:c.attackTotal)}</b></div></section>
+   <section class="memoir-campaign-section ${allWiped?'memoir-wipe-troops':(isDefense?'memoir-defense-own-troops':'')}"><div class="memoir-troop-title">${allWiped?'☠️ 陣亡部隊名單':(isDefense?'🛡️ 我方守軍兵力（最高單次紀錄）':'⚔️ 我方總出征兵力')}</div><div class="memoir-troop-chips">${ownChips||'<span class="memoir-meta">未能辨識</span>'}</div><div class="memoir-campaign-total">${isDefense?'最高單次守軍紀錄':'我方總出征兵力'}：<b>${fmt(isDefense?c.defenseTroopsTotal:c.attackTotal)}</b></div>${isDefense?'<div class="memoir-meta">以單份戰報中守軍總數最高的一次作為快照，不跨戰報重複累加</div>':''}</section>
    <section class="memoir-campaign-section memoir-enemy-loss-section ${isDefense?'memoir-defense-enemy':''}"><div class="memoir-troop-title">${isDefense?'⚔️ 敵方攻擊兵力（戰前數量）':'🛡️ 敵方兵力組成（戰前數量）'}</div><div class="memoir-troop-chips">${opponentChips||'<span class="memoir-meta">戰報沒有可辨識的敵方兵種數量</span>'}</div><div class="memoir-campaign-total">${isDefense?'敵方出征兵力':'已辨識敵方兵力'}：<b>${fmt(isDefense?c.attackTotal:c.enemyTroopsTotal)}</b></div>${!isDefense&&c.items.some(isDefenderTroopsHidden)?'<div class="memoir-visibility-note">敵軍防守戰力達攻方的 2.5 倍以上，無法取得守軍資訊。</div>':''}</section>
    <section class="memoir-campaign-section"><div class="memoir-troop-title">💥 戰役拆除建築</div><div class="memoir-building-chips">${buildingChips||'<span class="memoir-meta">沒有辨識到建築被摧毀紀錄</span>'}</div></section>
    <details class="memoir-detail memoir-campaign-reports"><summary>▶ 展開 ${c.items.length} 份個別戰報與原始內容</summary><div>${reportCards}</div></details>
