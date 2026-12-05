@@ -1263,6 +1263,17 @@ body.light-mode .obd-btn-secondary,body.light-mode .obd-import-label{background:
 .obd-storage-status{margin:7px 0;padding:8px 10px;border:1px solid #35516a;border-radius:9px;background:rgba(39,91,132,.12);color:#9fc8e8;font-size:11px;line-height:1.5}
 body.light-mode .obd-storage-status{background:#eef6ff;border-color:#cbdff2;color:#315b80}
 </style>
+
+<style id="v237-draggable-tool-tabs">
+.tool-tabs .tool-tab{position:relative;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.tool-tabs .tool-tab::before{content:"⠿";display:inline-block;margin-right:6px;color:#8da9bf;font-size:15px;vertical-align:-1px;opacity:.8}
+.tool-tabs .tool-tab.dragging{opacity:.42;transform:scale(.97);cursor:grabbing;border-style:dashed}
+.tool-tabs .tool-tab.drag-over{outline:2px solid #70bfff;outline-offset:2px}
+.tool-tabs-hint{margin:-4px 0 8px;text-align:right;color:#8ea5b8;font-size:10px}
+body.light-mode .tool-tabs-hint{color:#64748b}
+@media(max-width:600px){.tool-tabs-hint{text-align:center}}
+</style>
+
 </head>
 <body>
 <div class="wrap">
@@ -1295,7 +1306,8 @@ body.light-mode .obd-storage-status{background:#eef6ff;border-color:#cbdff2;colo
 <button class="tool-tab" data-page="oasisDatabasePage" type="button">📊 野怪戰報資料庫</button>
 <button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
 </div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V221</div>
+<div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V237</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -2385,6 +2397,63 @@ document.querySelectorAll(".tool-tab").forEach(btn=>{
     window.scrollTo({top:0,behavior:"smooth"});
   });
 });
+
+// V237：工具捷徑可拖曳排序；排序保存在目前瀏覽器，不影響各工具頁面資料。
+(()=>{
+  const tabsBox=document.querySelector(".tool-tabs");
+  if(!tabsBox)return;
+  const ORDER_KEY="travian_tool_tab_order_v1";
+  const getTabs=()=>Array.from(tabsBox.querySelectorAll(".tool-tab"));
+  const saveOrder=()=>{
+    try{localStorage.setItem(ORDER_KEY,JSON.stringify(getTabs().map(b=>b.dataset.page)))}catch(e){}
+  };
+  const applySavedOrder=()=>{
+    try{
+      const saved=JSON.parse(localStorage.getItem(ORDER_KEY)||"[]");
+      if(!Array.isArray(saved)||!saved.length)return;
+      const byPage=new Map(getTabs().map(b=>[b.dataset.page,b]));
+      saved.forEach(id=>{const b=byPage.get(id);if(b){tabsBox.appendChild(b);byPage.delete(id)}});
+      byPage.forEach(b=>tabsBox.appendChild(b));
+    }catch(e){}
+  };
+  applySavedOrder();
+
+  let dragging=null,startX=0,startY=0,moved=false;
+  const clearDrag=()=>{
+    getTabs().forEach(b=>b.classList.remove("dragging","drag-over"));
+    if(dragging){dragging.style.zIndex="";dragging=null}
+  };
+  tabsBox.addEventListener("pointerdown",e=>{
+    const btn=e.target.closest(".tool-tab");
+    if(!btn||e.button!==0)return;
+    dragging=btn;startX=e.clientX;startY=e.clientY;moved=false;
+  });
+  document.addEventListener("pointermove",e=>{
+    if(!dragging)return;
+    if(!moved && Math.hypot(e.clientX-startX,e.clientY-startY)<7)return;
+    moved=true;
+    dragging.classList.add("dragging");
+    dragging.style.zIndex="5";
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".tool-tab");
+    getTabs().forEach(b=>b.classList.toggle("drag-over",b===target&&b!==dragging));
+    if(!target||target===dragging)return;
+    const r=target.getBoundingClientRect();
+    const before=(e.clientY<r.top+r.height/2) ||
+      (e.clientY<=r.bottom && e.clientY>=r.top && e.clientX<r.left+r.width/2);
+    if(before)tabsBox.insertBefore(dragging,target);
+    else tabsBox.insertBefore(dragging,target.nextSibling);
+  });
+  const finishDrag=()=>{
+    if(!dragging)return;
+    if(moved)saveOrder();
+    clearDrag();
+  };
+  document.addEventListener("pointerup",finishDrag);
+  document.addEventListener("pointercancel",finishDrag);
+  tabsBox.addEventListener("click",e=>{
+    if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false}
+  },true);
+})();
 
 renderBeasts();
 renderOasisUnitInfo();
