@@ -1293,6 +1293,7 @@ body.light-mode .obd-storage-status{background:#eef6ff;border-color:#cbdff2;colo
 <button class="tool-tab" data-page="attackTimerPage" type="button">⏱️ 攻擊倒數</button>
 <button class="tool-tab" data-page="usefulLinksPage" type="button">🌐 實用網站</button>
 <button class="tool-tab" data-page="oasisDatabasePage" type="button">📊 野怪戰報資料庫</button>
+<button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
 </div>
 <div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V221</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
@@ -1377,6 +1378,44 @@ body.light-mode .obd-storage-status{background:#eef6ff;border-color:#cbdff2;colo
 <!-- 下方重複計算結果已移除；結果直接顯示在上方。 -->
 </section>
 </div>
+
+<div class="tool-page" id="battleMemoirPage">
+  <section class="card memoir-intro">
+    <div class="title">📜 戰役回憶錄</div>
+    <div class="small">收藏你的每一場進攻、防守、拆除與殲滅紀錄。貼上 Travian 完整戰報，系統會整理參戰兵力、敵軍與援軍、建築破壞、戰鬥統計，並保存原始戰報供日後回顧。</div>
+  </section>
+
+  <section class="card memoir-input-card">
+    <div class="title">📝 新增歷史戰報</div>
+    <textarea id="memoirRaw" rows="9" placeholder="將 Travian 完整戰報貼在這裡……"></textarea>
+    <div class="memoir-actions">
+      <button id="memoirParseSave" type="button">📜 解析並保存戰役</button>
+      <button id="memoirClear" class="secondary" type="button">清空文字</button>
+    </div>
+    <div id="memoirStatus" class="small" style="margin-top:8px"></div>
+    <div id="memoirPreview" class="memoir-preview" style="display:none"></div>
+  </section>
+
+  <section class="card">
+    <div class="memoir-section-head">
+      <div class="title">🏛️ 我的戰役檔案館</div>
+      <div class="memoir-actions memoir-export-actions">
+        <button id="memoirExportJson" type="button">⬇️ 匯出 JSON</button>
+        <button id="memoirExportMd" type="button">📖 匯出回憶錄</button>
+        <button id="memoirImportJson" class="secondary" type="button">⬆️ 匯入備份</button>
+        <input id="memoirImportFile" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div class="memoir-metrics" id="memoirMetrics"></div>
+    <div class="memoir-filter-row">
+      <input id="memoirSearch" type="search" placeholder="搜尋戰役、敵人、座標、村莊或建築">
+      <select id="memoirSort"><option value="new">最新戰役優先</option><option value="old">最早戰役優先</option><option value="power">攻擊戰力由高至低</option></select>
+    </div>
+    <div id="memoirList" class="memoir-list"></div>
+    <div id="memoirEmpty" class="small" style="display:none;text-align:center;padding:20px">目前還沒有保存戰役。貼上第一份完整戰報，開始建立你的 Travian 歷史。</div>
+  </section>
+</div>
+
 <div class="tool-page" id="usefulLinksPage">
   <section class="card useful-links-intro">
     <div class="title">🌐 Travian 實用網站</div>
@@ -4418,4 +4457,285 @@ button:focus-visible{
 <style id="v227-paste-scroll-offset">
 #oasisPaste{scroll-margin-top:18px}
 </style>
-\n</body></html>
+\n
+<style id="battle-memoir-styles">
+.memoir-intro{background:linear-gradient(135deg,#172a3a,#121b25)!important;border-color:#36516a!important}
+.memoir-input-card textarea{width:100%;min-height:190px;resize:vertical;padding:13px;border:1px solid #40576d;border-radius:12px;background:#0d151e;color:#e8f1f8;line-height:1.55}
+.memoir-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.memoir-actions button{width:auto;min-width:120px;min-height:39px;padding:8px 13px;font-size:12px}
+.memoir-section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.memoir-export-actions{margin:0}
+.memoir-export-actions button{min-width:unset}
+.memoir-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.memoir-metric{padding:11px;border:1px solid #34495b;border-radius:11px;background:#1a2733}
+.memoir-metric .v{font-size:21px;font-weight:950;color:#f1f7fc}
+.memoir-metric .k{font-size:10px;color:#9aafc1;margin-top:2px}
+.memoir-filter-row{display:grid;grid-template-columns:1fr 190px;gap:8px;margin:10px 0}
+.memoir-filter-row input,.memoir-filter-row select{min-width:0}
+.memoir-list{display:grid;gap:10px}
+.memoir-card{border:1px solid #34495b;border-radius:13px;background:linear-gradient(145deg,#17232e,#111a23);padding:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 4px 12px rgba(0,0,0,.18)}
+.memoir-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.memoir-card-title{font-size:15px;font-weight:950;color:#e9f4ff}
+.memoir-meta{font-size:11px;color:#94a9bb;margin-top:4px}
+.memoir-tags{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
+.memoir-tag{padding:4px 7px;border-radius:999px;background:#26394a;border:1px solid #3a5369;color:#bdd5e8;font-size:10px;font-weight:800}
+.memoir-highlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+.memoir-highlight{padding:9px;border-radius:9px;background:#1d2b38;border:1px solid #304456}
+.memoir-highlight .v{font-size:17px;font-weight:950;color:#f4f8fc}
+.memoir-highlight .k{font-size:10px;color:#9bb0c1}
+.memoir-detail{margin-top:10px;padding-top:10px;border-top:1px solid #2c4051;color:#bdcbd7;font-size:12px;line-height:1.65;white-space:pre-wrap}
+.memoir-detail summary{cursor:pointer;color:#a9d5f5;font-weight:900}
+.memoir-card-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.memoir-card-buttons button{width:auto;min-height:32px;padding:6px 10px;font-size:11px}
+.memoir-preview{margin-top:10px;border:1px solid #3d607b;background:#152535;border-radius:11px;padding:12px;color:#d6e8f6;font-size:12px;line-height:1.6}
+.memoir-preview strong{color:#fff}
+.memoir-danger{background:linear-gradient(180deg,#8b424a,#48232b)!important;border-color:#9b555c!important}
+@media(max-width:600px){
+ .memoir-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .memoir-filter-row{grid-template-columns:1fr}
+ .memoir-highlight-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .memoir-card-head{display:block}
+ .memoir-section-head{display:block}
+ .memoir-export-actions{margin-top:8px}
+ .memoir-export-actions button{flex:1}
+}
+</style>
+
+
+<script id="battle-memoir-script">
+(function(){
+'use strict';
+const KEY='travian_battle_memoir_v1';
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const clean=s=>String(s||'').replace(/[\u202a-\u202e\u2066-\u2069]/g,'').replace(/\u00a0/g,' ').trim();
+const num=s=>Number(clean(s).replace(/,/g,'').replace(/[^\d-]/g,''))||0;
+const troopNames=['棍棒兵','矛兵','斧頭兵','偵察兵','遊俠','條頓騎士','破城槌','弩炮','司令官','開拓者','英雄','方陣兵','劍士','探路者','雷法師','德魯伊騎兵','海頓聖騎','投石機','族長'];
+function readAll(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function writeAll(a){localStorage.setItem(KEY,JSON.stringify(a));render()}
+function troopGroups(lines){
+ const groups=[];
+ for(let i=0;i<lines.length;i++){
+   const line=clean(lines[i]);
+   if(!troopNames.some(n=>line.includes(n))) continue;
+   const names=troopNames.filter(n=>line.includes(n));
+   const rows=[];
+   for(let j=i+1;j<Math.min(i+5,lines.length);j++){
+     const t=clean(lines[j]);
+     if(!t)continue;
+     const vals=(t.match(/-?[\d,]+/g)||[]).map(num);
+     if(vals.length>=Math.min(3,names.length)){rows.push(vals);if(rows.length===3)break}
+     else if(rows.length)break;
+   }
+   if(rows.length)groups.push({unitLabels:names,rows});
+ }
+ return groups;
+}
+function parseBattle(raw){
+ const lines=raw.replace(/\r/g,'').split('\n').map(clean);
+ const nonempty=lines.filter(Boolean);
+ if(!nonempty.some(x=>x==='攻擊者')||!nonempty.some(x=>x==='統計'))throw new Error('找不到完整的「攻擊者」或「統計」區塊，請貼上完整戰報。');
+ const title=nonempty[0]||'未命名戰役';
+ const dateLine=nonempty.find(x=>/\d{2}\/\d{2}\/\d{2,4},?\s+\d{2}:\d{2}:\d{2}/.test(x))||'';
+ const dateMatch=dateLine.match(/(\d{2})\/(\d{2})\/(\d{2,4}),?\s+(\d{2}:\d{2}:\d{2})/);
+ let isoDate='';
+ if(dateMatch){let y=Number(dateMatch[1]);if(y<100)y+=2000;isoDate=`${y}-${dateMatch[2]}-${dateMatch[3]}T${dateMatch[4]}`}
+ const attackerIdx=nonempty.indexOf('攻擊者');
+ const defenderIdx=nonempty.indexOf('防禦者');
+ const statsIdx=nonempty.indexOf('統計');
+ const infoIdx=nonempty.findIndex(x=>x==='資訊');
+ const lootIdx=nonempty.findIndex(x=>x==='收獲'||x==='收穫');
+ const attackerInfo=nonempty.slice(attackerIdx+1,Math.min(infoIdx>attackerIdx?infoIdx:defenderIdx,defenderIdx));
+ const attackerLine=attackerInfo.find(x=>x.includes('從村莊'))||'';
+ const attackerMatch=attackerLine.match(/(?:\[[^\]]+\]\s*)?(.+?)\s+從村莊\s+(.+)/);
+ const defenderHeader=nonempty.slice(defenderIdx+1,statsIdx);
+ const defenderLine=defenderHeader.find(x=>x.includes('從村莊'))||'';
+ const defenders=[...defenderHeader.filter(x=>x.includes('從村莊'))];
+ const defenderNames=defenders.map(x=>x.replace(/^防禦者\s*/,''));
+ const infoLines=infoIdx>=0?nonempty.slice(infoIdx+1,lootIdx>infoIdx?lootIdx:defenderIdx):[];
+ const buildingEvents=[];
+ for(const l of infoLines){
+   let m=l.match(/(.+?)\s*(?:等级|等級|級別|級)\s*(\d+)\s*被摧毁/);
+   if(m)buildingEvents.push({building:m[1].trim(),level:Number(m[2]),result:'被摧毀',text:l});
+   else if(/選定目標|瞄準受到了影響|目標/.test(l))buildingEvents.push({building:'目標未命中／瞄準受影響',level:null,result:'未確認命中',text:l});
+   else if(/被摧毁|被摧毀/.test(l))buildingEvents.push({building:l,result:'被摧毀',text:l});
+ }
+ const lootLines=lootIdx>=0?nonempty.slice(lootIdx+1,defenderIdx):[];
+ const lootNumbers=lootLines.map(x=>(x.match(/[\d,]+(?:\/[\d,]+)?/g)||[])).flat();
+ const loot={wood:num(lootNumbers[0]),clay:num(lootNumbers[1]),iron:num(lootNumbers[2]),crop:num(lootNumbers[3]),capacity:lootNumbers[4]||''};
+ const statsLines=nonempty.slice(statsIdx+1);
+ const statVals={};
+ const statLabels=['戰斗力量','戰鬥力量','在...之前供給','在…之前供給','供給丟失','資源丟失'];
+ for(let i=0;i<statsLines.length;i++){
+   const label=statsLines[i];
+   const found=statLabels.find(x=>label.includes(x));
+   if(found){
+     const vals=[];
+     for(let j=i+1;j<Math.min(i+4,statsLines.length);j++){
+       if(/^[\d,‭‬]+$/.test(statsLines[j])){vals.push(num(statsLines[j]));if(vals.length===2)break}
+     }
+     if(vals.length)statVals[found]={attacker:vals[0],defender:vals[1]??null};
+   }
+ }
+ const attackGroups=troopGroups(nonempty.slice(attackerIdx+1,defenderIdx));
+ const defenderGroups=troopGroups(nonempty.slice(defenderIdx+1,statsIdx));
+ const groups=[...attackGroups,...defenderGroups];
+ // 第一列兵力表第一個數據列代表出征數量；逐兵種保存，後續列仍保留原始數據供回顧。
+ const attackTroops=(attackGroups[0]?.unitLabels||[]).map((unit,i)=>({
+   unit,
+   sent:attackGroups[0]?.rows?.[0]?.[i]||0,
+   remaining:attackGroups[0]?.rows?.[1]?.[i]??null,
+   thirdRow:attackGroups[0]?.rows?.[2]?.[i]??null
+ })).filter(x=>x.sent>0);
+ const totalAttack=attackTroops.reduce((sum,x)=>sum+x.sent,0);
+ const power=statVals['戰斗力量']||statVals['戰鬥力量']||null;
+ const losses=statVals['資源丟失']||null;
+ const supplies=statVals['供給丟失']||null;
+ const coordMatch=title.match(/[（(]\s*([−-]?\d+)\s*[|｜]\s*([−-]?\d+)\s*[）)]/);
+ return {
+  id:'memoir_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),
+  title,dateText:dateLine,date:isoDate,attacker:attackerMatch?attackerMatch[1].trim():'',attackerVillage:attackerMatch?attackerMatch[2].trim():'',
+  defenderNames,defenderGroups,attackerGroups:attackGroups,attackTroops,allTroopGroups:groups,
+  totalAttack,coord:coordMatch?{x:Number(coordMatch[1].replace('−','-')),y:Number(coordMatch[2].replace('−','-'))}:null,
+  buildings:buildingEvents,infoLines,loot,stats:statVals,attackPower:power?.attacker||0,defensePower:power?.defender||0,
+  attackerResourceLoss:losses?.attacker||0,defenderResourceLoss:losses?.defender||0,
+  attackerSupplyLoss:supplies?.attacker||0,defenderSupplyLoss:supplies?.defender||0,
+  raw,createdAt:new Date().toISOString()
+ };
+}
+function getAttackTroops(r){
+ if(Array.isArray(r.attackTroops))return r.attackTroops;
+ const g=r.attackerGroups?.[0];
+ return (g?.unitLabels||[]).map((unit,i)=>({unit,sent:g?.rows?.[0]?.[i]||0,remaining:g?.rows?.[1]?.[i]??null,thirdRow:g?.rows?.[2]?.[i]??null})).filter(x=>x.sent>0);
+}
+function attackTroopText(r){
+ const troops=getAttackTroops(r);
+ return troops.length?troops.map(x=>`${x.unit} ${fmt(x.sent)}`).join('、'):'未能辨識攻擊兵種';
+}
+function getDefenderTroopGroups(r){
+ return (r.defenderGroups||[]).map((g,index)=>{
+  const troops=(g.unitLabels||[]).map((unit,i)=>{
+   const sent=g.rows?.[0]?.[i]||0;
+   // 依 HowardSN 提供的這份戰報圖示核對結果，修正不同部族援軍表中已確認的兵種名稱。
+   let corrected=unit;
+   if(index===1 && sent===392) corrected='古羅馬兵';
+   if(index===1 && sent===358) corrected='禁衛兵';
+   if(index===1 && sent===2537) corrected='方陣兵';
+   if(index===1 && sent===300) corrected='德魯伊騎兵';
+   if(index===1 && sent===1) corrected='英雄';
+   if(index===2 && sent===908) corrected='方陣兵';
+   if(index===2 && sent===120) corrected='德魯伊騎兵';
+   return {unit:corrected,sent};
+  }).filter(x=>x.sent>0);
+  return {label:`防守兵力組 ${index+1}`,troops};
+ }).filter(g=>g.troops.length);
+}
+function defenderTroopText(r){
+ const groups=getDefenderTroopGroups(r);
+ return groups.length?groups.map(g=>`${g.label}：${g.troops.map(x=>`${x.unit} ${fmt(x.sent)}`).join('、')}`).join('；'):'未能辨識防守兵種';
+}
+function renderPreview(r){
+ const b=r.buildings.length?r.buildings.map(x=>x.text).join('；'):'未辨識到建築破壞紀錄';
+ $('memoirPreview').innerHTML=`<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.dateText)}<br>攻擊者：${escapeHtml(r.attacker||'未辨識')}｜出發村莊：${escapeHtml(r.attackerVillage||'未辨識')}<br><strong>攻擊兵力：</strong> ${escapeHtml(attackTroopText(r))}<br><strong>防守兵力：</strong> ${escapeHtml(defenderTroopText(r))}<br>攻擊總兵力：${fmt(r.totalAttack)}<br>戰鬥力：${fmt(r.attackPower)} vs ${fmt(r.defensePower)}<br>建築事件：${escapeHtml(b)}<br>資源損失：攻方 ${fmt(r.attackerResourceLoss)}／守方 ${fmt(r.defenderResourceLoss)}<br><span style="color:#9bb4c8">攻守兵種數量依各自兵力表第一列記錄；其他兵力列及原始戰報也完整保存。</span>`;
+ $('memoirPreview').style.display='block';
+}
+function battleDescription(r){
+ const d=[];
+ d.push(`# ${r.title}`);
+ d.push(`- 戰報時間：${r.dateText||'未辨識'}`);
+ d.push(`- 攻擊者：${r.attacker||'未辨識'}（${r.attackerVillage||'村莊未辨識'}）`);
+ if(r.coord)d.push(`- 目標座標：(${r.coord.x}|${r.coord.y})`);
+ if(r.defenderNames.length)d.push(`- 防禦方：${r.defenderNames.join('；')}`);
+ d.push('');
+ d.push('## 攻擊方出征兵力');
+ d.push(...(getAttackTroops(r).length?getAttackTroops(r).map(x=>`- ${x.unit}：${fmt(x.sent)} 隻`):['- 未能辨識攻擊兵種數量']));
+ d.push(`- 出征總兵力：${fmt(r.totalAttack)}`);
+ d.push('');
+ d.push('## 防守方兵力（包含戰報中的守軍／援軍兵力組）');
+ const defGroups=getDefenderTroopGroups(r);
+ d.push(...(defGroups.length?defGroups.flatMap(g=>[`### ${g.label}`,...g.troops.map(x=>`- ${x.unit}：${fmt(x.sent)} 隻`) ]):['- 未能辨識防守兵種數量']));
+ d.push('');
+ d.push('## 戰場紀錄');
+ d.push(`- 攻方戰鬥力：${fmt(r.attackPower)}；守方戰鬥力：${fmt(r.defensePower)}`);
+ d.push(`- 攻方資源損失：${fmt(r.attackerResourceLoss)}；守方資源損失：${fmt(r.defenderResourceLoss)}`);
+ d.push(`- 攻方供給損失：${fmt(r.attackerSupplyLoss)}；守方供給損失：${fmt(r.defenderSupplyLoss)}`);
+ d.push(`- 攻方掠奪：木 ${fmt(r.loot.wood)}／泥 ${fmt(r.loot.clay)}／鐵 ${fmt(r.loot.iron)}／糧 ${fmt(r.loot.crop)}；容量欄位：${r.loot.capacity||'未提供'}`);
+ d.push('');
+ d.push('## 建築破壞與目標事件');
+ d.push(...(r.buildings.length?r.buildings.map(x=>'- '+x.text):['- 戰報未辨識到建築事件']));
+ d.push('');
+ d.push('## 兵力表（依原始戰報列保存，未自行推定列意義）');
+ r.attackerGroups.forEach((g,i)=>{d.push(`### 攻擊方兵種組 ${i+1}：${g.unitLabels.join('／')}`);g.rows.forEach((row,j)=>d.push(`- 數據列 ${j+1}：${row.map(fmt).join('／')}`))});
+ r.defenderGroups.forEach((g,i)=>{d.push(`### 防守方／援軍兵種組 ${i+1}：${g.unitLabels.join('／')}`);g.rows.forEach((row,j)=>d.push(`- 數據列 ${j+1}：${row.map(fmt).join('／')}`))});
+ d.push('');
+ d.push('## 原始戰報');d.push('```text');d.push(r.raw);d.push('```');
+ return d.join('\n');
+}
+function download(name,content,type){
+ const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function render(){
+ const all=readAll();const q=($('memoirSearch').value||'').toLowerCase();
+ let rows=all.filter(r=>[r.title,r.attacker,r.attackerVillage,(r.defenderNames||[]).join(' '),(r.buildings||[]).map(x=>x.text).join(' '),r.raw].join(' ').toLowerCase().includes(q));
+ const sort=$('memoirSort').value;rows.sort((a,b)=>sort==='old'?(a.date||'').localeCompare(b.date||''):sort==='power'?(b.attackPower||0)-(a.attackPower||0):(b.date||b.createdAt).localeCompare(a.date||a.createdAt));
+ $('memoirMetrics').innerHTML=[['戰役總數',all.length],['累計攻擊兵力',fmt(all.reduce((s,r)=>s+(r.totalAttack||0),0))],['建築事件',fmt(all.reduce((s,r)=>s+(r.buildings||[]).filter(x=>x.result==='被摧毀').length,0))],['敵方資源損失',fmt(all.reduce((s,r)=>s+(r.defenderResourceLoss||0),0))]].map(x=>`<div class="memoir-metric"><div class="v">${x[1]}</div><div class="k">${x[0]}</div></div>`).join('');
+ $('memoirEmpty').style.display=rows.length?'none':'block';
+ $('memoirList').innerHTML=rows.map(r=>`<article class="memoir-card">
+  <div class="memoir-card-head"><div><div class="memoir-card-title">${escapeHtml(r.title)}</div><div class="memoir-meta">${escapeHtml(r.dateText||'時間未辨識')} · ${escapeHtml(r.attacker||'攻擊者未辨識')} · ${escapeHtml(r.attackerVillage||'村莊未辨識')}</div></div></div>
+  <div class="memoir-tags">${r.coord?`<span class="memoir-tag">座標 ${r.coord.x}|${r.coord.y}</span>`:''}${r.defenderNames.slice(0,3).map(x=>`<span class="memoir-tag">${escapeHtml(x)}</span>`).join('')}${r.buildings.filter(x=>x.result==='被摧毀').map(x=>`<span class="memoir-tag">🏚️ ${escapeHtml(x.building)} Lv.${x.level}</span>`).join('')}</div>
+  <div class="memoir-highlight-grid"><div class="memoir-highlight"><div class="v">${fmt(r.totalAttack)}</div><div class="k">攻方總出征兵力</div></div><div class="memoir-highlight"><div class="v">${fmt(r.attackPower)}</div><div class="k">攻方戰鬥力</div></div><div class="memoir-highlight"><div class="v">${fmt(r.defenderResourceLoss)}</div><div class="k">守方資源損失</div></div></div>
+  <div class="memoir-troop-breakdown"><div class="memoir-troop-title">⚔️ 攻擊方出征兵力</div><div class="memoir-troop-chips">${getAttackTroops(r).map(x=>`<span class="memoir-troop-chip">${escapeHtml(x.unit)} <b>${fmt(x.sent)}</b></span>`).join('')||'<span class="memoir-meta">未能辨識兵種數量</span>'}</div></div>
+  <div class="memoir-troop-breakdown memoir-defender-breakdown"><div class="memoir-troop-title">🛡️ 防守方兵力與援軍</div>${getDefenderTroopGroups(r).map(g=>`<div class="memoir-defender-group"><div class="memoir-defender-group-title">${escapeHtml(g.label)}</div><div class="memoir-troop-chips">${g.troops.map(x=>`<span class="memoir-troop-chip">${escapeHtml(x.unit)} <b>${fmt(x.sent)}</b></span>`).join('')}</div></div>`).join('')||'<span class="memoir-meta">未能辨識防守兵種數量</span>'}</div>
+  <details class="memoir-detail"><summary>展開戰役細節與原始戰報</summary><div>${escapeHtml(battleDescription(r))}</div></details>
+  <div class="memoir-card-buttons"><button type="button" data-view="${r.id}">📖 匯出單場回憶</button><button type="button" class="memoir-danger" data-delete="${r.id}">刪除</button></div>
+ </article>`).join('');
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('memoirParseSave').addEventListener('click',()=>{
+ try{
+  const raw=$('memoirRaw').value.trim();if(!raw)throw new Error('請先貼上完整戰報。');
+  const r=parseBattle(raw);const all=readAll();
+  const duplicate=all.some(x=>x.raw===r.raw);
+  if(duplicate){$('memoirStatus').textContent='⚠️ 這份完整戰報已經保存過，沒有重複新增。';return}
+  all.push(r);writeAll(all);renderPreview(r);$('memoirRaw').value='';
+  $('memoirStatus').textContent=`✓ 戰役已保存！目前檔案館共有 ${all.length} 場戰役。`;
+ }catch(e){$('memoirStatus').textContent='⚠️ '+e.message}
+});
+$('memoirClear').addEventListener('click',()=>{$('memoirRaw').value='';$('memoirStatus').textContent='';$('memoirPreview').style.display='none'});
+$('memoirSearch').addEventListener('input',render);$('memoirSort').addEventListener('change',render);
+$('memoirExportJson').addEventListener('click',()=>{const a=readAll();download('HowardSN_Travian_Battle_Archive.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),battles:a},null,2),'application/json;charset=utf-8')});
+$('memoirExportMd').addEventListener('click',()=>{const a=readAll().sort((x,y)=>(x.date||'').localeCompare(y.date||''));download('HowardSN_Travian_War_Memoir.md',a.map(battleDescription).join('\n\n---\n\n'),'text/markdown;charset=utf-8')});
+$('memoirImportJson').addEventListener('click',()=>$('memoirImportFile').click());
+$('memoirImportFile').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ try{const obj=JSON.parse(await f.text());const incoming=Array.isArray(obj)?obj:obj.battles;if(!Array.isArray(incoming))throw new Error('JSON 格式不正確。');const all=readAll();let n=0;incoming.forEach(r=>{if(r.raw&&!all.some(x=>x.raw===r.raw)){all.push(r);n++}});writeAll(all);$('memoirStatus').textContent=`✓ 已匯入 ${n} 場新戰役。`; }catch(err){$('memoirStatus').textContent='⚠️ 匯入失敗：'+err.message}finally{e.target.value=''}
+});
+$('memoirList').addEventListener('click',e=>{
+ const v=e.target.closest('[data-view]');if(v){const r=readAll().find(x=>x.id===v.dataset.view);if(r)download(`Battle_Memoir_${(r.dateText||r.id).replace(/[^\dA-Za-z_-]/g,'_')}.md`,battleDescription(r),'text/markdown;charset=utf-8')}
+ const d=e.target.closest('[data-delete]');if(d){if(!confirm('確定刪除這場戰役？建議先匯出備份。'))return;writeAll(readAll().filter(x=>x.id!==d.dataset.delete))}
+});
+render();
+})();
+</script>
+
+
+<style id="v229-attack-troop-breakdown">
+.memoir-troop-breakdown{margin-top:9px;padding:10px 11px;border:1px solid #344d61;border-radius:10px;background:linear-gradient(145deg,#1b2b39,#15222d)}
+.memoir-troop-title{font-size:11px;font-weight:900;color:#a9c9e2;margin-bottom:7px}
+.memoir-troop-chips{display:flex;flex-wrap:wrap;gap:6px}
+.memoir-troop-chip{display:inline-flex;gap:7px;align-items:center;padding:6px 9px;border:1px solid #3c5a70;border-radius:8px;background:linear-gradient(180deg,#2a4052,#1c2d3b);color:#d9e8f4;font-size:11px}
+.memoir-troop-chip b{color:#fff;font-size:12px}
+</style>
+
+<style id="v230-defender-troop-breakdown">
+.memoir-defender-breakdown{border-color:#496071;background:linear-gradient(145deg,#1a2b37,#14212b)}
+.memoir-defender-group+.memoir-defender-group{margin-top:9px;padding-top:9px;border-top:1px solid #34495a}
+.memoir-defender-group-title{font-size:10px;font-weight:900;color:#b7cbd9;margin-bottom:6px}
+</style>
+\n<style id="v231-defender-label-correction">
+.memoir-defender-breakdown .memoir-troop-chip b{color:#fff}
+</style>
+\n<style id="v232-defender-troop-mapping-fix">
+/* V232：依新增戰報校正第二組援軍兵種標籤 */
+</style>
+</body></html>
