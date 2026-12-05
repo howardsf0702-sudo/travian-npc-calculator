@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V241｜HowardSN</title>
+<title>Travian 工具箱 V253｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1307,7 +1307,7 @@ body.light-mode .tool-tabs-hint{color:#64748b}
 <button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
 </div>
 <div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V241</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V253</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -2103,7 +2103,7 @@ function evaluateSingleOasisUnit(beasts,u,n){
     troopCount:n,sendCost:n*unitCost,killedBeasts,expectedRewardPerResource,expectedRewardTotal,maxLoss};
 }
 
-// V241：固定由 CW Laser (-58|82) 出發；日耳曼棍棒兵基礎速度 7 格/小時，Asia x2。
+// V253：固定由 CW Laser (-58|82) 出發；日耳曼棍棒兵基礎速度 7 格/小時，Asia x2。
 // TS20 僅加速超過前 20 格的路段，速度倍率為 1 + 0.2 × 20 = 5。
 function getOasisTravelInfo(){
   const x=Number($("#oasisX")?.value), y=Number($("#oasisY")?.value);
@@ -2213,7 +2213,7 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
   }
   const bufferedN=Math.max(minOasis,Math.ceil(lo*(1+safetyMargin)));
   let finalN=bufferedN;
-  // V241：棍棒兵不再強制進位到百位，保留安全餘裕後的整數兵數。
+  // V253：棍棒兵不再強制進位到百位，保留安全餘裕後的整數兵數。
   const e=evaluateSingleOasisUnit(beasts,u,finalN);
   return e?{u,n:finalN,e,safe:true,rawN:lo,safetyMargin}:null;
 }
@@ -2252,9 +2252,9 @@ window.calcOasis = function(){
   }else if(p1||p2){recommendedIndex=p1?0:1;}
   const recommended=recommendedIndex===0?p1:p2;
   const recommendationHtml="";
-  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-plan-badges"><span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估淨收益</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
+  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''}"><div class="oasis-plan-head"><span>${label}：${p.u.n} ${fmt(p.n)} 隻</span><span class="oasis-plan-badges"><span class="oasis-badge oasis-good">${p.oneDeathTarget ? (p.exactOneDeath ? '預估死 1 隻' : '最多死 1 隻') : '安全'}</span></span></div><div class="oasis-plan-stats"><div class="oasis-plan-stat"><div class="k">死傷成本</div><div class="v">${fmt(p.e.deathCost)}</div></div><div class="oasis-plan-stat"><div class="k">預估淨收益</div><div class="v">${fmt(p.e.expectedRewardTotal-p.e.deathCost)}</div></div></div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px">安全餘裕：${(plan.safetyMargin*100).toFixed(0)}%　｜　${plan.safetyReason||""}<br>${travelLine}<br>實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px">安全餘裕：${(plan.safetyMargin*100).toFixed(0)}%　｜　${plan.safetyReason||""}<br>${travelLine}<br>實戰安全線：${fmt(p1.e.maxLoss)}　｜　英雄直接收益總額：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);});
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
@@ -4711,25 +4711,29 @@ function troopGroups(lines){
 function parseBattle(raw){
  const lines=raw.replace(/\r/g,'').split('\n').map(clean);
  const nonempty=lines.filter(Boolean);
- if(!nonempty.some(x=>x==='攻擊者')||!nonempty.some(x=>x==='統計'))throw new Error('找不到完整的「攻擊者」或「統計」區塊，請貼上完整戰報。');
+ if(!nonempty.some(x=>x.replace(/^#+\s*/, '').trim()==='攻擊者'))throw new Error('找不到「攻擊者」區塊，請確認貼上完整戰報。');
+ if(!nonempty.some(x=>x.replace(/^#+\s*/, '').trim()==='防禦者'))throw new Error('找不到「防禦者」區塊，請確認貼上完整戰報。');
  const title=nonempty[0]||'未命名戰役';
  const dateLine=nonempty.find(x=>/\d{2}\/\d{2}\/\d{2,4},?\s+\d{2}:\d{2}:\d{2}/.test(x))||'';
  const dateMatch=dateLine.match(/(\d{2})\/(\d{2})\/(\d{2,4}),?\s+(\d{2}:\d{2}:\d{2})/);
  let isoDate='';
  if(dateMatch){let y=Number(dateMatch[1]);if(y<100)y+=2000;isoDate=`${y}-${dateMatch[2]}-${dateMatch[3]}T${dateMatch[4]}`}
- const attackerIdx=nonempty.indexOf('攻擊者');
- const defenderIdx=nonempty.indexOf('防禦者');
- const statsIdx=nonempty.indexOf('統計');
- const infoIdx=nonempty.findIndex(x=>x==='資訊');
- const lootIdx=nonempty.findIndex(x=>x==='收獲'||x==='收穫');
+ const headingIndex=name=>nonempty.findIndex(x=>x.replace(/^#+\s*/, '').trim()===name);
+ const attackerIdx=headingIndex('攻擊者');
+ const defenderIdx=headingIndex('防禦者');
+ const statsIdx=headingIndex('統計');
+ const infoIdx=nonempty.findIndex(x=>x.replace(/^#+\s*/, '').trim()==='資訊');
+ const lootIdx=nonempty.findIndex(x=>['收獲','收穫'].includes(x.replace(/^#+\s*/, '').trim()));
  const attackerInfo=nonempty.slice(attackerIdx+1,Math.min(infoIdx>attackerIdx?infoIdx:defenderIdx,defenderIdx));
  const attackerLine=attackerInfo.find(x=>x.includes('從村莊'))||'';
  const attackerMatch=attackerLine.match(/(?:\[[^\]]+\]\s*)?(.+?)\s+從村莊\s+(.+)/);
- const defenderHeader=nonempty.slice(defenderIdx+1,statsIdx);
+ const defenderEnd=statsIdx>defenderIdx?statsIdx:nonempty.length;
+ const defenderHeader=nonempty.slice(defenderIdx+1,defenderEnd);
  const defenderLine=defenderHeader.find(x=>x.includes('從村莊'))||'';
  const defenders=[...defenderHeader.filter(x=>x.includes('從村莊'))];
  const defenderNames=defenders.map(x=>x.replace(/^防禦者\s*/,''));
  const infoLines=infoIdx>=0?nonempty.slice(infoIdx+1,lootIdx>infoIdx?lootIdx:defenderIdx):[];
+ const defenderHidden=defenderHeader.some(x=>/^\?+$/.test(x.trim())) || /防禦者[\s\S]{0,1800}\|[^\n]*\?/.test(raw);
  const buildingEvents=[];
  for(const l of infoLines){
    let m=l.match(/(.+?)\s*(?:等级|等級|級別|級)\s*(\d+)\s*被摧毁/);
@@ -4755,7 +4759,7 @@ function parseBattle(raw){
    }
  }
  const attackGroups=troopGroups(nonempty.slice(attackerIdx+1,defenderIdx));
- const defenderGroups=troopGroups(nonempty.slice(defenderIdx+1,statsIdx));
+ const defenderGroups=troopGroups(defenderHeader);
  const groups=[...attackGroups,...defenderGroups];
  // 第一列兵力表第一個數據列代表出征數量；逐兵種保存，後續列仍保留原始數據供回顧。
  const attackTroops=(attackGroups[0]?.unitLabels||[]).map((unit,i)=>({
@@ -4772,7 +4776,7 @@ function parseBattle(raw){
  return {
   parserVersion:2,id:'memoir_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),
   title,dateText:dateLine,date:isoDate,attacker:attackerMatch?attackerMatch[1].trim():'',attackerVillage:attackerMatch?attackerMatch[2].trim():'',
-  defenderNames,defenderGroups,attackerGroups:attackGroups,attackTroops,allTroopGroups:groups,
+  defenderNames,defenderGroups,defenderHidden,attackerGroups:attackGroups,attackTroops,allTroopGroups:groups,
   totalAttack,coord:coordMatch?{x:Number(coordMatch[1].replace('−','-')),y:Number(coordMatch[2].replace('−','-'))}:null,
   buildings:buildingEvents,infoLines,loot,stats:statVals,attackPower:power?.attacker||0,defensePower:power?.defender||0,
   attackerResourceLoss:losses?.attacker||0,defenderResourceLoss:losses?.defender||0,
@@ -4809,7 +4813,7 @@ function getDefenderTroopGroups(r){
    label:`防守兵力組 ${index+1}`,
    tribe:isConfirmedRomanGroup?'roman-confirmed':
     (isConfirmedGaulReinforcement?'gaul-confirmed':(g.tribe||'unknown')),
-   troops:labels.map((unit,i)=>({unit,sent:sentRow[i]||0})).filter(x=>x.sent>0)
+   troops:labels.map((unit,i)=>({unit,index:i,sent:sentRow[i]||0})).filter(x=>x.sent>0)
   };
  }).filter(g=>g.troops.length);
 }
@@ -4857,21 +4861,158 @@ function battleDescription(r){
 function download(name,content,type){
  const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+function campaignKey(r){
+ const defender=(r.defenderNames||[]).map(x=>clean(x).replace(/\s+/g,' ')).sort().join('|').toLowerCase();
+ return [clean(r.attacker).toLowerCase(),clean(r.attackerVillage).toLowerCase(),defender].join('||');
+}
+function getEnemyTroops(r){
+ const out={};
+ const groups=Array.isArray(r.defenderGroups)?r.defenderGroups:[];
+ groups.forEach(g=>{
+  const rows=Array.isArray(g.rows)?g.rows:[];
+  const before=rows[0]||[];
+  // 使用戰報原始欄名，避免內部標準兵種名稱與戰報實際名稱不一致。
+  const labels=String(g.headerLine||'').split(/\t/).map(x=>x.trim()).filter(Boolean);
+  const fallback=Array.isArray(g.unitLabels)?g.unitLabels:[];
+  const count=Math.max(before.length,labels.length,fallback.length);
+  for(let i=0;i<count;i++){
+   const n=Number(before[i]||0);
+   if(n<=0)continue;
+   const unit=labels[i]||fallback[i]||`未知兵種${i+1}`;
+   out[unit]=(out[unit]||0)+n;
+  }
+ });
+ return out;
+}
+function groupMemoirCampaigns(rows){
+ const sorted=[...rows].sort((a,b)=>(a.date||a.createdAt||'').localeCompare(b.date||b.createdAt||''));
+ const campaigns=[];
+ for(const r of sorted){
+  const ts=Date.parse(r.date||r.createdAt||'');
+  const key=campaignKey(r);
+  let target=null;
+  if(Number.isFinite(ts)){
+   for(let i=campaigns.length-1;i>=0;i--){
+    const c=campaigns[i];
+    if(c.key!==key)continue;
+    const last=Date.parse(c.items[c.items.length-1].date||c.items[c.items.length-1].createdAt||'');
+    if(Number.isFinite(last)&&Math.abs(ts-last)<=5*60*1000){target=c;break}
+   }
+  }
+  if(!target){target={key,items:[]};campaigns.push(target)}
+  target.items.push(r);
+ }
+ return campaigns.map(c=>{
+  const items=c.items;
+  const attack={},enemyTroops={},buildings=new Map();
+  items.forEach(r=>{
+   getAttackTroops(r).forEach(t=>attack[t.unit]=(attack[t.unit]||0)+Number(t.sent||0));
+   Object.entries(getEnemyTroops(r)).forEach(([u,n])=>enemyTroops[u]=(enemyTroops[u]||0)+n);
+   (r.buildings||[]).filter(x=>x.result==='被摧毀').forEach(x=>{
+    const k=`${x.building}||${x.level}`;
+    buildings.set(k,{building:x.building,level:x.level,result:x.result,text:x.text});
+   });
+  });
+  const first=items[0],last=items[items.length-1];
+  return {
+   key:c.key,items,first,last,
+   attack,attackTotal:Object.values(attack).reduce((a,b)=>a+b,0),
+   enemyTroops,enemyTroopsTotal:Object.values(enemyTroops).reduce((a,b)=>a+b,0),
+   buildings:[...buildings.values()],
+   attackPower:items.reduce((n,r)=>n+(r.attackPower||0),0),
+   defenderResourceLoss:items.reduce((n,r)=>n+(r.defenderResourceLoss||0),0),
+   attackerResourceLoss:items.reduce((n,r)=>n+(r.attackerResourceLoss||0),0),
+   defenderNames:[...new Set(items.flatMap(r=>r.defenderNames||[]))]
+  };
+ });
+}
+function getReportOutcome(r){
+ const info=(Array.isArray(r.infoLines)?r.infoLines:[]).join('\n');
+ const raw=String(r.raw||'');
+ const evidence=(info+'\n'+raw).replace(/\s+/g,' ');
+ // Travian explicitly reports this when the attacking army did not return.
+ if(/攻擊者的軍隊都未回歸|攻擊者軍隊都未回歸|所有攻擊部隊都未回歸|攻擊部隊全軍覆沒/.test(evidence)){
+  return {key:'wall',label:'撞牆・全軍覆沒',allLost:true};
+ }
+ // Do not infer victory/wall from combat-power totals; those are not a reliable outcome flag.
+ return {key:'unknown',label:'結果待確認',allLost:false};
+}
+function isDefenderTroopsHidden(r){
+ if(r.defenderHidden===true)return true;
+ const groups=Array.isArray(r.defenderGroups)?r.defenderGroups:[];
+ if(groups.length)return false;
+ const raw=String(r.raw||'');
+ const start=raw.indexOf('防禦者');
+ const end=raw.indexOf('統計',start>=0?start+1:0);
+ const section=start>=0?raw.slice(start,end>start?end:undefined):'';
+ return /(?:^|\s)\?(?:\s|$)/m.test(section);
+}
+function getCampaignOutcome(c){
+ const counts={win:0,wall:0,unknown:0};
+ c.items.forEach(r=>counts[getReportOutcome(r).key]++);
+ let label='結果待確認',key='unknown';
+ if(counts.wall===c.items.length){label='全數撞牆';key='wall'}
+ else if(counts.wall>0){label='部分撞牆';key='mixed'}
+ else if(counts.unknown===0&&counts.win===c.items.length){label='戰役勝利';key='win'}
+ return {key,label,counts};
+}
+function campaignTitle(c){
+ const a=c.first;
+ const target=c.defenderNames.map(x=>clean(x).replace(/\s+從村莊\s+.+$/,'')).filter(Boolean).join('、')||'未辨識目標';
+ return `${a.attacker||'未辨識攻擊者'}（${a.attackerVillage||'村莊未辨識'}）攻擊 ${target}`;
+}
 function render(){
  const all=readAll();const q=($('memoirSearch').value||'').toLowerCase();
- let rows=all.filter(r=>[r.title,r.attacker,r.attackerVillage,(r.defenderNames||[]).join(' '),(r.buildings||[]).map(x=>x.text).join(' '),r.raw].join(' ').toLowerCase().includes(q));
- const sort=$('memoirSort').value;rows.sort((a,b)=>sort==='old'?(a.date||'').localeCompare(b.date||''):sort==='power'?(b.attackPower||0)-(a.attackPower||0):(b.date||b.createdAt).localeCompare(a.date||a.createdAt));
- $('memoirMetrics').innerHTML=[['戰役總數',all.length],['累計攻擊兵力',fmt(all.reduce((s,r)=>s+(r.totalAttack||0),0))],['建築事件',fmt(all.reduce((s,r)=>s+(r.buildings||[]).filter(x=>x.result==='被摧毀').length,0))],['敵方資源損失',fmt(all.reduce((s,r)=>s+(r.defenderResourceLoss||0),0))]].map(x=>`<div class="memoir-metric"><div class="v">${x[1]}</div><div class="k">${x[0]}</div></div>`).join('');
- $('memoirEmpty').style.display=rows.length?'none':'block';
- $('memoirList').innerHTML=rows.map(r=>`<article class="memoir-card">
-  <div class="memoir-card-head"><div><div class="memoir-card-title">${escapeHtml(r.title)}</div><div class="memoir-meta">${escapeHtml(r.dateText||'時間未辨識')} · ${escapeHtml(r.attacker||'攻擊者未辨識')} · ${escapeHtml(r.attackerVillage||'村莊未辨識')}</div></div></div>
-  <div class="memoir-tags">${r.coord?`<span class="memoir-tag">座標 ${r.coord.x}|${r.coord.y}</span>`:''}${r.defenderNames.slice(0,3).map(x=>`<span class="memoir-tag">${escapeHtml(x)}</span>`).join('')}${r.buildings.filter(x=>x.result==='被摧毀').map(x=>`<span class="memoir-tag">🏚️ ${escapeHtml(x.building)} Lv.${x.level}</span>`).join('')}</div>
-  <div class="memoir-highlight-grid"><div class="memoir-highlight"><div class="v">${fmt(r.totalAttack)}</div><div class="k">攻方總出征兵力</div></div><div class="memoir-highlight"><div class="v">${fmt(r.attackPower)}</div><div class="k">攻方戰鬥力</div></div><div class="memoir-highlight"><div class="v">${fmt(r.defenderResourceLoss)}</div><div class="k">守方資源損失</div></div></div>
-  <div class="memoir-troop-breakdown"><div class="memoir-troop-title">⚔️ 攻擊方出征兵力</div><div class="memoir-troop-chips">${getAttackTroops(r).map(x=>`<span class="memoir-troop-chip">${escapeHtml(x.unit)} <b>${fmt(x.sent)}</b></span>`).join('')||'<span class="memoir-meta">未能辨識兵種數量</span>'}</div></div>
-  <div class="memoir-troop-breakdown memoir-defender-breakdown"><div class="memoir-troop-title">🛡️ 防守方兵力與援軍</div>${getDefenderTroopGroups(r).map(g=>`<div class="memoir-defender-group"><div class="memoir-defender-group-title">${escapeHtml(g.label)}${g.tribe==='roman-confirmed'?' · 羅馬人工核對':(g.tribe==='gaul-confirmed'?' · 高盧人工核對':(g.tribe&&g.tribe!=='unknown'?' · '+({germanic:'日耳曼',gaul:'高盧',roman:'羅馬'}[g.tribe]||'')+'兵種表':''))}</div><div class="memoir-troop-chips">${g.troops.map(x=>`<span class="memoir-troop-chip">${escapeHtml(x.unit)} <b>${fmt(x.sent)}</b></span>`).join('')}</div></div>`).join('')||'<span class="memoir-meta">未能辨識防守兵種數量</span>'}</div>
-  <details class="memoir-detail"><summary>展開戰役細節與原始戰報</summary><div>${escapeHtml(battleDescription(r))}</div></details>
-  <div class="memoir-card-buttons"><button type="button" data-view="${r.id}">📖 匯出單場回憶</button><button type="button" class="memoir-danger" data-delete="${r.id}">刪除</button></div>
- </article>`).join('');
+ const filtered=all.filter(r=>[r.title,r.attacker,r.attackerVillage,(r.defenderNames||[]).join(' '),(r.buildings||[]).map(x=>x.text).join(' '),r.raw].join(' ').toLowerCase().includes(q));
+ const sort=$('memoirSort').value;
+ let campaigns=groupMemoirCampaigns(filtered);
+ campaigns.sort((a,b)=>sort==='old'?(a.first.date||'').localeCompare(b.first.date||''):sort==='power'?b.attackPower-a.attackPower:(b.last.date||b.last.createdAt).localeCompare(a.last.date||a.last.createdAt));
+ const allCampaigns=groupMemoirCampaigns(all);
+ $('memoirMetrics').innerHTML=[
+  ['戰役總數',allCampaigns.length],
+  ['獨立戰報',all.length],
+  ['累計攻擊兵力',fmt(all.reduce((s,r)=>s+(r.totalAttack||0),0))],
+  ['敵方資源損失',fmt(all.reduce((s,r)=>s+(r.defenderResourceLoss||0),0))]
+ ].map(x=>`<div class="memoir-metric"><div class="v">${x[1]}</div><div class="k">${x[0]}</div></div>`).join('');
+ $('memoirEmpty').style.display=campaigns.length?'none':'block';
+ $('memoirList').innerHTML=campaigns.map(c=>{
+  const timeStart=c.first.dateText||'時間未辨識',timeEnd=c.last.dateText||timeStart;
+  const timeLabel=timeStart===timeEnd?timeStart:`${timeStart} ～ ${timeEnd}`;
+  const outcome=getCampaignOutcome(c);
+  const allWiped=outcome.key==='wall' && outcome.counts.wall===c.items.length;
+  const outcomeText=`${outcome.label} · ${outcome.counts.wall} 撞牆${outcome.counts.unknown?` · ${outcome.counts.unknown} 待確認`:''}`;
+  const attackChips=Object.entries(c.attack).filter(([,n])=>n>0).map(([u,n])=>`<span class="memoir-troop-chip">${escapeHtml(u)} <b>${fmt(n)}</b></span>`).join('');
+  const enemyChips=Object.entries(c.enemyTroops).filter(([,n])=>n>0).map(([u,n])=>`<span class="memoir-troop-chip memoir-enemy-loss-chip">${escapeHtml(u)} <b>${fmt(n)}</b></span>`).join('');
+  const buildingChips=c.buildings.map(x=>`<span class="memoir-building-chip">💥 ${escapeHtml(x.building)} Lv.${x.level} 被摧毀</span>`).join('');
+  const reportCards=c.items.map(r=>`
+   <div class="memoir-report-item">
+    <div class="memoir-report-title">${escapeHtml(r.title||'戰報')} <span class="memoir-result-pill memoir-result-${getReportOutcome(r).key}">${getReportOutcome(r).label}</span></div>
+    <div class="memoir-meta">${escapeHtml(r.dateText||'時間未辨識')} · ${escapeHtml(r.attackerVillage||'村莊未辨識')} · 出征 ${fmt(r.totalAttack)}</div>
+    ${isDefenderTroopsHidden(r)?'<div class="memoir-visibility-note">🛡️ 守方兵力未公開（戰報顯示 ?），不納入敵軍兵力與陣亡統計</div>':''}
+    <div class="memoir-report-mini">${escapeHtml(attackTroopText(r))}</div>
+    <details class="memoir-detail"><summary>展開這份戰報的完整細節</summary><div>${escapeHtml(battleDescription(r))}</div></details>
+    <div class="memoir-card-buttons"><button type="button" data-view="${r.id}">📖 匯出單份戰報</button></div>
+   </div>`).join('');
+  return `<article class="memoir-card memoir-campaign-card">
+   <div class="memoir-card-head"><div><div class="memoir-card-title">⚔️ ${escapeHtml(campaignTitle(c))}</div><div class="memoir-meta">${escapeHtml(timeLabel)} · ${c.items.length} 份戰報</div></div><span class="memoir-result-pill memoir-result-${outcome.key}">${escapeHtml(outcomeText)}</span></div>
+   ${allWiped?`<section class="memoir-total-wipe-banner">
+    <div class="memoir-wipe-topline">☠️ TOTAL WIPE · 全軍覆沒</div>
+    <div class="memoir-wipe-title">全軍覆沒</div>
+    <div class="memoir-wipe-subtitle">全體出征部隊皆未能歸還</div>
+    <div class="memoir-wipe-count"><b>${fmt(c.attackTotal)}</b><span>名士兵未能歸來</span></div>
+    <div class="memoir-wipe-stamp">無人生還</div>
+   </section>`:`<div class="memoir-highlight-grid memoir-campaign-metrics">
+    <div class="memoir-highlight"><div class="v">${fmt(c.attackTotal)}</div><div class="k">我方總出征兵力</div></div>
+    <div class="memoir-highlight"><div class="v">${fmt(c.attackPower)}</div><div class="k">累計攻方戰鬥力</div></div>
+    <div class="memoir-highlight"><div class="v">${fmt(c.defenderResourceLoss)}</div><div class="k">敵方資源損失</div></div>
+    <div class="memoir-highlight"><div class="v">${fmt(c.attackerResourceLoss)}</div><div class="k">我方資源損失</div></div>
+   </div>`}
+   <section class="memoir-campaign-section ${allWiped?'memoir-wipe-troops':''}"><div class="memoir-troop-title">${allWiped?'☠️ 陣亡部隊名單':'⚔️ 戰役總出征兵力'}</div><div class="memoir-troop-chips">${attackChips||'<span class="memoir-meta">未能辨識</span>'}</div></section>
+   <section class="memoir-campaign-section memoir-enemy-loss-section"><div class="memoir-troop-title">🛡️ 敵方兵力組成（戰前數量）</div><div class="memoir-troop-chips">${enemyChips||'<span class="memoir-meta">戰報沒有可辨識的敵方兵種數量</span>'}</div><div class="memoir-campaign-total">已辨識敵方兵力：<b>${fmt(c.enemyTroopsTotal)}</b></div>${c.items.some(isDefenderTroopsHidden)?'<div class="memoir-visibility-note">部分戰報守方兵力未公開（?），不代表敵軍為 0</div>':''}</section>
+   <section class="memoir-campaign-section"><div class="memoir-troop-title">💥 戰役拆除建築</div><div class="memoir-building-chips">${buildingChips||'<span class="memoir-meta">沒有辨識到建築被摧毀紀錄</span>'}</div></section>
+   <details class="memoir-detail memoir-campaign-reports"><summary>▶ 展開 ${c.items.length} 份個別戰報與原始內容</summary><div>${reportCards}</div></details>
+  </article>`;
+ }).join('');
 }
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('memoirParseSave').addEventListener('click',()=>{
@@ -4934,7 +5075,79 @@ render();
 .oasis-safety-control{box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
 .oasis-safety-control select{font-weight:800;border:1px solid #94a3b8;background:#fff;color:#1f2937}
 </style>
-\n</body></html>
+\n
+<style id="v249-campaign-memoir">
+.memoir-campaign-card{border:1px solid #46627a!important;background:linear-gradient(160deg,#172633,#111b25)!important}
+.memoir-campaign-card .memoir-card-title{color:#ffd36b!important;font-size:15px;font-weight:950;line-height:1.45}
+.memoir-campaign-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.memoir-campaign-section{margin-top:9px;padding:10px;border:1px solid #344b5e;border-radius:11px;background:#142330}
+.memoir-campaign-section .memoir-troop-title{font-size:12px}
+.memoir-enemy-loss-section{border-color:#75464b;background:linear-gradient(145deg,#2b2028,#1c2029)}
+.memoir-enemy-loss-chip{border-color:#75464b;background:linear-gradient(180deg,#503039,#33242b)}
+.memoir-building-chips{display:flex;flex-wrap:wrap;gap:6px}
+.memoir-building-chip{display:inline-flex;padding:6px 9px;border:1px solid #92504a;border-radius:8px;background:#42272a;color:#ffc0a8;font-size:11px;font-weight:900}
+.memoir-campaign-total{margin-top:8px;text-align:right;color:#ffb4b4;font-size:12px}
+.memoir-campaign-total b{font-size:17px;color:#fff}
+.memoir-campaign-reports{margin-top:11px}
+.memoir-report-item{margin-top:9px;padding:10px;border:1px solid #344b5e;border-radius:10px;background:#101923}
+.memoir-report-title{font-size:12px;font-weight:900;color:#dceaf5}
+.memoir-report-mini{font-size:11px;color:#aebdca;margin-top:5px;line-height:1.5}
+.memoir-report-item .memoir-detail{margin-top:8px}
+@media(max-width:600px){
+ .memoir-campaign-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .memoir-campaign-card .memoir-card-title{font-size:14px}
+ .memoir-campaign-section{padding:8px}
+}
+body.light-mode .memoir-campaign-card{background:#f7fbff!important}
+body.light-mode .memoir-campaign-card .memoir-card-title{color:#9a6500!important}
+body.light-mode .memoir-campaign-section{background:#f4f8fc}
+body.light-mode .memoir-enemy-loss-section{background:#fff6f5}
+body.light-mode .memoir-report-item{background:#fff}
+</style>
+
+<style id="v250-campaign-outcome">
+.memoir-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.memoir-result-pill{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:950;line-height:1.35;border:1px solid}
+.memoir-result-win{color:#b9ffd1;background:#123d2b;border-color:#2d9b61}
+.memoir-result-wall{color:#ffd0d0;background:#482329;border-color:#c65b64}
+.memoir-result-mixed{color:#ffe3a4;background:#493817;border-color:#b78b35}
+.memoir-result-unknown{color:#d4dce5;background:#293744;border-color:#718395}
+.memoir-report-title .memoir-result-pill{margin-left:6px;padding:3px 7px;font-size:10px}
+body.light-mode .memoir-result-win{color:#176b3b;background:#e6f7ed}
+body.light-mode .memoir-result-wall{color:#9b2935;background:#fff0f0}
+body.light-mode .memoir-result-mixed{color:#805a08;background:#fff7df}
+body.light-mode .memoir-result-unknown{color:#4d5c6b;background:#edf2f6}
+</style>
+
+<style id="v251-report-result">
+.memoir-visibility-note{margin-top:7px;padding:7px 9px;border-radius:8px;background:#3b321f;border:1px solid #8d7137;color:#ffe0a0;font-size:11px;font-weight:800;line-height:1.5}
+.memoir-result-wall{color:#ffd0d0;background:#482329;border-color:#c65b64}
+.memoir-result-unknown{color:#d4dce5;background:#293744;border-color:#718395}
+body.light-mode .memoir-visibility-note{background:#fff8e7;color:#805b16;border-color:#d6b76d}
+</style>
+
+<style id="v253-total-wipe-design">
+.memoir-total-wipe-banner{position:relative;overflow:hidden;margin:12px 0 10px;padding:18px 16px 16px;border:1px solid #a74750;border-radius:13px;background:radial-gradient(ellipse at 80% 10%,rgba(151,43,54,.3),transparent 42%),linear-gradient(135deg,#321d25 0%,#211a22 48%,#151c25 100%);box-shadow:inset 0 0 28px rgba(190,45,58,.12),0 5px 18px rgba(0,0,0,.22)}
+.memoir-total-wipe-banner:after{content:"☠";position:absolute;right:16px;top:8px;font-size:82px;line-height:1;color:rgba(255,215,215,.055);transform:rotate(12deg);pointer-events:none}
+.memoir-wipe-topline{position:relative;z-index:1;color:#ff9ca4;font-size:10px;font-weight:950;letter-spacing:2px}
+.memoir-wipe-title{position:relative;z-index:1;margin-top:6px;color:#fff0f0;font-size:25px;font-weight:1000;letter-spacing:3px;text-shadow:0 2px 14px rgba(255,75,87,.34)}
+.memoir-wipe-subtitle{position:relative;z-index:1;margin-top:3px;color:#e9bfc2;font-size:12px;font-weight:750}
+.memoir-wipe-count{position:relative;z-index:1;display:flex;align-items:baseline;gap:9px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,160,165,.2);color:#f6c9cc}
+.memoir-wipe-count b{color:#fff;font-size:30px;line-height:1.1;font-weight:1000;font-variant-numeric:tabular-nums}
+.memoir-wipe-count span{font-size:12px;font-weight:800}
+.memoir-wipe-stamp{position:absolute;right:15px;bottom:13px;z-index:2;padding:5px 9px;border:2px solid rgba(255,110,120,.68);border-radius:4px;color:#ff9ca4;font-size:12px;font-weight:1000;letter-spacing:2px;transform:rotate(-9deg);opacity:.88}
+.memoir-wipe-troops{border-color:#78434a;background:linear-gradient(145deg,#261d26,#171e28)}
+.memoir-wipe-troops .memoir-troop-title{color:#ffc4c8}
+.memoir-wipe-troops .memoir-troop-chip{border-color:#75434a;background:linear-gradient(180deg,#4a2a32,#30232d);color:#ffe0e1}
+body.light-mode .memoir-total-wipe-banner{background:linear-gradient(135deg,#fff0f0,#f9e5e7);box-shadow:none}
+body.light-mode .memoir-wipe-title{color:#842a35;text-shadow:none}
+body.light-mode .memoir-wipe-subtitle,body.light-mode .memoir-wipe-count{color:#803d45}
+body.light-mode .memoir-wipe-count b{color:#6d1d2a}
+body.light-mode .memoir-wipe-troops{background:#fff6f6}
+@media(max-width:600px){.memoir-wipe-title{font-size:22px}.memoir-wipe-count b{font-size:27px}.memoir-wipe-stamp{right:10px;bottom:10px;font-size:10px}}
+</style>
+
+</body></html>
 <style id="v233-import-modes">
 .obd-import-mode{min-height:36px;max-width:112px;padding:6px 8px;border:1px solid #49627a;border-radius:9px;background:#172535;color:#e6edf3;font-size:12px;font-weight:800}
 .obd-db-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
