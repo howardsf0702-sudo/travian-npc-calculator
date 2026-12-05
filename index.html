@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V262｜HowardSN</title>
+<title>Travian 工具箱 V263｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1307,7 +1307,7 @@ body.light-mode .tool-tabs-hint{color:#64748b}
 <button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
 </div>
 <div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V262</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V263</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page active" id="npcPage">
 <section class="card">
@@ -2105,7 +2105,7 @@ function evaluateSingleOasisUnit(beasts,u,n){
     troopCount:n,sendCost:n*unitCost,killedBeasts,expectedRewardPerResource,expectedRewardTotal,maxLoss};
 }
 
-// V262：固定由 CW Laser (-58|82) 出發；日耳曼棍棒兵基礎速度 7 格/小時，Asia x2。
+// V263：固定由 CW Laser (-58|82) 出發；日耳曼棍棒兵基礎速度 7 格/小時，Asia x2。
 // TS20 僅加速超過前 20 格的路段，速度倍率為 1 + 0.2 × 20 = 5。
 function getOasisTravelInfo(){
   const x=Number($("#oasisX")?.value), y=Number($("#oasisY")?.value);
@@ -2126,7 +2126,7 @@ function getOasisSafetyMargin(beasts){
   const total=beasts.reduce((s,b)=>s+b.count,0);
   const types=beasts.filter(b=>b.count>0).length;
 
-  // V262：以最新 351 份日耳曼綠洲戰報校準。
+  // V263：以最新 351 份日耳曼綠洲戰報校準。
   // 棍棒兵樣本 223 場、出兵 116,185、陣亡 1,816；加權傷亡率約 1.56%。
   // 依初始野怪總數分組：6-15 隻約 0.91%、16-30 隻約 1.50%、
   // 31-50 隻約 2.20%、51 隻以上約 1.54%。
@@ -2174,7 +2174,7 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
     let finalN=lo;
     let e=evaluateSingleOasisUnit(beasts,u,finalN);
 
-    // V262：若「最多預估陣亡 1 隻」需要超過 2,000 隻條頓騎士，
+    // V263：若「最多預估陣亡 1 隻」需要超過 2,000 隻條頓騎士，
     // 改採與棍棒兵相同的 1/4 安全線（獲勝且死傷成本不超過英雄直接收益的 1/4），
     // 避免為了把預估陣亡壓到 1 隻而派出過量昂貴騎兵。
     if(finalN>2000){
@@ -2245,7 +2245,7 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
   }
   const bufferedN=Math.max(minOasis,Math.ceil(lo*(1+safetyMargin)));
   let finalN=bufferedN;
-  // V262：棍棒兵不再強制進位到百位，保留安全餘裕後的整數兵數。
+  // V263：棍棒兵不再強制進位到百位，保留安全餘裕後的整數兵數。
   const e=evaluateSingleOasisUnit(beasts,u,finalN);
   return e?{u,n:finalN,e,safe:true,rawN:lo,safetyMargin}:null;
 }
@@ -3130,6 +3130,11 @@ try{
     }
     renderHistory(data);
     recordCalculation(data);
+    // 計算完成後平滑捲動到總資源需求，讓結果立即進入畫面。
+    requestAnimationFrame(()=>{
+      const target=resultEl.querySelector('.train-current-card')||resultEl;
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+    });
   }
 
   addBtn.addEventListener('click',()=>addRow());
@@ -5299,7 +5304,10 @@ body.light-mode .memoir-defense-enemy{background:#fff3f3}
 .memoir-defense-success .memoir-win-count b{color:#e8f7ff}
 </style>
 
-</body></html>
+<style id="v263-training-result-scroll">
+#trainResult .train-current-card{scroll-margin-top:18px}
+</style>
+\n</body></html>
 <style id="v233-import-modes">
 .obd-import-mode{min-height:36px;max-width:112px;padding:6px 8px;border:1px solid #49627a;border-radius:9px;background:#172535;color:#e6edf3;font-size:12px;font-weight:800}
 .obd-db-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
