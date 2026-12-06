@@ -1310,6 +1310,18 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
   </div>
 </header>
 
+<div id="v288-cloud-bar">
+  <strong>☁️ 雲端同步</strong>
+  <span id="v288-account-label">尚未登入</span>
+  <button id="v288-login-open" type="button">登入 / 註冊</button>
+  <button id="v288-push" type="button" disabled>上傳本機資料</button>
+  <button id="v288-pull" type="button" disabled>下載雲端資料</button>
+  <button id="v288-logout" type="button" disabled>登出</button>
+  <div id="v288-cloud-status">登入後會自動同步；第一次使用時，請先確認兩台裝置資料一致。</div>
+  <button id="v291-primary-init" type="button" style="display:none;background:#8a542e;border-color:#d39a68;color:#fff">以這台電腦為主初始化（先備份雲端）</button>
+  <button id="v294-cloud-primary" type="button" style="display:none;background:#176b57;border-color:#54b99b;color:#fff">以雲端資料更新這台裝置（先備份本機）</button>
+</div>
+
 <section class="tt-command" id="ttCommandCenter" aria-label="戰況總覽">
   <div class="tt-command-head">
     <div>
@@ -1376,17 +1388,6 @@ body.light-mode #v288-auth-card p{color:#526d82}
 body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color:#c4d8e7}
 </style>
 
-<div id="v288-cloud-bar">
-  <strong>☁️ 雲端同步</strong>
-  <span id="v288-account-label">尚未登入</span>
-  <button id="v288-login-open" type="button">登入 / 註冊</button>
-  <button id="v288-push" type="button" disabled>上傳本機資料</button>
-  <button id="v288-pull" type="button" disabled>下載雲端資料</button>
-  <button id="v288-logout" type="button" disabled>登出</button>
-  <div id="v288-cloud-status">登入後會自動同步；第一次使用時，請先確認兩台裝置資料一致。</div>
-  <button id="v291-primary-init" type="button" style="display:none;background:#8a542e;border-color:#d39a68;color:#fff">以這台電腦為主初始化（先備份雲端）</button>
-  <button id="v294-cloud-primary" type="button" style="display:none;background:#176b57;border-color:#54b99b;color:#fff">以雲端資料更新這台裝置（先備份本機）</button>
-</div>
 
 <div id="v288-auth-modal" role="dialog" aria-modal="true" aria-label="Supabase 登入">
  <div id="v288-auth-card">
