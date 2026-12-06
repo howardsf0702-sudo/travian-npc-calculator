@@ -1384,6 +1384,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
   <button id="v288-pull" type="button" disabled>下載雲端資料</button>
   <button id="v288-logout" type="button" disabled>登出</button>
   <div id="v288-cloud-status">登入後會自動同步；第一次使用時，請先確認兩台裝置資料一致。</div>
+  <button id="v291-primary-init" type="button" style="display:none;background:#8a542e;border-color:#d39a68;color:#fff">以這台電腦為主初始化（先備份雲端）</button>
 </div>
 
 <div id="v288-auth-modal" role="dialog" aria-modal="true" aria-label="Supabase 登入">
@@ -1414,7 +1415,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    : null;
  let activeUser = null;
  let busy = false;
- const META_KEY = 'travian_cloud_sync_meta_v290';
+ const META_KEY = 'travian_cloud_sync_meta_v291';
  let applyingCloud = false;
  let syncTimer = null;
  let pollTimer = null;
@@ -1430,6 +1431,8 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  const status = (msg, error=false) => {
    const el=$('v288-cloud-status');
    if(el){el.textContent=msg;el.style.color=error?'#e99a83':'';}
+   const initBtn=$('v291-primary-init');
+   if(initBtn && !busy) initBtn.style.display=(error && String(msg).includes('衝突'))?'inline-block':'none';
  };
  const authMessage = msg => { if($('v288-auth-message')) $('v288-auth-message').textContent=msg; };
  const setBusy = value => {
@@ -1524,6 +1527,38 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    if(pollTimer)clearInterval(pollTimer);
    pollTimer=setInterval(async()=>{if(!activeUser||busy)return;try{const rows=await fetchCloudRows();await reconcileCloudRows(rows,false);}catch(e){status('雲端檢查失敗：'+(e.message||e),true);}},30000);
  }
+ // One-time, user-confirmed initialization: preserve every existing cloud row under
+ // a non-toolkit backup key, then make this device's local Travian keys canonical.
+ async function initializeThisDeviceAsPrimary(){
+   if(!client||!activeUser||busy)return;
+   const local=collectLocalData();
+   const entries=Object.entries(local);
+   if(!entries.length){status('這台電腦沒有可初始化的 Travian 資料。',true);return;}
+   if(!confirm('將以這台電腦的 '+entries.length+' 組資料作為主要版本。\n\n系統會先把雲端目前所有資料另存為備份，再更新同名雲端資料。雲端原有資料不會直接刪除。\n\n確定執行？'))return;
+   setBusy(true);
+   try{
+     const rows=await fetchCloudRows();
+     const tag=new Date().toISOString().replace(/[-:.TZ]/g,'').slice(0,14);
+     let backed=0;
+     for(const row of rows){
+       if(!row.data_key || row.data_key.startsWith('__v291_backup_'))continue;
+       const backupKey='__v291_backup_'+tag+'_'+row.data_key;
+       await upsertKey(backupKey,row.payload);
+       backed++;
+     }
+     const nextMeta=readMeta();
+     for(const [key,value] of entries){
+       await upsertKey(key,value);
+       nextMeta[key]={updated_at:stamp(),snapshot:stable(value)};
+     }
+     writeMeta(nextMeta);
+     conflicts.clear();
+     dirtyKeys.clear();
+     if($('v291-primary-init'))$('v291-primary-init').style.display='none';
+     status('✓ 電腦優先初始化完成：'+entries.length+' 組本機資料已設為主要版本；雲端 '+backed+' 組舊資料已另存備份。');
+   }catch(e){status('初始化未完成：'+(e.message||e)+'。已完成的雲端備份會保留，請勿重複覆蓋。',true);}
+   finally{setBusy(false);setSession({user:activeUser});}
+ }
  // Observe toolkit LocalStorage writes so additions/edits sync automatically.
  try{const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage)queueAutoPush(String(key));};}catch(e){}
  async function upsertKey(key,payload){
@@ -1554,13 +1589,14 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
      const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id);
      if(error)throw error;
      if(!data||!data.length)throw new Error('雲端目前沒有資料。請先在有完整資料的裝置按「上傳本機資料」。');
+     const toolkitRows=data.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY);
      const incoming={};
-     data.forEach(row=>incoming[row.data_key]=row.payload);
+     toolkitRows.forEach(row=>incoming[row.data_key]=row.payload);
      const count=Object.keys(incoming).length;
      const hasLocal=Object.keys(collectLocalData()).length>0;
      if(hasLocal && !confirm('即將下載 '+count+' 組雲端資料並覆蓋這台裝置相同名稱的本機資料。\n\n不同名稱的本機資料會保留。建議先在本機匯出備份。\n\n確定繼續？'))return;
      applyLocalData(incoming);
-     const downloadedMeta=readMeta();data.forEach(row=>{downloadedMeta[row.data_key]={updated_at:row.updated_at,snapshot:stable(row.payload)};});writeMeta(downloadedMeta);
+     const downloadedMeta=readMeta();toolkitRows.forEach(row=>{downloadedMeta[row.data_key]={updated_at:row.updated_at,snapshot:stable(row.payload)};});writeMeta(downloadedMeta);
      // The battle report cache also lives in IndexedDB. Refresh it so startup won't restore stale records.
      if(Array.isArray(incoming.travian_oasis_battle_database_v1)){
        await new Promise((resolve,reject)=>{
@@ -1618,6 +1654,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    if(confirm('將這台裝置目前的 Travian 資料上傳到雲端。同名資料會以本機版本取代雲端版本。確定嗎？'))uploadAll();
  });
  $('v288-pull').addEventListener('click',downloadAll);
+ $('v291-primary-init').addEventListener('click',initializeThisDeviceAsPrimary);
  $('v288-logout').addEventListener('click',async()=>{
    if(!client)return;
    const {error}=await client.auth.signOut();
@@ -1629,7 +1666,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 </script>
 
 
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V288</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V291</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 
 <div class="tool-page" id="playerProfilePage">
