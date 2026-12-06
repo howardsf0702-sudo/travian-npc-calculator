@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V300｜智能平衡版｜HowardSN</title>
+<title>Travian 工具箱 V301｜完整備份匯出版｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -1344,7 +1344,7 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V300</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V301</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -1367,6 +1367,7 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
   <button id="v288-push" type="button" disabled>上傳電腦主資料</button>
   <button id="v288-pull" type="button" disabled>下載雲端資料</button>
   <button id="v288-logout" type="button" disabled>登出</button>
+  <button id="v301-export-all" type="button" style="background:#176b57;border-color:#54b99b;color:#fff">⬇️ 匯出完整備份</button>
   <div id="v288-cloud-status">電腦為主控端；手機／平板只從雲端讀取。</div>
 
 <section class="tt-command" id="ttCommandCenter" aria-label="戰況總覽">
@@ -6623,5 +6624,69 @@ body.light-mode .oasis-clipboard-paste{
  border-color:#8ab9df!important;
 }
 </style>
+
+
+<script id="v301-full-backup-export">
+// V301：一鍵匯出工具箱完整個人資料（LocalStorage + 綠洲戰報 IndexedDB）。
+(function(){
+  'use strict';
+  const btn=document.getElementById('v301-export-all');
+  if(!btn)return;
+  function readOasisIndexedDB(){
+    return new Promise((resolve,reject)=>{
+      if(!window.indexedDB){resolve([]);return;}
+      const req=indexedDB.open('TravianOasisBattleDB',1);
+      req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports'))db.createObjectStore('reports',{keyPath:'id'});};
+      req.onsuccess=()=>{
+        const db=req.result;
+        if(!db.objectStoreNames.contains('reports')){db.close();resolve([]);return;}
+        const tx=db.transaction('reports','readonly');
+        const get=tx.objectStore('reports').getAll();
+        get.onsuccess=()=>{const rows=get.result||[];db.close();resolve(rows);};
+        get.onerror=()=>{const err=get.error||new Error('讀取綠洲戰報失敗');db.close();reject(err);};
+      };
+      req.onerror=()=>reject(req.error||new Error('無法開啟綠洲戰報資料庫'));
+    });
+  }
+  btn.addEventListener('click',async()=>{
+    const original=btn.textContent;
+    btn.disabled=true;btn.textContent='正在整理資料…';
+    try{
+      const localData={};
+      for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);
+        if(!key||!key.startsWith('travian')||key==='travian_cloud_sync_meta_v291')continue;
+        const raw=localStorage.getItem(key);
+        try{localData[key]=JSON.parse(raw);}catch(e){localData[key]=raw;}
+      }
+      const oasisRecords=await readOasisIndexedDB();
+      // IndexedDB 為綠洲戰報主資料庫；匯出時以它的最新內容覆蓋快取副本。
+      if(Array.isArray(oasisRecords))localData.travian_oasis_battle_database_v1=oasisRecords;
+      const payload={
+        format:'travian-toolkit-full-backup',
+        version:1,
+        appVersion:'V301',
+        exportedAt:new Date().toISOString(),
+        summary:{localStorageKeys:Object.keys(localData).length,oasisBattleReports:oasisRecords.length},
+        localStorage:localData,
+        indexedDB:{TravianOasisBattleDB:{reports:oasisRecords}}
+      };
+      const json=JSON.stringify(payload,null,2);
+      const blob=new Blob([json],{type:'application/json;charset=utf-8'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+      a.href=url;a.download='Travian_Toolkit_Full_Backup_'+stamp+'.json';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      const status=document.getElementById('v288-cloud-status');
+      if(status)status.textContent='✓ 完整備份已匯出：'+Object.keys(localData).length+' 組資料，綠洲戰報 '+oasisRecords.length+' 筆。請確認 JSON 檔已下載並另存。';
+      alert('完整備份匯出完成！\n\n資料組數：'+Object.keys(localData).length+'\n綠洲戰報：'+oasisRecords.length+' 筆\n\n請確認下載資料夾內有 JSON 檔，並另外保存一份。');
+    }catch(err){
+      alert('備份匯出失敗：'+(err&&err.message?err.message:err));
+    }finally{btn.disabled=false;btn.textContent=original;}
+  });
+})();
+</script>
 
 </body></html>
