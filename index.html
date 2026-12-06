@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V358｜全方案 50 隻進位安全緩衝｜HowardSN</title>
+<title>Travian 工具箱 V360｜結果卡片排版優化｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -2124,13 +2124,119 @@ body:not(.light-mode) button.tool-tab {
   #oasisPage .oasis-data-basis-detail{margin-left:0}
 }
 </style>
+
+<style id="v359-oasis-result-layout">
+/* V360：綠洲結果卡片重新分配寬度，避免三欄過窄、標題與說明擠在一起。 */
+#oasisPage .oasis-result-card{
+  padding:14px !important;
+  border-radius:15px !important;
+}
+#oasisPage .oasis-result-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:15px !important;
+  margin:0 0 11px !important;
+}
+#oasisPage .oasis-plans-grid{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:11px !important;
+  align-items:stretch !important;
+  margin-top:10px !important;
+}
+#oasisPage .oasis-plans-grid > .oasis-plan{
+  min-width:0 !important;
+  padding:12px !important;
+  margin:0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:flex-start !important;
+  gap:10px !important;
+  border-radius:13px !important;
+  position:relative !important;
+}
+#oasisPage .oasis-plans-grid > .oasis-plan:nth-child(3){
+  grid-column:1 / -1;
+}
+#oasisPage .oasis-plans-grid .oasis-plan-head{
+  min-height:38px;
+  display:flex !important;
+  align-items:flex-start !important;
+  justify-content:space-between !important;
+  flex-wrap:wrap !important;
+  gap:7px !important;
+  padding-right:0 !important;
+  font-size:14px !important;
+  line-height:1.4 !important;
+}
+#oasisPage .oasis-plans-grid .oasis-plan-stats{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:8px !important;
+  margin:0 !important;
+}
+#oasisPage .oasis-plans-grid .oasis-plan-stat{
+  min-width:0;
+  padding:9px 10px !important;
+  border-radius:10px !important;
+}
+#oasisPage .oasis-plans-grid .oasis-plan-stat .k{
+  font-size:11px !important;
+  line-height:1.35 !important;
+}
+#oasisPage .oasis-plans-grid .oasis-plan-stat .v{
+  font-size:19px !important;
+  line-height:1.25 !important;
+  margin-top:3px !important;
+  overflow-wrap:anywhere;
+}
+#oasisPage .oasis-plans-grid .oasis-send-link{
+  width:100% !important;
+  min-height:46px !important;
+  margin-top:auto !important;
+  padding:10px 12px !important;
+  border-radius:10px !important;
+  font-size:13px !important;
+}
+#oasisPage .oasis-plans-grid .oasis-plan > .small{
+  font-size:12px !important;
+  line-height:1.55 !important;
+  margin:0 !important;
+  padding:9px 10px !important;
+  border-radius:9px !important;
+  background:rgba(127,127,127,.09) !important;
+}
+#oasisPage .oasis-result-card > .small{
+  margin-top:12px !important;
+  padding:10px 11px !important;
+  border-radius:10px !important;
+  line-height:1.6 !important;
+  background:rgba(127,127,127,.07) !important;
+  font-size:11px !important;
+}
+@media(min-width:1050px){
+  #oasisPage .oasis-plans-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+  #oasisPage .oasis-plans-grid > .oasis-plan:nth-child(3){grid-column:auto;}
+  #oasisPage .oasis-plans-grid .oasis-plan-head{font-size:13px !important;}
+  #oasisPage .oasis-plans-grid .oasis-plan-stat .v{font-size:17px !important;}
+}
+@media(max-width:600px){
+  #oasisPage .oasis-result-card{padding:10px !important;}
+  #oasisPage .oasis-plans-grid{grid-template-columns:minmax(0,1fr) !important;gap:9px !important;}
+  #oasisPage .oasis-plans-grid > .oasis-plan:nth-child(3){grid-column:auto;}
+  #oasisPage .oasis-plans-grid > .oasis-plan{padding:11px !important;}
+  #oasisPage .oasis-plans-grid .oasis-plan-head{font-size:13px !important;min-height:0;}
+  #oasisPage .oasis-plans-grid .oasis-plan-stat .v{font-size:18px !important;}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V358</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V360</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -2784,7 +2890,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
   <span><strong>實戰校準資料</strong>：662 份有效戰報
     <span class="oasis-data-basis-detail">棍棒兵 429 份・條頓騎士 233 份</span>
     <span class="oasis-data-basis-muted">原始資料庫 670 份；排除 3 份其他兵種及 5 份混合兵種。</span>
-    <span class="oasis-data-basis-muted">V358：第三混合方案先找最低可行兵量，再將棍棒兵與 TK 分別向上進位至 50 的倍數作為安全緩衝；進位後重新確認總死亡成本不超過英雄獎勵總額的 1/4。不追求零傷亡、不限制 TK 陣亡數。防禦力採官方實測加權公式，混合傷亡分配仍需以實戰戰報持續校準。</span>
+    <span class="oasis-data-basis-muted">V360：第三混合方案先找最低可行兵量，再將棍棒兵與 TK 分別向上進位至 50 的倍數作為安全緩衝；進位後重新確認總死亡成本不超過英雄獎勵總額的 1/4。不追求零傷亡、不限制 TK 陣亡數。防禦力採官方實測加權公式，混合傷亡分配仍需以實戰戰報持續校準。</span>
   </span>
 </div>
 <div class="oasis-topflow">
@@ -3881,16 +3987,16 @@ window.calcOasis = function(){
   }else if(p1||p2){recommendedIndex=(p1||p2).safe?(p1?0:1):-1;}
   const recommended=recommendedIndex===0?p1:p2;
   const recommendationHtml="";
-  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''} ${p.unsafe?'oasis-plan-unsafe':''} ${p.experimental?'oasis-plan-experimental':''}"><div class="oasis-plan-head"><span>${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':(p.experimental?'oasis-warn':'oasis-good')}">${p.unsafe?'⚠️ 未達安全標準':(p.experimental?'🧪 實驗方案':'安全')}</span></span></div><div class="oasis-plan-stats">
+  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><span>${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div><div class="oasis-plan-stats">
     <div class="oasis-plan-stat"><div class="k">英雄取得資源</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div>
     <div class="oasis-plan-stat"><div class="k">士兵陣亡成本</div><div class="v">${fmt(p.e.deathCost)}</div></div>
     <div class="oasis-plan-stat"><div class="k">淨資源</div><div class="v">${fmt(p.e.expectedRewardTotal-p.e.deathCost)}</div></div>
     <div class="oasis-plan-stat"><div class="k">收益／兵損比</div><div class="v">${p.e.deathCost>0?(p.e.expectedRewardTotal/p.e.deathCost).toFixed(2)+' 倍':'∞'}</div></div>
-  </div>${p.mixed?`<div class="small" style="margin:4px 0 8px;line-height:1.5">預估陣亡：棍棒 ${fmt(p.e.clubDeaths)}、TK ${fmt(p.e.knightDeaths)}｜攻擊力 ${fmt(p.e.attack)}｜防禦力 ${fmt(p.e.def)}<br>棍棒與 TK 各自以 50 隻進位｜${p.lossAllocationNote}</div><button type="button" class="oasis-send-link" data-plan="${idx}">🧪 開啟混合派兵測試</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${p.u.k==="knight1"?fmt(p.e.deathCount)+" 隻":"成本 "+fmt(p.e.deathCost)}｜安全上限：${p.u.k==="knight1"?"最多 1 隻":"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${p.u.k==="knight1"?fmt(p.safetyExcess)+" 隻":"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${label}：${idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量'}</div>`;
+  </div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${p.u.k==="knight1"?fmt(p.e.deathCount)+" 隻":"成本 "+fmt(p.e.deathCost)}｜安全上限：${p.u.k==="knight1"?"最多 1 隻":"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${p.u.k==="knight1"?fmt(p.safetyExcess)+" 隻":"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${label}：${idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量'}</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合實驗）",p3,2)}</div><div class="small" style="margin-top:7px;line-height:1.55">統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>｜${compactCalibration}${plans.filter(Boolean).some(p=>p.tkOver2000Fallback)?'<br>條頓騎士採用原本最多陣亡 1 隻的標準。':''}<br>${compactTravel}<br>智能平衡｜僅計英雄資源，不計一般掠奪。第三方案為混合實驗預測，實際傷亡請以戰報校準。</div></div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><div class="small" style="margin-top:7px;line-height:1.55">統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>｜${compactCalibration}${plans.filter(Boolean).some(p=>p.tkOver2000Fallback)?'<br>條頓騎士採用原本最多陣亡 1 隻的標準。':''}<br>${compactTravel}<br>智能平衡｜僅計英雄資源，不計一般掠奪。</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>{const p=plans[Number(btn.dataset.plan)];if(p&&p.safe)openTravianSendPage(p);};});
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
@@ -4020,7 +4126,7 @@ function openTravianSendPage(plan){
   params.set("x",String(coord.x));
   params.set("y",String(coord.y));
   if(plan.mixed){
-    if(tribe!=="germanic"){alert("混合實驗方案目前僅支援日耳曼人。");return;}
+    if(tribe!=="germanic"){alert("混合方案目前僅支援日耳曼人。");return;}
     params.set("troop[t1]",String(plan.clubswingers));
     params.set("troop[t6]",String(plan.teutonicKnights));
   }else{
