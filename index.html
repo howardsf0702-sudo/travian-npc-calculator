@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V338｜綠洲方案標籤精簡｜HowardSN</title>
+<title>Travian 工具箱 V341｜雲端控制區緊湊化｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -2099,13 +2099,31 @@ body:not(.light-mode) button.tool-tab {
 /* Light mode is intentionally untouched. */
 </style>
 
+<style id="v340-oasis-data-basis">
+#oasisPage .oasis-data-basis{
+  display:flex;align-items:flex-start;gap:9px;
+  margin:8px 0 11px;padding:9px 12px;
+  border:1px solid rgba(177,91,91,.48);
+  border-left:3px solid #c66b62;border-radius:10px;
+  background:linear-gradient(110deg,rgba(92,35,39,.30),rgba(31,24,25,.72));
+  color:#e9d7d0;font-size:11px;line-height:1.55;
+}
+#oasisPage .oasis-data-basis-icon{flex:none;font-size:14px;line-height:1.4}
+#oasisPage .oasis-data-basis strong{color:#f0c78a;font-weight:900}
+#oasisPage .oasis-data-basis-detail{display:inline-block;margin-left:5px;color:#f1c9a9;font-weight:800}
+#oasisPage .oasis-data-basis-muted{display:block;color:#a99a95;font-size:10px}
+@media(max-width:480px){
+  #oasisPage .oasis-data-basis{font-size:10px;padding:8px 9px;gap:7px}
+  #oasisPage .oasis-data-basis-detail{margin-left:0}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V338</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V341</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -2760,6 +2778,13 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
     <option value="0.10">10%（高安全）</option>
   </select>
   <span class="small" style="flex:1;min-width:180px">自動模式依初始野怪數量、種類與 CW Laser 行軍時間調整；不改動原始戰鬥力與收益公式。</span>
+</div>
+<div class="oasis-data-basis" role="note" aria-label="清野實戰校準資料">
+  <span class="oasis-data-basis-icon">📊</span>
+  <span><strong>實戰校準資料</strong>：662 份有效戰報
+    <span class="oasis-data-basis-detail">棍棒兵 429 份・條頓騎士 233 份</span>
+    <span class="oasis-data-basis-muted">原始資料庫 670 份；排除 3 份其他兵種及 5 份混合兵種。</span>
+  </span>
 </div>
 <div class="oasis-topflow">
 
@@ -3426,10 +3451,22 @@ const OASIS_ATTACK_MULTIPLIER={
   club1:13572/(200*40),
   knight1:1738/(7*150)
 };
-// 實戰戰損校正：依目前已提供的戰報，理論公式對日耳曼兵的死亡數偏樂觀。
-// 目前校正：兩種兵種先回到 Travian 戰損公式本身，不額外放大死亡數；
-// 最低安全兵力另在搜尋結果加入約 5% 的實戰緩衝。
-const OASIS_LOSS_MULTIPLIER={club1:1,knight1:1};
+// V340 實戰戰損校正：以匯入的 670 份戰報重新比對。
+// 僅採 662 份「單一兵種出征」樣本（棍棒兵 429、條頓騎士 233），排除混合兵種歸因誤差。
+// 棍棒兵依野怪總數分組修正理論死亡數；各組預測總量與實際總量誤差控制在約 1.5% 內。
+// 條頓騎士保留原戰損比例，微調整數取整偏移，以貼近 233 份戰報的實際死亡總數。
+// 這是依目前帳號實戰資料校準，不代表 Travian 官方公式參數。
+function oasisLossCalibration(u,beastCount){
+  if(u.k==="club1"){
+    if(beastCount<=5)return {multiplier:1.00,roundingBias:0};
+    if(beastCount<=15)return {multiplier:1.02,roundingBias:0};
+    if(beastCount<=30)return {multiplier:1.13,roundingBias:0};
+    if(beastCount<=50)return {multiplier:1.16,roundingBias:0};
+    return {multiplier:1.18,roundingBias:0};
+  }
+  if(u.k==="knight1")return {multiplier:1,roundingBias:0.03};
+  return {multiplier:1,roundingBias:0};
+}
 
 function oasisSelectedTribe(){
   return $("#oasisTribe")?.value || "germanic";
@@ -3479,9 +3516,9 @@ function evaluateSingleOasisUnit(beasts,u,n){
   const attackerLossFrac=x/(1+x);
   const defenderLossFrac=1/(1+x);
 
-  // 戰報中的死亡數以整數呈現；逐兵種取整。
-  const lossMultiplier=OASIS_LOSS_MULTIPLIER[u.k]||1;
-  const deathCount=Math.min(n,Math.max(0,Math.round(n*attackerLossFrac*lossMultiplier)));
+  // 戰報中的死亡數以整數呈現；依單兵種實戰資料做兵種別校正後再取整。
+  const lossCalibration=oasisLossCalibration(u,beastCount);
+  const deathCount=Math.min(n,Math.max(0,Math.round(n*attackerLossFrac*lossCalibration.multiplier+lossCalibration.roundingBias)));
   const unitCost=u.w+u.c+u.i+u.g;
   const deathCost=deathCount*unitCost;
 
@@ -3520,15 +3557,15 @@ function getOasisSafetyMargin(beasts){
   if(mode!=="auto")return {margin:Number(mode),travel,reason:"手動指定"};
   const total=beasts.reduce((s,b)=>s+b.count,0);
   const types=beasts.filter(b=>b.count>0).length;
-  // V300：由匯入的 543 份日耳曼實戰戰報重新校準棍棒兵傷亡率。
-  // 依野怪總數分組統計實際陣亡／總派兵數；安全餘裕維持保守下限，
-  // 並以約 2 倍實戰傷亡率加小樣本緩衝，避免把平均值當成保證值。
+  // V340：依最新資料庫中的 429 份「單一棍棒兵出征」戰報重新校準。
+  // 依野怪總數分組；保留約 2 倍實戰傷亡率的安全餘裕，並設最低 3% 緩衝。
+  // 混合兵種戰報不納入這張表，避免把不同兵種的損失混算。
   const calibration=[
-    {min:0,max:5,n:3,sent:923,lost:0,rate:0.0000000000,margin:0.0300000000},
-    {min:6,max:15,n:115,sent:33159,lost:353,rate:0.0106456769,margin:0.0300000000},
-    {min:16,max:30,n:91,sent:32099,lost:543,rate:0.0169164148,margin:0.0356328297},
-    {min:31,max:50,n:85,sent:38900,lost:882,rate:0.0226735219,margin:0.0471470437},
-    {min:51,max:1000000000,n:54,sent:103677,lost:1487,rate:0.0143426218,margin:0.0304852436},
+    {min:0,max:5,n:4,sent:1137,lost:2,rate:0.001759,margin:0.030000},
+    {min:6,max:15,n:137,sent:38123,lost:426,rate:0.011174,margin:0.030000},
+    {min:16,max:30,n:119,sent:40092,lost:687,rate:0.017136,margin:0.035000},
+    {min:31,max:50,n:110,sent:49608,lost:1138,rate:0.022940,margin:0.047000},
+    {min:51,max:1000000000,n:59,sent:101294,lost:1582,rate:0.015622,margin:0.035000},
   ];
   const group=calibration.find(x=>total>=x.min&&total<=x.max)||calibration[calibration.length-1];
   let margin=group.margin;
@@ -3542,7 +3579,7 @@ function getOasisSafetyMargin(beasts){
     else if(travel.minutes>30)timeAdd=0.02;
   }
   margin=Math.min(0.12,margin+typeAdd+timeAdd);
-  return {margin,travel,reason:`${total} 隻／${types} 種；${group.n} 場棍棒兵樣本，實戰傷亡率 ${(group.rate*100).toFixed(2)}%，校準安全餘裕 ${(group.margin*100).toFixed(2)}% + 種類加成 ${(typeAdd*100).toFixed(1)}% + 行軍加成 ${(timeAdd*100).toFixed(0)}%（543 份實戰戰報；棍棒兵依野怪總數分組）`};
+  return {margin,travel,reason:`${total} 隻／${types} 種；${group.n} 場棍棒兵樣本，實戰傷亡率 ${(group.rate*100).toFixed(2)}%，校準安全餘裕 ${(group.margin*100).toFixed(2)}% + 種類加成 ${(typeAdd*100).toFixed(1)}% + 行軍加成 ${(timeAdd*100).toFixed(0)}%（429 份單兵種棍棒兵戰報；依野怪總數分組）`};
 }
 function findMinimumSafeForUnit(beasts,u,safetyMargin){
   const minOasis=u.minOasis||1;
@@ -3693,7 +3730,7 @@ window.calcOasis = function(){
     <div class="oasis-plan-stat"><div class="k">收益／兵損比</div><div class="v">${p.e.deathCost>0?(p.e.expectedRewardTotal/p.e.deathCost).toFixed(2)+' 倍':'∞'}</div></div>
   </div><button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button></div>`:`<div class="small">${label}：目前無法符合安全線</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
-  const compactCalibration=plan.safetyReason?`474份戰報校準｜${(Number((plan.safetyReason.match(/實戰傷亡率 ([0-9.]+)%/)||[])[1]||0)).toFixed(2)}% 實戰傷亡率`:"實戰資料校準";
+  const compactCalibration=plan.safetyReason?`429份棍棒兵戰報校準｜${(Number((plan.safetyReason.match(/實戰傷亡率 ([0-9.]+)%/)||[])[1]||0)).toFixed(2)}% 實戰傷亡率`:"實戰資料校準";
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
   result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px;line-height:1.55">安全餘裕：<b>${(plan.safetyMargin*100).toFixed(0)}%</b>｜${compactCalibration}${plans.some(p=>p.tkOver2000Fallback)?'<br>條頓騎士超過 2,000 隻，改採 1/4 安全線。':''}<br>${compactTravel}<br>智能平衡｜僅計英雄資源，不計一般掠奪｜實戰安全線：${fmt(p1.e.maxLoss)}｜英雄收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);});
@@ -10229,10 +10266,101 @@ body:not(.light-mode) #oasisPage .oasis-result-card > .small b {
 
 
 <style id="v338-oasis-remove-redundant-safety-badge">
-/* V338 · Remove redundant "安全" badge from oasis plan headers.
+/* V340 · Remove redundant "安全" badge from oasis plan headers.
    Keep safety-margin explanation and safety calculations unchanged. */
 body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan-head .oasis-badge.oasis-good {
   display:none !important;
+}
+</style>
+
+
+<style id="v341-cloud-control-compact">
+/* V341 · Compact cloud control center: smaller container and calmer action buttons. */
+#v288-cloud-bar {
+  gap:8px !important;
+  margin:12px 0 16px !important;
+  padding:13px 14px !important;
+  border-radius:18px !important;
+}
+#v288-cloud-bar:before {
+  margin-bottom:-2px !important;
+  font-size:9px !important;
+  letter-spacing:1.7px !important;
+}
+#v288-cloud-bar > strong {
+  min-height:34px !important;
+  font-size:16px !important;
+  gap:7px !important;
+}
+#v288-account-label {
+  padding:7px 10px !important;
+  min-height:0 !important;
+  font-size:11px !important;
+  line-height:1.35 !important;
+}
+#v288-cloud-bar > #v288-login-open,
+#v288-cloud-bar > #v288-push,
+#v288-cloud-bar > #v288-pull,
+#v288-cloud-bar > #v288-logout,
+#v288-cloud-bar > #v301-export-all {
+  min-height:35px !important;
+  height:35px !important;
+  padding:6px 10px !important;
+  font-size:11px !important;
+  line-height:1.2 !important;
+  border-radius:10px !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,228,.10),0 2px 6px rgba(0,0,0,.22) !important;
+}
+#v288-cloud-bar > #v306-auto-sync-wrap {
+  min-height:26px !important;
+  padding:3px 4px 3px 7px !important;
+  font-size:9px !important;
+  gap:5px !important;
+}
+#v288-cloud-bar > #v306-auto-sync-wrap input {
+  width:13px !important;
+  height:13px !important;
+}
+#v288-cloud-status,
+#v305-sync-stats {
+  min-height:0 !important;
+  padding:7px 9px !important;
+  font-size:10px !important;
+  line-height:1.4 !important;
+  border-radius:10px !important;
+}
+#v305-sync-stats { padding-top:7px !important; }
+
+@media(max-width:700px) {
+  #v288-cloud-bar {
+    gap:7px !important;
+    margin:9px 0 12px !important;
+    padding:10px 11px !important;
+    border-radius:15px !important;
+  }
+  #v288-cloud-bar > strong {
+    min-height:29px !important;
+    font-size:15px !important;
+  }
+  #v288-account-label {
+    padding:6px 9px !important;
+    font-size:10px !important;
+  }
+  #v288-cloud-bar > #v288-login-open,
+  #v288-cloud-bar > #v288-push,
+  #v288-cloud-bar > #v288-pull,
+  #v288-cloud-bar > #v288-logout,
+  #v288-cloud-bar > #v301-export-all {
+    min-height:33px !important;
+    height:33px !important;
+    padding:5px 7px !important;
+    font-size:10px !important;
+  }
+  #v288-cloud-status,
+  #v305-sync-stats {
+    padding:6px 8px !important;
+    font-size:9px !important;
+  }
 }
 </style>
 
