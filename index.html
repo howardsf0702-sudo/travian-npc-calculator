@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V327｜手機版響應式排版優化｜HowardSN</title>
+<title>Travian 工具箱 V336｜玩家檔案字級微調｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -2105,7 +2105,7 @@ body:not(.light-mode) button.tool-tab {
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V327</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V336</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -3941,7 +3941,7 @@ document.querySelectorAll(".tool-tab").forEach(btn=>{
   });
 });
 
-// V237：工具捷徑可拖曳排序；排序保存在目前瀏覽器，不影響各工具頁面資料。
+// V332：工具捷徑排序改為無把手介面；手機長按拖曳、桌面按住拖曳。
 (()=>{
   const tabsBox=document.querySelector(".tool-tabs");
   if(!tabsBox)return;
@@ -3961,22 +3961,48 @@ document.querySelectorAll(".tool-tab").forEach(btn=>{
   };
   applySavedOrder();
 
-  let dragging=null,startX=0,startY=0,moved=false;
+  let pressed=null,dragging=null,startX=0,startY=0,moved=false,armed=false,longPressTimer=null;
+  const LONG_PRESS_MS=460;
+  const clearTimer=()=>{if(longPressTimer){clearTimeout(longPressTimer);longPressTimer=null}};
   const clearDrag=()=>{
+    clearTimer();
     getTabs().forEach(b=>b.classList.remove("dragging","drag-over"));
     if(dragging){dragging.style.zIndex="";dragging=null}
+    pressed=null;armed=false;
+  };
+  const beginDrag=()=>{
+    if(!pressed||dragging)return;
+    dragging=pressed;
+    moved=true;
+    dragging.classList.add("dragging");
+    dragging.style.zIndex="20";
   };
   tabsBox.addEventListener("pointerdown",e=>{
     const btn=e.target.closest(".tool-tab");
     if(!btn||e.button!==0)return;
-    dragging=btn;startX=e.clientX;startY=e.clientY;moved=false;
+    clearTimer();
+    pressed=btn;startX=e.clientX;startY=e.clientY;moved=false;armed=false;
+    if(e.pointerType==="touch"){
+      longPressTimer=setTimeout(()=>{
+        armed=true;
+        beginDrag();
+      },LONG_PRESS_MS);
+    }
   });
   document.addEventListener("pointermove",e=>{
+    if(!pressed)return;
+    const dx=e.clientX-startX,dy=e.clientY-startY;
+    if(!dragging){
+      if(e.pointerType==="touch"){
+        // Before long-press activation, movement means normal page scrolling, not sorting.
+        if(Math.hypot(dx,dy)>10)clearTimer();
+        return;
+      }
+      if(Math.hypot(dx,dy)<7)return;
+      beginDrag();
+    }
     if(!dragging)return;
-    if(!moved && Math.hypot(e.clientX-startX,e.clientY-startY)<7)return;
-    moved=true;
-    dragging.classList.add("dragging");
-    dragging.style.zIndex="5";
+    e.preventDefault();
     const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".tool-tab");
     getTabs().forEach(b=>b.classList.toggle("drag-over",b===target&&b!==dragging));
     if(!target||target===dragging)return;
@@ -3985,11 +4011,13 @@ document.querySelectorAll(".tool-tab").forEach(btn=>{
       (e.clientY<=r.bottom && e.clientY>=r.top && e.clientX<r.left+r.width/2);
     if(before)tabsBox.insertBefore(dragging,target);
     else tabsBox.insertBefore(dragging,target.nextSibling);
-  });
+  },{passive:false});
   const finishDrag=()=>{
-    if(!dragging)return;
-    if(moved)saveOrder();
+    clearTimer();
+    if(dragging)saveOrder();
+    const wasDragging=!!dragging;
     clearDrag();
+    if(wasDragging)moved=true;
   };
   document.addEventListener("pointerup",finishDrag);
   document.addEventListener("pointercancel",finishDrag);
@@ -8724,6 +8752,1333 @@ body:not(.light-mode) .player-profile-pop span {
   .pp-stats-grid { grid-template-columns:minmax(0,1fr) !important; }
   .attack-settings-grid .attack-source { grid-column:auto !important; }
   .beast-grid { grid-template-columns:1fr !important; }
+}
+</style>
+
+
+<style id="v328-oasis-plan-crimson-metal-highlight">
+/* V328 · Oasis recommendation: graphite base + crimson titanium focal accents.
+   Visual-only override; preserve calculations, DOM generation and event handlers. */
+body:not(.light-mode) .oasis-plan {
+  background:linear-gradient(145deg,#1d2022 0%,#151719 58%,#1b1918 100%) !important;
+  border:1px solid rgba(139,112,82,.42) !important;
+  color:#eee8dd !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 14px rgba(0,0,0,.24) !important;
+}
+body:not(.light-mode) .oasis-plan-primary {
+  background:linear-gradient(145deg,#202326 0%,#17191b 62%,#211a19 100%) !important;
+  border-color:rgba(154,104,79,.48) !important;
+}
+body:not(.light-mode) .oasis-plan-recommended {
+  border:1px solid #a65349 !important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(155,55,49,.17),transparent 42%),
+    linear-gradient(145deg,#252122 0%,#19191a 58%,#21191a 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,224,211,.09),
+    inset 3px 0 0 rgba(177,77,66,.72),
+    0 0 0 1px rgba(154,66,57,.16),
+    0 0 17px rgba(151,52,46,.12),
+    0 6px 16px rgba(0,0,0,.32) !important;
+}
+body:not(.light-mode) .oasis-plan-head {
+  color:#f0e5d8 !important;
+}
+body:not(.light-mode) .oasis-plan-recommended .oasis-plan-head > span:first-child {
+  color:#f2d0c4 !important;
+}
+body:not(.light-mode) .oasis-plan-stat {
+  background:linear-gradient(145deg,#242729 0%,#191c1e 100%) !important;
+  border:1px solid rgba(153,145,130,.22) !important;
+  color:#f0ece5 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 2px 7px rgba(0,0,0,.18) !important;
+}
+body:not(.light-mode) .oasis-plan-stat .k {
+  color:#aaa99f !important;
+}
+body:not(.light-mode) .oasis-plan-stat .v {
+  color:#f4f0e9 !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.5) !important;
+}
+body:not(.light-mode) .oasis-plan-recommended .oasis-plan-stat:nth-child(3) .v {
+  color:#e9c18b !important;
+}
+body:not(.light-mode) .oasis-plan-badges .oasis-good {
+  background:linear-gradient(180deg,#173b2b,#10291f) !important;
+  border:1px solid rgba(65,164,112,.55) !important;
+  color:#8de0b0 !important;
+  box-shadow:0 0 9px rgba(57,174,112,.10) !important;
+}
+body:not(.light-mode) .oasis-plan-recommended .oasis-plan-badges .oasis-good {
+  background:linear-gradient(180deg,#3c2423,#291b1b) !important;
+  border-color:rgba(181,91,77,.62) !important;
+  color:#efb0a1 !important;
+  box-shadow:0 0 10px rgba(174,65,56,.12) !important;
+}
+body:not(.light-mode) .oasis-send-link {
+  border:1px solid #b85f54 !important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,202,185,.15),transparent 65%),
+    linear-gradient(180deg,#9b4942 0%,#79332f 52%,#512522 100%) !important;
+  color:#fff1e9 !important;
+  text-shadow:0 1px 2px rgba(35,8,7,.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,235,224,.26),
+    inset 0 -2px 0 rgba(43,12,10,.36),
+    0 3px 0 #3d1b19,
+    0 6px 13px rgba(0,0,0,.30),
+    0 0 13px rgba(166,61,54,.16) !important;
+}
+body:not(.light-mode) .oasis-send-link:hover {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,220,203,.20),transparent 65%),
+    linear-gradient(180deg,#b65a50 0%,#8c3b35 52%,#612a25 100%) !important;
+  border-color:#d07a69 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,239,230,.32),
+    0 3px 0 #47201d,
+    0 7px 17px rgba(0,0,0,.34),
+    0 0 19px rgba(188,70,61,.25) !important;
+}
+body:not(.light-mode) .oasis-send-link:active {
+  transform:translateY(1px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,224,.18),0 1px 0 #3d1b19,0 3px 8px rgba(0,0,0,.28) !important;
+}
+</style>
+
+
+<style id="v329-global-obsidian-crimson-theme">
+/* V329 · Global theme rebalance
+   Red/black are the structural colors. Champagne gold is a restrained highlight only.
+   Visual CSS only: no application logic, calculations, data or handlers are changed. */
+:root {
+  --tt-obsidian:#111214;
+  --tt-graphite:#191a1d;
+  --tt-panel:#1d1b1c;
+  --tt-panel-red:#251719;
+  --tt-crimson:#8f373b;
+  --tt-crimson-bright:#b65355;
+  --tt-crimson-edge:#713238;
+  --tt-gold:#c7a461;
+  --tt-gold-soft:#a98b58;
+  --tt-text:#eee9e4;
+  --tt-muted:#b7aaa5;
+}
+body:not(.light-mode) {
+  background:
+    radial-gradient(ellipse at 50% -15%,rgba(110,39,44,.16),transparent 52%),
+    linear-gradient(180deg,#101113 0%,#151416 52%,#101113 100%) !important;
+  color:var(--tt-text) !important;
+}
+
+/* Large surfaces: graphite and black-red, not gold-filled. */
+body:not(.light-mode) .card,
+body:not(.light-mode) .panel,
+body:not(.light-mode) .section-card,
+body:not(.light-mode) .tool-panel,
+body:not(.light-mode) .dashboard-card,
+body:not(.light-mode) .profile-card,
+body:not(.light-mode) .cloud-panel,
+body:not(.light-mode) .memoir-report-item,
+body:not(.light-mode) .memoir-campaign-section,
+body:not(.light-mode) .pp-history-item,
+body:not(.light-mode) .obd-record,
+body:not(.light-mode) .obd-preview-item,
+body:not(.light-mode) .attack-time-pair,
+body:not(.light-mode) .attack-country-panel {
+  background:linear-gradient(145deg,#1d1b1c 0%,#151618 70%,#1d1718 100%) !important;
+  border-color:rgba(139,75,73,.42) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,228,.035),0 5px 18px rgba(0,0,0,.25) !important;
+}
+
+/* Nested cards and metric tiles: near-black with subtle crimson edge. */
+body:not(.light-mode) .metric,
+body:not(.light-mode) .pp-stat,
+body:not(.light-mode) .obd-metric,
+body:not(.light-mode) .oasis-plan-stat,
+body:not(.light-mode) .player-profile-pop,
+body:not(.light-mode) .tt-latest,
+body:not(.light-mode) .tt-command-bottom,
+body:not(.light-mode) .memoir-preview,
+body:not(.light-mode) .memoir-detail,
+body:not(.light-mode) .memoir-troop-chip,
+body:not(.light-mode) .memoir-enemy-loss-chip {
+  background:linear-gradient(145deg,#222124 0%,#17181a 100%) !important;
+  border-color:rgba(133,79,76,.34) !important;
+  color:#eee9e4 !important;
+}
+
+/* Brand header: deep crimson metal with black core. */
+body:not(.light-mode) .brand-hero {
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(153,56,59,.22),transparent 44%),
+    linear-gradient(135deg,#28191a 0%,#171516 58%,#211617 100%) !important;
+  border-color:#87464a !important;
+  box-shadow:inset 0 1px 0 rgba(255,224,216,.08),0 8px 22px rgba(0,0,0,.30) !important;
+}
+body:not(.light-mode) .brand-emblem {
+  background:linear-gradient(145deg,#492326,#1b1719) !important;
+  border-color:#a45b59 !important;
+  box-shadow:0 0 14px rgba(160,62,62,.16),inset 0 1px 0 rgba(255,230,220,.12) !important;
+}
+body:not(.light-mode) .brand-title,
+body:not(.light-mode) .brand-title span {
+  color:#f0e5df !important;
+  background-image:linear-gradient(90deg,#f0e5df 0%,#d28d7e 100%) !important;
+}
+body:not(.light-mode) .brand-kicker,
+body:not(.light-mode) .brand-edition,
+body:not(.light-mode) .brand-credit,
+body:not(.light-mode) .brand-divider {
+  color:#d6b18a !important;
+  border-color:rgba(199,164,97,.42) !important;
+}
+
+/* Cloud controls and all action buttons: crimson metal; gold only on fine details. */
+body:not(.light-mode) #v288-cloud-bar,
+body:not(.light-mode) #v288-cloud-bar .cloud-status,
+body:not(.light-mode) .cloud-status,
+body:not(.light-mode) .cloud-stat,
+body:not(.light-mode) .cloud-message {
+  background:linear-gradient(145deg,#211b1c,#171719) !important;
+  border-color:rgba(145,78,75,.42) !important;
+  color:#e9ded8 !important;
+}
+body:not(.light-mode) button,
+body:not(.light-mode) .btn,
+body:not(.light-mode) .button,
+body:not(.light-mode) .oasis-action,
+body:not(.light-mode) .oasis-send-link,
+body:not(.light-mode) .tool-tab,
+body:not(.light-mode) .file-label,
+body:not(.light-mode) .useful-link-tag,
+body:not(.light-mode) .useful-link-arrow {
+  border-color:#824348 !important;
+}
+body:not(.light-mode) button:not(:disabled),
+body:not(.light-mode) .btn,
+body:not(.light-mode) .button,
+body:not(.light-mode) .oasis-action,
+body:not(.light-mode) .oasis-send-link {
+  background:linear-gradient(180deg,#8f4144 0%,#713238 55%,#4d2429 100%) !important;
+  color:#fff0eb !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.18),0 3px 0 #35191d,0 5px 12px rgba(0,0,0,.25) !important;
+}
+body:not(.light-mode) button:disabled {
+  background:linear-gradient(180deg,#302a29,#211e1e) !important;
+  color:#8d817d !important;
+  border-color:#51403e !important;
+  box-shadow:none !important;
+}
+body:not(.light-mode) .tool-tab {
+  background:linear-gradient(180deg,#292426,#1a191b) !important;
+  color:#c9b9b2 !important;
+  box-shadow:none !important;
+}
+body:not(.light-mode) .tool-tab.active {
+  background:linear-gradient(180deg,#8f4144,#57272c) !important;
+  color:#fff1eb !important;
+  border-color:#b15b5b !important;
+  box-shadow:0 0 13px rgba(168,61,66,.18) !important;
+}
+
+/* Form fields: black glass, crimson focus ring. */
+body:not(.light-mode) input:not([type="checkbox"]):not([type="radio"]),
+body:not(.light-mode) textarea,
+body:not(.light-mode) select {
+  background:linear-gradient(145deg,#111315,#191719) !important;
+  color:#eee9e4 !important;
+  border-color:#574044 !important;
+}
+body:not(.light-mode) input:focus,
+body:not(.light-mode) textarea:focus,
+body:not(.light-mode) select:focus {
+  outline:1px solid rgba(190,91,89,.75) !important;
+  border-color:#a65355 !important;
+  box-shadow:0 0 0 3px rgba(153,53,59,.14) !important;
+}
+body:not(.light-mode) input::placeholder,
+body:not(.light-mode) textarea::placeholder {
+  color:#827774 !important;
+}
+body:not(.light-mode) input[type="checkbox"],
+body:not(.light-mode) input[type="radio"] {
+  accent-color:#c7a461 !important;
+}
+
+/* Table headers, pills, helper blocks and small status elements. */
+body:not(.light-mode) th {
+  background:#292022 !important;
+  color:#d7b89e !important;
+  border-color:#55363a !important;
+}
+body:not(.light-mode) td {
+  border-color:rgba(130,78,75,.28) !important;
+}
+body:not(.light-mode) .oasis-plan,
+body:not(.light-mode) .pp-status,
+body:not(.light-mode) .obd-status,
+body:not(.light-mode) .attack-formula,
+body:not(.light-mode) .oasis-compact-note,
+body:not(.light-mode) .obd-compact-note {
+  background:linear-gradient(145deg,#211b1d,#171719) !important;
+  border-color:rgba(143,70,72,.42) !important;
+  color:#d9cfca !important;
+}
+body:not(.light-mode) .oasis-plan-recommended {
+  border-color:#b65355 !important;
+  box-shadow:inset 3px 0 0 rgba(182,83,85,.72),0 0 15px rgba(160,48,55,.13) !important;
+}
+body:not(.light-mode) .oasis-plan-stat .k,
+body:not(.light-mode) .metric .k,
+body:not(.light-mode) .pp-stat .k,
+body:not(.light-mode) .obd-metric .k {
+  color:#b7a9a4 !important;
+}
+body:not(.light-mode) .oasis-plan-stat .v,
+body:not(.light-mode) .metric .v,
+body:not(.light-mode) .pp-stat .v,
+body:not(.light-mode) .obd-metric .v {
+  color:#f1ece8 !important;
+}
+
+/* Gold is an accent: micro-labels, small icons, focus and selected highlights only. */
+body:not(.light-mode) .section-kicker,
+body:not(.light-mode) .tt-latest-label,
+body:not(.light-mode) .player-profile-kicker,
+body:not(.light-mode) .oasis-section-title,
+body:not(.light-mode) .brand-edition,
+body:not(.light-mode) .brand-credit strong {
+  color:#d2b16f !important;
+}
+body:not(.light-mode) .badge,
+body:not(.light-mode) .tag,
+body:not(.light-mode) .pill {
+  border-color:rgba(199,164,97,.35) !important;
+}
+body:not(.light-mode) .memoir-total-win-banner {
+  border-color:#c7a461 !important;
+  background:linear-gradient(145deg,#211b19,#141516 72%,#26191a) !important;
+}
+/* Preserve meaningful success/warning/error semantics rather than recoloring them. */
+body:not(.light-mode) .oasis-good,
+body:not(.light-mode) .enemy-up,
+body:not(.light-mode) .status-success,
+body:not(.light-mode) .success,
+body:not(.light-mode) .growth-positive { color:#8de0b0 !important; }
+body:not(.light-mode) .oasis-bad,
+body:not(.light-mode) .enemy-down,
+body:not(.light-mode) .status-danger,
+body:not(.light-mode) .growth-negative { color:#ef9292 !important; }
+</style>
+
+
+<style id="v330-crimson-theme-cleanup">
+/* V330 visual QA cleanup: fix brand text painting and unify navigation states. */
+body:not(.light-mode) .brand-title {
+  background:none !important;
+  background-image:none !important;
+  -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  color:#f0e5df !important;
+  -webkit-text-fill-color:initial !important;
+}
+body:not(.light-mode) .brand-title span {
+  display:inline;
+  background:linear-gradient(90deg,#f4e9e3 0%,#e3b9a9 55%,#c77b70 100%) !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+  color:transparent !important;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+
+/* Navigation tabs: inactive = graphite/wine; active = clear crimson focal state.
+   This intentionally overrides legacy gold and blue tab rules. */
+body:not(.light-mode) .tool-tabs > button.tool-tab,
+body:not(.light-mode) .tool-tabs > .tool-tab {
+  background:linear-gradient(180deg,#302326 0%,#21191b 58%,#191719 100%) !important;
+  border:1px solid #674044 !important;
+  color:#d8c8c3 !important;
+  box-shadow:inset 0 1px 0 rgba(255,226,218,.07),0 2px 5px rgba(0,0,0,.22) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45) !important;
+}
+body:not(.light-mode) .tool-tabs > button.tool-tab.active,
+body:not(.light-mode) .tool-tabs > .tool-tab.active,
+body:not(.light-mode) .tool-tabs > button.tool-tab[aria-selected="true"] {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,190,176,.17),transparent 72%),
+    linear-gradient(180deg,#a34b4e 0%,#81383d 52%,#5a292e 100%) !important;
+  border:1px solid #c16b6b !important;
+  color:#fff2ed !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,235,228,.22),
+    inset 0 -2px 0 rgba(43,12,15,.30),
+    0 3px 0 #3c1c20,
+    0 5px 12px rgba(0,0,0,.28),
+    0 0 12px rgba(169,57,65,.16) !important;
+  text-shadow:0 1px 2px rgba(40,8,12,.55) !important;
+}
+body:not(.light-mode) .tool-tabs > button.tool-tab:hover:not(.active),
+body:not(.light-mode) .tool-tabs > .tool-tab:hover:not(.active) {
+  background:linear-gradient(180deg,#493033 0%,#2b2022 100%) !important;
+  border-color:#94565a !important;
+  color:#fff0eb !important;
+}
+body:not(.light-mode) .tool-tabs > button.tool-tab:focus-visible,
+body:not(.light-mode) .tool-tabs > .tool-tab:focus-visible {
+  outline:2px solid rgba(199,164,97,.78) !important;
+  outline-offset:2px !important;
+}
+
+/* Remove gold as a large fill from the first/primary tab and primary actions.
+   Gold remains available for small badges, tiny separators and focus indicators. */
+body:not(.light-mode) .tool-tabs > button.tool-tab:first-child,
+body:not(.light-mode) .tool-tabs > .tool-tab:first-child {
+  background:linear-gradient(180deg,#302326 0%,#21191b 58%,#191719 100%) !important;
+  border-color:#674044 !important;
+  color:#d8c8c3 !important;
+}
+body:not(.light-mode) .tool-tabs > button.tool-tab:first-child.active,
+body:not(.light-mode) .tool-tabs > .tool-tab:first-child.active {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,190,176,.17),transparent 72%),
+    linear-gradient(180deg,#a34b4e 0%,#81383d 52%,#5a292e 100%) !important;
+  border-color:#c16b6b !important;
+  color:#fff2ed !important;
+}
+
+/* Keep the brand title from inheriting any panel background or pseudo highlight. */
+body:not(.light-mode) .brand-copy,
+body:not(.light-mode) .brand-title {
+  background-color:transparent !important;
+}
+body:not(.light-mode) .brand-title::before,
+body:not(.light-mode) .brand-title::after {
+  content:none !important;
+  display:none !important;
+}
+</style>
+
+
+<style id="v331-unified-navigation-tabs">
+/* V331 · All navigation tabs share one visual treatment.
+   Active tab is indicated subtly by border/inner glow, never by a unique fill color. */
+body:not(.light-mode) .tool-tabs > button.tool-tab,
+body:not(.light-mode) .tool-tabs > .tool-tab,
+body:not(.light-mode) .tool-tabs > button.tool-tab:first-child,
+body:not(.light-mode) .tool-tabs > .tool-tab:first-child {
+  background:linear-gradient(180deg,#352629 0%,#282022 56%,#201a1c 100%) !important;
+  border:1px solid #75464a !important;
+  color:#e2d5d0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,226,218,.075),0 2px 5px rgba(0,0,0,.22) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45) !important;
+}
+body:not(.light-mode) .tool-tabs > button.tool-tab.active,
+body:not(.light-mode) .tool-tabs > .tool-tab.active,
+body:not(.light-mode) .tool-tabs > button.tool-tab[aria-selected="true"],
+body:not(.light-mode) .tool-tabs > button.tool-tab:first-child.active,
+body:not(.light-mode) .tool-tabs > .tool-tab:first-child.active {
+  background:linear-gradient(180deg,#352629 0%,#282022 56%,#201a1c 100%) !important;
+  border:1px solid #bd7774 !important;
+  color:#fff0eb !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(189,119,116,.15),
+    inset 0 1px 0 rgba(255,235,228,.12),
+    0 0 10px rgba(169,57,65,.12),
+    0 2px 5px rgba(0,0,0,.22) !important;
+}
+body:not(.light-mode) .tool-tabs > button.tool-tab:hover,
+body:not(.light-mode) .tool-tabs > .tool-tab:hover {
+  background:linear-gradient(180deg,#403033 0%,#2c2224 100%) !important;
+  border-color:#996065 !important;
+  color:#fff2ed !important;
+}
+body:not(.light-mode) .tool-tabs > button.tool-tab:focus-visible,
+body:not(.light-mode) .tool-tabs > .tool-tab:focus-visible {
+  outline:2px solid rgba(199,164,97,.72) !important;
+  outline-offset:2px !important;
+}
+</style>
+
+
+<style id="v332-clean-longpress-tool-reorder">
+/* No visible drag glyph: keep the shortcut buttons visually clean. */
+.tool-tabs .tool-tab::before {
+  content:none !important;
+  display:none !important;
+}
+.tool-tabs .tool-tab {
+  cursor:pointer !important;
+  user-select:none !important;
+  -webkit-user-select:none !important;
+  -webkit-touch-callout:none !important;
+  touch-action:pan-y !important;
+}
+.tool-tabs .tool-tab.dragging {
+  opacity:.68 !important;
+  transform:scale(.97) !important;
+  cursor:grabbing !important;
+  border-style:dashed !important;
+  border-color:#bd7774 !important;
+  box-shadow:0 0 0 2px rgba(189,119,116,.16),0 8px 18px rgba(0,0,0,.34) !important;
+}
+.tool-tabs .tool-tab.drag-over {
+  outline:2px solid rgba(189,119,116,.82) !important;
+  outline-offset:2px !important;
+}
+.tool-tabs-hint {
+  display:none !important;
+}
+</style>
+
+
+<style id="v333-cloud-center-crimson-hierarchy">
+/* V333 · Cloud Control Center: stronger hierarchy, less gold, clear focal actions. */
+body:not(.light-mode) #v288-cloud-bar {
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(157,48,56,.18),transparent 38%),
+    linear-gradient(145deg,#201719 0%,#171719 56%,#111315 100%) !important;
+  border:1px solid rgba(150,75,77,.55) !important;
+  border-left:3px solid #9d4c50 !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,225,218,.055) !important;
+  color:#eee7e3 !important;
+}
+body:not(.light-mode) #v288-cloud-bar:before {
+  color:#d28b7d !important;
+  letter-spacing:2px !important;
+}
+body:not(.light-mode) #v288-cloud-bar>strong {
+  color:#f1e8e4 !important;
+}
+body:not(.light-mode) #v288-cloud-bar>strong:after {
+  color:#e2b7a8 !important;
+  border-color:rgba(178,91,88,.55) !important;
+  background:rgba(131,47,52,.22) !important;
+}
+body:not(.light-mode) #v288-account-label {
+  color:#d8c5bf !important;
+  background:linear-gradient(100deg,rgba(9,10,12,.68),rgba(41,22,25,.58)) !important;
+  border-color:rgba(142,79,77,.42) !important;
+}
+
+/* Main cloud actions: upload is secondary graphite, download is the one clear crimson CTA. */
+body:not(.light-mode) #v288-cloud-bar > button,
+body:not(.light-mode) #v288-cloud-bar > #v288-login-open,
+body:not(.light-mode) #v288-cloud-bar > #v288-push,
+body:not(.light-mode) #v288-cloud-bar > #v288-pull,
+body:not(.light-mode) #v288-cloud-bar > #v288-logout,
+body:not(.light-mode) #v288-cloud-bar > #v301-export-all {
+  border:1px solid #694247 !important;
+  background:linear-gradient(180deg,#302326 0%,#241c1e 58%,#1a1719 100%) !important;
+  color:#e8dcd7 !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.08),0 3px 8px rgba(0,0,0,.24) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > #v288-pull {
+  background:linear-gradient(180deg,#a34d51 0%,#83383e 54%,#60282e 100%) !important;
+  border-color:#c16b6d !important;
+  color:#fff2ee !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,228,.22),0 3px 0 #3d1b20,0 6px 14px rgba(0,0,0,.28),0 0 15px rgba(161,54,62,.16) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > #v301-export-all {
+  border-color:rgba(199,164,97,.52) !important;
+  background:linear-gradient(180deg,#393027 0%,#28221e 100%) !important;
+  color:#e9d5ad !important;
+}
+body:not(.light-mode) #v288-cloud-bar > button:hover:not(:disabled) {
+  filter:brightness(1.12) !important;
+  transform:translateY(-1px) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > #v306-auto-sync-wrap {
+  color:#d7c8c2 !important;
+  background:transparent !important;
+  border-color:transparent !important;
+}
+body:not(.light-mode) #v288-cloud-bar input[type="checkbox"] {
+  accent-color:#bd7774 !important;
+}
+
+/* Status and transfer summary become quiet dark strips, not gold cards. */
+body:not(.light-mode) #v288-cloud-status,
+body:not(.light-mode) #v305-sync-stats {
+  background:linear-gradient(100deg,rgba(9,11,13,.82),rgba(35,22,24,.72)) !important;
+  border:1px solid rgba(112,68,70,.38) !important;
+  color:#cbbdb8 !important;
+}
+body:not(.light-mode) #v305-sync-stats {
+  border-left:2px solid #9c5558 !important;
+  color:#dfc5bc !important;
+  font-weight:750 !important;
+}
+
+/* Command Center: a distinct inset panel with dark graphite metric tiles. */
+body:not(.light-mode) #ttCommandCenter,
+body:not(.light-mode) #v288-cloud-bar > #ttCommandCenter {
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(139,49,56,.13),transparent 42%),
+    linear-gradient(145deg,#1d1b1d 0%,#151719 72%,#1d1719 100%) !important;
+  border:1px solid rgba(143,77,78,.55) !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.045),0 8px 22px rgba(0,0,0,.24) !important;
+  color:#eee8e4 !important;
+}
+body:not(.light-mode) #ttCommandCenter .tt-command,
+body:not(.light-mode) #ttCommandCenter .tt-stat,
+body:not(.light-mode) #ttCommandCenter .tt-metric,
+body:not(.light-mode) #ttCommandCenter .tt-quick-card,
+body:not(.light-mode) #ttCommandCenter .tt-command-bottom > div,
+body:not(.light-mode) #ttCommandCenter .tt-kpi,
+body:not(.light-mode) #ttCommandCenter .metric {
+  background:linear-gradient(145deg,#242326 0%,#17181a 100%) !important;
+  border-color:rgba(119,78,77,.43) !important;
+  color:#eee8e4 !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.035) !important;
+}
+body:not(.light-mode) #ttCommandCenter .tt-command-kicker,
+body:not(.light-mode) #ttCommandCenter .tt-section-kicker {
+  color:#d09a80 !important;
+}
+body:not(.light-mode) #ttCommandCenter .tt-command-title,
+body:not(.light-mode) #ttCommandCenter .tt-stat-value,
+body:not(.light-mode) #ttCommandCenter .tt-kpi-value {
+  color:#f4eeea !important;
+}
+body:not(.light-mode) #ttCommandCenter .tt-command button {
+  background:linear-gradient(180deg,#3a292b,#241b1d) !important;
+  border-color:#855055 !important;
+  color:#f0e4df !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.08),0 3px 7px rgba(0,0,0,.22) !important;
+}
+body:not(.light-mode) #ttCommandCenter .tt-command button:hover {
+  border-color:#b36a6c !important;
+  filter:brightness(1.1) !important;
+}
+
+/* Gold is restricted to small accents, not broad surface fills. */
+body:not(.light-mode) #v288-cloud-bar .tt-command-kicker,
+body:not(.light-mode) #v288-cloud-bar .tt-section-kicker {
+  color:#c7a461 !important;
+}
+</style>
+
+
+<style id="v334-oasis-calculator-obsidian-crimson">
+/* V334 · Oasis calculator visual pass
+   Match the global Obsidian Crimson theme: graphite/red structure, gold as a small accent. */
+body:not(.light-mode) #oasisPage .oasis-card {
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(143,55,59,.14),transparent 43%),
+    linear-gradient(145deg,#1d1b1d 0%,#151719 68%,#211719 100%) !important;
+  border:1px solid rgba(143,75,77,.55) !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,224,.045),0 9px 24px rgba(0,0,0,.28) !important;
+  color:#eee9e4 !important;
+}
+body:not(.light-mode) #oasisPage .oasis-card > .title {
+  color:#f2e9e5 !important;
+}
+body:not(.light-mode) #oasisPage .oasis-card > .small {
+  color:#b9aaa5 !important;
+}
+body:not(.light-mode) #oasisPage .oasis-card > .small strong {
+  color:#d69b87 !important;
+}
+
+/* Tribe and safety settings: dark recessed controls with subtle red borders. */
+body:not(.light-mode) #oasisPage .oasis-tribe-select,
+body:not(.light-mode) #oasisPage .oasis-safety-control {
+  background:linear-gradient(145deg,#242123 0%,#19191b 100%) !important;
+  border:1px solid rgba(130,77,77,.48) !important;
+  border-radius:12px !important;
+  color:#e9dfdb !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.035) !important;
+}
+body:not(.light-mode) #oasisPage .oasis-tribe-select label,
+body:not(.light-mode) #oasisPage .oasis-safety-control label {
+  color:#d7b9a7 !important;
+}
+body:not(.light-mode) #oasisPage .oasis-tribe-select select,
+body:not(.light-mode) #oasisPage .oasis-safety-control select {
+  background:linear-gradient(145deg,#111315,#1b1719) !important;
+  border:1px solid #694247 !important;
+  color:#f0e8e4 !important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.42) !important;
+}
+body:not(.light-mode) #oasisPage .oasis-safety-control .small {
+  color:#a99b96 !important;
+}
+
+/* Paste module: distinct inset surface, red dashed perimeter, readable placeholder. */
+body:not(.light-mode) #oasisPage .oasis-topflow {
+  background:linear-gradient(145deg,#201b1d 0%,#151719 100%) !important;
+  border:1px solid rgba(132,73,75,.48) !important;
+  border-radius:15px !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.035),0 4px 12px rgba(0,0,0,.20) !important;
+}
+body:not(.light-mode) #oasisPage .oasis-paste-box {
+  background:linear-gradient(145deg,#191a1c 0%,#111315 100%) !important;
+  border:1px solid rgba(133,77,77,.52) !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.025) !important;
+}
+body:not(.light-mode) #oasisPage #oasisPaste,
+body:not(.light-mode) #oasisPage .oasis-direct-paste-input {
+  background:linear-gradient(145deg,#0e1113 0%,#151517 100%) !important;
+  border:1.5px dashed #98565a !important;
+  color:#f0e9e5 !important;
+  caret-color:#d28b7d !important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.38) !important;
+}
+body:not(.light-mode) #oasisPage #oasisPaste:focus,
+body:not(.light-mode) #oasisPage .oasis-direct-paste-input:focus {
+  border-style:solid !important;
+  border-color:#c06d70 !important;
+  box-shadow:0 0 0 3px rgba(166,61,68,.15),inset 0 2px 8px rgba(0,0,0,.38) !important;
+}
+body:not(.light-mode) #oasisPage #oasisPaste::placeholder,
+body:not(.light-mode) #oasisPage .oasis-direct-paste-input::placeholder {
+  color:#a99591 !important;
+  opacity:1 !important;
+}
+body:not(.light-mode) #oasisPage .oasis-paste-hint {
+  color:#a99b96 !important;
+}
+
+/* Clipboard read is a secondary action; clear stays quiet and compact. */
+body:not(.light-mode) #oasisPage #oasisClipboardPaste,
+body:not(.light-mode) #oasisPage .oasis-clipboard-paste {
+  background:linear-gradient(180deg,#393033 0%,#292124 58%,#1d191b 100%) !important;
+  border:1px solid #805056 !important;
+  color:#f0e5e0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.09),0 2px 6px rgba(0,0,0,.22) !important;
+}
+body:not(.light-mode) #oasisPage #oasisClearPaste,
+body:not(.light-mode) #oasisPage .oasis-mini-btn.danger {
+  background:linear-gradient(180deg,#302326,#21191b) !important;
+  border:1px solid #75464a !important;
+  color:#e2b4ad !important;
+  box-shadow:none !important;
+}
+
+/* The actual calculation is the single prominent action in this section. */
+body:not(.light-mode) #oasisPage #oasisCalcTop {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,199,186,.17),transparent 70%),
+    linear-gradient(180deg,#a34b50 0%,#81383e 52%,#59272d 100%) !important;
+  border:1px solid #c16b70 !important;
+  color:#fff2ed !important;
+  text-shadow:0 1px 2px rgba(40,8,12,.55) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,235,228,.24),
+    inset 0 -2px 0 rgba(43,12,15,.34),
+    0 3px 0 #3d1b20,
+    0 7px 16px rgba(0,0,0,.30),
+    0 0 16px rgba(169,57,65,.16) !important;
+}
+body:not(.light-mode) #oasisPage #oasisCalcTop:hover:not(:disabled) {
+  filter:brightness(1.12) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,228,.28),0 3px 0 #3d1b20,0 8px 19px rgba(0,0,0,.34),0 0 20px rgba(190,75,82,.23) !important;
+}
+body:not(.light-mode) #oasisPage #oasisCalcTop:active {
+  transform:translateY(1px) !important;
+}
+
+/* Result/status panels inherit the same dark-red visual language. */
+body:not(.light-mode) #oasisPage #oasisParseStatus,
+body:not(.light-mode) #oasisPage #oasisTopResult {
+  color:#d8cbc6 !important;
+}
+body:not(.light-mode) #oasisPage .oasis-result-card,
+body:not(.light-mode) #oasisPage .oasis-plan,
+body:not(.light-mode) #oasisPage .oasis-result-section {
+  background:linear-gradient(145deg,#211d1f 0%,#171719 100%) !important;
+  border-color:rgba(132,75,77,.48) !important;
+  color:#eee8e4 !important;
+}
+body:not(.light-mode) #oasisPage .oasis-plan-primary,
+body:not(.light-mode) #oasisPage .oasis-plan-recommended {
+  background:linear-gradient(145deg,#2a1c1f 0%,#191719 72%) !important;
+  border-color:#a65359 !important;
+  box-shadow:inset 3px 0 0 rgba(182,83,85,.70),0 0 13px rgba(160,48,55,.10) !important;
+}
+body:not(.light-mode) #oasisPage .oasis-plan-stat {
+  background:linear-gradient(145deg,#252326,#191a1c) !important;
+  border-color:rgba(136,89,84,.38) !important;
+  color:#eee9e4 !important;
+}
+body:not(.light-mode) #oasisPage .oasis-plan-stat .k {color:#b8aaa5 !important}
+body:not(.light-mode) #oasisPage .oasis-plan-stat .v {color:#f4eeea !important}
+body:not(.light-mode) #oasisPage .oasis-plan-head > span:first-child {color:#f0e5df !important}
+
+/* Champagne gold is reserved for tiny labels and secondary emphasis. */
+body:not(.light-mode) #oasisPage .oasis-section-title {
+  color:#d0ae70 !important;
+}
+</style>
+
+
+<style id="v335-fullsite-obsidian-crimson-audit">
+/* V335 FULL-SITE VISUAL QA
+   One visual system across every tool page. Dark mode only.
+   Structure: obsidian/graphite surfaces; crimson actions and focus;
+   champagne gold only for small labels, fine trim and focus details.
+   No application logic, calculations, storage keys, or event handlers changed. */
+
+body:not(.light-mode) {
+  --v335-bg:#101113;
+  --v335-panel:#1b1a1c;
+  --v335-panel-2:#211d1f;
+  --v335-inset:#111315;
+  --v335-line:rgba(143,78,79,.46);
+  --v335-line-strong:#94565a;
+  --v335-red:#873b40;
+  --v335-red-hi:#a94e53;
+  --v335-red-deep:#54272d;
+  --v335-gold:#c7a461;
+  --v335-text:#eee9e5;
+  --v335-muted:#b4a8a3;
+  background:
+    radial-gradient(ellipse at 50% -16%,rgba(119,39,46,.14),transparent 54%),
+    linear-gradient(180deg,#101113 0%,#151416 55%,#101113 100%) !important;
+  color:var(--v335-text) !important;
+}
+
+/* ── Shared cards, nested panels and section headers ── */
+body:not(.light-mode) .tool-page .card,
+body:not(.light-mode) .tool-page .panel,
+body:not(.light-mode) .tool-page .section-card,
+body:not(.light-mode) .tool-page .pp-section,
+body:not(.light-mode) .tool-page .memoir-input-card,
+body:not(.light-mode) .tool-page .attack-timer-card,
+body:not(.light-mode) .tool-page .fake-wave-card,
+body:not(.light-mode) .tool-page .oasis-card,
+body:not(.light-mode) .tool-page .useful-link-card,
+body:not(.light-mode) .tool-page .obd-preview,
+body:not(.light-mode) .tool-page .enemy-card,
+body:not(.light-mode) .tool-page .enemy-summary-wrap,
+body:not(.light-mode) .tool-page .enemy-empty,
+body:not(.light-mode) .tool-page .enemy-flat,
+body:not(.light-mode) .tool-page .enemy-rank,
+body:not(.light-mode) .tool-page .enemy-alert,
+body:not(.light-mode) .tool-page .npc-history-card,
+body:not(.light-mode) .tool-page .npc-history-item,
+body:not(.light-mode) .tool-page .train-current-card,
+body:not(.light-mode) .tool-page .train-history-card,
+body:not(.light-mode) .tool-page .train-history-item {
+  background:
+    radial-gradient(ellipse at 96% 0%,rgba(128,48,54,.075),transparent 42%),
+    linear-gradient(145deg,#1e1c1e 0%,#171719 72%,#1d1719 100%) !important;
+  border-color:var(--v335-line) !important;
+  color:var(--v335-text) !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,224,.035),0 5px 16px rgba(0,0,0,.22) !important;
+}
+body:not(.light-mode) .tool-page .title,
+body:not(.light-mode) .tool-page h2,
+body:not(.light-mode) .tool-page h3,
+body:not(.light-mode) .tool-page .pp-section-head,
+body:not(.light-mode) .tool-page .memoir-section-head,
+body:not(.light-mode) .tool-page .obd-db-head,
+body:not(.light-mode) .tool-page .attack-country-title,
+body:not(.light-mode) .tool-page .fake-wave-section-title {
+  color:#f0e9e5 !important;
+}
+body:not(.light-mode) .tool-page .small,
+body:not(.light-mode) .tool-page .pp-muted,
+body:not(.light-mode) .tool-page .memoir-intro,
+body:not(.light-mode) .tool-page .fake-wave-sub,
+body:not(.light-mode) .tool-page .attack-country-sub,
+body:not(.light-mode) .tool-page .attack-hint,
+body:not(.light-mode) .tool-page .obd-footnote {
+  color:var(--v335-muted) !important;
+}
+
+/* ── All form controls: recessed black glass, crimson focus ── */
+body:not(.light-mode) .tool-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body:not(.light-mode) .tool-page textarea,
+body:not(.light-mode) .tool-page select {
+  background:linear-gradient(145deg,#101214 0%,#191719 100%) !important;
+  border:1px solid #604247 !important;
+  color:#f0e9e5 !important;
+  color-scheme:dark;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,230,222,.025) !important;
+}
+body:not(.light-mode) .tool-page input::placeholder,
+body:not(.light-mode) .tool-page textarea::placeholder {
+  color:#92837f !important;
+  opacity:1 !important;
+}
+body:not(.light-mode) .tool-page input:focus,
+body:not(.light-mode) .tool-page textarea:focus,
+body:not(.light-mode) .tool-page select:focus {
+  outline:1px solid rgba(190,91,96,.72) !important;
+  border-color:#a65359 !important;
+  box-shadow:0 0 0 3px rgba(153,53,59,.14),inset 0 2px 7px rgba(0,0,0,.35) !important;
+}
+body:not(.light-mode) .tool-page input[type="checkbox"],
+body:not(.light-mode) .tool-page input[type="radio"] {
+  accent-color:#c7a461 !important;
+}
+
+/* ── Buttons: shared graphite secondary treatment ── */
+body:not(.light-mode) .tool-page button,
+body:not(.light-mode) .tool-page .btn,
+body:not(.light-mode) .tool-page .button,
+body:not(.light-mode) .tool-page .secondary,
+body:not(.light-mode) .tool-page .obd-btn-secondary,
+body:not(.light-mode) .tool-page .npc-select-action,
+body:not(.light-mode) .tool-page .memoir-actions button,
+body:not(.light-mode) .tool-page .pp-actions button,
+body:not(.light-mode) .tool-page .oasis-mini-btn,
+body:not(.light-mode) .tool-page .enemy-mini {
+  background:linear-gradient(180deg,#34282a 0%,#261f21 58%,#1b191b 100%) !important;
+  border:1px solid #75464b !important;
+  color:#e9ded9 !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.075),0 2px 6px rgba(0,0,0,.22) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.35) !important;
+}
+body:not(.light-mode) .tool-page button:hover:not(:disabled),
+body:not(.light-mode) .tool-page .btn:hover,
+body:not(.light-mode) .tool-page .button:hover {
+  filter:brightness(1.10) !important;
+  border-color:#a96368 !important;
+}
+body:not(.light-mode) .tool-page button:disabled {
+  background:linear-gradient(180deg,#292426,#1d1b1d) !important;
+  border-color:#514044 !important;
+  color:#827875 !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+
+/* Primary actions only: clear crimson hierarchy, no broad gold fills. */
+body:not(.light-mode) .tool-page #calc,
+body:not(.light-mode) .tool-page #oasisCalcTop,
+body:not(.light-mode) .tool-page #atkCalculate,
+body:not(.light-mode) .tool-page #fakeWaveCalc,
+body:not(.light-mode) .tool-page #memoirParseSave,
+body:not(.light-mode) .tool-page #obdParseBtn,
+body:not(.light-mode) .tool-page #enemyParse,
+body:not(.light-mode) .tool-page #ppParseBtn,
+body:not(.light-mode) .tool-page .obd-btn-primary,
+body:not(.light-mode) .tool-page .oasis-send-link {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,199,186,.15),transparent 70%),
+    linear-gradient(180deg,#a34b50 0%,#81383e 52%,#59272d 100%) !important;
+  border:1px solid #c16b70 !important;
+  color:#fff2ed !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,228,.22),0 3px 0 #3d1b20,0 6px 13px rgba(0,0,0,.27) !important;
+}
+body:not(.light-mode) .tool-page #calc:hover:not(:disabled),
+body:not(.light-mode) .tool-page #oasisCalcTop:hover:not(:disabled),
+body:not(.light-mode) .tool-page #atkCalculate:hover:not(:disabled),
+body:not(.light-mode) .tool-page #fakeWaveCalc:hover:not(:disabled),
+body:not(.light-mode) .tool-page #memoirParseSave:hover:not(:disabled),
+body:not(.light-mode) .tool-page #obdParseBtn:hover:not(:disabled),
+body:not(.light-mode) .tool-page #enemyParse:hover:not(:disabled),
+body:not(.light-mode) .tool-page #ppParseBtn:hover:not(:disabled),
+body:not(.light-mode) .tool-page .obd-btn-primary:hover:not(:disabled) {
+  filter:brightness(1.12) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,228,.26),0 3px 0 #3d1b20,0 8px 18px rgba(0,0,0,.30),0 0 14px rgba(169,57,65,.16) !important;
+}
+
+/* ── Player dossier and village/rank data ── */
+body:not(.light-mode) .player-profile-hero {
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(151,53,59,.16),transparent 44%),
+    linear-gradient(145deg,#211b1d,#151719 72%,#211719) !important;
+  border-color:#87464a !important;
+  color:#f0e9e5 !important;
+}
+body:not(.light-mode) .player-profile-name,
+body:not(.light-mode) .pp-value {
+  color:#f5efeb !important;
+}
+body:not(.light-mode) .player-profile-kicker,
+body:not(.light-mode) .pp-section-head .small {
+  color:#d2a18e !important;
+}
+body:not(.light-mode) .pp-stat,
+body:not(.light-mode) .pp-history,
+body:not(.light-mode) .pp-history-item,
+body:not(.light-mode) .pp-village-wrap,
+body:not(.light-mode) .pp-bio-display,
+body:not(.light-mode) .pp-status {
+  background:linear-gradient(145deg,#242225,#18191b) !important;
+  border-color:rgba(133,79,78,.42) !important;
+  color:#e9e3df !important;
+}
+body:not(.light-mode) .pp-village-table th,
+body:not(.light-mode) .pp-village-table thead th {
+  background:#302326 !important;
+  color:#e0c3b6 !important;
+}
+body:not(.light-mode) .pp-village-table td {
+  background:transparent !important;
+  color:#e6ded9 !important;
+  border-color:rgba(132,78,76,.30) !important;
+}
+body:not(.light-mode) .resource-field,
+body:not(.light-mode) .unitrow,
+body:not(.light-mode) .npc-history-item {
+  background:linear-gradient(145deg,#242225,#17181a) !important;
+  border-color:rgba(133,79,78,.40) !important;
+  color:#eee8e4 !important;
+}
+
+/* ── Oasis database and NPC history ── */
+body:not(.light-mode) .obd-preview,
+body:not(.light-mode) .obd-storage-status,
+body:not(.light-mode) .obd-compact-note,
+body:not(.light-mode) .obd-record,
+body:not(.light-mode) .obd-preview-item,
+body:not(.light-mode) .oasis-unit-card,
+body:not(.light-mode) .oasis-result-card,
+body:not(.light-mode) .oasis-plan,
+body:not(.light-mode) .oasis-plan-stat,
+body:not(.light-mode) .npc-history-item,
+body:not(.light-mode) .npc-history-detail {
+  background:linear-gradient(145deg,#242225 0%,#17181a 100%) !important;
+  border-color:rgba(133,79,78,.42) !important;
+  color:#eee8e4 !important;
+}
+body:not(.light-mode) .oasis-plan-recommended {
+  border-color:#b65359 !important;
+  box-shadow:inset 3px 0 0 rgba(182,83,89,.72),0 0 14px rgba(160,48,55,.12) !important;
+}
+body:not(.light-mode) .oasis-plan-head,
+body:not(.light-mode) .oasis-result-title,
+body:not(.light-mode) .npc-history-title {
+  color:#f0e7e2 !important;
+}
+body:not(.light-mode) .metric,
+body:not(.light-mode) .metricgrid .metric,
+body:not(.light-mode) .obd-metric,
+body:not(.light-mode) .oasis-plan-stat {
+  background:linear-gradient(145deg,#252326,#191a1c) !important;
+  border-color:rgba(133,79,78,.38) !important;
+  color:#f0eae6 !important;
+}
+body:not(.light-mode) .metric .k,
+body:not(.light-mode) .obd-metric .k,
+body:not(.light-mode) .oasis-plan-stat .k {
+  color:#b9aaa5 !important;
+}
+body:not(.light-mode) .metric .v,
+body:not(.light-mode) .obd-metric .v,
+body:not(.light-mode) .oasis-plan-stat .v {
+  color:#f5efeb !important;
+}
+body:not(.light-mode) .npc-unit-table,
+body:not(.light-mode) .npc-unit-scroll {
+  background:#171719 !important;
+  border-color:rgba(133,79,78,.38) !important;
+}
+body:not(.light-mode) .npc-unit-header {
+  background:#302326 !important;
+  color:#e0c3b6 !important;
+}
+
+/* ── Battle memoir / battle report archive ── */
+body:not(.light-mode) .memoir-preview,
+body:not(.light-mode) .memoir-list,
+body:not(.light-mode) .memoir-report-item,
+body:not(.light-mode) .memoir-campaign-section,
+body:not(.light-mode) .memoir-detail,
+body:not(.light-mode) .memoir-troop-chip,
+body:not(.light-mode) .memoir-enemy-loss-chip,
+body:not(.light-mode) .memoir-metrics > div {
+  background:linear-gradient(145deg,#242225,#17181a) !important;
+  border-color:rgba(133,79,78,.42) !important;
+  color:#eee8e4 !important;
+}
+body:not(.light-mode) .memoir-section-head,
+body:not(.light-mode) .memoir-filter-row {
+  color:#e9dfda !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) {
+  background:
+    radial-gradient(ellipse at 84% 8%,rgba(224,177,91,.16),transparent 42%),
+    linear-gradient(135deg,#211d18 0%,#211b18 52%,#141416 100%) !important;
+  border-color:#a9854b !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) .memoir-win-title {
+  color:#fff0c8 !important;
+  text-shadow:0 2px 4px rgba(0,0,0,.8) !important;
+}
+body:not(.light-mode) .memoir-enemy-loss,
+body:not(.light-mode) .memoir-enemy-loss-section {
+  background:rgba(104,39,45,.20) !important;
+  border-color:rgba(164,76,81,.52) !important;
+}
+body:not(.light-mode) .memoir-destroyed,
+body:not(.light-mode) .memoir-demolish {
+  background:rgba(91,43,37,.18) !important;
+  border-color:rgba(159,91,70,.48) !important;
+}
+
+/* ── Attack timer / country timezone chooser ── */
+body:not(.light-mode) .attack-field,
+body:not(.light-mode) .attack-time-pair,
+body:not(.light-mode) .attack-time-card,
+body:not(.light-mode) .attack-time-zone,
+body:not(.light-mode) .attack-country-panel,
+body:not(.light-mode) .attack-country-group,
+body:not(.light-mode) .attack-country-result-item,
+body:not(.light-mode) .attack-source,
+body:not(.light-mode) .attack-formula,
+body:not(.light-mode) .attack-paste {
+  background:linear-gradient(145deg,#222124,#17181a) !important;
+  border-color:rgba(133,79,78,.42) !important;
+  color:#eae3df !important;
+}
+body:not(.light-mode) .attack-time-pair-title,
+body:not(.light-mode) .attack-country-title,
+body:not(.light-mode) .attack-label-row {
+  color:#e6d5ce !important;
+}
+body:not(.light-mode) .attack-country-list label,
+body:not(.light-mode) .attack-country-controls label {
+  background:linear-gradient(145deg,#242225,#191a1c) !important;
+  border-color:rgba(133,79,78,.42) !important;
+  color:#e8dfda !important;
+}
+body:not(.light-mode) .attack-time-card input,
+body:not(.light-mode) .attack-country-panel input {
+  background:#111315 !important;
+}
+
+/* ── Fake-wave calculator ── */
+body:not(.light-mode) .fake-wave-section,
+body:not(.light-mode) .fake-wave-field,
+body:not(.light-mode) .fake-wave-rule,
+body:not(.light-mode) .fake-wave-results {
+  background:linear-gradient(145deg,#242225,#18191b) !important;
+  border-color:rgba(133,79,78,.42) !important;
+  color:#eee8e4 !important;
+}
+body:not(.light-mode) .fake-wave-section-title,
+body:not(.light-mode) .fake-wave-title {
+  color:#f0e8e4 !important;
+}
+body:not(.light-mode) .fake-wave-rule {
+  color:#d5b6a9 !important;
+}
+
+/* ── Enemy village monitor ── */
+body:not(.light-mode) .enemy-mini,
+body:not(.light-mode) .enemy-metric,
+body:not(.light-mode) .enemy-empty,
+body:not(.light-mode) .enemy-summary-wrap,
+body:not(.light-mode) .enemy-flat,
+body:not(.light-mode) .enemy-rank,
+body:not(.light-mode) .enemy-alert,
+body:not(.light-mode) #enemyParsedPreview,
+body:not(.light-mode) #enemyOverview,
+body:not(.light-mode) #enemyWatchlist,
+body:not(.light-mode) #enemyList {
+  background:linear-gradient(145deg,#242225,#18191b) !important;
+  border-color:rgba(133,79,78,.42) !important;
+  color:#eee8e4 !important;
+}
+body:not(.light-mode) .enemy-metric strong,
+body:not(.light-mode) .enemy-rank strong {
+  color:#f5efeb !important;
+}
+
+/* ── Useful links: dark cards, restrained red interaction cue ── */
+body:not(.light-mode) .useful-link-card {
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(144,49,56,.12),transparent 50%),
+    linear-gradient(145deg,#202023,#17181a) !important;
+  border-color:rgba(133,79,78,.48) !important;
+}
+body:not(.light-mode) .useful-link-title {
+  color:#f1e9e5 !important;
+}
+body:not(.light-mode) .useful-link-en,
+body:not(.light-mode) .useful-link-desc {
+  color:#b8aaa5 !important;
+}
+body:not(.light-mode) .useful-link-tag,
+body:not(.light-mode) .useful-link-arrow {
+  background:rgba(116,48,54,.20) !important;
+  border-color:rgba(164,82,86,.48) !important;
+  color:#e3bdb2 !important;
+}
+
+/* ── Tables, status bars and chips shared across tools ── */
+body:not(.light-mode) .tool-page table {
+  background:#171719 !important;
+  color:#e9e2de !important;
+  border-color:rgba(133,79,78,.35) !important;
+}
+body:not(.light-mode) .tool-page th {
+  background:#302326 !important;
+  color:#e2c6b9 !important;
+  border-color:rgba(133,79,78,.42) !important;
+}
+body:not(.light-mode) .tool-page td {
+  background:transparent !important;
+  color:#e6ded9 !important;
+  border-color:rgba(133,79,78,.25) !important;
+}
+body:not(.light-mode) .tool-page .pp-status,
+body:not(.light-mode) .tool-page .obd-status,
+body:not(.light-mode) .tool-page .memoir-status,
+body:not(.light-mode) .tool-page .attack-formula,
+body:not(.light-mode) .tool-page .obd-compact-note,
+body:not(.light-mode) .tool-page .oasis-compact-note,
+body:not(.light-mode) .tool-page .fake-wave-results {
+  background:linear-gradient(145deg,#211b1d,#171719) !important;
+  border-color:rgba(143,70,72,.42) !important;
+  color:#d9cfca !important;
+}
+
+/* Keep meaning-based feedback colors intact: success green, danger red, warnings amber. */
+body:not(.light-mode) .ocr-ok,
+body:not(.light-mode) .ok,
+body:not(.light-mode) .status-success,
+body:not(.light-mode) .success,
+body:not(.light-mode) .enemy-status-normal {
+  color:#63d69a !important;
+}
+body:not(.light-mode) .danger,
+body:not(.light-mode) .error,
+body:not(.light-mode) .status-error,
+body:not(.light-mode) .oasis-warn {
+  color:#e58b8f !important;
+}
+body:not(.light-mode) .warning,
+body:not(.light-mode) .status-warning {
+  color:#e2bd75 !important;
+}
+
+/* Gold is deliberately limited to small labels and selected micro-accents. */
+body:not(.light-mode) .tool-page .section-kicker,
+body:not(.light-mode) .tool-page .pp-section-kicker,
+body:not(.light-mode) .tool-page .oasis-section-title,
+body:not(.light-mode) .tool-page .npc-history-time {
+  color:#c7a461 !important;
+}
+
+/* ── Mobile QA: avoid squeezed cards and horizontal overflow ── */
+@media (max-width:600px) {
+  body:not(.light-mode) .tool-page .card,
+  body:not(.light-mode) .tool-page .pp-section,
+  body:not(.light-mode) .tool-page .attack-time-pair,
+  body:not(.light-mode) .tool-page .attack-country-panel,
+  body:not(.light-mode) .tool-page .fake-wave-section,
+  body:not(.light-mode) .tool-page .useful-link-card {
+    min-width:0 !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+  }
+  body:not(.light-mode) .tool-page button {
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+  body:not(.light-mode) .tool-page input,
+  body:not(.light-mode) .tool-page select,
+  body:not(.light-mode) .tool-page textarea {
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box !important;
+  }
+  body:not(.light-mode) .tool-page table {
+    max-width:100%;
+  }
+}
+</style>
+
+
+<style id="v336-player-profile-typography-refine">
+/* V336 · Player dossier typography: reduce visual bulk while keeping hierarchy. */
+body:not(.light-mode) #playerProfilePage {
+  font-size:13px !important;
+}
+body:not(.light-mode) #playerProfilePage .player-profile-kicker {
+  font-size:9px !important;
+  letter-spacing:1.35px !important;
+  margin-bottom:7px !important;
+}
+body:not(.light-mode) #playerProfilePage .player-profile-name {
+  font-size:24px !important;
+  line-height:1.15 !important;
+  letter-spacing:-.35px !important;
+}
+body:not(.light-mode) #playerProfilePage .player-profile-sub {
+  font-size:11px !important;
+  line-height:1.45 !important;
+}
+body:not(.light-mode) #playerProfilePage .player-profile-emblem {
+  font-size:30px !important;
+}
+body:not(.light-mode) #playerProfilePage .player-profile-pop {
+  margin-top:10px !important;
+  padding-top:9px !important;
+}
+body:not(.light-mode) #playerProfilePage .player-profile-pop strong {
+  font-size:30px !important;
+  line-height:1.05 !important;
+  letter-spacing:-.55px !important;
+}
+body:not(.light-mode) #playerProfilePage .player-profile-pop span,
+body:not(.light-mode) #playerProfilePage .player-profile-pop small {
+  font-size:11px !important;
+}
+
+/* Paste section: compact title, calmer helper text and button labels. */
+body:not(.light-mode) #playerProfilePage .pp-section .title {
+  font-size:16px !important;
+  line-height:1.3 !important;
+}
+body:not(.light-mode) #playerProfilePage .pp-section-head .pp-muted,
+body:not(.light-mode) #playerProfilePage .pp-muted,
+body:not(.light-mode) #playerProfilePage .pp-status,
+body:not(.light-mode) #playerProfilePage .pp-section small {
+  font-size:10px !important;
+  line-height:1.45 !important;
+}
+body:not(.light-mode) #playerProfilePage #ppRawPaste {
+  font-size:13px !important;
+  line-height:1.55 !important;
+}
+body:not(.light-mode) #playerProfilePage .pp-section button,
+body:not(.light-mode) #playerProfilePage .pp-actions button {
+  font-size:13px !important;
+  line-height:1.25 !important;
+  padding-top:9px !important;
+  padding-bottom:9px !important;
+}
+
+/* Ranking cards: keep values prominent, but reduce the oversized display feel. */
+body:not(.light-mode) #playerProfilePage .pp-stat {
+  padding:11px 10px !important;
+}
+body:not(.light-mode) #playerProfilePage .pp-stat > span {
+  font-size:10px !important;
+  line-height:1.3 !important;
+}
+body:not(.light-mode) #playerProfilePage .pp-stat .pp-value {
+  font-size:22px !important;
+  line-height:1.1 !important;
+  letter-spacing:-.35px !important;
+  margin-top:4px !important;
+}
+body:not(.light-mode) #playerProfilePage .pp-stat small {
+  font-size:9px !important;
+  line-height:1.35 !important;
+}
+
+/* Village list and history remain readable without competing with the profile header. */
+body:not(.light-mode) #playerProfilePage .pp-village-table th,
+body:not(.light-mode) #playerProfilePage .pp-village-table td,
+body:not(.light-mode) #playerProfilePage .pp-history,
+body:not(.light-mode) #playerProfilePage .pp-history-item {
+  font-size:12px !important;
+}
+@media(max-width:600px) {
+  body:not(.light-mode) #playerProfilePage .player-profile-name {font-size:22px !important}
+  body:not(.light-mode) #playerProfilePage .player-profile-pop strong {font-size:28px !important}
+  body:not(.light-mode) #playerProfilePage .pp-stat .pp-value {font-size:21px !important}
 }
 </style>
 
