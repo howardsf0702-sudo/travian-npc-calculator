@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V341｜雲端控制區緊湊化｜HowardSN</title>
+<title>Travian 工具箱 V342｜長途棍棒兵百位進位｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -2123,7 +2123,7 @@ body:not(.light-mode) button.tool-tab {
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V341</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V342</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -3678,9 +3678,13 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
   }
   const bufferedN=Math.max(minOasis,Math.ceil(lo*(1+safetyMargin)));
   let finalN=bufferedN;
-  // V263：棍棒兵不再強制進位到百位，保留安全餘裕後的整數兵數。
+  // V342：棍棒兵行軍時間達 2 小時（含）以上時，安全餘裕計算完成後再向上進位至百位。
+  // 僅調整最終派兵數，不影響條頓騎士或其他兵種，也不改變原始戰損／收益公式。
+  const travelInfo=getOasisTravelInfo();
+  const longTravelClubRounding=u.k==="club1" && !!travelInfo && travelInfo.hours>=2;
+  if(longTravelClubRounding) finalN=Math.ceil(finalN/100)*100;
   const e=evaluateSingleOasisUnit(beasts,u,finalN);
-  return e?{u,n:finalN,e,safe:true,rawN:lo,safetyMargin}:null;
+  return e?{u,n:finalN,e,safe:true,rawN:lo,safetyMargin,longTravelClubRounding}:null;
 }
 function findBestOasisPlan(){
   const beasts=oasisReadBeastData();
@@ -3732,7 +3736,7 @@ window.calcOasis = function(){
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=plan.safetyReason?`429份棍棒兵戰報校準｜${(Number((plan.safetyReason.match(/實戰傷亡率 ([0-9.]+)%/)||[])[1]||0)).toFixed(2)}% 實戰傷亡率`:"實戰資料校準";
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px;line-height:1.55">安全餘裕：<b>${(plan.safetyMargin*100).toFixed(0)}%</b>｜${compactCalibration}${plans.some(p=>p.tkOver2000Fallback)?'<br>條頓騎士超過 2,000 隻，改採 1/4 安全線。':''}<br>${compactTravel}<br>智能平衡｜僅計英雄資源，不計一般掠奪｜實戰安全線：${fmt(p1.e.maxLoss)}｜英雄收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}</div><div class="small" style="margin-top:7px;line-height:1.55">安全餘裕：<b>${(plan.safetyMargin*100).toFixed(0)}%</b>｜${compactCalibration}${plans.some(p=>p.tkOver2000Fallback)?'<br>條頓騎士超過 2,000 隻，改採 1/4 安全線。':''}${plans.some(p=>p.longTravelClubRounding)?'<br>棍棒兵行軍達 2 小時以上，最終兵數已自動向上進位至百位。':''}<br>${compactTravel}<br>智能平衡｜僅計英雄資源，不計一般掠奪｜實戰安全線：${fmt(p1.e.maxLoss)}｜英雄收益：${fmt(p1.e.expectedRewardTotal)}</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>openTravianSendPage(plans[Number(btn.dataset.plan)]);});
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
