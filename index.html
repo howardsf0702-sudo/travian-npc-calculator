@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V294｜HowardSN</title>
+<title>Travian 工具箱 V295｜電腦主控同步版｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1310,18 +1310,6 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
   </div>
 </header>
 
-<div id="v288-cloud-bar">
-  <strong>☁️ 雲端同步</strong>
-  <span id="v288-account-label">尚未登入</span>
-  <button id="v288-login-open" type="button">登入 / 註冊</button>
-  <button id="v288-push" type="button" disabled>上傳本機資料</button>
-  <button id="v288-pull" type="button" disabled>下載雲端資料</button>
-  <button id="v288-logout" type="button" disabled>登出</button>
-  <div id="v288-cloud-status">登入後會自動同步；第一次使用時，請先確認兩台裝置資料一致。</div>
-  <button id="v291-primary-init" type="button" style="display:none;background:#8a542e;border-color:#d39a68;color:#fff">以這台電腦為主初始化（先備份雲端）</button>
-  <button id="v294-cloud-primary" type="button" style="display:none;background:#176b57;border-color:#54b99b;color:#fff">以雲端資料更新這台裝置（先備份本機）</button>
-</div>
-
 <section class="tt-command" id="ttCommandCenter" aria-label="戰況總覽">
   <div class="tt-command-head">
     <div>
@@ -1388,11 +1376,22 @@ body.light-mode #v288-auth-card p{color:#526d82}
 body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color:#c4d8e7}
 </style>
 
+<div id="v288-cloud-bar">
+  <strong>☁️ 雲端同步</strong>
+  <span id="v288-account-label">尚未登入</span>
+  <button id="v288-login-open" type="button">登入 / 註冊</button>
+  <button id="v288-push" type="button" disabled>上傳電腦主資料</button>
+  <button id="v288-pull" type="button" disabled>下載雲端資料</button>
+  <button id="v288-logout" type="button" disabled>登出</button>
+  <div id="v288-cloud-status">電腦為主控端；手機／平板只從雲端讀取。</div>
+  <button id="v291-primary-init" type="button" style="display:none;background:#8a542e;border-color:#d39a68;color:#fff">以這台電腦為主初始化（先備份雲端）</button>
+  <button id="v294-cloud-primary" type="button" style="display:none;background:#176b57;border-color:#54b99b;color:#fff">以雲端資料更新這台裝置（先備份本機）</button>
+</div>
 
 <div id="v288-auth-modal" role="dialog" aria-modal="true" aria-label="Supabase 登入">
  <div id="v288-auth-card">
   <h2>☁️ Travian Toolkit 雲端登入</h2>
-  <p>使用你在 Supabase Auth 建立的 Email 帳號。登入後可自動同步個人資料，也可手動上傳或下載。</p>
+  <p>使用你在 Supabase Auth 建立的 Email 帳號。電腦為主控端；手機／平板只讀取雲端資料，不會反向覆蓋電腦。</p>
   <input id="v288-email" type="email" autocomplete="username" placeholder="Email">
   <input id="v288-password" type="password" autocomplete="current-password" placeholder="密碼">
   <div class="v288-actions">
@@ -1412,6 +1411,9 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  const SUPABASE_URL = 'https://vfyogsyitqgfsrlfqnnj.supabase.co';
  const SUPABASE_ANON_KEY = 'sb_publishable_jLz4ik9M70OB5oxCzn-OLA_R-84-9KM';
  const TABLE = 'toolkit_sync_data';
+ // V295：電腦為唯一主控端；手機／平板只讀取雲端，不回傳覆蓋主資料。
+ const IS_MOBILE_READER = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
  const $ = id => document.getElementById(id);
  const client = window.supabase && window.supabase.createClient
    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -1443,16 +1445,17 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  const setBusy = value => {
    busy=value;
    ['v288-push','v288-pull','v288-signin','v288-signup'].forEach(id=>{
-     const el=$(id); if(el)el.disabled=value || (id==='v288-push'||id==='v288-pull')&&!activeUser;
+     const el=$(id); if(el)el.disabled=value || (id==='v288-push'&&IS_MOBILE_READER) || ((id==='v288-push'||id==='v288-pull')&&!activeUser);
    });
  };
  const setSession = session => {
    activeUser=session?.user||null;
    $('v288-account-label').textContent=activeUser ? '已登入：'+activeUser.email : '尚未登入';
    $('v288-login-open').style.display=activeUser?'none':'inline-block';
-   $('v288-push').disabled=!activeUser||busy;
+   $('v288-push').disabled=!activeUser||busy||IS_MOBILE_READER;
    $('v288-pull').disabled=!activeUser||busy;
    $('v288-logout').disabled=!activeUser||busy;
+   if(IS_MOBILE_READER && $('v288-push'))$('v288-push').title='手機為唯讀端，資料只從電腦雲端下載';
  };
  const openModal=()=>{$('v288-auth-modal').style.display='flex';authMessage('');};
  const closeModal=()=>{$('v288-auth-modal').style.display='none';};
@@ -1493,7 +1496,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  async function fetchCloudRows(){const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id);if(error)throw error;return data||[];}
  function setBaseline(key,value,updatedAt){const meta=readMeta();meta[key]={updated_at:updatedAt||stamp(),snapshot:stable(value)};writeMeta(meta);}
  async function autoPushKey(key){
-   if(!client||!activeUser||applyingCloud||!key||!key.startsWith('travian')||key===META_KEY)return;
+   if(IS_MOBILE_READER||!client||!activeUser||applyingCloud||!key||!key.startsWith('travian')||key===META_KEY)return;
    if(key==='travian_oasis_battle_database_v1') await refreshBattleCacheFromIndexedDB();
    const current=localValue(key);if(!current.exists)return;
    const meta=readMeta(),base=meta[key];
@@ -1520,7 +1523,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    conflicts.delete(key);dirtyKeys.delete(key);
    status('✓ 自動同步完成 · '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
  }
- function queueAutoPush(key){if(applyingCloud||!activeUser||!key||!key.startsWith('travian')||key===META_KEY)return;dirtyKeys.add(key);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{for(const k of [...dirtyKeys]){try{await autoPushKey(k);}catch(e){status('自動同步失敗：'+(e.message||e),true);}}},1400);}
+ function queueAutoPush(key){if(IS_MOBILE_READER||applyingCloud||!activeUser||!key||!key.startsWith('travian')||key===META_KEY)return;dirtyKeys.add(key);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{for(const k of [...dirtyKeys]){try{await autoPushKey(k);}catch(e){status('自動同步失敗：'+(e.message||e),true);}}},1400);}
  // V293：IndexedDB 是戰報主資料庫。戰報寫入交易完成後，由主資料庫通知雲端同步。
  window.__travianCloudSyncBattleDb = function(records){
    if(!Array.isArray(records)) return;
@@ -1555,50 +1558,50 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  }
  async function reconcileCloudRows(rows,initial=false){
    const meta=readMeta();let pulled=0,uploaded=0;const remoteKeys=new Set();
+   // 手機／平板：只接受雲端版本。即使本機有不同資料，也先保留本機備份（不回傳雲端）。
+   if(IS_MOBILE_READER){
+     for(const row of rows){
+       const key=row.data_key;
+       if(!key||!key.startsWith('travian')||key===META_KEY)continue;
+       remoteKeys.add(key);
+       const cur=localValue(key),remoteSnapshot=stable(row.payload);
+       if(!cur.exists||cur.snapshot!==remoteSnapshot){
+         await applyCloudValue(key,row.payload);
+         pulled++;
+       }
+       meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
+       conflicts.delete(key);
+     }
+     writeMeta(meta);
+     conflicts.clear();
+     const now=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+     status('✓ 手機唯讀同步完成 · 從電腦雲端更新 '+pulled+' 組資料 · '+now);
+     return;
+   }
+
+   // 電腦主控端：本機有資料時一律以本機為準；雲端缺少的資料則補回本機。
    for(const row of rows){
      const key=row.data_key;
      if(!key||!key.startsWith('travian')||key===META_KEY)continue;
      remoteKeys.add(key);
-     const cur=localValue(key),base=meta[key],remoteSnapshot=stable(row.payload);
+     const cur=localValue(key),remoteSnapshot=stable(row.payload);
      if(!cur.exists){
        await applyCloudValue(key,row.payload);
        meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
        conflicts.delete(key);pulled++;continue;
      }
-     if(cur.snapshot===remoteSnapshot){
-       meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
-       conflicts.delete(key);continue;
-     }
-     if(!base){
-       conflicts.add(key);
-       continue;
-     }
-     const localChanged=cur.snapshot!==base.snapshot;
-     const remoteChanged=row.updated_at!==base.updated_at;
-     if(localChanged && remoteChanged){
-       conflicts.add(key);
-       continue;
-     }
-     if(localChanged && !remoteChanged){
+     if(cur.snapshot!==remoteSnapshot){
        const updatedAt=stamp();
        await upsertKey(key,cur.value,updatedAt);
        meta[key]={updated_at:updatedAt,snapshot:cur.snapshot};
        conflicts.delete(key);uploaded++;continue;
      }
-     if(!localChanged && remoteChanged){
-       await applyCloudValue(key,row.payload);
-       meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
-       conflicts.delete(key);pulled++;continue;
-     }
-     // Neither side changed from the last common baseline.
      meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
      conflicts.delete(key);
    }
    for(const key of allLocalKeys()){
      if(remoteKeys.has(key))continue;
      const cur=localValue(key);if(!cur.exists)continue;
-     const base=meta[key];
-     if(base && cur.snapshot===base.snapshot)continue;
      const updatedAt=stamp();
      await upsertKey(key,cur.value,updatedAt);
      meta[key]={updated_at:updatedAt,snapshot:cur.snapshot};
@@ -1606,8 +1609,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    }
    writeMeta(meta);
    const now=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-   if(conflicts.size)status('⚠ 自動同步完成，但有 '+conflicts.size+' 組資料確實在兩邊都有修改；已保留兩邊版本，請先處理衝突。',true);
-   else status('✓ 自動同步完成 · 補下載 '+pulled+' 組、上傳 '+uploaded+' 組 · '+now);
+   status('✓ 電腦主控同步完成 · 上傳 '+uploaded+' 組、補下載 '+pulled+' 組 · '+now);
  }
  async function initializeThisDeviceFromCloud(){
    if(!client||!activeUser||busy)return;
@@ -1644,11 +1646,42 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  }
  async function bootstrapSync(){
    if(!client||!activeUser)return;
-   try{await refreshBattleCacheFromIndexedDB();const rows=await fetchCloudRows();if(!rows.length){status('雲端尚無資料，正在上傳這台裝置的資料…');for(const key of allLocalKeys()){const cur=localValue(key);if(cur.exists){await upsertKey(key,cur.value);setBaseline(key,cur.value,stamp());}}status('✓ 首次雲端同步完成。');}
-     else await reconcileCloudRows(rows,true);
+   try{
+     const rows=await fetchCloudRows();
+     if(IS_MOBILE_READER){
+       if(!rows.length){
+         status('手機唯讀模式：雲端目前沒有主控電腦資料。請先在家裡電腦登入並上傳。',true);
+       }else{
+         await reconcileCloudRows(rows,true);
+       }
+     }else{
+       await refreshBattleCacheFromIndexedDB();
+       const freshRows=rows.length?rows:await fetchCloudRows();
+       if(!freshRows.length){
+         status('電腦主控端：雲端尚無資料，正在首次上傳本機資料…');
+         for(const key of allLocalKeys()){
+           const cur=localValue(key);
+           if(cur.exists){const updatedAt=await upsertKey(key,cur.value);setBaseline(key,cur.value,updatedAt);}
+         }
+         status('✓ 電腦主控端首次上傳完成。');
+       }else{
+         await reconcileCloudRows(freshRows,true);
+       }
+     }
    }catch(e){status('自動同步啟動失敗：'+(e.message||e),true);}
    if(pollTimer)clearInterval(pollTimer);
-   pollTimer=setInterval(async()=>{if(!activeUser||busy)return;try{await refreshBattleCacheFromIndexedDB();const rows=await fetchCloudRows();await reconcileCloudRows(rows,false);}catch(e){status('雲端檢查失敗：'+(e.message||e),true);}},30000);
+   pollTimer=setInterval(async()=>{
+     if(!activeUser||busy)return;
+     try{
+       const rows=await fetchCloudRows();
+       if(IS_MOBILE_READER){
+         if(rows.length)await reconcileCloudRows(rows,false);
+       }else{
+         await refreshBattleCacheFromIndexedDB();
+         await reconcileCloudRows(rows,false);
+       }
+     }catch(e){status('雲端檢查失敗：'+(e.message||e),true);}
+   },30000);
  }
  // One-time, user-confirmed initialization: preserve every existing cloud row under
  // a non-toolkit backup key, then make this device's local Travian keys canonical.
@@ -1775,7 +1808,8 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    if(data.session){setSession(data.session);closeModal();}
  });
  $('v288-push').addEventListener('click',()=>{
-   if(confirm('將這台裝置目前的 Travian 資料上傳到雲端。同名資料會以本機版本取代雲端版本。確定嗎？'))uploadAll();
+   if(IS_MOBILE_READER){status('手機是唯讀端，不能上傳覆蓋電腦主資料。',true);return;}
+   if(confirm('將這台電腦目前的 Travian 資料上傳到雲端，作為所有裝置的主版本。確定嗎？'))uploadAll();
  });
  $('v288-pull').addEventListener('click',downloadAll);
  $('v291-primary-init').addEventListener('click',initializeThisDeviceAsPrimary);
@@ -1791,7 +1825,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 </script>
 
 
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V294</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V295</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 
 <div class="tool-page" id="playerProfilePage">
