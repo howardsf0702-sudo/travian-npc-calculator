@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V356｜混合方案最低可行兵量與安全餘裕｜HowardSN</title>
+<title>Travian 工具箱 V358｜全方案 50 隻進位安全緩衝｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -2130,7 +2130,7 @@ body:not(.light-mode) button.tool-tab {
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V356</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V358</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -2776,22 +2776,15 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 </select>
 </div>
 <div class="oasis-safety-control" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:rgba(148,163,184,.10)">
-  <label for="oasisSafetyMode" style="font-weight:800">🛡️ 安全餘裕（試用）</label>
-  <select id="oasisSafetyMode" style="min-height:36px;min-width:140px;padding:6px 10px;border-radius:8px">
-    <option value="auto" selected>自動判斷</option>
-    <option value="0.03">3%（效率優先）</option>
-    <option value="0.05">5%（平衡）</option>
-    <option value="0.08">8%（保守）</option>
-    <option value="0.10">10%（高安全）</option>
-  </select>
-  <span class="small" style="flex:1;min-width:180px">自動模式依初始野怪數量、種類與 CW Laser 行軍時間調整；不改動原始戰鬥力與收益公式。</span>
+  <b>🛡️ 全方案安全緩衝：兵數各自向上進位至 50 的倍數</b>
+  <span class="small" style="flex:1;min-width:180px">方案 1、2、3 統一採用固定 50 隻進位，不再使用百分比或行軍時間安全餘裕；進位後重新檢查各方案的基本安全門檻。</span>
 </div>
 <div class="oasis-data-basis" role="note" aria-label="清野實戰校準資料">
   <span class="oasis-data-basis-icon">📊</span>
   <span><strong>實戰校準資料</strong>：662 份有效戰報
     <span class="oasis-data-basis-detail">棍棒兵 429 份・條頓騎士 233 份</span>
     <span class="oasis-data-basis-muted">原始資料庫 670 份；排除 3 份其他兵種及 5 份混合兵種。</span>
-    <span class="oasis-data-basis-muted">V356：第三混合方案以最低可行兵量為目標，先確認能獲勝且總死亡成本不超過英雄獎勵總額的 1/4，再增加行軍安全餘裕；不追求零傷亡、不限制 TK 陣亡數。防禦力採官方實測加權公式，混合傷亡分配仍需以實戰戰報持續校準。</span>
+    <span class="oasis-data-basis-muted">V358：第三混合方案先找最低可行兵量，再將棍棒兵與 TK 分別向上進位至 50 的倍數作為安全緩衝；進位後重新確認總死亡成本不超過英雄獎勵總額的 1/4。不追求零傷亡、不限制 TK 陣亡數。防禦力採官方實測加權公式，混合傷亡分配仍需以實戰戰報持續校準。</span>
   </span>
 </div>
 <div class="oasis-topflow">
@@ -3621,13 +3614,10 @@ function evaluateMixedOasisUnit(beasts,clubswingers,teutonicKnights){
 
 function findBestMixedOasisPlan(beasts){
   if(oasisSelectedTribe()!=="germanic")return null;
-  const clubSafety=getOasisSafetyMargin(beasts,"club1");
-  const knightSafety=getOasisSafetyMargin(beasts,"knight1");
-  const safetyMargin=Math.max(clubSafety.margin,knightSafety.margin);
 
-  // V355：先找「最低可行兵量」，再額外套用行軍安全餘裕。
-  // 基本門檻只有兩項：必須獲勝，且總陣亡成本 <= 英雄獎勵總額的 1/4。
-  // 不追求零傷亡，也不限制 TK 陣亡數。
+  // V358：混合方案不再套用百分比／行軍時間安全餘裕。
+  // 先找符合「勝利＋總死亡成本 <= 英雄獎勵總額 1/4」的最低兵量，
+  // 再將棍棒兵與 TK 各自向上進位至 50 的倍數，作為簡單安全緩衝。
   const maxTotal=20000;
   const isSafe=(e)=>!!(e&&e.win&&e.deathCost<=e.maxLoss);
   let bestBase=null;
@@ -3639,34 +3629,29 @@ function findBestMixedOasisPlan(beasts){
       const rawT=Math.max(1,total-rawC);
       const e=evaluateMixedOasisUnit(beasts,rawC,rawT);
       if(!isSafe(e))continue;
-
-      const candidate={
-        rawC,rawT,rawTotal:rawC+rawT,e,
-        baseNet:e.expectedRewardTotal-e.deathCost,
-        baseDeathCost:e.deathCost
-      };
-      if(!bestBase ||
-         candidate.rawTotal<bestBase.rawTotal ||
+      const candidate={rawC,rawT,rawTotal:rawC+rawT,e,baseDeathCost:e.deathCost};
+      if(!bestBase || candidate.rawTotal<bestBase.rawTotal ||
          (candidate.rawTotal===bestBase.rawTotal && candidate.baseDeathCost<bestBase.baseDeathCost) ||
          (candidate.rawTotal===bestBase.rawTotal && candidate.baseDeathCost===bestBase.baseDeathCost && candidate.rawC<bestBase.rawC)){
         bestBase=candidate;
       }
-      // 此比例下已找到最少可行兵量，不必再往上測。
       break;
     }
   }
   if(!bestBase)return null;
 
-  // 在最低可行基礎兵量上，分別對兩種兵套用相同的行軍安全餘裕。
-  let C=Math.max(1,Math.ceil(bestBase.rawC*(1+safetyMargin)));
-  let T=Math.max(1,Math.ceil(bestBase.rawT*(1+safetyMargin)));
+  // 兩種兵分別向上進位到 50 的倍數；不使用原本的百分比安全餘裕。
+  const roundUp50=n=>Math.max(50,Math.ceil(n/50)*50);
+  let C=roundUp50(bestBase.rawC);
+  let T=roundUp50(bestBase.rawT);
   let e=evaluateMixedOasisUnit(beasts,C,T);
 
-  // 若整數進位後仍未符合門檻，逐步補兵；不以零傷亡作為目標。
+  // 進位後重新驗證 1/4 門檻；若因混合比例改變而不符合，
+  // 每次增加 50 隻，優先補足相對於基礎比例較不足的兵種。
   let guard=0;
-  while(!isSafe(e)&&C+T<maxTotal&&guard++<maxTotal){
-    if(C/(C+T)<bestBase.rawC/bestBase.rawTotal)C++;
-    else T++;
+  while(!isSafe(e)&&C+T<maxTotal&&guard++<maxTotal/50){
+    if(C/(C+T)<bestBase.rawC/bestBase.rawTotal)C+=50;
+    else T+=50;
     e=evaluateMixedOasisUnit(beasts,C,T);
   }
   if(!isSafe(e))return null;
@@ -3678,14 +3663,14 @@ function findBestMixedOasisPlan(beasts){
     u:{k:"mixed",n:"棍棒兵＋條頓騎士"},n:C+T,e,
     clubswingers:C,teutonicKnights:T,
     rawN:bestBase.rawTotal,rawClubswingers:bestBase.rawC,rawTeutonicKnights:bestBase.rawT,
-    safetyMargin,
-    safetyReason:`先找最低符合兵量，再加安全餘裕：棍棒 ${clubSafety.reason}；TK ${knightSafety.reason}`,
-    safetyConfidence:clubSafety.confidence==="低"||knightSafety.confidence==="低"?"低":(clubSafety.confidence==="中"||knightSafety.confidence==="中"?"中":"高"),
+    safetyMargin:0,
+    safetyReason:`基礎需求 棍棒 ${bestBase.rawC}、TK ${bestBase.rawT}；兩種兵各自向上進位至 50 的倍數`,
+    safetyConfidence:"固定進位",
     net,ratio,sendCost:e.sendCost
   };
-  best.travelInfo=clubSafety.travel||knightSafety.travel;
+  best.travelInfo=getOasisTravelInfo();
   best.searchRatios=33;
-  best.lossAllocationNote="先找出能獲勝且總陣亡成本不超過英雄獎勵 1/4 的最低兵量，再加行軍安全餘裕；不追求零傷亡、不卡 TK 陣亡數。混合傷亡分配仍待實戰校準。";
+  best.lossAllocationNote=`最低可行基礎兵量：棍棒 ${bestBase.rawC}、TK ${bestBase.rawT}；建議派兵分別進位至 50 的倍數：棍棒 ${C}、TK ${T}。已重新驗證總死亡成本不超過英雄獎勵 1/4；混合傷亡分配仍待實戰校準。`;
   return best;
 }
 
@@ -3774,116 +3759,47 @@ function getOasisSafetyMargin(beasts,unitKey){
 }
 function findMinimumSafeForUnitStrict(beasts,u,safetyMargin){
   const minOasis=u.minOasis||1;
+  const roundUp50=n=>Math.max(50,Math.ceil(n/50)*50);
+  const isSafe=e=>!!(e&&e.win&&(u.k==="knight1"?e.deathCount<=1:e.deathCost<=e.maxLoss));
 
-  // 條頓騎士：因單隻成本很高，改以「預估最多 1 隻死亡」作為主要派兵條件。
-  // 目標優先找出「剛好預估死 1 隻」的派兵量；若模型沒有 1 隻死亡的整數區間，
-  // 則退回「最多 1 隻」的最小獲勝兵力。
-  if(u.k==="knight1"){
-    let lo=minOasis,hi=Math.max(1,minOasis);
-    while(hi<200000){
-      const e=evaluateSingleOasisUnit(beasts,u,hi);
-      if(e&&e.win&&e.deathCount<=1)break;
-      hi*=2;
-    }
-    if(hi>200000)return null;
-
-    // 先找第一個「獲勝且最多死 1 隻」的數量。
-    while(lo<hi){
-      const mid=Math.floor((lo+hi)/2);
-      const e=evaluateSingleOasisUnit(beasts,u,mid);
-      if(e&&e.win&&e.deathCount<=1)hi=mid;
-      else lo=mid+1;
-    }
-
-    let finalN=lo;
-    let e=evaluateSingleOasisUnit(beasts,u,finalN);
-
-    // V263：若「最多預估陣亡 1 隻」需要超過 2,000 隻條頓騎士，
-    // 改採與棍棒兵相同的 1/4 安全線（獲勝且死傷成本不超過英雄直接收益的 1/4），
-    // 避免為了把預估陣亡壓到 1 隻而派出過量昂貴騎兵。
-    if(finalN>2000){
-      let qLo=minOasis,qHi=finalN;
-      while(qLo<qHi){
-        const mid=Math.floor((qLo+qHi)/2);
-        const test=evaluateSingleOasisUnit(beasts,u,mid);
-        if(test&&test.win&&test.deathCost<=test.maxLoss)qHi=mid;
-        else qLo=mid+1;
-      }
-      const quarterBase=qLo;
-      const quarterBuffered=Math.max(minOasis,Math.ceil(quarterBase*(1+safetyMargin)));
-      const quarterEval=evaluateSingleOasisUnit(beasts,u,quarterBuffered);
-      if(quarterEval&&quarterEval.win&&quarterEval.deathCost<=quarterEval.maxLoss){
-        return {u,n:quarterBuffered,e:quarterEval,safe:true,rawN:quarterBase,safetyMargin,
-          oneDeathTarget:false,quarterSafetyTarget:true,tkOver2000Fallback:true};
-      }
-      const quarterBaseEval=evaluateSingleOasisUnit(beasts,u,quarterBase);
-      if(quarterBaseEval&&quarterBaseEval.win&&quarterBaseEval.deathCost<=quarterBaseEval.maxLoss){
-        return {u,n:quarterBase,e:quarterBaseEval,safe:true,rawN:quarterBase,safetyMargin,
-          oneDeathTarget:false,quarterSafetyTarget:true,tkOver2000Fallback:true};
-      }
-    }
-
-    // 如果這個臨界點已經是 0 死，往下找「最後一個仍能獲勝且剛好死 1 隻」的點。
-    if(e&&e.deathCount===0){
-      let left=minOasis,right=finalN-1,best=-1;
-      while(left<=right){
-        const mid=Math.floor((left+right)/2);
-        const test=evaluateSingleOasisUnit(beasts,u,mid);
-        if(test&&test.win&&test.deathCount>=1){
-          if(test.deathCount===1)best=mid;
-          left=mid+1;
-        }else{
-          right=mid-1;
-        }
-      }
-      if(best>=minOasis){
-        finalN=best;
-        e=evaluateSingleOasisUnit(beasts,u,finalN);
-      }
-    }
-
-    const exactOne=e&&e.deathCount===1;
-    const baseN=finalN;
-    const bufferedN=Math.max(minOasis,Math.ceil(baseN*(1+safetyMargin)));
-    const bufferedEval=evaluateSingleOasisUnit(beasts,u,bufferedN);
-    // 條頓騎士仍遵守最多預估陣亡 1 隻的原始硬限制；若加成突破限制，就退回原安全數量。
-    if(bufferedEval&&bufferedEval.win&&bufferedEval.deathCount<=1){
-      finalN=bufferedN;e=bufferedEval;
-    }
-    return e?{u,n:finalN,e,safe:true,rawN:baseN,safetyMargin,oneDeathTarget:true,exactOneDeath:e.deathCount===1}:null;
-  }
-
-  // 棍棒兵維持原本安全線與死傷成本限制，額外緩衝改為可調整的動態安全餘裕。
+  // 先找原本的最低可行兵量，再向上進位至 50 的倍數。
+  // 棍棒兵維持「兵損成本 <= 英雄獎勵 1/4」；TK 維持原本「最多預估陣亡 1 隻」標準。
   let lo=minOasis,hi=Math.max(1,minOasis);
   while(hi<200000){
     const e=evaluateSingleOasisUnit(beasts,u,hi);
-    if(e&&e.win&&e.deathCost<=e.maxLoss)break;
+    if(isSafe(e))break;
     hi*=2;
   }
   if(hi>200000)return null;
   while(lo<hi){
     const mid=Math.floor((lo+hi)/2);
-    const e=evaluateSingleOasisUnit(beasts,u,mid);
-    if(e&&e.win&&e.deathCost<=e.maxLoss)hi=mid;
+    if(isSafe(evaluateSingleOasisUnit(beasts,u,mid)))hi=mid;
     else lo=mid+1;
   }
-  const bufferedN=Math.max(minOasis,Math.ceil(lo*(1+safetyMargin)));
-  let finalN=bufferedN;
-  // V346：棍棒兵行軍時間達 1.5 小時（含）以上時，安全餘裕計算完成後再向上進位至百位。
-  // 僅調整最終派兵數，不影響條頓騎士或其他兵種，也不改變原始戰損／收益公式。
-  const travelInfo=getOasisTravelInfo();
-  const longTravelClubRounding=u.k==="club1" && !!travelInfo && travelInfo.hours>=1.5;
-  if(longTravelClubRounding) finalN=Math.ceil(finalN/100)*100;
-  const e=evaluateSingleOasisUnit(beasts,u,finalN);
-  return e?{u,n:finalN,e,safe:true,rawN:lo,safetyMargin,longTravelClubRounding}:null;
+
+  const baseN=lo;
+  let finalN=roundUp50(baseN);
+  let e=evaluateSingleOasisUnit(beasts,u,finalN);
+  let guard=0;
+  // 進位後重新驗證。若未達原本門檻，每次再增加 50 隻，直到符合。
+  while(!isSafe(e)&&finalN<200000&&guard++<4000){
+    finalN+=50;
+    e=evaluateSingleOasisUnit(beasts,u,finalN);
+  }
+  if(!isSafe(e))return null;
+  return {
+    u,n:finalN,e,safe:true,rawN:baseN,
+    safetyMargin:0,roundingSafety:true,roundingStep:50,
+    oneDeathTarget:u.k==="knight1",exactOneDeath:u.k==="knight1"&&e.deathCount===1,
+    tkOver2000Fallback:u.k==="knight1"&&baseN>2000
+  };
 }
 
 function findMinimumSafeForUnit(beasts,u,safetyMargin){
-  const safe=findMinimumSafeForUnitStrict(beasts,u,safetyMargin);
+  const safe=findMinimumSafeForUnitStrict(beasts,u,0);
   if(safe)return safe;
 
-  // V350：嚴格安全線找不到方案時，仍找出「最低可獲勝兵量」作為參考。
-  // 此方案只供比較，不視為安全方案，也不提供直接派兵按鈕。
+  // 若原本安全門檻找不到方案，仍顯示最低可獲勝兵量供比較；同樣採 50 隻進位。
   const minN=u.minOasis||1;
   let lo=minN,hi=Math.max(1,minN),found=false;
   while(hi<=200000){
@@ -3898,45 +3814,36 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
     if(e&&e.win)hi=mid;
     else lo=mid+1;
   }
-
   const baseN=lo;
-  let finalN=Math.max(minN,Math.ceil(baseN*(1+safetyMargin)));
-  const travelInfo=getOasisTravelInfo();
-  const longTravelClubRounding=u.k==="club1"&&!!travelInfo&&travelInfo.hours>=1.5;
-  if(longTravelClubRounding)finalN=Math.ceil(finalN/100)*100;
-  let e=evaluateSingleOasisUnit(beasts,u,finalN);
-  if(!e||!e.win){finalN=baseN;e=evaluateSingleOasisUnit(beasts,u,finalN);}
+  const finalN=Math.max(50,Math.ceil(baseN/50)*50);
+  const e=evaluateSingleOasisUnit(beasts,u,finalN)||evaluateSingleOasisUnit(beasts,u,baseN);
   if(!e)return null;
-
   const limit=u.k==="knight1"?1:e.maxLoss;
   const actual=u.k==="knight1"?e.deathCount:e.deathCost;
   const excess=Math.max(0,actual-limit);
-  const unitSafety=getOasisSafetyMargin(beasts,u.k);
   return {
-    u,n:finalN,e,safe:false,unsafe:true,rawN:baseN,safetyMargin,
-    longTravelClubRounding,
+    u,n:e.troopCount,e,safe:false,unsafe:true,rawN:baseN,safetyMargin:0,
+    roundingSafety:true,roundingStep:50,
     safetyLimit:limit,safetyActual:actual,safetyExcess:excess,
     safetyUnit:u.k==="knight1"?"隻陣亡":"資源",
-    safetyReason:unitSafety.reason,
-    safetyConfidence:unitSafety.confidence
+    safetyReason:"最低獲勝兵量已進位至 50 的倍數，但仍未符合原安全門檻"
   };
 }
 
 function findBestOasisPlan(){
   const beasts=oasisReadBeastData();
   const units=oasisAvailableUnits();
-  const safetyInfo=getOasisSafetyMargin(beasts,units[0]?.k);
-  const safetyMargin=safetyInfo.margin;
+  const safetyInfo={travel:getOasisTravelInfo(),reason:"所有方案均採 50 隻進位安全緩衝"};
+  const safetyMargin=0;
   if(!beasts.length)return {error:"請先輸入野怪數量。"};
   if(!units.length)return {error:"目前部族沒有可用的兩種攻擊兵種資料。"};
 
   const plans=units.map(u=>{
-    const unitSafety=getOasisSafetyMargin(beasts,u.k);
-    const plan=findMinimumSafeForUnit(beasts,u,unitSafety.margin);
-    if(plan){plan.safetyReason=unitSafety.reason;plan.safetyConfidence=unitSafety.confidence;}
+    const plan=findMinimumSafeForUnit(beasts,u,0);
+    if(plan)plan.safetyReason="基礎最低需求向上進位至 50 的倍數，並重新驗證原安全門檻";
     return plan;
   });
-  // 第三方案僅限日耳曼人：採用已實測的混合防禦力公式，並套用較高的雙兵種／行軍安全餘裕。
+  // 第三方案僅限日耳曼人：採用已實測的混合防禦力公式，兩種兵各自向上進位至 50 的倍數。
   const mixedPlan=findBestMixedOasisPlan(beasts);
   const allPlans=[...plans,mixedPlan];
   if(!allPlans.some(Boolean))return {error:"搜尋上限內找不到可獲勝的派兵數量。"};
@@ -3979,11 +3886,11 @@ window.calcOasis = function(){
     <div class="oasis-plan-stat"><div class="k">士兵陣亡成本</div><div class="v">${fmt(p.e.deathCost)}</div></div>
     <div class="oasis-plan-stat"><div class="k">淨資源</div><div class="v">${fmt(p.e.expectedRewardTotal-p.e.deathCost)}</div></div>
     <div class="oasis-plan-stat"><div class="k">收益／兵損比</div><div class="v">${p.e.deathCost>0?(p.e.expectedRewardTotal/p.e.deathCost).toFixed(2)+' 倍':'∞'}</div></div>
-  </div>${p.mixed?`<div class="small" style="margin:4px 0 8px;line-height:1.5">預估陣亡：棍棒 ${fmt(p.e.clubDeaths)}、TK ${fmt(p.e.knightDeaths)}｜攻擊力 ${fmt(p.e.attack)}｜防禦力 ${fmt(p.e.def)}<br>行軍安全餘裕 ${(p.safetyMargin*100).toFixed(1)}%｜${p.lossAllocationNote}</div><button type="button" class="oasis-send-link" data-plan="${idx}">🧪 開啟混合派兵測試</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${p.u.k==="knight1"?fmt(p.e.deathCount)+" 隻":"成本 "+fmt(p.e.deathCost)}｜安全上限：${p.u.k==="knight1"?"最多 1 隻":"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${p.u.k==="knight1"?fmt(p.safetyExcess)+" 隻":"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${label}：${idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量'}</div>`;
+  </div>${p.mixed?`<div class="small" style="margin:4px 0 8px;line-height:1.5">預估陣亡：棍棒 ${fmt(p.e.clubDeaths)}、TK ${fmt(p.e.knightDeaths)}｜攻擊力 ${fmt(p.e.attack)}｜防禦力 ${fmt(p.e.def)}<br>棍棒與 TK 各自以 50 隻進位｜${p.lossAllocationNote}</div><button type="button" class="oasis-send-link" data-plan="${idx}">🧪 開啟混合派兵測試</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${p.u.k==="knight1"?fmt(p.e.deathCount)+" 隻":"成本 "+fmt(p.e.deathCost)}｜安全上限：${p.u.k==="knight1"?"最多 1 隻":"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${p.u.k==="knight1"?fmt(p.safetyExcess)+" 隻":"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${label}：${idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量'}</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合實驗）",p3,2)}</div><div class="small" style="margin-top:7px;line-height:1.55">安全餘裕：<b>${(plan.safetyMargin*100).toFixed(0)}%</b>｜${compactCalibration}${plans.filter(Boolean).some(p=>p.tkOver2000Fallback)?'<br>條頓騎士超過 2,000 隻，改採 1/4 安全線。':''}${plans.filter(Boolean).some(p=>p.longTravelClubRounding)?'<br>棍棒兵行軍達 2 小時以上，最終兵數已自動向上進位至百位。':''}<br>${compactTravel}<br>智能平衡｜僅計英雄資源，不計一般掠奪。第三方案為混合實驗預測，實際傷亡請以戰報校準。</div></div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合實驗）",p3,2)}</div><div class="small" style="margin-top:7px;line-height:1.55">統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>｜${compactCalibration}${plans.filter(Boolean).some(p=>p.tkOver2000Fallback)?'<br>條頓騎士採用原本最多陣亡 1 隻的標準。':''}<br>${compactTravel}<br>智能平衡｜僅計英雄資源，不計一般掠奪。第三方案為混合實驗預測，實際傷亡請以戰報校準。</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>{const p=plans[Number(btn.dataset.plan)];if(p&&p.safe)openTravianSendPage(p);};});
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
