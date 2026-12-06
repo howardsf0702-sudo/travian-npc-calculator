@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V303｜安全加固版｜HowardSN</title>
+<title>Travian 工具箱 V304｜戰報即時更新版｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -1344,7 +1344,7 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V303</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V304</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -4935,6 +4935,16 @@ const countryPresets=[
   const save = data => {
     // LocalStorage 暫作即時快取與降級備援；IndexedDB 為主要持久化資料庫。
     localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    // V304：同頁面寫入不會觸發 storage event；戰報解析／刪除後主動刷新儀表板。
+    // 儀表板讀取的是最新 LocalStorage 快取，因此不必等待 IndexedDB 或雲端同步。
+    const refreshDashboard = () => {
+      if(typeof window.__refreshTravianDashboard === 'function') {
+        try { window.__refreshTravianDashboard(); }
+        catch(err) { console.warn('V304 儀表板即時更新失敗',err); }
+      }
+    };
+    if(typeof requestAnimationFrame === 'function') requestAnimationFrame(refreshDashboard);
+    else setTimeout(refreshDashboard,0);
     if(battleDb && idbReady){
       const snapshot=JSON.parse(JSON.stringify(data));
       idbWriteQueue=idbWriteQueue.then(()=>new Promise((resolve,reject)=>{
@@ -6670,7 +6680,7 @@ body.light-mode .oasis-clipboard-paste{
       const payload={
         format:'travian-toolkit-full-backup',
         version:1,
-        appVersion:'V303',
+        appVersion:'V304',
         exportedAt:new Date().toISOString(),
         summary:{localStorageKeys:Object.keys(localData).length,oasisBattleReports:oasisRecords.length},
         localStorage:localData,
