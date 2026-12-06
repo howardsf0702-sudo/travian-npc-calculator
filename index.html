@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V304｜戰報即時更新版｜HowardSN</title>
+<title>Travian 工具箱 V305｜增量雲端同步版｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -1344,7 +1344,7 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V304</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V305</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -1369,6 +1369,7 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
   <button id="v288-logout" type="button" disabled>登出</button>
   <button id="v301-export-all" type="button" style="background:#176b57;border-color:#54b99b;color:#fff">⬇️ 匯出完整備份</button>
   <div id="v288-cloud-status">電腦為主控端；手機／平板只從雲端讀取。</div>
+  <div id="v305-sync-stats" aria-live="polite">📊 今日資料同步：0 次 · 傳輸量約 0 B</div>
 
 <section class="tt-command" id="ttCommandCenter" aria-label="戰況總覽">
   <div class="tt-command-head">
@@ -1421,6 +1422,8 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
 #v288-cloud-bar button{width:auto;min-height:36px;padding:7px 12px;font-size:12px;font-weight:800}
 #v288-cloud-status{flex:1 1 100%;color:#9eb4c8;line-height:1.5}
 #v288-cloud-status:after{content:''}
+#v305-sync-stats{flex:1 1 100%;font-size:11px;line-height:1.5;color:#8fa9bf;padding-top:3px}
+body.light-mode #v305-sync-stats{color:#58748b}
 #v288-auth-modal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:18px}
 #v288-auth-card{width:min(440px,100%);background:#17232e;border:1px solid #42617a;border-radius:16px;padding:18px;color:#eaf3fb;box-shadow:0 18px 60px #0009}
 #v288-auth-card h2{font-size:19px;margin:0 0 8px}
@@ -1482,6 +1485,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  let activeUser = null;
  let busy = false;
  const META_KEY = 'travian_cloud_sync_meta_v291';
+ const STATS_KEY = '_v305_cloud_sync_stats';
  let applyingCloud = false;
  let syncTimer = null;
  let pollTimer = null;
@@ -1490,6 +1494,11 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  const stable = value => JSON.stringify(value);
  const readMeta = () => { try { return JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; } catch(e) { return {}; } };
  const writeMeta = meta => { try { localStorage.setItem(META_KEY,JSON.stringify(meta)); } catch(e) {} };
+ const byteSize = value => { try{return new TextEncoder().encode(typeof value==='string'?value:JSON.stringify(value)).length;}catch(e){return String(value||'').length*2;} };
+ const todayKey = () => new Date().toLocaleDateString('en-CA');
+ function getDailyStats(){const m=readMeta();let x=m[STATS_KEY];if(!x||x.day!==todayKey())x={day:todayKey(),syncs:0,bytes:0,uploads:0,downloads:0};return x;}
+ function renderDailyStats(){const el=$('v305-sync-stats');if(!el)return;const x=getDailyStats();const b=x.bytes;const size=b>=1048576?(b/1048576).toFixed(2)+' MB':b>=1024?(b/1024).toFixed(1)+' KB':b+' B';el.textContent='📊 今日資料同步：'+x.syncs+' 次 · 上傳 '+x.uploads+' 組／下載 '+x.downloads+' 組 · 傳輸量約 '+size+'（含資料與索引估算）';}
+ function recordTransfer(direction,items,bytes){if(!items&&!bytes)return;const m=readMeta(),x=getDailyStats();x.syncs+=items?1:0;x.bytes+=(bytes||0);if(direction==='up')x.uploads+=(items||0);if(direction==='down')x.downloads+=(items||0);m[STATS_KEY]=x;writeMeta(m);renderDailyStats();}
  const localValue = key => { const raw=localStorage.getItem(key); if(raw===null)return {exists:false,value:null,snapshot:null}; try { const value=JSON.parse(raw); return {exists:true,value,snapshot:stable(value)}; } catch(e) { return {exists:true,value:raw,snapshot:stable(raw)}; } };
  const stamp = () => new Date().toISOString();
  const newer = (a,b) => !!a && (!b || Date.parse(a)>Date.parse(b));
@@ -1554,13 +1563,16 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    }
  }
  function allLocalKeys(){const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('travian')&&k!==META_KEY)keys.push(k);}return keys;}
- async function fetchCloudRows(){const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id);if(error)throw error;return data||[];}
+ async function fetchCloudRows(){const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id);if(error)throw error;const rows=data||[];recordTransfer('down',rows.length,byteSize(rows));return rows;}
+ async function fetchCloudIndex(){const {data,error}=await client.from(TABLE).select('data_key,updated_at').eq('user_id',activeUser.id);if(error)throw error;const rows=data||[];recordTransfer(null,0,byteSize(rows));return rows;}
+ async function fetchCloudRowsForKeys(keys){if(!keys.length)return [];const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id).in('data_key',keys);if(error)throw error;const rows=data||[];recordTransfer('down',rows.length,byteSize(rows));return rows;}
  function setBaseline(key,value,updatedAt){const meta=readMeta();meta[key]={updated_at:updatedAt||stamp(),snapshot:stable(value)};writeMeta(meta);}
  async function autoPushKey(key){
    // 電腦是唯一主控端：任何本機資料變更都直接上傳，不再套用雙向衝突判斷。
    if(IS_MOBILE_READER||!client||!activeUser||applyingCloud||!key||!key.startsWith('travian')||key===META_KEY)return;
    if(key==='travian_oasis_battle_database_v1') await refreshBattleCacheFromIndexedDB();
    const current=localValue(key);if(!current.exists)return;
+   const meta=readMeta();if(meta[key]?.snapshot===current.snapshot){dirtyKeys.delete(key);return;}
    const updatedAt=stamp();
    await upsertKey(key,current.value,updatedAt);
    setBaseline(key,current.value,updatedAt);
@@ -1723,12 +1735,18 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    pollTimer=setInterval(async()=>{
      if(!activeUser||busy)return;
      try{
-       const rows=await fetchCloudRows();
+       const indexRows=await fetchCloudIndex();
+       const meta=readMeta();
        if(IS_MOBILE_READER){
+         const changed=indexRows.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY&&(!meta[row.data_key]||meta[row.data_key].updated_at!==row.updated_at)).map(row=>row.data_key);
+         const rows=await fetchCloudRowsForKeys(changed);
          if(rows.length)await reconcileCloudRows(rows,false);
        }else{
          await refreshBattleCacheFromIndexedDB();
-         await reconcileCloudRows(rows,false);
+         const localKeys=new Set(allLocalKeys());
+         const missing=indexRows.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY&&!localKeys.has(row.data_key)).map(row=>row.data_key);
+         const rows=await fetchCloudRowsForKeys(missing);
+         if(rows.length)await reconcileCloudRows(rows,false);
        }
      }catch(e){status('雲端檢查失敗：'+(e.message||e),true);}
    },30000);
@@ -1768,13 +1786,10 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  // Observe toolkit LocalStorage writes so additions/edits sync automatically.
  try{const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage)queueAutoPush(String(key));};}catch(e){}
  async function upsertKey(key,payload,updatedAt=stamp()){
-   const {error}=await client.from(TABLE).upsert({
-     user_id:activeUser.id,
-     data_key:key,
-     payload:payload,
-     updated_at:updatedAt
-   },{onConflict:'user_id,data_key'});
+   const rowPayload={user_id:activeUser.id,data_key:key,payload:payload,updated_at:updatedAt};
+   const {error}=await client.from(TABLE).upsert(rowPayload,{onConflict:'user_id,data_key'});
    if(error)throw error;
+   recordTransfer('up',1,byteSize(rowPayload));
    return updatedAt;
  }
  async function uploadAll(){
@@ -1784,7 +1799,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
      const data=collectLocalData();
      const entries=Object.entries(data);
      if(!entries.length)throw new Error('這台裝置沒有找到可同步的 Travian 資料。');
-     for(const [key,value] of entries){const updatedAt=stamp();await upsertKey(key,value);setBaseline(key,value,updatedAt);}
+     for(const [key,value] of entries){const updatedAt=stamp();await upsertKey(key,value,updatedAt);setBaseline(key,value,updatedAt);}
      status('✓ 上傳完成：'+entries.length+' 組資料已保存至雲端。自動同步已啟用。');
    }catch(e){status('上傳失敗：'+(e.message||e),true);}
    finally{setBusy(false);setSession({user:activeUser});}
@@ -1825,6 +1840,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    finally{setBusy(false);setSession({user:activeUser});}
  }
  async function init(){
+   renderDailyStats();
    if(!client){status('Supabase SDK 載入失敗，請確認網路連線。',true);return;}
    const {data,error}=await client.auth.getSession();
    if(error)status('登入狀態讀取失敗：'+error.message,true);
@@ -6680,7 +6696,7 @@ body.light-mode .oasis-clipboard-paste{
       const payload={
         format:'travian-toolkit-full-backup',
         version:1,
-        appVersion:'V304',
+        appVersion:'V305',
         exportedAt:new Date().toISOString(),
         summary:{localStorageKeys:Object.keys(localData).length,oasisBattleReports:oasisRecords.length},
         localStorage:localData,
