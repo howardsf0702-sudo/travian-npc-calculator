@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V302｜安全加固版｜HowardSN</title>
+<title>Travian 工具箱 V303｜安全加固版｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -1344,7 +1344,7 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V302</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V303</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -1463,7 +1463,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  </div>
 </div>
 
-<!-- V302 security: pin Supabase JS to an exact stable release; review upgrades before changing. -->
+<!-- V303 security: pin Supabase JS to an exact stable release; review upgrades before changing. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script id="v288-cloud-sync-script">
 // V293: IndexedDB-backed oasis battle reports are synchronized after committed writes.
@@ -1839,7 +1839,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    if(!client)return;
    const email=$('v288-email').value.trim(),password=$('v288-password').value;
    if(!email||!password){authMessage('請輸入 Email 和密碼。');return;}
-   // V302：密碼只在本次 Auth 請求中短暫使用，送出前立即清空輸入欄位。
+   // V303：密碼只在本次 Auth 請求中短暫使用，送出前立即清空輸入欄位。
    $('v288-password').value='';
    setBusy(true);
    const {data,error}=await client.auth.signInWithPassword({email,password});
@@ -1852,7 +1852,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    const email=$('v288-email').value.trim(),password=$('v288-password').value;
    if(!email||!password){authMessage('請輸入 Email 和密碼。');return;}
    if(password.length<6){authMessage('密碼至少需要 6 個字元。');return;}
-   // V302：註冊密碼同樣只用於本次 Auth 請求，不保留在頁面輸入欄位。
+   // V303：註冊密碼同樣只用於本次 Auth 請求，不保留在頁面輸入欄位。
    $('v288-password').value='';
    setBusy(true);
    const {data,error}=await client.auth.signUp({email,password});
@@ -5883,26 +5883,26 @@ render();
 .memoir-defender-group+.memoir-defender-group{margin-top:9px;padding-top:9px;border-top:1px solid #34495a}
 .memoir-defender-group-title{font-size:10px;font-weight:900;color:#b7cbd9;margin-bottom:6px}
 </style>
-\n<style id="v231-defender-label-correction">
+<style id="v231-defender-label-correction">
 .memoir-defender-breakdown .memoir-troop-chip b{color:#fff}
 </style>
-\n<style id="v232-defender-troop-mapping-fix">
+<style id="v232-defender-troop-mapping-fix">
 /* V232：依新增戰報校正第二組援軍兵種標籤 */
 </style>
 <style id="v234-defender-parser-note">
 .memoir-defender-group-title{letter-spacing:.1px}
 </style>
-\n<style id="v235-confirmed-roman-defender-labels">
+<style id="v235-confirmed-roman-defender-labels">
 .memoir-defender-group-title{color:#c7dceb}
 </style>
-\n<style id="v236-gaul-reinforcement-labels">
+<style id="v236-gaul-reinforcement-labels">
 .memoir-defender-group-title{color:#c7dceb}
 </style>
-\n<style id="v238-dynamic-oasis-safety">
+<style id="v238-dynamic-oasis-safety">
 .oasis-safety-control{box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
 .oasis-safety-control select{font-weight:800;border:1px solid #94a3b8;background:#fff;color:#1f2937}
 </style>
-\n
+
 <style id="v249-campaign-memoir">
 .memoir-campaign-card{border:1px solid #46627a!important;background:linear-gradient(160deg,#172633,#111b25)!important}
 .memoir-campaign-card .memoir-card-title{color:#ffd36b!important;font-size:15px;font-weight:950;line-height:1.45}
@@ -5977,7 +5977,7 @@ body.light-mode .memoir-wipe-troops{background:#fff6f6}
 <style id="v254-hidden-defender-explanation">
 .memoir-visibility-note{white-space:normal;line-height:1.65;padding:9px 11px;font-size:12px}
 </style>
-\n<style id="v255-victory-celebration">
+<style id="v255-victory-celebration">
 .memoir-total-win-banner{position:relative;overflow:hidden;margin:12px 0 10px;padding:18px 16px 16px;border:1px solid #b28a36;border-radius:13px;background:radial-gradient(ellipse at 82% 8%,rgba(255,211,91,.28),transparent 43%),linear-gradient(135deg,#253b2d 0%,#1b302a 48%,#17252b 100%);box-shadow:inset 0 0 30px rgba(255,205,83,.12),0 5px 18px rgba(0,0,0,.2)}
 .memoir-total-win-banner:after{content:"🏆";position:absolute;right:18px;top:10px;font-size:72px;line-height:1;opacity:.12;transform:rotate(9deg);pointer-events:none}
 .memoir-win-topline{position:relative;z-index:1;color:#ffdc82;font-size:10px;font-weight:1000;letter-spacing:2px}
@@ -6033,7 +6033,7 @@ body.light-mode .memoir-defense-enemy{background:#fff3f3}
 <style id="v263-training-result-scroll">
 #trainResult .train-current-card{scroll-margin-top:18px}
 </style>
-\n
+
 <style id="v264-ui-2-design-system">
 :root{
   --tt-accent:#65baff;
@@ -6362,7 +6362,7 @@ body.light-mode .tt-achievement-card small{color:#70899b}
 .tt-latest{padding:2px 0}
 @media(max-width:600px){.tool-page{scroll-margin-top:10px}.tool-tabs{gap:7px}}
 </style>
-\n
+
 <style id="v274-player-profile-style">
 .player-profile-hero{padding:20px;border:1px solid #42627a;border-radius:18px;background:radial-gradient(circle at 88% 12%,rgba(85,151,195,.25),transparent 32%),linear-gradient(145deg,#1b3549,#101c27);color:#eef7ff;margin-bottom:12px;box-shadow:0 12px 28px rgba(0,0,0,.18)}
 .player-profile-kicker{font-size:9px;letter-spacing:2px;color:#8ecbfa;font-weight:950;margin-bottom:12px}
@@ -6670,7 +6670,7 @@ body.light-mode .oasis-clipboard-paste{
       const payload={
         format:'travian-toolkit-full-backup',
         version:1,
-        appVersion:'V302',
+        appVersion:'V303',
         exportedAt:new Date().toISOString(),
         summary:{localStorageKeys:Object.keys(localData).length,oasisBattleReports:oasisRecords.length},
         localStorage:localData,
