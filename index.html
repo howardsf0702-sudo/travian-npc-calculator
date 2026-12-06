@@ -1355,11 +1355,12 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
 </div>
 <div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
 
-<!-- V288: Supabase Auth + explicit cloud sync -->
+<!-- V290: Supabase Auth + automatic cloud sync -->
 <style id="v288-cloud-sync-style">
 #v288-cloud-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;padding:10px 12px;border:1px solid #36536a;border-radius:12px;background:#111d28;color:#dce9f5;font-size:12px}
 #v288-cloud-bar button{width:auto;min-height:36px;padding:7px 12px;font-size:12px;font-weight:800}
 #v288-cloud-status{flex:1 1 100%;color:#9eb4c8;line-height:1.5}
+#v288-cloud-status:after{content:''}
 #v288-auth-modal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:18px}
 #v288-auth-card{width:min(440px,100%);background:#17232e;border:1px solid #42617a;border-radius:16px;padding:18px;color:#eaf3fb;box-shadow:0 18px 60px #0009}
 #v288-auth-card h2{font-size:19px;margin:0 0 8px}
@@ -1382,13 +1383,13 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
   <button id="v288-push" type="button" disabled>上傳本機資料</button>
   <button id="v288-pull" type="button" disabled>下載雲端資料</button>
   <button id="v288-logout" type="button" disabled>登出</button>
-  <div id="v288-cloud-status">登入後可在電腦與 iPhone 間同步。第一次建議先由有完整資料的裝置上傳。</div>
+  <div id="v288-cloud-status">登入後會自動同步；第一次使用時，請先確認兩台裝置資料一致。</div>
 </div>
 
 <div id="v288-auth-modal" role="dialog" aria-modal="true" aria-label="Supabase 登入">
  <div id="v288-auth-card">
   <h2>☁️ Travian Toolkit 雲端登入</h2>
-  <p>使用你在 Supabase Auth 建立的 Email 帳號。登入後可手動上傳或下載個人資料。</p>
+  <p>使用你在 Supabase Auth 建立的 Email 帳號。登入後可自動同步個人資料，也可手動上傳或下載。</p>
   <input id="v288-email" type="email" autocomplete="username" placeholder="Email">
   <input id="v288-password" type="password" autocomplete="current-password" placeholder="密碼">
   <div class="v288-actions">
@@ -1413,6 +1414,18 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    : null;
  let activeUser = null;
  let busy = false;
+ const META_KEY = 'travian_cloud_sync_meta_v290';
+ let applyingCloud = false;
+ let syncTimer = null;
+ let pollTimer = null;
+ const dirtyKeys = new Set();
+ const conflicts = new Set();
+ const stable = value => JSON.stringify(value);
+ const readMeta = () => { try { return JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}; } catch(e) { return {}; } };
+ const writeMeta = meta => { try { localStorage.setItem(META_KEY,JSON.stringify(meta)); } catch(e) {} };
+ const localValue = key => { const raw=localStorage.getItem(key); if(raw===null)return {exists:false,value:null,snapshot:null}; try { const value=JSON.parse(raw); return {exists:true,value,snapshot:stable(value)}; } catch(e) { return {exists:true,value:raw,snapshot:stable(raw)}; } };
+ const stamp = () => new Date().toISOString();
+ const newer = (a,b) => !!a && (!b || Date.parse(a)>Date.parse(b));
 
  const status = (msg, error=false) => {
    const el=$('v288-cloud-status');
@@ -1442,7 +1455,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    for(let i=0;i<localStorage.length;i++){
      const key=localStorage.key(i);
      if(!key)continue;
-     if(key.startsWith('travian')){
+     if(key.startsWith('travian') && key!==META_KEY){
        const raw=localStorage.getItem(key);
        try{payload[key]=JSON.parse(raw);}catch(e){payload[key]=raw;}
      }
@@ -1451,11 +1464,68 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  }
  function applyLocalData(payload){
    if(!payload || typeof payload!=='object' || Array.isArray(payload))throw new Error('雲端資料格式不正確。');
-   Object.entries(payload).forEach(([key,value])=>{
-     if(!(key.startsWith('travian')))return;
+   applyingCloud=true;
+   try{Object.entries(payload).forEach(([key,value])=>{
+     if(!(key.startsWith('travian')) || key===META_KEY)return;
      localStorage.setItem(key,JSON.stringify(value));
-   });
+   });}finally{applyingCloud=false;}
  }
+ async function applyCloudValue(key,value){
+   applyLocalData({[key]:value});
+   if(key==='travian_oasis_battle_database_v1' && Array.isArray(value) && window.indexedDB){
+     await new Promise((resolve,reject)=>{
+       const req=indexedDB.open('TravianOasisBattleDB',1);
+       req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports'))db.createObjectStore('reports',{keyPath:'id'});};
+       req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports')){db.close();resolve();return;}const tx=db.transaction('reports','readwrite'),store=tx.objectStore('reports');store.clear();value.forEach(r=>store.put(r));tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('戰報資料庫更新失敗'));};};
+       req.onerror=()=>reject(req.error||new Error('無法開啟本機戰報資料庫'));
+     });
+   }
+ }
+ function allLocalKeys(){const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('travian')&&k!==META_KEY)keys.push(k);}return keys;}
+ async function fetchCloudRows(){const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id);if(error)throw error;return data||[];}
+ function setBaseline(key,value,updatedAt){const meta=readMeta();meta[key]={updated_at:updatedAt||stamp(),snapshot:stable(value)};writeMeta(meta);}
+ async function autoPushKey(key){
+   if(!client||!activeUser||applyingCloud||!key||!key.startsWith('travian')||key===META_KEY)return;
+   const current=localValue(key);if(!current.exists)return;
+   const meta=readMeta(),base=meta[key];
+   const {data:remote,error}=await client.from(TABLE).select('updated_at').eq('user_id',activeUser.id).eq('data_key',key).maybeSingle();
+   if(error)throw error;
+   if(remote && (!base || (remote.updated_at!==base.updated_at && current.snapshot!==base.snapshot))){conflicts.add(key);status('⚠ 同步衝突：'+conflicts.size+' 組資料有兩邊修改，已保留本機與雲端版本，請勿手動覆蓋。',true);return;}
+   const updatedAt=stamp();await upsertKey(key,current.value);setBaseline(key,current.value,updatedAt);dirtyKeys.delete(key);
+   status('✓ 自動同步完成 · '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+ }
+ function queueAutoPush(key){if(applyingCloud||!activeUser||!key||!key.startsWith('travian')||key===META_KEY)return;dirtyKeys.add(key);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{for(const k of [...dirtyKeys]){try{await autoPushKey(k);}catch(e){status('自動同步失敗：'+(e.message||e),true);}}},1400);}
+ async function reconcileCloudRows(rows,initial=false){
+   const meta=readMeta();let pulled=0,uploaded=0;const remoteKeys=new Set();
+   for(const row of rows){const key=row.data_key;if(!key||!key.startsWith('travian')||key===META_KEY)continue;remoteKeys.add(key);const cur=localValue(key),base=meta[key];
+     if(!cur.exists){await applyCloudValue(key,row.payload);meta[key]={updated_at:row.updated_at,snapshot:stable(row.payload)};pulled++;continue;}
+     if(base && cur.snapshot===base.snapshot && newer(row.updated_at,base.updated_at)){await applyCloudValue(key,row.payload);meta[key]={updated_at:row.updated_at,snapshot:stable(row.payload)};pulled++;continue;}
+     if(cur.snapshot===stable(row.payload)){meta[key]={updated_at:row.updated_at,snapshot:cur.snapshot};continue;}
+     if(!base && initial){conflicts.add(key);continue;}
+     if(base && cur.snapshot!==base.snapshot && newer(row.updated_at,base.updated_at)){conflicts.add(key);continue;}
+     if(!base && !initial){conflicts.add(key);continue;}
+     if(base && cur.snapshot===base.snapshot && row.updated_at===base.updated_at)continue;
+   }
+   for(const key of allLocalKeys()){
+     if(remoteKeys.has(key))continue;
+     const cur=localValue(key);if(!cur.exists)continue;
+     await upsertKey(key,cur.value);meta[key]={updated_at:stamp(),snapshot:cur.snapshot};uploaded++;
+   }
+   writeMeta(meta);
+   const now=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+   if(conflicts.size)status('⚠ 自動同步完成，但有 '+conflicts.size+' 組衝突已保留原資料；請先處理衝突再手動同步。',true);
+   else status('✓ 自動同步完成 · 補下載 '+pulled+' 組、上傳 '+uploaded+' 組 · '+now);
+ }
+ async function bootstrapSync(){
+   if(!client||!activeUser)return;
+   try{const rows=await fetchCloudRows();if(!rows.length){status('雲端尚無資料，正在上傳這台裝置的資料…');for(const key of allLocalKeys()){const cur=localValue(key);if(cur.exists){await upsertKey(key,cur.value);setBaseline(key,cur.value,stamp());}}status('✓ 首次雲端同步完成。');}
+     else await reconcileCloudRows(rows,true);
+   }catch(e){status('自動同步啟動失敗：'+(e.message||e),true);}
+   if(pollTimer)clearInterval(pollTimer);
+   pollTimer=setInterval(async()=>{if(!activeUser||busy)return;try{const rows=await fetchCloudRows();await reconcileCloudRows(rows,false);}catch(e){status('雲端檢查失敗：'+(e.message||e),true);}},30000);
+ }
+ // Observe toolkit LocalStorage writes so additions/edits sync automatically.
+ try{const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage)queueAutoPush(String(key));};}catch(e){}
  async function upsertKey(key,payload){
    const {error}=await client.from(TABLE).upsert({
      user_id:activeUser.id,
@@ -1472,8 +1542,8 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
      const data=collectLocalData();
      const entries=Object.entries(data);
      if(!entries.length)throw new Error('這台裝置沒有找到可同步的 Travian 資料。');
-     for(const [key,value] of entries)await upsertKey(key,value);
-     status('✓ 上傳完成：'+entries.length+' 組資料已保存至雲端。可在另一台裝置登入後按「下載雲端資料」。');
+     for(const [key,value] of entries){const updatedAt=stamp();await upsertKey(key,value);setBaseline(key,value,updatedAt);}
+     status('✓ 上傳完成：'+entries.length+' 組資料已保存至雲端。自動同步已啟用。');
    }catch(e){status('上傳失敗：'+(e.message||e),true);}
    finally{setBusy(false);setSession({user:activeUser});}
  }
@@ -1490,6 +1560,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
      const hasLocal=Object.keys(collectLocalData()).length>0;
      if(hasLocal && !confirm('即將下載 '+count+' 組雲端資料並覆蓋這台裝置相同名稱的本機資料。\n\n不同名稱的本機資料會保留。建議先在本機匯出備份。\n\n確定繼續？'))return;
      applyLocalData(incoming);
+     const downloadedMeta=readMeta();data.forEach(row=>{downloadedMeta[row.data_key]={updated_at:row.updated_at,snapshot:stable(row.payload)};});writeMeta(downloadedMeta);
      // The battle report cache also lives in IndexedDB. Refresh it so startup won't restore stale records.
      if(Array.isArray(incoming.travian_oasis_battle_database_v1)){
        await new Promise((resolve,reject)=>{
@@ -1506,7 +1577,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
          req.onerror=()=>reject(req.error||new Error('無法開啟本機戰報資料庫'));
        });
      }
-     status('✓ 下載完成：'+count+' 組資料已寫入本機。重新整理頁面後，各工具頁面就會載入雲端資料。');
+     status('✓ 下載完成：'+count+' 組資料已寫入本機。自動同步已啟用。');
    }catch(e){status('下載失敗：'+(e.message||e),true);}
    finally{setBusy(false);setSession({user:activeUser});}
  }
@@ -1515,8 +1586,8 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    const {data,error}=await client.auth.getSession();
    if(error)status('登入狀態讀取失敗：'+error.message,true);
    setSession(data?.session);
-   client.auth.onAuthStateChange((_event,session)=>setSession(session));
-   status(activeUser?'已登入。請選擇上傳或下載。':'雲端同步已就緒，請先登入。');
+   client.auth.onAuthStateChange((_event,session)=>{const was=!!activeUser;setSession(session);if(session?.user&&!was)setTimeout(()=>bootstrapSync(),0);if(!session?.user&&pollTimer){clearInterval(pollTimer);pollTimer=null;}});
+   if(activeUser)await bootstrapSync();else status('雲端同步已就緒，請先登入。');
  }
  $('v288-login-open').addEventListener('click',openModal);
  $('v288-auth-close').addEventListener('click',closeModal);
@@ -1529,7 +1600,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    const {data,error}=await client.auth.signInWithPassword({email,password});
    setBusy(false);
    if(error){authMessage('登入失敗：'+error.message);return;}
-   setSession(data.session);closeModal();status('✓ 登入成功。請先確認哪台裝置有最新資料，再選擇上傳或下載。');
+   setSession(data.session);closeModal();status('✓ 登入成功，正在檢查雲端資料並啟動自動同步…');
  });
  $('v288-signup').addEventListener('click',async()=>{
    if(!client)return;
