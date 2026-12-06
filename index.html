@@ -1404,6 +1404,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="v288-cloud-sync-script">
+// V292: IndexedDB-backed oasis battle reports are synchronized after committed writes.
 (function(){
  'use strict';
  const SUPABASE_URL = 'https://vfyogsyitqgfsrlfqnnj.supabase.co';
@@ -1489,6 +1490,17 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  function setBaseline(key,value,updatedAt){const meta=readMeta();meta[key]={updated_at:updatedAt||stamp(),snapshot:stable(value)};writeMeta(meta);}
  async function autoPushKey(key){
    if(!client||!activeUser||applyingCloud||!key||!key.startsWith('travian')||key===META_KEY)return;
+   // 戰報資料以 IndexedDB 為準，推送前先讀回主資料庫並更新 LocalStorage 快取。
+   if(key==='travian_oasis_battle_database_v1' && window.indexedDB){
+     try {
+       const records=await new Promise((resolve,reject)=>{
+         const req=indexedDB.open('TravianOasisBattleDB',1);
+         req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports')){db.close();resolve(null);return;}const tx=db.transaction('reports','readonly');const get=tx.objectStore('reports').getAll();get.onsuccess=()=>{const result=get.result||[];db.close();resolve(result);};get.onerror=()=>{db.close();reject(get.error||new Error('讀取戰報主資料庫失敗'));};};
+         req.onerror=()=>reject(req.error||new Error('開啟戰報主資料庫失敗'));
+       });
+       if(Array.isArray(records)) localStorage.setItem(key,JSON.stringify(records));
+     } catch(e) { status('讀取戰報資料庫失敗，暫停本次同步：'+(e.message||e),true); return; }
+   }
    const current=localValue(key);if(!current.exists)return;
    const meta=readMeta(),base=meta[key];
    const {data:remote,error}=await client.from(TABLE).select('updated_at').eq('user_id',activeUser.id).eq('data_key',key).maybeSingle();
@@ -1498,6 +1510,12 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    status('✓ 自動同步完成 · '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
  }
  function queueAutoPush(key){if(applyingCloud||!activeUser||!key||!key.startsWith('travian')||key===META_KEY)return;dirtyKeys.add(key);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{for(const k of [...dirtyKeys]){try{await autoPushKey(k);}catch(e){status('自動同步失敗：'+(e.message||e),true);}}},1400);}
+ // V292：IndexedDB 是戰報主資料庫。戰報寫入交易完成後，由主資料庫通知雲端同步。
+ window.__travianCloudSyncBattleDb = function(records){
+   if(!Array.isArray(records)) return;
+   try { localStorage.setItem('travian_oasis_battle_database_v1', JSON.stringify(records)); } catch(e) { status('戰報快取更新失敗：'+(e.message||e),true); return; }
+   queueAutoPush('travian_oasis_battle_database_v1');
+ };
  async function reconcileCloudRows(rows,initial=false){
    const meta=readMeta();let pulled=0,uploaded=0;const remoteKeys=new Set();
    for(const row of rows){const key=row.data_key;if(!key||!key.startsWith('travian')||key===META_KEY)continue;remoteKeys.add(key);const cur=localValue(key),base=meta[key];
@@ -4718,7 +4736,7 @@ const countryPresets=[
         const store=tx.objectStore('reports');
         store.clear();
         snapshot.forEach(record=>store.put(record));
-        tx.oncomplete=()=>{setStorageStatus(`✓ IndexedDB 主資料庫已保存 ${snapshot.length.toLocaleString('en-US')} 份戰報；LocalStorage 保留快取備援。`);resolve();};
+        tx.oncomplete=()=>{setStorageStatus(`✓ IndexedDB 主資料庫已保存 ${snapshot.length.toLocaleString('en-US')} 份戰報；LocalStorage 保留快取備援。`);try{window.__travianCloudSyncBattleDb?.(snapshot);}catch(syncErr){console.warn('V292 戰報雲端同步通知失敗',syncErr);}resolve();};
         tx.onerror=()=>reject(tx.error||new Error('IndexedDB 寫入失敗'));
         tx.onabort=()=>reject(tx.error||new Error('IndexedDB 寫入中止'));
       })).catch(err=>{
