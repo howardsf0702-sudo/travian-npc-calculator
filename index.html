@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V309｜雲端中心介面重設計｜HowardSN</title>
+<title>Travian 工具箱 V326｜玩家檔案與儀表板金屬配色｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -1415,13 +1415,697 @@ body.light-mode #v288-cloud-bar>#v306-auto-sync-wrap{background:#e6f4fc!importan
 #v288-cloud-bar > #ttCommandCenter{display:block !important;}
 #v288-cloud-bar > .tool-tabs{display:grid !important;}
 
-</style>\n</head>
+</style>\n
+<style id="v313-cloud-sync-control-polish">
+/* V313：自動同步改為次要設定，不再夾在主要操作按鈕之間。 */
+#v288-cloud-bar > #v288-push,
+#v288-cloud-bar > #v288-pull,
+#v288-cloud-bar > #v288-logout { grid-column:span 4 !important; }
+#v288-cloud-bar > #v301-export-all { grid-column:1 / span 3 !important; grid-row:3 !important; }
+#v288-cloud-bar > #v306-auto-sync-wrap {
+  grid-column:10 / -1 !important; grid-row:3 !important; justify-self:end !important;
+  align-self:center !important; width:max-content !important; min-height:30px !important;
+  padding:5px 2px 5px 8px !important; display:inline-flex !important;
+  align-items:center !important; justify-content:flex-end !important; gap:6px !important;
+  border:0 !important; border-radius:7px !important; background:transparent !important;
+  color:#9fb8ca !important; font-size:10px !important; font-weight:650 !important; box-shadow:none !important;
+}
+#v288-cloud-bar > #v306-auto-sync-wrap input {
+  width:14px !important; height:14px !important; margin:0 !important; accent-color:#35a6e8 !important;
+}
+#v288-cloud-bar > #v306-auto-sync-wrap:hover { color:#d5efff !important; background:rgba(91,183,231,.08) !important; }
+body.light-mode #v288-cloud-bar > #v306-auto-sync-wrap { color:#54758d !important; }
+body.light-mode #v288-cloud-bar > #v306-auto-sync-wrap:hover { color:#245a7b !important; background:rgba(59,139,190,.08) !important; }
+@media(max-width:700px) {
+  #v288-cloud-bar > #v288-push,#v288-cloud-bar > #v288-pull,#v288-cloud-bar > #v288-logout { grid-column:span 3 !important; }
+  #v288-cloud-bar > #v301-export-all { grid-column:1 / span 3 !important; grid-row:auto !important; }
+  #v288-cloud-bar > #v306-auto-sync-wrap { grid-column:4 / -1 !important; grid-row:auto !important; justify-self:end !important; width:max-content !important; }
+}
+@media(max-width:380px) {
+  #v288-cloud-bar > #v288-push,#v288-cloud-bar > #v288-pull,#v288-cloud-bar > #v288-logout,
+  #v288-cloud-bar > #v301-export-all,#v288-cloud-bar > #v306-auto-sync-wrap {
+    grid-column:span 1 !important; grid-row:auto !important; justify-self:stretch !important;
+  }
+  #v288-cloud-bar > #v306-auto-sync-wrap { justify-content:center !important; padding:5px 2px !important; }
+}
+</style>
+
+
+<style id="v314-cloud-button-tech-redesign">
+/* V314：統一雲端中心按鈕的科技感視覺；不更動按鈕功能與排列。 */
+#v288-cloud-bar > button {
+  position:relative !important;
+  isolation:isolate !important;
+  overflow:hidden !important;
+  min-height:46px !important;
+  border:1px solid rgba(111,190,235,.55) !important;
+  border-radius:11px !important;
+  background:linear-gradient(180deg,rgba(49,103,139,.92),rgba(20,53,77,.98)) !important;
+  color:#eaf7ff !important;
+  font-size:12px !important;
+  font-weight:850 !important;
+  letter-spacing:.35px !important;
+  text-shadow:0 1px 5px rgba(0,0,0,.35) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(224,246,255,.22),
+    inset 0 -1px 0 rgba(4,17,29,.55),
+    0 4px 13px rgba(0,0,0,.22),
+    0 0 0 1px rgba(80,160,210,.06) !important;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease !important;
+}
+#v288-cloud-bar > button:before {
+  content:"" !important;
+  position:absolute !important;
+  z-index:-1 !important;
+  left:12px !important; right:12px !important; top:0 !important;
+  height:1px !important;
+  background:linear-gradient(90deg,transparent,rgba(210,244,255,.62),transparent) !important;
+  opacity:.75 !important;
+}
+#v288-cloud-bar > button:after {
+  content:"" !important;
+  position:absolute !important;
+  z-index:-1 !important;
+  inset:0 !important;
+  background:linear-gradient(115deg,transparent 20%,rgba(190,235,255,.11) 48%,transparent 70%) !important;
+  transform:translateX(-120%) !important;
+  transition:transform .45s ease !important;
+  pointer-events:none !important;
+}
+#v288-cloud-bar > button:not(:disabled):hover {
+  transform:translateY(-2px) !important;
+  border-color:rgba(133,218,255,.9) !important;
+  filter:brightness(1.13) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 7px 19px rgba(0,0,0,.28),0 0 13px rgba(65,177,235,.2) !important;
+}
+#v288-cloud-bar > button:not(:disabled):hover:after { transform:translateX(120%) !important; }
+#v288-cloud-bar > button:not(:disabled):active {
+  transform:translateY(0) scale(.985) !important;
+  filter:brightness(.96) !important;
+}
+#v288-cloud-bar > #v288-push {
+  background:linear-gradient(180deg,#28658a,#173e5c) !important;
+  border-color:#4e9ac4 !important;
+}
+#v288-cloud-bar > #v288-pull {
+  background:linear-gradient(180deg,#087e91,#075064) !important;
+  border-color:#31c2d4 !important;
+  box-shadow:inset 0 1px 0 rgba(218,255,255,.24),0 4px 14px rgba(0,0,0,.22),0 0 10px rgba(18,190,211,.12) !important;
+}
+#v288-cloud-bar > #v301-export-all {
+  background:linear-gradient(180deg,#147b68,#0b4d45) !important;
+  border-color:#39b99c !important;
+  color:#e6fff8 !important;
+  box-shadow:inset 0 1px 0 rgba(225,255,247,.2),0 4px 13px rgba(0,0,0,.2),0 0 9px rgba(40,190,151,.1) !important;
+}
+#v288-cloud-bar > #v288-logout {
+  background:linear-gradient(180deg,#684452,#402b3a) !important;
+  border-color:#a56b80 !important;
+  color:#fff0f4 !important;
+}
+#v288-cloud-bar > #v288-login-open {
+  background:linear-gradient(180deg,#28658a,#173e5c) !important;
+  border-color:#4e9ac4 !important;
+}
+#v288-cloud-bar > button:disabled {
+  opacity:.42 !important;
+  filter:saturate(.55) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+body.light-mode #v288-cloud-bar > button {
+  color:#f5fbff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 4px 12px rgba(31,72,105,.13) !important;
+}
+@media(max-width:700px) {
+  #v288-cloud-bar > button { min-height:44px !important; border-radius:10px !important; font-size:11px !important; letter-spacing:.1px !important; }
+}
+</style>
+
+
+<style id="v315-space-metal-buttons">
+/* V315：宇宙太空鈦金屬風格。統一按鈕色系，保留各操作原有功能與位置。 */
+#v288-cloud-bar > button {
+  position:relative !important;
+  isolation:isolate !important;
+  overflow:hidden !important;
+  min-height:46px !important;
+  border:1px solid rgba(165,190,210,.48) !important;
+  border-radius:10px !important;
+  background:
+    linear-gradient(180deg,rgba(116,143,163,.34) 0%,rgba(54,75,92,.96) 44%,rgba(27,43,57,.99) 100%) !important;
+  color:#e5edf3 !important;
+  font-size:12px !important;
+  font-weight:850 !important;
+  letter-spacing:.35px !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(239,248,255,.23),
+    inset 0 -1px 0 rgba(4,12,20,.7),
+    0 5px 14px rgba(0,0,0,.28),
+    0 0 0 1px rgba(150,184,207,.045) !important;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease,filter .2s ease !important;
+}
+#v288-cloud-bar > button:before {
+  content:"" !important;
+  position:absolute !important;
+  z-index:-1 !important;
+  left:10px !important; right:10px !important; top:1px !important;
+  height:1px !important;
+  background:linear-gradient(90deg,transparent,rgba(235,246,255,.72),transparent) !important;
+  opacity:.7 !important;
+}
+#v288-cloud-bar > button:after {
+  content:"" !important;
+  position:absolute !important;
+  z-index:-1 !important;
+  inset:0 !important;
+  background:linear-gradient(112deg,transparent 18%,rgba(226,240,250,.13) 46%,transparent 72%) !important;
+  transform:translateX(-125%) !important;
+  transition:transform .55s ease !important;
+  pointer-events:none !important;
+}
+#v288-cloud-bar > button:not(:disabled):hover {
+  transform:translateY(-2px) !important;
+  border-color:rgba(205,224,238,.78) !important;
+  filter:brightness(1.13) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.3),
+    0 8px 20px rgba(0,0,0,.34),
+    0 0 13px rgba(144,184,211,.16) !important;
+}
+#v288-cloud-bar > button:not(:disabled):hover:after { transform:translateX(125%) !important; }
+#v288-cloud-bar > button:not(:disabled):active {
+  transform:translateY(0) scale(.985) !important;
+  filter:brightness(.94) !important;
+}
+/* Override earlier green, cyan, blue and red button variants with one titanium palette. */
+#v288-cloud-bar > #v288-login-open,
+#v288-cloud-bar > #v288-push,
+#v288-cloud-bar > #v288-pull,
+#v288-cloud-bar > #v288-logout,
+#v288-cloud-bar > #v301-export-all {
+  background:
+    linear-gradient(180deg,rgba(124,151,171,.38) 0%,rgba(58,80,98,.97) 45%,rgba(29,46,61,.99) 100%) !important;
+  border-color:rgba(166,193,212,.52) !important;
+  color:#e8f0f5 !important;
+}
+#v288-cloud-bar > button:disabled {
+  opacity:.4 !important;
+  filter:grayscale(.65) brightness(.8) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+body.light-mode #v288-cloud-bar > button {
+  background:linear-gradient(180deg,#899eae 0%,#526a7c 48%,#354b5d 100%) !important;
+  border-color:#91a8b9 !important;
+  color:#f5f8fa !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(31,54,72,.16) !important;
+}
+@media(max-width:700px) {
+  #v288-cloud-bar > button {
+    min-height:44px !important;
+    border-radius:9px !important;
+    font-size:11px !important;
+    letter-spacing:.1px !important;
+  }
+}
+</style>
+
+
+<style id="v316-obsidian-champagne-holographic-theme">
+/* V316 · OBSIDIAN / CHAMPAGNE GOLD · DARK MODE ONLY */
+body:not(.light-mode) {
+  background:
+    radial-gradient(ellipse at 50% -14%,rgba(181,145,82,.17),transparent 43%),
+    radial-gradient(ellipse at 100% 34%,rgba(126,101,62,.075),transparent 38%),
+    linear-gradient(180deg,#090a0c 0%,#111214 48%,#090a0c 100%) !important;
+  color:#e9e3d8 !important;
+}
+body:not(.light-mode) .wrap { color:#e9e3d8; }
+
+/* Main identity panel */
+body:not(.light-mode) .brand-hero {
+  border-color:#766344 !important;
+  background:
+    radial-gradient(ellipse at 88% 0%,rgba(210,174,104,.22),transparent 43%),
+    radial-gradient(ellipse at 4% 100%,rgba(126,101,62,.13),transparent 42%),
+    linear-gradient(135deg,#28251f 0%,#151617 56%,#24211b 100%) !important;
+  box-shadow:
+    0 12px 36px rgba(0,0,0,.48),
+    0 0 24px rgba(196,158,87,.10),
+    inset 0 1px 0 rgba(255,239,202,.16) !important;
+}
+body:not(.light-mode) .brand-hero:after {
+  content:"" !important;
+  position:absolute !important;
+  inset:0 !important;
+  pointer-events:none !important;
+  background:linear-gradient(112deg,transparent 12%,rgba(255,226,164,.07) 32%,rgba(224,190,122,.13) 38%,transparent 58%) !important;
+  transform:translateX(-120%) !important;
+  animation:v316HoloSweep 9s ease-in-out infinite !important;
+}
+@keyframes v316HoloSweep {
+  0%,58% { transform:translateX(-120%);opacity:0; }
+  66% { opacity:1; }
+  86%,100% { transform:translateX(120%);opacity:0; }
+}
+body:not(.light-mode) .brand-kicker,
+body:not(.light-mode) .brand-edition,
+body:not(.light-mode) .brand-credit,
+body:not(.light-mode) .powered { color:#cdb783 !important; }
+body:not(.light-mode) .brand-title { color:#f1e8d7 !important; }
+body:not(.light-mode) .brand-subtitle { color:#c1b49b !important; }
+body:not(.light-mode) .brand-version {
+  color:#f0d89e !important;
+  border-color:rgba(211,178,111,.55) !important;
+  background:rgba(179,139,65,.16) !important;
+}
+
+/* Cloud control deck */
+body:not(.light-mode) #v288-cloud-bar {
+  border-color:rgba(174,143,89,.62) !important;
+  background:
+    radial-gradient(ellipse at 12% -8%,rgba(206,169,99,.20),transparent 46%),
+    radial-gradient(ellipse at 100% 100%,rgba(126,100,58,.12),transparent 44%),
+    linear-gradient(145deg,#24221e 0%,#121416 58%,#211e19 100%) !important;
+  box-shadow:
+    0 18px 42px rgba(0,0,0,.42),
+    0 0 25px rgba(196,158,87,.09),
+    inset 0 1px 0 rgba(255,236,194,.13) !important;
+  color:#eee6d8 !important;
+}
+body:not(.light-mode) #v288-cloud-bar:before {
+  color:#d4b879 !important;
+  text-shadow:0 0 10px rgba(220,181,103,.45) !important;
+}
+body:not(.light-mode) #v288-cloud-bar>strong { color:#f2e9d9 !important; }
+body:not(.light-mode) #v288-cloud-bar>strong:after {
+  color:#e8cf96 !important;
+  border-color:rgba(209,174,108,.48) !important;
+  background:rgba(164,126,57,.16) !important;
+}
+body:not(.light-mode) #v288-account-label {
+  color:#d9c9a8 !important;
+  border-color:rgba(180,151,101,.27) !important;
+  background:rgba(5,5,5,.28) !important;
+}
+body:not(.light-mode) #v288-cloud-status,
+body:not(.light-mode) #v305-sync-stats {
+  color:#d0c4ad !important;
+  border-color:rgba(173,143,91,.28) !important;
+  background:rgba(7,8,9,.48) !important;
+}
+body:not(.light-mode) #v305-sync-stats {
+  color:#ead7ad !important;
+  background:linear-gradient(100deg,rgba(148,112,49,.20),rgba(80,65,42,.13)) !important;
+  border-color:rgba(192,157,91,.38) !important;
+}
+
+/* Unified titanium / champagne-gold controls */
+body:not(.light-mode) #v288-cloud-bar > button {
+  border:1px solid rgba(190,163,111,.66) !important;
+  background:linear-gradient(180deg,#62543b 0%,#3b3428 48%,#24221e 100%) !important;
+  color:#fff3d8 !important;
+  text-shadow:0 1px 4px rgba(0,0,0,.7) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,239,199,.26),
+    inset 0 -1px 0 rgba(0,0,0,.72),
+    0 5px 16px rgba(0,0,0,.38),
+    0 0 13px rgba(205,166,89,.12) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > button:before {
+  background:linear-gradient(90deg,transparent,rgba(255,235,188,.82),transparent) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > button:after {
+  background:linear-gradient(112deg,transparent 16%,rgba(255,231,177,.18) 43%,rgba(255,249,224,.10) 49%,transparent 73%) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > button:not(:disabled):hover {
+  border-color:#f0d59b !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,225,.38),
+    0 8px 22px rgba(0,0,0,.44),
+    0 0 20px rgba(221,181,99,.34),
+    0 0 38px rgba(185,142,63,.14) !important;
+  filter:brightness(1.16) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > button:disabled {
+  opacity:.38 !important;
+  filter:grayscale(.65) brightness(.72) !important;
+}
+
+/* Command center and dashboard cards */
+body:not(.light-mode) .tt-command,
+body:not(.light-mode) .tt-achievements,
+body:not(.light-mode) .player-profile-hero {
+  border-color:rgba(177,145,87,.52) !important;
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(197,157,82,.15),transparent 48%),
+    linear-gradient(145deg,#29251f 0%,#171819 58%,#211e19 100%) !important;
+  color:#eee6d8 !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.36),0 0 20px rgba(190,148,70,.07),inset 0 1px 0 rgba(255,238,199,.10) !important;
+}
+body:not(.light-mode) .tt-command-kicker,
+body:not(.light-mode) .tt-command-foot,
+body:not(.light-mode) .tt-achievements-heading small { color:#c6ad79 !important; }
+body:not(.light-mode) .tt-command-title,
+body:not(.light-mode) .tt-achievements-heading { color:#f2e8d6 !important; }
+body:not(.light-mode) .tt-command-sub { color:#b9ad98 !important; }
+body:not(.light-mode) .tt-command-metric,
+body:not(.light-mode) .tt-achievement-card {
+  background:linear-gradient(145deg,rgba(65,57,44,.76),rgba(27,27,25,.96)) !important;
+  border-color:rgba(167,143,99,.42) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,190,.08),0 4px 14px rgba(0,0,0,.22) !important;
+}
+body:not(.light-mode) .tt-command-metric span,
+body:not(.light-mode) .tt-achievement-card span { color:#c9b991 !important; }
+body:not(.light-mode) .tt-command-metric b,
+body:not(.light-mode) .tt-achievement-card b { color:#fff1d4 !important; }
+body:not(.light-mode) .tt-command-metric small,
+body:not(.light-mode) .tt-achievement-card small { color:#a99d88 !important; }
+body:not(.light-mode) .tt-achievements { background:rgba(15,15,14,.42) !important; }
+body:not(.light-mode) .tt-achievement-card { border-top-color:#b99a5d !important; }
+
+/* Common cards, fields, tabs and data panels */
+body:not(.light-mode) .card,
+body:not(.light-mode) .metric,
+body:not(.light-mode) .resource-field,
+body:not(.light-mode) .tribe-select,
+body:not(.light-mode) .train-unit-card,
+body:not(.light-mode) .enemy-watch,
+body:not(.light-mode) .enemy-card,
+body:not(.light-mode) .oasis-result-card,
+body:not(.light-mode) .oasis-plan,
+body:not(.light-mode) .fake-wave-card,
+body:not(.light-mode) .fake-wave-section,
+body:not(.light-mode) .obd-record,
+body:not(.light-mode) .npc-history-item {
+  background:linear-gradient(150deg,rgba(49,44,36,.96),rgba(24,24,22,.98)) !important;
+  border-color:rgba(150,128,88,.38) !important;
+  color:#e9e1d3 !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,187,.055),0 5px 17px rgba(0,0,0,.24) !important;
+}
+body:not(.light-mode) .tool-tab {
+  background:linear-gradient(180deg,#39342b,#211f1b) !important;
+  border-color:#66583d !important;
+  color:#d8c9a8 !important;
+}
+body:not(.light-mode) .tool-tab.active {
+  background:linear-gradient(180deg,#947744,#5e4928) !important;
+  border-color:#e1c27e !important;
+  color:#fff7e5 !important;
+  box-shadow:0 0 18px rgba(206,166,86,.30),inset 0 1px 0 rgba(255,245,214,.28) !important;
+}
+body:not(.light-mode) input:not([type=checkbox]):not([type=radio]),
+body:not(.light-mode) textarea,
+body:not(.light-mode) select {
+  background:#171715 !important;
+  color:#eee5d5 !important;
+  border-color:#756342 !important;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.42) !important;
+}
+body:not(.light-mode) input:focus,
+body:not(.light-mode) textarea:focus,
+body:not(.light-mode) select:focus {
+  outline:1px solid rgba(222,184,105,.78) !important;
+  border-color:#d4b36c !important;
+  box-shadow:0 0 0 3px rgba(199,157,75,.15),0 0 18px rgba(206,164,78,.18),inset 0 2px 7px rgba(0,0,0,.38) !important;
+}
+body:not(.light-mode) label { color:#cbbd9f !important; }
+body:not(.light-mode) .sub,
+body:not(.light-mode) .small,
+body:not(.light-mode) .tool-tabs-hint { color:#aa9e89 !important; }
+body:not(.light-mode) .metric .k { color:#c3b18b !important; }
+body:not(.light-mode) .metric .v { color:#fff1d5 !important; }
+
+/* Holographic edge glow on major sections */
+body:not(.light-mode) .tt-command,
+body:not(.light-mode) #v288-cloud-bar,
+body:not(.light-mode) .brand-hero {
+  position:relative;
+}
+body:not(.light-mode) .tt-command:after,
+body:not(.light-mode) #v288-cloud-bar:after {
+  content:"" !important;
+  position:absolute !important;
+  inset:0 !important;
+  border-radius:inherit !important;
+  pointer-events:none !important;
+  background:linear-gradient(118deg,transparent 5%,rgba(255,222,151,.035) 30%,rgba(242,209,146,.12) 38%,rgba(255,241,211,.045) 44%,transparent 66%) !important;
+  background-size:220% 100% !important;
+  animation:v316PanelHolo 11s linear infinite !important;
+}
+@keyframes v316PanelHolo {
+  0% { background-position:180% 0; }
+  100% { background-position:-40% 0; }
+}
+
+/* Keep the user's light mode visually unchanged. */
+</style>
+
+
+<style id="v317-oasis-action-buttons-champagne">
+/* V317：綠洲計算區按鈕同步黑曜石／香檳金主題 */
+body:not(.light-mode) #oasisClipboardPaste,
+body:not(.light-mode) #oasisClearPaste,
+body:not(.light-mode) .oasis-paste-actions button {
+  position:relative !important;
+  overflow:hidden !important;
+  border:1px solid rgba(183,153,99,.68) !important;
+  border-radius:10px !important;
+  background:linear-gradient(180deg,#5b4d36 0%,#393126 52%,#24211c 100%) !important;
+  color:#f0e4ca !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,239,202,.22),
+    inset 0 -1px 0 rgba(0,0,0,.72),
+    0 4px 12px rgba(0,0,0,.34),
+    0 0 12px rgba(193,155,82,.10) !important;
+}
+body:not(.light-mode) #oasisClipboardPaste:before,
+body:not(.light-mode) #oasisCalcTop:before {
+  content:"" !important;
+  position:absolute !important;
+  left:12px !important;right:12px !important;top:1px !important;
+  height:1px !important;
+  background:linear-gradient(90deg,transparent,rgba(255,239,202,.78),transparent) !important;
+  pointer-events:none !important;
+}
+body:not(.light-mode) #oasisClipboardPaste:after,
+body:not(.light-mode) #oasisCalcTop:after {
+  content:"" !important;
+  position:absolute !important;inset:0 !important;
+  background:linear-gradient(112deg,transparent 15%,rgba(255,232,183,.19) 44%,transparent 72%) !important;
+  transform:translateX(-125%) !important;
+  transition:transform .55s ease !important;
+  pointer-events:none !important;
+}
+body:not(.light-mode) #oasisClipboardPaste:hover,
+body:not(.light-mode) #oasisClearPaste:hover,
+body:not(.light-mode) .oasis-paste-actions button:hover {
+  border-color:#e2c78e !important;
+  filter:brightness(1.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,225,.30),
+    0 6px 16px rgba(0,0,0,.42),
+    0 0 18px rgba(211,174,100,.28) !important;
+  transform:translateY(-1px) !important;
+}
+body:not(.light-mode) #oasisClipboardPaste:hover:after,
+body:not(.light-mode) #oasisCalcTop:hover:after { transform:translateX(125%) !important; }
+
+/* Primary action: luminous champagne-gold, visually dominant but same palette */
+body:not(.light-mode) #oasisCalcTop {
+  position:relative !important;
+  isolation:isolate !important;
+  overflow:hidden !important;
+  border:1px solid #e2c17b !important;
+  border-radius:12px !important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,239,190,.28),transparent 65%),
+    linear-gradient(180deg,#b18b4d 0%,#866536 48%,#554126 100%) !important;
+  color:#fff7e6 !important;
+  font-weight:900 !important;
+  letter-spacing:.45px !important;
+  text-shadow:0 1px 4px rgba(35,23,7,.75) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,221,.48),
+    inset 0 -2px 0 rgba(48,32,12,.72),
+    0 6px 16px rgba(0,0,0,.42),
+    0 0 18px rgba(210,170,91,.22),
+    0 0 34px rgba(183,139,57,.12) !important;
+}
+body:not(.light-mode) #oasisCalcTop:hover {
+  border-color:#ffe4a7 !important;
+  filter:brightness(1.13) !important;
+  transform:translateY(-2px) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,250,230,.58),
+    0 8px 20px rgba(0,0,0,.48),
+    0 0 24px rgba(225,185,102,.42),
+    0 0 42px rgba(194,145,57,.20) !important;
+}
+body:not(.light-mode) #oasisCalcTop:active,
+body:not(.light-mode) #oasisClipboardPaste:active {
+  transform:translateY(0) scale(.99) !important;
+}
+
+/* The destructive clear action stays restrained, not bright red */
+body:not(.light-mode) #oasisClearPaste,
+body:not(.light-mode) .oasis-paste-actions button.danger {
+  background:linear-gradient(180deg,#514039,#302823 55%,#211d19) !important;
+  border-color:rgba(164,123,91,.62) !important;
+  color:#e8d2bd !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,211,.14),0 3px 10px rgba(0,0,0,.3) !important;
+}
+
+/* Preserve the existing light-mode styling. */
+</style>
+
+
+<style id="v318-global-button-audit-champagne">
+/* V318：全站按鈕統一黑曜石／香檳金。深色模式限定，保留原功能與版面。 */
+body:not(.light-mode) button,
+body:not(.light-mode) input[type="button"],
+body:not(.light-mode) input[type="submit"],
+body:not(.light-mode) input[type="reset"] {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid rgba(190,158,99,.68) !important;
+  border-radius:9px !important;
+  background:linear-gradient(180deg,#705b38 0%,#4b3d29 48%,#2d281f 100%) !important;
+  color:#f5ead2 !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.68) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,239,203,.24),
+    inset 0 -1px 0 rgba(0,0,0,.72),
+    0 4px 12px rgba(0,0,0,.34),
+    0 0 11px rgba(193,155,82,.10) !important;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease !important;
+}
+body:not(.light-mode) button:before,
+body:not(.light-mode) input[type="button"]:before,
+body:not(.light-mode) input[type="submit"]:before,
+body:not(.light-mode) input[type="reset"]:before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:10px;right:10px;top:1px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,241,207,.75),transparent);
+  pointer-events:none;
+}
+body:not(.light-mode) button:after,
+body:not(.light-mode) input[type="button"]:after,
+body:not(.light-mode) input[type="submit"]:after,
+body:not(.light-mode) input[type="reset"]:after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(112deg,transparent 15%,rgba(255,232,183,.16) 44%,transparent 72%);
+  transform:translateX(-130%);
+  transition:transform .55s ease;
+  pointer-events:none;
+}
+body:not(.light-mode) button:not(:disabled):hover,
+body:not(.light-mode) input[type="button"]:not(:disabled):hover,
+body:not(.light-mode) input[type="submit"]:not(:disabled):hover,
+body:not(.light-mode) input[type="reset"]:not(:disabled):hover {
+  transform:translateY(-1px);
+  border-color:#ead19b !important;
+  filter:brightness(1.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,226,.34),
+    0 7px 17px rgba(0,0,0,.42),
+    0 0 18px rgba(211,174,100,.28) !important;
+}
+body:not(.light-mode) button:not(:disabled):hover:after,
+body:not(.light-mode) input[type="button"]:not(:disabled):hover:after,
+body:not(.light-mode) input[type="submit"]:not(:disabled):hover:after,
+body:not(.light-mode) input[type="reset"]:not(:disabled):hover:after { transform:translateX(130%); }
+body:not(.light-mode) button:not(:disabled):active,
+body:not(.light-mode) input[type="button"]:not(:disabled):active,
+body:not(.light-mode) input[type="submit"]:not(:disabled):active,
+body:not(.light-mode) input[type="reset"]:not(:disabled):active {
+  transform:translateY(0) scale(.99);
+  filter:brightness(.96);
+}
+body:not(.light-mode) button:disabled,
+body:not(.light-mode) input[type="button"]:disabled,
+body:not(.light-mode) input[type="submit"]:disabled,
+body:not(.light-mode) input[type="reset"]:disabled {
+  opacity:.4 !important;
+  filter:grayscale(.65) brightness(.72) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07) !important;
+  cursor:not-allowed !important;
+}
+
+/* Secondary / utility actions: graphite metal, quieter than primary actions. */
+body:not(.light-mode) button.secondary,
+body:not(.light-mode) button[class*="secondary"],
+body:not(.light-mode) button.oasis-mini-btn,
+body:not(.light-mode) button.npc-select-action,
+body:not(.light-mode) button.npc-history-clear,
+body:not(.light-mode) button.npc-history-restore,
+body:not(.light-mode) button.train-qty-preset,
+body:not(.light-mode) button.train-remove,
+body:not(.light-mode) button.enemy-mini,
+body:not(.light-mode) button.tool-tab,
+body:not(.light-mode) #darkModeToggle,
+body:not(.light-mode) #v288-auth-close {
+  background:linear-gradient(180deg,#51483a 0%,#35312a 52%,#242321 100%) !important;
+  border-color:rgba(157,139,106,.58) !important;
+  color:#e8deca !important;
+  box-shadow:inset 0 1px 0 rgba(255,239,205,.13),0 3px 10px rgba(0,0,0,.32) !important;
+}
+body:not(.light-mode) button.tool-tab.active {
+  background:linear-gradient(180deg,#b29359 0%,#80633a 52%,#584329 100%) !important;
+  border-color:#e3c582 !important;
+  color:#fff7e7 !important;
+  box-shadow:0 0 17px rgba(208,168,91,.30),inset 0 1px 0 rgba(255,245,214,.35) !important;
+}
+
+/* Clear/delete actions: muted dark bronze, no bright blue or alarm-red mismatch. */
+body:not(.light-mode) button.danger,
+body:not(.light-mode) button[id*="Delete"],
+body:not(.light-mode) button[id*="delete"],
+body:not(.light-mode) #oasisClearPaste,
+body:not(.light-mode) #clearBeastsBtn {
+  background:linear-gradient(180deg,#584236 0%,#392d26 55%,#26211d 100%) !important;
+  border-color:rgba(166,126,91,.66) !important;
+  color:#ead7c3 !important;
+}
+
+/* Restore/history buttons are secondary actions, not blue primary CTAs. */
+body:not(.light-mode) button.npc-history-restore,
+body:not(.light-mode) button[id*="restore"],
+body:not(.light-mode) button[id*="Restore"] {
+  background:linear-gradient(180deg,#51483a 0%,#35312a 52%,#242321 100%) !important;
+  border-color:rgba(174,151,108,.62) !important;
+  color:#f0e4ca !important;
+}
+
+/* Checkboxes and radio controls use the same champagne-gold accent. */
+body:not(.light-mode) input[type="checkbox"],
+body:not(.light-mode) input[type="radio"] {
+  accent-color:#c5a15f !important;
+}
+
+/* Tab buttons retain their compact geometry and existing layout. */
+body:not(.light-mode) button.tool-tab {
+  border-radius:8px !important;
+}
+
+/* Light mode is intentionally untouched. */
+</style>
+
+</head>
 <body>
 <div class="wrap">
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V309</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V326</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -6807,5 +7491,1046 @@ body.light-mode .oasis-clipboard-paste{
   });
 })();
 </script>
+
+
+<style id="v319-final-theme-button-override">
+/* V319 FIX: appended after every existing stylesheet to defeat legacy button rules. */
+body:not(.light-mode) #calc,
+body:not(.light-mode) #oasisCalcTop,
+body:not(.light-mode) #oasisClipboardPaste,
+body:not(.light-mode) #ppParseBtn,
+body:not(.light-mode) #memoirParseSave,
+body:not(.light-mode) #obdParseBtn,
+body:not(.light-mode) #trainCalc,
+body:not(.light-mode) #atkCalculate,
+body:not(.light-mode) #fakeWaveCalc,
+body:not(.light-mode) #enemyParse,
+body:not(.light-mode) #v288-cloud-bar > button,
+body:not(.light-mode) button:not(.tool-tab):not(.secondary):not(.oasis-mini-btn):not(.npc-select-action):not(.npc-history-clear):not(.npc-history-restore):not(.train-qty-preset):not(.train-remove):not(.enemy-mini) {
+  background:linear-gradient(180deg,#b29359 0%,#86683c 48%,#554329 100%) !important;
+  border:1px solid #d8bb7b !important;
+  color:#fff5df !important;
+  text-shadow:0 1px 4px rgba(35,23,7,.75) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,221,.48),
+    inset 0 -2px 0 rgba(48,32,12,.72),
+    0 5px 15px rgba(0,0,0,.42),
+    0 0 16px rgba(210,170,91,.20) !important;
+}
+body:not(.light-mode) #calc {
+  min-height:48px !important;
+  border-radius:11px !important;
+  font-weight:900 !important;
+  letter-spacing:.4px !important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,239,190,.30),transparent 65%),
+    linear-gradient(180deg,#b29359 0%,#86683c 48%,#554329 100%) !important;
+  border-color:#e2c17b !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,221,.55),
+    inset 0 -2px 0 rgba(48,32,12,.75),
+    0 6px 18px rgba(0,0,0,.45),
+    0 0 20px rgba(210,170,91,.25) !important;
+}
+body:not(.light-mode) #reset,
+body:not(.light-mode) button.secondary,
+body:not(.light-mode) button[class*="secondary"],
+body:not(.light-mode) button.oasis-mini-btn,
+body:not(.light-mode) button.npc-select-action,
+body:not(.light-mode) button.npc-history-clear,
+body:not(.light-mode) button.npc-history-restore,
+body:not(.light-mode) button.train-qty-preset,
+body:not(.light-mode) button.train-remove,
+body:not(.light-mode) button.enemy-mini,
+body:not(.light-mode) #darkModeToggle {
+  background:linear-gradient(180deg,#51483a 0%,#35312a 52%,#242321 100%) !important;
+  border:1px solid rgba(177,153,109,.62) !important;
+  color:#e9dfcb !important;
+  box-shadow:inset 0 1px 0 rgba(255,239,205,.16),0 3px 10px rgba(0,0,0,.34) !important;
+}
+body:not(.light-mode) button.danger,
+body:not(.light-mode) button[id*="Delete"],
+body:not(.light-mode) button[id*="delete"],
+body:not(.light-mode) #oasisClearPaste,
+body:not(.light-mode) #clearBeastsBtn {
+  background:linear-gradient(180deg,#584236 0%,#392d26 55%,#26211d 100%) !important;
+  border-color:rgba(166,126,91,.66) !important;
+  color:#ead7c3 !important;
+}
+body:not(.light-mode) #calc:not(:disabled):hover,
+body:not(.light-mode) button:not(:disabled):hover {
+  border-color:#ffe4a7 !important;
+  filter:brightness(1.13) !important;
+  transform:translateY(-1px) !important;
+  box-shadow:inset 0 1px 0 rgba(255,250,230,.56),0 8px 20px rgba(0,0,0,.48),0 0 24px rgba(225,185,102,.38) !important;
+}
+body:not(.light-mode) #calc:disabled,
+body:not(.light-mode) button:disabled {
+  opacity:.42 !important;
+  filter:grayscale(.6) brightness(.75) !important;
+}
+body:not(.light-mode) input[type="checkbox"],
+body:not(.light-mode) input[type="radio"] { accent-color:#c5a15f !important; }
+</style>
+
+
+<style id="v320-full-interface-obsidian-champagne">
+/* V320: 全站表單、清單、表格與資訊卡統一黑曜石／香檳金。僅深色模式。 */
+body:not(.light-mode) {
+  --obsidian-bg:#11110f;
+  --obsidian-panel:#211f1a;
+  --obsidian-panel-deep:#171715;
+  --obsidian-field:#171715;
+  --champagne:#c5a66b;
+  --champagne-bright:#e4ca91;
+  --champagne-muted:#9e8659;
+  --champagne-line:rgba(177,148,94,.40);
+  --warm-text:#eee5d5;
+  --warm-muted:#b7aa91;
+}
+
+/* Input controls: replace legacy blue outlines and navy fills. */
+body:not(.light-mode) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body:not(.light-mode) textarea,
+body:not(.light-mode) select {
+  background:linear-gradient(180deg,#1b1a17 0%,#121211 100%) !important;
+  color:#eee5d5 !important;
+  border:1px solid rgba(166,139,91,.62) !important;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,235,190,.035) !important;
+  color-scheme:dark;
+}
+body:not(.light-mode) input::placeholder,
+body:not(.light-mode) textarea::placeholder {
+  color:#817968 !important;
+  opacity:1 !important;
+}
+body:not(.light-mode) input:not([type="checkbox"]):not([type="radio"]):focus,
+body:not(.light-mode) textarea:focus,
+body:not(.light-mode) select:focus {
+  outline:1px solid rgba(224,190,119,.82) !important;
+  border-color:#d2b477 !important;
+  box-shadow:0 0 0 3px rgba(197,166,107,.13),0 0 18px rgba(202,164,91,.16),inset 0 2px 7px rgba(0,0,0,.38) !important;
+}
+body:not(.light-mode) input[type="checkbox"],
+body:not(.light-mode) input[type="radio"] { accent-color:#c5a66b !important; }
+
+/* NPC unit production list and editable resource cells. */
+body:not(.light-mode) .npc-unit-header { color:#c8b58d !important; }
+body:not(.light-mode) .unitrow {
+  background:linear-gradient(145deg,#29261f,#191917) !important;
+  border-color:rgba(160,135,91,.42) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,190,.045),0 3px 9px rgba(0,0,0,.18) !important;
+}
+body:not(.light-mode) .unitrow:has(.check:checked) {
+  background:linear-gradient(110deg,rgba(130,101,52,.38),rgba(39,35,28,.98)) !important;
+  border-color:rgba(211,177,109,.78) !important;
+  box-shadow:inset 3px 0 0 #c5a66b,0 0 12px rgba(193,155,82,.10) !important;
+}
+body:not(.light-mode) .unitrow .name,
+body:not(.light-mode) .unitrow label { color:#eee5d5 !important; }
+body:not(.light-mode) .unitrow input[type="number"] {
+  background:#171715 !important;
+  border-color:rgba(166,139,91,.58) !important;
+  color:#f1e7d4 !important;
+}
+
+/* Field groups and configuration panels across oasis, attack timing, fake-wave and training tools. */
+body:not(.light-mode) .resource-field,
+body:not(.light-mode) .tribe-select,
+body:not(.light-mode) .oasis-safety-control,
+body:not(.light-mode) .oasis-paste-box,
+body:not(.light-mode) .attack-field,
+body:not(.light-mode) .fake-wave-field,
+body:not(.light-mode) .fake-wave-section,
+body:not(.light-mode) .train-field,
+body:not(.light-mode) .train-unit-card,
+body:not(.light-mode) .train-result,
+body:not(.light-mode) .enemy-watch,
+body:not(.light-mode) .enemy-card,
+body:not(.light-mode) .oasis-result-card,
+body:not(.light-mode) .oasis-plan,
+body:not(.light-mode) .oasis-step,
+body:not(.light-mode) .oasis-loss-panel,
+body:not(.light-mode) .oasis-section,
+body:not(.light-mode) .oasis-top-result,
+body:not(.light-mode) .oasis-summary,
+body:not(.light-mode) .obd-input-panel,
+body:not(.light-mode) .obd-db-panel,
+body:not(.light-mode) .pp-section,
+body:not(.light-mode) .pp-stat,
+body:not(.light-mode) .pp-bio-display,
+body:not(.light-mode) .pp-history,
+body:not(.light-mode) .pp-village-wrap,
+body:not(.light-mode) .pp-input-card {
+  background:linear-gradient(145deg,rgba(48,43,34,.96),rgba(25,24,21,.98)) !important;
+  border-color:rgba(158,133,88,.43) !important;
+  color:#e9e0d1 !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,190,.045),0 4px 13px rgba(0,0,0,.18) !important;
+}
+body:not(.light-mode) .oasis-safety-control {
+  background:linear-gradient(145deg,#302a20,#201e19) !important;
+  border-color:rgba(190,158,99,.62) !important;
+}
+body:not(.light-mode) .oasis-safety-control label,
+body:not(.light-mode) .resource-field label,
+body:not(.light-mode) .attack-field label,
+body:not(.light-mode) .fake-wave-field label,
+body:not(.light-mode) .train-field label { color:#d1bd94 !important; }
+body:not(.light-mode) .fake-wave-rule,
+body:not(.light-mode) .fake-wave-result,
+body:not(.light-mode) .send-selected {
+  background:linear-gradient(90deg,rgba(129,99,49,.28),rgba(76,61,38,.24)) !important;
+  border-color:rgba(183,151,91,.38) !important;
+  color:#e6d1a5 !important;
+}
+body:not(.light-mode) .oasis-step {
+  background:#28251f !important;
+  border-color:rgba(157,132,87,.45) !important;
+  color:#bbae94 !important;
+}
+body:not(.light-mode) .oasis-step.active {
+  background:linear-gradient(180deg,#947747,#5d492c) !important;
+  border-color:#d8b977 !important;
+  color:#fff3d7 !important;
+  box-shadow:0 0 13px rgba(197,158,83,.22) !important;
+}
+
+/* Text areas used for imports, battle reports and player data. */
+body:not(.light-mode) .obd-textarea,
+body:not(.light-mode) .oasis-paste-wrap textarea,
+body:not(.light-mode) .oasis-direct-paste-input {
+  background:#141412 !important;
+  border-color:rgba(166,139,91,.55) !important;
+  color:#eee5d5 !important;
+}
+
+/* Tables: warm graphite headers and subtle bronze dividers; preserve status colors. */
+body:not(.light-mode) table,
+body:not(.light-mode) .enemy-summary-wrap,
+body:not(.light-mode) .pp-village-wrap,
+body:not(.light-mode) .obd-table-wrap {
+  background:#171715 !important;
+  border-color:rgba(157,132,87,.42) !important;
+}
+body:not(.light-mode) th,
+body:not(.light-mode) .enemy-summary-table th,
+body:not(.light-mode) .pp-village-table th {
+  background:linear-gradient(180deg,#514735,#393328) !important;
+  color:#ead9b5 !important;
+  border-color:rgba(177,148,94,.48) !important;
+}
+body:not(.light-mode) td,
+body:not(.light-mode) .enemy-summary-table td,
+body:not(.light-mode) .pp-village-table td {
+  border-color:rgba(147,126,89,.27) !important;
+  color:#e5ddcf;
+}
+body:not(.light-mode) tbody tr:nth-child(even) td {
+  background:rgba(179,146,87,.035) !important;
+}
+body:not(.light-mode) tbody tr:hover td {
+  background:rgba(197,166,107,.085) !important;
+}
+
+/* Battle report database and player profile statistics. */
+body:not(.light-mode) .obd-btn-primary,
+body:not(.light-mode) .obd-save-btn,
+body:not(.light-mode) .obd-import-label,
+body:not(.light-mode) .obd-btn-secondary {
+  background:linear-gradient(180deg,#6b5838,#30291f) !important;
+  border-color:rgba(195,164,106,.68) !important;
+  color:#f1e5ce !important;
+}
+body:not(.light-mode) .pp-stat,
+body:not(.light-mode) .pp-rank-card,
+body:not(.light-mode) .pp-village-row {
+  background:linear-gradient(145deg,#29261f,#191917) !important;
+  border-color:rgba(157,132,87,.42) !important;
+  color:#eee5d5 !important;
+}
+body:not(.light-mode) .pp-value { color:#f2e4c7 !important; }
+body:not(.light-mode) .pp-muted,
+body:not(.light-mode) .pp-stat small { color:#b5a78e !important; }
+
+/* NPC history cards, saved battle records and report panels. */
+body:not(.light-mode) .npc-history-item,
+body:not(.light-mode) .obd-record,
+body:not(.light-mode) .memoir-record,
+body:not(.light-mode) .train-history-item {
+  background:linear-gradient(145deg,#29261f,#191917) !important;
+  border-color:rgba(157,132,87,.42) !important;
+  color:#e9e0d1 !important;
+}
+body:not(.light-mode) .npc-history-item hr,
+body:not(.light-mode) .obd-record hr { border-color:rgba(157,132,87,.3) !important; }
+
+/* Useful website shortcut cards: remove the remaining navy/blue gaming palette. */
+body:not(.light-mode) .useful-link-card {
+  background:linear-gradient(145deg,#302b22 0%,#1b1a17 100%) !important;
+  border-color:rgba(164,139,93,.52) !important;
+  color:#eee5d5 !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,235,190,.07) !important;
+}
+body:not(.light-mode) .useful-link-card:hover {
+  border-color:#d4b477 !important;
+  background:linear-gradient(145deg,#403624 0%,#211e18 100%) !important;
+  box-shadow:0 8px 22px rgba(0,0,0,.38),0 0 17px rgba(197,158,83,.18) !important;
+}
+body:not(.light-mode) .useful-link-card p,
+body:not(.light-mode) .useful-link-card .desc { color:#c1b49b !important; }
+body:not(.light-mode) .useful-link-card .tag,
+body:not(.light-mode) .useful-link-card .badge {
+  background:rgba(158,122,62,.18) !important;
+  border-color:rgba(194,159,98,.42) !important;
+  color:#e5cb97 !important;
+}
+
+/* Preserve semantic feedback: population up/down, healthy/error, and battle outcomes. */
+body:not(.light-mode) .enemy-up,
+body:not(.light-mode) .status-success,
+body:not(.light-mode) .success { color:#55d69a !important; }
+body:not(.light-mode) .enemy-down,
+body:not(.light-mode) .status-error,
+body:not(.light-mode) .error { color:#ef8580 !important; }
+body:not(.light-mode) .status-warning,
+body:not(.light-mode) .warning { color:#e4bd70 !important; }
+
+/* Do not change geometry, data, calculations, or the light-mode palette. */
+</style>
+
+
+<style id="v321-full-surface-obsidian-champagne">
+/* V321 · Full surface pass: extend Obsidian / Champagne Gold to remaining panels.
+   Dark mode only. Preserve semantic status colors and all application behavior. */
+body:not(.light-mode) {
+  --v321-bg:#11110f;
+  --v321-panel:#211f1a;
+  --v321-panel-hi:#2b261e;
+  --v321-inset:#151513;
+  --v321-line:rgba(174,145,91,.42);
+  --v321-line-strong:rgba(195,164,105,.62);
+  --v321-gold:#d6b878;
+  --v321-gold-soft:#c8b58e;
+  --v321-text:#eee6d8;
+  --v321-muted:#aa9f8d;
+  --v321-blue-muted:#263039;
+}
+
+/* Cards and nested data surfaces visible in player, enemy, battle and history views. */
+body:not(.light-mode) .card,
+body:not(.light-mode) .enemy-card,
+body:not(.light-mode) .enemy-metric,
+body:not(.light-mode) .enemy-empty,
+body:not(.light-mode) .enemy-summary-wrap,
+body:not(.light-mode) .enemy-flat,
+body:not(.light-mode) .enemy-rank,
+body:not(.light-mode) .enemy-alert,
+body:not(.light-mode) .pp-stat,
+body:not(.light-mode) .pp-history,
+body:not(.light-mode) .pp-history-item,
+body:not(.light-mode) .pp-village-wrap,
+body:not(.light-mode) .npc-history-card,
+body:not(.light-mode) .npc-history-item,
+body:not(.light-mode) .oasis-card,
+body:not(.light-mode) .oasis-result-card,
+body:not(.light-mode) .oasis-unit-card,
+body:not(.light-mode) .oasis-plan-stat,
+body:not(.light-mode) .fake-wave-section,
+body:not(.light-mode) .fake-wave-card,
+body:not(.light-mode) .fake-wave-field,
+body:not(.light-mode) .fake-wave-row,
+body:not(.light-mode) .attack-time-card,
+body:not(.light-mode) .attack-country-panel,
+body:not(.light-mode) .attack-country-group,
+body:not(.light-mode) .attack-country-result-item,
+body:not(.light-mode) .train-current-card,
+body:not(.light-mode) .train-history-card,
+body:not(.light-mode) .train-history-item,
+body:not(.light-mode) .memoir-input-card,
+body:not(.light-mode) .memoir-report-item,
+body:not(.light-mode) .memoir-card,
+body:not(.light-mode) .memoir-campaign-card,
+body:not(.light-mode) .obd-record-list,
+body:not(.light-mode) .obd-preview-item,
+body:not(.light-mode) .useful-link-card,
+body:not(.light-mode) .metric,
+body:not(.light-mode) .metricgrid,
+body:not(.light-mode) .pp-compact-paste {
+  background:linear-gradient(145deg,rgba(47,42,34,.97),rgba(27,26,23,.99)) !important;
+  border-color:var(--v321-line) !important;
+  color:var(--v321-text) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,195,.055),0 5px 16px rgba(0,0,0,.22) !important;
+}
+
+/* Nested statistic tiles: graphite rather than the old blue panels. */
+body:not(.light-mode) .enemy-metric,
+body:not(.light-mode) .pp-stat,
+body:not(.light-mode) .pp-history-values,
+body:not(.light-mode) .memoir-metric,
+body:not(.light-mode) .memoir-metrics,
+body:not(.light-mode) .memoir-campaign-metrics,
+body:not(.light-mode) .oasis-plan-stat,
+body:not(.light-mode) .attack-country-result-item,
+body:not(.light-mode) .pp-village-table th,
+body:not(.light-mode) .enemy-table th,
+body:not(.light-mode) .enemy-summary-table th,
+body:not(.light-mode) .train-history-res,
+body:not(.light-mode) .train-history-grand {
+  background:linear-gradient(145deg,#302b23,#201f1b) !important;
+  border-color:rgba(166,139,91,.36) !important;
+  color:#e9dfcc !important;
+}
+
+/* Text hierarchy */
+body:not(.light-mode) .enemy-name,
+body:not(.light-mode) .enemy-head,
+body:not(.light-mode) .npc-history-title,
+body:not(.light-mode) .npc-history-time,
+body:not(.light-mode) .fake-wave-section-title,
+body:not(.light-mode) .attack-country-title,
+body:not(.light-mode) .main-wave-highlight-title,
+body:not(.light-mode) .main-wave-follow-title,
+body:not(.light-mode) .memoir-report-title,
+body:not(.light-mode) .memoir-card-title,
+body:not(.light-mode) .train-history-head,
+body:not(.light-mode) .pp-history-item {
+  color:#f0e5d1 !important;
+}
+body:not(.light-mode) .enemy-meta,
+body:not(.light-mode) .npc-history-sub,
+body:not(.light-mode) .npc-history-meta,
+body:not(.light-mode) .fake-wave-sub,
+body:not(.light-mode) .attack-country-sub,
+body:not(.light-mode) .main-wave-highlight-sub,
+body:not(.light-mode) .main-wave-follow-sub,
+body:not(.light-mode) .memoir-report-mini,
+body:not(.light-mode) .fake-wave-note {
+  color:var(--v321-muted) !important;
+}
+
+/* Form controls and pasted-data areas: dark obsidian with warm metal focus. */
+body:not(.light-mode) textarea,
+body:not(.light-mode) input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]),
+body:not(.light-mode) select,
+body:not(.light-mode) .oasis-direct-paste-input,
+body:not(.light-mode) .oasis-paste-box,
+body:not(.light-mode) .attack-paste {
+  background:linear-gradient(180deg,#171715,#111210) !important;
+  color:#eee6d8 !important;
+  border-color:rgba(169,139,87,.55) !important;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.48),0 1px 0 rgba(255,235,190,.035) !important;
+}
+body:not(.light-mode) textarea::placeholder,
+body:not(.light-mode) input::placeholder {
+  color:#817867 !important;
+}
+body:not(.light-mode) textarea:focus,
+body:not(.light-mode) input:not([type=checkbox]):not([type=radio]):focus,
+body:not(.light-mode) select:focus {
+  border-color:#d2b16e !important;
+  outline:1px solid rgba(210,177,110,.52) !important;
+  box-shadow:0 0 0 3px rgba(195,157,83,.12),0 0 17px rgba(204,165,91,.14),inset 0 2px 7px rgba(0,0,0,.4) !important;
+}
+
+/* Dashed paste target and clipboard drop zones. */
+body:not(.light-mode) .oasis-paste-wrap,
+body:not(.light-mode) .oasis-paste-box,
+body:not(.light-mode) .oasis-direct-paste-box,
+body:not(.light-mode) .pp-compact-paste,
+body:not(.light-mode) .memoir-input-card {
+  border-color:rgba(181,151,96,.52) !important;
+}
+body:not(.light-mode) .oasis-paste-box,
+body:not(.light-mode) .oasis-direct-paste-box {
+  background:linear-gradient(145deg,#171613,#101110) !important;
+}
+body:not(.light-mode) .oasis-paste-hint,
+body:not(.light-mode) .fake-wave-note { color:#b9aa8d !important; }
+
+/* Tables: bronze hairlines and warm charcoal header, preserve row/status colors. */
+body:not(.light-mode) table,
+body:not(.light-mode) .pp-village-table,
+body:not(.light-mode) .enemy-table,
+body:not(.light-mode) .enemy-summary-table {
+  border-color:var(--v321-line) !important;
+}
+body:not(.light-mode) table th,
+body:not(.light-mode) .pp-village-table th,
+body:not(.light-mode) .enemy-table th,
+body:not(.light-mode) .enemy-summary-table th {
+  background:linear-gradient(180deg,#40382b,#29251f) !important;
+  color:#e5d2a8 !important;
+  border-color:rgba(176,145,89,.42) !important;
+}
+body:not(.light-mode) table td,
+body:not(.light-mode) .pp-village-table td,
+body:not(.light-mode) .enemy-table td,
+body:not(.light-mode) .enemy-summary-table td {
+  border-color:rgba(158,135,94,.25) !important;
+}
+body:not(.light-mode) table tr:hover td,
+body:not(.light-mode) .pp-village-table tr:hover td,
+body:not(.light-mode) .enemy-table tr:hover td {
+  background:rgba(191,153,82,.075) !important;
+}
+
+/* Attack timing / country selection panels. */
+body:not(.light-mode) .attack-time-card,
+body:not(.light-mode) .attack-country-panel,
+body:not(.light-mode) .attack-country-group {
+  background:linear-gradient(145deg,#29251f,#191a18) !important;
+  border-color:rgba(176,145,91,.46) !important;
+}
+body:not(.light-mode) .attack-country-group-zone,
+body:not(.light-mode) .country-local-time {
+  color:#d9c59a !important;
+}
+body:not(.light-mode) .attack-country-group:has(input:checked) {
+  border-color:#c9a968 !important;
+  box-shadow:0 0 13px rgba(198,159,83,.15),inset 0 0 0 1px rgba(198,159,83,.12) !important;
+}
+
+/* Battle report campaign cards: preserve victory / enemy semantic color accents. */
+body:not(.light-mode) .memoir-campaign-card,
+body:not(.light-mode) .memoir-card {
+  background:linear-gradient(145deg,#29251f,#171817) !important;
+  border-color:rgba(180,148,91,.48) !important;
+}
+body:not(.light-mode) .memoir-enemy-loss-section {
+  background:rgba(90,48,43,.20) !important;
+  border-color:rgba(164,94,78,.58) !important;
+}
+body:not(.light-mode) .main-wave-highlight,
+body:not(.light-mode) .main-wave-follow-highlight {
+  background:linear-gradient(145deg,rgba(133,103,48,.32),rgba(39,36,28,.96)) !important;
+  border-color:rgba(211,174,96,.65) !important;
+}
+body:not(.light-mode) .main-wave-status {
+  color:#ead7a9 !important;
+}
+
+/* History and growth records. */
+body:not(.light-mode) .pp-history-item,
+body:not(.light-mode) .train-history-item,
+body:not(.light-mode) .npc-history-item {
+  background:linear-gradient(145deg,#29251f,#191a18) !important;
+  border-color:rgba(169,140,89,.38) !important;
+}
+body:not(.light-mode) .pp-history-item strong,
+body:not(.light-mode) .train-history-item strong,
+body:not(.light-mode) .npc-history-time {
+  color:#e2c783 !important;
+}
+
+/* Utility links: align the card surfaces without recoloring logos/icons. */
+body:not(.light-mode) .useful-link-card {
+  background:linear-gradient(145deg,#29251f,#191a18) !important;
+  border-color:rgba(172,143,92,.44) !important;
+}
+body:not(.light-mode) .useful-link-card:hover {
+  border-color:#d2b16e !important;
+  box-shadow:0 0 18px rgba(204,165,91,.18),0 8px 20px rgba(0,0,0,.3) !important;
+}
+
+/* Champagne checkboxes; retain semantic green/red status indicators. */
+body:not(.light-mode) input[type=checkbox],
+body:not(.light-mode) input[type=radio] { accent-color:#c7a461 !important; }
+
+/* Avoid changing semantic indicators and intentional blue data badges. */
+body:not(.light-mode) .status,
+body:not(.light-mode) .enemy-status,
+body:not(.light-mode) .growth-up,
+body:not(.light-mode) .growth-down,
+body:not(.light-mode) .up,
+body:not(.light-mode) .down { filter:none !important; }
+</style>
+
+
+<style id="v322-hard-override-remaining-blue-surfaces">
+/* V322: hard override for remaining blue components identified in user screenshots.
+   Scoped to dark mode; preserve semantic red/green statuses and all functionality. */
+body:not(.light-mode) #v288-cloud-bar {
+  border-color:rgba(190,158,99,.62) !important;
+  background:
+    radial-gradient(ellipse at 12% -8%,rgba(199,162,91,.16),transparent 45%),
+    radial-gradient(ellipse at 100% 100%,rgba(130,99,51,.10),transparent 42%),
+    linear-gradient(145deg,#29251f 0%,#171817 58%,#242019 100%) !important;
+  color:#eee6d8 !important;
+  box-shadow:0 16px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,235,195,.10) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > #v288-login-open,
+body:not(.light-mode) #v288-cloud-bar > #v288-push,
+body:not(.light-mode) #v288-cloud-bar > #v288-pull,
+body:not(.light-mode) #v288-cloud-bar > #v288-logout,
+body:not(.light-mode) #v288-cloud-bar > #v301-export-all {
+  background:linear-gradient(180deg,#705b38 0%,#4b3d29 50%,#2b261f 100%) !important;
+  border:1px solid rgba(207,177,119,.72) !important;
+  color:#fff2d8 !important;
+  box-shadow:inset 0 1px 0 rgba(255,240,205,.26),0 4px 13px rgba(0,0,0,.36),0 0 12px rgba(202,164,91,.12) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > #v288-push:disabled,
+body:not(.light-mode) #v288-cloud-bar > #v288-pull:disabled,
+body:not(.light-mode) #v288-cloud-bar > #v288-logout:disabled {
+  opacity:.72 !important;
+  filter:saturate(.72) brightness(.82) !important;
+  background:linear-gradient(180deg,#514737 0%,#393229 55%,#29251f 100%) !important;
+  border-color:rgba(165,143,105,.55) !important;
+  color:#d8cdb8 !important;
+}
+body:not(.light-mode) #v288-cloud-bar > #v301-export-all {
+  background:linear-gradient(180deg,#80683c,#59462b 55%,#332b20) !important;
+  border-color:#c5a66a !important;
+}
+body:not(.light-mode) #v306-auto-sync-wrap {
+  background:rgba(31,28,23,.92) !important;
+  border-color:rgba(178,148,91,.55) !important;
+  color:#d7c49b !important;
+}
+body:not(.light-mode) #v306-auto-sync { accent-color:#c8a45f !important; }
+body:not(.light-mode) #v288-cloud-status,
+body:not(.light-mode) #v305-sync-stats {
+  background:linear-gradient(145deg,#29251f,#1b1a17) !important;
+  border-color:rgba(171,142,88,.42) !important;
+  color:#d8c9a9 !important;
+}
+
+/* Brand strip and icon frame: remove leftover cool-blue accent. */
+body:not(.light-mode) .brand-hero {
+  border-color:rgba(181,148,88,.62) !important;
+  background:radial-gradient(ellipse at 88% 0%,rgba(190,151,76,.16),transparent 42%),linear-gradient(135deg,#29251f,#171817 58%,#242019) !important;
+}
+body:not(.light-mode) .brand-hero:before {
+  background:linear-gradient(180deg,#d6b878,#8f7040) !important;
+}
+body:not(.light-mode) .brand-hero .brand-icon,
+body:not(.light-mode) .brand-hero .brand-logo,
+body:not(.light-mode) .brand-hero .brand-mark {
+  border-color:rgba(187,154,96,.62) !important;
+  background:linear-gradient(145deg,#3c3325,#211f1a) !important;
+}
+
+/* Clipboard / paste target: dashed outline becomes bronze-gold. */
+body:not(.light-mode) .oasis-paste-wrap,
+body:not(.light-mode) .oasis-paste-box,
+body:not(.light-mode) .oasis-direct-paste-box,
+body:not(.light-mode) .oasis-direct-paste-input,
+body:not(.light-mode) .pp-compact-paste,
+body:not(.light-mode) #oasisPasteArea,
+body:not(.light-mode) #oasisDirectPasteArea {
+  border-color:rgba(183,151,91,.68) !important;
+  background:linear-gradient(145deg,#171613,#10110f) !important;
+  color:#eee6d8 !important;
+}
+
+/* Profile stats, status notices, and history chips. */
+body:not(.light-mode) .pp-stat,
+body:not(.light-mode) .pp-status,
+body:not(.light-mode) .pp-history-item,
+body:not(.light-mode) .pp-history-values span,
+body:not(.light-mode) .pp-village-wrap,
+body:not(.light-mode) .pp-village-table,
+body:not(.light-mode) .pp-empty {
+  background:linear-gradient(145deg,#302a21,#1d1b17) !important;
+  border-color:rgba(169,139,85,.46) !important;
+  color:#e9dfcc !important;
+}
+body:not(.light-mode) .pp-history-values span {
+  background:linear-gradient(180deg,#51432d,#30291f) !important;
+  border:1px solid rgba(175,145,91,.36) !important;
+  color:#e8d7b2 !important;
+}
+body:not(.light-mode) .pp-status {
+  background:rgba(112,87,43,.18) !important;
+  color:#d9c28f !important;
+}
+
+/* Time controls: inner cards and country options follow the metal palette. */
+body:not(.light-mode) .attack-time-card,
+body:not(.light-mode) .attack-country-panel,
+body:not(.light-mode) .attack-country-group,
+body:not(.light-mode) .attack-country-result-item,
+body:not(.light-mode) .country-local-time {
+  background:linear-gradient(145deg,#2b261f,#1b1a17) !important;
+  border-color:rgba(174,144,88,.52) !important;
+  color:#e9dfcd !important;
+}
+body:not(.light-mode) .attack-time-zone,
+body:not(.light-mode) .attack-country-sub,
+body:not(.light-mode) .attack-country-group-zone {
+  color:#b7a582 !important;
+}
+body:not(.light-mode) .attack-country-group:has(input:checked) {
+  background:linear-gradient(145deg,#51432d,#2b251d) !important;
+  border-color:#d1b171 !important;
+  box-shadow:0 0 14px rgba(197,157,79,.17) !important;
+}
+
+/* Battle report inner panels, troop chips, details and building-destruction chips. */
+body:not(.light-mode) .memoir-campaign-section,
+body:not(.light-mode) .memoir-report-item,
+body:not(.light-mode) .memoir-preview,
+body:not(.light-mode) .memoir-detail,
+body:not(.light-mode) .memoir-campaign-reports,
+body:not(.light-mode) .memoir-card-buttons,
+body:not(.light-mode) .memoir-visibility-note {
+  background:linear-gradient(145deg,#2b261f,#1b1a17) !important;
+  border-color:rgba(174,143,87,.48) !important;
+  color:#e9dfcc !important;
+}
+body:not(.light-mode) .memoir-troop-chip {
+  background:linear-gradient(180deg,#57482f,#352c20) !important;
+  border:1px solid rgba(190,157,97,.56) !important;
+  color:#f0e2c5 !important;
+}
+body:not(.light-mode) .memoir-enemy-loss-section {
+  background:linear-gradient(145deg,#382722,#241c19) !important;
+  border-color:rgba(157,99,76,.66) !important;
+}
+body:not(.light-mode) .memoir-enemy-loss-chip,
+body:not(.light-mode) .memoir-building-chip {
+  background:linear-gradient(180deg,#59372f,#35231f) !important;
+  border-color:rgba(170,108,82,.72) !important;
+  color:#f0c8b4 !important;
+}
+body:not(.light-mode) .memoir-detail summary {
+  color:#dfc58f !important;
+  border-color:rgba(173,143,88,.35) !important;
+}
+body:not(.light-mode) .memoir-report-title,
+body:not(.light-mode) .memoir-troop-title,
+body:not(.light-mode) .memoir-campaign-total b {
+  color:#f1e5d0 !important;
+}
+body:not(.light-mode) .memoir-total-win-banner {
+  background:linear-gradient(145deg,rgba(133,103,48,.42),rgba(40,35,26,.98)) !important;
+  border-color:#c4a05d !important;
+  box-shadow:0 0 18px rgba(192,151,72,.12),inset 0 1px 0 rgba(255,231,178,.15) !important;
+}
+
+/* Battle database troop / loss labels and report summary panels. */
+body:not(.light-mode) .obd-record,
+body:not(.light-mode) .obd-preview-item,
+body:not(.light-mode) .obd-status,
+body:not(.light-mode) .obd-metric,
+body:not(.light-mode) .obd-storage-status,
+body:not(.light-mode) .obd-record-list {
+  background:linear-gradient(145deg,#2b261f,#1a1a17) !important;
+  border-color:rgba(174,143,87,.46) !important;
+  color:#e9dfcc !important;
+}
+
+/* Utility site pills were still explicitly blue in their component CSS. */
+body:not(.light-mode) .useful-link-card {
+  background:linear-gradient(145deg,#302a21,#1d1b17) !important;
+  border-color:rgba(177,146,88,.52) !important;
+}
+body:not(.light-mode) .useful-link-tag {
+  background:linear-gradient(180deg,#51432d,#30271d) !important;
+  border-color:rgba(190,157,97,.58) !important;
+  color:#e8d3a7 !important;
+}
+body:not(.light-mode) .useful-link-arrow {
+  background:rgba(90,70,39,.38) !important;
+  border-color:rgba(181,149,91,.52) !important;
+  color:#e6cf9f !important;
+}
+
+/* Cloud and other action buttons: no cool-blue disabled fill. */
+body:not(.light-mode) button:disabled,
+body:not(.light-mode) input[type=button]:disabled,
+body:not(.light-mode) input[type=submit]:disabled {
+  background:linear-gradient(180deg,#514737,#393229 55%,#29251f) !important;
+  border-color:rgba(165,143,105,.52) !important;
+  color:#d8cdb8 !important;
+  opacity:.78 !important;
+  filter:none !important;
+}
+
+/* Keep explicit state colors meaningful: green growth, red alerts, win/loss. */
+body:not(.light-mode) .growth-up,
+body:not(.light-mode) .growth-down,
+body:not(.light-mode) .up,
+body:not(.light-mode) .down,
+body:not(.light-mode) .status-ok,
+body:not(.light-mode) .status-error,
+body:not(.light-mode) .memoir-result-pill {
+  filter:none !important;
+}
+</style>
+
+
+<style id="v323-oasis-paste-zone-gold-fix">
+/* V323：針對綠洲「直接貼上」輸入區修正殘留藍色。 */
+body:not(.light-mode) .oasis-topflow {
+  background:linear-gradient(145deg,rgba(37,32,25,.98),rgba(20,20,18,.98)) !important;
+  border:1px solid rgba(174,143,87,.34) !important;
+  border-radius:14px !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,184,.05) !important;
+}
+body:not(.light-mode) .oasis-topflow .oasis-paste-box,
+body:not(.light-mode) .oasis-topflow .oasis-direct-paste-box {
+  background:linear-gradient(145deg,#29241d,#191815) !important;
+  border:1px solid rgba(190,157,96,.72) !important;
+  border-radius:13px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,235,190,.07),
+    0 4px 14px rgba(0,0,0,.28),
+    0 0 12px rgba(193,155,82,.07) !important;
+}
+body:not(.light-mode) .oasis-topflow #oasisPaste,
+body:not(.light-mode) .oasis-topflow textarea#oasisPaste,
+body:not(.light-mode) .oasis-topflow .oasis-direct-paste-input {
+  background:linear-gradient(180deg,#171613 0%,#10110f 100%) !important;
+  border:1px dashed rgba(199,165,104,.88) !important;
+  border-radius:10px !important;
+  color:#eee5d4 !important;
+  caret-color:#d7b979 !important;
+  box-shadow:inset 0 2px 9px rgba(0,0,0,.48),0 0 0 1px rgba(202,166,99,.06) !important;
+}
+body:not(.light-mode) .oasis-topflow #oasisPaste::placeholder,
+body:not(.light-mode) .oasis-topflow textarea#oasisPaste::placeholder,
+body:not(.light-mode) .oasis-topflow .oasis-direct-paste-input::placeholder {
+  color:#c2ad83 !important;
+  opacity:.78 !important;
+  text-shadow:0 0 9px rgba(207,171,105,.12) !important;
+}
+body:not(.light-mode) .oasis-topflow #oasisPaste:focus,
+body:not(.light-mode) .oasis-topflow .oasis-direct-paste-input:focus {
+  border:1px solid #d2b36f !important;
+  outline:1px solid rgba(210,179,111,.42) !important;
+  box-shadow:0 0 0 3px rgba(195,157,83,.12),0 0 18px rgba(204,165,91,.16),inset 0 2px 8px rgba(0,0,0,.4) !important;
+}
+body:not(.light-mode) .oasis-topflow .oasis-paste-hint {
+  color:#b8a989 !important;
+}
+</style>
+
+
+<style id="v324-red-brand-and-last-blue-cleanup">
+/* V324 · Brand accent: deep crimson titanium, champagne gold and obsidian. */
+body:not(.light-mode) .brand-hero {
+  border-color:rgba(160,91,76,.72) !important;
+  background:
+    radial-gradient(ellipse at 88% 0%,rgba(151,54,47,.23),transparent 43%),
+    radial-gradient(ellipse at 0% 100%,rgba(104,39,35,.12),transparent 40%),
+    linear-gradient(135deg,#29201e 0%,#171615 58%,#251c1a 100%) !important;
+  box-shadow:0 10px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,224,204,.07) !important;
+}
+body:not(.light-mode) .brand-hero:before {
+  background:linear-gradient(180deg,#d18a70 0%,#9b4038 48%,#542724 100%) !important;
+}
+body:not(.light-mode) .brand-emblem {
+  border-color:rgba(190,112,91,.78) !important;
+  background:
+    radial-gradient(circle at 28% 18%,rgba(224,150,119,.24),transparent 55%),
+    linear-gradient(145deg,#512d29 0%,#321f1d 58%,#1d1918 100%) !important;
+  box-shadow:inset 0 1px 0 rgba(255,222,204,.22),0 0 16px rgba(155,61,51,.22),0 5px 14px rgba(0,0,0,.32) !important;
+  filter:drop-shadow(0 4px 10px rgba(145,54,45,.20)) !important;
+}
+body:not(.light-mode) .brand-title span {
+  background:linear-gradient(90deg,#fff0df 0%,#e8c6b0 42%,#c87b66 76%,#e2c58f 100%) !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  color:transparent !important;
+}
+body:not(.light-mode) .brand-kicker {
+  color:#d69a7d !important;
+}
+body:not(.light-mode) .brand-edition {
+  border-color:rgba(173,102,82,.68) !important;
+  background:rgba(112,47,40,.22) !important;
+  color:#e5b79d !important;
+}
+body:not(.light-mode) .brand-edition .brand-version {
+  border-color:rgba(203,160,105,.70) !important;
+  color:#e5cf9f !important;
+}
+body:not(.light-mode) .brand-divider {
+  background:linear-gradient(90deg,rgba(192,105,83,.78),rgba(192,105,83,.20),rgba(199,164,106,.12),transparent) !important;
+}
+body:not(.light-mode) .brand-credit {
+  color:#b79b8d !important;
+}
+body:not(.light-mode) .brand-credit strong {
+  color:#e1c18f !important;
+}
+body:not(.light-mode) .brand-credit .powered {
+  color:#d49a7d !important;
+}
+
+/* Remove the remaining cool-blue report database notice (inline styles included). */
+body:not(.light-mode) .obd-compact-note {
+  background:linear-gradient(145deg,#30271f 0%,#211d19 100%) !important;
+  border:1px solid rgba(174,139,84,.52) !important;
+  color:#cbbda5 !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,184,.06),0 3px 12px rgba(0,0,0,.22) !important;
+}
+
+/* Attack time selector: outer and inner blue panels become warm graphite metal. */
+body:not(.light-mode) .attack-time-pair {
+  background:linear-gradient(145deg,#29241e 0%,#1b1a17 100%) !important;
+  border:1px solid rgba(174,143,87,.56) !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,184,.05) !important;
+}
+body:not(.light-mode) .attack-time-pair-title {
+  color:#e8dcc5 !important;
+}
+body:not(.light-mode) .attack-time-pair-title span:last-child {
+  color:#b4a487 !important;
+}
+body:not(.light-mode) .attack-time-card {
+  background:linear-gradient(145deg,#342c22 0%,#211e19 100%) !important;
+  border:1px solid rgba(177,145,88,.58) !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,184,.06),0 3px 10px rgba(0,0,0,.20) !important;
+}
+body:not(.light-mode) .attack-time-card label,
+body:not(.light-mode) .attack-time-card .attack-label-row {
+  color:#dfcfad !important;
+}
+body:not(.light-mode) .attack-time-card .attack-time-zone {
+  color:#b6a487 !important;
+}
+body:not(.light-mode) .attack-time-card input:not([type=checkbox]) {
+  background:linear-gradient(180deg,#171613,#10110f) !important;
+  border-color:rgba(174,143,87,.65) !important;
+  color:#eee6d8 !important;
+}
+body:not(.light-mode) .attack-time-card input[type=checkbox] {
+  accent-color:#c7a461 !important;
+}
+
+/* The explanatory note below the time controls also had a blue fill. */
+body:not(.light-mode) .attack-formula {
+  background:linear-gradient(145deg,#30271f 0%,#211d19 100%) !important;
+  border:1px solid rgba(174,139,84,.46) !important;
+  color:#cbbda5 !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,184,.045) !important;
+}
+</style>
+
+
+<style id="v325-victory-banner-contrast">
+/* V325: high-contrast victory banner — obsidian base, luminous champagne typography. */
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) {
+  background:
+    radial-gradient(ellipse at 84% 8%,rgba(224,177,91,.20),transparent 42%),
+    radial-gradient(ellipse at 8% 100%,rgba(137,91,43,.12),transparent 46%),
+    linear-gradient(135deg,#171512 0%,#211c16 52%,#121311 100%) !important;
+  border:1px solid #c39b53 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,239,199,.16),
+    inset 0 0 28px rgba(194,147,67,.075),
+    0 0 0 1px rgba(212,174,103,.10),
+    0 7px 20px rgba(0,0,0,.34),
+    0 0 18px rgba(193,147,66,.12) !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success):after {
+  color:#e5bd70 !important;
+  opacity:.19 !important;
+  text-shadow:0 0 22px rgba(226,184,104,.25) !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) .memoir-win-topline {
+  color:#f0c979 !important;
+  text-shadow:0 0 10px rgba(226,180,91,.20) !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) .memoir-win-title {
+  color:#fff0c2 !important;
+  text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 18px rgba(231,190,109,.22) !important;
+  font-weight:1000 !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) .memoir-win-subtitle {
+  color:#e9d9b7 !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.8) !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) .memoir-win-count {
+  border-top-color:rgba(218,181,112,.42) !important;
+  color:#e8d8b8 !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) .memoir-win-count b {
+  color:#fff4d9 !important;
+  text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 15px rgba(236,199,127,.18) !important;
+  font-size:32px !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) .memoir-win-count span {
+  color:#e5d1a6 !important;
+}
+body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) .memoir-win-stamp {
+  color:#ffe3a0 !important;
+  border-color:#cda65e !important;
+  background:rgba(31,25,16,.78) !important;
+  text-shadow:0 1px 4px rgba(0,0,0,.85) !important;
+  box-shadow:0 0 12px rgba(204,160,80,.14),inset 0 1px 0 rgba(255,239,199,.16) !important;
+}
+</style>
+
+
+<style id="v326-profile-and-dashboard-gold-finish">
+/* V326 · Final warm-metal pass for latest battle, auto-sync checkbox and player dossier. */
+
+/* Latest battle strip: replace cool blue rules and labels with champagne / bronze. */
+body:not(.light-mode) .tt-command-bottom {
+  border-top-color:rgba(183,148,88,.34) !important;
+}
+body:not(.light-mode) .tt-latest {
+  color:#dfd0b5 !important;
+}
+body:not(.light-mode) .tt-latest-label {
+  color:#d5b879 !important;
+  text-shadow:0 0 9px rgba(205,165,91,.12) !important;
+}
+body:not(.light-mode) .tt-latest b {
+  color:#f0e5d2 !important;
+}
+body:not(.light-mode) .tt-latest > span:last-child {
+  color:#bca98a !important;
+}
+body:not(.light-mode) .tt-command-foot {
+  border-top-color:rgba(183,148,88,.28) !important;
+  color:#b4a180 !important;
+}
+
+/* Auto-sync checkbox: remove the last bright blue control accent. */
+body:not(.light-mode) #v288-cloud-bar > #v306-auto-sync-wrap input[type="checkbox"],
+body:not(.light-mode) #v306-auto-sync-wrap input[type="checkbox"] {
+  accent-color:#c7a461 !important;
+  filter:drop-shadow(0 0 3px rgba(205,169,99,.18)) !important;
+}
+body:not(.light-mode) #v288-cloud-bar > #v306-auto-sync-wrap {
+  color:#d3c09b !important;
+}
+body:not(.light-mode) #v288-cloud-bar > #v306-auto-sync-wrap:hover {
+  color:#f0dfbd !important;
+  background:rgba(190,151,78,.08) !important;
+}
+
+/* Player dossier: champagne typography, bronze separator and crimson-gold shield. */
+body:not(.light-mode) .player-profile-kicker {
+  color:#d7b777 !important;
+  text-shadow:0 0 10px rgba(207,166,91,.14) !important;
+}
+body:not(.light-mode) .player-profile-name {
+  color:#fff0dc !important;
+  text-shadow:0 2px 8px rgba(0,0,0,.35) !important;
+}
+body:not(.light-mode) .player-profile-sub {
+  color:#c4b293 !important;
+}
+body:not(.light-mode) .player-profile-emblem {
+  filter:
+    sepia(.82) saturate(1.65) hue-rotate(326deg) brightness(1.02)
+    drop-shadow(0 0 7px rgba(173,75,57,.30))
+    drop-shadow(0 4px 8px rgba(0,0,0,.55)) !important;
+}
+body:not(.light-mode) .player-profile-pop {
+  border-top-color:rgba(190,155,96,.36) !important;
+}
+body:not(.light-mode) .player-profile-pop strong {
+  color:#fff0d8 !important;
+  text-shadow:0 0 15px rgba(215,181,116,.12) !important;
+}
+body:not(.light-mode) .player-profile-pop span {
+  color:#d1bd98 !important;
+}
+</style>
 
 </body></html>
