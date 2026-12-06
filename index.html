@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V305｜增量雲端同步版｜HowardSN</title>
+<title>Travian 工具箱 V309｜雲端中心介面重設計｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -1338,13 +1338,90 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
 .oasis-plan-recommended{border-color:#3b82f6!important;box-shadow:0 0 0 1px rgba(59,130,246,.22)}
 </style>
 
-</head>
+<style id="v308-cloud-center-redesign">
+/* V309: cloud center visual redesign */
+#v288-cloud-bar{
+  display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px!important;
+  align-items:center;margin:18px 0 22px!important;padding:20px!important;
+  border:1px solid rgba(107,178,225,.42)!important;border-radius:22px!important;
+  background:radial-gradient(ellipse at 12% -8%,rgba(59,159,226,.25),transparent 45%),
+    radial-gradient(ellipse at 100% 100%,rgba(44,104,166,.16),transparent 42%),
+    linear-gradient(145deg,#142b3e 0%,#0c1926 58%,#14283a 100%)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.09)!important;
+  color:#eaf5ff!important;position:relative;overflow:hidden;
+}
+#v288-cloud-bar:before{content:"CLOUD CONTROL CENTER";grid-column:1/-1;display:block;
+  color:#7fc5f1;font-size:10px;font-weight:950;letter-spacing:2.1px;margin:0 0 -3px;}
+#v288-cloud-bar>strong{grid-column:span 4;display:flex;align-items:center;gap:9px;
+  min-height:42px;font-size:18px!important;font-weight:950;letter-spacing:.3px;color:#f5fbff;}
+#v288-cloud-bar>strong:after{content:"SYNC";font-size:9px;letter-spacing:1.2px;color:#9bd6fb;
+  border:1px solid rgba(118,194,239,.35);background:rgba(42,123,177,.18);padding:4px 7px;border-radius:99px;}
+#v288-account-label{grid-column:span 8;justify-self:stretch;text-align:right;overflow-wrap:anywhere;
+  color:#b5d2e7!important;font-size:12px;font-weight:750;padding:10px 12px;
+  border:1px solid rgba(127,177,211,.2);border-radius:12px;background:rgba(4,16,27,.24);}
+#v288-cloud-bar>button{grid-column:span 3;min-height:44px!important;width:100%;padding:10px 12px!important;
+  border-radius:13px!important;border:1px solid rgba(131,190,229,.42)!important;
+  background:linear-gradient(180deg,#315d7d,#1b3b55)!important;color:#f2f9ff!important;
+  font-size:12px!important;font-weight:850!important;letter-spacing:.1px;
+  box-shadow:0 5px 14px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.13)!important;}
+#v288-cloud-bar>#v288-login-open{grid-column:span 3}
+#v288-cloud-bar>#v288-push{grid-column:span 3}
+#v288-cloud-bar>#v288-pull{grid-column:span 3;background:linear-gradient(180deg,#167e91,#105568)!important;border-color:#45b6c6!important}
+#v288-cloud-bar>#v306-auto-sync-wrap{grid-column:span 3;justify-content:center!important;min-height:44px;
+  padding:9px 10px!important;border-radius:13px!important;border:1px solid rgba(91,183,231,.42)!important;
+  background:rgba(27,91,130,.3)!important;color:#d5efff!important;font-size:11px;font-weight:850;}
+#v288-cloud-bar>#v288-logout{grid-column:span 3;background:linear-gradient(180deg,#654653,#422b38)!important;border-color:#9b6474!important}
+#v288-cloud-bar>#v301-export-all{grid-column:span 3;background:linear-gradient(180deg,#187a63,#105442)!important;border-color:#54c5a0!important}
+#v288-cloud-status,#v305-sync-stats{grid-column:1/-1!important;display:block!important;width:auto!important;min-width:0;
+  margin:0!important;padding:12px 14px!important;border-radius:13px!important;
+  background:rgba(4,16,27,.36)!important;border:1px solid rgba(113,164,199,.2)!important;
+  color:#c0d8e9!important;font-size:11px!important;line-height:1.65!important;}
+#v305-sync-stats{background:linear-gradient(100deg,rgba(29,112,147,.25),rgba(32,76,113,.16))!important;
+  border-color:rgba(81,171,207,.27)!important;color:#bce8f4!important;font-weight:750;}
+#v288-cloud-bar button:disabled{opacity:.42;filter:saturate(.45)}
+#v288-cloud-bar button:not(:disabled):hover{filter:brightness(1.15);transform:translateY(-2px)}
+#v288-cloud-bar button,#v288-cloud-bar label{transition:all .18s ease}
+body.light-mode #v288-cloud-bar{background:radial-gradient(ellipse at 12% -8%,rgba(59,159,226,.13),transparent 45%),linear-gradient(145deg,#f8fcff,#e7f1f9)!important;border-color:#b9d4e7!important;color:#17354c!important;box-shadow:0 12px 30px rgba(31,72,105,.1)!important}
+body.light-mode #v288-cloud-bar>strong{color:#17354c}
+body.light-mode #v288-account-label{background:#f0f7fc;color:#315b78!important;border-color:#d0e2ee}
+body.light-mode #v288-cloud-status,body.light-mode #v305-sync-stats{background:#eef6fb!important;color:#315a73!important;border-color:#d0e2ee!important}
+body.light-mode #v288-cloud-bar>#v306-auto-sync-wrap{background:#e6f4fc!important;color:#245a7b!important;border-color:#b9d9ed!important}
+@media(max-width:700px){
+ #v288-cloud-bar{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px!important;padding:14px!important;border-radius:18px!important}
+ #v288-cloud-bar:before{grid-column:1/-1}
+ #v288-cloud-bar>strong{grid-column:1/-1;font-size:17px!important;min-height:30px}
+ #v288-account-label{grid-column:1/-1;justify-self:stretch;text-align:left}
+ #v288-cloud-bar>#v288-login-open,#v288-cloud-bar>#v288-push,#v288-cloud-bar>#v288-pull,
+ #v288-cloud-bar>#v306-auto-sync-wrap,#v288-cloud-bar>#v288-logout,#v288-cloud-bar>#v301-export-all{grid-column:span 3}
+ #v288-cloud-bar>button{min-height:43px!important;padding:9px 6px!important;font-size:11px!important}
+ #v288-cloud-status,#v305-sync-stats{font-size:10px!important;padding:10px 11px!important}
+}
+@media(max-width:380px){
+ #v288-cloud-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #v288-cloud-bar:before,#v288-cloud-bar>strong,#v288-account-label,#v288-cloud-status,#v305-sync-stats{grid-column:1/-1}
+ #v288-cloud-bar>#v288-login-open,#v288-cloud-bar>#v288-push,#v288-cloud-bar>#v288-pull,
+ #v288-cloud-bar>#v306-auto-sync-wrap,#v288-cloud-bar>#v288-logout,#v288-cloud-bar>#v301-export-all{grid-column:span 1}
+}
+/* V309 layout fix: major sections are direct children of the cloud-bar grid. */
+#v288-cloud-bar > #ttCommandCenter,
+#v288-cloud-bar > .tool-tabs,
+#v288-cloud-bar > .tool-tabs-hint{
+  grid-column:1 / -1 !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+}
+#v288-cloud-bar > #ttCommandCenter{display:block !important;}
+#v288-cloud-bar > .tool-tabs{display:grid !important;}
+
+</style>\n</head>
 <body>
 <div class="wrap">
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V305</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V309</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -1366,6 +1443,7 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
   <button id="v288-login-open" type="button">登入 / 註冊</button>
   <button id="v288-push" type="button" disabled>上傳電腦主資料</button>
   <button id="v288-pull" type="button" disabled>下載雲端資料</button>
+  <label id="v306-auto-sync-wrap" style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #47647a;border-radius:9px;background:#122333;font-weight:800;cursor:pointer"><input id="v306-auto-sync" type="checkbox" style="width:17px;height:17px;margin:0;accent-color:#35a6e8"> 自動雲端同步</label>
   <button id="v288-logout" type="button" disabled>登出</button>
   <button id="v301-export-all" type="button" style="background:#176b57;border-color:#54b99b;color:#fff">⬇️ 匯出完整備份</button>
   <div id="v288-cloud-status">電腦為主控端；手機／平板只從雲端讀取。</div>
@@ -1486,6 +1564,9 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  let busy = false;
  const META_KEY = 'travian_cloud_sync_meta_v291';
  const STATS_KEY = '_v305_cloud_sync_stats';
+ const AUTO_SYNC_KEY = 'tt_auto_cloud_sync_enabled_v306';
+ // 既有使用者預設維持原本自動同步；可在介面關閉，之後仍可手動下載／上傳。
+ const autoSyncEnabled = () => localStorage.getItem(AUTO_SYNC_KEY) !== '0';
  let applyingCloud = false;
  let syncTimer = null;
  let pollTimer = null;
@@ -1569,7 +1650,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  function setBaseline(key,value,updatedAt){const meta=readMeta();meta[key]={updated_at:updatedAt||stamp(),snapshot:stable(value)};writeMeta(meta);}
  async function autoPushKey(key){
    // 電腦是唯一主控端：任何本機資料變更都直接上傳，不再套用雙向衝突判斷。
-   if(IS_MOBILE_READER||!client||!activeUser||applyingCloud||!key||!key.startsWith('travian')||key===META_KEY)return;
+   if(IS_MOBILE_READER||!client||!activeUser||!autoSyncEnabled()||applyingCloud||!key||!key.startsWith('travian')||key===META_KEY)return;
    if(key==='travian_oasis_battle_database_v1') await refreshBattleCacheFromIndexedDB();
    const current=localValue(key);if(!current.exists)return;
    const meta=readMeta();if(meta[key]?.snapshot===current.snapshot){dirtyKeys.delete(key);return;}
@@ -1580,7 +1661,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    const now=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
    status('✓ 電腦主控同步完成 · 已上傳本機變更 · '+now);
  }
- function queueAutoPush(key){if(IS_MOBILE_READER||applyingCloud||!activeUser||!key||!key.startsWith('travian')||key===META_KEY)return;dirtyKeys.add(key);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{for(const k of [...dirtyKeys]){try{await autoPushKey(k);}catch(e){status('自動同步失敗：'+(e.message||e),true);}}},1400);}
+ function queueAutoPush(key){if(IS_MOBILE_READER||!autoSyncEnabled()||applyingCloud||!activeUser||!key||!key.startsWith('travian')||key===META_KEY)return;dirtyKeys.add(key);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{for(const k of [...dirtyKeys]){try{await autoPushKey(k);}catch(e){status('自動同步失敗：'+(e.message||e),true);}}},1400);}
  // V293：IndexedDB 是戰報主資料庫。戰報寫入交易完成後，由主資料庫通知雲端同步。
  window.__travianCloudSyncBattleDb = function(records){
    if(!Array.isArray(records)) return;
@@ -1706,8 +1787,32 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    }catch(e){status('雲端初始化未完成：'+(e.message||e)+'。本機備份若已完成會保留。',true);}
    finally{setBusy(false);setSession({user:activeUser});}
  }
+ function stopAutoPolling(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}}
+ function startAutoPolling(){
+   stopAutoPolling();
+   if(!autoSyncEnabled()||!activeUser)return;
+   pollTimer=setInterval(async()=>{
+     if(!autoSyncEnabled()||!activeUser||busy)return;
+     try{
+       const indexRows=await fetchCloudIndex();
+       const meta=readMeta();
+       if(IS_MOBILE_READER){
+         const changed=indexRows.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY&&(!meta[row.data_key]||meta[row.data_key].updated_at!==row.updated_at)).map(row=>row.data_key);
+         const rows=await fetchCloudRowsForKeys(changed);
+         if(rows.length)await reconcileCloudRows(rows,false);
+       }else{
+         await refreshBattleCacheFromIndexedDB();
+         const localKeys=new Set(allLocalKeys());
+         const missing=indexRows.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY&&!localKeys.has(row.data_key)).map(row=>row.data_key);
+         const rows=await fetchCloudRowsForKeys(missing);
+         if(rows.length)await reconcileCloudRows(rows,false);
+       }
+     }catch(e){status('雲端檢查失敗：'+(e.message||e),true);}
+   },30000);
+ }
  async function bootstrapSync(){
    if(!client||!activeUser)return;
+   if(!autoSyncEnabled()){stopAutoPolling();status('自動雲端同步已關閉；需要更新時請手動按「下載雲端資料」。');return;}
    try{
      const rows=await fetchCloudRows();
      if(IS_MOBILE_READER){
@@ -1731,25 +1836,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
        }
      }
    }catch(e){status('自動同步啟動失敗：'+(e.message||e),true);}
-   if(pollTimer)clearInterval(pollTimer);
-   pollTimer=setInterval(async()=>{
-     if(!activeUser||busy)return;
-     try{
-       const indexRows=await fetchCloudIndex();
-       const meta=readMeta();
-       if(IS_MOBILE_READER){
-         const changed=indexRows.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY&&(!meta[row.data_key]||meta[row.data_key].updated_at!==row.updated_at)).map(row=>row.data_key);
-         const rows=await fetchCloudRowsForKeys(changed);
-         if(rows.length)await reconcileCloudRows(rows,false);
-       }else{
-         await refreshBattleCacheFromIndexedDB();
-         const localKeys=new Set(allLocalKeys());
-         const missing=indexRows.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY&&!localKeys.has(row.data_key)).map(row=>row.data_key);
-         const rows=await fetchCloudRowsForKeys(missing);
-         if(rows.length)await reconcileCloudRows(rows,false);
-       }
-     }catch(e){status('雲端檢查失敗：'+(e.message||e),true);}
-   },30000);
+   startAutoPolling();
  }
  // One-time, user-confirmed initialization: preserve every existing cloud row under
  // a non-toolkit backup key, then make this device's local Travian keys canonical.
@@ -1800,7 +1887,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
      const entries=Object.entries(data);
      if(!entries.length)throw new Error('這台裝置沒有找到可同步的 Travian 資料。');
      for(const [key,value] of entries){const updatedAt=stamp();await upsertKey(key,value,updatedAt);setBaseline(key,value,updatedAt);}
-     status('✓ 上傳完成：'+entries.length+' 組資料已保存至雲端。自動同步已啟用。');
+     status('✓ 手動上傳完成：'+entries.length+' 組資料已保存至雲端。');
    }catch(e){status('上傳失敗：'+(e.message||e),true);}
    finally{setBusy(false);setSession({user:activeUser});}
  }
@@ -1835,17 +1922,18 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
          req.onerror=()=>reject(req.error||new Error('無法開啟本機戰報資料庫'));
        });
      }
-     status('✓ 下載完成：'+count+' 組資料已寫入本機。自動同步已啟用。');
+     status('✓ 手動下載完成：'+count+' 組資料已寫入本機。');
    }catch(e){status('下載失敗：'+(e.message||e),true);}
    finally{setBusy(false);setSession({user:activeUser});}
  }
  async function init(){
    renderDailyStats();
+   const autoToggle=$('v306-auto-sync');if(autoToggle){autoToggle.checked=autoSyncEnabled();autoToggle.addEventListener('change',()=>{localStorage.setItem(AUTO_SYNC_KEY,autoToggle.checked?'1':'0');if(!autoToggle.checked){stopAutoPolling();clearTimeout(syncTimer);dirtyKeys.clear();status('自動雲端同步已關閉；仍可手動下載雲端資料或由電腦手動上傳。');}else if(activeUser){status('已開啟自動雲端同步，正在檢查資料…');bootstrapSync();}else{status('已開啟自動雲端同步；登入後開始同步。');}});}
    if(!client){status('Supabase SDK 載入失敗，請確認網路連線。',true);return;}
    const {data,error}=await client.auth.getSession();
    if(error)status('登入狀態讀取失敗：'+error.message,true);
    setSession(data?.session);
-   client.auth.onAuthStateChange((_event,session)=>{const was=!!activeUser;setSession(session);if(session?.user&&!was)setTimeout(()=>bootstrapSync(),0);if(!session?.user&&pollTimer){clearInterval(pollTimer);pollTimer=null;}});
+   client.auth.onAuthStateChange((_event,session)=>{const was=!!activeUser;setSession(session);if(session?.user&&!was)setTimeout(()=>bootstrapSync(),0);if(!session?.user){stopAutoPolling();}});
    if(activeUser)await bootstrapSync();else status('雲端同步已就緒，請先登入。');
  }
  $('v288-login-open').addEventListener('click',openModal);
@@ -1861,7 +1949,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    const {data,error}=await client.auth.signInWithPassword({email,password});
    setBusy(false);
    if(error){authMessage('登入失敗：'+error.message);return;}
-   setSession(data.session);closeModal();status('✓ 登入成功，正在檢查雲端資料並啟動自動同步…');
+   setSession(data.session);closeModal();status(autoSyncEnabled()?'✓ 登入成功，正在檢查雲端資料並啟動自動同步…':'✓ 登入成功；自動同步已關閉，可手動下載雲端資料。');
  });
  $('v288-signup').addEventListener('click',async()=>{
    if(!client)return;
@@ -6696,7 +6784,7 @@ body.light-mode .oasis-clipboard-paste{
       const payload={
         format:'travian-toolkit-full-backup',
         version:1,
-        appVersion:'V305',
+        appVersion:'V309',
         exportedAt:new Date().toISOString(),
         summary:{localStorageKeys:Object.keys(localData).length,oasisBattleReports:oasisRecords.length},
         localStorage:localData,
