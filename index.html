@@ -1354,7 +1354,211 @@ button:active, .tool-tab:active, .tool-tab.dragging { cursor: default !important
 <button class="tool-tab" data-page="playerProfilePage" type="button">👤 玩家檔案</button>
 </div>
 <div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V283</div>
+
+<!-- V288: Supabase Auth + explicit cloud sync -->
+<style id="v288-cloud-sync-style">
+#v288-cloud-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;padding:10px 12px;border:1px solid #36536a;border-radius:12px;background:#111d28;color:#dce9f5;font-size:12px}
+#v288-cloud-bar button{width:auto;min-height:36px;padding:7px 12px;font-size:12px;font-weight:800}
+#v288-cloud-status{flex:1 1 100%;color:#9eb4c8;line-height:1.5}
+#v288-auth-modal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:18px}
+#v288-auth-card{width:min(440px,100%);background:#17232e;border:1px solid #42617a;border-radius:16px;padding:18px;color:#eaf3fb;box-shadow:0 18px 60px #0009}
+#v288-auth-card h2{font-size:19px;margin:0 0 8px}
+#v288-auth-card p{font-size:12px;line-height:1.6;color:#a9bdcf;margin:0 0 14px}
+#v288-auth-card input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border:1px solid #476078;border-radius:9px;background:#0d1720;color:#fff;font-size:16px}
+#v288-auth-card .v288-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#v288-auth-card button{flex:1;min-width:110px;min-height:42px}
+#v288-auth-message{font-size:12px;color:#f0b56b;white-space:pre-wrap;margin-top:10px}
+body.light-mode #v288-cloud-bar{background:#f1f7fc;color:#23445d;border-color:#c5d9e8}
+body.light-mode #v288-cloud-status{color:#58748b}
+body.light-mode #v288-auth-card{background:#f5f9fc;color:#17364d;border-color:#b9d0e1}
+body.light-mode #v288-auth-card p{color:#526d82}
+body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color:#c4d8e7}
+</style>
+
+<div id="v288-cloud-bar">
+  <strong>☁️ 雲端同步</strong>
+  <span id="v288-account-label">尚未登入</span>
+  <button id="v288-login-open" type="button">登入 / 註冊</button>
+  <button id="v288-push" type="button" disabled>上傳本機資料</button>
+  <button id="v288-pull" type="button" disabled>下載雲端資料</button>
+  <button id="v288-logout" type="button" disabled>登出</button>
+  <div id="v288-cloud-status">登入後可在電腦與 iPhone 間同步。第一次建議先由有完整資料的裝置上傳。</div>
+</div>
+
+<div id="v288-auth-modal" role="dialog" aria-modal="true" aria-label="Supabase 登入">
+ <div id="v288-auth-card">
+  <h2>☁️ Travian Toolkit 雲端登入</h2>
+  <p>使用你在 Supabase Auth 建立的 Email 帳號。登入後可手動上傳或下載個人資料。</p>
+  <input id="v288-email" type="email" autocomplete="username" placeholder="Email">
+  <input id="v288-password" type="password" autocomplete="current-password" placeholder="密碼">
+  <div class="v288-actions">
+   <button id="v288-signin" type="button">登入</button>
+   <button id="v288-signup" type="button">建立帳號</button>
+   <button id="v288-auth-close" type="button">關閉</button>
+  </div>
+  <div id="v288-auth-message"></div>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script id="v288-cloud-sync-script">
+(function(){
+ 'use strict';
+ const SUPABASE_URL = 'https://vfyogsyitqgfsrlfqqnj.supabase.co';
+ const SUPABASE_ANON_KEY = 'sb_publishable_jLz4ik9M70OB5oxCzn-OLA_R-84-9KM';
+ const TABLE = 'toolkit_sync_data';
+ const $ = id => document.getElementById(id);
+ const client = window.supabase && window.supabase.createClient
+   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+   : null;
+ let activeUser = null;
+ let busy = false;
+
+ const status = (msg, error=false) => {
+   const el=$('v288-cloud-status');
+   if(el){el.textContent=msg;el.style.color=error?'#e99a83':'';}
+ };
+ const authMessage = msg => { if($('v288-auth-message')) $('v288-auth-message').textContent=msg; };
+ const setBusy = value => {
+   busy=value;
+   ['v288-push','v288-pull','v288-signin','v288-signup'].forEach(id=>{
+     const el=$(id); if(el)el.disabled=value || (id==='v288-push'||id==='v288-pull')&&!activeUser;
+   });
+ };
+ const setSession = session => {
+   activeUser=session?.user||null;
+   $('v288-account-label').textContent=activeUser ? '已登入：'+activeUser.email : '尚未登入';
+   $('v288-login-open').style.display=activeUser?'none':'inline-block';
+   $('v288-push').disabled=!activeUser||busy;
+   $('v288-pull').disabled=!activeUser||busy;
+   $('v288-logout').disabled=!activeUser||busy;
+ };
+ const openModal=()=>{$('v288-auth-modal').style.display='flex';authMessage('');};
+ const closeModal=()=>{$('v288-auth-modal').style.display='none';};
+
+ // Include toolkit-owned localStorage keys, excluding transient UI preferences and credentials.
+ function collectLocalData(){
+   const payload={};
+   for(let i=0;i<localStorage.length;i++){
+     const key=localStorage.key(i);
+     if(!key)continue;
+     if(key.startsWith('travian')){
+       const raw=localStorage.getItem(key);
+       try{payload[key]=JSON.parse(raw);}catch(e){payload[key]=raw;}
+     }
+   }
+   return payload;
+ }
+ function applyLocalData(payload){
+   if(!payload || typeof payload!=='object' || Array.isArray(payload))throw new Error('雲端資料格式不正確。');
+   Object.entries(payload).forEach(([key,value])=>{
+     if(!(key.startsWith('travian')))return;
+     localStorage.setItem(key,JSON.stringify(value));
+   });
+ }
+ async function upsertKey(key,payload){
+   const {error}=await client.from(TABLE).upsert({
+     user_id:activeUser.id,
+     data_key:key,
+     payload:payload,
+     updated_at:new Date().toISOString()
+   },{onConflict:'user_id,data_key'});
+   if(error)throw error;
+ }
+ async function uploadAll(){
+   if(!client||!activeUser||busy)return;
+   setBusy(true);
+   try{
+     const data=collectLocalData();
+     const entries=Object.entries(data);
+     if(!entries.length)throw new Error('這台裝置沒有找到可同步的 Travian 資料。');
+     for(const [key,value] of entries)await upsertKey(key,value);
+     status('✓ 上傳完成：'+entries.length+' 組資料已保存至雲端。可在另一台裝置登入後按「下載雲端資料」。');
+   }catch(e){status('上傳失敗：'+(e.message||e),true);}
+   finally{setBusy(false);setSession({user:activeUser});}
+ }
+ async function downloadAll(){
+   if(!client||!activeUser||busy)return;
+   setBusy(true);
+   try{
+     const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id);
+     if(error)throw error;
+     if(!data||!data.length)throw new Error('雲端目前沒有資料。請先在有完整資料的裝置按「上傳本機資料」。');
+     const incoming={};
+     data.forEach(row=>incoming[row.data_key]=row.payload);
+     const count=Object.keys(incoming).length;
+     const hasLocal=Object.keys(collectLocalData()).length>0;
+     if(hasLocal && !confirm('即將下載 '+count+' 組雲端資料並覆蓋這台裝置相同名稱的本機資料。\n\n不同名稱的本機資料會保留。建議先在本機匯出備份。\n\n確定繼續？'))return;
+     applyLocalData(incoming);
+     // The battle report cache also lives in IndexedDB. Refresh it so startup won't restore stale records.
+     if(Array.isArray(incoming.travian_oasis_battle_database_v1)){
+       await new Promise((resolve,reject)=>{
+         const req=indexedDB.open('TravianOasisBattleDB',1);
+         req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports'))db.createObjectStore('reports',{keyPath:'id'});};
+         req.onsuccess=()=>{
+           const db=req.result;
+           if(!db.objectStoreNames.contains('reports')){db.close();resolve();return;}
+           const tx=db.transaction('reports','readwrite'),store=tx.objectStore('reports');
+           store.clear();incoming.travian_oasis_battle_database_v1.forEach(r=>store.put(r));
+           tx.oncomplete=()=>{db.close();resolve();};
+           tx.onerror=()=>{db.close();reject(tx.error||new Error('IndexedDB 更新失敗'));};
+         };
+         req.onerror=()=>reject(req.error||new Error('無法開啟本機戰報資料庫'));
+       });
+     }
+     status('✓ 下載完成：'+count+' 組資料已寫入本機。重新整理頁面後，各工具頁面就會載入雲端資料。');
+   }catch(e){status('下載失敗：'+(e.message||e),true);}
+   finally{setBusy(false);setSession({user:activeUser});}
+ }
+ async function init(){
+   if(!client){status('Supabase SDK 載入失敗，請確認網路連線。',true);return;}
+   const {data,error}=await client.auth.getSession();
+   if(error)status('登入狀態讀取失敗：'+error.message,true);
+   setSession(data?.session);
+   client.auth.onAuthStateChange((_event,session)=>setSession(session));
+   status(activeUser?'已登入。請選擇上傳或下載。':'雲端同步已就緒，請先登入。');
+ }
+ $('v288-login-open').addEventListener('click',openModal);
+ $('v288-auth-close').addEventListener('click',closeModal);
+ $('v288-auth-modal').addEventListener('click',e=>{if(e.target===$('v288-auth-modal'))closeModal();});
+ $('v288-signin').addEventListener('click',async()=>{
+   if(!client)return;
+   const email=$('v288-email').value.trim(),password=$('v288-password').value;
+   if(!email||!password){authMessage('請輸入 Email 和密碼。');return;}
+   setBusy(true);
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   setBusy(false);
+   if(error){authMessage('登入失敗：'+error.message);return;}
+   setSession(data.session);closeModal();status('✓ 登入成功。請先確認哪台裝置有最新資料，再選擇上傳或下載。');
+ });
+ $('v288-signup').addEventListener('click',async()=>{
+   if(!client)return;
+   const email=$('v288-email').value.trim(),password=$('v288-password').value;
+   if(!email||!password){authMessage('請輸入 Email 和密碼。');return;}
+   if(password.length<6){authMessage('密碼至少需要 6 個字元。');return;}
+   setBusy(true);
+   const {data,error}=await client.auth.signUp({email,password});
+   setBusy(false);
+   if(error){authMessage('註冊失敗：'+error.message);return;}
+   authMessage(data.session?'註冊成功並已登入。':'註冊成功！請先到 Email 收取驗證信，再回來登入。');
+   if(data.session){setSession(data.session);closeModal();}
+ });
+ $('v288-push').addEventListener('click',()=>{
+   if(confirm('將這台裝置目前的 Travian 資料上傳到雲端。同名資料會以本機版本取代雲端版本。確定嗎？'))uploadAll();
+ });
+ $('v288-pull').addEventListener('click',downloadAll);
+ $('v288-logout').addEventListener('click',async()=>{
+   if(!client)return;
+   const {error}=await client.auth.signOut();
+   if(error){status('登出失敗：'+error.message,true);return;}
+   setSession(null);status('已登出。');
+ });
+ init();
+})();
+</script>
+
+
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V288</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 
 <div class="tool-page" id="playerProfilePage">
