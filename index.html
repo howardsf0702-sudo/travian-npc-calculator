@@ -9,7 +9,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V292｜HowardSN</title>
+<title>Travian 工具箱 V293｜HowardSN</title>
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1404,7 +1404,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="v288-cloud-sync-script">
-// V292: IndexedDB-backed oasis battle reports are synchronized after committed writes.
+// V293: IndexedDB-backed oasis battle reports are synchronized after committed writes.
 (function(){
  'use strict';
  const SUPABASE_URL = 'https://vfyogsyitqgfsrlfqnnj.supabase.co';
@@ -1490,60 +1490,128 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  function setBaseline(key,value,updatedAt){const meta=readMeta();meta[key]={updated_at:updatedAt||stamp(),snapshot:stable(value)};writeMeta(meta);}
  async function autoPushKey(key){
    if(!client||!activeUser||applyingCloud||!key||!key.startsWith('travian')||key===META_KEY)return;
-   // 戰報資料以 IndexedDB 為準，推送前先讀回主資料庫並更新 LocalStorage 快取。
-   if(key==='travian_oasis_battle_database_v1' && window.indexedDB){
-     try {
-       const records=await new Promise((resolve,reject)=>{
-         const req=indexedDB.open('TravianOasisBattleDB',1);
-         req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports')){db.close();resolve(null);return;}const tx=db.transaction('reports','readonly');const get=tx.objectStore('reports').getAll();get.onsuccess=()=>{const result=get.result||[];db.close();resolve(result);};get.onerror=()=>{db.close();reject(get.error||new Error('讀取戰報主資料庫失敗'));};};
-         req.onerror=()=>reject(req.error||new Error('開啟戰報主資料庫失敗'));
-       });
-       if(Array.isArray(records)) localStorage.setItem(key,JSON.stringify(records));
-     } catch(e) { status('讀取戰報資料庫失敗，暫停本次同步：'+(e.message||e),true); return; }
-   }
+   if(key==='travian_oasis_battle_database_v1') await refreshBattleCacheFromIndexedDB();
    const current=localValue(key);if(!current.exists)return;
    const meta=readMeta(),base=meta[key];
-   const {data:remote,error}=await client.from(TABLE).select('updated_at').eq('user_id',activeUser.id).eq('data_key',key).maybeSingle();
+   const {data:remote,error}=await client.from(TABLE).select('updated_at,payload').eq('user_id',activeUser.id).eq('data_key',key).maybeSingle();
    if(error)throw error;
-   if(remote && (!base || (remote.updated_at!==base.updated_at && current.snapshot!==base.snapshot))){conflicts.add(key);status('⚠ 同步衝突：'+conflicts.size+' 組資料有兩邊修改，已保留本機與雲端版本，請勿手動覆蓋。',true);return;}
-   const updatedAt=stamp();await upsertKey(key,current.value);setBaseline(key,current.value,updatedAt);dirtyKeys.delete(key);
+   if(remote && current.snapshot===stable(remote.payload)){
+     setBaseline(key,current.value,remote.updated_at);conflicts.delete(key);
+     status('✓ 自動同步完成 · '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+     return;
+   }
+   if(remote && base && remote.updated_at!==base.updated_at){
+     conflicts.add(key);
+     status('⚠ 同步衝突：'+conflicts.size+' 組資料在兩邊都有修改，已保留本機與雲端版本。',true);
+     return;
+   }
+   if(remote && !base){
+     conflicts.add(key);
+     status('⚠ 同步衝突：缺少共同同步基準，已保留本機與雲端版本。',true);
+     return;
+   }
+   const updatedAt=stamp();
+   await upsertKey(key,current.value,updatedAt);
+   setBaseline(key,current.value,updatedAt);
+   conflicts.delete(key);dirtyKeys.delete(key);
    status('✓ 自動同步完成 · '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
  }
  function queueAutoPush(key){if(applyingCloud||!activeUser||!key||!key.startsWith('travian')||key===META_KEY)return;dirtyKeys.add(key);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{for(const k of [...dirtyKeys]){try{await autoPushKey(k);}catch(e){status('自動同步失敗：'+(e.message||e),true);}}},1400);}
- // V292：IndexedDB 是戰報主資料庫。戰報寫入交易完成後，由主資料庫通知雲端同步。
+ // V293：IndexedDB 是戰報主資料庫。戰報寫入交易完成後，由主資料庫通知雲端同步。
  window.__travianCloudSyncBattleDb = function(records){
    if(!Array.isArray(records)) return;
    try { localStorage.setItem('travian_oasis_battle_database_v1', JSON.stringify(records)); } catch(e) { status('戰報快取更新失敗：'+(e.message||e),true); return; }
    queueAutoPush('travian_oasis_battle_database_v1');
  };
+ async function readBattleDbRecords(){
+   if(!window.indexedDB)return null;
+   return await new Promise((resolve,reject)=>{
+     const req=indexedDB.open('TravianOasisBattleDB',1);
+     req.onsuccess=()=>{
+       const db=req.result;
+       if(!db.objectStoreNames.contains('reports')){db.close();resolve(null);return;}
+       const tx=db.transaction('reports','readonly');
+       const get=tx.objectStore('reports').getAll();
+       get.onsuccess=()=>{const records=get.result||[];db.close();resolve(records);};
+       get.onerror=()=>{db.close();reject(get.error||new Error('讀取戰報主資料庫失敗'));};
+     };
+     req.onerror=()=>reject(req.error||new Error('開啟戰報主資料庫失敗'));
+   });
+ }
+ async function refreshBattleCacheFromIndexedDB(){
+   const records=await readBattleDbRecords();
+   if(Array.isArray(records)){
+     const key='travian_oasis_battle_database_v1';
+     const raw=JSON.stringify(records);
+     if(localStorage.getItem(key)!==raw){
+       applyingCloud=true;
+       try{localStorage.setItem(key,raw);}finally{applyingCloud=false;}
+     }
+   }
+ }
  async function reconcileCloudRows(rows,initial=false){
    const meta=readMeta();let pulled=0,uploaded=0;const remoteKeys=new Set();
-   for(const row of rows){const key=row.data_key;if(!key||!key.startsWith('travian')||key===META_KEY)continue;remoteKeys.add(key);const cur=localValue(key),base=meta[key];
-     if(!cur.exists){await applyCloudValue(key,row.payload);meta[key]={updated_at:row.updated_at,snapshot:stable(row.payload)};pulled++;continue;}
-     if(base && cur.snapshot===base.snapshot && newer(row.updated_at,base.updated_at)){await applyCloudValue(key,row.payload);meta[key]={updated_at:row.updated_at,snapshot:stable(row.payload)};pulled++;continue;}
-     if(cur.snapshot===stable(row.payload)){meta[key]={updated_at:row.updated_at,snapshot:cur.snapshot};continue;}
-     if(!base && initial){conflicts.add(key);continue;}
-     if(base && cur.snapshot!==base.snapshot && newer(row.updated_at,base.updated_at)){conflicts.add(key);continue;}
-     if(!base && !initial){conflicts.add(key);continue;}
-     if(base && cur.snapshot===base.snapshot && row.updated_at===base.updated_at)continue;
+   for(const row of rows){
+     const key=row.data_key;
+     if(!key||!key.startsWith('travian')||key===META_KEY)continue;
+     remoteKeys.add(key);
+     const cur=localValue(key),base=meta[key],remoteSnapshot=stable(row.payload);
+     if(!cur.exists){
+       await applyCloudValue(key,row.payload);
+       meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
+       conflicts.delete(key);pulled++;continue;
+     }
+     if(cur.snapshot===remoteSnapshot){
+       meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
+       conflicts.delete(key);continue;
+     }
+     if(!base){
+       conflicts.add(key);
+       continue;
+     }
+     const localChanged=cur.snapshot!==base.snapshot;
+     const remoteChanged=row.updated_at!==base.updated_at;
+     if(localChanged && remoteChanged){
+       conflicts.add(key);
+       continue;
+     }
+     if(localChanged && !remoteChanged){
+       const updatedAt=stamp();
+       await upsertKey(key,cur.value,updatedAt);
+       meta[key]={updated_at:updatedAt,snapshot:cur.snapshot};
+       conflicts.delete(key);uploaded++;continue;
+     }
+     if(!localChanged && remoteChanged){
+       await applyCloudValue(key,row.payload);
+       meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
+       conflicts.delete(key);pulled++;continue;
+     }
+     // Neither side changed from the last common baseline.
+     meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
+     conflicts.delete(key);
    }
    for(const key of allLocalKeys()){
      if(remoteKeys.has(key))continue;
      const cur=localValue(key);if(!cur.exists)continue;
-     await upsertKey(key,cur.value);meta[key]={updated_at:stamp(),snapshot:cur.snapshot};uploaded++;
+     const base=meta[key];
+     if(base && cur.snapshot===base.snapshot)continue;
+     const updatedAt=stamp();
+     await upsertKey(key,cur.value,updatedAt);
+     meta[key]={updated_at:updatedAt,snapshot:cur.snapshot};
+     conflicts.delete(key);uploaded++;
    }
    writeMeta(meta);
    const now=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-   if(conflicts.size)status('⚠ 自動同步完成，但有 '+conflicts.size+' 組衝突已保留原資料；請先處理衝突再手動同步。',true);
+   if(conflicts.size)status('⚠ 自動同步完成，但有 '+conflicts.size+' 組資料確實在兩邊都有修改；已保留兩邊版本，請先處理衝突。',true);
    else status('✓ 自動同步完成 · 補下載 '+pulled+' 組、上傳 '+uploaded+' 組 · '+now);
  }
  async function bootstrapSync(){
    if(!client||!activeUser)return;
-   try{const rows=await fetchCloudRows();if(!rows.length){status('雲端尚無資料，正在上傳這台裝置的資料…');for(const key of allLocalKeys()){const cur=localValue(key);if(cur.exists){await upsertKey(key,cur.value);setBaseline(key,cur.value,stamp());}}status('✓ 首次雲端同步完成。');}
+   try{await refreshBattleCacheFromIndexedDB();const rows=await fetchCloudRows();if(!rows.length){status('雲端尚無資料，正在上傳這台裝置的資料…');for(const key of allLocalKeys()){const cur=localValue(key);if(cur.exists){await upsertKey(key,cur.value);setBaseline(key,cur.value,stamp());}}status('✓ 首次雲端同步完成。');}
      else await reconcileCloudRows(rows,true);
    }catch(e){status('自動同步啟動失敗：'+(e.message||e),true);}
    if(pollTimer)clearInterval(pollTimer);
-   pollTimer=setInterval(async()=>{if(!activeUser||busy)return;try{const rows=await fetchCloudRows();await reconcileCloudRows(rows,false);}catch(e){status('雲端檢查失敗：'+(e.message||e),true);}},30000);
+   pollTimer=setInterval(async()=>{if(!activeUser||busy)return;try{await refreshBattleCacheFromIndexedDB();const rows=await fetchCloudRows();await reconcileCloudRows(rows,false);}catch(e){status('雲端檢查失敗：'+(e.message||e),true);}},30000);
  }
  // One-time, user-confirmed initialization: preserve every existing cloud row under
  // a non-toolkit backup key, then make this device's local Travian keys canonical.
@@ -1579,14 +1647,15 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  }
  // Observe toolkit LocalStorage writes so additions/edits sync automatically.
  try{const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage)queueAutoPush(String(key));};}catch(e){}
- async function upsertKey(key,payload){
+ async function upsertKey(key,payload,updatedAt=stamp()){
    const {error}=await client.from(TABLE).upsert({
      user_id:activeUser.id,
      data_key:key,
      payload:payload,
-     updated_at:new Date().toISOString()
+     updated_at:updatedAt
    },{onConflict:'user_id,data_key'});
    if(error)throw error;
+   return updatedAt;
  }
  async function uploadAll(){
    if(!client||!activeUser||busy)return;
@@ -1684,7 +1753,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 </script>
 
 
-<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V292</div>
+<div style="text-align:center;font-size:13px;color:#777;margin:8px 0 12px;font-weight:600;">Travian NPC &amp; Oasis Calculator｜V293</div>
 <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px;background:#1b2632;border:1px solid #344352;color:#d5dde5;" type="button">☀️ 淺色模式</button></div>
 
 <div class="tool-page" id="playerProfilePage">
@@ -4736,7 +4805,7 @@ const countryPresets=[
         const store=tx.objectStore('reports');
         store.clear();
         snapshot.forEach(record=>store.put(record));
-        tx.oncomplete=()=>{setStorageStatus(`✓ IndexedDB 主資料庫已保存 ${snapshot.length.toLocaleString('en-US')} 份戰報；LocalStorage 保留快取備援。`);try{window.__travianCloudSyncBattleDb?.(snapshot);}catch(syncErr){console.warn('V292 戰報雲端同步通知失敗',syncErr);}resolve();};
+        tx.oncomplete=()=>{setStorageStatus(`✓ IndexedDB 主資料庫已保存 ${snapshot.length.toLocaleString('en-US')} 份戰報；LocalStorage 保留快取備援。`);try{window.__travianCloudSyncBattleDb?.(snapshot);}catch(syncErr){console.warn('V293 戰報雲端同步通知失敗',syncErr);}resolve();};
         tx.onerror=()=>reject(tx.error||new Error('IndexedDB 寫入失敗'));
         tx.onabort=()=>reject(tx.error||new Error('IndexedDB 寫入中止'));
       })).catch(err=>{
