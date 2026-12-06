@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V345｜總覽字體微調｜HowardSN</title>
+<title>Travian 工具箱 V348｜總覽字體微調｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -2123,7 +2123,7 @@ body:not(.light-mode) button.tool-tab {
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V345</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V348</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -3551,35 +3551,44 @@ function getOasisTravelInfo(){
   const hours=normalDistance/baseSpeed+boostedDistance/(baseSpeed*5);
   return {origin:"CW Laser",originX:-58,originY:82,tsLevel:20,distance,hours,minutes:hours*60};
 }
-function getOasisSafetyMargin(beasts){
+function getOasisSafetyMargin(beasts,unitKey){
   const mode=$("#oasisSafetyMode")?.value||"auto";
   const travel=getOasisTravelInfo();
   if(mode!=="auto")return {margin:Number(mode),travel,reason:"手動指定"};
+
   const total=beasts.reduce((s,b)=>s+b.count,0);
   const types=beasts.filter(b=>b.count>0).length;
-  // V340：依最新資料庫中的 429 份「單一棍棒兵出征」戰報重新校準。
-  // 依野怪總數分組；保留約 2 倍實戰傷亡率的安全餘裕，並設最低 3% 緩衝。
-  // 混合兵種戰報不納入這張表，避免把不同兵種的損失混算。
+
+  // V348：以 2026-12-06 匯出的 655 筆實戰戰報重新校準。
+  // 僅使用單一兵種戰報；按野怪總數分組，採各組單場損兵率 P90，
+  // 再乘 1.5 作為安全緩衝基準，最低仍保留 3%。
+  // 棍棒兵樣本：4 / 129 / 106 / 101 / 61；條頓騎士：6 / 48 / 110 / 62 / 19。
+  // 混合兵種及斧頭兵戰報不混入兩個主力兵種的校準。
   const calibration=[
-    {min:0,max:5,n:4,sent:1137,lost:2,rate:0.001759,margin:0.030000},
-    {min:6,max:15,n:137,sent:38123,lost:426,rate:0.011174,margin:0.030000},
-    {min:16,max:30,n:119,sent:40092,lost:687,rate:0.017136,margin:0.035000},
-    {min:31,max:50,n:110,sent:49608,lost:1138,rate:0.022940,margin:0.047000},
-    {min:51,max:1000000000,n:59,sent:101294,lost:1582,rate:0.015622,margin:0.035000},
+    {min:0,max:5,club:{n:4,sent:1141,lost:3,p90:0.0000},knight:{n:6,sent:771,lost:0,p90:0.0000}},
+    {min:6,max:15,club:{n:129,sent:37127,lost:400,p90:0.0181},knight:{n:48,sent:5059,lost:14,p90:0.0100}},
+    {min:16,max:30,club:{n:106,sent:36844,lost:646,p90:0.0300},knight:{n:110,sent:17986,lost:77,p90:0.0100}},
+    {min:31,max:50,club:{n:101,sent:46064,lost:1028,p90:0.0500},knight:{n:62,sent:29162,lost:87,p90:0.0100}},
+    {min:51,max:1000000000,club:{n:61,sent:102725,lost:1609,p90:0.0367},knight:{n:19,sent:11060,lost:31,p90:0.0200}}
   ];
   const group=calibration.find(x=>total>=x.min&&total<=x.max)||calibration[calibration.length-1];
-  let margin=group.margin;
-  // 野怪種類多代表組成變異較大，保留小幅額外緩衝。
+  // 以棍棒兵為主要攻擊兵種的校準基準；條頓騎士仍受原本最多 1 隻預估陣亡限制。
+  const sample=unitKey==="knight1"?group.knight:group.club;
+  const unitLabel=unitKey==="knight1"?"條頓騎士":"棍棒兵";
+  const empiricalMargin=Math.max(0.03,sample.p90*1.5);
   const typeAdd=types>=4?0.01:types===3?0.005:0;
-  // 行軍時間仍納入重生風險；沿用原本 CW Laser 距離估算。
   let timeAdd=0;
   if(travel){
     if(travel.minutes>120)timeAdd=0.06;
     else if(travel.minutes>60)timeAdd=0.04;
     else if(travel.minutes>30)timeAdd=0.02;
   }
-  margin=Math.min(0.12,margin+typeAdd+timeAdd);
-  return {margin,travel,reason:`${total} 隻／${types} 種；${group.n} 場棍棒兵樣本，實戰傷亡率 ${(group.rate*100).toFixed(2)}%，校準安全餘裕 ${(group.margin*100).toFixed(2)}% + 種類加成 ${(typeAdd*100).toFixed(1)}% + 行軍加成 ${(timeAdd*100).toFixed(0)}%（429 份單兵種棍棒兵戰報；依野怪總數分組）`};
+  const margin=Math.min(0.15,empiricalMargin+typeAdd+timeAdd);
+  const confidence=sample.n>=80?"高":sample.n>=30?"中":"低";
+  return {
+    margin,travel,
+    reason:`${total} 隻／${types} 種；${unitLabel} ${sample.n} 場樣本，單場損兵率 P90 ${(sample.p90*100).toFixed(2)}%；資料校準 ${confidence}；基礎緩衝 ${(empiricalMargin*100).toFixed(2)}% + 種類加成 ${(typeAdd*100).toFixed(1)}% + 行軍加成 ${(timeAdd*100).toFixed(0)}%`
+  };
 }
 function findMinimumSafeForUnit(beasts,u,safetyMargin){
   const minOasis=u.minOasis||1;
@@ -3678,10 +3687,10 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
   }
   const bufferedN=Math.max(minOasis,Math.ceil(lo*(1+safetyMargin)));
   let finalN=bufferedN;
-  // V342：棍棒兵行軍時間達 2 小時（含）以上時，安全餘裕計算完成後再向上進位至百位。
+  // V346：棍棒兵行軍時間達 1.5 小時（含）以上時，安全餘裕計算完成後再向上進位至百位。
   // 僅調整最終派兵數，不影響條頓騎士或其他兵種，也不改變原始戰損／收益公式。
   const travelInfo=getOasisTravelInfo();
-  const longTravelClubRounding=u.k==="club1" && !!travelInfo && travelInfo.hours>=2;
+  const longTravelClubRounding=u.k==="club1" && !!travelInfo && travelInfo.hours>=1.5;
   if(longTravelClubRounding) finalN=Math.ceil(finalN/100)*100;
   const e=evaluateSingleOasisUnit(beasts,u,finalN);
   return e?{u,n:finalN,e,safe:true,rawN:lo,safetyMargin,longTravelClubRounding}:null;
@@ -3689,16 +3698,21 @@ function findMinimumSafeForUnit(beasts,u,safetyMargin){
 function findBestOasisPlan(){
   const beasts=oasisReadBeastData();
   const units=oasisAvailableUnits();
-  const safetyInfo=getOasisSafetyMargin(beasts);
+  const safetyInfo=getOasisSafetyMargin(beasts,units[0]?.k);
   const safetyMargin=safetyInfo.margin;
   if(!beasts.length)return {error:"請先輸入野怪數量。"};
   if(!units.length)return {error:"目前部族沒有可用的兩種攻擊兵種資料。"};
 
-  const plans=units.map(u=>findMinimumSafeForUnit(beasts,u,safetyMargin)).filter(Boolean);
+  const plans=units.map(u=>{
+    const unitSafety=getOasisSafetyMargin(beasts,u.k);
+    const plan=findMinimumSafeForUnit(beasts,u,unitSafety.margin);
+    if(plan){plan.safetyReason=unitSafety.reason;plan.safetyConfidence=unitSafety.confidence;}
+    return plan;
+  }).filter(Boolean);
   if(!plans.length)return {error:"目前兵力搜尋上限內仍無法符合 1/4 安全線。"};
   // 固定依照部族指定順序顯示：第一方案、第二方案，不依派兵數量重新排序。
   const best=plans[0];
-  best.beasts=beasts;best.allPlans=plans;best.safetyMargin=safetyMargin;best.travelInfo=safetyInfo.travel;best.safetyReason=safetyInfo.reason;
+  best.beasts=beasts;best.allPlans=plans;best.safetyMargin=best.safetyMargin??safetyMargin;best.travelInfo=safetyInfo.travel;best.safetyReason=best.safetyReason||safetyInfo.reason;
   return best;
 }
 
@@ -3748,8 +3762,8 @@ function parsePastedOasisInfo(){
     return false;
   }
 
-  // 支援 Travian 複製內容、Markdown 內容，以及 Travian 使用的 Unicode 負號「−」。
-  const text=raw.replace(/[\u202d\u202c\u200e\u200f]/g,"").replace(/−/g,"-");
+  // 支援 Travian 複製內容、Markdown、方向控制字元與 Unicode 負號。
+  const text=raw.replace(/[\u202d\u202c\u200e\u200f]/g,"").replace(/[−－]/g,"-");
   const coordMatch=text.match(/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/);
   if(coordMatch){
     $("#oasisX").value=coordMatch[1];
@@ -3760,7 +3774,7 @@ function parsePastedOasisInfo(){
   const beastAliases={
     rat:["老鼠","野鼠"],
     spider:["蜘蛛","野蜘蛛"],
-    snake:["蛇","野蛇"],
+    snake:["毒蛇","蛇","野蛇"],
     bat:["蝙蝠","野蝙蝠"],
     boar:["野豬"],
     wolf:["野狼"],
@@ -3769,16 +3783,25 @@ function parsePastedOasisInfo(){
     tiger:["老虎"],
     elephant:["大象"]
   };
+
   BEASTS.forEach(b=>{
-    // 支援 Travian 畫面常見的「野鼠／野蜘蛛／野蛇／野蝙蝠」寫法。
-    const names=beastAliases[b.k]||[b.n];
-    const pattern=names.map(name=>name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
-    const re=new RegExp("(?:^|[^0-9])([0-9]+)\\s*(?:\\*\\*)?(?:"+pattern+")(?:\\*\\*)?(?:$|[^\u4e00-\u9fff])");
-    const m=text.match(re);
+    // 同時支援「毒蛇 34」、「34 毒蛇」及「毒蛇：34」等 Travian 複製格式。
+    // 一併納入 b.n，避免別名設定意外漏掉兵種正式名稱。
+    const names=[...new Set([...(beastAliases[b.k]||[]),b.n])];
+    let found=null;
+    for(const name of names){
+      const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const afterName=new RegExp(escaped+"\\s*[:：x×]?\\s*(\\d+)");
+      const beforeName=new RegExp("(\\d+)\\s*(?:隻|只)?\\s*"+escaped);
+      const mAfter=text.match(afterName);
+      const mBefore=text.match(beforeName);
+      if(mAfter){found=Number(mAfter[1]);break;}
+      if(mBefore){found=Number(mBefore[1]);break;}
+    }
     const el=$("#beast-"+b.k);
     if(el){
-      el.value=m ? String(Number(m[1])) : "";
-      if(m) beastFound++;
+      el.value=found!==null?String(found):"";
+      if(found!==null)beastFound++;
     }
   });
 
@@ -3794,7 +3817,6 @@ function parsePastedOasisInfo(){
   $("#oasisParseStatus").innerHTML='<span style="color:#b42318;font-weight:800">⚠️ 沒有辨識到座標或野怪數量。</span>';
   return false;
 }
-
 
 // V149：Userscript 綠洲一鍵匯入。
 // 只把抓到的「座標＋野怪文字」放進原本的貼上框。
@@ -10602,8 +10624,8 @@ body.light-mode #trainingPage .train-template-item{background:#fff;border-color:
 </style>
 
 
-<style id="v345-dashboard-readable-type">
-/* V345 · Slightly larger typography for the cloud center and command dashboard. */
+<style id="v346-dashboard-readable-type">
+/* V348 · Clubmen long-march rounding threshold changed to 1.5 hours; dashboard typography retained for the cloud center and command dashboard. */
 #v288-cloud-bar:before { font-size:9px !important; }
 #v288-cloud-bar > strong { font-size:16px !important; }
 #v288-account-label { font-size:11px !important; }
