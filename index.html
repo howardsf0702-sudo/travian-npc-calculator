@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V371｜綠洲安全規則修正｜HowardSN</title>
+<title>Travian 工具箱 V372｜綠洲最低兵量調整｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -2838,16 +2838,12 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 <option value="roman">羅馬人</option>
 </select>
 </div>
-<div class="oasis-safety-control" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:rgba(148,163,184,.10)">
-<b>🛡️ 全方案安全緩衝：兵數各自向上進位至 50 的倍數</b>
-<span class="small" style="flex:1;min-width:180px">方案 1、2、3 統一採用同一安全線：兵損成本不超過英雄獎勵總額 1/4；各兵種最低數量為棍棒 150、TK 50，最後分別向上進位至 50 的倍數。</span>
-</div>
 <div aria-label="清野實戰校準資料" class="oasis-data-basis" role="note">
 <span class="oasis-data-basis-icon">📊</span>
 <span><strong>實戰校準資料</strong>：662 份有效戰報
     <span class="oasis-data-basis-detail">棍棒兵 429 份・條頓騎士 233 份</span>
 <span class="oasis-data-basis-muted">原始資料庫 670 份；排除 3 份其他兵種及 5 份混合兵種。</span>
-<span class="oasis-data-basis-muted">V371：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量分別遵守棍棒 150、TK 50，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，混合傷亡分配仍需以實戰戰報持續校準。</span>
+<span class="oasis-data-basis-muted">V372：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，混合傷亡分配仍需以實戰戰報持續校準。</span>
 </span>
 </div>
 <div class="oasis-topflow">
@@ -2997,11 +2993,11 @@ const TRIBES={
   germanic:{
     name:"日耳曼人",
     units:[
-      {k:"club1",n:"棍棒兵",w:95,c:75,i:40,g:40,t:45,f:1,a:40,type:"inf",minOasis:150},
+      {k:"club1",n:"棍棒兵",w:95,c:75,i:40,g:40,t:45,f:1,a:40,type:"inf",minOasis:250},
       {k:"spear",n:"矛兵",w:145,c:70,i:85,g:40,t:70,f:1,a:10,type:"inf"},
       {k:"scout",n:"遊俠",w:370,c:270,i:290,g:75,t:150,f:1,a:0,type:"inf"},
       {k:"axeman",n:"斧頭兵",w:130,c:120,i:170,g:70,t:81,f:1,a:60,type:"inf"},
-      {k:"knight1",n:"條頓騎士",w:450,c:515,i:480,g:80,t:166,f:1,a:150,type:"cav",minOasis:50},
+      {k:"knight1",n:"條頓騎士",w:450,c:515,i:480,g:80,t:166,f:1,a:150,type:"cav",minOasis:100},
       {k:"ram",n:"衝撞車",w:1000,c:300,i:350,g:70,t:261,f:0},
       {k:"catapult",n:"投石車",w:900,c:1200,i:600,g:60,t:560,f:0},
       {k:"settler",n:"開拓者",w:5800,c:4400,i:4600,g:5200,t:15500,f:1,a:10,type:"inf",carry:3000,defI:80,defC:80,upkeep:1},
@@ -3667,7 +3663,7 @@ function evaluateMixedOasisUnit(beasts,clubswingers,teutonicKnights){
 function findBestMixedOasisPlan(beasts){
   if(oasisSelectedTribe()!=="germanic")return null;
 
-  // V371：混合方案沿用統一的英雄獎勵四分之一兵損成本門檻。
+  // V372：混合方案沿用統一的英雄獎勵四分之一兵損成本門檻。
   // 先找符合「勝利＋總死亡成本 <= 英雄獎勵總額 1/4」的最低兵量，
   // 再將棍棒兵與 TK 各自向上進位至 50 的倍數，作為簡單安全緩衝。
   const maxTotal=20000;
@@ -3677,8 +3673,8 @@ function findBestMixedOasisPlan(beasts){
   // 逐一測試棍棒比例；每個比例只取第一個符合基本門檻的最低總兵量。
   for(let clubShare=0.10;clubShare<=0.900001;clubShare+=0.025){
     for(let total=2;total<=maxTotal;total++){
-      const rawC=Math.max(150,Math.round(total*clubShare));
-      const rawT=Math.max(50,total-rawC);
+      const rawC=Math.max(250,Math.round(total*clubShare));
+      const rawT=Math.max(100,total-rawC);
       const e=evaluateMixedOasisUnit(beasts,rawC,rawT);
       if(!isSafe(e))continue;
       const candidate={rawC,rawT,rawTotal:rawC+rawT,e,baseDeathCost:e.deathCost};
@@ -11152,5 +11148,5 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 }
 </style>
 
-<!-- V371 oasis logic correction: shared resource-loss cap, troop minimums, and dispatch index fix. -->
+<!-- V372 oasis minimum troop counts updated: clubswinger 250, Teutonic Knight 100; removed top safety banner. -->
 </body></html>
