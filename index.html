@@ -6,10 +6,48 @@
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#1f6feb" name="theme-color"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V298｜電腦主控同步版｜HowardSN</title>
+<title>Travian 工具箱 V299｜電腦主控同步版｜HowardSN</title>
+
+<script id="v299-pwa-auto-update">
+/* V299：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
+(function(){
+  try {
+    var currentMatch = String(document.title || '').match(/V(\d+)/i);
+    var currentVersion = currentMatch ? Number(currentMatch[1]) : 0;
+    var checkUrl = new URL(window.location.pathname, window.location.origin);
+    checkUrl.searchParams.set('__pwa_version_check', String(Date.now()));
+    fetch(checkUrl.toString(), {
+      method: 'GET', cache: 'no-store', credentials: 'same-origin'
+    }).then(function(response){
+      if (!response.ok) return null;
+      return response.text();
+    }).then(function(source){
+      if (!source) return;
+      var titleMatch = source.match(/<title[^>]*>[\s\S]*?V(\d+)[\s\S]*?<\/title>/i);
+      if (!titleMatch) return;
+      var latestVersion = Number(titleMatch[1]);
+      if (latestVersion > currentVersion) {
+        var refreshUrl = new URL(window.location.href);
+        refreshUrl.searchParams.set('__pwa_refresh', 'V' + latestVersion + '-' + Date.now());
+        window.location.replace(refreshUrl.toString());
+        return;
+      }
+      var cleanUrl = new URL(window.location.href);
+      if (cleanUrl.searchParams.has('__pwa_refresh')) {
+        cleanUrl.searchParams.delete('__pwa_refresh');
+        window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      }
+    }).catch(function(){ /* 網路暫時不可用時，保留目前已載入版本 */ });
+  } catch(e) { /* 不影響工具原有功能 */ }
+})();
+</script>
+
 <style>
 html{zoom:1 !important;transform:none !important}body{zoom:1 !important;transform:none !important}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#20252b;background:#f4f6f8}
@@ -1302,7 +1340,7 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V298</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V299</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -1428,7 +1466,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  const SUPABASE_URL = 'https://vfyogsyitqgfsrlfqnnj.supabase.co';
  const SUPABASE_ANON_KEY = 'sb_publishable_jLz4ik9M70OB5oxCzn-OLA_R-84-9KM';
  const TABLE = 'toolkit_sync_data';
- // V298：電腦為唯一主控端；手機／平板只讀取雲端，不回傳覆蓋主資料。
+ // V299：電腦為唯一主控端；手機／平板只讀取雲端，不回傳覆蓋主資料。
  const IS_MOBILE_READER = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
  const $ = id => document.getElementById(id);
@@ -6255,7 +6293,7 @@ body.light-mode .tt-quick-links button{background:linear-gradient(180deg,#52758f
     }
     set('ttDashboardStatus','已讀取本機資料 · '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));
   }
-  // V298：提供雲端同步完成後即時重算首頁儀表板的入口。
+  // V299：提供雲端同步完成後即時重算首頁儀表板的入口。
   window.__refreshTravianDashboard = refresh;
   document.addEventListener('DOMContentLoaded',()=>{
     refresh();
