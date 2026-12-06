@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V301｜完整備份匯出版｜HowardSN</title>
+<title>Travian 工具箱 V302｜安全加固版｜HowardSN</title>
 
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
@@ -1344,7 +1344,7 @@ body.light-mode .brand-version{color:#28638e;border-color:#a8c9e2;background:#e6
 <header class="brand-hero">
   <div class="brand-topline">
     <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V301</span></div>
+    <div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V302</span></div>
   </div>
   <div class="brand-main">
     <div class="brand-emblem" aria-hidden="true">⚔️</div>
@@ -1463,7 +1463,8 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- V302 security: pin Supabase JS to an exact stable release; review upgrades before changing. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script id="v288-cloud-sync-script">
 // V293: IndexedDB-backed oasis battle reports are synchronized after committed writes.
 (function(){
@@ -1838,6 +1839,8 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    if(!client)return;
    const email=$('v288-email').value.trim(),password=$('v288-password').value;
    if(!email||!password){authMessage('請輸入 Email 和密碼。');return;}
+   // V302：密碼只在本次 Auth 請求中短暫使用，送出前立即清空輸入欄位。
+   $('v288-password').value='';
    setBusy(true);
    const {data,error}=await client.auth.signInWithPassword({email,password});
    setBusy(false);
@@ -1849,6 +1852,8 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
    const email=$('v288-email').value.trim(),password=$('v288-password').value;
    if(!email||!password){authMessage('請輸入 Email 和密碼。');return;}
    if(password.length<6){authMessage('密碼至少需要 6 個字元。');return;}
+   // V302：註冊密碼同樣只用於本次 Auth 請求，不保留在頁面輸入欄位。
+   $('v288-password').value='';
    setBusy(true);
    const {data,error}=await client.auth.signUp({email,password});
    setBusy(false);
@@ -6665,7 +6670,7 @@ body.light-mode .oasis-clipboard-paste{
       const payload={
         format:'travian-toolkit-full-backup',
         version:1,
-        appVersion:'V301',
+        appVersion:'V302',
         exportedAt:new Date().toISOString(),
         summary:{localStorageKeys:Object.keys(localData).length,oasisBattleReports:oasisRecords.length},
         localStorage:localData,
