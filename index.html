@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V386｜英雄資源一鍵帶入｜HowardSN</title>
+<title>Travian 工具箱 V387｜英雄資源一鍵帶入｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -2207,7 +2207,7 @@ body:not(.light-mode) button.tool-tab {
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V386</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V387</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">⚔️</div>
@@ -3847,7 +3847,7 @@ function findBestOasisPlan(){
   if(!beasts.length)return {error:"請先輸入野怪數量。"};
   if(!units.length)return {error:"目前部族沒有可用的兩種攻擊兵種資料。"};
 
-  // V383：安全門檻優先，依淨資源、收益／兵損比、出兵數量與訓練時間負擔進行加權推薦。
+  // V387：安全門檻優先，收益／兵損比與每單位攻擊力收益各占 50%。
   // V377：一般情況照常提供 TK；若每種英雄資源獎勵低於單隻 TK 成本，
   // 只保留 TK 數量 <= 200 且預測 TK 零陣亡的純 TK／混合方案。
   const heroRewardPerResource=oasisHeroReward();
@@ -3941,8 +3941,9 @@ window.calcOasis = function(){
       <div class="oasis-rec-metric"><div class="oasis-rec-label">收益／兵損比 <b>50%</b></div><div class="oasis-rec-value">${Math.round(recommended.scoreDetail.scores.ratio)}</div><div class="oasis-rec-track"><i style="width:${recommended.scoreDetail.scores.ratio}%"></i></div></div>
       <div class="oasis-rec-metric"><div class="oasis-rec-label">每單位攻擊力收益 <b>50%</b></div><div class="oasis-rec-value">${Math.round(recommended.scoreDetail.scores.yield)}</div><div class="oasis-rec-track"><i style="width:${recommended.scoreDetail.scores.yield}%"></i></div></div>
     </div>
+    <button type="button" class="oasis-send-link oasis-rec-send" data-plan="${recommendedIndex}">🚀 使用推薦方案，直接前往派兵</button>
   </section>`:`<div class="small oasis-warn" style="margin-bottom:8px">目前沒有符合安全門檻的方案，因此不提供推薦。</div>`;
-  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><span>${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div><div class="oasis-plan-stats">
+  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><span>${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div><div class="oasis-plan-stats">
     <div class="oasis-plan-stat oasis-stat-primary"><div class="k">收益／兵損比 <em>權重 50%</em></div><div class="v">${p.e.deathCost>0?(p.e.expectedRewardTotal/p.e.deathCost).toFixed(2)+' 倍':'∞'}</div></div>
     <div class="oasis-plan-stat oasis-stat-primary"><div class="k">每單位攻擊力收益 <em>權重 50%</em></div><div class="v">${p.metricDetail?p.metricDetail.rewardPerAttack.toFixed(4):'—'}</div></div>
     <div class="oasis-plan-stat"><div class="k">派出部隊總攻擊力</div><div class="v">${p.metricDetail?fmt(p.metricDetail.attackPower):'—'}</div></div>
@@ -11209,4 +11210,21 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 <style id="v375-hero-transfer-style">
 .train-hero-transfer-btn{width:100%;margin-top:12px;min-height:48px;border-radius:12px;font-weight:800;background:linear-gradient(180deg,#397a52,#245d3b);border:1px solid #6ca17b;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 8px rgba(0,0,0,.18)}
 .train-hero-transfer-btn:active{transform:translateY(1px)}
+</style>
+
+<style id="v387-recommendation-action">
+/* V387：推薦方案的主要派兵入口放在頂部推薦區；下方卡片只保留中性操作。 */
+body:not(.light-mode) #oasisPage .oasis-rec-send{
+  display:block!important;width:100%!important;min-height:48px!important;margin-top:12px!important;
+  border:1px solid #d17b80!important;border-radius:10px!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,220,210,.20),transparent 72%),linear-gradient(180deg,#b95860 0%,#963f48 55%,#713039 100%)!important;
+  color:#fff5f1!important;font-size:14px!important;font-weight:900!important;
+  box-shadow:inset 0 1px 0 rgba(255,240,232,.24),0 3px 0 #401d22,0 6px 14px rgba(0,0,0,.28)!important;
+}
+body:not(.light-mode) #oasisPage .oasis-rec-send:hover{filter:brightness(1.1)!important}
+body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-send-link{
+  background:linear-gradient(180deg,#403033 0%,#2c2225 58%,#201a1c 100%)!important;
+  border:1px solid #805056!important;color:#f0e4df!important;
+  box-shadow:inset 0 1px 0 rgba(255,230,222,.09),0 3px 7px rgba(0,0,0,.24)!important;
+}
 </style>
