@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V374｜綠洲 Raid 公式計算｜HowardSN</title>
+<title>Travian 工具箱 V375｜英雄資源一鍵帶入｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -2207,7 +2207,7 @@ body:not(.light-mode) button.tool-tab {
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V374</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V375</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">⚔️</div>
@@ -4808,6 +4808,8 @@ try{
         <div class="train-current-resource"><div>🌾 糧食</div><b>${fmt(total.g)}</b></div>
       </div>
       <div class="train-current-grand">總資源：${fmt(grand)}</div>
+      <button type="button" class="train-hero-transfer-btn" id="trainHeroTransferBtn">🎒 前往英雄資源轉移（自動帶入數字）</button>
+      <div class="small" style="margin-top:7px;color:#667085">開啟 Travian 英雄背包後，打開「轉移資源」視窗，再點 Safari 書籤「Travian Resource Autofill」即可填入四格；最後由你確認傳輸。</div>
     </section>`;
   }
   function renderHistory(dataForCurrent=[]){
@@ -4887,6 +4889,17 @@ try{
     });
   }
 
+  resultEl.addEventListener('click',e=>{
+    const btn=e.target.closest('#trainHeroTransferBtn');
+    if(!btn)return;
+    const data=readRows();
+    if(!data.length){alert('請先加入兵種並計算資源需求。');return;}
+    const total={w:0,c:0,i:0,g:0};
+    data.forEach(x=>{total.w+=x.u.w*x.qty;total.c+=x.u.c*x.qty;total.i+=x.u.i*x.qty;total.g+=x.u.g*x.qty;});
+    const payload={w:Math.round(total.w),c:Math.round(total.c),i:Math.round(total.i),g:Math.round(total.g)};
+    const target='https://ts21.x2.asia.travian.com/hero/inventory#tkres='+encodeURIComponent([payload.w,payload.c,payload.i,payload.g].join(','));
+    window.open(target,'_blank','noopener');
+  });
   addBtn.addEventListener('click',()=>addRow());
   calcBtn.addEventListener('click',calculate);
   addRow();
@@ -11074,5 +11087,9 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 }
 </style>
 
-<!-- V374: Raid casualty formula for single and mixed units; historical ML casualty model removed. -->
+<!-- V375: Hero resource transfer handoff via URL fragment + Safari bookmarklet. Raid formula retained. -->
 </body></html>
+<style id="v375-hero-transfer-style">
+.train-hero-transfer-btn{width:100%;margin-top:12px;min-height:48px;border-radius:12px;font-weight:800;background:linear-gradient(180deg,#397a52,#245d3b);border:1px solid #6ca17b;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 8px rgba(0,0,0,.18)}
+.train-hero-transfer-btn:active{transform:translateY(1px)}
+</style>
