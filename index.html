@@ -3934,17 +3934,24 @@ window.calcOasis = function(){
     recommended=candidates[0].p;recommendedIndex=candidates[0].i;
     candidates.forEach(x=>{x.p.scoreDetail=x.s;});
   }
-  const recommendationHtml=recommended?`<div class="oasis-recommendation" style="margin:0 0 10px;padding:10px 12px;border:1px solid rgba(205,166,109,.65);border-radius:10px;background:rgba(205,166,109,.10)"><b>🏆 綜合評分推薦：${recommended.mixed?`混合方案（棍棒 ${fmt(recommended.clubswingers)}＋TK ${fmt(recommended.teutonicKnights)}）`:`${recommended.u.n} ${fmt(recommended.n)} 隻`}</b><div style="margin-top:5px;font-size:11px;line-height:1.6">總分 <b>${recommended.scoreDetail.total.toFixed(1)} / 100</b>｜收益／兵損比 50%：${recommended.scoreDetail.scores.ratio.toFixed(0)}｜每單位攻擊力收益 50%：${recommended.scoreDetail.scores.yield.toFixed(0)}</div></div>`:`<div class="small oasis-warn" style="margin-bottom:8px">目前沒有符合安全門檻的方案，因此不提供推薦。</div>`;
+  const recommendationHtml=recommended?`<section class="oasis-recommendation-v384">
+    <div class="oasis-rec-heading"><span>🏆 本次最佳方案</span><span class="oasis-rec-total">${recommended.scoreDetail.total.toFixed(1)}<small> / 100</small></span></div>
+    <div class="oasis-rec-name">${recommended.mixed?`混合兵種：${fmt(recommended.clubswingers)} 棍棒＋${fmt(recommended.teutonicKnights)} TK`:`${recommended.u.n} ${fmt(recommended.n)} 隻`}</div>
+    <div class="oasis-rec-breakdown">
+      <div class="oasis-rec-metric"><div class="oasis-rec-label">收益／兵損比 <b>50%</b></div><div class="oasis-rec-value">${recommended.scoreDetail.scores.ratio.toFixed(1)}<small> / 100</small></div><div class="oasis-rec-track"><i style="width:${recommended.scoreDetail.scores.ratio}%"></i></div></div>
+      <div class="oasis-rec-metric"><div class="oasis-rec-label">每單位攻擊力收益 <b>50%</b></div><div class="oasis-rec-value">${recommended.scoreDetail.scores.yield.toFixed(1)}<small> / 100</small></div><div class="oasis-rec-track"><i style="width:${recommended.scoreDetail.scores.yield}%"></i></div></div>
+    </div>
+  </section>`:`<div class="small oasis-warn" style="margin-bottom:8px">目前沒有符合安全門檻的方案，因此不提供推薦。</div>`;
   const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><span>${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div><div class="oasis-plan-stats">
-    <div class="oasis-plan-stat"><div class="k">收益／兵損比</div><div class="v">${p.e.deathCost>0?(p.e.expectedRewardTotal/p.e.deathCost).toFixed(2)+' 倍':'∞'}</div></div>
-    <div class="oasis-plan-stat"><div class="k">每單位攻擊力收益</div><div class="v">${p.metricDetail?p.metricDetail.rewardPerAttack.toFixed(4):'—'}</div></div>
-    <div class="oasis-plan-stat"><div class="k">總攻擊力</div><div class="v">${p.metricDetail?fmt(p.metricDetail.attackPower):'—'}</div></div>
-    <div class="oasis-plan-stat"><div class="k">綜合評分</div><div class="v">${p.safe&&p.scoreDetail?p.scoreDetail.total.toFixed(1)+' / 100':'未納入推薦'}</div></div>
+    <div class="oasis-plan-stat oasis-stat-primary"><div class="k">收益／兵損比 <em>權重 50%</em></div><div class="v">${p.e.deathCost>0?(p.e.expectedRewardTotal/p.e.deathCost).toFixed(2)+' 倍':'∞'}</div><div class="oasis-stat-score">項目分數：${p.safe&&p.scoreDetail?p.scoreDetail.scores.ratio.toFixed(1):'—'} / 100</div></div>
+    <div class="oasis-plan-stat oasis-stat-primary"><div class="k">每單位攻擊力收益 <em>權重 50%</em></div><div class="v">${p.metricDetail?p.metricDetail.rewardPerAttack.toFixed(4):'—'}</div><div class="oasis-stat-score">項目分數：${p.safe&&p.scoreDetail?p.scoreDetail.scores.yield.toFixed(1):'—'} / 100</div></div>
+    <div class="oasis-plan-stat"><div class="k">派出部隊總攻擊力</div><div class="v">${p.metricDetail?fmt(p.metricDetail.attackPower):'—'}</div></div>
+    <div class="oasis-plan-stat oasis-stat-total"><div class="k">綜合評分</div><div class="v">${p.safe&&p.scoreDetail?p.scoreDetail.total.toFixed(1)+' / 100':'未納入推薦'}</div></div>
   </div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${(idx===1||idx===2)&&plan.tkRule&&plan.tkRule.lowHeroReward?`${label}：${idx===1?'找不到 TK ≤ 200 且零陣亡、符合安全線的純 TK 方案': '找不到 TK ≤ 200 且零陣亡、符合安全線的混合方案'}`:(idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量')}</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><div class="small" style="margin-top:7px;line-height:1.55">統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>｜${compactCalibration}<br>${compactTravel}<br>${plan.tkRule?plan.tkRule.reason:""}<br>綜合評分只比較符合安全門檻的方案：收益／兵損比 50%、每單位攻擊力收益 50%；每單位攻擊力收益＝英雄資源總獎勵 ÷ 派出部隊總攻擊力。兩項分數均依本次安全候選方案相對表現換算 0–100 分。｜僅計英雄資源，不計一般掠奪。</div></div>`;
+  result.innerHTML=`<div class="oasis-result-card oasis-result-v384"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-section-caption">方案比較 <span>僅列出本次計算結果</span></div><div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><details class="oasis-result-details"><summary>安全條件與計算說明</summary><div>統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>。${compactCalibration}<br>${compactTravel}<br>${plan.tkRule?plan.tkRule.reason:""}<br>綜合評分只比較符合安全門檻的方案：收益／兵損比 50%、每單位攻擊力收益 50%。每單位攻擊力收益＝英雄資源總獎勵 ÷ 派出部隊總攻擊力；兩項分數均以本次安全候選方案最高值為 100 分按比例換算。僅計英雄資源，不計一般掠奪。</div></details></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>{const p=plan.allPlans[Number(btn.dataset.plan)];if(p&&p.safe)openTravianSendPage(p);};});
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
@@ -11168,6 +11175,39 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 </style>
 
 <!-- V383: weighted oasis plan scoring; V377 low-reward TK exception retained. -->
+
+<style id="v384-oasis-result-clarity">
+/* V384：整理綠洲結果資訊層級，將推薦、方案比較與安全說明分區。 */
+#oasisPage .oasis-result-v384{padding:12px!important}
+#oasisPage .oasis-recommendation-v384{margin:0 0 13px;padding:12px 13px;border:1px solid rgba(180,91,96,.65);border-radius:12px;background:linear-gradient(135deg,rgba(155,55,64,.16),rgba(205,166,109,.06))}
+#oasisPage .oasis-rec-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e9d8d2;font-size:12px;font-weight:850}
+#oasisPage .oasis-rec-total{font-size:25px;line-height:1;font-weight:950;color:#ffd9d4;font-variant-numeric:tabular-nums}
+#oasisPage .oasis-rec-total small{font-size:10px;color:#bba9a4;font-weight:700}
+#oasisPage .oasis-rec-name{margin:6px 0 11px;font-size:16px;font-weight:900;color:#fff1eb;line-height:1.35}
+#oasisPage .oasis-rec-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#oasisPage .oasis-rec-metric{min-width:0;padding:8px 9px;border:1px solid rgba(176,143,125,.22);border-radius:9px;background:rgba(0,0,0,.13)}
+#oasisPage .oasis-rec-label{display:flex;justify-content:space-between;gap:5px;color:#c7b8b2;font-size:10px}
+#oasisPage .oasis-rec-label b{color:#e8c9a0;white-space:nowrap}
+#oasisPage .oasis-rec-value{margin-top:4px;color:#fff;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+#oasisPage .oasis-rec-value small{font-size:10px;color:#aa9b95}
+#oasisPage .oasis-rec-track{height:4px;margin-top:6px;border-radius:9px;background:rgba(255,255,255,.10);overflow:hidden}
+#oasisPage .oasis-rec-track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#a64b52,#e0a19a)}
+#oasisPage .oasis-section-caption{display:flex;align-items:baseline;gap:8px;margin:0 2px 6px;color:#e9e0dc;font-size:12px;font-weight:900}
+#oasisPage .oasis-section-caption span{font-size:10px;color:#938783;font-weight:500}
+#oasisPage .oasis-plan-stat .k em{float:right;color:#c9a77c;font-size:9px;font-style:normal;font-weight:800}
+#oasisPage .oasis-stat-score{margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.07);font-size:10px;color:#bdaaa2;font-variant-numeric:tabular-nums}
+#oasisPage .oasis-stat-total{border-color:rgba(190,111,111,.42)!important;background:rgba(153,53,62,.12)!important}
+#oasisPage .oasis-stat-total .v{color:#ffd8d2!important}
+#oasisPage .oasis-result-details{margin-top:10px;border-top:1px solid rgba(255,255,255,.09);padding-top:8px;color:#a99d98}
+#oasisPage .oasis-result-details summary{cursor:pointer;list-style:none;font-size:11px;font-weight:800;color:#c8b5aa}
+#oasisPage .oasis-result-details summary::-webkit-details-marker{display:none}
+#oasisPage .oasis-result-details summary:after{content:'＋';float:right;color:#cda66d}
+#oasisPage .oasis-result-details[open] summary:after{content:'－'}
+#oasisPage .oasis-result-details div{padding:8px 2px 1px;font-size:10px;line-height:1.65}
+@media(max-width:600px){#oasisPage .oasis-rec-breakdown{grid-template-columns:1fr 1fr;gap:6px}#oasisPage .oasis-rec-name{font-size:14px}#oasisPage .oasis-rec-total{font-size:22px}}
+@media(max-width:390px){#oasisPage .oasis-rec-breakdown{grid-template-columns:1fr}#oasisPage .oasis-plan-stat .k em{float:none;display:block;margin-top:2px}}
+</style>
+
 </body></html>
 <style id="v375-hero-transfer-style">
 .train-hero-transfer-btn{width:100%;margin-top:12px;min-height:48px;border-radius:12px;font-weight:800;background:linear-gradient(180deg,#397a52,#245d3b);border:1px solid #6ca17b;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 8px rgba(0,0,0,.18)}
