@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V410｜HowardSN</title>
+<title>Travian Toolkit V411｜Middle-earth Colors｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -2546,6 +2546,153 @@ html body:not(.light-mode) input[type="checkbox"],html body:not(.light-mode) inp
 html body:not(.light-mode) .oasis-rec-emblem{filter:drop-shadow(0 0 8px rgba(200,170,112,.35))!important;}
 </style>
 
+<style id="v411-middle-earth-oasis-colors">
+
+/* V411 — Middle-earth palette correction for Oasis calculation results only.
+   Based on the uploaded V410 file. Visual-only: no markup, formulas, or handlers changed. */
+:root{
+  --me-forest-0:#0b1711;
+  --me-forest-1:#102219;
+  --me-forest-2:#172d20;
+  --me-forest-3:#203a29;
+  --me-forest-4:#294733;
+  --me-mithril:#58745c;
+  --me-mithril-soft:rgba(135,166,137,.34);
+  --me-gold:#c9ad70;
+  --me-gold-hi:#ead7a5;
+  --me-ivory:#eee9dc;
+  --me-muted:#b8c4b5;
+  --me-emerald:#397b59;
+  --me-emerald-hi:#4b936b;
+}
+/* Result container: replace the leftover graphite/charcoal surface with forest stone. */
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385{
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(125,160,105,.13),transparent 42%),
+    linear-gradient(145deg,#1a3022 0%,#12251a 58%,#172b20 100%)!important;
+  border:1px solid #58745c!important;
+  color:var(--me-ivory)!important;
+  box-shadow:inset 0 1px 0 rgba(235,245,225,.055),0 8px 20px rgba(0,0,0,.24)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-result-title{
+  color:#f0eadb!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-section-caption{
+  color:#e3d6b5!important;
+  border-top-color:rgba(129,157,124,.30)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-section-caption span{
+  color:#aebcae!important;
+}
+/* Recommended plan: deep woodland green, ancient gold edge, warm parchment typography. */
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385{
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(125,157,103,.16),transparent 44%),
+    linear-gradient(145deg,#203a29 0%,#172c20 62%,#12231a 100%)!important;
+  border:1px solid rgba(125,158,119,.66)!important;
+  border-left:4px solid var(--me-gold)!important;
+  border-radius:14px!important;
+  box-shadow:inset 0 1px 0 rgba(238,226,188,.07),0 7px 18px rgba(0,0,0,.22)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-heading>span:first-child{
+  color:#e4d2a5!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-name{
+  color:#f2eddf!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-total{
+  color:#f0dba5!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-metric{
+  background:linear-gradient(145deg,rgba(8,22,14,.62),rgba(14,30,19,.78))!important;
+  border:1px solid rgba(137,166,132,.38)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-label{
+  color:#c2cdbd!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-label b{
+  color:#e2c98f!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-value{
+  color:#f4f0e4!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-track{
+  background:rgba(220,231,211,.14)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-track i{
+  background:linear-gradient(90deg,#9a7a43 0%,#c9ad70 48%,#e6d39b 100%)!important;
+}
+/* Main action: emerald green instead of the old burgundy/red button. */
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send{
+  background:linear-gradient(180deg,#4b936b 0%,#347653 54%,#20563a 100%)!important;
+  border:1px solid #9bc69c!important;
+  color:#f6f4e9!important;
+  text-shadow:0 1px 2px rgba(0,25,12,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(235,255,235,.25),0 3px 0 #123c28,0 6px 13px rgba(0,0,0,.25)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send:hover{
+  filter:brightness(1.09)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send:active{
+  transform:translateY(1px)!important;
+}
+/* Comparison cards: stone-and-forest, with gold only on the leading recommendation. */
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan{
+  background:linear-gradient(145deg,#1b3022 0%,#14251b 100%)!important;
+  border:1px solid rgba(92,125,96,.62)!important;
+  color:var(--me-ivory)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan.oasis-plan-primary{
+  border-color:rgba(201,173,112,.82)!important;
+  box-shadow:inset 3px 0 0 var(--me-gold),0 4px 12px rgba(0,0,0,.18)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-head,
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-head>span:first-child{
+  color:#eee9dc!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-stat{
+  background:linear-gradient(145deg,#203a29,#172c20)!important;
+  border:1px solid rgba(105,139,105,.42)!important;
+  color:#eee9dc!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-stat .k{
+  color:#b8c4b5!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-stat .v{
+  color:#f2eddf!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-stat-total{
+  background:linear-gradient(145deg,rgba(91,117,66,.28),rgba(24,48,31,.9))!important;
+  border-color:rgba(201,173,112,.38)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-send-link{
+  background:linear-gradient(180deg,#315d40,#1d3e2a)!important;
+  border:1px solid #66896a!important;
+  color:#eee9dc!important;
+  box-shadow:inset 0 1px 0 rgba(235,245,225,.10),0 3px 0 #102619!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-result-details{
+  border-top-color:rgba(129,157,124,.30)!important;
+  color:#b8c4b5!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-result-details summary{
+  color:#d7c99f!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-result-details summary:after{
+  color:var(--me-gold-hi)!important;
+}
+/* Keep the calculator's gold command button, but tune it to the same ancient-gold palette. */
+html body:not(.light-mode) #oasisPage .oasis-top-actions #oasisCalcTop{
+  background:linear-gradient(180deg,#ead7a5 0%,#c9ad70 56%,#9b7d49 100%)!important;
+  border:1px solid #f1dfb1!important;
+  color:#18251b!important;
+  box-shadow:inset 0 1px 0 rgba(255,250,225,.52),0 3px 0 #66512f,0 6px 13px rgba(0,0,0,.23)!important;
+}
+@media(max-width:600px){
+  html body:not(.light-mode) #oasisPage .oasis-recommendation-v385{border-radius:12px!important}
+}
+
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -4267,6 +4414,7 @@ window.calcOasis = function(){
     return Math.max(0,Math.min(100,(value/hi)*100));
   };
   let recommendedIndex=-1,recommended=null;
+  let tkPriorityApplied=false;
   if(candidates.length){
     const yields=candidates.map(x=>x.s.rewardPerAttack);
     candidates.forEach(x=>{
@@ -4275,31 +4423,27 @@ window.calcOasis = function(){
     });
     candidates.sort((a,b)=>b.s.total-a.s.total);
     recommended=candidates[0].p;recommendedIndex=candidates[0].i;
+
+    // V412：指定野怪組合優先推薦純 TK。僅調整推薦順序，不更動兵量、戰損、收益或安全門檻。
+    // 白名單：老鼠、蜘蛛、毒蛇、蝙蝠、野豬；只有全部野怪都在白名單內才觸發。
+    const tkPriorityBeastKeys=new Set(["rat","spider","snake","bat","boar"]);
+    const isTKPriorityOasis=
+      oasisSelectedTribe()==="germanic" &&
+      plan.beasts.length>0 &&
+      plan.beasts.every(b=>tkPriorityBeastKeys.has(b.k));
+    const pureTKPlan=plans[1];
+    if(isTKPriorityOasis && pureTKPlan && pureTKPlan.safe){
+      recommended=pureTKPlan;
+      recommendedIndex=1;
+      tkPriorityApplied=true;
+    }
+
     candidates.forEach(x=>{x.p.scoreDetail=x.s;});
   }
   const recommendationHtml=recommended?`<section class="oasis-recommendation-v385">
-    <div class="oasis-rec-heading"><span>🏆 本次最佳方案</span><span class="oasis-rec-emblem" aria-label="推薦方案徽章" role="img">
-      <svg viewBox="0 0 112 84" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="recGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4cc"/><stop offset=".38" stop-color="#d9b56e"/><stop offset=".72" stop-color="#a77a3d"/><stop offset="1" stop-color="#f0d99c"/></linearGradient>
-          <linearGradient id="recRing" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#fff1bd"/><stop offset=".48" stop-color="#b98742"/><stop offset=".72" stop-color="#f2d99a"/><stop offset="1" stop-color="#76502b"/></linearGradient>
-          <filter id="recGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2"/></filter>
-        </defs>
-        <ellipse cx="56" cy="43" rx="38" ry="31" fill="#d6ad69" opacity=".18" filter="url(#recGlow)"/>
-        <!-- Original Middle-earth-inspired emblem: the Ring, mountain peaks and an elven leaf. -->
-        <ellipse cx="56" cy="43" rx="26" ry="31" transform="rotate(-24 56 43)" fill="none" stroke="#4c351f" stroke-width="9" opacity=".65"/>
-        <ellipse cx="56" cy="41" rx="25" ry="30" transform="rotate(-24 56 41)" fill="none" stroke="url(#recRing)" stroke-width="6.5"/>
-        <ellipse cx="56" cy="41" rx="20.5" ry="25.5" transform="rotate(-24 56 41)" fill="none" stroke="#f4dfa9" stroke-width=".8" opacity=".8"/>
-        <g fill="none" stroke="#f7e6b6" stroke-width="1.25" stroke-linecap="round" opacity=".95">
-          <path d="M43 19l-3 4 4 2-3 4M51 14l-1 5 4 1-2 4M62 13l2 5-3 2 3 4M72 20l-4 3 3 3-4 3"/>
-          <path d="M39 49l4 2-2 4 4 2M72 48l-4 3 3 3-3 3"/>
-        </g>
-        <path d="M26 58l15-18 9 10 10-17 13 17 9-9 7 17z" fill="#24272a" stroke="url(#recGold)" stroke-width="1.7" stroke-linejoin="round"/>
-        <path d="M50 50l10-17 13 17-8-5-5 5-5-4z" fill="#e8d7b0" opacity=".9"/>
-        <path d="M56 26c-2-7 3-12 10-15-1 8-3 14-10 18-4-5-9-7-15-6 4 7 9 10 15 10" fill="none" stroke="url(#recGold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M56 27c1 7 0 13-3 19" fill="none" stroke="#f2d99a" stroke-width="1.4" stroke-linecap="round"/>
-        <circle cx="56" cy="41" r="2" fill="#fff4ce"/>
-      </svg>
+    <div class="oasis-rec-heading"><span>🏆 本次最佳方案</span><span class="oasis-rec-emblem oasis-rec-info" aria-label="推薦依據">
+      <strong>${tkPriorityApplied?'TK 優先':'收益最佳'}</strong>
+      <small>${tkPriorityApplied?'白名單命中':'方案評分最高'}</small>
     </span></div>
     <div class="oasis-rec-name">${recommended.mixed?`混合兵種：${fmt(recommended.clubswingers)} 棍棒＋${fmt(recommended.teutonicKnights)} TK`:`${recommended.u.n} ${fmt(recommended.n)} 隻`}</div>
     <div class="oasis-rec-breakdown oasis-rec-single">
@@ -12357,3 +12501,27 @@ html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-refresh {
 </style>
 
 </body></html>
+
+<style id="v413-rec-info-chip">
+/* V413：以推薦依據資訊取代裝飾徽章，讓右上角提供實際判斷資訊。 */
+html body #oasisPage .oasis-rec-heading{align-items:center!important;}
+html body #oasisPage .oasis-rec-emblem.oasis-rec-info{
+  width:auto!important;height:auto!important;min-width:112px!important;
+  min-height:46px!important;padding:8px 11px!important;margin:0!important;
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:3px!important;
+  border:1px solid rgba(201,173,112,.48)!important;border-radius:9px!important;
+  background:linear-gradient(145deg,rgba(49,64,48,.96),rgba(24,39,31,.98))!important;
+  color:#eee9dc!important;filter:none!important;box-shadow:0 2px 8px rgba(0,0,0,.22)!important;
+  text-align:center!important;white-space:nowrap!important;
+}
+html body #oasisPage .oasis-rec-emblem.oasis-rec-info strong{
+  font-size:12px!important;line-height:1.2!important;font-weight:800!important;color:#e8d3a0!important;
+}
+html body #oasisPage .oasis-rec-emblem.oasis-rec-info small{
+  font-size:10px!important;line-height:1.2!important;font-weight:600!important;color:#b8c4b8!important;
+}
+@media(max-width:600px){
+  html body #oasisPage .oasis-rec-emblem.oasis-rec-info{min-width:100px!important;min-height:42px!important;padding:6px 8px!important;}
+}
+</style>
