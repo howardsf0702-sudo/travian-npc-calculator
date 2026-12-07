@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V374｜綠洲 Raid 公式計算｜HowardSN</title>
+<title>Travian 工具箱 V376｜英雄資源一鍵帶入｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -2207,7 +2207,7 @@ body:not(.light-mode) button.tool-tab {
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V374</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V376</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">⚔️</div>
@@ -2843,7 +2843,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 <span><strong>實戰校準資料</strong>：662 份有效戰報
     <span class="oasis-data-basis-detail">棍棒兵 429 份・條頓騎士 233 份</span>
 <span class="oasis-data-basis-muted">原始資料庫 670 份；排除 3 份其他兵種及 5 份混合兵種。</span>
-<span class="oasis-data-basis-muted">V374：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，單一與混合兵種傷亡統一採用 Raid 公式；帳號攻擊力仍沿用實戰校準值。</span>
+<span class="oasis-data-basis-muted">V374：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，單一與混合兵種傷亡統一採用 Raid 公式；帳號攻擊力仍沿用實戰校準值。 新增 TK 排除規則：英雄每種資源獎勵（總英雄獎勵 ÷ 4）低於單隻 TK 造兵總成本 1,525 時，不提供純 TK 與混合 TK 方案。</span>
 </span>
 </div>
 <div class="oasis-topflow">
@@ -3812,18 +3812,38 @@ function findBestOasisPlan(){
   if(!beasts.length)return {error:"請先輸入野怪數量。"};
   if(!units.length)return {error:"目前部族沒有可用的兩種攻擊兵種資料。"};
 
+  // V376：若每一種英雄資源獎勵（四種資源總額 ÷ 4）低於一隻 TK 的造兵總成本，
+  // 則直接排除純 TK 與混合 TK 方案，避免為壓低 TK 預估陣亡而派出過量騎兵。
+  const heroRewardPerResource=oasisHeroReward();
+  const tkUnit=TRIBES.germanic.units.find(u=>u.k==="knight1");
+  const tkUnitCost=tkUnit?tkUnit.w+tkUnit.c+tkUnit.i+tkUnit.g:Infinity;
+  const isGermanic=oasisSelectedTribe()==="germanic";
+  const allowTK=!isGermanic||heroRewardPerResource>=tkUnitCost;
+  const tkRule={
+    heroRewardPerResource,
+    tkUnitCost,
+    allowTK,
+    reason:!isGermanic
+      ? "目前部族不是日耳曼人，TK 排除規則不適用"
+      : allowTK
+        ? `每種英雄資源獎勵 ${fmt(heroRewardPerResource)} ≥ 單隻 TK 成本 ${fmt(tkUnitCost)}，允許 TK 方案`
+        : `每種英雄資源獎勵 ${fmt(heroRewardPerResource)} < 單隻 TK 成本 ${fmt(tkUnitCost)}，排除純 TK 與混合方案`
+  };
+
+  // 保留固定索引：第一方案棍棒、第二方案純 TK、第三方案混合，避免 UI 與派兵按鈕錯位。
   const plans=units.map(u=>{
+    if(u.k==="knight1"&&!allowTK)return null;
     const plan=findMinimumSafeForUnit(beasts,u,0);
     if(plan)plan.safetyReason="基礎最低需求向上進位至 50 的倍數，並重新驗證原安全門檻";
     return plan;
   });
-  // 第三方案僅限日耳曼人：採用已實測的混合防禦力公式，兩種兵各自向上進位至 50 的倍數。
-  const mixedPlan=findBestMixedOasisPlan(beasts);
+  // 第三方案僅限日耳曼人，且必須先通過 TK 單隻成本門檻。
+  const mixedPlan=allowTK?findBestMixedOasisPlan(beasts):null;
   const allPlans=[...plans,mixedPlan];
   if(!allPlans.some(Boolean))return {error:"搜尋上限內找不到可獲勝的派兵數量。"};
-  // 第一、第二方案為純兵種方案；第三方案為混合方案，傷亡分配仍屬估算。
   const best=plans.find(Boolean)||mixedPlan;
   best.beasts=beasts;best.allPlans=allPlans;best.safetyMargin=best.safetyMargin??safetyMargin;best.travelInfo=safetyInfo.travel;best.safetyReason=best.safetyReason||safetyInfo.reason;
+  best.tkRule=tkRule;
   return best;
 }
 
@@ -3860,11 +3880,11 @@ window.calcOasis = function(){
     <div class="oasis-plan-stat"><div class="k">士兵陣亡成本</div><div class="v">${fmt(p.e.deathCost)}</div></div>
     <div class="oasis-plan-stat"><div class="k">淨資源</div><div class="v">${fmt(p.e.expectedRewardTotal-p.e.deathCost)}</div></div>
     <div class="oasis-plan-stat"><div class="k">收益／兵損比</div><div class="v">${p.e.deathCost>0?(p.e.expectedRewardTotal/p.e.deathCost).toFixed(2)+' 倍':'∞'}</div></div>
-  </div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${label}：${idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量'}</div>`;
+  </div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${(idx===1||idx===2)&&plan.tkRule&&!plan.tkRule.allowTK?`${label}：${plan.tkRule.reason}`:(idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量')}</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><div class="small" style="margin-top:7px;line-height:1.55">統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>｜${compactCalibration}<br>${compactTravel}<br>智能平衡｜僅計英雄資源，不計一般掠奪。</div></div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><div class="small" style="margin-top:7px;line-height:1.55">統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>｜${compactCalibration}<br>${compactTravel}<br>${plan.tkRule?plan.tkRule.reason:""}<br>智能平衡｜僅計英雄資源，不計一般掠奪。</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>{const p=plan.allPlans[Number(btn.dataset.plan)];if(p&&p.safe)openTravianSendPage(p);};});
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
@@ -4808,6 +4828,8 @@ try{
         <div class="train-current-resource"><div>🌾 糧食</div><b>${fmt(total.g)}</b></div>
       </div>
       <div class="train-current-grand">總資源：${fmt(grand)}</div>
+      <button type="button" class="train-hero-transfer-btn" id="trainHeroTransferBtn">🎒 前往英雄資源轉移（自動帶入數字）</button>
+      <div class="small" style="margin-top:7px;color:#667085">開啟 Travian 英雄背包後，打開「轉移資源」視窗，再點 Safari 書籤「Travian Resource Autofill」即可填入四格；最後由你確認傳輸。</div>
     </section>`;
   }
   function renderHistory(dataForCurrent=[]){
@@ -4887,6 +4909,17 @@ try{
     });
   }
 
+  resultEl.addEventListener('click',e=>{
+    const btn=e.target.closest('#trainHeroTransferBtn');
+    if(!btn)return;
+    const data=readRows();
+    if(!data.length){alert('請先加入兵種並計算資源需求。');return;}
+    const total={w:0,c:0,i:0,g:0};
+    data.forEach(x=>{total.w+=x.u.w*x.qty;total.c+=x.u.c*x.qty;total.i+=x.u.i*x.qty;total.g+=x.u.g*x.qty;});
+    const payload={w:Math.round(total.w),c:Math.round(total.c),i:Math.round(total.i),g:Math.round(total.g)};
+    const target='https://ts21.x2.asia.travian.com/hero/inventory#tkres='+encodeURIComponent([payload.w,payload.c,payload.i,payload.g].join(','));
+    window.open(target,'_blank','noopener');
+  });
   addBtn.addEventListener('click',()=>addRow());
   calcBtn.addEventListener('click',calculate);
   addRow();
@@ -11074,5 +11107,9 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 }
 </style>
 
-<!-- V374: Raid casualty formula for single and mixed units; historical ML casualty model removed. -->
+<!-- V376: Exclude TK-only and mixed plans when per-resource hero reward is below one TK unit cost. -->
 </body></html>
+<style id="v375-hero-transfer-style">
+.train-hero-transfer-btn{width:100%;margin-top:12px;min-height:48px;border-radius:12px;font-weight:800;background:linear-gradient(180deg,#397a52,#245d3b);border:1px solid #6ca17b;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 8px rgba(0,0,0,.18)}
+.train-hero-transfer-btn:active{transform:translateY(1px)}
+</style>
