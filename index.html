@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V376｜英雄資源一鍵帶入｜HowardSN</title>
+<title>Travian 工具箱 V377｜英雄資源一鍵帶入｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -2207,7 +2207,7 @@ body:not(.light-mode) button.tool-tab {
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V376</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V377</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">⚔️</div>
@@ -2843,7 +2843,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 <span><strong>實戰校準資料</strong>：662 份有效戰報
     <span class="oasis-data-basis-detail">棍棒兵 429 份・條頓騎士 233 份</span>
 <span class="oasis-data-basis-muted">原始資料庫 670 份；排除 3 份其他兵種及 5 份混合兵種。</span>
-<span class="oasis-data-basis-muted">V374：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，單一與混合兵種傷亡統一採用 Raid 公式；帳號攻擊力仍沿用實戰校準值。 新增 TK 排除規則：英雄每種資源獎勵（總英雄獎勵 ÷ 4）低於單隻 TK 造兵總成本 1,525 時，不提供純 TK 與混合 TK 方案。</span>
+<span class="oasis-data-basis-muted">V374：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，單一與混合兵種傷亡統一採用 Raid 公式；帳號攻擊力仍沿用實戰校準值。 TK 使用規則：若每種英雄資源獎勵（總英雄獎勵 ÷ 4）≥ 單隻 TK 成本 1,525，正常搜尋 TK 方案；若低於 1,525，仍允許「TK 不超過 200 且預測 TK 零陣亡」的純 TK／混合方案，其餘排除。</span>
 </span>
 </div>
 <div class="oasis-topflow">
@@ -3613,8 +3613,40 @@ function evaluateMixedOasisUnit(beasts,clubswingers,teutonicKnights){
   };
 }
 
-function findBestMixedOasisPlan(beasts){
+function findBestMixedOasisPlan(beasts,options={}){
   if(oasisSelectedTribe()!=="germanic")return null;
+
+  // 低英雄收益例外：只接受 TK <= 200 且預測 TK 零陣亡的混合方案。
+  // 各兵種維持 50 隻進位；全程仍須勝利且總死亡成本 <= 英雄獎勵總額 1/4。
+  if(Number.isFinite(options.maxTK)){
+    const maxTotal=20000, maxTK=options.maxTK;
+    const isEligible=e=>!!(e&&e.win&&e.deathCost<=e.maxLoss&&e.knightDeaths===0);
+    let best=null;
+    for(let T=100;T<=maxTK;T+=50){
+      for(let C=250;C+T<=maxTotal;C+=50){
+        const e=evaluateMixedOasisUnit(beasts,C,T);
+        if(!isEligible(e))continue;
+        const candidate={
+          mixed:true,experimental:true,safe:true,
+          u:{k:"mixed",n:"棍棒兵＋條頓騎士"},n:C+T,e,
+          clubswingers:C,teutonicKnights:T,
+          rawN:C+T,rawClubswingers:C,rawTeutonicKnights:T,
+          safetyMargin:0,
+          safetyReason:`低英雄收益例外：TK ${T} 隻（不超過 ${maxTK}）且預測零陣亡；總兵損仍符合英雄獎勵 1/4`,
+          safetyConfidence:"零 TK 陣亡限制",
+          net:e.expectedRewardTotal-e.deathCost,
+          ratio:e.deathCost>0?e.expectedRewardTotal/e.deathCost:Infinity,
+          sendCost:e.sendCost
+        };
+        candidate.travelInfo=getOasisTravelInfo();
+        candidate.searchRatios=0;
+        candidate.lossAllocationNote=`低英雄收益例外：TK ${T} 隻（上限 ${maxTK}），預測 TK 零陣亡；棍棒 ${C} 隻。已重新驗證勝利及總死亡成本不超過英雄獎勵 1/4。混合傷亡分配仍待實戰校準。`;
+        if(!best||candidate.n<best.n||(candidate.n===best.n&&candidate.e.deathCost<best.e.deathCost))best=candidate;
+        break; // 此 TK 數量下，已找到最少棍棒兵的安全解
+      }
+    }
+    return best;
+  }
 
   // V374：混合方案沿用統一的英雄獎勵四分之一兵損成本門檻。
   // 先找符合「勝利＋總死亡成本 <= 英雄獎勵總額 1/4」的最低兵量，
@@ -3756,11 +3788,11 @@ function getOasisSafetyMargin(beasts,unitKey){
   const confidence=sample.n>=80?"高":sample.n>=30?"中":"低";
   return {margin,travel,confidence,reason:`${total} 隻／${types} 種；${unitLabel} ${sample.n} 場樣本，實測單場損兵率 P90 ${(sample.p90*100).toFixed(2)}%；可信度 ${confidence}；基礎緩衝 ${(empiricalMargin*100).toFixed(2)}% + 種類加成 ${(typeAdd*100).toFixed(1)}% + 行軍加成 ${(timeAdd*100).toFixed(0)}%`};
 }
-function findMinimumSafeForUnitStrict(beasts,u,safetyMargin){
+function findMinimumSafeForUnitStrict(beasts,u,safetyMargin,options={}){
   const minOasis=u.minOasis||1;
   const roundUp50=n=>Math.max(50,Math.ceil(n/50)*50);
   const isSafe=e=>!!(e&&e.win&&e.deathCost<=e.maxLoss);
-  const maxTroops=200000;
+  const maxTroops=Number.isFinite(options.maxTroops)?options.maxTroops:200000;
 
   // V374：採用 Raid 公式逐 50 隻完整掃描，不使用歷史戰損模型。
   // 因此不再使用二分搜尋；從最低兵量起，每 50 隻逐一重算，
@@ -3768,6 +3800,7 @@ function findMinimumSafeForUnitStrict(beasts,u,safetyMargin){
   for(let n=roundUp50(minOasis);n<=maxTroops;n+=50){
     const e=evaluateSingleOasisUnit(beasts,u,n);
     if(!isSafe(e))continue;
+    if(options.requireZeroDeaths&&e.deathCount!==0)continue;
     return {
       u,n,e,safe:true,rawN:n,
       safetyMargin:0,roundingSafety:true,roundingStep:50,
@@ -3779,9 +3812,11 @@ function findMinimumSafeForUnitStrict(beasts,u,safetyMargin){
   return null;
 }
 
-function findMinimumSafeForUnit(beasts,u,safetyMargin){
-  const safe=findMinimumSafeForUnitStrict(beasts,u,0);
+function findMinimumSafeForUnit(beasts,u,safetyMargin,options={}){
+  const safe=findMinimumSafeForUnitStrict(beasts,u,0,options);
   if(safe)return safe;
+  // 受限例外沒有符合條件的解時，不退回顯示違反限制的 unsafe 方案。
+  if(options.requireZeroDeaths)return null;
 
   // 若掃描至上限仍無安全解，顯示最低符合勝利條件的兵量供比較；
   // 同樣逐 50 隻掃描，絕不因找不到安全解而放寬安全線。
@@ -3812,33 +3847,41 @@ function findBestOasisPlan(){
   if(!beasts.length)return {error:"請先輸入野怪數量。"};
   if(!units.length)return {error:"目前部族沒有可用的兩種攻擊兵種資料。"};
 
-  // V376：若每一種英雄資源獎勵（四種資源總額 ÷ 4）低於一隻 TK 的造兵總成本，
-  // 則直接排除純 TK 與混合 TK 方案，避免為壓低 TK 預估陣亡而派出過量騎兵。
+  // V377：一般情況照常提供 TK；若每種英雄資源獎勵低於單隻 TK 成本，
+  // 只保留 TK 數量 <= 200 且預測 TK 零陣亡的純 TK／混合方案。
   const heroRewardPerResource=oasisHeroReward();
   const tkUnit=TRIBES.germanic.units.find(u=>u.k==="knight1");
   const tkUnitCost=tkUnit?tkUnit.w+tkUnit.c+tkUnit.i+tkUnit.g:Infinity;
   const isGermanic=oasisSelectedTribe()==="germanic";
-  const allowTK=!isGermanic||heroRewardPerResource>=tkUnitCost;
+  const lowHeroReward=isGermanic&&heroRewardPerResource<tkUnitCost;
   const tkRule={
     heroRewardPerResource,
     tkUnitCost,
-    allowTK,
+    allowTK:!lowHeroReward,
+    lowHeroReward,
+    maxTKException:200,
     reason:!isGermanic
-      ? "目前部族不是日耳曼人，TK 排除規則不適用"
-      : allowTK
-        ? `每種英雄資源獎勵 ${fmt(heroRewardPerResource)} ≥ 單隻 TK 成本 ${fmt(tkUnitCost)}，允許 TK 方案`
-        : `每種英雄資源獎勵 ${fmt(heroRewardPerResource)} < 單隻 TK 成本 ${fmt(tkUnitCost)}，排除純 TK 與混合方案`
+      ? "目前部族不是日耳曼人，TK 收益限制不適用"
+      : !lowHeroReward
+        ? `每種英雄資源獎勵 ${fmt(heroRewardPerResource)} ≥ 單隻 TK 成本 ${fmt(tkUnitCost)}，正常提供 TK 方案`
+        : `每種英雄資源獎勵 ${fmt(heroRewardPerResource)} < 單隻 TK 成本 ${fmt(tkUnitCost)}；例外只允許 TK ≤ 200 且預測 TK 零陣亡，並維持原兵損安全線`
   };
 
   // 保留固定索引：第一方案棍棒、第二方案純 TK、第三方案混合，避免 UI 與派兵按鈕錯位。
   const plans=units.map(u=>{
-    if(u.k==="knight1"&&!allowTK)return null;
+    if(u.k==="knight1"&&lowHeroReward){
+      const plan=findMinimumSafeForUnit(beasts,u,0,{maxTroops:200,requireZeroDeaths:true});
+      if(plan)plan.safetyReason="低英雄收益例外：TK 不超過 200 且預測零陣亡；仍符合原安全門檻";
+      return plan;
+    }
     const plan=findMinimumSafeForUnit(beasts,u,0);
     if(plan)plan.safetyReason="基礎最低需求向上進位至 50 的倍數，並重新驗證原安全門檻";
     return plan;
   });
-  // 第三方案僅限日耳曼人，且必須先通過 TK 單隻成本門檻。
-  const mixedPlan=allowTK?findBestMixedOasisPlan(beasts):null;
+  // 低英雄收益時，混合方案也必須 TK <= 200、預測零陣亡。
+  const mixedPlan=isGermanic
+    ? (lowHeroReward?findBestMixedOasisPlan(beasts,{maxTK:200}):findBestMixedOasisPlan(beasts))
+    : null;
   const allPlans=[...plans,mixedPlan];
   if(!allPlans.some(Boolean))return {error:"搜尋上限內找不到可獲勝的派兵數量。"};
   const best=plans.find(Boolean)||mixedPlan;
@@ -3880,7 +3923,7 @@ window.calcOasis = function(){
     <div class="oasis-plan-stat"><div class="k">士兵陣亡成本</div><div class="v">${fmt(p.e.deathCost)}</div></div>
     <div class="oasis-plan-stat"><div class="k">淨資源</div><div class="v">${fmt(p.e.expectedRewardTotal-p.e.deathCost)}</div></div>
     <div class="oasis-plan-stat"><div class="k">收益／兵損比</div><div class="v">${p.e.deathCost>0?(p.e.expectedRewardTotal/p.e.deathCost).toFixed(2)+' 倍':'∞'}</div></div>
-  </div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${(idx===1||idx===2)&&plan.tkRule&&!plan.tkRule.allowTK?`${label}：${plan.tkRule.reason}`:(idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量')}</div>`;
+  </div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${(idx===1||idx===2)&&plan.tkRule&&plan.tkRule.lowHeroReward?`${label}：${idx===1?'找不到 TK ≤ 200 且零陣亡、符合安全線的純 TK 方案': '找不到 TK ≤ 200 且零陣亡、符合安全線的混合方案'}`:(idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量')}</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
@@ -11107,7 +11150,7 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 }
 </style>
 
-<!-- V376: Exclude TK-only and mixed plans when per-resource hero reward is below one TK unit cost. -->
+<!-- V377: Low-reward exception permits TK <= 200 only when predicted TK deaths are zero. -->
 </body></html>
 <style id="v375-hero-transfer-style">
 .train-hero-transfer-btn{width:100%;margin-top:12px;min-height:48px;border-radius:12px;font-weight:800;background:linear-gradient(180deg,#397a52,#245d3b);border:1px solid #6ca17b;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 8px rgba(0,0,0,.18)}
