@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian 工具箱 V377｜英雄資源一鍵帶入｜HowardSN</title>
+<title>Travian 工具箱 V383｜英雄資源一鍵帶入｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -2207,7 +2207,7 @@ body:not(.light-mode) button.tool-tab {
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V377</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V383</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">⚔️</div>
@@ -3847,6 +3847,7 @@ function findBestOasisPlan(){
   if(!beasts.length)return {error:"請先輸入野怪數量。"};
   if(!units.length)return {error:"目前部族沒有可用的兩種攻擊兵種資料。"};
 
+  // V383：安全門檻優先，依淨資源、收益／兵損比、出兵數量與訓練時間負擔進行加權推薦。
   // V377：一般情況照常提供 TK；若每種英雄資源獎勵低於單隻 TK 成本，
   // 只保留 TK 數量 <= 200 且預測 TK 零陣亡的純 TK／混合方案。
   const heroRewardPerResource=oasisHeroReward();
@@ -3900,34 +3901,50 @@ window.calcOasis = function(){
   const result=$("#oasisTopResult");
   if(plan.error){result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ ${plan.error}</div></div>`;return;}
   const plans=plan.allPlans,p1=plans[0],p2=plans[1],p3=plans[2];
-  // V300 智能平衡：先比較英雄資源淨收益，再比較收益／兵損比。
-  // 一般掠奪資源完全不納入；只使用英雄擊殺獎勵與陣亡士兵成本。
-  const scorePlan=p=>({
-    net:p.e.expectedRewardTotal-p.e.deathCost,
-    ratio:p.e.deathCost>0?p.e.expectedRewardTotal/p.e.deathCost:Infinity
-  });
-  let recommendedIndex=-1;
-  if(p1&&p2){
-    if(!!p1.safe!==!!p2.safe) recommendedIndex=p1.safe?0:1;
-    else if(p1.safe&&p2.safe){
-      const s1=scorePlan(p1),s2=scorePlan(p2);
-      if(s1.net!==s2.net) recommendedIndex=s1.net>s2.net?0:1;
-      else if(s1.ratio!==s2.ratio) recommendedIndex=s1.ratio>s2.ratio?0:1;
-      else recommendedIndex=0;
-    }
-  }else if(p1||p2){recommendedIndex=(p1||p2).safe?(p1?0:1):-1;}
-  const recommended=recommendedIndex===0?p1:p2;
-  const recommendationHtml="";
+  // V383：安全門檻優先，只比較收益／兵損比與每單位攻擊力收益，各占 50%。
+  const scorePlan=p=>{
+    const clubs=p.mixed?(p.clubswingers||0):(p.u?.k==="club1"?(p.n||0):0);
+    const knights=p.mixed?(p.teutonicKnights||0):(p.u?.k==="knight1"?(p.n||0):0);
+    const clubUnit=TRIBES.germanic.units.find(u=>u.k==="club1");
+    const knightUnit=TRIBES.germanic.units.find(u=>u.k==="knight1");
+    const attackPower=clubs*(clubUnit?.a||0)+knights*(knightUnit?.a||0);
+    return {
+      ratio:p.e.deathCost>0?p.e.expectedRewardTotal/p.e.deathCost:Infinity,
+      rewardPerAttack:attackPower>0?p.e.expectedRewardTotal/attackPower:0,
+      attackPower
+    };
+  };
+  plans.forEach(p=>{if(p)p.metricDetail=scorePlan(p);});
+  const candidates=plans.map((p,i)=>p?{p,i,s:p.metricDetail}:null).filter(x=>x&&x.p.safe);
+  // V383：比例評分，最高原始值為 100 分，避免最低方案被極端壓成 0 分。
+  const proportionalScore=(value,values)=>{
+    const hi=Math.max(...values);
+    if(!(hi>0))return 100;
+    return Math.max(0,Math.min(100,(value/hi)*100));
+  };
+  let recommendedIndex=-1,recommended=null;
+  if(candidates.length){
+    const ratios=candidates.map(x=>Number.isFinite(x.s.ratio)?x.s.ratio:1e12);
+    const yields=candidates.map(x=>x.s.rewardPerAttack);
+    candidates.forEach(x=>{
+      x.s.scores={ratio:proportionalScore(Number.isFinite(x.s.ratio)?x.s.ratio:1e12,ratios),yield:proportionalScore(x.s.rewardPerAttack,yields)};
+      x.s.total=x.s.scores.ratio*.50+x.s.scores.yield*.50;
+    });
+    candidates.sort((a,b)=>b.s.total-a.s.total);
+    recommended=candidates[0].p;recommendedIndex=candidates[0].i;
+    candidates.forEach(x=>{x.p.scoreDetail=x.s;});
+  }
+  const recommendationHtml=recommended?`<div class="oasis-recommendation" style="margin:0 0 10px;padding:10px 12px;border:1px solid rgba(205,166,109,.65);border-radius:10px;background:rgba(205,166,109,.10)"><b>🏆 綜合評分推薦：${recommended.mixed?`混合方案（棍棒 ${fmt(recommended.clubswingers)}＋TK ${fmt(recommended.teutonicKnights)}）`:`${recommended.u.n} ${fmt(recommended.n)} 隻`}</b><div style="margin-top:5px;font-size:11px;line-height:1.6">總分 <b>${recommended.scoreDetail.total.toFixed(1)} / 100</b>｜收益／兵損比 50%：${recommended.scoreDetail.scores.ratio.toFixed(0)}｜每單位攻擊力收益 50%：${recommended.scoreDetail.scores.yield.toFixed(0)}</div></div>`:`<div class="small oasis-warn" style="margin-bottom:8px">目前沒有符合安全門檻的方案，因此不提供推薦。</div>`;
   const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${idx===recommendedIndex?'oasis-plan-recommended':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><span>${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div><div class="oasis-plan-stats">
-    <div class="oasis-plan-stat"><div class="k">英雄取得資源</div><div class="v">${fmt(p.e.expectedRewardTotal)}</div></div>
-    <div class="oasis-plan-stat"><div class="k">士兵陣亡成本</div><div class="v">${fmt(p.e.deathCost)}</div></div>
-    <div class="oasis-plan-stat"><div class="k">淨資源</div><div class="v">${fmt(p.e.expectedRewardTotal-p.e.deathCost)}</div></div>
     <div class="oasis-plan-stat"><div class="k">收益／兵損比</div><div class="v">${p.e.deathCost>0?(p.e.expectedRewardTotal/p.e.deathCost).toFixed(2)+' 倍':'∞'}</div></div>
+    <div class="oasis-plan-stat"><div class="k">每單位攻擊力收益</div><div class="v">${p.metricDetail?p.metricDetail.rewardPerAttack.toFixed(4):'—'}</div></div>
+    <div class="oasis-plan-stat"><div class="k">總攻擊力</div><div class="v">${p.metricDetail?fmt(p.metricDetail.attackPower):'—'}</div></div>
+    <div class="oasis-plan-stat"><div class="k">綜合評分</div><div class="v">${p.safe&&p.scoreDetail?p.scoreDetail.total.toFixed(1)+' / 100':'未納入推薦'}</div></div>
   </div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${(idx===1||idx===2)&&plan.tkRule&&plan.tkRule.lowHeroReward?`${label}：${idx===1?'找不到 TK ≤ 200 且零陣亡、符合安全線的純 TK 方案': '找不到 TK ≤ 200 且零陣亡、符合安全線的混合方案'}`:(idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量')}</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
-  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><div class="small" style="margin-top:7px;line-height:1.55">統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>｜${compactCalibration}<br>${compactTravel}<br>${plan.tkRule?plan.tkRule.reason:""}<br>智能平衡｜僅計英雄資源，不計一般掠奪。</div></div>`;
+  result.innerHTML=`<div class="oasis-result-card"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><div class="small" style="margin-top:7px;line-height:1.55">統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>｜${compactCalibration}<br>${compactTravel}<br>${plan.tkRule?plan.tkRule.reason:""}<br>綜合評分只比較符合安全門檻的方案：收益／兵損比 50%、每單位攻擊力收益 50%；每單位攻擊力收益＝英雄資源總獎勵 ÷ 派出部隊總攻擊力。兩項分數均依本次安全候選方案相對表現換算 0–100 分。｜僅計英雄資源，不計一般掠奪。</div></div>`;
   document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>{const p=plan.allPlans[Number(btn.dataset.plan)];if(p&&p.safe)openTravianSendPage(p);};});
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
@@ -11150,7 +11167,7 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 }
 </style>
 
-<!-- V377: Low-reward exception permits TK <= 200 only when predicted TK deaths are zero. -->
+<!-- V383: weighted oasis plan scoring; V377 low-reward TK exception retained. -->
 </body></html>
 <style id="v375-hero-transfer-style">
 .train-hero-transfer-btn{width:100%;margin-top:12px;min-height:48px;border-radius:12px;font-weight:800;background:linear-gradient(180deg,#397a52,#245d3b);border:1px solid #6ca17b;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 8px rgba(0,0,0,.18)}
