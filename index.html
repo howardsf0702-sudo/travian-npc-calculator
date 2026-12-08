@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V426｜Middle-earth Colors｜HowardSN</title>
+<title>Travian Toolkit V432｜Middle-earth Colors｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -2881,13 +2881,266 @@ body.light-mode .train-current-resource .train-resource-breakdown .need b.zero{
 }
 </style>
 
+
+<style id="v428-unit-quantity-emphasis">
+/* V428：提高派兵兵種與數量的辨識度，不改變卡片結構 */
+html body #oasisPage .oasis-recommendation-v385 .oasis-rec-name{
+  font-size:21px!important;
+  font-weight:950!important;
+  line-height:1.4!important;
+  letter-spacing:.25px!important;
+  color:#fff3d5!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 12px rgba(205,174,111,.16)!important;
+  margin:7px 0 12px!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-title-text{
+  font-size:15px!important;
+  font-weight:950!important;
+  line-height:1.45!important;
+  letter-spacing:.1px!important;
+  color:#f4e6c6!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-title-wrap{
+  min-height:52px!important;
+  align-items:flex-start!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-title-text{
+  padding-top:3px!important;
+}
+@media(max-width:600px){
+  html body #oasisPage .oasis-recommendation-v385 .oasis-rec-name{
+    font-size:20px!important;
+  }
+  html body #oasisPage .oasis-plans-grid .oasis-plan-title-text{
+    font-size:14px!important;
+    line-height:1.4!important;
+  }
+}
+@media(max-width:380px){
+  html body #oasisPage .oasis-recommendation-v385 .oasis-rec-name{
+    font-size:18px!important;
+  }
+  html body #oasisPage .oasis-plans-grid .oasis-plan-title-text{
+    font-size:13px!important;
+  }
+}
+</style>
+
+
+<style id="v429-oasis-compact-and-data-collapse">
+/* 計算結果卡片稍微收緊，降低不必要的留白 */
+html body #oasisPage .oasis-recommendation-v385{
+  padding:11px!important;
+  gap:8px!important;
+}
+html body #oasisPage .oasis-rec-heading{margin-bottom:2px!important}
+html body #oasisPage .oasis-rec-unit-row{min-height:70px!important}
+html body #oasisPage .oasis-rec-unit-copy{padding-top:12px!important;padding-bottom:4px!important}
+html body #oasisPage .oasis-rec-net{margin:7px 0!important;padding:8px 10px!important}
+html body #oasisPage .oasis-rec-breakdown{gap:7px!important;margin-bottom:8px!important}
+html body #oasisPage .oasis-rec-metric{padding:8px 9px!important}
+html body #oasisPage .oasis-rec-send{min-height:48px!important}
+html body #oasisPage .oasis-plans-grid{gap:9px!important}
+html body #oasisPage .oasis-plans-grid .oasis-plan{padding:9px!important}
+html body #oasisPage .oasis-plans-grid .oasis-plan-stats{gap:6px!important}
+html body #oasisPage .oasis-plans-grid .oasis-plan-stat{padding:7px 8px!important}
+html body #oasisPage .oasis-plans-grid .oasis-plan-net{padding:7px 8px!important}
+
+/* 實戰校準資料預設收合，點擊標題列才展開 */
+html body #oasisPage details.oasis-data-basis-details{
+  display:block!important;
+  padding:0!important;
+  overflow:hidden!important;
+  cursor:pointer;
+}
+html body #oasisPage .oasis-data-basis-summary{
+  list-style:none!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:42px;
+  padding:8px 11px!important;
+  cursor:pointer;
+  color:inherit;
+}
+html body #oasisPage .oasis-data-basis-summary::-webkit-details-marker{display:none}
+html body #oasisPage .oasis-data-basis-summary>span:nth-child(2){flex:1;min-width:0;font-size:12px;line-height:1.4}
+html body #oasisPage .oasis-data-basis-toggle{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:#d7bd82;
+  font-size:10px;
+  font-weight:800;
+}
+html body #oasisPage .oasis-data-basis-toggle .chevron{
+  display:inline-block;
+  font-size:17px;
+  line-height:1;
+  transition:transform .18s ease;
+}
+html body #oasisPage details[open].oasis-data-basis-details .chevron{transform:rotate(180deg)}
+html body #oasisPage .oasis-data-basis-content{
+  display:grid;
+  gap:5px;
+  padding:0 12px 11px 38px;
+  cursor:auto;
+}
+html body #oasisPage .oasis-data-basis-content .oasis-data-basis-muted{
+  display:block!important;
+  font-size:10px!important;
+  line-height:1.45!important;
+}
+body.light-mode #oasisPage .oasis-data-basis-toggle{color:#775b24}
+@media(max-width:600px){
+  html body #oasisPage .oasis-recommendation-v385{padding:9px!important}
+  html body #oasisPage .oasis-rec-unit-row{min-height:66px!important}
+  html body #oasisPage .oasis-rec-send{min-height:46px!important}
+  html body #oasisPage .oasis-data-basis-summary{padding:7px 9px!important}
+  html body #oasisPage .oasis-data-basis-summary>span:nth-child(2){font-size:11px}
+  html body #oasisPage .oasis-data-basis-content{padding-left:32px}
+}
+</style>
+
+
+<style id="v430-oasis-data-summary-width-fix">
+/* V430：覆蓋舊版資料提示的雙欄 Grid，避免 details 被壓成窄欄 */
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details,
+html body.light-mode #oasisPage details.oasis-data-basis-details{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+}
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary,
+html body.light-mode #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary>span:nth-child(2),
+html body.light-mode #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary>span:nth-child(2){
+  display:block!important;
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  writing-mode:horizontal-tb!important;
+  word-break:normal!important;
+  overflow-wrap:anywhere!important;
+}
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary>.oasis-data-basis-toggle,
+html body.light-mode #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary>.oasis-data-basis-toggle{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:max-content!important;
+  white-space:nowrap!important;
+}
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details>.oasis-data-basis-content,
+html body.light-mode #oasisPage details.oasis-data-basis-details>.oasis-data-basis-content{
+  display:grid!important;
+  width:100%!important;
+  min-width:0!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  box-sizing:border-box!important;
+}
+</style>
+
+
+<style id="v431-recommendation-vertical-spacing-trim">
+/* V431：縮短推薦方案卡片的垂直高度，保留資訊層級與可讀性 */
+html body #oasisPage .oasis-recommendation-v385{
+  padding:9px 10px!important;
+  margin:7px 0 10px!important;
+}
+html body #oasisPage .oasis-rec-heading{
+  margin:0 0 1px!important;
+  min-height:22px!important;
+}
+html body #oasisPage .oasis-rec-unit-row{
+  min-height:48px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body #oasisPage .oasis-rec-unit-copy{
+  padding:7px 0 5px!important;
+  max-width:78%!important;
+}
+html body #oasisPage .oasis-rec-name{
+  margin:0!important;
+  line-height:1.25!important;
+}
+html body #oasisPage .oasis-rec-unit-art{
+  top:-2px!important;
+  width:92px!important;
+  height:66px!important;
+}
+html body #oasisPage .oasis-rec-net{
+  margin:5px 0 6px!important;
+  padding:6px 9px!important;
+  min-height:0!important;
+}
+html body #oasisPage .oasis-rec-net .label{
+  margin-bottom:1px!important;
+  line-height:1.25!important;
+}
+html body #oasisPage .oasis-rec-net .value{
+  font-size:20px!important;
+  line-height:1.15!important;
+}
+html body #oasisPage .oasis-rec-net .note{
+  margin-top:2px!important;
+  line-height:1.2!important;
+}
+html body #oasisPage .oasis-rec-breakdown{
+  margin:0 0 6px!important;
+  gap:5px!important;
+}
+html body #oasisPage .oasis-rec-metric{
+  padding:6px 9px!important;
+}
+html body #oasisPage .oasis-rec-label{
+  margin-bottom:2px!important;
+  line-height:1.2!important;
+}
+html body #oasisPage .oasis-rec-value{
+  line-height:1.15!important;
+}
+html body #oasisPage .oasis-rec-track{
+  margin-top:4px!important;
+}
+html body #oasisPage .oasis-rec-send{
+  min-height:43px!important;
+  margin:5px 0 0!important;
+  padding:8px 12px!important;
+}
+@media(max-width:600px){
+  html body #oasisPage .oasis-recommendation-v385{padding:8px!important}
+  html body #oasisPage .oasis-rec-unit-row{min-height:45px!important}
+  html body #oasisPage .oasis-rec-unit-art{width:82px!important;height:60px!important;top:-1px!important}
+  html body #oasisPage .oasis-rec-net{padding:6px 8px!important}
+  html body #oasisPage .oasis-rec-send{min-height:42px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="wrap">
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V426</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V432</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">⚔️</div>
@@ -3518,14 +3771,17 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 <option value="roman">羅馬人</option>
 </select>
 </div>
-<div aria-label="清野實戰校準資料" class="oasis-data-basis" role="note">
-<span class="oasis-data-basis-icon">📊</span>
-<span><strong>實戰校準資料</strong>：662 份有效戰報
-    <span class="oasis-data-basis-detail">棍棒兵 429 份・條頓騎士 233 份</span>
-<span class="oasis-data-basis-muted">原始資料庫 670 份；排除 3 份其他兵種及 5 份混合兵種。</span>
-<span class="oasis-data-basis-muted">V374：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，單一與混合兵種傷亡統一採用 Raid 公式；帳號攻擊力仍沿用實戰校準值。 TK 使用規則：若每種英雄資源獎勵（總英雄獎勵 ÷ 4）≥ 單隻 TK 成本 1,525，正常搜尋 TK 方案；若低於 1,525，仍允許「TK 不超過 200 且預測 TK 零陣亡」的純 TK／混合方案，其餘排除。</span>
-</span>
+<details aria-label="清野實戰校準資料" class="oasis-data-basis oasis-data-basis-details">
+<summary class="oasis-data-basis-summary">
+  <span class="oasis-data-basis-icon">📊</span>
+  <span><strong>實戰校準資料</strong>：662 份有效戰報 <span class="oasis-data-basis-detail">棍棒兵 429 份・條頓騎士 233 份</span></span>
+  <span class="oasis-data-basis-toggle">查看資料 <span class="chevron">⌄</span></span>
+</summary>
+<div class="oasis-data-basis-content">
+  <span class="oasis-data-basis-muted">原始資料庫 670 份；排除 3 份其他兵種及 5 份混合兵種。</span>
+  <span class="oasis-data-basis-muted">V374：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，單一與混合兵種傷亡統一採用 Raid 公式；帳號攻擊力仍沿用實戰校準值。 TK 使用規則：若每種英雄資源獎勵（總英雄獎勵 ÷ 4）≥ 單隻 TK 成本 1,525，正常搜尋 TK 方案；若低於 1,525，仍允許「TK 不超過 200 且預測 TK 零陣亡」的純 TK／混合方案，其餘排除。</span>
 </div>
+</details>
 <div class="oasis-topflow">
 <div class="oasis-paste-wrap" id="oasisPasteWrap">
 <div class="oasis-paste-box oasis-direct-paste-box">
@@ -4636,17 +4892,17 @@ window.calcOasis = function(){
     <div class="oasis-rec-unit-row">${oasisPlanArt(recommended,true)}<div class="oasis-rec-unit-copy"><div class="oasis-rec-name">${recommended.mixed?`混合兵種：${fmt(recommended.clubswingers)} 棍棒＋${fmt(recommended.teutonicKnights)} TK`:`${recommended.u.n} ${fmt(recommended.n)} 隻`}</div></div></div>
     <div class="oasis-rec-net ${oasisPlanNet(recommended).value<0?'negative':''}"><div><div class="label">預期本次出擊淨收益</div><div class="value">${oasisPlanNet(recommended).display}</div><div class="note">英雄資源獎勵 − 預測兵損成本</div></div><div class="oasis-rec-net-mark">✦</div></div>
     <div class="oasis-rec-breakdown oasis-rec-single">
-      <div class="oasis-rec-metric"><div class="oasis-rec-label">攻擊力收益</div><div class="oasis-rec-value">${Math.round(recommended.scoreDetail.scores.yield)}</div><div class="oasis-rec-track"><i style="width:${recommended.scoreDetail.scores.yield}%"></i></div></div>
+      <div class="oasis-rec-metric"><div class="oasis-rec-label">效率分數</div><div class="oasis-rec-value">${Math.round(recommended.scoreDetail.scores.yield)}</div><div class="oasis-rec-track"><i style="width:${recommended.scoreDetail.scores.yield}%"></i></div></div>
     </div>
     <button type="button" class="oasis-send-link oasis-rec-send" data-plan="${recommendedIndex}">🚀 使用推薦方案，直接前往派兵</button>
   </section>`:`<div class="small oasis-warn" style="margin-bottom:8px">目前沒有符合安全門檻的方案，因此不提供推薦。</div>`;
-  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><div class="oasis-plan-title-wrap">${oasisPlanArt(p)}<span class="oasis-plan-title-text">${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span></div><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div><div class="oasis-plan-stats">
+  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><div class="oasis-plan-title-wrap">${oasisPlanArt(p)}<span class="oasis-plan-title-text">${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span></div><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?'':`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}<div class="oasis-plan-stats">
     <div class="oasis-plan-stat oasis-stat-primary"><div class="k">攻擊力收益</div><div class="v">${p.metricDetail?p.metricDetail.rewardPerAttack.toFixed(4):'—'}</div></div>
     <div class="oasis-plan-stat"><div class="k">總攻擊力</div><div class="v">${p.metricDetail?fmt(p.metricDetail.attackPower):'—'}</div></div>
     <div class="oasis-plan-stat"><div class="k">預測兵損成本（安全檢查）</div><div class="v">${fmt(p.e.deathCost)}</div></div>
     <div class="oasis-plan-net ${oasisPlanNet(p).value<0?'negative':''}"><span class="k">預期本次出擊淨收益</span><span class="v">${oasisPlanNet(p).display}</span></div>
     <div class="oasis-plan-stat oasis-stat-total"><div class="k">效率分數</div><div class="v">${p.safe&&p.scoreDetail?p.scoreDetail.total.toFixed(1):'未納入推薦'}</div></div>
-  </div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}</div>`:`<div class="small">${(idx===1||idx===2)&&plan.tkRule&&plan.tkRule.lowHeroReward?`${label}：${idx===1?'找不到 TK ≤ 500 且零陣亡、符合安全線的純 TK 方案': '找不到 TK ≤ 500 且零陣亡、符合安全線的混合方案'}`:(idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量')}</div>`;
+  </div>${p.unsafe&&!p.mixed?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:''}</div>`:`<div class="small">${(idx===1||idx===2)&&plan.tkRule&&plan.tkRule.lowHeroReward?`${label}：${idx===1?'找不到 TK ≤ 500 且零陣亡、符合安全線的純 TK 方案': '找不到 TK ≤ 500 且零陣亡、符合安全線的混合方案'}`:(idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量')}</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
