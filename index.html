@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V419｜Middle-earth Colors｜HowardSN</title>
+<title>Travian Toolkit V423｜Middle-earth Colors｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -2831,13 +2831,63 @@ function oasisPlanNet(p){
 }
 </script>
 
+
+<style id="v420-training-stock-offset">
+.train-stock-panel{margin:10px 0 12px;padding:13px;border:1px solid rgba(190,157,91,.48);border-radius:14px;background:linear-gradient(145deg,rgba(28,47,35,.88),rgba(26,29,27,.96));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.train-stock-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.train-stock-head b{display:block;color:#e7d7ad;font-size:13px;font-weight:900}
+.train-stock-head small{display:block;margin-top:4px;color:#a9b0a7;font-size:11px;line-height:1.45}
+.train-stock-clear{width:auto!important;min-height:32px!important;padding:5px 10px!important;font-size:11px!important;flex:none}
+.train-stock-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.train-stock-field{display:block;min-width:0}
+.train-stock-field span{display:block;margin:0 0 5px;color:#d4c49b;font-size:11px;font-weight:800}
+.train-stock-field input{width:100%;min-width:0;box-sizing:border-box;padding:9px 10px;border:1px solid rgba(190,157,91,.42);border-radius:9px;background:#151817;color:#f2eee3;font-size:14px;font-weight:750}
+.train-stock-field input:focus{outline:2px solid rgba(190,157,91,.38);border-color:#c6a66a}
+.train-stock-hint{margin-top:8px;color:#929c91;font-size:10px;line-height:1.4}
+.train-current-resource{min-width:0}
+.train-current-resource .train-resource-breakdown{display:grid;gap:3px;margin-top:7px;padding-top:6px;border-top:1px solid rgba(190,157,91,.2);font-size:10px;line-height:1.35;color:#aab5aa}
+.train-current-resource .train-resource-breakdown b{color:#eee7d6;font-size:11px;font-variant-numeric:tabular-nums}
+.train-current-resource .train-resource-breakdown .need b{color:#a6e0a9;font-size:13px}
+.train-current-resource .train-resource-breakdown .short b{color:#ff9b91}
+.train-current-grand{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.train-current-grand .train-grand-note{font-size:11px;color:#b7c4b6;font-weight:700}
+body.light-mode .train-stock-panel{background:linear-gradient(145deg,#f3f7ee,#fffaf0);border-color:#c9b27e}
+body.light-mode .train-stock-head b,body.light-mode .train-stock-field span{color:#5c4b2b}
+body.light-mode .train-stock-head small,body.light-mode .train-stock-hint{color:#687568}
+body.light-mode .train-stock-field input{background:#fff;color:#29271f;border-color:#c9b27e}
+body.light-mode .train-current-resource .train-resource-breakdown{color:#687568}
+body.light-mode .train-current-resource .train-resource-breakdown b{color:#333}
+body.light-mode .train-current-resource .train-resource-breakdown .need b{color:#23743a}
+@media(max-width:560px){.train-stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.train-stock-panel{padding:11px}}
+</style>
+
+
+<style id="v423-remaining-resource-emphasis">
+.train-current-resource .train-resource-breakdown .need b{
+  color:#ff7770!important;
+  font-size:16px!important;
+  font-weight:950!important;
+  line-height:1.35;
+  font-variant-numeric:tabular-nums;
+}
+.train-current-resource .train-resource-breakdown .need b.zero{
+  color:#a6e0a9!important;
+}
+body.light-mode .train-current-resource .train-resource-breakdown .need b{
+  color:#c93636!important;
+}
+body.light-mode .train-current-resource .train-resource-breakdown .need b.zero{
+  color:#23743a!important;
+}
+</style>
+
 </head>
 <body>
 <div class="wrap">
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V419</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V423</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">⚔️</div>
@@ -5235,6 +5285,19 @@ try{
 <div class="title">🪖 兵力訓練計算機</div>
 <div class="small" style="margin:-4px 0 10px;color:#667085">可一次加入多種兵種，輸入各自數量後會自動即時更新四種資源總需求。</div>
 <div id="trainRows"></div>
+<div class="train-stock-panel" id="trainStockPanel">
+  <div class="train-stock-head">
+    <div><b>📦 目前已有資源</b><small>輸入村莊倉庫現有數量，計算時會自動扣除，算出還需要準備多少資源。</small></div>
+    <button type="button" class="secondary train-stock-clear" id="trainStockClear">清空</button>
+  </div>
+  <div class="train-stock-grid">
+    <label class="train-stock-field"><span>🌲 木材</span><input id="trainStockWood" type="number" min="0" step="1" inputmode="numeric" placeholder="目前木材" value="0"></label>
+    <label class="train-stock-field"><span>🧱 泥磚</span><input id="trainStockClay" type="number" min="0" step="1" inputmode="numeric" placeholder="目前泥磚" value="0"></label>
+    <label class="train-stock-field"><span>⛓️ 鐵</span><input id="trainStockIron" type="number" min="0" step="1" inputmode="numeric" placeholder="目前鐵" value="0"></label>
+    <label class="train-stock-field"><span>🌾 糧食</span><input id="trainStockCrop" type="number" min="0" step="1" inputmode="numeric" placeholder="目前糧食" value="0"></label>
+  </div>
+  <div class="train-stock-hint">資源數量會保存在這台裝置，下次開啟仍會保留；可隨時修改或清空。</div>
+</div>
 <div class="train-template-panel" id="trainTemplatePanel">
 <div class="train-template-head">
 <div><b>⭐ 常用訓練模板</b><small>儲存常用兵種與數量，下次一鍵套用</small></div>
@@ -5628,21 +5691,46 @@ try{
   try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); if(!Array.isArray(history))history=[];}catch(e){history=[];}
   function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,5)));}catch(e){}}
   function snapshotOf(data){return JSON.stringify(data.map(x=>({tribe:x.tribe,unit:x.key,qty:x.qty})));}
+  const TRAIN_STOCK_KEY='travian_training_available_resources_v1';
+  const stockInputs={
+    w:$('trainStockWood'),c:$('trainStockClay'),i:$('trainStockIron'),g:$('trainStockCrop')
+  };
+  let available={w:0,c:0,i:0,g:0};
+  try{
+    const saved=JSON.parse(localStorage.getItem(TRAIN_STOCK_KEY)||'{}');
+    Object.keys(available).forEach(k=>available[k]=Math.max(0,Math.floor(Number(saved[k])||0)));
+  }catch(e){}
+  Object.entries(stockInputs).forEach(([k,el])=>{
+    if(!el)return;
+    el.value=String(available[k]||0);
+    el.addEventListener('input',()=>{
+      available[k]=Math.max(0,Math.floor(Number(el.value)||0));
+      try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
+      if(readRows().length)renderHistory(readRows());
+    });
+  });
+  $('trainStockClear')?.addEventListener('click',()=>{
+    Object.entries(stockInputs).forEach(([k,el])=>{available[k]=0;if(el)el.value='0';});
+    try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
+    if(readRows().length)renderHistory(readRows());
+  });
   function renderCurrent(data){
     if(!data.length){return "";}
     const total={w:0,c:0,i:0,g:0};
     data.forEach(x=>{total.w+=x.u.w*x.qty; total.c+=x.u.c*x.qty; total.i+=x.u.i*x.qty; total.g+=x.u.g*x.qty;});
+    const keys=[
+      ['w','🌲 木材'],['c','🧱 泥磚'],['i','⛓️ 鐵'],['g','🌾 糧食']
+    ];
+    const net={};
+    keys.forEach(([k])=>net[k]=Math.max(0,total[k]-available[k]));
     const grand=total.w+total.c+total.i+total.g;
+    const netGrand=net.w+net.c+net.i+net.g;
+    const resourceCard=([k,label])=>`<div class="train-current-resource"><div>${label}</div><b>${fmt(total[k])}</b><div class="train-resource-breakdown"><div class="need">尚需準備：<b class="${net[k]===0?'zero':''}">${fmt(net[k])}</b></div></div></div>`;
     return `<section class="card train-current-card">
-      <div class="title">📦 目前總資源需求</div>
-      <div class="small" style="margin:-4px 0 10px;color:#667085">目前正在計算的兵力會即時更新。</div>
-      <div class="train-current-grid">
-        <div class="train-current-resource"><div>🌲 木材</div><b>${fmt(total.w)}</b></div>
-        <div class="train-current-resource"><div>🧱 泥磚</div><b>${fmt(total.c)}</b></div>
-        <div class="train-current-resource"><div>⛓️ 鐵</div><b>${fmt(total.i)}</b></div>
-        <div class="train-current-resource"><div>🌾 糧食</div><b>${fmt(total.g)}</b></div>
-      </div>
-      <div class="train-current-grand">總資源：${fmt(grand)}</div>
+      <div class="title">📦 訓練資源需求與扣抵</div>
+      <div class="small" style="margin:-4px 0 10px;color:#667085">已自動扣除上方輸入的現有資源；「尚需準備」就是還要從英雄或其他村莊補足的數量。</div>
+      <div class="train-current-grid">${keys.map(resourceCard).join('')}</div>
+      <div class="train-current-grand"><span>原始總需求：${fmt(grand)}</span><strong class="train-grand-note">尚需準備總量：${fmt(netGrand)}</strong></div>
     </section>`;
   }
   function renderHistory(dataForCurrent=[]){
@@ -5715,6 +5803,16 @@ try{
     }
     renderHistory(data);
     recordCalculation(data);
+
+    // V421：每次按下計算並完成結果顯示後，清空本次輸入的現有資源。
+    // 已計算完成的結果保留在畫面與歷史紀錄中；資源欄位及本機記憶歸零，
+    // 避免下一次計算誤用上一輪的村莊庫存數字。
+    Object.entries(stockInputs).forEach(([k,el])=>{
+      available[k]=0;
+      if(el)el.value='';
+    });
+    try{localStorage.removeItem(TRAIN_STOCK_KEY);}catch(e){}
+
     // 計算完成後平滑捲動到總資源需求，讓結果立即進入畫面。
     requestAnimationFrame(()=>{
       const target=resultEl.querySelector('.train-current-card')||resultEl;
