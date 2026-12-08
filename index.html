@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V434｜Middle-earth Colors｜HowardSN</title>
+<title>Travian Toolkit V435｜Middle-earth Colors｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3229,7 +3229,7 @@ body.light-mode #oasisPage .oasis-plans-grid .oasis-plan-net .v{
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">TACTICAL OPERATIONS · SMART TOOLS</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V434</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V435</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">⚔️</div>
@@ -5113,10 +5113,10 @@ function troopUrlKey(tribe,key){
   return (map[tribe]||{})[key]||null;
 }
 
-// V415：30 分鐘綠洲防重複攻擊。
+// V415：1 小時綠洲防重複攻擊。
 // 使用同網域 localStorage，兩個村莊／多個工具分頁共用同一份座標紀錄。
 const OASIS_DISPATCH_LOG_KEY = "travianOasisDispatchLogV1";
-const OASIS_DISPATCH_BLOCK_MS = 30 * 60 * 1000;
+const OASIS_DISPATCH_BLOCK_MS = 60 * 60 * 1000;
 
 function getRecentOasisDispatches(){
   const now=Date.now();
@@ -5156,7 +5156,7 @@ function openTravianSendPage(plan){
   const coord=parseOasisCoord();
   if(!coord){alert("請先輸入綠洲 X、Y 座標。");return;}
 
-  // 同座標在最近 30 分鐘內已開啟過派兵頁：只提醒，不鎖定。
+  // 同座標在最近 1 小時內已開啟過派兵頁：只提醒，不鎖定。
   // 使用者可自行選擇取消，或確認後仍繼續前往派兵。
   const previous=findRecentOasisDispatch(coord);
   if(previous){
@@ -5189,7 +5189,7 @@ function openTravianSendPage(plan){
   const url=`${base}/build.php?${params.toString()}`;
   const sendTab=window.open(url,"_blank");
   if(!sendTab){
-    alert("瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有寫入 30 分鐘紀錄。");
+    alert("瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有寫入 1 小時紀錄。");
     return;
   }
 
