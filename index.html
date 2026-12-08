@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V451｜Infernal Harmonized Plans｜HowardSN</title>
+<title>Travian Toolkit V452｜Infernal True-Fake Wave Markers｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V451</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V452</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -14917,6 +14917,84 @@ html body:not(.light-mode) div#oasisPage div#oasisTopResult
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net.negative .v {
   color:#e59a91 !important;
+}
+</style>
+
+
+<style id="v452-true-fake-wave-visual-distinction">
+/* V452 — Make TRUE and FAKE attack markers unmistakable, matching the Infernal theme. */
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn,
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true,
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false {
+  min-width:76px !important;
+  min-height:38px !important;
+  height:38px !important;
+  padding:5px 12px !important;
+  border-radius:10px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:6px !important;
+  font-size:13px !important;
+  font-weight:950 !important;
+  letter-spacing:.08em !important;
+  line-height:1 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.65) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 9px rgba(0,0,0,.28) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn::before {
+  content:"" !important;
+  width:8px !important;
+  height:8px !important;
+  border-radius:50% !important;
+  display:inline-block !important;
+  flex:none !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn::after {
+  content:"波" !important;
+  font-size:11px !important;
+  font-weight:900 !important;
+  opacity:.9 !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true {
+  color:#fff0dc !important;
+  background:linear-gradient(145deg,#a83b35 0%,#762522 58%,#481b20 100%) !important;
+  border:1px solid #ed7957 !important;
+  box-shadow:inset 0 1px 0 rgba(255,218,176,.28),0 0 0 1px rgba(232,91,57,.18),0 3px 10px rgba(0,0,0,.34) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true::before {
+  background:#ffd18b !important;
+  box-shadow:0 0 7px rgba(255,157,75,.95) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false {
+  color:#f3dfc4 !important;
+  background:linear-gradient(145deg,#625044 0%,#40352f 58%,#292521 100%) !important;
+  border:1px solid #b58a5c !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,194,.16),0 0 0 1px rgba(181,138,92,.13),0 3px 10px rgba(0,0,0,.34) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false::before {
+  background:#d7b27d !important;
+  box-shadow:0 0 6px rgba(215,178,125,.55) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true:hover {
+  filter:brightness(1.13) saturate(1.08) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false:hover {
+  filter:brightness(1.16) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn:focus-visible {
+  outline:2px solid #ffd18b !important;
+  outline-offset:2px !important;
+}
+@media(max-width:650px){
+  html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn,
+  html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true,
+  html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false {
+    min-width:70px !important;
+    min-height:36px !important;
+    height:36px !important;
+    padding:4px 9px !important;
+  }
 }
 </style>
 
