@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian NPC" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V452｜Infernal True-Fake Wave Markers｜HowardSN</title>
+<title>Travian Toolkit V453｜Infernal True-Fake Wave Markers｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V452</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V454</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -14922,7 +14922,7 @@ html body:not(.light-mode) div#oasisPage div#oasisTopResult
 
 
 <style id="v452-true-fake-wave-visual-distinction">
-/* V452 — Make TRUE and FAKE attack markers unmistakable, matching the Infernal theme. */
+/* V453 — Make TRUE and FAKE attack markers unmistakable, matching the Infernal theme. */
 html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn,
 html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true,
 html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false {
@@ -14995,6 +14995,157 @@ html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn:focus-v
     height:36px !important;
     padding:4px 9px !important;
   }
+}
+</style>
+
+
+
+<style id="v453-mobile-oasis-compact-layout">
+/* V453 — 手機版綠洲比較區：卡片全寬直排，內部資訊改緊湊排列 */
+@media (max-width: 600px) {
+  html body #oasisPage #oasisTopResult .oasis-result-card {
+    padding: 9px !important;
+    overflow: hidden !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid > .oasis-plan,
+  html body #oasisPage #oasisTopResult .oasis-plans-grid > .small {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid > .oasis-plan {
+    padding: 10px !important;
+    gap: 8px !important;
+    border-radius: 12px !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-head {
+    min-height: 0 !important;
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-title-wrap {
+    min-height: 0 !important;
+    width: 100% !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-title-text {
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-send-link {
+    min-height: 40px !important;
+    height: auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+  }
+  /* 攻擊力與預測兵損並排，避免標籤逐字換行 */
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-stats {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-stat {
+    min-width: 0 !important;
+    padding: 7px 8px !important;
+    border-radius: 9px !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-stat .k {
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    overflow-wrap: normal !important;
+    word-break: keep-all !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-stat .v {
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+    margin-top: 3px !important;
+    overflow-wrap: anywhere !important;
+  }
+  /* 淨收益改成單行資訊條，不再把標籤擠成直排 */
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px 9px !important;
+    box-sizing: border-box !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net .k {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    word-break: keep-all !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net .v {
+    flex: 0 0 auto !important;
+    font-size: 20px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  /* 效率分數縮成小型橫向指標 */
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-efficiency,
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-efficiency {
+    width: fit-content !important;
+    min-width: 92px !important;
+    max-width: 100% !important;
+    padding: 7px 9px !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan > .small {
+    padding: 7px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+</style>
+
+
+
+<style id="v454-version-badge-harmonized">
+/* V454 — Header version badge: align with Cybernetic Command palette */
+html body:not(.light-mode) .brand-edition .brand-version,
+html body:not(.light-mode) .brand-version {
+  color: #b9f5ff !important;
+  background: linear-gradient(145deg, rgba(18, 57, 82, .96), rgba(9, 30, 49, .98)) !important;
+  border: 1px solid rgba(82, 220, 255, .88) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(207, 250, 255, .16),
+    0 0 8px rgba(55, 205, 255, .24) !important;
+  text-shadow: 0 0 7px rgba(83, 220, 255, .35) !important;
+}
+html body.light-mode .brand-edition .brand-version,
+html body.light-mode .brand-version {
+  color: #15516e !important;
+  background: linear-gradient(145deg, #e9faff, #c9effa) !important;
+  border: 1px solid #55bcd9 !important;
+  box-shadow: 0 1px 5px rgba(26, 125, 159, .16) !important;
+  text-shadow: none !important;
 }
 </style>
 
