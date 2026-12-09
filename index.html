@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V487｜Infernal True-Fake Wave Markers｜HowardSN</title>
+<title>Travian Toolkit V489｜Infernal True-Fake Wave Markers｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V487</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V489</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -5533,6 +5533,10 @@ try{
 <label class="inline-memory"><input id="rememberAtkArrival" type="checkbox"/> 記憶</label>
 <label class="inline-memory attack-mode"><input checked="" id="useAtkArrival" type="checkbox"/> 使用</label>
 </div>
+<div class="attack-date-input-row">
+<label for="atkArrivalDate">📅 抵達日期（伺服器 UTC+0）</label>
+<input id="atkArrivalDate" type="date" value=""/>
+</div>
 <div class="attack-label-row" style="margin-top:8px">
 <label for="atkArrivalTaiwan">🇹🇼 希望抵達時間（台灣時間）</label>
 <span class="attack-time-zone">UTC+8</span>
@@ -5541,6 +5545,10 @@ try{
 <input id="atkArrivalTaiwan" placeholder="例如 07:00:00" type="text" value=""/>
 <label class="inline-memory"><input id="rememberAtkArrivalTaiwan" type="checkbox"/> 記憶</label>
 <label class="inline-memory attack-mode"><input id="useAtkArrivalTaiwan" type="checkbox"/> 使用</label>
+</div>
+<div class="attack-date-input-row">
+<label for="atkArrivalTaiwanDate">📅 抵達日期（台灣 UTC+8）</label>
+<input id="atkArrivalTaiwanDate" type="date" value=""/>
 </div>
 </div>
 <div class="attack-time-card">
@@ -6201,20 +6209,39 @@ try{
   }
   const ATK_SOURCE_MEMORY_KEY="travian_attack_source_coord_memory";
   const ATK_ARRIVAL_MEMORY_KEY="travian_attack_arrival_memory";
+  const ATK_ARRIVAL_DATE_MEMORY_KEY="travian_attack_arrival_date_memory";
   const ATK_ARRIVAL_TAIWAN_MEMORY_KEY="travian_attack_arrival_taiwan_memory";
+  const ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY="travian_attack_arrival_taiwan_date_memory";
   const ATK_ARENA_MEMORY_KEY="travian_attack_arena_memory";
+
+  function dateInTimeZone(timeZone){
+    const parts=new Intl.DateTimeFormat('en-CA',{
+      timeZone,year:'numeric',month:'2-digit',day:'2-digit'
+    }).formatToParts(new Date());
+    const values={};
+    parts.forEach(p=>{if(p.type!=='literal')values[p.type]=p.value;});
+    return values.year+'-'+values.month+'-'+values.day;
+  }
+
+  // 預設以伺服器 UTC+0 與台灣 UTC+8 的「今天」填入，使用者仍可自行改日期。
+  if($('atkArrivalDate') && !$('atkArrivalDate').value)$('atkArrivalDate').value=dateInTimeZone('UTC');
+  if($('atkArrivalTaiwanDate') && !$('atkArrivalTaiwanDate').value)$('atkArrivalTaiwanDate').value=dateInTimeZone('Asia/Taipei');
   function loadAttackMemory(){
     const sourceMem=localStorage.getItem(ATK_SOURCE_MEMORY_KEY);
     const arrivalMem=localStorage.getItem(ATK_ARRIVAL_MEMORY_KEY);
+    const arrivalDateMem=localStorage.getItem(ATK_ARRIVAL_DATE_MEMORY_KEY);
     const arrivalTaiwanMem=localStorage.getItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY);
+    const arrivalTaiwanDateMem=localStorage.getItem(ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY);
     const arenaMem=localStorage.getItem(ATK_ARENA_MEMORY_KEY);
     $("rememberAtkSource").checked=sourceMem!==null;
-    $("rememberAtkArrival").checked=arrivalMem!==null;
-    $("rememberAtkArrivalTaiwan").checked=arrivalTaiwanMem!==null;
+    $("rememberAtkArrival").checked=arrivalMem!==null || arrivalDateMem!==null;
+    $("rememberAtkArrivalTaiwan").checked=arrivalTaiwanMem!==null || arrivalTaiwanDateMem!==null;
     $("rememberAtkArena").checked=arenaMem!==null;
     if(sourceMem) $("atkSourceCoord").value=sourceMem;
     if(arrivalMem) $("atkArrival").value=arrivalMem;
+    if(arrivalDateMem) $("atkArrivalDate").value=arrivalDateMem;
     if(arrivalTaiwanMem) $("atkArrivalTaiwan").value=arrivalTaiwanMem;
+    if(arrivalTaiwanDateMem) $("atkArrivalTaiwanDate").value=arrivalTaiwanDateMem;
     if(arenaMem) $("atkArena").value=arenaMem;
   }
   loadAttackMemory();
@@ -6223,8 +6250,13 @@ try{
     else localStorage.removeItem(ATK_SOURCE_MEMORY_KEY);
   });
   $("rememberAtkArrival").addEventListener("change",()=>{
-    if($("rememberAtkArrival").checked) localStorage.setItem(ATK_ARRIVAL_MEMORY_KEY,$("atkArrival").value.trim());
-    else localStorage.removeItem(ATK_ARRIVAL_MEMORY_KEY);
+    if($("rememberAtkArrival").checked){
+      localStorage.setItem(ATK_ARRIVAL_MEMORY_KEY,$("atkArrival").value.trim());
+      localStorage.setItem(ATK_ARRIVAL_DATE_MEMORY_KEY,$("atkArrivalDate").value);
+    }else{
+      localStorage.removeItem(ATK_ARRIVAL_MEMORY_KEY);
+      localStorage.removeItem(ATK_ARRIVAL_DATE_MEMORY_KEY);
+    }
   });
   $("atkSourceCoord").addEventListener("change",()=>{
     if($("rememberAtkSource").checked) localStorage.setItem(ATK_SOURCE_MEMORY_KEY,$("atkSourceCoord").value.trim());
@@ -6232,12 +6264,23 @@ try{
   $("atkArrival").addEventListener("change",()=>{
     if($("rememberAtkArrival").checked) localStorage.setItem(ATK_ARRIVAL_MEMORY_KEY,$("atkArrival").value.trim());
   });
+  $("atkArrivalDate").addEventListener("change",()=>{
+    if($("rememberAtkArrival").checked) localStorage.setItem(ATK_ARRIVAL_DATE_MEMORY_KEY,$("atkArrivalDate").value);
+  });
   $("rememberAtkArrivalTaiwan").addEventListener("change",()=>{
-    if($("rememberAtkArrivalTaiwan").checked) localStorage.setItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY,$("atkArrivalTaiwan").value.trim());
-    else localStorage.removeItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY);
+    if($("rememberAtkArrivalTaiwan").checked){
+      localStorage.setItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY,$("atkArrivalTaiwan").value.trim());
+      localStorage.setItem(ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY,$("atkArrivalTaiwanDate").value);
+    }else{
+      localStorage.removeItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY);
+      localStorage.removeItem(ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY);
+    }
   });
   $("atkArrivalTaiwan").addEventListener("change",()=>{
     if($("rememberAtkArrivalTaiwan").checked) localStorage.setItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY,$("atkArrivalTaiwan").value.trim());
+  });
+  $("atkArrivalTaiwanDate").addEventListener("change",()=>{
+    if($("rememberAtkArrivalTaiwan").checked) localStorage.setItem(ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY,$("atkArrivalTaiwanDate").value);
   });
   $("rememberAtkArena").addEventListener("change",()=>{
     if($("rememberAtkArena").checked) localStorage.setItem(ATK_ARENA_MEMORY_KEY,$("atkArena").value.trim());
@@ -7194,17 +7237,35 @@ const countryPresets=[
     const useCountry=$('useAtkCountry')?.checked;
     const serverTime=sec=>fmtTime(sec);
     const taiwanTime=sec=>fmtTime(sec+8*3600);
+    const formatTaiwanDate=epochSeconds=>{
+      const taiwanDate=new Date(Math.floor(epochSeconds)*1000+8*3600*1000);
+      return (taiwanDate.getUTCMonth()+1)+'/'+String(taiwanDate.getUTCDate()).padStart(2,'0');
+    };
+    const formatCountdownMarkup=(remain,targetEpoch)=>{
+      const safeRemain=Math.max(0,Math.floor(remain));
+      const days=Math.floor(safeRemain/86400);
+      const h=Math.floor((safeRemain%86400)/3600);
+      const m=Math.floor((safeRemain%3600)/60);
+      const s=safeRemain%60;
+      const timeText=[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
+      const countdownText=days>0?days+'天 '+timeText:timeText;
+      return '<span class="attack-countdown-date">'+formatTaiwanDate(targetEpoch)+'</span>'+
+        '<span class="attack-countdown-time">'+countdownText+'</span>';
+    };
     const countdownHtml=sendTaiwan=>{
-      const nowTaiwan=((Math.floor(Date.now()/1000)+8*3600)%86400+86400)%86400;
-      let remain=Math.floor((sendTaiwan-nowTaiwan+86400)%86400);
-      const h=Math.floor(remain/3600),m=Math.floor((remain%3600)/60),s=remain%60;
-      return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
+      const nowEpoch=Math.floor(Date.now()/1000);
+      const nowTaiwan=((nowEpoch+8*3600)%86400+86400)%86400;
+      const remain=Math.floor((sendTaiwan-nowTaiwan+86400)%86400);
+      return formatCountdownMarkup(remain,nowEpoch+remain);
     };
     const exactCountdownHtml=row=>{
-      if(!Number.isFinite(row.sendEpoch))return countdownHtml((row.send+8*3600)%86400);
-      const remain=Math.max(0,Math.floor(row.sendEpoch-Date.now()/1000));
-      const h=Math.floor(remain/3600),m=Math.floor((remain%3600)/60),s=remain%60;
-      return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
+      if(!Number.isFinite(row.sendEpoch)){
+        return countdownHtml((row.send+8*3600)%86400);
+      }
+      const remain=Math.floor(row.sendEpoch-Date.now()/1000);
+      return remain<0
+        ? '<span class="attack-countdown-date">'+formatTaiwanDate(row.sendEpoch)+'</span><span class="attack-countdown-time">已到出兵時間</span>'
+        : formatCountdownMarkup(remain,row.sendEpoch);
     };
 
     let modeText;
@@ -7295,23 +7356,25 @@ const countryPresets=[
 
     if(attackCountdownInterval) clearInterval(attackCountdownInterval);
     const updateAttackCountdowns=()=>{
-      const nowTaiwan=((Math.floor(Date.now()/1000)+8*3600)%86400+86400)%86400;
+      const nowEpoch=Math.floor(Date.now()/1000);
+      const nowTaiwan=((nowEpoch+8*3600)%86400+86400)%86400;
       result.querySelectorAll('.attack-send-countdown').forEach(el=>{
         const epochValue=el.dataset.sendEpoch;
-        let remain;
+        let remain,targetEpoch;
         if(epochValue!==undefined && epochValue!==''){
-          remain=Math.floor(Number(epochValue)-Date.now()/1000);
-          if(remain<0){
-            el.textContent='已到出兵時間';
-            el.classList.add('is-imminent');
-            return;
-          }
+          targetEpoch=Number(epochValue);
+          remain=Math.floor(targetEpoch-nowEpoch);
         }else{
           const target=Number(el.dataset.sendTaiwan);
           remain=Math.floor((target-nowTaiwan+86400)%86400);
+          targetEpoch=nowEpoch+remain;
         }
-        const h=Math.floor(remain/3600),m=Math.floor((remain%3600)/60),s=remain%60;
-        el.textContent=[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
+        if(remain<0){
+          el.innerHTML='<span class="attack-countdown-date">'+formatTaiwanDate(targetEpoch)+'</span><span class="attack-countdown-time">已到出兵時間</span>';
+          el.classList.add('is-imminent');
+          return;
+        }
+        el.innerHTML=formatCountdownMarkup(remain,targetEpoch);
         el.classList.toggle('is-imminent',remain<=300);
       });
     };
@@ -7412,8 +7475,10 @@ const countryPresets=[
       manualRows.forEach(r=>{
         r.distance=distance(src,r.coord,size);
         r.travel=travelSeconds(r.distance,slow,server,arena);
-        r.arrival=localArrivalUtc;
-        r.send=localArrivalUtc-r.travel;
+        r.arrivalEpoch=localArrivalUtc;
+        r.sendEpoch=localArrivalUtc-r.travel;
+        r.arrival=r.arrivalEpoch;
+        r.send=r.sendEpoch;
       });
 
       return true;
@@ -7433,6 +7498,8 @@ const countryPresets=[
           r.send=serverSend;
           r.arrival=serverSend+r.travel;
         }
+        delete r.sendEpoch;
+        delete r.arrivalEpoch;
       });
 
       if(!atkTaiwanAnchorLocked && allRows.length){
@@ -7440,25 +7507,21 @@ const countryPresets=[
         atkTaiwanAnchorLocked=true;
       }
     }else{
-      // 台灣抵達時間 UTC+8 轉成伺服器 UTC；時間顯示沿用既有跨日格式。
-      const arr=useArrivalTaiwan ? parsedTime-8*3600 : parsedTime;
+      // 抵達日期＋時間轉成 UTC epoch。伺服器時間視為 UTC+0；台灣時間使用 Asia/Taipei。
+      const arrivalDate=useArrivalTaiwan
+        ? $('atkArrivalTaiwanDate').value
+        : $('atkArrivalDate').value;
+      if(!arrivalDate)return false;
+      const arrivalZone=useArrivalTaiwan?'Asia/Taipei':'UTC';
+      const arrivalEpoch=localDateTimeToUtcMs(arrivalDate,fmtTime(parsedTime),arrivalZone)/1000;
 
       manualRows.forEach(r=>{
         r.distance=distance(src,r.coord,size);
         r.travel=travelSeconds(r.distance,slow,server,arena);
-        if(Number.isFinite(r.sendEpoch)){
-          const launchDate=new Date(r.sendEpoch*1000);
-          r.send=launchDate.getUTCHours()*3600+launchDate.getUTCMinutes()*60+launchDate.getUTCSeconds();
-          if(Number.isFinite(r.arrivalEpoch)){
-            const arrivalDate=new Date(r.arrivalEpoch*1000);
-            r.arrival=arrivalDate.getUTCHours()*3600+arrivalDate.getUTCMinutes()*60+arrivalDate.getUTCSeconds();
-          }else{
-            r.arrival=r.send+r.travel;
-          }
-        }else{
-          r.send=arr-r.travel;
-          r.arrival=arr;
-        }
+        r.arrivalEpoch=arrivalEpoch;
+        r.sendEpoch=arrivalEpoch-r.travel;
+        r.arrival=r.arrivalEpoch;
+        r.send=r.sendEpoch;
       });
     }
 
@@ -7499,7 +7562,9 @@ const countryPresets=[
     $('useAtkCountry').checked=useCountry;
 
     $('atkArrival').disabled=!useArrival;
+    $('atkArrivalDate').disabled=!useArrival;
     $('atkArrivalTaiwan').disabled=!useArrivalTaiwan;
+    $('atkArrivalTaiwanDate').disabled=!useArrivalTaiwan;
     $('atkSendTaiwan').disabled=!useSend;
     $('atkCountryDate').disabled=!useCountry;
     $('atkCountryArrival').disabled=!useCountry;
@@ -7557,9 +7622,15 @@ const countryPresets=[
       const timeInput=useSendTaiwan ? $('atkSendTaiwan').value :
         useArrivalTaiwan ? $('atkArrivalTaiwan').value : $('atkArrival').value;
       const parsedTime=parseTime(timeInput);
+      const arrivalDate=useSendTaiwan?true:
+        (useArrivalTaiwan ? $('atkArrivalTaiwanDate').value : $('atkArrivalDate').value);
 
       if(parsedTime===null){
         status.innerHTML='<div class="attack-error">❌ 時間格式錯誤，請輸入例如 23:00:00</div>';
+        return;
+      }
+      if(!arrivalDate){
+        status.innerHTML='<div class="attack-error">❌ 請先選擇希望抵達日期。</div>';
         return;
       }
     }
@@ -7611,8 +7682,10 @@ const countryPresets=[
       batch.forEach(r=>{
         r.distance=distance(src,r.coord,401);
         r.travel=travelSeconds(r.distance,slow,server,arena);
-        r.arrival=localArrivalUtc;
-        r.send=localArrivalUtc-r.travel;
+        r.arrivalEpoch=localArrivalUtc;
+        r.sendEpoch=localArrivalUtc-r.travel;
+        r.arrival=r.arrivalEpoch;
+        r.send=r.sendEpoch;
       });
 
       // 國家時間模式每次貼上都使用同一個當地抵達時間，
@@ -7633,8 +7706,10 @@ const countryPresets=[
       return;
     }
 
+    const useArrivalTaiwan=$('useAtkArrivalTaiwan').checked;
     const parsedTime=parseTime(
-      useSendTaiwan ? $('atkSendTaiwan').value : $('atkArrival').value
+      useSendTaiwan ? $('atkSendTaiwan').value :
+      useArrivalTaiwan ? $('atkArrivalTaiwan').value : $('atkArrival').value
     );
 
     if(useSendTaiwan){
@@ -7646,6 +7721,8 @@ const countryPresets=[
           r.travel=travelSeconds(r.distance,slow,server,arena);
           r.send=serverSend;
           r.arrival=serverSend+r.travel;
+          delete r.sendEpoch;
+          delete r.arrivalEpoch;
         });
 
         atkTaiwanAnchorArrival=batch[0].arrival;
@@ -7656,16 +7733,24 @@ const countryPresets=[
           r.travel=travelSeconds(r.distance,slow,server,arena);
           r.arrival=atkTaiwanAnchorArrival;
           r.send=atkTaiwanAnchorArrival-r.travel;
+          delete r.sendEpoch;
+          delete r.arrivalEpoch;
         });
       }
     }else{
-      const arr=parsedTime;
+      const arrivalDate=useArrivalTaiwan
+        ? $('atkArrivalTaiwanDate').value
+        : $('atkArrivalDate').value;
+      const arrivalZone=useArrivalTaiwan?'Asia/Taipei':'UTC';
+      const arrivalEpoch=localDateTimeToUtcMs(arrivalDate,fmtTime(parsedTime),arrivalZone)/1000;
 
       batch.forEach(r=>{
         r.distance=distance(src,r.coord,401);
         r.travel=travelSeconds(r.distance,slow,server,arena);
-        r.send=arr-r.travel;
-        r.arrival=arr;
+        r.arrivalEpoch=arrivalEpoch;
+        r.sendEpoch=arrivalEpoch-r.travel;
+        r.send=r.sendEpoch;
+        r.arrival=r.arrivalEpoch;
       });
     }
 
@@ -7938,7 +8023,7 @@ const countryPresets=[
     renderRows();
   });
 
-  ['atkServerSpeed','atkArena','atkSlowSpeed','atkArrival','atkArrivalTaiwan','atkSendTaiwan','atkCountryDate','atkCountryArrival','atkSourceCoord']
+  ['atkServerSpeed','atkArena','atkSlowSpeed','atkArrival','atkArrivalDate','atkArrivalTaiwan','atkArrivalTaiwanDate','atkSendTaiwan','atkCountryDate','atkCountryArrival','atkSourceCoord']
     .forEach(id=>{
       $(id).addEventListener('change',()=>{
         if(allRows.length&&recalcAll())sortDistance();
@@ -17498,6 +17583,108 @@ html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head 
     padding:5px 9px !important;
     font-size:11px !important;
   }
+}
+</style>
+
+
+
+<style id="v488-attack-countdown-date-display">
+/* V488：出兵倒數附上台灣日期，超過 24 小時改以「X天 HH:MM:SS」呈現。 */
+html body #atkResult .attack-send-countdown {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:2px !important;
+  white-space:nowrap !important;
+  line-height:1.15 !important;
+  font-variant-numeric:tabular-nums !important;
+}
+html body #atkResult .attack-countdown-date {
+  display:block !important;
+  color:#8fb8cc !important;
+  font-size:9px !important;
+  line-height:1.15 !important;
+  font-weight:800 !important;
+  letter-spacing:.2px !important;
+}
+html body #atkResult .attack-countdown-time {
+  display:block !important;
+  color:#ffdc91 !important;
+  font-size:13px !important;
+  line-height:1.2 !important;
+  font-weight:950 !important;
+  font-variant-numeric:tabular-nums !important;
+}
+html body #atkResult .attack-send-countdown.is-imminent .attack-countdown-time {
+  color:#ffad83 !important;
+}
+@media(max-width:760px) {
+  html body #atkResult .attack-countdown-date {font-size:9px !important}
+  html body #atkResult .attack-countdown-time {font-size:14px !important}
+}
+</style>
+
+
+
+<style id="v489-arrival-date-inputs">
+/* V489：希望抵達時間增加日期欄位；日期與時間成對呈現。 */
+.attack-date-input-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(150px,46%);
+  align-items:center;
+  gap:10px;
+  margin-top:6px;
+  padding:6px 8px;
+  border:1px solid rgba(84,163,197,.28);
+  border-radius:8px;
+  background:rgba(8,27,43,.45);
+}
+.attack-date-input-row label{
+  color:#9ec9dc;
+  font-size:10px;
+  font-weight:850;
+  line-height:1.35;
+}
+.attack-date-input-row input[type="date"]{
+  width:100%;
+  min-width:0;
+  min-height:36px;
+  box-sizing:border-box;
+  padding:6px 8px;
+  border:1px solid #4a7892;
+  border-radius:7px;
+  background:#091a29;
+  color:#e7f6ff;
+  color-scheme:dark;
+  font-size:12px;
+  font-weight:800;
+}
+.attack-date-input-row input[type="date"]:disabled{
+  opacity:.45;
+}
+@media(max-width:600px){
+  .attack-date-input-row{
+    grid-template-columns:minmax(0,1fr);
+    gap:5px;
+    margin-top:5px;
+    padding:7px 8px;
+  }
+  .attack-date-input-row input[type="date"]{
+    min-height:40px;
+    font-size:13px;
+  }
+}
+body.light-mode .attack-date-input-row{
+  background:rgba(229,241,249,.65);
+  border-color:#c2d8e5;
+}
+body.light-mode .attack-date-input-row label{color:#416477}
+body.light-mode .attack-date-input-row input[type="date"]{
+  background:#fff;
+  border-color:#b1cad9;
+  color:#243d4f;
+  color-scheme:light;
 }
 </style>
 
