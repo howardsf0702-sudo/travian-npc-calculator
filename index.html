@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V489｜Infernal True-Fake Wave Markers｜HowardSN</title>
+<title>Travian Toolkit V491｜Infernal True-Fake Wave Markers｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V489</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V491</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -6590,7 +6590,7 @@ const countryPresets=[
   const ATTACK_TASKS_STORAGE_KEY='travian_attack_tasks_v1';
   const ATTACK_WAVE_LOADOUT_KEY='travian_attack_wave_loadout_v1';
   const ATTACK_WAVE_SUMMARY_KEY='travian_attack_wave_summary_v1';
-  let attackWaveLoadout={club:0,catapult:0,mainCatPerTarget:0};
+  let attackWaveLoadout={club:0,catapult:0,mainCatPerTarget:0,wavesPerTarget:8};
   let latestWaveAllocation=null;
 
   function loadAttackWaveSettings(){
@@ -6600,13 +6600,16 @@ const countryPresets=[
         attackWaveLoadout.club=Math.max(0,Math.floor(Number(saved.club)||0));
         attackWaveLoadout.catapult=Math.max(0,Math.floor(Number(saved.catapult)||0));
         attackWaveLoadout.mainCatPerTarget=Math.max(0,Math.floor(Number(saved.mainCatPerTarget)||0));
+        // 舊版只有 fakeWavesPerTarget；升級後將它當作共同波數的遷移來源。
+        attackWaveLoadout.wavesPerTarget=Math.max(1,Math.floor(Number(saved.wavesPerTarget ?? saved.fakeWavesPerTarget ?? $('fakeWavesPerTarget')?.value ?? $('realWavesPerTarget')?.value ?? 8)||8));
       }else{
         attackWaveLoadout.club=Math.max(0,Math.floor(Number($('fakeWaveClubAvailable')?.value)||0));
         attackWaveLoadout.catapult=Math.max(0,Math.floor(Number($('fakeWaveCatapultAvailable')?.value)||0));
+        attackWaveLoadout.wavesPerTarget=Math.max(1,Math.floor(Number($('fakeWavesPerTarget')?.value ?? $('realWavesPerTarget')?.value ?? 8)||8));
       }
       latestWaveAllocation=JSON.parse(localStorage.getItem(ATTACK_WAVE_SUMMARY_KEY)||'null');
     }catch(e){
-      attackWaveLoadout={club:0,catapult:0,mainCatPerTarget:0};
+      attackWaveLoadout={club:0,catapult:0,mainCatPerTarget:0,wavesPerTarget:8};
       latestWaveAllocation=null;
     }
   }
@@ -6615,8 +6618,12 @@ const countryPresets=[
   // 舊版真假波計算器與出兵順序共用可用兵力數量，避免兩邊輸入不一致。
   const legacyClubAvailable=$('fakeWaveClubAvailable');
   const legacyCatAvailable=$('fakeWaveCatapultAvailable');
+  const legacyFakeWavesPerTarget=$('fakeWavesPerTarget');
+  const legacyRealWavesPerTarget=$('realWavesPerTarget');
   if(legacyClubAvailable)legacyClubAvailable.value=String(attackWaveLoadout.club);
   if(legacyCatAvailable)legacyCatAvailable.value=String(attackWaveLoadout.catapult);
+  if(legacyFakeWavesPerTarget)legacyFakeWavesPerTarget.value=String(attackWaveLoadout.wavesPerTarget);
+  if(legacyRealWavesPerTarget)legacyRealWavesPerTarget.value=String(attackWaveLoadout.wavesPerTarget);
 
   function persistAttackWaveLoadout(){
     try{
@@ -6633,10 +6640,8 @@ const countryPresets=[
   [legacyClubAvailable,legacyCatAvailable].forEach(el=>{
     if(!el)return;
     el.addEventListener('change',()=>{
-      attackWaveLoadout={
-        club:Math.max(0,Math.floor(Number(legacyClubAvailable?.value)||0)),
-        catapult:Math.max(0,Math.floor(Number(legacyCatAvailable?.value)||0))
-      };
+      attackWaveLoadout.club=Math.max(0,Math.floor(Number(legacyClubAvailable?.value)||0));
+      attackWaveLoadout.catapult=Math.max(0,Math.floor(Number(legacyCatAvailable?.value)||0));
       persistAttackWaveLoadout();
       if(latestWaveAllocation){
         invalidateAttackWaveAllocation('真假波計算器的可用兵力已變更，請重新分配任務。');
@@ -7045,9 +7050,10 @@ const countryPresets=[
 
   function readAttackWaveSettings(){
     const read=id=>Math.max(0,Math.floor(Number($(id)?.value)||0));
+    const wavesPerTarget=Math.max(1,Math.floor(Number($('attackWaveWavesPerTarget')?.value ?? attackWaveLoadout.wavesPerTarget)||1));
     return {
-      fakeWavesPerTarget:read('fakeWavesPerTarget'),
-      realWavesPerTarget:Math.max(1,read('realWavesPerTarget')),
+      fakeWavesPerTarget:wavesPerTarget,
+      realWavesPerTarget:wavesPerTarget,
       followClubPerWave:read('realFollowClubPerWave'),
       followCatPerWave:read('realFollowCatPerWave'),
       mainCatPerTarget:Math.max(0,Math.floor(Number($('attackWaveMainCatPerTarget')?.value??attackWaveLoadout.mainCatPerTarget)||0))
@@ -7068,13 +7074,14 @@ const countryPresets=[
         <div class="attack-wave-summary-item"><span>主力第一波棍棒分配</span><strong>${fmtAttackCount(Math.max(0,a.mainClub))} 棍棒</strong><small>平均分給 ${fmtAttackCount(a.realTargets)} 個真波目標</small></div>
         <div class="attack-wave-summary-item"><span>兵力檢查</span><strong>${status}</strong><small>${a.enough?'分配依原計算器規則完成。':`不足：棍棒 ${fmtAttackCount(a.shortClub)}、投石 ${fmtAttackCount(a.shortCat)}`}</small></div>
       </div>
-      <div class="attack-wave-rule-note">使用設定：假波每目標 ${fmtAttackCount(a.fakeWavesPerTarget)} 波；真波每目標 ${fmtAttackCount(a.realWavesPerTarget)} 波；後續每波 ${fmtAttackCount(a.followClubPerWave)} 棍棒＋${fmtAttackCount(a.mainCatPerTarget||0)} 投石（與主力第一波相同）。</div>`;
+      <div class="attack-wave-rule-note">使用設定：每個攻擊目標 ${fmtAttackCount(a.fakeWavesPerTarget)} 波（假波與真波共用）；真波後續每波 ${fmtAttackCount(a.followClubPerWave)} 棍棒＋${fmtAttackCount(a.mainCatPerTarget||0)} 投石（與主力第一波相同）。</div>`;
   }
 
   function renderAttackWaveControl(){
     const clubValue=attackWaveLoadout.club;
     const catValue=attackWaveLoadout.catapult;
     const mainCatValue=attackWaveLoadout.mainCatPerTarget||0;
+    const wavesValue=Math.max(1,attackWaveLoadout.wavesPerTarget||8);
     return `
       <section class="attack-wave-command-panel">
         <div class="attack-wave-panel-heading">
@@ -7084,6 +7091,10 @@ const countryPresets=[
         <div class="attack-wave-availability-grid">
           <label class="attack-wave-availability-field"><span>🪵 目前棍棒兵</span><input id="attackWaveClubAvailable" type="number" min="0" step="1" inputmode="numeric" value="${clubValue}"/></label>
           <label class="attack-wave-availability-field"><span>🏰 目前投石車總數</span><input id="attackWaveCatapultAvailable" type="number" min="0" step="1" inputmode="numeric" value="${catValue}"/></label>
+        </div>
+        <div class="attack-wave-fake-count-row">
+          <label class="attack-wave-fake-count-field"><span>⚔️ 每個攻擊目標幾波？（假波／真波共用）</span><input id="attackWaveWavesPerTarget" type="number" min="1" step="1" inputmode="numeric" value="${wavesValue}"/></label>
+          <div class="attack-wave-fake-count-hint">這裡設定的波數會同時套用到所有假波與真波目標。例如填 4，假波每個目標 4 波、真波每個目標也 4 波；系統會依真假波分類分別計算兵力需求。</div>
         </div>
         <div class="attack-wave-main-cat-row">
           <label class="attack-wave-main-cat-field"><span>🎯 真波每一波：每個目標要用幾台投石車？</span><input id="attackWaveMainCatPerTarget" type="number" min="0" step="1" inputmode="numeric" value="${mainCatValue}"/></label>
@@ -7107,8 +7118,11 @@ const countryPresets=[
     const club=Math.max(0,Math.floor(Number($('attackWaveClubAvailable')?.value)||0));
     const catapult=Math.max(0,Math.floor(Number($('attackWaveCatapultAvailable')?.value)||0));
     const mainCatPerTarget=Math.max(0,Math.floor(Number($('attackWaveMainCatPerTarget')?.value)||0));
-    attackWaveLoadout={club,catapult,mainCatPerTarget};
+    const wavesPerTarget=Math.max(1,Math.floor(Number($('attackWaveWavesPerTarget')?.value)||1));
+    attackWaveLoadout={club,catapult,mainCatPerTarget,wavesPerTarget};
     persistAttackWaveLoadout();
+    if(legacyFakeWavesPerTarget)legacyFakeWavesPerTarget.value=String(wavesPerTarget);
+    if(legacyRealWavesPerTarget)legacyRealWavesPerTarget.value=String(wavesPerTarget);
 
     const fakeRows=allRows.filter(r=>r.isTrue===false);
     const realRows=allRows.filter(r=>r.isTrue!==false);
@@ -7386,19 +7400,23 @@ const countryPresets=[
     const waveClubInput=$('attackWaveClubAvailable');
     const waveCatInput=$('attackWaveCatapultAvailable');
     const waveMainCatInput=$('attackWaveMainCatPerTarget');
+    const waveCountInput=$('attackWaveWavesPerTarget');
     const waveCalcButton=$('attackWaveCalculate');
-    [waveClubInput,waveCatInput,waveMainCatInput].forEach(el=>{
+    [waveClubInput,waveCatInput,waveMainCatInput,waveCountInput].forEach(el=>{
       if(!el)return;
       el.addEventListener('change',()=>{
         attackWaveLoadout={
           club:Math.max(0,Math.floor(Number(waveClubInput?.value)||0)),
           catapult:Math.max(0,Math.floor(Number(waveCatInput?.value)||0)),
-          mainCatPerTarget:Math.max(0,Math.floor(Number(waveMainCatInput?.value)||0))
+          mainCatPerTarget:Math.max(0,Math.floor(Number(waveMainCatInput?.value)||0)),
+          wavesPerTarget:Math.max(1,Math.floor(Number(waveCountInput?.value)||1))
         };
         persistAttackWaveLoadout();
         if(legacyClubAvailable)legacyClubAvailable.value=String(attackWaveLoadout.club);
         if(legacyCatAvailable)legacyCatAvailable.value=String(attackWaveLoadout.catapult);
-        invalidateAttackWaveAllocation('可用兵力或主力每波投石設定已變更，請重新計算真假波分配。');
+        if(legacyFakeWavesPerTarget)legacyFakeWavesPerTarget.value=String(attackWaveLoadout.wavesPerTarget);
+        if(legacyRealWavesPerTarget)legacyRealWavesPerTarget.value=String(attackWaveLoadout.wavesPerTarget);
+        invalidateAttackWaveAllocation('可用兵力、每個攻擊波數或主力每波投石設定已變更，請重新計算真假波分配。');
         renderRows();
       });
     });
@@ -8000,6 +8018,15 @@ const countryPresets=[
 
   ['fakeWavesPerTarget','realWavesPerTarget','realFollowClubPerWave','realFollowCatPerWave'].forEach(id=>{
     $(id)?.addEventListener('change',()=>{
+      if(id==='fakeWavesPerTarget'||id==='realWavesPerTarget'){
+        const value=Math.max(1,Math.floor(Number($(id).value)||1));
+        attackWaveLoadout.wavesPerTarget=value;
+        persistAttackWaveLoadout();
+        const commandWavesInput=$('attackWaveWavesPerTarget');
+        if(commandWavesInput)commandWavesInput.value=String(value);
+        if(legacyFakeWavesPerTarget)legacyFakeWavesPerTarget.value=String(value);
+        if(legacyRealWavesPerTarget)legacyRealWavesPerTarget.value=String(value);
+      }
       if(latestWaveAllocation){
         invalidateAttackWaveAllocation('真假波計算器的波次設定已變更，請重新分配兵力。');
         if(allRows.length)renderRows();
@@ -17685,6 +17712,76 @@ body.light-mode .attack-date-input-row input[type="date"]{
   border-color:#b1cad9;
   color:#243d4f;
   color-scheme:light;
+}
+</style>
+
+
+
+<style id="v490-attack-command-fake-wave-count">
+#atkResult .attack-wave-fake-count-row{
+  display:grid;
+  grid-template-columns:minmax(160px,.72fr) minmax(0,1.28fr);
+  align-items:center;
+  gap:10px;
+  margin-top:8px;
+  padding:9px;
+  border:1px solid rgba(87,174,207,.48);
+  border-radius:10px;
+  background:linear-gradient(145deg,rgba(16,49,72,.84),rgba(8,28,44,.94));
+}
+#atkResult .attack-wave-fake-count-field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  color:#d4efff;
+  font-size:11px;
+  font-weight:900;
+}
+#atkResult .attack-wave-fake-count-field input{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  box-sizing:border-box;
+  padding:8px 10px;
+  border:1px solid #65b5d5;
+  border-radius:8px;
+  background:#081827;
+  color:#f0fbff;
+  font-size:18px;
+  font-weight:950;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+#atkResult .attack-wave-fake-count-hint{
+  color:#9bc3d7;
+  font-size:10px;
+  line-height:1.5;
+}
+@media(max-width:600px){
+  #atkResult .attack-wave-fake-count-row{
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+    padding:8px;
+  }
+  #atkResult .attack-wave-fake-count-field{font-size:10px}
+  #atkResult .attack-wave-fake-count-field input{min-height:44px}
+}
+</style>
+
+
+
+<style id="v491-single-wave-count-control">
+#atkResult .attack-wave-fake-count-row{
+  grid-template-columns:minmax(190px,.72fr) minmax(0,1.28fr) !important;
+}
+#atkResult .attack-wave-fake-count-field input{
+  text-align:center !important;
+  letter-spacing:.4px !important;
+}
+@media(max-width:600px){
+  #atkResult .attack-wave-fake-count-row{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
 }
 </style>
 
