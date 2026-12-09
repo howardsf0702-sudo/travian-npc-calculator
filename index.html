@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V455</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V456</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -15152,7 +15152,7 @@ html body.light-mode .brand-version {
 
 
 <style id="v455-command-center-default-collapsed">
-/* V455 — 戰況總覽預設收合，釋放手機首屏空間 */
+/* V456 — 戰況總覽預設收合，釋放手機首屏空間 */
 #ttCommandCenter .tt-command-head {
   align-items: center !important;
   gap: 10px !important;
@@ -15240,6 +15240,60 @@ html body.light-mode .brand-version {
   panel.dataset.v455CollapseReady = '1';
 })();
 </script>
+
+
+
+<style id="v456-true-fake-button-color-contrast">
+/* V456 — 真假波按鈕使用高對比顏色：真波熔岩橘紅、假波灰藍 */
+html body #atkResultCard .attack-table button.attack-type-btn.true,
+html body #atkResultCard .attack-table .attack-type-btn.true {
+  color: #fff4e8 !important;
+  background: linear-gradient(145deg, #a83b28 0%, #70231f 100%) !important;
+  border: 1px solid #ff9861 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 222, 188, .24),
+    0 0 0 1px rgba(255, 111, 64, .12),
+    0 0 12px rgba(255, 92, 45, .20) !important;
+  text-shadow: 0 1px 2px rgba(35, 8, 4, .65) !important;
+}
+html body #atkResultCard .attack-table button.attack-type-btn.true::before,
+html body #atkResultCard .attack-table .attack-type-btn.true::before {
+  background: #ffd18a !important;
+  box-shadow: 0 0 0 2px rgba(255, 209, 138, .18), 0 0 8px rgba(255, 177, 87, .85) !important;
+}
+html body #atkResultCard .attack-table button.attack-type-btn.false,
+html body #atkResultCard .attack-table .attack-type-btn.false {
+  color: #e4f3ff !important;
+  background: linear-gradient(145deg, #31546b 0%, #1b3448 100%) !important;
+  border: 1px solid #6ca9ca !important;
+  box-shadow:
+    inset 0 1px 0 rgba(215, 241, 255, .18),
+    0 0 0 1px rgba(91, 175, 220, .10),
+    0 0 10px rgba(71, 161, 211, .14) !important;
+  text-shadow: 0 1px 2px rgba(5, 19, 30, .7) !important;
+}
+html body #atkResultCard .attack-table button.attack-type-btn.false::before,
+html body #atkResultCard .attack-table .attack-type-btn.false::before {
+  background: #8bdcff !important;
+  box-shadow: 0 0 0 2px rgba(139, 220, 255, .18), 0 0 8px rgba(91, 201, 255, .72) !important;
+}
+html body #atkResultCard .attack-table .attack-type-btn.true:hover {
+  filter: brightness(1.12) !important;
+}
+html body #atkResultCard .attack-table .attack-type-btn.false:hover {
+  filter: brightness(1.12) !important;
+}
+html body.light-mode #atkResultCard .attack-table .attack-type-btn.true {
+  color: #fff !important;
+  background: linear-gradient(145deg, #bd4a31, #8b2e26) !important;
+  border-color: #d96a4d !important;
+}
+html body.light-mode #atkResultCard .attack-table .attack-type-btn.false {
+  color: #fff !important;
+  background: linear-gradient(145deg, #477c9b, #2b536d) !important;
+  border-color: #5a91b2 !important;
+}
+</style>
 
 </body>
 </html>
