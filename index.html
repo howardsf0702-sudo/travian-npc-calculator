@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V491｜Infernal True-Fake Wave Markers｜HowardSN</title>
+<title>Travian Toolkit V492｜Infernal True-Fake Wave Markers｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V491</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V492</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -3314,8 +3314,8 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <button class="tool-tab" data-page="oasisPage" type="button">⚔️ 清野收益評估</button>
 <button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
-<button class="tool-tab" data-page="fakeWavePage" type="button">🪄 真假波計算</button>
-<button class="tool-tab" data-page="attackTimerPage" type="button">⏱️ 攻擊倒數</button>
+
+<button class="tool-tab" data-page="attackTimerPage" type="button">⚔️ 突襲計畫</button>
 <button class="tool-tab" data-page="usefulLinksPage" type="button">🌐 實用網站</button>
 <button class="tool-tab" data-page="oasisDatabasePage" type="button">📊 野怪戰報資料庫</button>
 <button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
@@ -5511,7 +5511,7 @@ try{
 </script>
 <div class="tool-page" id="attackTimerPage">
 <section class="card attack-timer-card">
-<div class="title">⏱️ 攻擊同時抵達計算器</div>
+<div class="title">⚔️ 突襲計畫</div>
 <div class="small" style="margin:-4px 0 10px;color:#667085">設定伺服器速度、競技場、最慢兵種速度，選擇「希望抵達時間」或「希望發兵時間」，再貼上目標村莊資料。</div>
 <div class="attack-settings-grid">
 <div class="attack-field"><label for="atkServerSpeed">🌐 伺服器倍速</label><select id="atkServerSpeed"><option value="1">x1</option><option selected="" value="2">x2</option><option value="3">x3</option><option value="5">x5</option><option value="10">x10</option></select></div>
@@ -5621,703 +5621,29 @@ try{
 <div class="small" id="atkStatus" style="margin-top:8px"></div>
 </section>
 <section class="card" id="atkResultCard" style="display:none">
-<div class="title">🚀 出兵順序</div>
+<div class="title">⚔️ 突襲計畫</div>
 <div class="small" style="margin:-4px 0 8px;color:#667085">依照「最早要出兵 → 最晚要出兵」排序。照表由上往下發兵即可讓攻擊盡量同時抵達。</div>
 <div id="atkResult"></div>
 </section>
 </div>
-<div class="tool-page" id="fakeWavePage">
-<section class="card fake-wave-card">
-<div class="fake-wave-title">🪄 真假波計算器</div>
-<div class="fake-wave-sub">
-    先扣掉假波，再扣掉真波後續波次，最後才算「主力真波第一波」能拿多少棍棒兵／投石車。
-    <strong>真波預設每個目標 8 波＝第 1 波主力＋後 7 波跟波。</strong>
-</div>
-<div class="fake-wave-section">
-<div class="fake-wave-section-title">🪄 假波設定</div>
-<div class="fake-wave-grid">
-<div class="fake-wave-field">
-<label for="fakeWaveTargets">🎯 假攻目標數</label>
-<input id="fakeWaveTargets" inputmode="numeric" min="0" step="1" type="number" value="1"/>
-</div>
-<div class="fake-wave-field">
-<label for="fakeWavesPerTarget">🌊 每個目標幾波</label>
-<input id="fakeWavesPerTarget" inputmode="numeric" min="0" step="1" type="number" value="8"/>
-</div>
-</div>
-<div class="fake-wave-rule">📡 1 假波 = 19 棍棒兵 ＋ 1 投石車</div>
-</div>
-<div class="fake-wave-section">
-<div class="fake-wave-section-title">⚔️ 真波設定</div>
-<div class="fake-wave-grid">
-<div class="fake-wave-field">
-<label for="realWaveTargets">🎯 真攻目標數</label>
-<input id="realWaveTargets" inputmode="numeric" min="0" step="1" type="number" value="1"/>
-</div>
-<div class="fake-wave-field">
-<label for="realWavesPerTarget">🌊 每個目標幾波</label>
-<input id="realWavesPerTarget" inputmode="numeric" min="1" step="1" type="number" value="8"/>
-</div>
-<div class="fake-wave-field">
-<label for="realFollowClubPerWave">🪵 後續每波棍棒兵</label>
-<input id="realFollowClubPerWave" inputmode="numeric" min="0" step="1" type="number" value="20"/>
-</div>
-<div class="fake-wave-field">
-<label for="realFollowCatPerWave">🏰 後續每波投石車</label>
-<input id="realFollowCatPerWave" inputmode="numeric" min="0" step="1" type="number" value="0"/>
-</div>
-</div>
-<div class="fake-wave-rule">⚔️ 真波：每個目標第 1 波＝主力；後續波次的棍棒兵／投石車可分開設定</div>
-</div>
-<div class="fake-wave-section">
-<div class="fake-wave-section-title">⚔️ 你目前可用兵力</div>
-<div class="fake-wave-grid">
-<div class="fake-wave-field">
-<label for="fakeWaveClubAvailable">🪵 棍棒兵</label>
-<input id="fakeWaveClubAvailable" inputmode="numeric" min="0" step="1" type="number" value="0"/>
-</div>
-<div class="fake-wave-field">
-<label for="fakeWaveCatapultAvailable">🏰 投石車</label>
-<input id="fakeWaveCatapultAvailable" inputmode="numeric" min="0" step="1" type="number" value="0"/>
-</div>
-</div>
-</div>
-<div class="fake-wave-actions">
-<button id="fakeWaveCalc" type="button">🧮 計算真假波需求</button>
-<button class="secondary" id="fakeWaveReset" type="button">↺ 重設</button>
-</div>
-<div class="fake-wave-results" id="fakeWaveResult"></div>
-</section>
-</div>
-<div class="tool-page" id="enemyPage">
-<section class="card">
-<div class="title">🎯 敵村人口監控</div>
-<div class="small" style="margin:-4px 0 10px;color:#667085">把 Travian 村莊資訊整段貼進來，系統會自動抓取需要的情報並建立／更新紀錄。</div>
-<textarea id="enemyPaste" placeholder="把 Travian 村莊資訊貼在這裡…" style="width:100%;min-height:110px;resize:vertical;padding:12px;border:2px dashed #41627f;border-radius:14px;background:#0f161e;color:inherit;line-height:1.5"></textarea>
-<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-<button id="enemyParse" style="flex:1;min-width:180px" type="button">📋 解析並記錄</button>
-<button class="secondary" id="enemyClearPaste" style="flex:1;min-width:120px" type="button">🗑️ 清除</button>
-</div>
-<div class="small" id="enemyStatus" style="margin-top:8px"></div>
-<div id="enemyParsedPreview" style="margin-top:10px"></div>
-</section>
-<section class="card">
-<div class="title">📊 敵村變化總表</div>
-<div id="enemyOverview"></div>
-</section>
-<section class="card">
-<div class="title">🎯 監測名單</div>
-<div id="enemyWatchlist"></div>
-</section>
-<section class="card">
-<div class="title" style="display:flex;align-items:center;justify-content:space-between;gap:10px">👤 敵人／村莊列表 <button class="secondary enemy-mini" id="enemyDeleteAll" style="width:auto!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important" type="button">🗑️ 一鍵刪除全部監控</button></div>
-<div class="small" style="margin:-4px 0 8px;color:#667085">系統會保留每座村的歷史人口，以純文字方式記錄，並自動計算 24 小時／3 日／7 日變化。</div>
-<div id="enemyList"></div>
-</section>
-</div>
-<div class="tool-page" id="trainingPage">
-<section class="card">
-<div class="title">🪖 兵力訓練計算機</div>
-<div class="small" style="margin:-4px 0 10px;color:#667085">可一次加入多種兵種，輸入各自數量後會自動即時更新四種資源總需求。</div>
-<div id="trainRows"></div>
-<div class="train-stock-panel" id="trainStockPanel">
-  <div class="train-stock-head">
-    <div><b>📦 目前已有資源</b><small>輸入村莊倉庫現有數量，計算時會自動扣除，算出還需要準備多少資源。</small></div>
-    <button type="button" class="secondary train-stock-clear" id="trainStockClear">清空</button>
+<div class="tool-page" id="fakeWavePage" aria-hidden="true" hidden>
+  <!-- V492 legacy compatibility bridge:
+       The standalone True/Fake Wave screen has been retired.
+       Keep only the DOM fields required by the shared allocation engine. -->
+  <div class="legacy-wave-engine-bridge">
+    <input id="fakeWaveTargets" type="number" value="1"/>
+    <input id="fakeWavesPerTarget" type="number" value="8"/>
+    <input id="realWaveTargets" type="number" value="1"/>
+    <input id="realWavesPerTarget" type="number" value="8"/>
+    <input id="realFollowClubPerWave" type="number" value="20"/>
+    <input id="realFollowCatPerWave" type="number" value="0"/>
+    <input id="fakeWaveClubAvailable" type="number" value="0"/>
+    <input id="fakeWaveCatapultAvailable" type="number" value="0"/>
+    <div id="fakeWaveResult"></div>
+    <button id="fakeWaveCalc" type="button">Internal calculation bridge</button>
+    <button id="fakeWaveReset" type="button">Internal reset bridge</button>
   </div>
-  <div class="train-stock-grid">
-    <label class="train-stock-field"><span>🌲 木材</span><input id="trainStockWood" type="number" min="0" step="1" inputmode="numeric" placeholder="目前木材" value="0"></label>
-    <label class="train-stock-field"><span>🧱 泥磚</span><input id="trainStockClay" type="number" min="0" step="1" inputmode="numeric" placeholder="目前泥磚" value="0"></label>
-    <label class="train-stock-field"><span>⛓️ 鐵</span><input id="trainStockIron" type="number" min="0" step="1" inputmode="numeric" placeholder="目前鐵" value="0"></label>
-    <label class="train-stock-field"><span>🌾 糧食</span><input id="trainStockCrop" type="number" min="0" step="1" inputmode="numeric" placeholder="目前糧食" value="0"></label>
-  </div>
-  <div class="train-stock-hint">資源數量會保存在這台裝置，下次開啟仍會保留；可隨時修改或清空。</div>
 </div>
-<div class="train-template-panel" id="trainTemplatePanel">
-<div class="train-template-head">
-<div><b>⭐ 常用訓練模板</b><small>儲存常用兵種與數量，下次一鍵套用</small></div>
-<span id="trainTemplateCount">0 / 20</span>
-</div>
-<div class="train-template-save">
-<input id="trainTemplateName" maxlength="24" placeholder="輸入模板名稱，例如：棍棒兵日常訓練" type="text"/>
-<button class="secondary" id="trainTemplateSave" type="button">＋ 儲存目前配置</button>
-</div>
-<div class="train-template-list" id="trainTemplateList">
-<div class="train-template-empty">尚未建立模板。先設定兵種與數量，再儲存為常用模板。</div>
-</div>
-</div>
-<div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
-<button class="secondary" id="trainAddRow" style="flex:1;min-width:180px" type="button">＋ 新增兵種</button>
-<button id="trainCalc" style="flex:1;min-width:180px" type="button">🧮 計算總資源</button>
-</div>
-</section>
-<div id="trainResult"></div>
-</div>
-<script>
-// ==================== V167 敵村人口監控：同一玩家集中管理多村 ====================
-(function(){
-  const KEY='travianEnemyPopulationV99';
-  const $=id=>document.getElementById(id);
-  const paste=$('enemyPaste'), parseBtn=$('enemyParse'), clearBtn=$('enemyClearPaste');
-  const list=$('enemyList'), overview=$('enemyOverview'), status=$('enemyStatus'), preview=$('enemyParsedPreview');
-  if(!paste||!parseBtn||!clearBtn||!list||!overview)return;
-  let data=[];
-  try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[];}catch(e){data=[];}
-  if(!data.length){for(const legacyKey of ['travianEnemyPopulationV98','travianEnemyPopulationV97','travianEnemyPopulationV96','travianEnemyPopulationV92']){try{const legacy=JSON.parse(localStorage.getItem(legacyKey)||'[]');if(Array.isArray(legacy)&&legacy.length){data=legacy;break;}}catch(e){}}}
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}};
-  const fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
-  const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  const clean=s=>String(s||'').replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'').replace(/\\/g,'').trim();
-  function keyOf(player,village){return clean(player).toLowerCase()+'||'+clean(village).toLowerCase();}
-  function normalizeBlock(b){return clean(b).replace(/\r/g,'');}
-  function parseVillages(raw){
-    // V95：不再依賴「# 村名」才能解析。Travian 複製內容只要包含
-    // 持有人／人口等欄位即可辨識；同時處理方向控制字元、全形分隔符與 Markdown。
-    raw=normalizeBlock(raw);
-    const headingMatches=[...raw.matchAll(/(?:^|\n)\s*#\s*([^\n]+)$/gm)];
-    let blocks=[];
-    if(headingMatches.length){
-      for(let i=0;i<headingMatches.length;i++){
-        const start=headingMatches[i].index+(headingMatches[i][0].startsWith('\n')?1:0);
-        const end=i+1<headingMatches.length?headingMatches[i+1].index:raw.length;
-        blocks.push(raw.slice(start,end));
-      }
-    }else{
-      blocks=[raw];
-    }
-
-    const cleanField=x=>clean(x)
-      .replace(/\[\*\*(.*?)\*\*\]\([^)]*\)/g,'$1')
-      .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
-      .replace(/\*\*(.*?)\*\*/g,'$1')
-      .trim();
-    const get=(block,label)=>{
-      const re=new RegExp('(?:^|\\n)\\s*'+label+'\\s*[:：]\\s*([^\\n]+)','im');
-      const m=block.match(re); return m?cleanField(m[1]):'';
-    };
-    const out=[];
-
-    for(const block0 of blocks){
-      const block=normalizeBlock(block0);
-      let heading=(block.match(/^#\s*(.+)$/m)||[])[1]||'';
-      heading=cleanField(heading).replace(/[−﹣－–—]/g,'-');
-
-      // 若標題被 Travian 複製流程吃掉，從整段文字第一個有效行補抓村名。
-      if(!heading){
-        const first=block.split('\n').map(x=>clean(x).trim()).find(x=>x && !/^(派遣部隊|派遣商人|加入掠奪清單|資源分配|種族|公會|持有人|人口|距離)/.test(x));
-        if(first && !/^(中心地圖|顯示村莊報告)$/.test(first)) heading=first;
-      }
-
-      let village=heading, coords='';
-      const cm=heading.match(/\(\s*(-?\d+)\s*[|｜]\s*(-?\d+)\s*\)\s*$/);
-      if(cm){ coords=`${cm[1]}|${cm[2]}`; village=heading.slice(0,cm.index).trim(); }
-      const roleMatch=village.match(/\(([^()]*)\)\s*$/);
-      const role=(roleMatch?.[1]||'').trim();
-      if(roleMatch) village=village.slice(0,roleMatch.index).trim();
-
-      const tribe=get(block,'種族');
-      const alliance=get(block,'公會');
-      const player=get(block,'持有人');
-      const popm=block.match(/(?:^|\n)\s*人口\s*[:：]\s*(?:\*\*\s*)?([0-9][0-9,]*)/i);
-      const population=popm?parseInt(popm[1].replace(/,/g,''),10):NaN;
-      const distm=block.match(/距離\s*[:：]\s*(?:\*\*\s*)?([0-9.]+)\s*資源田/i);
-      const distance=distm?Number(distm[1]):null;
-      const vidm=block.match(/report\/overview\?villageId=(\d+)/i);
-      const villageId=vidm?vidm[1]:'';
-      const pidm=block.match(/profile\/(\d+)/i);
-      const playerId=pidm?pidm[1]:'';
-      const aidm=block.match(/alliance\/(\d+)/i);
-      const allianceId=aidm?aidm[1]:'';
-      const dispatchm=block.match(/https?:\/\/[^\s)]+\/building\?id=16[^\s)]*targetMapId=(\d+)/i);
-      const dispatchUrl=dispatchm?dispatchm[0].replace(/\\/g,''):'';
-      const mapm=block.match(/https?:\/\/[^\s)]+\/map\?x=([^&\s]+)&y=([^\s)]+)/i);
-      const mapUrl=mapm?mapm[0].replace(/\\/g,''):'';
-      let resourceRatio='';
-      const rm=block.match(/\|\s*([^\n|]+)\s*\|\s*([^\n|]+)\s*\|\s*([^\n|]+)\s*\|\s*([^\n|]+)\s*\|/);
-      if(rm && rm.slice(1,5).every(x=>/^\s*\d+\s*$/.test(x))) resourceRatio=rm.slice(1,5).map(x=>clean(x)).join(':');
-
-      // 村名／持有人／人口三者只要成立，就視為有效資料。
-      if(player && Number.isFinite(population)){
-        if(!village) village='未命名村莊';
-        out.push({player,village,role,coords,tribe,alliance,population,distance,villageId,playerId,allianceId,resourceRatio,dispatchUrl,mapUrl});
-      }
-    }
-    return out;
-  }
-  function stats(v){
-    const h=v.history||[];if(!h.length)return{cur:0,d1:0,d3:0,d7:0};
-    const cur=h[h.length-1].pop;
-    const diff=days=>{
-      const cut=Date.now()-days*86400000;
-      let base=null;
-      for(let i=h.length-1;i>=0;i--){
-        if(h[i].ts<=cut){base=h[i];break;}
-      }
-      // 尚未累積滿該時間窗時，使用目前時間窗內最早一筆紀錄。
-      // 這樣剛建立／剛更新的敵村也能立即顯示人口變化。
-      if(!base) base=h[0];
-      return base?cur-base.pop:0;
-    };
-    return{cur,d1:diff(1),d3:diff(3),d7:diff(7)};
-  }
-  function statusInfo(v){const s=stats(v);if(s.d1>=50||s.d7>=100)return['🔴 高速成長','red'];if(s.d1>=25||s.d7>=50)return['🟡 發展加速','yellow'];if(s.d1<0)return['🔵 人口下降','blue'];return['🟢 正常',''];}
-  function renderOverview(){
-    if(!data.length){overview.innerHTML='<div class="enemy-empty">目前還沒有監控資料。把 Travian 村莊資訊貼上並解析即可。</div>';return;}
-    const rows=data.map(v=>({v,s:stats(v),si:statusInfo(v)})).sort((a,b)=>b.s.d1-a.s.d1);
-    overview.innerHTML=`<div class="enemy-summary-wrap"><table class="enemy-summary-table"><thead><tr><th>玩家</th><th>村莊</th><th>人口</th><th>24h</th><th>3日</th><th>7日</th><th>狀態</th></tr></thead><tbody>${rows.map(x=>{
-      const d=(n)=>`${n>=0?'▲':'▼'} ${fmt(Math.abs(n))}`;
-      const cls=(n)=>n>0?'enemy-up':n<0?'enemy-down':'';
-      return `<tr><td>${esc(x.v.player)}</td><td>${esc(x.v.village)}</td><td><b>${fmt(x.s.cur)}</b></td><td class="${cls(x.s.d1)}">${d(x.s.d1)}</td><td class="${cls(x.s.d3)}">${d(x.s.d3)}</td><td class="${cls(x.s.d7)}">${d(x.s.d7)}</td><td>${x.si[0]}</td></tr>`;
-    }).join('')}</tbody></table></div><div class="small" style="margin-top:7px;color:#667085">共 ${rows.length} 座村莊｜24h 變化由新到舊排序</div>`;
-  }
-  function renderList(){
-    if(!data.length){list.innerHTML='<div class="enemy-empty">還沒有敵村紀錄。</div>';return;}
-    // 同一玩家的不同村莊集中在同一張玩家卡片內；每座村莊仍保留自己的歷史人口。
-    const groups=[];
-    const map=new Map();
-    data.forEach((v,idx)=>{
-      const pk=(v.playerId?`id:${v.playerId}`:`name:${clean(v.player).toLowerCase()}`);
-      if(!map.has(pk)){const g={player:v.player,playerId:v.playerId,villages:[]};map.set(pk,g);groups.push(g);}
-      map.get(pk).villages.push({v,idx});
-    });
-    list.innerHTML=groups.map((g,gi)=>{
-      const total=g.villages.reduce((sum,x)=>sum+stats(x.v).cur,0);
-      const latest=Math.max(...g.villages.map(x=>x.v.history?.[x.v.history.length-1]?.ts||0));
-      const abnormal=g.villages.filter(x=>['red','yellow'].includes(statusInfo(x.v)[1])).length;
-      return `<div class="enemy-card" style="margin-bottom:14px">
-        <div class="enemy-head">
-          <div><div class="enemy-name">👤 ${esc(g.player)} <span style="font-size:12px;font-weight:600">｜${g.villages.length} 座村莊</span></div>
-          <div class="enemy-meta">${g.playerId?'玩家 ID '+esc(g.playerId)+'｜':''}目前總人口 ${fmt(total)}｜${latest?'最後更新 '+new Date(latest).toLocaleString('zh-TW',{hour12:false}):''}</div></div>
-          <div class="enemy-flat"><b>${abnormal?`🚨 ${abnormal} 座異常發展`:'🟢 監控中'}</b></div>
-        </div>
-        <div class="enemy-rank" style="margin-top:10px"><b>🏰 村莊</b></div>
-        ${g.villages.map(({v,idx})=>{
-          const s=stats(v),si=statusInfo(v),last=v.history?.[v.history.length-1];
-          return `<div class="enemy-card" style="margin-top:8px;background:transparent">
-            <div class="enemy-head"><div><div class="enemy-name">🏰 ${esc(v.village)} ${v.role?'｜'+esc(v.role):''}</div>
-            <div class="enemy-meta">${esc([v.coords,v.tribe,v.alliance,v.distance!=null?'距離 '+v.distance:v.resourceRatio?'資源 '+v.resourceRatio:''].filter(Boolean).join('｜'))}${last?'｜最後更新 '+new Date(last.ts).toLocaleString('zh-TW',{hour12:false}):''}</div></div>
-            <div class="${si[1]==='red'?'enemy-down':si[1]==='blue'?'enemy-up':'enemy-flat'}"><b>${si[0]}</b></div></div>
-            <div class="enemy-grid"><div class="enemy-metric"><div class="k">目前人口</div><div class="v">${fmt(s.cur)}</div></div><div class="enemy-metric"><div class="k">24h</div><div class="v ${s.d1>0?'enemy-up':s.d1<0?'enemy-down':''}">${s.d1>=0?'▲':'▼'} ${fmt(Math.abs(s.d1))}</div></div><div class="enemy-metric"><div class="k">3日</div><div class="v ${s.d3>0?'enemy-up':s.d3<0?'enemy-down':''}">${s.d3>=0?'▲':'▼'} ${fmt(Math.abs(s.d3))}</div></div><div class="enemy-metric"><div class="k">7日</div><div class="v ${s.d7>0?'enemy-up':s.d7<0?'enemy-down':''}">${s.d7>=0?'▲':'▼'} ${fmt(Math.abs(s.d7))}</div></div></div>
-            ${si[1]?`<div class="enemy-alert ${si[1]}">${si[0]}：人口變化只是發展訊號，不能單獨證明爆兵或出兵。</div>`:''}
-            <div class="enemy-actions">${v.mapUrl?`<button class="enemy-mini" data-dispatch-map="${idx}">⚔️ 發兵</button>`:''}<button class="secondary enemy-mini" data-view="${idx}">📜 查看歷史</button><button class="secondary enemy-mini" data-delete="${idx}">🗑️ 刪除村莊</button></div><div id="enemyHist_${idx}" style="display:none"></div>
-          </div>`;
-        }).join('')}
-      </div>`;
-    }).join('');
-    list.querySelectorAll('[data-dispatch-map]').forEach(btn=>btn.addEventListener('click',()=>{const v=data[Number(btn.dataset.dispatchMap)];if(v?.mapUrl)window.open(v.mapUrl,'_blank');}));
-    list.querySelectorAll('[data-map]').forEach(btn=>btn.addEventListener('click',()=>{const v=data[Number(btn.dataset.map)];if(v?.mapUrl)window.open(v.mapUrl,'_blank');}));
-    list.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.view),box=$('enemyHist_'+i);if(box.style.display==='none'){box.style.display='block';box.innerHTML=`<table class="enemy-table"><thead><tr><th>時間</th><th>人口</th><th>變化</th></tr></thead><tbody>${(data[i].history||[]).slice().reverse().map((x,j,a)=>{const prev=a[j+1]?.pop,d=prev==null?null:x.pop-prev;return `<tr><td>${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</td><td>${fmt(x.pop)}</td><td class="${d>0?'enemy-up':d<0?'enemy-down':''}">${d==null?'—':(d>=0?'▲ ':'▼ ')+fmt(Math.abs(d))}</td></tr>`}).join('')}</tbody></table>`;btn.textContent='🔼 收起歷史';}else{box.style.display='none';btn.textContent='📜 查看歷史';}}));
-    list.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(confirm('確定刪除這座村莊的全部人口歷史？')){data.splice(Number(btn.dataset.delete),1);save();render();}}));
-  }
-  function render(){renderOverview();renderList();}
-  function previewParsed(rows){
-    if(!rows.length){preview.innerHTML='';return;}
-    preview.innerHTML=`<div style="border:1px solid #41627f;border-radius:12px;padding:10px"><b>🔎 解析到 ${rows.length} 座村莊</b><div class="small" style="margin-top:5px">${rows.map(x=>`${esc(x.player)}｜${esc(x.village)}｜人口 ${fmt(x.population)}${x.coords?'｜'+esc(x.coords):''}`).join('<br>')}</div></div>`;
-  }
-  parseBtn.addEventListener('click',()=>{
-    const rows=parseVillages(paste.value);
-    if(!rows.length){status.textContent='⚠️ 沒有辨識到完整的村莊資料。請把 Travian 村莊資訊整段貼上。';preview.innerHTML='';return;}
-    const now=Date.now();
-    rows.forEach(r=>{const k=keyOf(r.player,r.village);let item=data.find(x=>x.key===k);if(!item){item={key:k,player:r.player,village:r.village,history:[]};data.push(item);}Object.assign(item,{player:r.player,village:r.village,role:r.role,coords:r.coords,tribe:r.tribe,alliance:r.alliance,distance:r.distance,villageId:r.villageId,playerId:r.playerId,allianceId:r.allianceId,resourceRatio:r.resourceRatio,dispatchUrl:r.dispatchUrl||item.dispatchUrl||'',mapUrl:r.mapUrl||item.mapUrl||''});const last=item.history[item.history.length-1];if(!last||last.pop!==r.population)item.history.push({ts:now,pop:r.population});item.history=item.history.slice(-60);});
-    save();paste.value='';preview.innerHTML='';status.textContent=`✅ 已解析並記錄 ${rows.length} 座村莊。相同玩家＋村名會更新原本紀錄，不會重複建立。`;render();
-  });
-  clearBtn.addEventListener('click',()=>{paste.value='';preview.innerHTML='';status.textContent='已清除貼上內容。';});
-
-  // V163：一鍵刪除全部監控
-  const deleteAllBtn=$('enemyDeleteAll');
-  if(deleteAllBtn){
-    deleteAllBtn.addEventListener('click',()=>{
-      if(!data.length){
-        status.textContent='目前沒有監控資料。';
-        return;
-      }
-      if(!confirm(`確定要刪除全部 ${data.length} 座監控村莊及其人口歷史嗎？`)) return;
-      data=[];
-      save();
-      render();
-      status.textContent='🗑️ 已刪除全部監控資料。';
-    });
-  }
-  render();
-})();
-</script>
-<script>
-// ==================== V85 多兵種訓練計算機 ====================
-(function(){
-  // 本模組以元素 ID 取 DOM；主程式的 $ 是 querySelector，不能直接共用。
-  const $=id=>document.getElementById(id);
-  const rowsEl=document.getElementById('trainRows');
-  const resultEl=document.getElementById('trainResult');
-  const addBtn=document.getElementById('trainAddRow');
-  const calcBtn=document.getElementById('trainCalc');
-  if(!rowsEl||!resultEl||!addBtn||!calcBtn)return;
-
-  let rowSeq=0;
-  function unitsFor(tribe){ return (TRIBES[tribe]?.units||[]); }
-  function fmt(n){return Math.round(n).toLocaleString('zh-TW');}
-
-  function tribeOptions(selected){
-    return Object.entries(TRIBES).map(([k,v])=>`<option value="${k}" ${k===selected?'selected':''}>${v.name}</option>`).join('');
-  }
-
-  function unitOptions(tribe, selected){
-    return unitsFor(tribe).map(u=>`<option value="${u.k}" ${u.k===selected?'selected':''}>${u.n}</option>`).join('');
-  }
-
-  function addRow(data={}){
-    const id=++rowSeq;
-    const tribe=data.tribe||'germanic';
-    const unit=data.unit||unitsFor(tribe)[0]?.k||'';
-    const qty=data.qty||'';
-    const div=document.createElement('div');
-    div.className='train-unit-card train-multi-row';
-    div.dataset.id=id;
-    div.innerHTML=`
-      <div class="train-grid">
-        <div class="train-field">
-          <label>部族</label>
-          <select class="train-tribe">${tribeOptions(tribe)}</select>
-        </div>
-        <div class="train-field">
-          <label>兵種</label>
-          <select class="train-unit">${unitOptions(tribe,unit)}</select>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:end;margin-top:9px">
-        <div class="train-field" style="flex:1">
-          <label>生產數量</label>
-          <input class="train-count" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 5000" value="${qty}">
-          <div class="train-qty-presets">
-            ${[50,100,150,200,250,300,500,1000].map(n=>`<button type="button" class="train-qty-preset" data-qty="${n}">${n}</button>`).join('')}
-          </div>
-        </div>
-        <button type="button" class="train-remove secondary" style="width:auto;min-height:42px;padding:8px 12px">刪除</button>
-      </div>`;
-    rowsEl.appendChild(div);
-
-    const tribeEl=div.querySelector('.train-tribe');
-    const unitEl=div.querySelector('.train-unit');
-    tribeEl.addEventListener('change',()=>{
-      unitEl.innerHTML=unitOptions(tribeEl.value);
-      // 變更兵種只修改輸入內容，等按下「計算總資源」才更新結果。
-    });
-    unitEl.addEventListener('change',()=>{});
-    div.querySelector('.train-count').addEventListener('input',()=>{});
-    div.querySelectorAll('.train-qty-preset').forEach(btn=>{
-      btn.addEventListener('click',()=>{
-        const countEl=div.querySelector('.train-count');
-        countEl.value=btn.dataset.qty;
-        countEl.dispatchEvent(new Event('input',{bubbles:true}));
-        // 點快速數量後不要重新 focus 輸入框，避免 iPhone 鍵盤再次彈出。
-        countEl.blur();
-        if(document.activeElement && document.activeElement !== document.body){
-          try{ document.activeElement.blur(); }catch(e){}
-        }
-      });
-    });
-    div.querySelector('.train-remove').addEventListener('click',()=>{
-      if(rowsEl.children.length<=1){
-        div.querySelector('.train-count').value='';
-        return;
-      }
-      div.remove();
-    });
-  }
-
-  function readRows(){
-    return [...rowsEl.querySelectorAll('.train-multi-row')].map(row=>{
-      const tribe=row.querySelector('.train-tribe').value;
-      const key=row.querySelector('.train-unit').value;
-      const qty=Math.floor(Number(row.querySelector('.train-count').value)||0);
-      const u=unitsFor(tribe).find(x=>x.k===key);
-      return {tribe,key,qty,u};
-    }).filter(x=>x.u&&x.qty>0);
-  }
-
-  // V344：常用訓練模板，保存在目前瀏覽器；可儲存多兵種與數量並一鍵套用。
-  const TEMPLATE_KEY='travian_training_templates_v344';
-  const templateNameEl=$('trainTemplateName');
-  const templateSaveBtn=$('trainTemplateSave');
-  const templateListEl=$('trainTemplateList');
-  const templateCountEl=$('trainTemplateCount');
-  let templates=[];
-  try{
-    const parsed=JSON.parse(localStorage.getItem(TEMPLATE_KEY)||'[]');
-    if(Array.isArray(parsed)) templates=parsed.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.rows)).slice(0,20);
-  }catch(e){templates=[];}
-  const escTemplate=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  function persistTemplates(){
-    try{localStorage.setItem(TEMPLATE_KEY,JSON.stringify(templates));}catch(e){}
-    renderTemplates();
-  }
-  function renderTemplates(){
-    if(!templateListEl)return;
-    if(templateCountEl)templateCountEl.textContent=`${templates.length} / 20`;
-    if(!templates.length){
-      templateListEl.innerHTML='<div class="train-template-empty">尚未建立模板。先設定兵種與數量，再儲存為常用模板。</div>';
-      return;
-    }
-    templateListEl.innerHTML=templates.map((t,i)=>{
-      const desc=(t.rows||[]).map(r=>`${escTemplate(TRIBES[r.tribe]?.name||r.tribe)}｜${escTemplate(unitsFor(r.tribe).find(u=>u.k===r.unit)?.n||r.unit)} × ${fmt(r.qty)}`).join('、');
-      return `<div class="train-template-item" data-template-index="${i}">
-        <div class="train-template-info"><b>${escTemplate(t.name)}</b><small>${desc}</small></div>
-        <div class="train-template-actions">
-          <button type="button" class="train-template-apply" data-template-action="apply" data-template-index="${i}">套用</button>
-          <button type="button" class="train-template-delete" data-template-action="delete" data-template-index="${i}" aria-label="刪除模板">刪除</button>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  // V486：雲端下載後重新載入模板資料並更新畫面。
-  window.__travianRestoreTrainingTemplates=function(){
-    try{
-      const parsed=JSON.parse(localStorage.getItem(TEMPLATE_KEY)||'[]');
-      templates=Array.isArray(parsed)
-        ? parsed.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.rows)).slice(0,20)
-        : [];
-    }catch(e){templates=[];}
-    renderTemplates();
-  };
-
-  function saveCurrentTemplate(){
-    const name=(templateNameEl?.value||'').trim();
-    const rows=readRows().map(x=>({tribe:x.tribe,unit:x.key,qty:x.qty}));
-    if(!name){templateNameEl?.focus();templateNameEl?.setCustomValidity('請先輸入模板名稱');templateNameEl?.reportValidity();return;}
-    templateNameEl.setCustomValidity('');
-    if(!rows.length){alert('請先設定至少一組兵種與生產數量，再儲存模板。');return;}
-    const existing=templates.findIndex(t=>t.name.toLowerCase()===name.toLowerCase());
-    if(existing>=0){
-      templates[existing]={name,rows,updatedAt:Date.now()};
-      const updated=templates.splice(existing,1)[0];
-      templates.unshift(updated);
-    }else{
-      if(templates.length>=20){alert('最多可儲存 20 個模板，請先刪除不常用的模板。');return;}
-      templates.unshift({name,rows,createdAt:Date.now()});
-    }
-    persistTemplates();
-    templateNameEl.value='';
-    templateNameEl.placeholder='已儲存！可繼續輸入下一個模板名稱';
-  }
-  function applyTemplate(index){
-    const t=templates[index];
-    if(!t)return;
-    rowsEl.innerHTML='';
-    let restored=0;
-    (t.rows||[]).forEach(r=>{
-      const units=unitsFor(r.tribe);
-      const unit=units.some(u=>u.k===r.unit)?r.unit:units[0]?.k;
-      if(!unit)return;
-      addRow({tribe:r.tribe,unit,qty:Math.max(0,Math.floor(Number(r.qty)||0))||''});
-      restored++;
-    });
-    if(!restored){addRow();return;}
-    calculate();
-    const firstCount=rowsEl.querySelector('.train-count');
-    if(firstCount)firstCount.blur();
-  }
-  templateSaveBtn?.addEventListener('click',saveCurrentTemplate);
-  templateNameEl?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveCurrentTemplate();}});
-  templateNameEl?.addEventListener('input',()=>templateNameEl.setCustomValidity(''));
-  templateListEl?.addEventListener('click',e=>{
-    const btn=e.target.closest('[data-template-action]');
-    if(!btn)return;
-    const index=Number(btn.dataset.templateIndex);
-    if(btn.dataset.templateAction==='apply')applyTemplate(index);
-    if(btn.dataset.templateAction==='delete'){
-      templates.splice(index,1);
-      persistTemplates();
-    }
-  });
-  renderTemplates();
-
-  const HISTORY_KEY='travian_training_history_v89';
-  let lastSnapshot='';
-  let recordTimer=null;
-  let history=[];
-  try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); if(!Array.isArray(history))history=[];}catch(e){history=[];}
-  function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,5)));}catch(e){}}
-  function snapshotOf(data){return JSON.stringify(data.map(x=>({tribe:x.tribe,unit:x.key,qty:x.qty})));}
-  const TRAIN_STOCK_KEY='travian_training_available_resources_v1';
-  const stockInputs={
-    w:$('trainStockWood'),c:$('trainStockClay'),i:$('trainStockIron'),g:$('trainStockCrop')
-  };
-  let available={w:0,c:0,i:0,g:0};
-  try{
-    const saved=JSON.parse(localStorage.getItem(TRAIN_STOCK_KEY)||'{}');
-    Object.keys(available).forEach(k=>available[k]=Math.max(0,Math.floor(Number(saved[k])||0)));
-  }catch(e){}
-  Object.entries(stockInputs).forEach(([k,el])=>{
-    if(!el)return;
-    el.value=String(available[k]||0);
-    el.addEventListener('input',()=>{
-      available[k]=Math.max(0,Math.floor(Number(el.value)||0));
-      try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
-      if(readRows().length)renderHistory(readRows());
-    });
-  });
-  $('trainStockClear')?.addEventListener('click',()=>{
-    Object.entries(stockInputs).forEach(([k,el])=>{available[k]=0;if(el)el.value='0';});
-    try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
-    if(readRows().length)renderHistory(readRows());
-  });
-  function renderCurrent(data){
-    if(!data.length){return "";}
-    const total={w:0,c:0,i:0,g:0};
-    data.forEach(x=>{total.w+=x.u.w*x.qty; total.c+=x.u.c*x.qty; total.i+=x.u.i*x.qty; total.g+=x.u.g*x.qty;});
-    const keys=[
-      ['w','🌲 木材'],['c','🧱 泥磚'],['i','⛓️ 鐵'],['g','🌾 糧食']
-    ];
-    const net={};
-    keys.forEach(([k])=>net[k]=Math.max(0,total[k]-available[k]));
-    const grand=total.w+total.c+total.i+total.g;
-    const netGrand=net.w+net.c+net.i+net.g;
-    const resourceCard=([k,label])=>`<div class="train-current-resource"><div>${label}</div><b>${fmt(total[k])}</b><div class="train-resource-breakdown"><div class="need">尚需準備：<b class="${net[k]===0?'zero':''}">${fmt(net[k])}</b></div></div></div>`;
-    return `<section class="card train-current-card">
-      <div class="title">📦 訓練資源需求與扣抵</div>
-      <div class="small" style="margin:-4px 0 10px;color:#667085">已自動扣除上方輸入的現有資源；「尚需準備」就是還要從英雄或其他村莊補足的數量。</div>
-      <div class="train-current-grid">${keys.map(resourceCard).join('')}</div>
-      <div class="train-current-grand"><span>原始總需求：${fmt(grand)}</span><strong class="train-grand-note">尚需準備總量：${fmt(netGrand)}</strong></div>
-    </section>`;
-  }
-  function renderHistory(dataForCurrent=[]){
-    const current=renderCurrent(dataForCurrent);
-    const historyHtml=!history.length?"":`<section class="card train-history-card">
-      <div class="title">🕘 最近 5 筆兵力計算</div>
-      <div class="small" style="margin:-4px 0 10px;color:#667085">只記錄最近五筆，不影響上方目前正在計算的數據。</div>
-      <div class="train-history-list">${history.map((r,i)=>`
-        <div class="train-history-item">
-          <div class="train-history-head"><b>第 ${i+1} 筆</b><span>${r.time}</span></div>
-          <div class="train-history-units">${r.units.map(x=>`${x.tribe}｜${x.unit} × ${fmt(x.qty)}`).join('<br>')}</div>
-          <div class="train-history-res">🌲 ${fmt(r.total.w)}　🧱 ${fmt(r.total.c)}　⛓️ ${fmt(r.total.i)}　🌾 ${fmt(r.total.g)}</div>
-          <div class="train-history-grand">總資源：${fmt(r.grand)}</div>
-        </div>`).join('')}</div>
-    </section>`;
-    resultEl.innerHTML=current+historyHtml;
-  }
-  function recordCalculation(data){
-    const snap=snapshotOf(data);
-    if(!data.length||snap===lastSnapshot)return;
-    lastSnapshot=snap;
-    const total={w:0,c:0,i:0,g:0};
-    data.forEach(x=>{total.w+=x.u.w*x.qty; total.c+=x.u.c*x.qty; total.i+=x.u.i*x.qty; total.g+=x.u.g*x.qty;});
-    const grand=total.w+total.c+total.i+total.g;
-    const units=data.map(x=>({tribe:TRIBES[x.tribe].name,unit:x.u.n,qty:x.qty}));
-    const rec={time:new Date().toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}),units,total,grand};
-    history=[rec,...history.filter(x=>JSON.stringify(x.units)!==JSON.stringify(units))].slice(0,5);
-    saveHistory();
-  }
-  const ATK_SOURCE_MEMORY_KEY="travian_attack_source_coord_memory";
-  const ATK_ARRIVAL_MEMORY_KEY="travian_attack_arrival_memory";
-  const ATK_ARRIVAL_DATE_MEMORY_KEY="travian_attack_arrival_date_memory";
-  const ATK_ARRIVAL_TAIWAN_MEMORY_KEY="travian_attack_arrival_taiwan_memory";
-  const ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY="travian_attack_arrival_taiwan_date_memory";
-  const ATK_ARENA_MEMORY_KEY="travian_attack_arena_memory";
-
-  function dateInTimeZone(timeZone){
-    const parts=new Intl.DateTimeFormat('en-CA',{
-      timeZone,year:'numeric',month:'2-digit',day:'2-digit'
-    }).formatToParts(new Date());
-    const values={};
-    parts.forEach(p=>{if(p.type!=='literal')values[p.type]=p.value;});
-    return values.year+'-'+values.month+'-'+values.day;
-  }
-
-  // 預設以伺服器 UTC+0 與台灣 UTC+8 的「今天」填入，使用者仍可自行改日期。
-  if($('atkArrivalDate') && !$('atkArrivalDate').value)$('atkArrivalDate').value=dateInTimeZone('UTC');
-  if($('atkArrivalTaiwanDate') && !$('atkArrivalTaiwanDate').value)$('atkArrivalTaiwanDate').value=dateInTimeZone('Asia/Taipei');
-  function loadAttackMemory(){
-    const sourceMem=localStorage.getItem(ATK_SOURCE_MEMORY_KEY);
-    const arrivalMem=localStorage.getItem(ATK_ARRIVAL_MEMORY_KEY);
-    const arrivalDateMem=localStorage.getItem(ATK_ARRIVAL_DATE_MEMORY_KEY);
-    const arrivalTaiwanMem=localStorage.getItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY);
-    const arrivalTaiwanDateMem=localStorage.getItem(ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY);
-    const arenaMem=localStorage.getItem(ATK_ARENA_MEMORY_KEY);
-    $("rememberAtkSource").checked=sourceMem!==null;
-    $("rememberAtkArrival").checked=arrivalMem!==null || arrivalDateMem!==null;
-    $("rememberAtkArrivalTaiwan").checked=arrivalTaiwanMem!==null || arrivalTaiwanDateMem!==null;
-    $("rememberAtkArena").checked=arenaMem!==null;
-    if(sourceMem) $("atkSourceCoord").value=sourceMem;
-    if(arrivalMem) $("atkArrival").value=arrivalMem;
-    if(arrivalDateMem) $("atkArrivalDate").value=arrivalDateMem;
-    if(arrivalTaiwanMem) $("atkArrivalTaiwan").value=arrivalTaiwanMem;
-    if(arrivalTaiwanDateMem) $("atkArrivalTaiwanDate").value=arrivalTaiwanDateMem;
-    if(arenaMem) $("atkArena").value=arenaMem;
-  }
-  loadAttackMemory();
-  $("rememberAtkSource").addEventListener("change",()=>{
-    if($("rememberAtkSource").checked) localStorage.setItem(ATK_SOURCE_MEMORY_KEY,$("atkSourceCoord").value.trim());
-    else localStorage.removeItem(ATK_SOURCE_MEMORY_KEY);
-  });
-  $("rememberAtkArrival").addEventListener("change",()=>{
-    if($("rememberAtkArrival").checked){
-      localStorage.setItem(ATK_ARRIVAL_MEMORY_KEY,$("atkArrival").value.trim());
-      localStorage.setItem(ATK_ARRIVAL_DATE_MEMORY_KEY,$("atkArrivalDate").value);
-    }else{
-      localStorage.removeItem(ATK_ARRIVAL_MEMORY_KEY);
-      localStorage.removeItem(ATK_ARRIVAL_DATE_MEMORY_KEY);
-    }
-  });
-  $("atkSourceCoord").addEventListener("change",()=>{
-    if($("rememberAtkSource").checked) localStorage.setItem(ATK_SOURCE_MEMORY_KEY,$("atkSourceCoord").value.trim());
-  });
-  $("atkArrival").addEventListener("change",()=>{
-    if($("rememberAtkArrival").checked) localStorage.setItem(ATK_ARRIVAL_MEMORY_KEY,$("atkArrival").value.trim());
-  });
-  $("atkArrivalDate").addEventListener("change",()=>{
-    if($("rememberAtkArrival").checked) localStorage.setItem(ATK_ARRIVAL_DATE_MEMORY_KEY,$("atkArrivalDate").value);
-  });
-  $("rememberAtkArrivalTaiwan").addEventListener("change",()=>{
-    if($("rememberAtkArrivalTaiwan").checked){
-      localStorage.setItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY,$("atkArrivalTaiwan").value.trim());
-      localStorage.setItem(ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY,$("atkArrivalTaiwanDate").value);
-    }else{
-      localStorage.removeItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY);
-      localStorage.removeItem(ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY);
-    }
-  });
-  $("atkArrivalTaiwan").addEventListener("change",()=>{
-    if($("rememberAtkArrivalTaiwan").checked) localStorage.setItem(ATK_ARRIVAL_TAIWAN_MEMORY_KEY,$("atkArrivalTaiwan").value.trim());
-  });
-  $("atkArrivalTaiwanDate").addEventListener("change",()=>{
-    if($("rememberAtkArrivalTaiwan").checked) localStorage.setItem(ATK_ARRIVAL_TAIWAN_DATE_MEMORY_KEY,$("atkArrivalTaiwanDate").value);
-  });
-  $("rememberAtkArena").addEventListener("change",()=>{
-    if($("rememberAtkArena").checked) localStorage.setItem(ATK_ARENA_MEMORY_KEY,$("atkArena").value.trim());
-  });
-  $("atkArena").addEventListener("change",()=>{
-    if($("rememberAtkArena").checked) localStorage.setItem(ATK_ARENA_MEMORY_KEY,$("atkArena").value.trim());
-  });
-  function calculate(){
-    const data=readRows();
-    if(!data.length){
-      renderHistory([]);
-      return;
-    }
-    renderHistory(data);
-    recordCalculation(data);
-
-    // V421：每次按下計算並完成結果顯示後，清空本次輸入的現有資源。
-    // 已計算完成的結果保留在畫面與歷史紀錄中；資源欄位及本機記憶歸零，
-    // 避免下一次計算誤用上一輪的村莊庫存數字。
-    Object.entries(stockInputs).forEach(([k,el])=>{
-      available[k]=0;
-      if(el)el.value='';
-    });
-    try{localStorage.removeItem(TRAIN_STOCK_KEY);}catch(e){}
-
-    // 計算完成後平滑捲動到總資源需求，讓結果立即進入畫面。
-    requestAnimationFrame(()=>{
-      const target=resultEl.querySelector('.train-current-card')||resultEl;
-      target.scrollIntoView({behavior:'smooth',block:'start'});
-    });
-  }
-
-  addBtn.addEventListener('click',()=>addRow());
-  calcBtn.addEventListener('click',calculate);
-  addRow();
-})();
-</script>
 <script id="v158-fake-wave-script">
 (function(){
   const $ = id => document.getElementById(id);
@@ -6644,7 +5970,7 @@ const countryPresets=[
       attackWaveLoadout.catapult=Math.max(0,Math.floor(Number(legacyCatAvailable?.value)||0));
       persistAttackWaveLoadout();
       if(latestWaveAllocation){
-        invalidateAttackWaveAllocation('真假波計算器的可用兵力已變更，請重新分配任務。');
+        invalidateAttackWaveAllocation('可用兵力已變更，請重新計算突襲兵力分配。');
         if(allRows.length)renderRows();
       }
     });
@@ -7062,7 +6388,7 @@ const countryPresets=[
 
   function renderAttackWaveSummary(){
     const a=latestWaveAllocation;
-    if(!a)return '<div class="attack-wave-summary-empty">輸入目前兵力後，按「自動分配真假波」，系統會依照上方任務的真／假波標記與原真假波計算器規則分配。</div>';
+    if(!a)return '<div class="attack-wave-summary-empty">輸入目前兵力後，按「自動計算並分配兵力」，系統會依任務的真／假波標記自動配置。</div>';
     const status=a.enough
       ? '<span class="attack-wave-status-ok">✅ 兵力足夠，可逐列出兵</span>'
       : '<span class="attack-wave-status-bad">⚠️ 兵力不足，已暫停出兵按鈕</span>';
@@ -7085,7 +6411,7 @@ const countryPresets=[
     return `
       <section class="attack-wave-command-panel">
         <div class="attack-wave-panel-heading">
-          <div><div class="attack-wave-panel-title">⚔️ 作戰兵力配置</div><div class="attack-wave-panel-sub">輸入目前可用兵力，依原本真假波計算器的規則自動分配這批任務。</div></div>
+          <div><div class="attack-wave-panel-title">⚔️ 作戰兵力配置</div><div class="attack-wave-panel-sub">輸入目前可用兵力，依突襲計畫的真假波規則自動分配整批任務。</div></div>
           <span class="attack-wave-panel-tag">COMMAND LOADOUT</span>
         </div>
         <div class="attack-wave-availability-grid">
@@ -7100,7 +6426,7 @@ const countryPresets=[
           <label class="attack-wave-main-cat-field"><span>🎯 真波每一波：每個目標要用幾台投石車？</span><input id="attackWaveMainCatPerTarget" type="number" min="0" step="1" inputmode="numeric" value="${mainCatValue}"/></label>
           <div class="attack-wave-main-cat-hint">主力第一波與後續每一波都使用這個數量；例如 8 波、每波 200 台，真波每個目標共預留 1,600 台。0 代表真波全部波次都不派投石車。</div>
         </div>
-        <div class="attack-wave-panel-config">規則沿用「真假波計算器」：假波每波 19 棍棒＋1 投石；真波主力第一波及後續每一波都依你指定的投石車數量預留；剩餘棍棒平均分配給主力第一波。按「出兵」會預填該波棍棒兵與投石車；其他兵種請進入遊戲後自行填寫。</div>
+        <div class="attack-wave-panel-config">突襲規則：假波每波 19 棍棒＋1 投石；真波主力第一波及後續波依你指定的投石車數量預留；剩餘棍棒平均分配給主力第一波。按「出兵」會預填該波棍棒兵與投石車；其他兵種請進入遊戲後自行填寫。</div>
         <div class="attack-wave-panel-actions"><button id="attackWaveCalculate" type="button">🧮 自動計算真假波並分配兵力</button><span id="atkWaveAllocationStatus" aria-live="polite">${latestWaveAllocation?'已載入上次兵力分配':'尚未計算'}</span></div>
         <div id="attackWaveSummary">${renderAttackWaveSummary()}</div>
       </section>`;
@@ -7112,7 +6438,7 @@ const countryPresets=[
       return;
     }
     if(typeof window.__travianCalculateWaveAllocation!=='function'){
-      alert('真假波計算模組尚未載入，請重新整理頁面後再試。');
+      alert('突襲兵力分配模組尚未載入，請重新整理頁面後再試。');
       return;
     }
     const club=Math.max(0,Math.floor(Number($('attackWaveClubAvailable')?.value)||0));
@@ -8028,7 +7354,7 @@ const countryPresets=[
         if(legacyRealWavesPerTarget)legacyRealWavesPerTarget.value=String(value);
       }
       if(latestWaveAllocation){
-        invalidateAttackWaveAllocation('真假波計算器的波次設定已變更，請重新分配兵力。');
+        invalidateAttackWaveAllocation('波次設定已變更，請重新計算突襲兵力分配。');
         if(allRows.length)renderRows();
       }
     });
@@ -17783,6 +17109,25 @@ body.light-mode .attack-date-input-row input[type="date"]{
     grid-template-columns:minmax(0,1fr) !important;
   }
 }
+</style>
+
+
+
+<style id="v492-retire-standalone-fake-wave-page">
+/* V492: Retire the standalone True/Fake Wave page from navigation and UI.
+   The hidden compatibility bridge stays in the DOM for the shared allocation engine. */
+html body #fakeWavePage,
+html body .tool-page#fakeWavePage,
+html body #fakeWavePage.legacy-wave-engine-bridge {
+  display:none !important;
+  visibility:hidden !important;
+  width:0 !important;
+  height:0 !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+  pointer-events:none !important;
+}
+#fakeWavePage .legacy-wave-engine-bridge {display:none !important}
 </style>
 
 </body>
