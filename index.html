@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V454</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V455</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -15148,6 +15148,98 @@ html body.light-mode .brand-version {
   text-shadow: none !important;
 }
 </style>
+
+
+
+<style id="v455-command-center-default-collapsed">
+/* V455 — 戰況總覽預設收合，釋放手機首屏空間 */
+#ttCommandCenter .tt-command-head {
+  align-items: center !important;
+  gap: 10px !important;
+}
+#ttCommandCenter .tt-command-head > div:first-child {
+  min-width: 0 !important;
+}
+#ttCommandCenter .tt-command-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 7px !important;
+  flex: 0 0 auto !important;
+}
+#ttCommandCenter .tt-command-toggle {
+  min-height: 38px !important;
+  padding: 7px 12px !important;
+  border: 1px solid rgba(75, 210, 244, .82) !important;
+  border-radius: 10px !important;
+  color: #c8f7ff !important;
+  background: linear-gradient(145deg, #173c54, #0b263c) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 9px rgba(51,190,231,.14) !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+#ttCommandCenter .tt-command-toggle:active {
+  transform: translateY(1px);
+}
+#ttCommandCenter.is-collapsed .tt-command-metrics,
+#ttCommandCenter.is-collapsed .tt-achievements,
+#ttCommandCenter.is-collapsed .tt-command-bottom,
+#ttCommandCenter.is-collapsed .tt-command-foot {
+  display: none !important;
+}
+#ttCommandCenter.is-collapsed {
+  padding-bottom: 13px !important;
+}
+@media (max-width: 600px) {
+  #ttCommandCenter .tt-command-head {
+    align-items: flex-start !important;
+  }
+  #ttCommandCenter .tt-command-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  #ttCommandCenter .tt-command-actions .tt-refresh,
+  #ttCommandCenter .tt-command-toggle {
+    min-height: 36px !important;
+    padding: 6px 9px !important;
+    font-size: 12px !important;
+  }
+}
+</style>
+<script id="v455-command-center-collapse">
+(function(){
+  const panel = document.getElementById('ttCommandCenter');
+  if (!panel || panel.dataset.v455CollapseReady === '1') return;
+  const head = panel.querySelector('.tt-command-head');
+  const refresh = panel.querySelector('#ttDashboardRefresh');
+  if (!head || !refresh) return;
+
+  const actions = document.createElement('div');
+  actions.className = 'tt-command-actions';
+  refresh.parentNode.insertBefore(actions, refresh);
+  actions.appendChild(refresh);
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'tt-command-toggle';
+  toggle.id = 'ttCommandToggle';
+  toggle.setAttribute('aria-controls', 'ttCommandCenter');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = '＋ 展開總覽';
+  actions.appendChild(toggle);
+
+  // 預設收合，讓使用者一進首頁就能看到下方功能入口。
+  panel.classList.add('is-collapsed');
+  toggle.addEventListener('click', function(){
+    const collapsed = panel.classList.toggle('is-collapsed');
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.textContent = collapsed ? '＋ 展開總覽' : '－ 收合總覽';
+  });
+  panel.dataset.v455CollapseReady = '1';
+})();
+</script>
 
 </body>
 </html>
