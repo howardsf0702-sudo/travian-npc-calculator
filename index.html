@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V500｜HowardSN</title>
+<title>Travian Toolkit V504｜Full Page Enemy Paste｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V499</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V502</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -3359,9 +3359,9 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 <button id="v294-cloud-primary" style="display:none" type="button">以雲端資料更新這台裝置（先備份本機）</button>
 </div>
 <div class="tool-tabs">
-<button class="tool-tab active" data-page="npcPage" type="button">⚙️ NPC 同步計算</button>
+<button class="tool-tab active" data-page="npcPage" type="button">📦 資源與兵力中心</button>
 <button class="tool-tab" data-page="oasisPage" type="button">⚔️ 清野收益評估</button>
-<button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
+
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 
 <button class="tool-tab" data-page="attackTimerPage" type="button">⚔️ 突襲計畫</button>
@@ -3879,10 +3879,10 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 <section class="card">
 <div class="title">② 目前資源</div>
 <div class="grid">
-<div class="resource-field grain-field"><label><span class="res-icon res-icon-emoji" role="img" aria-label="🌾">🌾</span> NPC 米</label><label class="remember-npc-grain" style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:12px;font-weight:500;color:#666;cursor:pointer;"><input id="rememberNpcGrain" style="width:auto;min-height:auto;margin:0;accent-color:#2d7ff9;" type="checkbox"/> 記憶</label><input id="grain" min="0" type="number" value=""/></div>
-<div class="resource-field wood-field"><label><span class="res-icon res-icon-emoji" role="img" aria-label="🪵">🪵</span> 目前木頭</label><input id="wood" min="0" type="number" value=""/></div>
-<div class="resource-field clay-field"><label><span class="res-icon res-icon-emoji" role="img" aria-label="🧱">🧱</span> 目前泥磚</label><input id="clay" min="0" type="number" value=""/></div>
-<div class="resource-field iron-field"><label><span class="res-icon res-icon-emoji" role="img" aria-label="⛏️">⛏️</span> 目前鐵</label><input id="iron" min="0" type="number" value=""/></div>
+<div class="resource-field grain-field"><label><svg class="tt-resource-glyph tt-resource-grain" viewBox="0 0 36 36" role="img" aria-label="糧食"><path d="M10 31C15 23 20 15 25 5M13 26l-6-3m9-2-6-3m10-2-6-4m10-1-5-4" fill="none" stroke="#e8bd62" stroke-width="2.2" stroke-linecap="round"/><path d="M23 9c-4 0-6-2-6-5 4 0 6 2 6 5Zm-3 5c-4 0-6-2-6-5 4 0 6 2 6 5Zm-4 6c-4 0-6-2-6-5 4 0 6 2 6 5Zm9-11c0-4 2-6 5-7 0 4-2 6-5 7Zm-3 6c0-4 2-6 5-7 0 4-2 6-5 7Zm-4 7c0-4 2-6 5-7 0 4-2 6-5 7Z" fill="#c99743" stroke="#f5d98f" stroke-width=".8" stroke-linejoin="round"/><path d="M8 32h20" stroke="#4fc8e8" stroke-width="1.4" stroke-linecap="round" opacity=".7"/></svg> NPC 米</label><label class="remember-npc-grain" style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:12px;font-weight:500;color:#666;cursor:pointer;"><input id="rememberNpcGrain" style="width:auto;min-height:auto;margin:0;accent-color:#2d7ff9;" type="checkbox"/> 記憶</label><input id="grain" min="0" type="number" value=""/></div>
+<div class="resource-field wood-field"><label><svg class="tt-resource-glyph tt-resource-wood" viewBox="0 0 36 36" role="img" aria-label="木材"><path d="m5 11 17-7 9 5-17 7-9-5Z" fill="#9c7046" stroke="#e0b784" stroke-width="1.2"/><path d="m5 11 0 8 9 5 0-8-9-5Z" fill="#684a36" stroke="#c99b67" stroke-width="1.1"/><path d="m14 16 17-7v8l-17 7v-8Z" fill="#805b3d" stroke="#d2a16a" stroke-width="1.1"/><ellipse cx="22" cy="9" rx="4.2" ry="2.2" transform="rotate(-22 22 9)" fill="#c99b67" stroke="#f0d0a0" stroke-width="1"/><path d="M20 9c1.5-1.5 3.4-1.8 4.8-1" fill="none" stroke="#765034" stroke-width=".9"/><path d="m7 21 8 4 15-6v5l-15 7-8-5v-5Z" fill="#523e31" stroke="#b88959" stroke-width="1.1"/><ellipse cx="15" cy="26" rx="3.7" ry="2.2" fill="#bd8d5b" stroke="#e4bb86" stroke-width="1"/><path d="M13.2 26c1-.9 2.2-1.1 3.4-.5" fill="none" stroke="#765034" stroke-width=".8"/></svg> 目前木頭</label><input id="wood" min="0" type="number" value=""/></div>
+<div class="resource-field clay-field"><label><svg class="tt-resource-glyph tt-resource-clay" viewBox="0 0 36 36" role="img" aria-label="泥磚"><path d="m4 12 9-5 9 5-9 5-9-5Z" fill="#b86d4d" stroke="#f0a47b" stroke-width="1.1"/><path d="M4 12v6l9 5v-6l-9-5Z" fill="#874a38" stroke="#d98762" stroke-width="1.1"/><path d="m13 17 9-5v6l-9 5v-6Z" fill="#a75d43" stroke="#e7956e" stroke-width="1.1"/><path d="m17 22 8-4 8 4-8 5-8-5Z" fill="#c47a56" stroke="#f0aa80" stroke-width="1.1"/><path d="M17 22v6l8 5v-6l-8-5Z" fill="#8e503b" stroke="#d98762" stroke-width="1.1"/><path d="m25 27 8-5v6l-8 5v-6Z" fill="#a96044" stroke="#e49a70" stroke-width="1.1"/><path d="m5 25 8-4 8 4-8 5-8-5Z" fill="#b76a4b" stroke="#e99b73" stroke-width="1.1"/><path d="M5 25v5l8 5v-5l-8-5Z" fill="#874a38" stroke="#d98762" stroke-width="1.1"/><path d="m13 30 8-5v5l-8 5v-5Z" fill="#a75d43" stroke="#e7956e" stroke-width="1.1"/></svg> 目前泥磚</label><input id="clay" min="0" type="number" value=""/></div>
+<div class="resource-field iron-field"><label><svg class="tt-resource-glyph tt-resource-iron" viewBox="0 0 36 36" role="img" aria-label="鐵礦"><path d="m5 20 6-11 8-4 7 7-2 11-10 8-8-4-1-7Z" fill="#516a80" stroke="#a8c7dc" stroke-width="1.2" stroke-linejoin="round"/><path d="m11 9 8-4 2 10-10 5-6 0 6-11Z" fill="#a8c0d0" stroke="#e2f5ff" stroke-width=".9"/><path d="m21 15 5-3-2 11-10 8 1-11 6-5Z" fill="#344c63" stroke="#7fa8c2" stroke-width="1"/><path d="m5 20 6 0 4 10-8-4-2-6Z" fill="#263d52" stroke="#7597ad" stroke-width="1"/><path d="m11 9 4 6-4 5-6 0 6-11Z" fill="#d2e4ee" opacity=".8"/><path d="M20 7l-2 5" stroke="#f2fbff" stroke-width="1.3" stroke-linecap="round"/></svg> 目前鐵</label><input id="iron" min="0" type="number" value=""/></div>
 </div>
 </section>
 <section class="card">
@@ -3895,6 +3895,24 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 </div>
 <div class="small">勾選要同步生產的兵種；資源成本可直接修改，已選兵種會自動排在前面。</div>
 <div id="units"></div>
+</section>
+<section class="card npc-goal-card" id="npcGoalCard">
+  <div class="title">④ 生產策略</div>
+  <div class="npc-goal-grid">
+    <label class="npc-goal-field"><span>計算目標</span>
+      <select id="npcGoalMode">
+        <option value="balanced">均衡完成時間（原模式）</option>
+        <option value="ratio">指定主力兵種比例，最大化總兵數（糧食另行核對）</option>
+      </select>
+    </label>
+    <div id="npcGoalSettings" class="npc-goal-settings" hidden>
+      <label class="npc-goal-field"><span>主力兵種</span><select id="npcGoalUnit"></select></label>
+      <label class="npc-goal-field"><span>主力兵種數量佔比（%）</span>
+        <input id="npcGoalShare" type="number" min="10" max="95" step="5" value="70" inputmode="numeric">
+      </label>
+    </div>
+  </div>
+  <div class="npc-goal-hint" id="npcGoalHint">沿用原本的同步完成時間演算法，優先降低資源剩餘並平衡各生產線完成時間。</div>
 </section>
 <section class="card">
 <button id="calc">開始計算</button>
@@ -4187,6 +4205,7 @@ function render(){
   sortNpcUnitRows();
   $("#status").textContent="";
   $("#result").innerHTML="";
+  updateNpcGoalControls();
 }
 
 function sortNpcUnitRows(){
@@ -4195,6 +4214,7 @@ function sortNpcUnitRows(){
   [...rowsBox.querySelectorAll(".unitrow")]
     .sort((a,b)=>Number(b.querySelector(".check").checked)-Number(a.querySelector(".check").checked))
     .forEach(row=>rowsBox.appendChild(row));
+  updateNpcGoalControls();
 }
 
 function read(){
@@ -4206,7 +4226,8 @@ function read(){
       w:+r.querySelector(".w").value,
       c:+r.querySelector(".c").value,
       i:+r.querySelector(".i").value,
-      t:+r.querySelector(".t").value
+      t:+r.querySelector(".t").value,
+      g:Number(TRIBES[$("#tribe").value]?.units.find(u=>u.k===r.dataset.k)?.g)||0
     }));
 }
 
@@ -4344,9 +4365,12 @@ function solve(){
   if(!Number.isFinite(G)||G<0||[W,C,I].some(x=>!Number.isFinite(x)||x<0)||U.length<1)
     throw Error("請至少勾選一條生產線，並確認資源資料。");
 
+  const goalMode=$("#npcGoalMode")?.value||"balanced";
   let best=null;
 
-  function test(cnt){
+  // 共用候選評估：沿用原 NPC 米需求與剩餘資源分配方式。
+  function evaluate(cnt){
+    if(!Array.isArray(cnt)||cnt.length!==U.length||cnt.some(n=>!Number.isFinite(n)||n<0))return null;
     const req=[0,0,0],times=[];
     cnt.forEach((n,j)=>{
       req[0]+=n*U[j].w;
@@ -4354,54 +4378,43 @@ function solve(){
       req[2]+=n*U[j].i;
       times.push(n*U[j].t);
     });
-
-    const deficits=[
-      Math.max(0,req[0]-W),
-      Math.max(0,req[1]-C),
-      Math.max(0,req[2]-I)
-    ];
+    const deficits=[Math.max(0,req[0]-W),Math.max(0,req[1]-C),Math.max(0,req[2]-I)];
     const minNpc=deficits[0]+deficits[1]+deficits[2];
-    if(minNpc>G)return;
+    if(minNpc>G)return null;
 
     let extra=G-minNpc;
     const npc=deficits.slice();
-
-    // 把剩餘 NPC 米盡量配置到最終剩餘資源最低的項目。
+    // 把剩餘 NPC 米配置到目前最少的最終資源項目。
     while(extra>0){
       let j=0;
-      const rem=[
-        W+npc[0]-req[0],
-        C+npc[1]-req[1],
-        I+npc[2]-req[2]
-      ];
+      const rem=[W+npc[0]-req[0],C+npc[1]-req[1],I+npc[2]-req[2]];
       if(rem[1]<rem[j])j=1;
       if(rem[2]<rem[j])j=2;
       const add=Math.min(extra,Math.max(1,Math.ceil(extra/3)));
       npc[j]+=add;
       extra-=add;
     }
+    const rem=[W+npc[0]-req[0],C+npc[1]-req[1],I+npc[2]-req[2]];
+    return {
+      cnt:[...cnt],req,npc,times,rem,
+      leftover:rem[0]+rem[1]+rem[2],
+      spread:Math.max(...times)-Math.min(...times),
+      totalTime:times.reduce((a,b)=>a+b,0),
+      totalUnits:cnt.reduce((a,b)=>a+b,0)
+    };
+  }
 
-    const rem=[
-      W+npc[0]-req[0],
-      C+npc[1]-req[1],
-      I+npc[2]-req[2]
-    ];
-    const leftover=rem[0]+rem[1]+rem[2];
-    const spread=Math.max(...times)-Math.min(...times);
-    const totalTime=times.reduce((a,b)=>a+b,0);
-
-    const score=[leftover,spread,-totalTime];
-    let better=false;
-    if(!best)better=true;
-    else{
+  function test(cnt){
+    const candidate=evaluate(cnt);
+    if(!candidate)return;
+    const score=[candidate.leftover,candidate.spread,-candidate.totalTime];
+    let better=!best;
+    if(best){
       for(let k=0;k<score.length;k++){
-        if(score[k]!==best.score[k]){
-          better=score[k]<best.score[k];
-          break;
-        }
+        if(score[k]!==best.score[k]){better=score[k]<best.score[k];break;}
       }
     }
-    if(better)best={score,cnt:[...cnt],req,npc,times,rem};
+    if(better)best={...candidate,score};
   }
 
   function near(target){
@@ -4418,46 +4431,86 @@ function solve(){
     rec(0,[]);
   }
 
-  const totalPool=Math.max(0,G+W+C+I);
-  const maxCommonTime=Math.max(60,Math.min(...U.map(u=>{
-    const maxN=Math.floor(totalPool/(u.w+u.c+u.i));
-    return Math.max(60,maxN*u.t);
-  })));
+  let goalSummary="均衡完成時間：沿用原本演算法，優先降低剩餘資源並縮小生產線完成時間差。";
+  if(goalMode==="ratio"){
+    if(U.length<2)throw Error("指定比例模式至少需要勾選兩種兵種；只有一種兵種時請使用均衡完成時間模式。");
+    const primaryKey=$("#npcGoalUnit")?.value;
+    const primaryIndex=U.findIndex(u=>u.k===primaryKey);
+    if(primaryIndex<0)throw Error("請選擇有效的主力兵種。");
+    const shareRaw=Number($("#npcGoalShare")?.value||70);
+    if(!Number.isFinite(shareRaw))throw Error("請輸入主力兵種數量佔比。");
+    const share=Math.max(10,Math.min(95,shareRaw));
+    $("#npcGoalShare").value=String(share);
+    const otherIndexes=U.map((u,i)=>i).filter(i=>i!==primaryIndex);
 
-  if(U.length===1){
-    const u=U[0];
-    let lo=0,hi=Math.max(0,Math.floor(totalPool/(u.w+u.c+u.i)));
+    // 依總兵數 N 建立固定數量比例：主力佔 share%，其餘已選兵種平均分配剩餘數量。
+    // 其他兵種分配採單調遞增的整數配置，確保二分搜尋的可行性判斷穩定。
+    function countsForTotal(total){
+      const counts=Array(U.length).fill(0);
+      const primaryCount=Math.floor(total*share/100);
+      counts[primaryIndex]=primaryCount;
+      const remainder=total-primaryCount;
+      const base=Math.floor(remainder/otherIndexes.length);
+      const extra=remainder%otherIndexes.length;
+      otherIndexes.forEach((idx,k)=>counts[idx]=base+(k<extra?1:0));
+      return counts;
+    }
+
+    const totalPool=G+W+C+I;
+    const minUnitCost=Math.min(...U.map(u=>u.w+u.c+u.i));
+    let lo=0,hi=Math.max(0,Math.floor(totalPool/Math.max(1,minUnitCost))+1);
     while(lo<hi){
       const mid=Math.ceil((lo+hi)/2);
-      const dw=Math.max(0,mid*u.w-W);
-      const dc=Math.max(0,mid*u.c-C);
-      const di=Math.max(0,mid*u.i-I);
-      if(dw+dc+di<=G)lo=mid;
+      if(mid>0&&evaluate(countsForTotal(mid)))lo=mid;
       else hi=mid-1;
     }
-    if(lo<1)throw Error("目前資源＋NPC 米不足以生產 1 隻所選兵種。");
-    test([lo]);
+    if(lo<1)throw Error("目前資源與 NPC 米不足以依指定比例生產 1 隻以上兵種。");
+    best=evaluate(countsForTotal(lo));
+    if(!best)throw Error("找不到符合指定比例的可行生產組合。");
+    best.score=[-best.totalUnits,best.leftover];
+    goalSummary=`指定比例最佳化：${U[primaryIndex].n} 約佔 ${share}% 數量；其餘 ${otherIndexes.length} 種已選兵種平均分配剩餘 ${100-share}%，在目前資源與 NPC 米預算內最大化總兵數。`;
   }else{
-    const step=30;
-    for(let t=60;t<=maxCommonTime;t+=step)near(t);
-    if(!best)throw Error("目前資源＋NPC 米不足以啟動目前勾選的生產線。");
+    const totalPool=Math.max(0,G+W+C+I);
+    const maxCommonTime=Math.max(60,Math.min(...U.map(u=>{
+      const maxN=Math.floor(totalPool/(u.w+u.c+u.i));
+      return Math.max(60,maxN*u.t);
+    })));
 
-    const center=Math.round(best.times.reduce((a,b)=>a+b,0)/best.times.length);
-    const fineStart=Math.max(60,center-300);
-    const fineEnd=Math.min(maxCommonTime,center+300);
-    for(let t=fineStart;t<=fineEnd;t++)near(t);
+    if(U.length===1){
+      const u=U[0];
+      let lo=0,hi=Math.max(0,Math.floor(totalPool/(u.w+u.c+u.i)));
+      while(lo<hi){
+        const mid=Math.ceil((lo+hi)/2);
+        const dw=Math.max(0,mid*u.w-W);
+        const dc=Math.max(0,mid*u.c-C);
+        const di=Math.max(0,mid*u.i-I);
+        if(dw+dc+di<=G)lo=mid;
+        else hi=mid-1;
+      }
+      if(lo<1)throw Error("目前資源＋NPC 米不足以生產 1 隻所選兵種。");
+      test([lo]);
+    }else{
+      const step=30;
+      for(let t=60;t<=maxCommonTime;t+=step)near(t);
+      if(!best)throw Error("目前資源＋NPC 米不足以啟動目前勾選的生產線。");
+      const center=Math.round(best.times.reduce((a,b)=>a+b,0)/best.times.length);
+      const fineStart=Math.max(60,center-300);
+      const fineEnd=Math.min(maxCommonTime,center+300);
+      for(let t=fineStart;t<=fineEnd;t++)near(t);
+    }
   }
 
-  const npc=best.npc;
   const rows=U.map((u,j)=>({
-    n:u.n,cnt:best.cnt[j],time:best.times[j],
-    w:best.cnt[j]*u.w,c:best.cnt[j]*u.c,i:best.cnt[j]*u.i
+    k:u.k,n:u.n,cnt:best.cnt[j],time:best.times[j],
+    w:best.cnt[j]*u.w,c:best.cnt[j]*u.c,i:best.cnt[j]*u.i,g:best.cnt[j]*u.g
   }));
+  const npc=best.npc;
   const final=best.rem;
   const npcTotal=npc[0]+npc[1]+npc[2];
+  const totalCrop=rows.reduce((sum,r)=>sum+r.g,0);
 
   $("#result").innerHTML=`
-  <section class="card"><div class="title">④ NPC 分配</div>
+  <section class="card"><div class="title">⑤ NPC 分配</div>
   <div class="metricgrid">
   <div class="metric"><div class="k">木頭</div><div class="v">${fmt(npc[0])}</div></div>
   <div class="metric"><div class="k">泥磚</div><div class="v">${fmt(npc[1])}</div></div>
@@ -4465,20 +4518,40 @@ function solve(){
   <div class="metric"><div class="k">NPC 米使用</div><div class="v">${fmt(npcTotal)}</div></div>
   </div></section>
 
-  <section class="card"><div class="title">⑤ 生產結果</div>
-  <div class="scroll"><table><thead><tr><th>兵種</th><th>數量</th><th>完成</th><th>木</th><th>泥</th><th>鐵</th></tr></thead>
-  <tbody>${rows.map(r=>`<tr><td><b>${r.n}</b></td><td>${fmt(r.cnt)}</td><td class="ok">${tm(r.time)}</td><td>${fmt(r.w)}</td><td>${fmt(r.c)}</td><td>${fmt(r.i)}</td></tr>`).join("")}</tbody></table></div>
-  <p class="small">完成時間最大差：<b>${tm(Math.max(...best.times)-Math.min(...best.times))}</b></p></section>
+  <section class="card"><div class="title">⑥ 生產結果</div>
+  <div class="scroll"><table><thead><tr><th>兵種</th><th>數量</th><th>完成</th><th>木</th><th>泥</th><th>鐵</th><th>糧</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td><b>${r.n}</b></td><td>${fmt(r.cnt)}</td><td class="ok">${tm(r.time)}</td><td>${fmt(r.w)}</td><td>${fmt(r.c)}</td><td>${fmt(r.i)}</td><td>${fmt(r.g)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="small">完成時間最大差：<b>${tm(Math.max(...best.times)-Math.min(...best.times))}</b> · 本次糧食需求：<b>${fmt(totalCrop)}</b></p>
+  <div class="npc-goal-summary">${goalSummary}</div>
+  <button class="npc-transfer-button" id="npcSendToTraining" type="button">↗ 帶入兵力訓練計畫</button>
+  </section>
 
-  <section class="card"><div class="title">⑥ 最後資源</div>
+  <section class="card"><div class="title">⑦ 最後資源</div>
   <div class="scroll"><table><thead><tr><th>資源</th><th>原本</th><th>NPC換入</th><th>生產消耗</th><th>最後剩餘</th></tr></thead>
   <tbody>${["木頭","泥磚","鐵"].map((n,j)=>`<tr><td>${n}</td><td>${fmt([W,C,I][j])}</td><td>${fmt(npc[j])}</td><td>${fmt(best.req[j])}</td><td><b>${fmt(final[j])}</b></td></tr>`).join("")}</tbody></table></div>
-  <p class="small">本次使用 ${U.length} 條生產線；NPC 米 ${npcTotal===G?"已全部用完":"未全部用完"}。</p></section>`;
+  <p class="small">本次使用 ${U.length} 條生產線；NPC 米 ${npcTotal===G?"已全部用完":"未全部用完"}。糧食成本會在兵力訓練模式中另外扣抵，避免與 NPC 米混算。</p></section>`;
+
+  $("#npcSendToTraining")?.addEventListener("click",()=>{
+    const payload={
+      tribe:$("#tribe").value,
+      units:rows.map((r,j)=>({unit:r.k,qty:r.cnt,costs:{w:U[j].w,c:U[j].c,i:U[j].i,g:U[j].g}})),
+      available:{
+        w:W+npc[0],c:C+npc[1],i:I+npc[2]
+      },
+      note:`已帶入 NPC 交換後的木／泥／鐵庫存；糧食沿用兵力訓練器原有庫存，避免把 NPC 米預算與訓練糧食混算。`
+    };
+    if(typeof window.__travianImportNpcPlan!=="function"){
+      alert("兵力訓練模組尚未準備完成，請重新整理頁面後再試。");
+      return;
+    }
+    window.__travianImportNpcPlan(payload);
+  });
 
   saveNpcHistory({
     time:new Date().toLocaleString("zh-TW",{hour12:false}),
     tribe:$("#tribe").value,
     tribeName:TRIBES[$("#tribe").value]?.name||$("#tribe").value,
+    goalMode,goalSummary,
     input:{g:G,w:W,c:C,i:I},
     npc:[...npc],
     units:rows.map((r,j)=>({k:U[j].k,n:r.n,cnt:r.cnt,time:r.time,w:U[j].w,c:U[j].c,i:U[j].i,t:U[j].t}))
@@ -4488,6 +4561,38 @@ function solve(){
     tribe:$("#tribe").value,g:G,w:W,c:C,i:I
   }));
 }
+
+function updateNpcGoalControls(){
+  const select=$("#npcGoalUnit");
+  const settings=$("#npcGoalSettings");
+  const mode=$("#npcGoalMode")?.value||"balanced";
+  if(!select||!settings)return;
+  const chosen=read();
+  const previous=select.value;
+  select.innerHTML=chosen.map(u=>`<option value="${u.k}">${u.n}</option>`).join("");
+  if(chosen.some(u=>u.k===previous))select.value=previous;
+  else if(chosen.length)select.value=chosen[0].k;
+  settings.hidden=mode!=="ratio";
+  const hint=$("#npcGoalHint");
+  if(hint){
+    if(mode==="ratio"){
+      hint.textContent=chosen.length<2
+        ?"指定比例需要至少勾選兩種兵種。主力兵種依設定比例配置，其餘已選兵種平均分配剩餘數量。"
+        :`主力兵種佔總數量設定比例；其他 ${chosen.length-1} 種已選兵種平均分配剩餘數量，再搜尋可生產的最大總兵數。此模式以木／泥／鐵及 NPC 米預算最佳化；糧食需求由訓練器另行檢查。`;
+    }else{
+      hint.textContent="沿用原本的同步完成時間演算法，優先降低資源剩餘並平衡各生產線完成時間。";
+    }
+  }
+  if($("#npcGoalShare"))$("#npcGoalShare").disabled=chosen.length<2;
+}
+
+$("#npcGoalMode")?.addEventListener("change",updateNpcGoalControls);
+$("#npcGoalUnit")?.addEventListener("change",updateNpcGoalControls);
+$("#npcGoalShare")?.addEventListener("change",()=>{
+  const el=$("#npcGoalShare");
+  el.value=String(Math.max(10,Math.min(95,Math.round(Number(el.value)||70))));
+  updateNpcGoalControls();
+});
 
 $("#npcSelectAll")?.addEventListener("click",()=>{
   document.querySelectorAll("#units .unitrow .check").forEach(cb=>cb.checked=true);
@@ -5662,7 +5767,7 @@ try{
 <div class="tool-page" id="enemyPage">
 <section class="card">
 <div class="title">🎯 敵村人口監控</div>
-<div class="small" style="margin:-4px 0 10px;color:#667085">把 Travian 村莊資訊整段貼進來，系統會自動抓取需要的情報並建立／更新紀錄。</div>
+<div class="small" style="margin:-4px 0 10px;color:#667085">可直接貼上完整 Travian 村莊頁面，系統會自動忽略導覽、側欄與自己的村莊清單，只記錄目標村莊。</div>
 <textarea id="enemyPaste" placeholder="把 Travian 村莊資訊貼在這裡…" style="width:100%;min-height:110px;resize:vertical;padding:12px;border:2px dashed #41627f;border-radius:14px;background:#0f161e;color:inherit;line-height:1.5"></textarea>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
 <button id="enemyParse" style="flex:1;min-width:180px" type="button">📋 解析並記錄</button>
@@ -5685,7 +5790,7 @@ try{
 <div id="enemyList"></div>
 </section>
 </div>
-<div class="tool-page" id="trainingPage">
+<div class="resource-training-panel" id="trainingPage">
 <section class="card">
 <div class="title">🪖 兵力訓練計算機</div>
 <div class="small" style="margin:-4px 0 10px;color:#667085">可一次加入多種兵種，輸入各自數量後會自動即時更新四種資源總需求。</div>
@@ -5696,10 +5801,10 @@ try{
     <button type="button" class="secondary train-stock-clear" id="trainStockClear">清空</button>
   </div>
   <div class="train-stock-grid">
-    <label class="train-stock-field"><span>🌲 木材</span><input id="trainStockWood" type="number" min="0" step="1" inputmode="numeric" placeholder="目前木材" value="0"></label>
-    <label class="train-stock-field"><span>🧱 泥磚</span><input id="trainStockClay" type="number" min="0" step="1" inputmode="numeric" placeholder="目前泥磚" value="0"></label>
-    <label class="train-stock-field"><span>⛓️ 鐵</span><input id="trainStockIron" type="number" min="0" step="1" inputmode="numeric" placeholder="目前鐵" value="0"></label>
-    <label class="train-stock-field"><span>🌾 糧食</span><input id="trainStockCrop" type="number" min="0" step="1" inputmode="numeric" placeholder="目前糧食" value="0"></label>
+    <label class="train-stock-field"><span><svg class="tt-resource-glyph tt-resource-wood" viewBox="0 0 36 36" aria-hidden="true"><path d="m5 11 17-7 9 5-17 7-9-5Z" fill="#9c7046" stroke="#e0b784" stroke-width="1.2"/><path d="m5 11 0 8 9 5 0-8-9-5Z" fill="#684a36" stroke="#c99b67" stroke-width="1.1"/><path d="m14 16 17-7v8l-17 7v-8Z" fill="#805b3d" stroke="#d2a16a" stroke-width="1.1"/><ellipse cx="22" cy="9" rx="4.2" ry="2.2" transform="rotate(-22 22 9)" fill="#c99b67" stroke="#f0d0a0" stroke-width="1"/><path d="M20 9c1.5-1.5 3.4-1.8 4.8-1" fill="none" stroke="#765034" stroke-width=".9"/><path d="m7 21 8 4 15-6v5l-15 7-8-5v-5Z" fill="#523e31" stroke="#b88959" stroke-width="1.1"/><ellipse cx="15" cy="26" rx="3.7" ry="2.2" fill="#bd8d5b" stroke="#e4bb86" stroke-width="1"/></svg> 木材</span><input id="trainStockWood" type="number" min="0" step="1" inputmode="numeric" placeholder="目前木材" value="0"></label>
+    <label class="train-stock-field"><span><svg class="tt-resource-glyph tt-resource-clay" viewBox="0 0 36 36" aria-hidden="true"><path d="m4 12 9-5 9 5-9 5-9-5Z" fill="#b86d4d" stroke="#f0a47b" stroke-width="1.1"/><path d="M4 12v6l9 5v-6l-9-5Z" fill="#874a38" stroke="#d98762" stroke-width="1.1"/><path d="m13 17 9-5v6l-9 5v-6Z" fill="#a75d43" stroke="#e7956e" stroke-width="1.1"/><path d="m17 22 8-4 8 4-8 5-8-5Z" fill="#c47a56" stroke="#f0aa80" stroke-width="1.1"/><path d="M17 22v6l8 5v-6l-8-5Z" fill="#8e503b" stroke="#d98762" stroke-width="1.1"/><path d="m25 27 8-5v6l-8 5v-6Z" fill="#a96044" stroke="#e49a70" stroke-width="1.1"/><path d="m5 25 8-4 8 4-8 5-8-5Z" fill="#b76a4b" stroke="#e99b73" stroke-width="1.1"/></svg> 泥磚</span><input id="trainStockClay" type="number" min="0" step="1" inputmode="numeric" placeholder="目前泥磚" value="0"></label>
+    <label class="train-stock-field"><span><svg class="tt-resource-glyph tt-resource-iron" viewBox="0 0 36 36" aria-hidden="true"><path d="m5 20 6-11 8-4 7 7-2 11-10 8-8-4-1-7Z" fill="#516a80" stroke="#a8c7dc" stroke-width="1.2" stroke-linejoin="round"/><path d="m11 9 8-4 2 10-10 5-6 0 6-11Z" fill="#a8c0d0" stroke="#e2f5ff" stroke-width=".9"/><path d="m21 15 5-3-2 11-10 8 1-11 6-5Z" fill="#344c63" stroke="#7fa8c2" stroke-width="1"/><path d="m5 20 6 0 4 10-8-4-2-6Z" fill="#263d52" stroke="#7597ad" stroke-width="1"/></svg> 鐵</span><input id="trainStockIron" type="number" min="0" step="1" inputmode="numeric" placeholder="目前鐵" value="0"></label>
+    <label class="train-stock-field"><span><svg class="tt-resource-glyph tt-resource-grain" viewBox="0 0 36 36" aria-hidden="true"><path d="M10 31C15 23 20 15 25 5M13 26l-6-3m9-2-6-3m10-2-6-4m10-1-5-4" fill="none" stroke="#e8bd62" stroke-width="2.2" stroke-linecap="round"/><path d="M23 9c-4 0-6-2-6-5 4 0 6 2 6 5Zm-3 5c-4 0-6-2-6-5 4 0 6 2 6 5Zm-4 6c-4 0-6-2-6-5 4 0 6 2 6 5Zm9-11c0-4 2-6 5-7 0 4-2 6-5 7Zm-3 6c0-4 2-6 5-7 0 4-2 6-5 7Z" fill="#c99743" stroke="#f5d98f" stroke-width=".8" stroke-linejoin="round"/></svg> 糧食</span><input id="trainStockCrop" type="number" min="0" step="1" inputmode="numeric" placeholder="目前糧食" value="0"></label>
   </div>
   <div class="train-stock-hint">資源數量會保存在這台裝置，下次開啟仍會保留；可隨時修改或清空。</div>
 </div>
@@ -5724,13 +5829,29 @@ try{
 <div id="trainResult"></div>
 </div>
 <script>
-// ==================== V167 敵村人口監控：同一玩家集中管理多村 ====================
+// ==================== V504 敵村人口監控：完整頁面貼上與欄位擷取 ====================
 (function(){
   const KEY='travianEnemyPopulationV99';
   const $=id=>document.getElementById(id);
   const paste=$('enemyPaste'), parseBtn=$('enemyParse'), clearBtn=$('enemyClearPaste');
   const list=$('enemyList'), overview=$('enemyOverview'), status=$('enemyStatus'), preview=$('enemyParsedPreview');
   if(!paste||!parseBtn||!clearBtn||!list||!overview)return;
+  // V503：點擊總表中的玩家名稱，跳到該玩家對應村莊的詳細紀錄並展開人口歷史。
+  overview.addEventListener('click',event=>{
+    const trigger=event.target.closest('[data-enemy-jump]');
+    if(!trigger)return;
+    const idx=Number(trigger.dataset.enemyJump);
+    if(!Number.isInteger(idx)||idx<0)return;
+    const target=list.querySelector(`[data-enemy-village-record="${idx}"]`);
+    if(!target)return;
+    const historyButton=target.querySelector(`[data-view="${idx}"]`);
+    const historyBox=document.getElementById('enemyHist_'+idx);
+    if(historyButton&&historyBox&&historyBox.style.display==='none')historyButton.click();
+    target.classList.remove('enemy-jump-highlight');
+    target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+    target.classList.add('enemy-jump-highlight');
+    window.setTimeout(()=>target.classList.remove('enemy-jump-highlight'),1900);
+  });
   let data=[];
   try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[];}catch(e){data=[];}
   if(!data.length){for(const legacyKey of ['travianEnemyPopulationV98','travianEnemyPopulationV97','travianEnemyPopulationV96','travianEnemyPopulationV92']){try{const legacy=JSON.parse(localStorage.getItem(legacyKey)||'[]');if(Array.isArray(legacy)&&legacy.length){data=legacy;break;}}catch(e){}}}
@@ -5747,13 +5868,31 @@ try{
     const headingMatches=[...raw.matchAll(/(?:^|\n)\s*#\s*([^\n]+)$/gm)];
     let blocks=[];
     if(headingMatches.length){
+      // 精簡／Markdown 多村格式：沿用原本以 # 村名切分的方式。
       for(let i=0;i<headingMatches.length;i++){
         const start=headingMatches[i].index+(headingMatches[i][0].startsWith('\n')?1:0);
         const end=i+1<headingMatches.length?headingMatches[i+1].index:raw.length;
         blocks.push(raw.slice(start,end));
       }
     }else{
-      blocks=[raw];
+      // V504：完整 Travian 頁面貼上支援。
+      // 以「村名 (x|y)」作為實際村莊頁的起點，不把 Privacy settings／導覽列當村名。
+      const sourceLines=raw.split('\n');
+      const villageHeaderRe=/^\s*.+?\s*[（(]\s*[−﹣－–—-]?\d+\s*[|｜]\s*[−﹣－–—-]?\d+\s*[）)]\s*$/;
+      const headerIndex=sourceLines.findIndex(line=>villageHeaderRe.test(clean(line)));
+      if(headerIndex>=0){
+        const pageLines=[];
+        for(let i=headerIndex;i<sourceLines.length;i++){
+          const line=clean(sourceLines[i]).replace(/[：:]$/,'').trim();
+          // 村莊基本資料到「報告／附近情勢」為止；後面的側欄、玩家個人資料、自己村莊清單及頁尾一律排除。
+          if(i>headerIndex && /^(報告|附近的情勢|附近情勢|附近情況|Nearby situations?|Reports?|Player profile|玩家檔案|村莊群組|任務概覽|連結列表)$/i.test(line)) break;
+          pageLines.push(sourceLines[i]);
+        }
+        blocks=[pageLines.join('\n')];
+      }else{
+        // 舊版寬鬆模式：保留只貼欄位文字的精簡格式相容性。
+        blocks=[raw];
+      }
     }
 
     const cleanField=x=>clean(x)
@@ -5770,13 +5909,14 @@ try{
     for(const block0 of blocks){
       const block=normalizeBlock(block0);
       let heading=(block.match(/^#\s*(.+)$/m)||[])[1]||'';
-      heading=cleanField(heading).replace(/[−﹣－–—]/g,'-');
 
-      // 若標題被 Travian 複製流程吃掉，從整段文字第一個有效行補抓村名。
+      // 若標題被 Travian 複製流程吃掉，從完整頁面切出的第一個有效行補抓村名。
       if(!heading){
         const first=block.split('\n').map(x=>clean(x).trim()).find(x=>x && !/^(派遣部隊|派遣商人|加入掠奪清單|資源分配|種族|公會|持有人|人口|距離)/.test(x));
-        if(first && !/^(中心地圖|顯示村莊報告)$/.test(first)) heading=first;
+        if(first && !/^(中心地圖|顯示村莊報告|Privacy settings)$/i.test(first)) heading=first;
       }
+      // Unicode 負號在部分 Travian 貼上內容中不是 ASCII hyphen，統一後再解析座標。
+      heading=cleanField(heading).replace(/[−﹣－–—]/g,'-');
 
       let village=heading, coords='';
       const cm=heading.match(/\(\s*(-?\d+)\s*[|｜]\s*(-?\d+)\s*\)\s*$/);
@@ -5790,7 +5930,7 @@ try{
       const player=get(block,'持有人');
       const popm=block.match(/(?:^|\n)\s*人口\s*[:：]\s*(?:\*\*\s*)?([0-9][0-9,]*)/i);
       const population=popm?parseInt(popm[1].replace(/,/g,''),10):NaN;
-      const distm=block.match(/距離\s*[:：]\s*(?:\*\*\s*)?([0-9.]+)\s*資源田/i);
+      const distm=block.match(/距離\s*[:：]?\s*(?:\*\*\s*)?([0-9.]+)\s*資源田/i);
       const distance=distm?Number(distm[1]):null;
       const vidm=block.match(/report\/overview\?villageId=(\d+)/i);
       const villageId=vidm?vidm[1]:'';
@@ -5833,11 +5973,11 @@ try{
   function statusInfo(v){const s=stats(v);if(s.d1>=50||s.d7>=100)return['🔴 高速成長','red'];if(s.d1>=25||s.d7>=50)return['🟡 發展加速','yellow'];if(s.d1<0)return['🔵 人口下降','blue'];return['🟢 正常',''];}
   function renderOverview(){
     if(!data.length){overview.innerHTML='<div class="enemy-empty">目前還沒有監控資料。把 Travian 村莊資訊貼上並解析即可。</div>';return;}
-    const rows=data.map(v=>({v,s:stats(v),si:statusInfo(v)})).sort((a,b)=>b.s.d1-a.s.d1);
+    const rows=data.map((v,idx)=>({v,s:stats(v),si:statusInfo(v),idx})).sort((a,b)=>b.s.d1-a.s.d1);
     overview.innerHTML=`<div class="enemy-summary-wrap"><table class="enemy-summary-table"><thead><tr><th>玩家</th><th>村莊</th><th>人口</th><th>24h</th><th>3日</th><th>7日</th><th>狀態</th></tr></thead><tbody>${rows.map(x=>{
       const d=(n)=>`${n>=0?'▲':'▼'} ${fmt(Math.abs(n))}`;
       const cls=(n)=>n>0?'enemy-up':n<0?'enemy-down':'';
-      return `<tr><td>${esc(x.v.player)}</td><td>${esc(x.v.village)}</td><td><b>${fmt(x.s.cur)}</b></td><td class="${cls(x.s.d1)}">${d(x.s.d1)}</td><td class="${cls(x.s.d3)}">${d(x.s.d3)}</td><td class="${cls(x.s.d7)}">${d(x.s.d7)}</td><td>${x.si[0]}</td></tr>`;
+      return `<tr><td><button type="button" class="enemy-player-jump" data-enemy-jump="${x.idx}" title="跳至此玩家的村莊紀錄並展開人口歷史">${esc(x.v.player)} <span aria-hidden="true">↘</span></button></td><td>${esc(x.v.village)}</td><td><b>${fmt(x.s.cur)}</b></td><td class="${cls(x.s.d1)}">${d(x.s.d1)}</td><td class="${cls(x.s.d3)}">${d(x.s.d3)}</td><td class="${cls(x.s.d7)}">${d(x.s.d7)}</td><td>${x.si[0]}</td></tr>`;
     }).join('')}</tbody></table></div><div class="small" style="margin-top:7px;color:#667085">共 ${rows.length} 座村莊｜24h 變化由新到舊排序</div>`;
   }
   function renderList(){
@@ -5863,7 +6003,7 @@ try{
         <div class="enemy-rank" style="margin-top:10px"><b>🏰 村莊</b></div>
         ${g.villages.map(({v,idx})=>{
           const s=stats(v),si=statusInfo(v),last=v.history?.[v.history.length-1];
-          return `<div class="enemy-card" style="margin-top:8px;background:transparent">
+          return `<div class="enemy-card enemy-village-jump-target" data-enemy-village-record="${idx}" style="margin-top:8px;background:transparent">
             <div class="enemy-head"><div><div class="enemy-name">🏰 ${esc(v.village)} ${v.role?'｜'+esc(v.role):''}</div>
             <div class="enemy-meta">${esc([v.coords,v.tribe,v.alliance,v.distance!=null?'距離 '+v.distance:v.resourceRatio?'資源 '+v.resourceRatio:''].filter(Boolean).join('｜'))}${last?'｜最後更新 '+new Date(last.ts).toLocaleString('zh-TW',{hour12:false}):''}</div></div>
             <div class="${si[1]==='red'?'enemy-down':si[1]==='blue'?'enemy-up':'enemy-flat'}"><b>${si[0]}</b></div></div>
@@ -5942,6 +6082,9 @@ try{
     const div=document.createElement('div');
     div.className='train-unit-card train-multi-row';
     div.dataset.id=id;
+    if(data.costs&&typeof data.costs==='object'){
+      try{div.dataset.costs=JSON.stringify({w:Number(data.costs.w),c:Number(data.costs.c),i:Number(data.costs.i),g:Number(data.costs.g)});}catch(e){}
+    }
     div.innerHTML=`
       <div class="train-grid">
         <div class="train-field">
@@ -5969,9 +6112,10 @@ try{
     const unitEl=div.querySelector('.train-unit');
     tribeEl.addEventListener('change',()=>{
       unitEl.innerHTML=unitOptions(tribeEl.value);
-      // 變更兵種只修改輸入內容，等按下「計算總資源」才更新結果。
+      delete div.dataset.costs;
+      // 變更部族或兵種後改用 TRIBES 原始成本。
     });
-    unitEl.addEventListener('change',()=>{});
+    unitEl.addEventListener('change',()=>{delete div.dataset.costs;});
     div.querySelector('.train-count').addEventListener('input',()=>{});
     div.querySelectorAll('.train-qty-preset').forEach(btn=>{
       btn.addEventListener('click',()=>{
@@ -5999,7 +6143,14 @@ try{
       const tribe=row.querySelector('.train-tribe').value;
       const key=row.querySelector('.train-unit').value;
       const qty=Math.floor(Number(row.querySelector('.train-count').value)||0);
-      const u=unitsFor(tribe).find(x=>x.k===key);
+      const base=unitsFor(tribe).find(x=>x.k===key);
+      let u=base;
+      if(base&&row.dataset.costs){
+        try{
+          const costs=JSON.parse(row.dataset.costs);
+          if(['w','c','i','g'].every(k=>Number.isFinite(Number(costs[k]))&&Number(costs[k])>=0))u={...base,...costs};
+        }catch(e){}
+      }
       return {tribe,key,qty,u};
     }).filter(x=>x.u&&x.qty>0);
   }
@@ -6052,7 +6203,7 @@ try{
 
   function saveCurrentTemplate(){
     const name=(templateNameEl?.value||'').trim();
-    const rows=readRows().map(x=>({tribe:x.tribe,unit:x.key,qty:x.qty}));
+    const rows=readRows().map(x=>({tribe:x.tribe,unit:x.key,qty:x.qty,costs:{w:x.u.w,c:x.u.c,i:x.u.i,g:x.u.g}}));
     if(!name){templateNameEl?.focus();templateNameEl?.setCustomValidity('請先輸入模板名稱');templateNameEl?.reportValidity();return;}
     templateNameEl.setCustomValidity('');
     if(!rows.length){alert('請先設定至少一組兵種與生產數量，再儲存模板。');return;}
@@ -6078,7 +6229,7 @@ try{
       const units=unitsFor(r.tribe);
       const unit=units.some(u=>u.k===r.unit)?r.unit:units[0]?.k;
       if(!unit)return;
-      addRow({tribe:r.tribe,unit,qty:Math.max(0,Math.floor(Number(r.qty)||0))||''});
+      addRow({tribe:r.tribe,unit,qty:Math.max(0,Math.floor(Number(r.qty)||0))||'',costs:r.costs});
       restored++;
     });
     if(!restored){addRow();return;}
@@ -6282,6 +6433,35 @@ try{
       target.scrollIntoView({behavior:'smooth',block:'start'});
     });
   }
+
+  // V501：接收 NPC 最佳化結果，直接建立兵力訓練計畫。
+  window.__travianImportNpcPlan=function(payload){
+    if(!payload||!Array.isArray(payload.units)||!payload.units.length)return false;
+    const tribe=TRIBES[payload.tribe]?payload.tribe:'germanic';
+    const valid=payload.units.filter(x=>unitsFor(tribe).some(u=>u.k===x.unit)&&Number(x.qty)>0);
+    if(!valid.length){alert('NPC 計畫中沒有可帶入的有效兵種。');return false;}
+    rowsEl.innerHTML='';
+    valid.forEach(x=>addRow({tribe,unit:x.unit,qty:Math.max(1,Math.floor(Number(x.qty)||0)),costs:x.costs}));
+
+    const nextStock=payload.available||{};
+    Object.entries(stockInputs).forEach(([k,el])=>{
+      // NPC 只回填木／泥／鐵；訓練糧食保留原本的獨立庫存設定。
+      if(!Object.prototype.hasOwnProperty.call(nextStock,k))return;
+      available[k]=Math.max(0,Math.floor(Number(nextStock[k])||0));
+      if(el)el.value=String(available[k]);
+    });
+    try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
+
+    if(typeof window.__travianSetResourceMode==='function')window.__travianSetResourceMode('training');
+    calculate();
+    if(payload.note){
+      const note=document.createElement('div');
+      note.className='npc-import-note';
+      note.textContent=payload.note+' 系統已將 NPC 交換後庫存帶入，並計算四種資源需求。';
+      resultEl.insertBefore(note,resultEl.firstChild);
+    }
+    return true;
+  };
 
   addBtn.addEventListener('click',()=>addRow());
   calcBtn.addEventListener('click',calculate);
@@ -18001,6 +18181,149 @@ html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-2 .oasi
 }
 html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasis-plan-unit-art img {
   filter:sepia(.12) saturate(1.25) hue-rotate(205deg) brightness(1.18) drop-shadow(0 3px 5px rgba(0,0,0,.38)) !important;
+}
+</style>
+
+
+<style id="v501-resource-army-center-style">
+#npcPage .resource-center-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px;padding:8px;border:1px solid rgba(87,174,215,.42);border-radius:14px;background:linear-gradient(145deg,#0b1b2b,#10283c);box-shadow:inset 0 1px 0 rgba(220,245,255,.05),0 8px 22px rgba(0,0,0,.18)}
+#npcPage .resource-mode-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:58px;padding:10px 12px;border:1px solid rgba(78,143,178,.38);border-radius:11px;background:linear-gradient(145deg,#10243a,#0b1b2b);color:#dcecf7;text-align:left;cursor:pointer;transition:.18s ease}
+#npcPage .resource-mode-btn b{display:block;font-size:13px;font-weight:900;line-height:1.35}
+#npcPage .resource-mode-btn small{display:block;margin-top:3px;color:#85abc2;font-size:10px;letter-spacing:.2px}
+#npcPage .resource-mode-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:9px;background:rgba(70,177,221,.12);border:1px solid rgba(89,193,231,.28);color:#65e7ff;font-size:21px;font-weight:900}
+#npcPage .resource-mode-btn.active{border-color:#55c8eb;background:linear-gradient(145deg,#17445f,#102d45);box-shadow:inset 0 0 0 1px rgba(112,225,255,.12),0 0 15px rgba(63,184,223,.14)}
+#npcPage .resource-mode-btn.active small{color:#b6eaff}
+#npcPage .npc-goal-card{border-color:rgba(83,174,215,.58)!important;background:linear-gradient(145deg,rgba(13,31,48,.98),rgba(9,22,35,.98))!important}
+#npcPage .npc-goal-grid{display:grid;grid-template-columns:1fr;gap:9px}
+#npcPage .npc-goal-settings{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#npcPage .npc-goal-settings[hidden]{display:none!important}
+#npcPage .npc-goal-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:#a9c9dc;font-size:11px;font-weight:800}
+#npcPage .npc-goal-field select,#npcPage .npc-goal-field input{width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid rgba(86,171,209,.48);border-radius:9px;background:#0b1d2d;color:#edf8ff;font-size:13px;font-weight:750}
+#npcPage .npc-goal-hint{margin-top:9px;padding:8px 10px;border-left:2px solid #50c7e8;border-radius:0 8px 8px 0;background:rgba(49,142,184,.10);color:#9bbfd4;font-size:11px;line-height:1.55}
+#npcPage .npc-goal-summary{margin:10px 0;padding:9px 11px;border:1px solid rgba(82,190,223,.35);border-radius:9px;background:rgba(47,139,176,.10);color:#b9ddec;font-size:12px;line-height:1.55}
+#npcPage .npc-transfer-button{width:100%;margin-top:8px;min-height:44px;border:1px solid #61d8f1;border-radius:10px;background:linear-gradient(180deg,#197ca3,#105272);color:#f3fcff;font-weight:900;box-shadow:0 0 13px rgba(73,195,229,.12)}
+#npcPage .npc-transfer-button:active{transform:translateY(1px)}
+#npcPage .resource-training-panel{min-width:0}
+#npcPage .npc-import-note{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(82,201,190,.42);border-radius:10px;background:rgba(37,151,139,.10);color:#b9eee7;font-size:12px;line-height:1.6}
+@media(max-width:560px){
+ #npcPage .resource-center-switch{gap:6px;padding:6px}
+ #npcPage .resource-mode-btn{gap:7px;padding:9px 8px;min-height:60px}
+ #npcPage .resource-mode-btn b{font-size:11px}
+ #npcPage .resource-mode-btn small{font-size:9px}
+ #npcPage .resource-mode-icon{flex-basis:29px;width:29px;height:29px;font-size:18px}
+ #npcPage .npc-goal-settings{grid-template-columns:1fr}
+}
+body.light-mode #npcPage .resource-center-switch{background:linear-gradient(145deg,#eef7fc,#e4f0f8);border-color:#bfd8e8}
+body.light-mode #npcPage .resource-mode-btn{background:linear-gradient(145deg,#fff,#edf6fb);color:#21445b;border-color:#bfd6e5}
+body.light-mode #npcPage .resource-mode-btn small{color:#66869b}
+body.light-mode #npcPage .resource-mode-btn.active{background:linear-gradient(145deg,#d9f3fc,#c5eafa);border-color:#4eafcf}
+body.light-mode #npcPage .npc-goal-card{background:linear-gradient(145deg,#f7fbfe,#edf5fa)!important}
+body.light-mode #npcPage .npc-goal-field{color:#496a80}
+body.light-mode #npcPage .npc-goal-field select,body.light-mode #npcPage .npc-goal-field input{background:#fff;color:#18384e;border-color:#b9d3e2}
+body.light-mode #npcPage .npc-goal-hint{color:#4e7187;background:#e8f5fb}
+body.light-mode #npcPage .npc-goal-summary{color:#315a70;background:#eaf7fb}
+body.light-mode #npcPage .npc-import-note{color:#28665e;background:#e9f8f4}
+</style>
+
+
+<script id="v501-resource-army-center-integration">
+(function(){
+  const page=document.getElementById('npcPage');
+  const training=document.getElementById('trainingPage');
+  if(!page||!training)return;
+
+  // 將原 NPC 頁面內容包進一個模式面板；訓練模組保留原 ID 與所有事件／資料結構。
+  const npcPanel=document.createElement('div');
+  npcPanel.id='resourceNpcPanel';
+  while(page.firstChild)npcPanel.appendChild(page.firstChild);
+
+  const switcher=document.createElement('div');
+  switcher.className='resource-center-switch';
+  switcher.innerHTML=`
+    <button type="button" class="resource-mode-btn active" data-resource-mode="npc">
+      <span class="resource-mode-icon">⇄</span><span><b>NPC 資源最佳化</b><small>Resource Optimization</small></span>
+    </button>
+    <button type="button" class="resource-mode-btn" data-resource-mode="training">
+      <span class="resource-mode-icon">⚔</span><span><b>兵力訓練規劃</b><small>Troop Training Planner</small></span>
+    </button>`;
+
+  page.appendChild(switcher);
+  page.appendChild(npcPanel);
+  page.appendChild(training);
+
+  const MODE_KEY='travian_resource_center_mode_v501';
+  function setMode(mode,remember=true){
+    const next=mode==='training'?'training':'npc';
+    npcPanel.style.display=next==='npc'?'block':'none';
+    training.style.display=next==='training'?'block':'none';
+    switcher.querySelectorAll('.resource-mode-btn').forEach(btn=>{
+      const active=btn.dataset.resourceMode===next;
+      btn.classList.toggle('active',active);
+      btn.setAttribute('aria-pressed',active?'true':'false');
+    });
+    if(remember){try{localStorage.setItem(MODE_KEY,next);}catch(e){}}
+  }
+  window.__travianSetResourceMode=setMode;
+  switcher.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-resource-mode]');
+    if(btn)setMode(btn.dataset.resourceMode);
+  });
+  let saved='npc';
+  try{saved=localStorage.getItem(MODE_KEY)||'npc';}catch(e){}
+  setMode(saved,false);
+})();
+</script>
+
+
+<style id="v502-cybernetic-resource-glyphs">
+/* V502: replace platform emoji with a consistent, crisp SVG resource icon family. */
+html body .tt-resource-glyph{
+  display:inline-block!important;width:32px!important;height:32px!important;
+  flex:0 0 32px!important;vertical-align:middle!important;overflow:visible!important;
+  filter:drop-shadow(0 0 5px rgba(70,190,230,.16))!important;
+}
+html body .resource-field .tt-resource-glyph{margin-right:2px!important}
+html body:not(.light-mode) .train-stock-field > span{
+  display:flex!important;align-items:center!important;gap:7px!important;
+  min-height:24px!important;line-height:1.2!important;
+}
+html body .train-stock-field .tt-resource-glyph{
+  width:21px!important;height:21px!important;flex:0 0 21px!important;
+  filter:drop-shadow(0 0 4px rgba(70,190,230,.14))!important;
+}
+body.light-mode .tt-resource-glyph{filter:drop-shadow(0 1px 2px rgba(20,45,65,.15))!important}
+body.light-mode .resource-field .tt-resource-glyph{width:32px;height:32px}
+</style>
+
+<style id="v503-enemy-overview-player-quick-jump">
+/* V503：玩家人口總表中的名稱是站內跳轉，不會開啟外部網頁。 */
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump{
+  appearance:none!important;-webkit-appearance:none!important;
+  display:inline-flex!important;align-items:center!important;gap:4px!important;
+  max-width:100%!important;padding:2px 0!important;margin:0!important;
+  border:0!important;border-radius:4px!important;background:transparent!important;
+  color:#a9e5ff!important;font:inherit!important;font-weight:850!important;
+  text-align:left!important;white-space:nowrap!important;cursor:pointer!important;
+  box-shadow:none!important;text-decoration:none!important;
+  transition:color .16s ease,text-shadow .16s ease!important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump span{
+  color:#65e7ff!important;font-size:11px!important;opacity:.72!important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:hover{
+  color:#e8f9ff!important;text-decoration:underline!important;
+  text-underline-offset:3px!important;text-shadow:0 0 10px rgba(101,231,255,.42)!important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:focus-visible{
+  outline:2px solid #65e7ff!important;outline-offset:3px!important;
+}
+html body #enemyPage .enemy-village-jump-target{scroll-margin-top:18px!important;}
+html body:not(.light-mode) #enemyPage .enemy-village-jump-target.enemy-jump-highlight{
+  border-color:#65e7ff!important;
+  box-shadow:0 0 0 2px rgba(101,231,255,.34),0 0 22px rgba(45,185,230,.28)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump{transition:none!important;}
 }
 </style>
 
