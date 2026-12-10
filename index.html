@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V493｜Infernal True-Fake Wave Markers｜HowardSN</title>
+<title>Travian Toolkit V497｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V496</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V497</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -3836,7 +3836,6 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
  init();
 })();
 </script>
-<div style="display:flex;justify-content:flex-end;margin:-4px 0 8px;"><button id="darkModeToggle" style="width:auto;min-height:36px;padding:7px 12px;font-size:12px" type="button">☀️ 淺色模式</button></div>
 <div class="tool-page" id="playerProfilePage">
 <section class="player-profile-hero">
 <div class="player-profile-kicker">PLAYER DOSSIER · ASIA 21 ×2</div>
@@ -6448,29 +6447,20 @@ try{
   });
 })();
 </script>
-<script>
+<script id="v497-dark-only">
 (function(){
-  const key='travianDarkMode';
-  const btn=document.getElementById('darkModeToggle');
-  if(!btn)return;
-  const apply=(dark)=>{
-    document.documentElement.style.colorScheme=dark?'dark':'light';
-    document.body.classList.toggle('light-mode',!dark);
-    btn.textContent=dark?'☀️ 淺色模式':'🌙 深色模式';
-    btn.style.background=dark?'#1b2632':'#eef2f6';
-    btn.style.color=dark?'#d5dde5':'#344054';
-    btn.style.borderColor=dark?'#344352':'#d0d7de';
-  };
-  // Dark mode is the default; user can switch back to light mode.
-  let dark=localStorage.getItem(key)!=='light';
-  apply(dark);
-  btn.addEventListener('click',()=>{
-    dark=!dark;
-    localStorage.setItem(key,dark?'dark':'light');
-    apply(dark);
-  });
+  try {
+    localStorage.setItem('travianDarkMode','dark');
+    document.documentElement.style.colorScheme='dark';
+    if(document.body) document.body.classList.remove('light-mode');
+    else document.addEventListener('DOMContentLoaded',function(){
+      document.body.classList.remove('light-mode');
+      document.documentElement.style.colorScheme='dark';
+    },{once:true});
+  } catch(e) {
+    document.documentElement.style.colorScheme='dark';
+  }
 })();
-
 </script>
 </div>
 <script>
