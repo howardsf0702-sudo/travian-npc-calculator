@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V498｜HowardSN</title>
+<title>Travian Toolkit V500｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V498</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V499</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -5047,7 +5047,7 @@ window.calcOasis = function(){
     </div>
     <button type="button" class="oasis-send-link oasis-rec-send" data-plan="${recommendedIndex}">🚀 使用推薦方案，直接前往派兵</button>
   </section>`:`<div class="small oasis-warn" style="margin-bottom:8px">目前沒有符合安全門檻的方案，因此不提供推薦。</div>`;
-  const row=(label,p,idx)=>p?`<div class="oasis-plan ${idx===0?'oasis-plan-primary':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><div class="oasis-plan-title-wrap">${oasisPlanArt(p)}<span class="oasis-plan-title-text">${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span></div><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?'':`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}<div class="oasis-plan-stats">
+  const row=(label,p,idx)=>p?`<div class="oasis-plan oasis-plan-option-${idx+1} ${idx===0?'oasis-plan-primary':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><div class="oasis-plan-title-wrap">${oasisPlanArt(p)}<span class="oasis-plan-title-text">${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span></div><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?'':`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}<div class="oasis-plan-stats">
     <div class="oasis-plan-stat oasis-stat-primary"><div class="k">攻擊力／收益</div><div class="v">${p.metricDetail?p.metricDetail.rewardPerAttack.toFixed(2):'—'}</div></div>
     <div class="oasis-plan-stat"><div class="k">預測兵損成本（安全檢查）</div><div class="v">${fmt(p.e.deathCost)}</div></div>
     <div class="oasis-plan-net ${oasisPlanNet(p).value<0?'negative':''}"><span class="k">預期本次出擊淨收益</span><span class="v">${oasisPlanNet(p).display}</span></div>
@@ -15656,7 +15656,7 @@ html body:not(.light-mode) div#oasisPage div#oasisTopResult
 </style>
 
 
-<style id="v451-harmonized-plan-colors-and-custom-unit-watermarks">
+<style id="v499-cybernetic-comparison-palette-and-unit-watermarks">
 /* V451 — Softer, coordinated infernal palette and processed user-supplied troop-art watermarks.
    The uploaded illustrations are background-cleaned, cropped, duotone-tinted and alpha-softened;
    they are not placed as raw rectangular images. No application logic is changed. */
@@ -15697,121 +15697,164 @@ html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plans-grid > .oasis
   background-image:url("data:image/webp;base64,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") !important;
 }
 
-/* Keep all three cards in the same dark volcanic family.
-   Their identities are deliberately muted: antique copper, ember burgundy, ash-violet. */
+/* V499 — Cybernetic Command comparison palette.
+   Replace the copper / burgundy / violet card treatment with one coherent
+   deep-navy interface and restrained blue, cyan and steel-blue identities.
+   Layout, labels, calculations, selection and dispatch behavior are unchanged. */
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan:nth-child(1) {
-  --plan-accent:#c99b69;
-  --plan-border:rgba(201,155,105,.56);
-  --plan-bg-a:#30271f;
-  --plan-bg-b:#1d1a17;
-  --plan-stat-a:#30271f;
-  --plan-stat-b:#211c18;
-  --plan-button-a:#98704a;
-  --plan-button-b:#60452f;
-  --plan-title:#ead2ad;
-  --plan-label:#c6ad8d;
-  --plan-glow:rgba(201,155,105,.10);
-  --plan-stat-border:rgba(201,155,105,.34);
-  --plan-hover:rgba(201,155,105,.18);
+  --plan-accent:#3d9bd1;
+  --plan-border:rgba(73,165,210,.60);
+  --plan-glow:rgba(38,139,208,.12);
+  --plan-stat-border:rgba(78,163,202,.52);
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan:nth-child(2) {
-  --plan-accent:#bd817b;
-  --plan-border:rgba(189,129,123,.55);
-  --plan-bg-a:#302222;
-  --plan-bg-b:#1e191a;
-  --plan-stat-a:#302222;
-  --plan-stat-b:#211a1b;
-  --plan-button-a:#895b58;
-  --plan-button-b:#58383a;
-  --plan-title:#e7c5c1;
-  --plan-label:#c7a5a2;
-  --plan-glow:rgba(189,129,123,.10);
-  --plan-stat-border:rgba(189,129,123,.34);
-  --plan-hover:rgba(189,129,123,.18);
+  --plan-accent:#65e7ff;
+  --plan-border:rgba(101,231,255,.72);
+  --plan-glow:rgba(101,231,255,.12);
+  --plan-stat-border:rgba(101,210,235,.58);
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan:nth-child(3) {
-  --plan-accent:#a99ab5;
-  --plan-border:rgba(169,154,181,.54);
-  --plan-bg-a:#2b2630;
-  --plan-bg-b:#1c1920;
-  --plan-stat-a:#2c2631;
-  --plan-stat-b:#1e1a22;
-  --plan-button-a:#786b83;
-  --plan-button-b:#4d4356;
-  --plan-title:#d9d0e0;
-  --plan-label:#b9afc2;
-  --plan-glow:rgba(169,154,181,.10);
-  --plan-stat-border:rgba(169,154,181,.33);
-  --plan-hover:rgba(169,154,181,.18);
+  --plan-accent:#8aaec4;
+  --plan-border:rgba(138,174,196,.60);
+  --plan-glow:rgba(111,166,198,.10);
+  --plan-stat-border:rgba(107,164,197,.52);
 }
 
-/* Card surface, text and stat tiles use restrained contrast instead of vivid blocks. */
+/* All three cards share the same blue-black metal surface. The accent is a
+   thin edge and a faint holographic glow, not a different colored panel. */
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan {
-  background-color:var(--plan-bg-b) !important;
-  background-image:radial-gradient(ellipse at 94% 0%,var(--plan-glow),transparent 48%),
-    linear-gradient(145deg,var(--plan-bg-a),var(--plan-bg-b)) !important;
+  background-color:#0b1b2d !important;
+  background-image:
+    radial-gradient(ellipse at 94% 0%,var(--plan-glow),transparent 48%),
+    linear-gradient(145deg,#122d46 0%,#0d2034 56%,#091827 100%) !important;
   border:1px solid var(--plan-border) !important;
-  box-shadow:inset 2px 0 0 var(--plan-accent),inset 0 1px 0 rgba(255,255,255,.04),0 4px 12px rgba(0,0,0,.22) !important;
-  color:#eee7de !important;
+  border-radius:13px !important;
+  box-shadow:
+    inset 3px 0 0 var(--plan-accent),
+    inset 0 1px 0 rgba(205,240,255,.07),
+    0 5px 16px rgba(0,0,0,.28) !important;
+  color:#e7f3fc !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-head,
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-title-text {
-  color:var(--plan-title) !important;
+  color:#e7f3fc !important;
+  text-shadow:0 0 10px rgba(82,190,226,.10) !important;
+}
+/* Keep the surrounding comparison frame in the same deep-blue command theme. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 {
+  background:linear-gradient(145deg,#0d1b2b 0%,#0b1725 100%) !important;
+  border:1px solid #315d79 !important;
+  box-shadow:inset 0 1px 0 rgba(190,235,255,.05),0 7px 22px rgba(0,0,0,.24) !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
-  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat {
-  background:linear-gradient(145deg,var(--plan-stat-a),var(--plan-stat-b)) !important;
-  background-color:var(--plan-stat-b) !important;
-  border:1px solid var(--plan-stat-border) !important;
-  color:#f1e9df !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.035) !important;
+  div.oasis-result-card.oasis-result-v385 .oasis-result-title {
+  color:#e7f3fc !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
-  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat .k {
-  color:var(--plan-label) !important;
-}
-html body:not(.light-mode) div#oasisPage div#oasisTopResult
-  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat .v {
-  color:#f7efe6 !important;
-  text-shadow:0 1px 2px rgba(0,0,0,.32) !important;
-}
-html body:not(.light-mode) div#oasisPage div#oasisTopResult
-  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan button.oasis-send-link:not(.oasis-rec-send) {
-  background:linear-gradient(180deg,var(--plan-button-a),var(--plan-button-b)) !important;
-  background-color:var(--plan-button-b) !important;
-  border:1px solid var(--plan-border) !important;
-  color:#fff5eb !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 3px 8px rgba(0,0,0,.25) !important;
-}
-html body:not(.light-mode) div#oasisPage div#oasisTopResult
-  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan button.oasis-send-link:not(.oasis-rec-send):hover {
-  filter:brightness(1.08) !important;
-  box-shadow:0 0 0 2px var(--plan-hover),0 0 11px var(--plan-hover) !important;
+  div.oasis-result-card.oasis-result-v385 .oasis-result-title small {
+  color:#9bbbd0 !important;
 }
 
-/* Profit is a shared semantic highlight, not a fourth plan color. */
+/* Attack / loss metrics and the efficiency score use the same recessed
+   deep-blue metric surface; cyan is reserved for key values and edges. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-stat-total {
+  background-color:#0d263b !important;
+  background-image:linear-gradient(145deg,#173951 0%,#102b42 58%,#0b2033 100%) !important;
+  border:1px solid var(--plan-stat-border) !important;
+  border-radius:9px !important;
+  color:#e7f3fc !important;
+  box-shadow:inset 0 1px 0 rgba(205,240,255,.055) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat .k,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total .k {
+  color:#9bbbd0 !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat .v,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total .v {
+  color:#f0f9ff !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.30) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total {
+  border-color:rgba(101,210,235,.62) !important;
+  background-image:linear-gradient(145deg,#16415a 0%,#10304a 58%,#0c2439 100%) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total .v {
+  color:#baf3ff !important;
+}
+
+/* Comparison dispatch controls are standard blue-cyan buttons. The separate
+   .oasis-rec-send recommended CTA is deliberately excluded. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send) {
+  appearance:none !important;
+  background:linear-gradient(180deg,#2d91bd 0%,#216e95 56%,#154866 100%) !important;
+  background-color:#185b7e !important;
+  border:1px solid #63cbea !important;
+  border-radius:9px !important;
+  color:#f2fbff !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.25) !important;
+  box-shadow:inset 0 1px 0 rgba(220,248,255,.17),0 3px 9px rgba(0,0,0,.24),0 0 9px rgba(58,189,226,.09) !important;
+  transition:filter .16s ease,box-shadow .16s ease,transform .12s ease !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send):hover {
+  filter:brightness(1.10) !important;
+  box-shadow:inset 0 1px 0 rgba(220,248,255,.20),0 0 0 2px rgba(101,231,255,.12),0 0 15px rgba(65,205,240,.22) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send):focus-visible {
+  outline:2px solid #65e7ff !important;
+  outline-offset:2px !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send):active {
+  transform:translateY(1px) !important;
+  filter:brightness(.96) !important;
+}
+
+/* Net profit is a shared semantic highlight: blue-navy backing and luminous
+   cyan value. Only negative values retain the danger semantic color. */
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net {
-  background:linear-gradient(145deg,#342a20,#241e19) !important;
-  border:1px solid rgba(194,151,91,.43) !important;
+  background:linear-gradient(105deg,#123c55 0%,#102b43 58%,#0c2238 100%) !important;
+  background-color:#102b43 !important;
+  border:1px solid rgba(87,195,226,.72) !important;
+  border-radius:9px !important;
+  box-shadow:0 0 12px rgba(49,173,215,.10),inset 0 1px 0 rgba(210,245,255,.06) !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net .k {
-  color:#d3bd9c !important;
+  color:#b8d9e9 !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net .v {
-  color:#f0c98d !important;
+  color:#7fe5ff !important;
+  text-shadow:0 0 10px rgba(72,202,239,.20) !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net.negative .v {
-  color:#e59a91 !important;
+  color:#ff9b91 !important;
+  text-shadow:none !important;
 }
 </style>
 
@@ -17867,6 +17910,97 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
 #v288-cloud-bar + .tool-tabs + .tool-tabs-hint,
 .tool-tabs{
   position:relative;
+}
+</style>
+
+
+<style id="v500-three-plan-harmonic-color-coding">
+/* V500 — Scheme-specific accents: keep the shared Cybernetic navy shell,
+   then use restrained blue / teal / indigo to distinguish the three tactics.
+   Presentation only: no calculation, ranking, dispatch or storage logic changes. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-1 {
+  --plan-accent:#55baf0;
+  --plan-accent-soft:rgba(85,186,240,.22);
+  background-color:#0b1d30 !important;
+  background-image:linear-gradient(145deg,#15364f 0%,#10283d 48%,#091b2c 100%) !important;
+  border:1px solid rgba(85,186,240,.78) !important;
+  border-left:3px solid #55baf0 !important;
+  box-shadow:inset 0 1px 0 rgba(212,244,255,.08),0 0 13px rgba(61,168,222,.10),0 5px 15px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-2 {
+  --plan-accent:#52d5c8;
+  --plan-accent-soft:rgba(82,213,200,.20);
+  background-color:#0b1d30 !important;
+  background-image:linear-gradient(145deg,#143b40 0%,#102c35 48%,#091b2b 100%) !important;
+  border:1px solid rgba(82,213,200,.78) !important;
+  border-left:3px solid #52d5c8 !important;
+  box-shadow:inset 0 1px 0 rgba(210,255,248,.07),0 0 13px rgba(54,190,179,.10),0 5px 15px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-3 {
+  --plan-accent:#9aa8f5;
+  --plan-accent-soft:rgba(154,168,245,.20);
+  background-color:#0b1d30 !important;
+  background-image:linear-gradient(145deg,#202e4b 0%,#16243d 48%,#0a1b2d 100%) !important;
+  border:1px solid rgba(154,168,245,.76) !important;
+  border-left:3px solid #9aa8f5 !important;
+  box-shadow:inset 0 1px 0 rgba(231,235,255,.07),0 0 13px rgba(126,143,225,.10),0 5px 15px rgba(0,0,0,.24) !important;
+}
+
+/* Metric tiles inherit the hue of their own scheme, while all text remains legible. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-1 .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-1 .oasis-stat-total {
+  background:linear-gradient(145deg,#173b55 0%,#102b41 100%) !important;
+  border:1px solid rgba(85,186,240,.45) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-2 .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-2 .oasis-stat-total {
+  background:linear-gradient(145deg,#174047 0%,#102d36 100%) !important;
+  border:1px solid rgba(82,213,200,.43) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasis-stat-total {
+  background:linear-gradient(145deg,#263555 0%,#17263f 100%) !important;
+  border:1px solid rgba(154,168,245,.42) !important;
+}
+
+/* Dispatch buttons carry the same accent as their card; dimensions and actions stay intact. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-1 .oasis-send-link {
+  background:linear-gradient(180deg,#3199c7 0%,#216e99 58%,#164b70 100%) !important;
+  border:1px solid #70d0f8 !important;
+  box-shadow:inset 0 1px 0 rgba(235,250,255,.18),0 0 9px rgba(71,178,226,.12) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-2 .oasis-send-link {
+  background:linear-gradient(180deg,#2baea6 0%,#1d817e 58%,#145957 100%) !important;
+  border:1px solid #73e6dc !important;
+  box-shadow:inset 0 1px 0 rgba(235,255,250,.18),0 0 9px rgba(64,205,192,.12) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasis-send-link {
+  background:linear-gradient(180deg,#7788ca 0%,#53649d 58%,#374876 100%) !important;
+  border:1px solid #b0bcff !important;
+  box-shadow:inset 0 1px 0 rgba(245,246,255,.17),0 0 9px rgba(134,150,230,.12) !important;
+}
+
+/* Keep the net-return indicator consistent across plans: cyan means positive return. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net {
+  background:linear-gradient(105deg,#123c55 0%,#102b43 100%) !important;
+  border-color:rgba(87,195,226,.72) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net .v {
+  color:#7fe5ff !important;
+}
+
+/* Subtle unit watermark tint — recognizable but never brighter than the card title. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-1 .oasis-plan-unit-art img {
+  filter:sepia(.16) saturate(1.25) hue-rotate(155deg) brightness(1.18) drop-shadow(0 3px 5px rgba(0,0,0,.38)) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-2 .oasis-plan-unit-art img {
+  filter:sepia(.20) saturate(1.30) hue-rotate(115deg) brightness(1.16) drop-shadow(0 3px 5px rgba(0,0,0,.38)) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasis-plan-unit-art img {
+  filter:sepia(.12) saturate(1.25) hue-rotate(205deg) brightness(1.18) drop-shadow(0 3px 5px rgba(0,0,0,.38)) !important;
 }
 </style>
 
