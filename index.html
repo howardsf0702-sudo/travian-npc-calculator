@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V495</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V496</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -3324,19 +3324,8 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <div id="v288-cloud-status">電腦為主控端；手機／平板只從雲端讀取。</div>
 <div aria-live="polite" id="v305-sync-stats">📊 今日資料同步：0 次 · 傳輸量約 0 B</div>
 
-<div class="tool-tabs">
-<button class="tool-tab active" data-page="npcPage" type="button">⚙️ NPC 同步計算</button>
-<button class="tool-tab" data-page="oasisPage" type="button">⚔️ 清野收益評估</button>
-<button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
-<button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 
-<button class="tool-tab" data-page="attackTimerPage" type="button">⚔️ 突襲計畫</button>
-<button class="tool-tab" data-page="usefulLinksPage" type="button">🌐 實用網站</button>
-<button class="tool-tab" data-page="oasisDatabasePage" type="button">📊 野怪戰報資料庫</button>
-<button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
-<button class="tool-tab" data-page="playerProfilePage" type="button">👤 玩家檔案</button>
-</div>
-<div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
+
 <!-- V290: Supabase Auth + automatic cloud sync -->
 <style id="v288-cloud-sync-style">
 #v288-cloud-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:relative;z-index:1;margin:12px 0 14px;padding:10px 12px;border:1px solid #36536a;border-left:3px solid #63b8f5;border-radius:14px;background:linear-gradient(135deg,#182b3b,#0f1b27);color:#dce9f5;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
@@ -3369,6 +3358,20 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 <button id="v291-primary-init" style="display:none" type="button">以這台電腦為主初始化（先備份雲端）</button>
 <button id="v294-cloud-primary" style="display:none" type="button">以雲端資料更新這台裝置（先備份本機）</button>
 </div>
+<div class="tool-tabs">
+<button class="tool-tab active" data-page="npcPage" type="button">⚙️ NPC 同步計算</button>
+<button class="tool-tab" data-page="oasisPage" type="button">⚔️ 清野收益評估</button>
+<button class="tool-tab" data-page="trainingPage" type="button">🪖 兵力訓練計算</button>
+<button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
+
+<button class="tool-tab" data-page="attackTimerPage" type="button">⚔️ 突襲計畫</button>
+<button class="tool-tab" data-page="usefulLinksPage" type="button">🌐 實用網站</button>
+<button class="tool-tab" data-page="oasisDatabasePage" type="button">📊 野怪戰報資料庫</button>
+<button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
+<button class="tool-tab" data-page="playerProfilePage" type="button">👤 玩家檔案</button>
+</div>
+<div class="tool-tabs-hint">⠿ 長按並拖曳按鈕即可自訂排序，設定會保存在這台裝置</div>
+
 <div aria-label="Supabase 登入" aria-modal="true" id="v288-auth-modal" role="dialog">
 <div id="v288-auth-card">
 <h2>☁️ Travian Toolkit 雲端登入</h2>
@@ -17875,6 +17878,16 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
   else initV494();
 })();
 </script>
+
+
+<style id="v496-tools-outside-cloud">
+/* V496：工具功能列獨立於雲端面板之外，雲端收合時仍保持顯示。 */
+#v288-cloud-bar + .tool-tabs,
+#v288-cloud-bar + .tool-tabs + .tool-tabs-hint,
+.tool-tabs{
+  position:relative;
+}
+</style>
 
 </body>
 </html>
