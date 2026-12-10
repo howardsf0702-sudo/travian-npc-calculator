@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V497｜HowardSN</title>
+<title>Travian Toolkit V498｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3255,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V497</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V498</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -7779,26 +7779,17 @@ const countryPresets=[
   const getterClearBtn=$('getterTaskClearBtn');
   const getterStatus=$('getterTaskStatus');
 
-  // V486：兩個貼上區都保存最後輸入內容；成功匯入／計算不清空。
+  // V498：貼上區每次進入頁面都保持空白，避免把上一輪資料誤當成新任務。
+  // 僅清除兩個「輸入草稿」快取；已匯入任務、出兵倒數與時區偏好使用獨立儲存，不受影響。
   const GETTER_DRAFT_KEY='travian_gettertools_task_draft_v1';
   const ATTACK_DRAFT_KEY='travian_attack_target_draft_v1';
   const manualTargetPaste=$('atkTargetPaste');
   try{
-    if(getterPaste){
-      const saved=localStorage.getItem(GETTER_DRAFT_KEY);
-      if(saved!==null)getterPaste.value=saved;
-      getterPaste.addEventListener('input',()=>{
-        try{localStorage.setItem(GETTER_DRAFT_KEY,getterPaste.value);}catch(e){}
-      });
-    }
-    if(manualTargetPaste){
-      const saved=localStorage.getItem(ATTACK_DRAFT_KEY);
-      if(saved!==null)manualTargetPaste.value=saved;
-      manualTargetPaste.addEventListener('input',()=>{
-        try{localStorage.setItem(ATTACK_DRAFT_KEY,manualTargetPaste.value);}catch(e){}
-      });
-    }
+    localStorage.removeItem(GETTER_DRAFT_KEY);
+    localStorage.removeItem(ATTACK_DRAFT_KEY);
   }catch(e){}
+  if(getterPaste) getterPaste.value='';
+  if(manualTargetPaste) manualTargetPaste.value='';
 
   const GETTER_TZ_MODE_KEY='travian_gettertools_timezone_mode_v1';
   const getterTimezoneServer=$('getterTimezoneServer');
