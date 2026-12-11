@@ -11,8 +11,9 @@
 <meta content="0" http-equiv="Expires"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
+<meta name="tt-build-version" content="506"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V504｜Enemy Overview Quick Jump｜HowardSN</title>
+<title>Travian Toolkit V506｜Enemy Overview Quick Jump｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -3255,7 +3256,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V502</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V506</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -3969,7 +3970,7 @@ body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color
 <input autocomplete="off" id="oasisX" inputmode="numeric" placeholder="X 座標" style="flex:1;min-height:42px;font-size:15px;padding:8px 12px;border:1px solid #d0d7de;border-radius:10px" type="number">
 <span style="font-weight:700;color:#667085">|</span>
 <input autocomplete="off" id="oasisY" inputmode="numeric" placeholder="Y 座標" style="flex:1;min-height:42px;font-size:15px;padding:8px 12px;border:1px solid #d0d7de;border-radius:10px" type="number">
-</input></input></div>
+</div>
 <div class="beast-grid" id="beastGrid"></div>
 <button class="oasis-action secondary" id="clearBeastsBtn" style="width:100%;margin-top:6px" type="button">清空野怪</button>
 </div>
@@ -5683,6 +5684,7 @@ try{
 <label class="attack-country-arrival"><span>🕐 當地抵達時間</span><input id="atkCountryArrival" placeholder="23:00:00" type="text" value="23:00:00"/></label>
 </div>
 <div class="attack-country-list" id="atkCountryList"></div>
+<div class="attack-country-result" id="atkCountryResult" style="display:none"></div>
 </div>
 <div class="attack-field attack-source"><div class="attack-label-row"><label for="atkSourceCoord">📍 出發村座標</label><label class="inline-memory"><input id="rememberAtkSource" type="checkbox"/> 記憶</label></div><input id="atkSourceCoord" placeholder="例如 12/-34" type="text"/></div>
 </div>
@@ -7137,7 +7139,8 @@ const countryPresets=[
     const box=$('atkCountryResult');
     if(!box)return;
     const countries=selectedCountries();
-    if(!countries.length){box.innerHTML='';return;}
+    if(!countries.length){box.innerHTML='';box.style.display='none';return;}
+    box.style.display='block';
     const date=$('atkCountryDate').value;
     const time=parseTime($('atkCountryArrival').value);
     if(!date||time===null){box.innerHTML='<div class="attack-error">❌ 請先填寫國家模式的抵達日期與當地時間。</div>';return;}
@@ -8927,7 +8930,7 @@ function parseBattle(raw){
  const defenders=[...defenderHeader.filter(x=>x.includes('從村莊'))];
  const defenderNames=defenders.map(x=>x.replace(/^防禦者\s*/,''));
  const infoLines=infoIdx>=0?nonempty.slice(infoIdx+1,lootIdx>infoIdx?lootIdx:defenderIdx):[];
- const defenderHidden=defenderHeader.some(x=>/^\?+$/.test(x.trim())) || /防禦者[\s\S]{0,1800}\|[^\n]*\?/.test(raw);
+ const defenderHidden=detectHiddenDefenderTroops(raw);
  const buildingEvents=[];
  for(const l of infoLines){
    let m=l.match(/(.+?)\s*(?:等级|等級|級別|級)\s*(\d+)\s*被摧毁/);
@@ -9177,15 +9180,45 @@ function getReportOutcome(r){
  }
  return {key:'unknown',label:'結果待確認',allLost:false};
 }
+function detectHiddenDefenderTroops(raw){
+ // 只檢查「防禦者」兵種欄位後緊接的數量列，避免把戰報其他區域的問號誤判成守軍隱藏。
+ const lines=String(raw||'').replace(/\r/g,'').split('\n').map(clean);
+ const defenderIndex=lines.findIndex(x=>x.replace(/^#+\s*/,'').trim()==='防禦者');
+ if(defenderIndex<0)return false;
+ const knownUnits=[...new Set(Object.values(TROOP_SETS).flat())];
+ const sectionStops=/^(統計|資訊|收獲|收穫|收获|報告|附近的情勢|任務概覽|首頁|HowardSN|村莊群組|建設中)$/;
+ for(let i=defenderIndex+1;i<lines.length;i++){
+  const header=clean(lines[i]);
+  if(!header)continue;
+  if(sectionStops.test(header))break;
+  const unitCount=knownUnits.filter(unit=>header.includes(unit)).length;
+  if(unitCount<4)continue;
+  let questionCells=0,numericCells=0;
+  const scanLimit=Math.min(lines.length,i+Math.min(16,unitCount+4));
+  for(let j=i+1;j<scanLimit;j++){
+   const row=clean(lines[j]);
+   if(!row)continue;
+   if(sectionStops.test(row))break;
+   const cells=row.split(/[\t ]+/).filter(Boolean);
+   const q=cells.filter(cell=>/^\?+$/.test(cell)).length;
+   const n=cells.filter(cell=>/^[-−]?\d[\d,]*$/.test(cell)).length;
+   if(q===0&&n===0)break;
+   questionCells+=q;
+   numericCells+=n;
+   // A visible numeric troop row means this defender table is not wholly hidden.
+   if(numericCells>=Math.max(3,Math.ceil(unitCount/2)))return false;
+   // Supports both a tab-separated row of question marks and one marker per line.
+   if(questionCells>=Math.max(3,Math.ceil(unitCount/2))&&numericCells===0)return true;
+  }
+ }
+ return false;
+}
 function isDefenderTroopsHidden(r){
- if(r.defenderHidden===true)return true;
- const groups=Array.isArray(r.defenderGroups)?r.defenderGroups:[];
- if(groups.length)return false;
+ if(!r)return false;
  const raw=String(r.raw||'');
- const start=raw.indexOf('防禦者');
- const end=raw.indexOf('統計',start>=0?start+1:0);
- const section=start>=0?raw.slice(start,end>start?end:undefined):'';
- return /(?:^|\s)\?(?:\s|$)/m.test(section);
+ // Re-scan the source text so old saved reports do not retain a stale, overly broad flag.
+ if(raw.trim())return detectHiddenDefenderTroops(raw);
+ return r.defenderHidden===true;
 }
 function getCampaignOutcome(c){
  const counts={win:0,wall:0,unknown:0};
