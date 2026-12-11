@@ -12,7 +12,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V504｜Full Page Enemy Paste｜HowardSN</title>
+<title>Travian Toolkit V504｜Enemy Overview Quick Jump｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
 (function(){
@@ -4523,7 +4523,6 @@ function solve(){
   <tbody>${rows.map(r=>`<tr><td><b>${r.n}</b></td><td>${fmt(r.cnt)}</td><td class="ok">${tm(r.time)}</td><td>${fmt(r.w)}</td><td>${fmt(r.c)}</td><td>${fmt(r.i)}</td><td>${fmt(r.g)}</td></tr>`).join("")}</tbody></table></div>
   <p class="small">完成時間最大差：<b>${tm(Math.max(...best.times)-Math.min(...best.times))}</b> · 本次糧食需求：<b>${fmt(totalCrop)}</b></p>
   <div class="npc-goal-summary">${goalSummary}</div>
-  <button class="npc-transfer-button" id="npcSendToTraining" type="button">↗ 帶入兵力訓練計畫</button>
   </section>
 
   <section class="card"><div class="title">⑦ 最後資源</div>
@@ -4531,21 +4530,6 @@ function solve(){
   <tbody>${["木頭","泥磚","鐵"].map((n,j)=>`<tr><td>${n}</td><td>${fmt([W,C,I][j])}</td><td>${fmt(npc[j])}</td><td>${fmt(best.req[j])}</td><td><b>${fmt(final[j])}</b></td></tr>`).join("")}</tbody></table></div>
   <p class="small">本次使用 ${U.length} 條生產線；NPC 米 ${npcTotal===G?"已全部用完":"未全部用完"}。糧食成本會在兵力訓練模式中另外扣抵，避免與 NPC 米混算。</p></section>`;
 
-  $("#npcSendToTraining")?.addEventListener("click",()=>{
-    const payload={
-      tribe:$("#tribe").value,
-      units:rows.map((r,j)=>({unit:r.k,qty:r.cnt,costs:{w:U[j].w,c:U[j].c,i:U[j].i,g:U[j].g}})),
-      available:{
-        w:W+npc[0],c:C+npc[1],i:I+npc[2]
-      },
-      note:`已帶入 NPC 交換後的木／泥／鐵庫存；糧食沿用兵力訓練器原有庫存，避免把 NPC 米預算與訓練糧食混算。`
-    };
-    if(typeof window.__travianImportNpcPlan!=="function"){
-      alert("兵力訓練模組尚未準備完成，請重新整理頁面後再試。");
-      return;
-    }
-    window.__travianImportNpcPlan(payload);
-  });
 
   saveNpcHistory({
     time:new Date().toLocaleString("zh-TW",{hour12:false}),
@@ -5767,7 +5751,7 @@ try{
 <div class="tool-page" id="enemyPage">
 <section class="card">
 <div class="title">🎯 敵村人口監控</div>
-<div class="small" style="margin:-4px 0 10px;color:#667085">可直接貼上完整 Travian 村莊頁面，系統會自動忽略導覽、側欄與自己的村莊清單，只記錄目標村莊。</div>
+<div class="small" style="margin:-4px 0 10px;color:#667085">把 Travian 村莊資訊整段貼進來，系統會自動抓取需要的情報並建立／更新紀錄。</div>
 <textarea id="enemyPaste" placeholder="把 Travian 村莊資訊貼在這裡…" style="width:100%;min-height:110px;resize:vertical;padding:12px;border:2px dashed #41627f;border-radius:14px;background:#0f161e;color:inherit;line-height:1.5"></textarea>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
 <button id="enemyParse" style="flex:1;min-width:180px" type="button">📋 解析並記錄</button>
@@ -5829,7 +5813,7 @@ try{
 <div id="trainResult"></div>
 </div>
 <script>
-// ==================== V504 敵村人口監控：完整頁面貼上與欄位擷取 ====================
+// ==================== V167 敵村人口監控：同一玩家集中管理多村 ====================
 (function(){
   const KEY='travianEnemyPopulationV99';
   const $=id=>document.getElementById(id);
@@ -5868,31 +5852,13 @@ try{
     const headingMatches=[...raw.matchAll(/(?:^|\n)\s*#\s*([^\n]+)$/gm)];
     let blocks=[];
     if(headingMatches.length){
-      // 精簡／Markdown 多村格式：沿用原本以 # 村名切分的方式。
       for(let i=0;i<headingMatches.length;i++){
         const start=headingMatches[i].index+(headingMatches[i][0].startsWith('\n')?1:0);
         const end=i+1<headingMatches.length?headingMatches[i+1].index:raw.length;
         blocks.push(raw.slice(start,end));
       }
     }else{
-      // V504：完整 Travian 頁面貼上支援。
-      // 以「村名 (x|y)」作為實際村莊頁的起點，不把 Privacy settings／導覽列當村名。
-      const sourceLines=raw.split('\n');
-      const villageHeaderRe=/^\s*.+?\s*[（(]\s*[−﹣－–—-]?\d+\s*[|｜]\s*[−﹣－–—-]?\d+\s*[）)]\s*$/;
-      const headerIndex=sourceLines.findIndex(line=>villageHeaderRe.test(clean(line)));
-      if(headerIndex>=0){
-        const pageLines=[];
-        for(let i=headerIndex;i<sourceLines.length;i++){
-          const line=clean(sourceLines[i]).replace(/[：:]$/,'').trim();
-          // 村莊基本資料到「報告／附近情勢」為止；後面的側欄、玩家個人資料、自己村莊清單及頁尾一律排除。
-          if(i>headerIndex && /^(報告|附近的情勢|附近情勢|附近情況|Nearby situations?|Reports?|Player profile|玩家檔案|村莊群組|任務概覽|連結列表)$/i.test(line)) break;
-          pageLines.push(sourceLines[i]);
-        }
-        blocks=[pageLines.join('\n')];
-      }else{
-        // 舊版寬鬆模式：保留只貼欄位文字的精簡格式相容性。
-        blocks=[raw];
-      }
+      blocks=[raw];
     }
 
     const cleanField=x=>clean(x)
@@ -5909,14 +5875,13 @@ try{
     for(const block0 of blocks){
       const block=normalizeBlock(block0);
       let heading=(block.match(/^#\s*(.+)$/m)||[])[1]||'';
+      heading=cleanField(heading).replace(/[−﹣－–—]/g,'-');
 
-      // 若標題被 Travian 複製流程吃掉，從完整頁面切出的第一個有效行補抓村名。
+      // 若標題被 Travian 複製流程吃掉，從整段文字第一個有效行補抓村名。
       if(!heading){
         const first=block.split('\n').map(x=>clean(x).trim()).find(x=>x && !/^(派遣部隊|派遣商人|加入掠奪清單|資源分配|種族|公會|持有人|人口|距離)/.test(x));
-        if(first && !/^(中心地圖|顯示村莊報告|Privacy settings)$/i.test(first)) heading=first;
+        if(first && !/^(中心地圖|顯示村莊報告)$/.test(first)) heading=first;
       }
-      // Unicode 負號在部分 Travian 貼上內容中不是 ASCII hyphen，統一後再解析座標。
-      heading=cleanField(heading).replace(/[−﹣－–—]/g,'-');
 
       let village=heading, coords='';
       const cm=heading.match(/\(\s*(-?\d+)\s*[|｜]\s*(-?\d+)\s*\)\s*$/);
@@ -5930,7 +5895,7 @@ try{
       const player=get(block,'持有人');
       const popm=block.match(/(?:^|\n)\s*人口\s*[:：]\s*(?:\*\*\s*)?([0-9][0-9,]*)/i);
       const population=popm?parseInt(popm[1].replace(/,/g,''),10):NaN;
-      const distm=block.match(/距離\s*[:：]?\s*(?:\*\*\s*)?([0-9.]+)\s*資源田/i);
+      const distm=block.match(/距離\s*[:：]\s*(?:\*\*\s*)?([0-9.]+)\s*資源田/i);
       const distance=distm?Number(distm[1]):null;
       const vidm=block.match(/report\/overview\?villageId=(\d+)/i);
       const villageId=vidm?vidm[1]:'';
