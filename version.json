@@ -1,5 +1,5 @@
 {
-  "version": 520,
-  "build": "externalized-images-css-and-ordered-feature-scripts",
+  "version": 521,
+  "build": "split-npc-and-oasis-calculator-modules",
   "releasedAt": "2026-12-12"
 }
