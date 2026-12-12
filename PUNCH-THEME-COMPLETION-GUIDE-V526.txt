@@ -1,7 +1,0 @@
-V526 Punch Memorial Theme Completion
-
-The central palette remains in css/50-theme-tokens.css.
-The final compatibility/completion layer is css/70-punch-theme-completion.css.
-Change palette values in 50-theme-tokens.css; avoid hardcoding new colors inside feature modules.
-Semantic state colors (success, warning, danger, informational), national flags, troop/tribe colors and chart series are deliberately preserved.
-New visual feature work should use the --tt-theme-* tokens.
