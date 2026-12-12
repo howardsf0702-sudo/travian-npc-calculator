@@ -1,0 +1,1035 @@
+/* Travian Toolkit V520 CSS layer: Theme foundation and oasis presentation layers. */
+
+/* Preserved source style block 030 of 168. */
+
+/* V403 Middle-earth theme: dark stone, aged gold, forest shadow and deep crimson. */
+:root{--me-gold:#c6a36b;--me-gold-light:#f0d9a0;--me-stone:#202326;--me-stone-2:#292d30;--me-ink:#111416;--me-crimson:#792d32;--me-crimson-light:#b64a50;}
+html body:not(.light-mode){background:radial-gradient(ellipse at 50% -12%,rgba(103,81,48,.18),transparent 48%),linear-gradient(180deg,#171a1c 0%,#101315 100%)!important;color:#e9e2d5!important;}
+html body:not(.light-mode) .brand-hero{background-image:linear-gradient(90deg,rgba(15,18,20,.88),rgba(15,18,20,.42)),url("../assets/images/brand-hero-background.webp")!important;background-size:cover!important;background-position:center 34%!important;border:1px solid rgba(198,163,107,.62)!important;box-shadow:0 12px 32px rgba(0,0,0,.34),inset 0 0 0 1px rgba(240,217,160,.08)!important;}
+html body:not(.light-mode) .brand-kicker,html body:not(.light-mode) .brand-edition,html body:not(.light-mode) .brand-credit{color:#e4c78e!important;}
+html body:not(.light-mode) .brand-emblem{background:linear-gradient(145deg,#33291c,#17191a)!important;border-color:rgba(198,163,107,.8)!important;box-shadow:0 0 18px rgba(198,163,107,.18)!important;}
+html body:not(.light-mode) .card,html body:not(.light-mode) .panel,html body:not(.light-mode) .tool-card,html body:not(.light-mode) .module-card,html body:not(.light-mode) .section-card,html body:not(.light-mode) .dashboard-card,html body:not(.light-mode) .feature-card{background:linear-gradient(145deg,rgba(42,46,47,.96),rgba(25,29,31,.98))!important;border-color:rgba(164,145,111,.42)!important;box-shadow:0 7px 20px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025)!important;}
+html body:not(.light-mode) input,html body:not(.light-mode) select,html body:not(.light-mode) textarea{background:#15191b!important;border-color:rgba(174,151,111,.5)!important;color:#eee7da!important;}
+html body:not(.light-mode) button{border-color:rgba(166,148,116,.52)!important;}
+html body:not(.light-mode) .brand-divider,html body:not(.light-mode) hr{border-color:rgba(198,163,107,.35)!important;}
+html body:not(.light-mode) .oasis-recommendation-v385{position:relative!important;overflow:hidden!important;background-image:linear-gradient(90deg,rgba(12,15,17,.97) 0%,rgba(12,15,17,.86) 48%,rgba(12,15,17,.42) 100%),url("../assets/images/brand-hero-background.webp")!important;background-size:cover!important;background-position:center 29%!important;border:1px solid rgba(205,169,103,.78)!important;box-shadow:0 0 0 1px rgba(240,217,160,.08),0 12px 28px rgba(0,0,0,.36)!important;}
+html body:not(.light-mode) .oasis-recommendation-v385:before{content:"";position:absolute;inset:5px;border:1px solid rgba(219,183,116,.26);border-radius:inherit;pointer-events:none;}
+html body:not(.light-mode) .oasis-rec-heading{color:#e8c98e!important;text-shadow:0 1px 8px rgba(0,0,0,.7)!important;}
+html body:not(.light-mode) .oasis-rec-name{color:#fff1d4!important;text-shadow:0 2px 9px rgba(0,0,0,.9)!important;}
+html body:not(.light-mode) .oasis-rec-metric{background:rgba(15,19,21,.88)!important;border-color:rgba(196,163,107,.48)!important;backdrop-filter:blur(4px);}
+html body:not(.light-mode) .oasis-rec-track i{background:linear-gradient(90deg,#9a713b,#f2d89c)!important;}
+html body:not(.light-mode) .oasis-rec-send,html body:not(.light-mode) .oasis-send-link.oasis-rec-send{background:linear-gradient(180deg,#a9484e,#70272d)!important;border:1px solid #d29a76!important;color:#fff3df!important;box-shadow:inset 0 1px rgba(255,240,215,.22),0 5px 14px rgba(0,0,0,.32)!important;}
+html body:not(.light-mode) .oasis-plan{background:linear-gradient(145deg,#292d30,#1c2022)!important;border-color:rgba(159,145,119,.34)!important;}
+html body:not(.light-mode) .oasis-plan .oasis-send-link{background:linear-gradient(180deg,#383d40,#22272a)!important;color:#eee4d2!important;}
+html body:not(.light-mode) .oasis-section-caption,html body:not(.light-mode) .oasis-result-details summary{color:#d8bd8a!important;}
+html body:not(.light-mode) .oasis-result-card{background:linear-gradient(145deg,rgba(32,36,38,.97),rgba(21,25,27,.98))!important;border-color:rgba(174,151,111,.42)!important;}
+@media(max-width:600px){html body:not(.light-mode) .brand-hero{background-position:62% center!important;}html body:not(.light-mode) .oasis-recommendation-v385{background-position:64% center!important;}}
+
+
+/* Preserved source style block 031 of 168. */
+
+/* V406 — Realm of the Elves: global palette pass across every tool and dashboard. */
+:root{
+ --elf-bg:#101a17; --elf-bg-deep:#0b1411; --elf-panel:#1b2923; --elf-panel-2:#202f28;
+ --elf-panel-soft:#26372e; --elf-gold:#c8aa70; --elf-gold-bright:#ead5a0;
+ --elf-mithril:#9eaaa5; --elf-mithril-soft:#64736d; --elf-text:#eee9dc;
+ --elf-muted:#b7b6a8; --elf-green:#39775c; --elf-green-bright:#72b895;
+ --elf-red:#713d43; --elf-red-bright:#a96b70;
+}
+html body:not(.light-mode){
+ background-color:var(--elf-bg)!important;
+ color:var(--elf-text)!important;
+}
+html body:not(.light-mode) #app,
+html body:not(.light-mode) main,
+html body:not(.light-mode) .app-shell,
+html body:not(.light-mode) .main-content{
+ color:var(--elf-text)!important;
+}
+/* Panels, feature sections, history blocks and dashboard cards */
+html body:not(.light-mode) :is(.card,.panel,.section,.tool-card,.tool-panel,.dashboard-card,.stat-card,.history-card,.record-card,.module-card,.feature-card,.content-card),
+html body:not(.light-mode) [class*="npc-history"],
+html body:not(.light-mode) [class*="training-panel"],
+html body:not(.light-mode) [class*="calculator-panel"],
+html body:not(.light-mode) [class*="report-panel"],
+html body:not(.light-mode) [class*="monitor-panel"],
+html body:not(.light-mode) [class*="village-panel"],
+html body:not(.light-mode) [class*="wave-panel"],
+html body:not(.light-mode) [class*="useful-site"]{
+ background-color:var(--elf-panel)!important;
+ border-color:rgba(200,170,112,.48)!important;
+ box-shadow:0 7px 20px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025)!important;
+ color:var(--elf-text)!important;
+}
+/* Remove stray red/brown borders and loud green blocks from nested feature surfaces. */
+html body:not(.light-mode) :is(.npc-record,.npc-history-item,.history-item,.report-item,.training-row,.troop-row,.template-item,.enemy-row,.village-row,.wave-box,.setting-box,.data-box),
+html body:not(.light-mode) [class*="history-item"],
+html body:not(.light-mode) [class*="record-item"]{
+ border-color:rgba(158,170,165,.32)!important;
+}
+html body:not(.light-mode) :is(.training-section,.training-config,.wave-section,.wave-config,.calculator-section,.enemy-monitor-section){
+ background:linear-gradient(145deg,rgba(28,48,39,.96),rgba(20,34,28,.98))!important;
+ border-color:rgba(114,184,149,.38)!important;
+}
+/* All buttons share a quiet mithril/forest-metal treatment. */
+html body:not(.light-mode) button,
+html body:not(.light-mode) input[type="button"],
+html body:not(.light-mode) input[type="submit"],
+html body:not(.light-mode) .btn,
+html body:not(.light-mode) [role="button"]{
+ color:#eee9dc!important;
+ background:linear-gradient(180deg,#3a4842 0%,#26342e 100%)!important;
+ border:1px solid rgba(158,170,165,.58)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.24)!important;
+ text-shadow:0 1px 1px rgba(0,0,0,.35)!important;
+}
+html body:not(.light-mode) button:hover,
+html body:not(.light-mode) .btn:hover,
+html body:not(.light-mode) [role="button"]:hover{
+ filter:brightness(1.12)!important; border-color:var(--elf-gold)!important;
+}
+html body:not(.light-mode) button:active,
+html body:not(.light-mode) .btn:active{transform:translateY(1px);}
+/* Main calculate / confirm actions: aged elven gold. */
+html body:not(.light-mode) :is(button,.btn,[role="button"])[class*="primary"],
+html body:not(.light-mode) :is(button,.btn,[role="button"])[class*="calculate"],
+html body:not(.light-mode) :is(button,.btn,[role="button"])[class*="start"],
+html body:not(.light-mode) :is(button,.btn,[role="button"])[class*="submit"],
+html body:not(.light-mode) .gold-button,
+html body:not(.light-mode) .primary-btn{
+ color:#211d13!important;
+ background:linear-gradient(180deg,#ead7a1 0%,#c7a66b 52%,#947448 100%)!important;
+ border-color:#e2c78d!important;
+ text-shadow:0 1px rgba(255,255,255,.25)!important;
+}
+/* Dispatch/recommended actions: deep Lórien green, not generic bright red. */
+html body:not(.light-mode) :is(button,.btn,[role="button"])[class*="send"],
+html body:not(.light-mode) :is(button,.btn,[role="button"])[class*="dispatch"],
+html body:not(.light-mode) :is(button,.btn,[role="button"])[class*="recommend"],
+html body:not(.light-mode) .oasis-send-link,
+html body:not(.light-mode) .oasis-recommend-send{
+ color:#f3efdf!important;
+ background:linear-gradient(180deg,#477b60 0%,#28533f 58%,#183b2d 100%)!important;
+ border-color:#8fbd9e!important;
+}
+/* Inputs, selects and paste areas: dark polished stone with mithril edge. */
+html body:not(.light-mode) :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select,.paste-area,[contenteditable="true"]){
+ color:var(--elf-text)!important;
+ background:linear-gradient(145deg,#111916,#18231e)!important;
+ border-color:rgba(158,170,165,.58)!important;
+ box-shadow:inset 0 2px 7px rgba(0,0,0,.32)!important;
+}
+html body:not(.light-mode) :is(input,textarea,select):focus,
+html body:not(.light-mode) [contenteditable="true"]:focus{
+ border-color:var(--elf-gold)!important; outline:1px solid rgba(200,170,112,.28)!important;
+}
+html body:not(.light-mode) input::placeholder,
+html body:not(.light-mode) textarea::placeholder{color:#8f9992!important;}
+/* Troop training grids and data-entry tables */
+html body:not(.light-mode) :is(table,.data-table,.troop-table,.training-table){
+ border-color:rgba(200,170,112,.38)!important; color:var(--elf-text)!important;
+}
+html body:not(.light-mode) :is(th,thead th){
+ background:linear-gradient(180deg,#30463a,#20352b)!important;
+ color:#ead7a8!important; border-color:rgba(200,170,112,.45)!important;
+}
+html body:not(.light-mode) :is(td,tbody td){border-color:rgba(158,170,165,.24)!important;}
+html body:not(.light-mode) tbody tr:nth-child(odd){background:rgba(24,39,32,.82)!important;}
+html body:not(.light-mode) tbody tr:nth-child(even){background:rgba(31,47,39,.82)!important;}
+/* Titles, labels, links and helper text */
+html body:not(.light-mode) :is(h1,h2,h3,h4,.section-title,.panel-title,.card-title){color:#eee7d5!important;}
+html body:not(.light-mode) :is(label,.field-label,.stat-label,.section-caption){color:#c9c5b5!important;}
+html body:not(.light-mode) a{color:#d9c18c!important;}
+html body:not(.light-mode) :is(.muted,.hint,.help-text,.description,.subtext){color:#aaaFA8!important;}
+/* Borders, separators and progress indicators */
+html body:not(.light-mode) hr,
+html body:not(.light-mode) .divider{border-color:rgba(200,170,112,.32)!important;}
+html body:not(.light-mode) progress,
+html body:not(.light-mode) .progress-track{accent-color:var(--elf-green-bright)!important;}
+html body:not(.light-mode) :is(.progress-fill,.progress-bar,.meter-fill){background:linear-gradient(90deg,#39775c,#9ac9a7)!important;}
+html body:not(.light-mode) :is(.badge,.tag,.pill){border-color:rgba(200,170,112,.42)!important;}
+/* Keep light mode untouched and preserve the compact mobile layouts. */
+@media(max-width:700px){
+ html body:not(.light-mode) :is(.card,.panel,.section,.tool-card,.tool-panel){box-shadow:0 4px 12px rgba(0,0,0,.2)!important;}
+}
+
+
+/* Preserved source style block 032 of 168. */
+
+html body:not(.light-mode) :is(.pp-stat,.pp-village-wrap,.pp-history,.pp-status,.npc-history-card,.npc-unit-memory,.npc-production-heading,.npc-production-actions,.oasis-paste-box,.oasis-direct-paste-box,.memoir-intro,.memoir-input-card,.memoir-preview,.memoir-metrics,.memoir-list,.useful-links-intro,.useful-link-card,.attack-settings-grid,.attack-field,.attack-time-card,.attack-country-panel,.attack-formula,.fake-wave-section,.fake-wave-field,.fake-wave-rule,.fake-wave-results,.enemy-mini,.train-template-panel,.train-template-save,.train-template-list,.attack-label-row,.attack-time-pair){
+ background:linear-gradient(145deg,rgba(31,49,40,.97),rgba(19,32,26,.98))!important;
+ border-color:rgba(200,170,112,.42)!important;
+ color:#eee9dc!important;
+}
+html body:not(.light-mode) :is(.pp-village-table,.pp-village-table th,.pp-village-table td){border-color:rgba(158,170,165,.3)!important;}
+html body:not(.light-mode) :is(.pp-village-table thead,.pp-village-table th){background:linear-gradient(180deg,#31483b,#20352b)!important;color:#ead7a8!important;}
+html body:not(.light-mode) :is(.npc-history-card,.memoir-list,.obd-record-list) :is(.record,.item,.entry,.history-item){background:rgba(20,34,28,.92)!important;border-color:rgba(158,170,165,.32)!important;}
+html body:not(.light-mode) :is(.npc-select-action,.oasis-mini-btn,.useful-link-arrow,.enemy-mini,.obd-btn-secondary){border-color:rgba(158,170,165,.55)!important;}
+html body:not(.light-mode) :is(.remember-npc-grain,.npc-unit-memory,.inline-memory){accent-color:#72b895!important;}
+html body:not(.light-mode) input[type="checkbox"],html body:not(.light-mode) input[type="radio"]{accent-color:#72b895!important;}
+html body:not(.light-mode) .oasis-rec-emblem{filter:drop-shadow(0 0 8px rgba(200,170,112,.35))!important;}
+
+
+/* Preserved source style block 033 of 168. */
+
+
+/* V411 — Middle-earth palette correction for Oasis calculation results only.
+   Based on the uploaded V410 file. Visual-only: no markup, formulas, or handlers changed. */
+:root{
+  --me-forest-0:#0b1711;
+  --me-forest-1:#102219;
+  --me-forest-2:#172d20;
+  --me-forest-3:#203a29;
+  --me-forest-4:#294733;
+  --me-mithril:#58745c;
+  --me-mithril-soft:rgba(135,166,137,.34);
+  --me-gold:#c9ad70;
+  --me-gold-hi:#ead7a5;
+  --me-ivory:#eee9dc;
+  --me-muted:#b8c4b5;
+  --me-emerald:#397b59;
+  --me-emerald-hi:#4b936b;
+}
+/* Result container: replace the leftover graphite/charcoal surface with forest stone. */
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385{
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(125,160,105,.13),transparent 42%),
+    linear-gradient(145deg,#1a3022 0%,#12251a 58%,#172b20 100%)!important;
+  border:1px solid #58745c!important;
+  color:var(--me-ivory)!important;
+  box-shadow:inset 0 1px 0 rgba(235,245,225,.055),0 8px 20px rgba(0,0,0,.24)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-result-title{
+  color:#f0eadb!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-section-caption{
+  color:#e3d6b5!important;
+  border-top-color:rgba(129,157,124,.30)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-section-caption span{
+  color:#aebcae!important;
+}
+/* Recommended plan: deep woodland green, ancient gold edge, warm parchment typography. */
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385{
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(125,157,103,.16),transparent 44%),
+    linear-gradient(145deg,#203a29 0%,#172c20 62%,#12231a 100%)!important;
+  border:1px solid rgba(125,158,119,.66)!important;
+  border-left:4px solid var(--me-gold)!important;
+  border-radius:14px!important;
+  box-shadow:inset 0 1px 0 rgba(238,226,188,.07),0 7px 18px rgba(0,0,0,.22)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-heading>span:first-child{
+  color:#e4d2a5!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-name{
+  color:#f2eddf!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-total{
+  color:#f0dba5!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-metric{
+  background:linear-gradient(145deg,rgba(8,22,14,.62),rgba(14,30,19,.78))!important;
+  border:1px solid rgba(137,166,132,.38)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-label{
+  color:#c2cdbd!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-label b{
+  color:#e2c98f!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-value{
+  color:#f4f0e4!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-track{
+  background:rgba(220,231,211,.14)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-track i{
+  background:linear-gradient(90deg,#9a7a43 0%,#c9ad70 48%,#e6d39b 100%)!important;
+}
+/* Main action: emerald green instead of the old burgundy/red button. */
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send{
+  background:linear-gradient(180deg,#4b936b 0%,#347653 54%,#20563a 100%)!important;
+  border:1px solid #9bc69c!important;
+  color:#f6f4e9!important;
+  text-shadow:0 1px 2px rgba(0,25,12,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(235,255,235,.25),0 3px 0 #123c28,0 6px 13px rgba(0,0,0,.25)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send:hover{
+  filter:brightness(1.09)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send:active{
+  transform:translateY(1px)!important;
+}
+/* Comparison cards: stone-and-forest, with gold only on the leading recommendation. */
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan{
+  background:linear-gradient(145deg,#1b3022 0%,#14251b 100%)!important;
+  border:1px solid rgba(92,125,96,.62)!important;
+  color:var(--me-ivory)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan.oasis-plan-primary{
+  border-color:rgba(201,173,112,.82)!important;
+  box-shadow:inset 3px 0 0 var(--me-gold),0 4px 12px rgba(0,0,0,.18)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-head,
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-head>span:first-child{
+  color:#eee9dc!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-stat{
+  background:linear-gradient(145deg,#203a29,#172c20)!important;
+  border:1px solid rgba(105,139,105,.42)!important;
+  color:#eee9dc!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-stat .k{
+  color:#b8c4b5!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan-stat .v{
+  color:#f2eddf!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-stat-total{
+  background:linear-gradient(145deg,rgba(91,117,66,.28),rgba(24,48,31,.9))!important;
+  border-color:rgba(201,173,112,.38)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-send-link{
+  background:linear-gradient(180deg,#315d40,#1d3e2a)!important;
+  border:1px solid #66896a!important;
+  color:#eee9dc!important;
+  box-shadow:inset 0 1px 0 rgba(235,245,225,.10),0 3px 0 #102619!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-result-details{
+  border-top-color:rgba(129,157,124,.30)!important;
+  color:#b8c4b5!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-result-details summary{
+  color:#d7c99f!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-result-details summary:after{
+  color:var(--me-gold-hi)!important;
+}
+/* Keep the calculator's gold command button, but tune it to the same ancient-gold palette. */
+html body:not(.light-mode) #oasisPage .oasis-top-actions #oasisCalcTop{
+  background:linear-gradient(180deg,#ead7a5 0%,#c9ad70 56%,#9b7d49 100%)!important;
+  border:1px solid #f1dfb1!important;
+  color:#18251b!important;
+  box-shadow:inset 0 1px 0 rgba(255,250,225,.52),0 3px 0 #66512f,0 6px 13px rgba(0,0,0,.23)!important;
+}
+@media(max-width:600px){
+  html body:not(.light-mode) #oasisPage .oasis-recommendation-v385{border-radius:12px!important}
+}
+
+
+
+/* Preserved source style block 034 of 168. */
+
+/* V418：兵種圖像改為融入卡片的淡化水印，不再使用白底縮圖框 */
+.oasis-recommendation-v385{
+  position:relative!important;
+  overflow:hidden!important;
+  isolation:isolate;
+}
+.oasis-rec-heading,
+.oasis-rec-unit-row,
+.oasis-rec-net,
+.oasis-rec-breakdown,
+.oasis-rec-send{
+  position:relative;
+  z-index:1;
+}
+.oasis-rec-unit-row{display:block;position:relative;min-width:0;min-height:82px;padding-top:4px;}
+.oasis-rec-unit-art{
+  position:absolute;
+  z-index:0;
+  top:-5px;
+  right:12px;
+  width:112px;
+  height:82px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  opacity:.22;
+  pointer-events:none;
+}
+.oasis-rec-unit-art img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  filter:sepia(.34) saturate(.72) hue-rotate(72deg) brightness(1.18) drop-shadow(0 5px 7px rgba(0,0,0,.35));
+}
+.oasis-rec-unit-art.mixed img{width:78%;height:82%;position:absolute;right:0;bottom:0}
+.oasis-rec-unit-art.mixed img+img{width:68%;height:72%;left:0;bottom:0;right:auto}
+.oasis-rec-unit-copy{position:relative;z-index:1;min-width:0;max-width:78%;padding:18px 0 8px;}
+.oasis-rec-name{margin-top:0!important}
+.oasis-rec-net{
+  position:relative;
+  z-index:1;
+  margin:10px 0 9px;
+  padding:10px 12px;
+  border:1px solid rgba(111,164,119,.42);
+  border-radius:11px;
+  background:linear-gradient(105deg,rgba(17,49,32,.96),rgba(23,40,30,.9));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.oasis-rec-net .label{font-size:11px;font-weight:800;color:#b8c9b8;letter-spacing:.2px}
+.oasis-rec-net .value{font-size:22px;font-weight:950;line-height:1.2;color:#a6e0a9;font-variant-numeric:tabular-nums}
+.oasis-rec-net .note{font-size:10px;color:#91a596;margin-top:3px}
+.oasis-rec-net.negative .value{color:#ff9b91}
+.oasis-rec-net-mark{font-size:23px;opacity:.9;flex:none}
+.oasis-plan{
+  position:relative!important;
+  overflow:hidden!important;
+  isolation:isolate;
+}
+.oasis-plan-head,
+.oasis-plan-stats,
+.oasis-plan>button,
+.oasis-plan>.small{position:relative;z-index:1}
+.oasis-plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:48px}
+.oasis-plan-title-wrap{display:flex;align-items:center;gap:0;min-width:0;flex:1}
+.oasis-plan-unit-art{
+  position:absolute;
+  z-index:0;
+  top:2px;
+  right:5px;
+  width:104px;
+  height:92px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:none;
+  opacity:.19;
+  pointer-events:none;
+}
+.oasis-plan-unit-art img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  filter:sepia(.35) saturate(.7) hue-rotate(70deg) brightness(1.12) drop-shadow(0 3px 4px rgba(0,0,0,.35));
+}
+.oasis-plan-unit-art.mixed img{width:76%;height:80%;position:absolute;right:0;bottom:0}
+.oasis-plan-unit-art.mixed img+img{width:70%;height:72%;left:0;bottom:0;right:auto}
+.oasis-plan-title-text{position:relative;z-index:1;min-width:0;line-height:1.35;max-width:82%;padding-right:4px}
+.oasis-plan-badges{position:relative;z-index:2;flex:none}
+.oasis-plan-net{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border:1px solid rgba(111,164,119,.38);border-radius:9px;background:rgba(20,55,34,.55)}
+.oasis-plan-net .k{font-size:10px;color:#a9c0ad;font-weight:800}
+.oasis-plan-net .v{font-size:17px;font-weight:950;color:#a6e0a9;font-variant-numeric:tabular-nums}
+.oasis-plan-net.negative .v{color:#ff9b91}
+body.light-mode .oasis-rec-net{background:#edf7ed;border-color:#c3dfc4}
+body.light-mode .oasis-rec-net .label,body.light-mode .oasis-rec-net .note{color:#45634a}
+body.light-mode .oasis-rec-net .value,body.light-mode .oasis-plan-net .v{color:#23743a}
+body.light-mode .oasis-plan-net{background:#edf7ed;border-color:#c3dfc4}
+body.light-mode .oasis-plan-net .k{color:#45634a}
+@media(max-width:600px){
+  .oasis-rec-unit-row{min-height:78px}
+  .oasis-rec-unit-art{width:104px;height:76px;right:5px;top:0;opacity:.17}
+  .oasis-rec-unit-copy{max-width:82%}
+  .oasis-plan-unit-art{width:82px;height:76px;right:0;opacity:.16}
+}
+@media(max-width:430px){
+  .oasis-rec-net .value{font-size:20px}
+  .oasis-plan-title-text{max-width:78%}
+}
+
+
+/* Preserved source style block 035 of 168. */
+
+.train-stock-panel{margin:10px 0 12px;padding:13px;border:1px solid rgba(190,157,91,.48);border-radius:14px;background:linear-gradient(145deg,rgba(28,47,35,.88),rgba(26,29,27,.96));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.train-stock-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.train-stock-head b{display:block;color:#e7d7ad;font-size:13px;font-weight:900}
+.train-stock-head small{display:block;margin-top:4px;color:#a9b0a7;font-size:11px;line-height:1.45}
+.train-stock-clear{width:auto!important;min-height:32px!important;padding:5px 10px!important;font-size:11px!important;flex:none}
+.train-stock-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.train-stock-field{display:block;min-width:0}
+.train-stock-field span{display:block;margin:0 0 5px;color:#d4c49b;font-size:11px;font-weight:800}
+.train-stock-field input{width:100%;min-width:0;box-sizing:border-box;padding:9px 10px;border:1px solid rgba(190,157,91,.42);border-radius:9px;background:#151817;color:#f2eee3;font-size:14px;font-weight:750}
+.train-stock-field input:focus{outline:2px solid rgba(190,157,91,.38);border-color:#c6a66a}
+.train-stock-hint{margin-top:8px;color:#929c91;font-size:10px;line-height:1.4}
+.train-current-resource{min-width:0}
+.train-current-resource .train-resource-breakdown{display:grid;gap:3px;margin-top:7px;padding-top:6px;border-top:1px solid rgba(190,157,91,.2);font-size:10px;line-height:1.35;color:#aab5aa}
+.train-current-resource .train-resource-breakdown b{color:#eee7d6;font-size:11px;font-variant-numeric:tabular-nums}
+.train-current-resource .train-resource-breakdown .need b{color:#a6e0a9;font-size:13px}
+.train-current-resource .train-resource-breakdown .short b{color:#ff9b91}
+.train-current-grand{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.train-current-grand .train-grand-note{font-size:11px;color:#b7c4b6;font-weight:700}
+body.light-mode .train-stock-panel{background:linear-gradient(145deg,#f3f7ee,#fffaf0);border-color:#c9b27e}
+body.light-mode .train-stock-head b,body.light-mode .train-stock-field span{color:#5c4b2b}
+body.light-mode .train-stock-head small,body.light-mode .train-stock-hint{color:#687568}
+body.light-mode .train-stock-field input{background:#fff;color:#29271f;border-color:#c9b27e}
+body.light-mode .train-current-resource .train-resource-breakdown{color:#687568}
+body.light-mode .train-current-resource .train-resource-breakdown b{color:#333}
+body.light-mode .train-current-resource .train-resource-breakdown .need b{color:#23743a}
+@media(max-width:560px){.train-stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.train-stock-panel{padding:11px}}
+
+
+/* Preserved source style block 036 of 168. */
+
+.train-current-resource .train-resource-breakdown .need b{
+  color:#ff7770!important;
+  font-size:16px!important;
+  font-weight:950!important;
+  line-height:1.35;
+  font-variant-numeric:tabular-nums;
+}
+.train-current-resource .train-resource-breakdown .need b.zero{
+  color:#a6e0a9!important;
+}
+body.light-mode .train-current-resource .train-resource-breakdown .need b{
+  color:#c93636!important;
+}
+body.light-mode .train-current-resource .train-resource-breakdown .need b.zero{
+  color:#23743a!important;
+}
+
+
+/* Preserved source style block 037 of 168. */
+
+/* V428：提高派兵兵種與數量的辨識度，不改變卡片結構 */
+html body #oasisPage .oasis-recommendation-v385 .oasis-rec-name{
+  font-size:21px!important;
+  font-weight:950!important;
+  line-height:1.4!important;
+  letter-spacing:.25px!important;
+  color:#fff3d5!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 12px rgba(205,174,111,.16)!important;
+  margin:7px 0 12px!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-title-text{
+  font-size:15px!important;
+  font-weight:950!important;
+  line-height:1.45!important;
+  letter-spacing:.1px!important;
+  color:#f4e6c6!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-title-wrap{
+  min-height:52px!important;
+  align-items:flex-start!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-title-text{
+  padding-top:3px!important;
+}
+@media(max-width:600px){
+  html body #oasisPage .oasis-recommendation-v385 .oasis-rec-name{
+    font-size:20px!important;
+  }
+  html body #oasisPage .oasis-plans-grid .oasis-plan-title-text{
+    font-size:14px!important;
+    line-height:1.4!important;
+  }
+}
+@media(max-width:380px){
+  html body #oasisPage .oasis-recommendation-v385 .oasis-rec-name{
+    font-size:18px!important;
+  }
+  html body #oasisPage .oasis-plans-grid .oasis-plan-title-text{
+    font-size:13px!important;
+  }
+}
+
+
+/* Preserved source style block 038 of 168. */
+
+/* 計算結果卡片稍微收緊，降低不必要的留白 */
+html body #oasisPage .oasis-recommendation-v385{
+  padding:11px!important;
+  gap:8px!important;
+}
+html body #oasisPage .oasis-rec-heading{margin-bottom:2px!important}
+html body #oasisPage .oasis-rec-unit-row{min-height:70px!important}
+html body #oasisPage .oasis-rec-unit-copy{padding-top:12px!important;padding-bottom:4px!important}
+html body #oasisPage .oasis-rec-net{margin:7px 0!important;padding:8px 10px!important}
+html body #oasisPage .oasis-rec-breakdown{gap:7px!important;margin-bottom:8px!important}
+html body #oasisPage .oasis-rec-metric{padding:8px 9px!important}
+html body #oasisPage .oasis-rec-send{min-height:48px!important}
+html body #oasisPage .oasis-plans-grid{gap:9px!important}
+html body #oasisPage .oasis-plans-grid .oasis-plan{padding:9px!important}
+html body #oasisPage .oasis-plans-grid .oasis-plan-stats{gap:6px!important}
+html body #oasisPage .oasis-plans-grid .oasis-plan-stat{padding:7px 8px!important}
+html body #oasisPage .oasis-plans-grid .oasis-plan-net{padding:7px 8px!important}
+
+/* 實戰校準資料預設收合，點擊標題列才展開 */
+html body #oasisPage details.oasis-data-basis-details{
+  display:block!important;
+  padding:0!important;
+  overflow:hidden!important;
+  cursor:pointer;
+}
+html body #oasisPage .oasis-data-basis-summary{
+  list-style:none!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:42px;
+  padding:8px 11px!important;
+  cursor:pointer;
+  color:inherit;
+}
+html body #oasisPage .oasis-data-basis-summary::-webkit-details-marker{display:none}
+html body #oasisPage .oasis-data-basis-summary>span:nth-child(2){flex:1;min-width:0;font-size:12px;line-height:1.4}
+html body #oasisPage .oasis-data-basis-toggle{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:#d7bd82;
+  font-size:10px;
+  font-weight:800;
+}
+html body #oasisPage .oasis-data-basis-toggle .chevron{
+  display:inline-block;
+  font-size:17px;
+  line-height:1;
+  transition:transform .18s ease;
+}
+html body #oasisPage details[open].oasis-data-basis-details .chevron{transform:rotate(180deg)}
+html body #oasisPage .oasis-data-basis-content{
+  display:grid;
+  gap:5px;
+  padding:0 12px 11px 38px;
+  cursor:auto;
+}
+html body #oasisPage .oasis-data-basis-content .oasis-data-basis-muted{
+  display:block!important;
+  font-size:10px!important;
+  line-height:1.45!important;
+}
+body.light-mode #oasisPage .oasis-data-basis-toggle{color:#775b24}
+@media(max-width:600px){
+  html body #oasisPage .oasis-recommendation-v385{padding:9px!important}
+  html body #oasisPage .oasis-rec-unit-row{min-height:66px!important}
+  html body #oasisPage .oasis-rec-send{min-height:46px!important}
+  html body #oasisPage .oasis-data-basis-summary{padding:7px 9px!important}
+  html body #oasisPage .oasis-data-basis-summary>span:nth-child(2){font-size:11px}
+  html body #oasisPage .oasis-data-basis-content{padding-left:32px}
+}
+
+
+/* Preserved source style block 039 of 168. */
+
+/* V430：覆蓋舊版資料提示的雙欄 Grid，避免 details 被壓成窄欄 */
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details,
+html body.light-mode #oasisPage details.oasis-data-basis-details{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+}
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary,
+html body.light-mode #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary>span:nth-child(2),
+html body.light-mode #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary>span:nth-child(2){
+  display:block!important;
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  writing-mode:horizontal-tb!important;
+  word-break:normal!important;
+  overflow-wrap:anywhere!important;
+}
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary>.oasis-data-basis-toggle,
+html body.light-mode #oasisPage details.oasis-data-basis-details>summary.oasis-data-basis-summary>.oasis-data-basis-toggle{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:max-content!important;
+  white-space:nowrap!important;
+}
+html body:not(.light-mode) #oasisPage details.oasis-data-basis-details>.oasis-data-basis-content,
+html body.light-mode #oasisPage details.oasis-data-basis-details>.oasis-data-basis-content{
+  display:grid!important;
+  width:100%!important;
+  min-width:0!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  box-sizing:border-box!important;
+}
+
+
+/* Preserved source style block 040 of 168. */
+
+/* V431：縮短推薦方案卡片的垂直高度，保留資訊層級與可讀性 */
+html body #oasisPage .oasis-recommendation-v385{
+  padding:9px 10px!important;
+  margin:7px 0 10px!important;
+}
+html body #oasisPage .oasis-rec-heading{
+  margin:0 0 1px!important;
+  min-height:22px!important;
+}
+html body #oasisPage .oasis-rec-unit-row{
+  min-height:48px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body #oasisPage .oasis-rec-unit-copy{
+  padding:7px 0 5px!important;
+  max-width:78%!important;
+}
+html body #oasisPage .oasis-rec-name{
+  margin:0!important;
+  line-height:1.25!important;
+}
+html body #oasisPage .oasis-rec-unit-art{
+  top:-2px!important;
+  width:92px!important;
+  height:66px!important;
+}
+html body #oasisPage .oasis-rec-net{
+  margin:5px 0 6px!important;
+  padding:6px 9px!important;
+  min-height:0!important;
+}
+html body #oasisPage .oasis-rec-net .label{
+  margin-bottom:1px!important;
+  line-height:1.25!important;
+}
+html body #oasisPage .oasis-rec-net .value{
+  font-size:20px!important;
+  line-height:1.15!important;
+}
+html body #oasisPage .oasis-rec-net .note{
+  margin-top:2px!important;
+  line-height:1.2!important;
+}
+html body #oasisPage .oasis-rec-breakdown{
+  margin:0 0 6px!important;
+  gap:5px!important;
+}
+html body #oasisPage .oasis-rec-metric{
+  padding:6px 9px!important;
+}
+html body #oasisPage .oasis-rec-label{
+  margin-bottom:2px!important;
+  line-height:1.2!important;
+}
+html body #oasisPage .oasis-rec-value{
+  line-height:1.15!important;
+}
+html body #oasisPage .oasis-rec-track{
+  margin-top:4px!important;
+}
+html body #oasisPage .oasis-rec-send{
+  min-height:43px!important;
+  margin:5px 0 0!important;
+  padding:8px 12px!important;
+}
+@media(max-width:600px){
+  html body #oasisPage .oasis-recommendation-v385{padding:8px!important}
+  html body #oasisPage .oasis-rec-unit-row{min-height:45px!important}
+  html body #oasisPage .oasis-rec-unit-art{width:82px!important;height:60px!important;top:-1px!important}
+  html body #oasisPage .oasis-rec-net{padding:6px 8px!important}
+  html body #oasisPage .oasis-rec-send{min-height:42px!important}
+}
+
+
+/* Preserved source style block 041 of 168. */
+
+/* V433：把「預期本次出擊淨收益」升級為方案卡片的視覺重點 */
+html body #oasisPage .oasis-plans-grid .oasis-plan-net{
+  position:relative!important;
+  grid-column:1/-1!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  min-height:52px!important;
+  margin:2px 0!important;
+  padding:9px 11px!important;
+  overflow:hidden!important;
+  border:1px solid rgba(201,169,91,.78)!important;
+  border-left:3px solid #d6b56d!important;
+  border-radius:11px!important;
+  background:
+    radial-gradient(ellipse at 88% 50%,rgba(133,178,88,.18),transparent 48%),
+    linear-gradient(105deg,rgba(30,73,43,.96),rgba(20,49,32,.96))!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.07),
+    0 0 12px rgba(178,143,69,.12)!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-net::before{
+  content:"✦";
+  flex:none;
+  order:2;
+  margin-left:3px;
+  color:#e4c982;
+  font-size:17px;
+  text-shadow:0 0 8px rgba(228,201,130,.42);
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-net .k{
+  flex:1 1 auto!important;
+  color:#e0d2aa!important;
+  font-size:11px!important;
+  font-weight:900!important;
+  letter-spacing:.15px;
+  line-height:1.3!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-net .v{
+  flex:none!important;
+  color:#a9e6a5!important;
+  font-size:23px!important;
+  font-weight:1000!important;
+  line-height:1.05!important;
+  letter-spacing:.1px;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 10px rgba(119,205,113,.2);
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-net.negative{
+  border-color:rgba(202,112,102,.8)!important;
+  border-left-color:#d97870!important;
+  background:linear-gradient(105deg,rgba(75,35,34,.96),rgba(48,27,29,.96))!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-net.negative::before{
+  color:#e69b91;
+  text-shadow:0 0 8px rgba(230,155,145,.35);
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-net.negative .k{
+  color:#e8b9b2!important;
+}
+html body #oasisPage .oasis-plans-grid .oasis-plan-net.negative .v{
+  color:#ffaaa0!important;
+  text-shadow:0 0 9px rgba(255,120,110,.18);
+}
+body.light-mode #oasisPage .oasis-plans-grid .oasis-plan-net{
+  background:linear-gradient(105deg,#f1f8e9,#e7f2df)!important;
+  border-color:#b99a53!important;
+  border-left-color:#987331!important;
+  box-shadow:0 2px 8px rgba(113,94,46,.1)!important;
+}
+body.light-mode #oasisPage .oasis-plans-grid .oasis-plan-net .k{color:#66532b!important}
+body.light-mode #oasisPage .oasis-plans-grid .oasis-plan-net .v{
+  color:#26763b!important;
+  text-shadow:none!important;
+}
+@media(max-width:600px){
+  html body #oasisPage .oasis-plans-grid .oasis-plan-net{
+    min-height:48px!important;
+    padding:8px 9px!important;
+  }
+  html body #oasisPage .oasis-plans-grid .oasis-plan-net .v{
+    font-size:21px!important;
+  }
+}
+
+
+/* Preserved source style block 042 of 168. */
+
+/* V438 Cybernetic Command: visual layer only. All application logic and layouts remain intact. */
+:root{color-scheme:dark;--cy-cyan:#55eaff;--cy-blue:#438cff;--cy-gold:#e8c77a;--cy-panel:#101b2a;--cy-border:rgba(75,190,255,.42)}
+html body:not(.light-mode){background:#050b15!important;background-image:radial-gradient(ellipse at 50% -12%,rgba(18,111,177,.34),transparent 48%),radial-gradient(ellipse at 8% 38%,rgba(0,205,222,.09),transparent 34%),linear-gradient(145deg,#050a13 0%,#0a1422 48%,#07101c 100%)!important;background-attachment:fixed!important;color:#dcecff!important}
+html body:not(.light-mode) .brand-hero{background:linear-gradient(120deg,rgba(8,20,36,.98),rgba(10,34,55,.96) 55%,rgba(9,17,31,.98))!important;border:1px solid rgba(68,203,255,.72)!important;border-radius:16px!important;box-shadow:0 0 0 1px rgba(40,144,220,.16),0 0 28px rgba(0,177,255,.2),inset 0 0 34px rgba(0,158,225,.1)!important;position:relative;overflow:hidden}
+html body:not(.light-mode) .brand-hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 10%,rgba(65,218,255,.08) 48%,transparent 72%),repeating-linear-gradient(0deg,transparent 0 23px,rgba(69,192,255,.035) 24px 25px);}
+html body:not(.light-mode) .brand-kicker{color:#72eaff!important;letter-spacing:3px!important;text-shadow:0 0 12px rgba(52,220,255,.55)}
+html body:not(.light-mode) .brand-version{color:#071421!important;background:linear-gradient(135deg,#a8f5ff,#4ac5f2)!important;border:1px solid #a7f5ff!important;box-shadow:0 0 14px rgba(65,214,255,.55)!important}
+html body:not(.light-mode) .brand-title{color:#e8f7ff!important;text-shadow:0 0 18px rgba(67,193,255,.36)!important}
+html body:not(.light-mode) .brand-subtitle{color:#9dbbd0!important}
+html body:not(.light-mode) .brand-emblem{filter:drop-shadow(0 0 12px rgba(58,213,255,.65));}
+html body:not(.light-mode) .brand-divider{background:linear-gradient(90deg,transparent,#4bdfff,#d4b96d,#4bdfff,transparent)!important;box-shadow:0 0 10px rgba(50,205,255,.42)!important}
+html body:not(.light-mode) .brand-credit,html body:not(.light-mode) .brand-credit strong{color:#b8d8e9!important}
+html body:not(.light-mode) .card,html body:not(.light-mode) .oasis-result-card,html body:not(.light-mode) .oasis-plan,html body:not(.light-mode) .oasis-unit-card,html body:not(.light-mode) .train-unit-card,html body:not(.light-mode) .enemy-card,html body:not(.light-mode) .npc-history-card{background:linear-gradient(145deg,rgba(18,32,49,.97),rgba(10,20,34,.98))!important;border:1px solid rgba(69,164,218,.38)!important;color:#dcecff!important;box-shadow:inset 0 1px 0 rgba(170,225,255,.06),0 5px 18px rgba(0,0,0,.24)!important}
+html body:not(.light-mode) .tool-tabs button{background:linear-gradient(180deg,#18324a,#0d1c2d)!important;border:1px solid rgba(68,187,236,.48)!important;color:#b9eaff!important;box-shadow:inset 0 1px rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.24)!important}
+html body:not(.light-mode) .tool-tabs button.active,html body:not(.light-mode) .tool-tabs button[aria-selected="true"]{background:linear-gradient(180deg,#17658b,#103653)!important;border-color:#6deaff!important;color:#fff!important;box-shadow:0 0 15px rgba(35,197,255,.32),inset 0 0 12px rgba(83,225,255,.12)!important}
+html body:not(.light-mode) button,html body:not(.light-mode) .button,html body:not(.light-mode) input[type=button],html body:not(.light-mode) input[type=submit]{background:linear-gradient(180deg,#1b5477,#12334f)!important;border:1px solid #4abce8!important;color:#e8f8ff!important;box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 9px rgba(32,163,222,.14)!important}
+html body:not(.light-mode) button:hover{filter:brightness(1.16)!important;box-shadow:0 0 14px rgba(66,205,255,.3)!important}
+html body:not(.light-mode) input,html body:not(.light-mode) select,html body:not(.light-mode) textarea{background:#091522!important;border:1px solid #345a75!important;color:#e4f4ff!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.28)!important}
+html body:not(.light-mode) input:focus,html body:not(.light-mode) select:focus,html body:not(.light-mode) textarea:focus{outline:1px solid #55eaff!important;box-shadow:0 0 0 3px rgba(62,205,255,.14)!important}
+html body:not(.light-mode) h2,html body:not(.light-mode) h3,html body:not(.light-mode) .section-title,html body:not(.light-mode) .card-title{color:#b9edff!important;text-shadow:0 0 10px rgba(53,190,255,.16)}
+html body:not(.light-mode) .oasis-rec-net,html body:not(.light-mode) .oasis-rec-emblem.oasis-rec-info{border-color:rgba(226,194,112,.7)!important;box-shadow:0 0 13px rgba(220,185,95,.12)!important}
+html body:not(.light-mode) #v288-cloud-bar{background:linear-gradient(100deg,#0b1b2b,#102c43)!important;border:1px solid rgba(73,190,232,.4)!important;color:#c9eaff!important}
+html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.recommended,html body:not(.light-mode) .recommended button{background:linear-gradient(180deg,#8a5427,#573016)!important;border-color:#e2b56b!important;color:#fff4dc!important;box-shadow:0 0 14px rgba(224,161,76,.22)!important}
+@media(max-width:700px){html body:not(.light-mode){background-attachment:scroll!important}}
+
+
+/* Preserved source style block 043 of 168. */
+
+#v288-cloud-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:relative;z-index:1;margin:12px 0 14px;padding:10px 12px;border:1px solid #36536a;border-left:3px solid #63b8f5;border-radius:14px;background:linear-gradient(135deg,#182b3b,#0f1b27);color:#dce9f5;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#v288-cloud-bar button{width:auto;min-height:36px;padding:7px 12px;font-size:12px;font-weight:800}
+#v288-cloud-status{flex:1 1 100%;color:#9eb4c8;line-height:1.5}
+#v288-cloud-status:after{content:''}
+#v305-sync-stats{flex:1 1 100%;font-size:11px;line-height:1.5;color:#8fa9bf;padding-top:3px}
+body.light-mode #v305-sync-stats{color:#58748b}
+#v288-auth-modal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:18px}
+#v288-auth-card{width:min(440px,100%);background:#17232e;border:1px solid #42617a;border-radius:16px;padding:18px;color:#eaf3fb;box-shadow:0 18px 60px #0009}
+#v288-auth-card h2{font-size:19px;margin:0 0 8px}
+#v288-auth-card p{font-size:12px;line-height:1.6;color:#a9bdcf;margin:0 0 14px}
+#v288-auth-card input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border:1px solid #476078;border-radius:9px;background:#0d1720;color:#fff;font-size:16px}
+#v288-auth-card .v288-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#v288-auth-card button{flex:1;min-width:110px;min-height:42px}
+#v288-auth-message{font-size:12px;color:#f0b56b;white-space:pre-wrap;margin-top:10px}
+body.light-mode #v288-cloud-bar{background:#f1f7fc;color:#23445d;border-color:#c5d9e8}
+body.light-mode #v288-cloud-status{color:#58748b}
+body.light-mode #v288-auth-card{background:#f5f9fc;color:#17364d;border-color:#b9d0e1}
+body.light-mode #v288-auth-card p{color:#526d82}
+body.light-mode #v288-auth-card input{background:#fff;color:#17364d;border-color:#c4d8e7}
+@media(max-width:600px){
+ #v288-cloud-bar{gap:7px;margin:10px 0 12px;padding:10px;border-radius:13px}
+ #v288-cloud-bar button{min-height:38px;padding:7px 10px;font-size:11px}
+ #v288-account-label{min-width:0;overflow-wrap:anywhere}
+ #v288-cloud-status{font-size:11px}
+}
+
+
+
+/* Preserved source style block 044 of 168. */
+
+/* V224：結果區回歸正常頁面流，避免 sticky 容器覆蓋下方野怪欄位 */
+.oasis-topflow{
+  position:relative!important;
+  top:auto!important;
+  z-index:1!important;
+  backdrop-filter:none!important;
+}
+.oasis-top-result{
+  position:relative!important;
+  z-index:1!important;
+  clear:both;
+  scroll-margin-top:18px;
+}
+.oasis-result-card{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+.oasis-result-card::before{
+  content:"";
+  position:absolute;inset:0 0 auto;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(190,224,255,.38),transparent);
+  pointer-events:none;
+}
+.oasis-plan{position:relative;z-index:0}
+.oasis-plan-stat{border:1px solid rgba(124,158,188,.13)}
+
+/* 全站按鈕：金屬邊框、頂部高光與有深度的陰影 */
+button{
+  border:1px solid #52708a!important;
+  background:linear-gradient(180deg,#52718c 0%,#344e66 48%,#26394c 100%)!important;
+  color:#f3f8fc!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.30),
+    inset 0 -2px 0 rgba(0,0,0,.24),
+    0 3px 0 #172635,
+    0 6px 12px rgba(0,0,0,.28)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.38);
+  transition:transform .12s ease,filter .12s ease,box-shadow .12s ease!important;
+}
+button:hover:not(:disabled){
+  filter:brightness(1.12)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -2px 0 rgba(0,0,0,.2),
+    0 3px 0 #172635,
+    0 8px 16px rgba(0,0,0,.34)!important;
+}
+button:active:not(:disabled),button.btn-pressed{
+  transform:translateY(2px)!important;
+  box-shadow:
+    inset 0 2px 5px rgba(0,0,0,.32),
+    0 1px 0 #172635,
+    0 2px 5px rgba(0,0,0,.22)!important;
+}
+button:disabled{
+  border-color:#354656!important;
+  background:linear-gradient(180deg,#354554,#263442)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+
+/* 主要計算／確認按鈕：藍色鍛造金屬 */
+#oasisCalcTop,#calc,.tool-tab.active,
+button.primary{
+  border-color:#70a9ee!important;
+  background:linear-gradient(180deg,#4595ff 0%,#2376e8 48%,#1555b5 100%)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -2px 0 rgba(0,31,87,.32),
+    0 3px 0 #123d79,
+    0 7px 15px rgba(13,83,174,.32)!important;
+}
+
+/* 派兵按鈕：綠色金屬 */
+button.oasis-send-link,.oasis-top-result .oasis-send-link{
+  border:1px solid #59c77a!important;
+  background:linear-gradient(180deg,#36b85b 0%,#218c43 52%,#176b34 100%)!important;
+  color:#fff!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.32),
+    inset 0 -2px 0 rgba(0,50,18,.3),
+    0 3px 0 #104a27,
+    0 6px 12px rgba(0,0,0,.25)!important;
+}
+
+/* 清除／危險操作：紅色金屬 */
+button.danger,.oasis-mini-btn.danger{
+  border-color:#9b555c!important;
+  background:linear-gradient(180deg,#8b424a 0%,#673039 55%,#48232b 100%)!important;
+  color:#ffe9eb!important;
+}
+
+/* 次要按鈕、工具分頁：拉絲鋼色 */
+button.secondary,.oasis-action,.oasis-mini-btn,.tool-tab:not(.active){
+  border-color:#526579!important;
+  background:linear-gradient(180deg,#3b5064 0%,#293d50 52%,#1d2d3c 100%)!important;
+  color:#e3edf6!important;
+}
+.tool-tab.active{color:#fff!important}
+button:focus-visible{
+  outline:2px solid #9acbff!important;
+  outline-offset:3px;
+}
+@media(max-width:600px){
+  button{box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -2px 0 rgba(0,0,0,.22),
+    0 2px 0 #172635,
+    0 4px 9px rgba(0,0,0,.24)!important}
+}
+
+
+/* Preserved source style block 045 of 168. */
+
+/* V226：推薦方案使用明顯的金色金屬框，確保深色背景下清楚可辨 */
+.oasis-plan.oasis-plan-recommended{
+  position:relative!important;
+  border:2px solid #e6ad45!important;
+  background:linear-gradient(145deg,#26301f 0%,#1c2930 52%,#172631 100%)!important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,231,170,.30),
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 0 0 1px rgba(230,173,69,.38),
+    0 0 15px rgba(230,173,69,.20),
+    0 5px 14px rgba(0,0,0,.28)!important;
+}
+.oasis-plan.oasis-plan-recommended::before{
+  content:"";
+  position:absolute;
+  left:0;top:10px;bottom:10px;
+  width:4px;border-radius:0 4px 4px 0;
+  background:linear-gradient(180deg,#ffe6a1,#d58b22);
+  box-shadow:0 0 8px rgba(230,173,69,.38);
+  pointer-events:none;
+}
+.oasis-plan.oasis-plan-recommended .oasis-plan-head,
+.oasis-plan.oasis-plan-recommended .oasis-plan-head > span:first-child{
+  color:#ffe0a0!important;
+}
+
