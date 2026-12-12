@@ -1,5 +1,5 @@
 {
-  "version": 521,
-  "build": "split-npc-and-oasis-calculator-modules",
+  "version": 522,
+  "build": "oasis-engine-ui-dispatch-split",
   "releasedAt": "2026-12-12"
 }
