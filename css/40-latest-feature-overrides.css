@@ -3043,11 +3043,11 @@ body.light-mode #npcPage .npc-import-note{color:#28665e;background:#e9f8f4}
 
 /* Preserved source style block 166 of 168. */
 
-/* V502: replace platform emoji with a consistent, crisp SVG resource icon family. */
+/* V523: refined Middle-earth resource icon family; shared SVG assets across NPC and training stock. */
 html body .tt-resource-glyph{
   display:inline-block!important;width:32px!important;height:32px!important;
   flex:0 0 32px!important;vertical-align:middle!important;overflow:visible!important;
-  filter:drop-shadow(0 0 5px rgba(70,190,230,.16))!important;
+  filter:drop-shadow(0 0 4px rgba(193,157,91,.24)) drop-shadow(0 1px 1px rgba(0,0,0,.52))!important;
 }
 html body .resource-field .tt-resource-glyph{margin-right:2px!important}
 html body:not(.light-mode) .train-stock-field > span{
@@ -3056,7 +3056,7 @@ html body:not(.light-mode) .train-stock-field > span{
 }
 html body .train-stock-field .tt-resource-glyph{
   width:21px!important;height:21px!important;flex:0 0 21px!important;
-  filter:drop-shadow(0 0 4px rgba(70,190,230,.14))!important;
+  filter:drop-shadow(0 0 3px rgba(193,157,91,.2)) drop-shadow(0 1px 1px rgba(0,0,0,.5))!important;
 }
 body.light-mode .tt-resource-glyph{filter:drop-shadow(0 1px 2px rgba(20,45,65,.15))!important}
 body.light-mode .resource-field .tt-resource-glyph{width:32px;height:32px}
