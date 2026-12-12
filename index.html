@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="517"/>
+<meta name="tt-build-version" content="518"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V517｜TK Cap 250 Fallback｜HowardSN</title>
+<title>Travian Toolkit V518｜90-Min Oasis Repeat Warning｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V515：只讀取小型 version.json，避免每次啟動都下載整份 HTML。 */
 (function(){
@@ -12005,7 +12005,7 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V517</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V518</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -14163,10 +14163,10 @@ function troopUrlKey(tribe,key){
   return (map[tribe]||{})[key]||null;
 }
 
-// V513：2 小時綠洲防重複攻擊。
+// V518：90 分鐘綠洲防重複攻擊。
 // 使用同網域 localStorage，兩個村莊／多個工具分頁共用同一份座標紀錄。
 const OASIS_DISPATCH_LOG_KEY = "travianOasisDispatchLogV1";
-const OASIS_DISPATCH_BLOCK_MS = 2 * 60 * 60 * 1000;
+const OASIS_DISPATCH_BLOCK_MS = 90 * 60 * 1000;
 
 function getRecentOasisDispatches(){
   const now=Date.now();
@@ -14206,7 +14206,7 @@ function openTravianSendPage(plan){
   const coord=parseOasisCoord();
   if(!coord){alert("請先輸入綠洲 X、Y 座標。");return;}
 
-  // 同座標在最近 2 小時內已開啟過派兵頁：只提醒，不鎖定。
+  // 同座標在最近 90 分鐘內已開啟過派兵頁：只提醒，不鎖定。
   // 使用者可自行選擇取消，或確認後仍繼續前往派兵。
   const previous=findRecentOasisDispatch(coord);
   if(previous){
@@ -14239,7 +14239,7 @@ function openTravianSendPage(plan){
   const url=`${base}/build.php?${params.toString()}`;
   const sendTab=window.open(url,"_blank");
   if(!sendTab){
-    alert("瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有寫入 2 小時紀錄。");
+    alert("瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有寫入 90 分鐘紀錄。");
     return;
   }
 
