@@ -6,47 +6,43 @@
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#07111f" name="theme-color"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
-<meta content="no-cache, no-store, must-revalidate" http-equiv="Cache-Control"/>
-<meta content="no-cache" http-equiv="Pragma"/>
-<meta content="0" http-equiv="Expires"/>
+<meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="513"/>
+<meta name="tt-build-version" content="514"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V513｜Training Console｜HowardSN</title>
+<title>Travian Toolkit V514｜Training Console｜HowardSN</title>
 <script id="v299-pwa-auto-update">
-/* V300：iPhone 主畫面 App 啟動時，檢查 GitHub Pages 最新版本。 */
+/* V514：只讀取小型 version.json，避免每次啟動都下載整份 HTML。 */
 (function(){
   try {
-    var currentMatch = String(document.title || '').match(/V(\d+)/i);
-    var currentVersion = currentMatch ? Number(currentMatch[1]) : 0;
-    var checkUrl = new URL(window.location.pathname, window.location.origin);
-    checkUrl.searchParams.set('__pwa_version_check', String(Date.now()));
+    var versionMeta = document.querySelector('meta[name="tt-build-version"]');
+    var currentVersion = Number(versionMeta && versionMeta.content) || 0;
+    var checkUrl = new URL('./version.json', window.location.href);
+    checkUrl.searchParams.set('_ttv', String(Date.now()));
     fetch(checkUrl.toString(), {
-      method: 'GET', cache: 'no-store', credentials: 'same-origin'
+      method: 'GET', cache: 'no-store', credentials: 'same-origin',
+      headers: { 'Accept': 'application/json' }
     }).then(function(response){
       if (!response.ok) return null;
-      return response.text();
-    }).then(function(source){
-      if (!source) return;
-      var titleMatch = source.match(/<title[^>]*>[\s\S]*?V(\d+)[\s\S]*?<\/title>/i);
-      if (!titleMatch) return;
-      var latestVersion = Number(titleMatch[1]);
-      var currentRefreshMarker = new URL(window.location.href).searchParams.get('__pwa_refresh') || '';
-      var alreadyAttemptedThisVersion = currentRefreshMarker.indexOf('V' + latestVersion + '-') === 0;
-      if (latestVersion > currentVersion && !alreadyAttemptedThisVersion) {
-        var refreshUrl = new URL(window.location.href);
-        refreshUrl.searchParams.set('__pwa_refresh', 'V' + latestVersion + '-' + Date.now());
-        window.location.replace(refreshUrl.toString());
+      return response.json();
+    }).then(function(info){
+      if (!info || !Number.isFinite(Number(info.version))) return;
+      var latestVersion = Number(info.version);
+      var currentUrl = new URL(window.location.href);
+      var marker = currentUrl.searchParams.get('__pwa_refresh') || '';
+      var attempted = marker.indexOf('V' + latestVersion + '-') === 0;
+      if (latestVersion > currentVersion && !attempted) {
+        currentUrl.searchParams.set('__pwa_refresh', 'V' + latestVersion + '-' + Date.now());
+        window.location.replace(currentUrl.toString());
         return;
       }
-      var cleanUrl = new URL(window.location.href);
-      if (cleanUrl.searchParams.has('__pwa_refresh')) {
-        cleanUrl.searchParams.delete('__pwa_refresh');
-        window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      if (currentUrl.searchParams.has('__pwa_refresh')) {
+        currentUrl.searchParams.delete('__pwa_refresh');
+        window.history.replaceState(null, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
       }
-    }).catch(function(){ /* 網路暫時不可用時，保留目前已載入版本 */ });
-  } catch(e) { /* 不影響工具原有功能 */ }
+    }).catch(function(){ /* version.json 不可用時保留目前已載入版本，不影響主工具 */ });
+  } catch(e) { /* 版本檢查不得阻擋主工具啟動 */ }
 })();
 </script>
 <style>
@@ -3253,7 +3249,7 @@ html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.re
 </style>
 
 
-<!-- V513: retains V509 stable head CSS loading; command overview now opens in one action. -->
+<!-- V514: foundation stability update; IDB-first storage, sync allowlist and lightweight PWA version check. -->
 <style data-tt-relocated-from="v288-cloud-sync-style" data-tt-css-build="V513">
 #v288-cloud-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:relative;z-index:1;margin:12px 0 14px;padding:10px 12px;border:1px solid #36536a;border-left:3px solid #63b8f5;border-radius:14px;background:linear-gradient(135deg,#182b3b,#0f1b27);color:#dce9f5;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #v288-cloud-bar button{width:auto;min-height:36px;padding:7px 12px;font-size:12px;font-weight:800}
@@ -12081,8 +12077,6 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
 
 
 <!-- V290: Supabase Auth + automatic cloud sync -->
-<style id="v288-cloud-sync-style" data-tt-css-relocated="V509">
-</style>
 <button id="v291-primary-init" style="display:none" type="button">以這台電腦為主初始化（先備份雲端）</button>
 <button id="v294-cloud-primary" style="display:none" type="button">以雲端資料更新這台裝置（先備份本機）</button>
 </div>
@@ -12135,8 +12129,18 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
  const META_KEY = 'travian_cloud_sync_meta_v291';
  const STATS_KEY = '_v305_cloud_sync_stats';
  const AUTO_SYNC_KEY = 'tt_auto_cloud_sync_enabled_v306';
+ const BATTLE_DB_KEY = 'travian_oasis_battle_database_v1';
+ // 只同步跨裝置真正需要的遊戲資料；外觀、表單記憶與暫存草稿留在各裝置。
+ const SYNCABLE_KEYS = new Set([
+   'travianEnemyPopulationV99','travianEnemyPopulationV98','travianEnemyPopulationV97','travianEnemyPopulationV96','travianEnemyPopulationV92',
+   'travianOasisDispatchLogV1','travianServerBase','travian_attack_tasks_v1','travian_attack_wave_loadout_v1',
+   'travian_attack_wave_summary_v1','travian_battle_memoir_v1','travian_inputs','travian_npc_history',
+   BATTLE_DB_KEY,'travian_player_profile_v1','travian_training_available_resources_v1',
+   'travian_training_history_v89','travian_training_templates_v344','travian_tribe'
+ ]);
+ const isSyncableKey = key => SYNCABLE_KEYS.has(String(key || ''));
  // 既有使用者預設維持原本自動同步；可在介面關閉，之後仍可手動下載／上傳。
- const autoSyncEnabled = () => localStorage.getItem(AUTO_SYNC_KEY) !== '0';
+ const autoSyncEnabled = () => { try { return localStorage.getItem(AUTO_SYNC_KEY) !== '0'; } catch(e) { return true; } };
  let applyingCloud = false;
  let syncTimer = null;
  let pollTimer = null;
@@ -12182,23 +12186,23 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
  const closeModal=()=>{$('v288-auth-modal').style.display='none';};
 
  // Include toolkit-owned localStorage keys, excluding transient UI preferences and credentials.
- function collectLocalData(){
+ async function collectLocalData(){
    const payload={};
-   for(let i=0;i<localStorage.length;i++){
-     const key=localStorage.key(i);
-     if(!key)continue;
-     if(key.startsWith('travian') && key!==META_KEY){
-       const raw=localStorage.getItem(key);
-       try{payload[key]=JSON.parse(raw);}catch(e){payload[key]=raw;}
-     }
+   for(const key of SYNCABLE_KEYS){
+     if(key===BATTLE_DB_KEY)continue;
+     let raw=null;try{raw=localStorage.getItem(key);}catch(e){continue;}
+     if(raw===null)continue;
+     try{payload[key]=JSON.parse(raw);}catch(e){payload[key]=raw;}
    }
+   const battle=await readSyncValue(BATTLE_DB_KEY);
+   if(battle.exists)payload[BATTLE_DB_KEY]=battle.value;
    return payload;
  }
  function applyLocalData(payload){
    if(!payload || typeof payload!=='object' || Array.isArray(payload))throw new Error('雲端資料格式不正確。');
    applyingCloud=true;
    try{Object.entries(payload).forEach(([key,value])=>{
-     if(!(key.startsWith('travian')) || key===META_KEY)return;
+     if(!isSyncableKey(key) || key===BATTLE_DB_KEY)return;
      localStorage.setItem(key,JSON.stringify(value));
    });}finally{applyingCloud=false;}
    // 下載雲端任務至手機／本機後，將 LocalStorage 資料載回出兵順序表。
@@ -12215,27 +12219,45 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
      try{window.__travianRestoreNpcHistory();}catch(e){console.warn('雲端 NPC 計算紀錄還原失敗：',e);}
    }
  }
- async function applyCloudValue(key,value){
-   applyLocalData({[key]:value});
-   if(key==='travian_oasis_battle_database_v1' && Array.isArray(value) && window.indexedDB){
-     await new Promise((resolve,reject)=>{
-       const req=indexedDB.open('TravianOasisBattleDB',1);
-       req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports'))db.createObjectStore('reports',{keyPath:'id'});};
-       req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports')){db.close();resolve();return;}const tx=db.transaction('reports','readwrite'),store=tx.objectStore('reports');store.clear();value.forEach(r=>store.put(r));tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('戰報資料庫更新失敗'));};};
-       req.onerror=()=>reject(req.error||new Error('無法開啟本機戰報資料庫'));
-     });
-   }
+ async function writeBattleRecordsToIndexedDB(records){
+   if(!Array.isArray(records))throw new Error('戰報資料格式不正確。');
+   if(!window.indexedDB)throw new Error('瀏覽器不支援 IndexedDB。');
+   await new Promise((resolve,reject)=>{
+     const req=indexedDB.open('TravianOasisBattleDB',1);
+     req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports')){const store=db.createObjectStore('reports',{keyPath:'id'});store.createIndex('date','date',{unique:false});store.createIndex('tribe','tribe',{unique:false});store.createIndex('coordX','coord.x',{unique:false});}};
+     req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports')){db.close();reject(new Error('戰報資料表不存在。'));return;}const tx=db.transaction('reports','readwrite'),store=tx.objectStore('reports');store.clear();records.forEach(r=>store.put(r));tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('戰報資料庫更新失敗'));};tx.onabort=()=>{db.close();reject(tx.error||new Error('戰報資料庫更新已中止'));};};
+     req.onerror=()=>reject(req.error||new Error('無法開啟本機戰報資料庫'));req.onblocked=()=>reject(new Error('戰報資料庫升級被其他分頁阻擋。'));
+   });
+   try{window.__travianSetBattleRecordsCache?.(records);}catch(e){console.warn('更新戰報記憶體快取失敗',e);}
+   try{localStorage.setItem(BATTLE_DB_KEY,JSON.stringify(records));}catch(e){/* IndexedDB 已提交，快取容量不足不影響主資料 */}
  }
- function allLocalKeys(){const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('travian')&&k!==META_KEY)keys.push(k);}return keys;}
+ async function applyCloudValue(key,value){
+   if(!isSyncableKey(key))return;
+   if(key===BATTLE_DB_KEY){await writeBattleRecordsToIndexedDB(value);return;}
+   applyLocalData({[key]:value});
+ }
+ async function readSyncValue(key){
+   if(!isSyncableKey(key))return {exists:false,value:null,snapshot:null};
+   if(key===BATTLE_DB_KEY && window.__travianBattleDbReady===true){
+     try{const records=await readBattleDbRecords();if(Array.isArray(records))return {exists:true,value:records,snapshot:stable(records)};}
+     catch(e){console.warn('讀取 IndexedDB 戰報失敗，改讀快取',e);}
+   }
+   return localValue(key);
+ }
+ async function allLocalKeys(){
+   const keys=[];
+   for(let i=0;i<localStorage.length;i++){let key=null;try{key=localStorage.key(i);}catch(e){}if(key&&isSyncableKey(key)&&key!==BATTLE_DB_KEY)keys.push(key);}
+   const battle=await readSyncValue(BATTLE_DB_KEY);if(battle.exists&&!keys.includes(BATTLE_DB_KEY))keys.push(BATTLE_DB_KEY);
+   return keys;
+ }
  async function fetchCloudRows(){const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id);if(error)throw error;const rows=data||[];recordTransfer('down',rows.length,byteSize(rows));return rows;}
  async function fetchCloudIndex(){const {data,error}=await client.from(TABLE).select('data_key,updated_at').eq('user_id',activeUser.id);if(error)throw error;const rows=data||[];recordTransfer(null,0,byteSize(rows));return rows;}
  async function fetchCloudRowsForKeys(keys){if(!keys.length)return [];const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id).in('data_key',keys);if(error)throw error;const rows=data||[];recordTransfer('down',rows.length,byteSize(rows));return rows;}
  function setBaseline(key,value,updatedAt){const meta=readMeta();meta[key]={updated_at:updatedAt||stamp(),snapshot:stable(value)};writeMeta(meta);}
  async function autoPushKey(key){
    // 電腦是唯一主控端：任何本機資料變更都直接上傳，不再套用雙向衝突判斷。
-   if(IS_MOBILE_READER||!client||!activeUser||!autoSyncEnabled()||applyingCloud||!key||!key.startsWith('travian')||key===META_KEY)return;
-   if(key==='travian_oasis_battle_database_v1') await refreshBattleCacheFromIndexedDB();
-   const current=localValue(key);if(!current.exists)return;
+   if(IS_MOBILE_READER||!client||!activeUser||!autoSyncEnabled()||applyingCloud||!isSyncableKey(key))return;
+   const current=await readSyncValue(key);if(!current.exists)return;
    const meta=readMeta();if(meta[key]?.snapshot===current.snapshot){dirtyKeys.delete(key);return;}
    const updatedAt=stamp();
    await upsertKey(key,current.value,updatedAt);
@@ -12244,17 +12266,18 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
    const now=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
    status('✓ 電腦主控同步完成 · 已上傳本機變更 · '+now);
  }
- function queueAutoPush(key){if(IS_MOBILE_READER||!autoSyncEnabled()||applyingCloud||!activeUser||!key||!key.startsWith('travian')||key===META_KEY)return;dirtyKeys.add(key);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{for(const k of [...dirtyKeys]){try{await autoPushKey(k);}catch(e){status('自動同步失敗：'+(e.message||e),true);}}},1400);}
+ function queueAutoPush(key){if(IS_MOBILE_READER||!autoSyncEnabled()||applyingCloud||!activeUser||!isSyncableKey(key))return;dirtyKeys.add(key);clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{for(const k of [...dirtyKeys]){try{await autoPushKey(k);}catch(e){status('自動同步失敗：'+(e.message||e),true);}}},1400);}
  // V293：IndexedDB 是戰報主資料庫。戰報寫入交易完成後，由主資料庫通知雲端同步。
  window.__travianCloudSyncBattleDb = function(records){
-   if(!Array.isArray(records)) return;
-   try { localStorage.setItem('travian_oasis_battle_database_v1', JSON.stringify(records)); } catch(e) { status('戰報快取更新失敗：'+(e.message||e),true); return; }
-   queueAutoPush('travian_oasis_battle_database_v1');
+   if(!Array.isArray(records))return;
+   try{localStorage.setItem(BATTLE_DB_KEY,JSON.stringify(records));}catch(e){status('戰報已保存於 IndexedDB；LocalStorage 快取空間不足，仍會繼續同步雲端。',true);}
+   queueAutoPush(BATTLE_DB_KEY);
  };
  async function readBattleDbRecords(){
    if(!window.indexedDB)return null;
    return await new Promise((resolve,reject)=>{
      const req=indexedDB.open('TravianOasisBattleDB',1);
+     req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports')){const store=db.createObjectStore('reports',{keyPath:'id'});store.createIndex('date','date',{unique:false});store.createIndex('tribe','tribe',{unique:false});store.createIndex('coordX','coord.x',{unique:false});}};
      req.onsuccess=()=>{
        const db=req.result;
        if(!db.objectStoreNames.contains('reports')){db.close();resolve(null);return;}
@@ -12271,10 +12294,8 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
    if(Array.isArray(records)){
      const key='travian_oasis_battle_database_v1';
      const raw=JSON.stringify(records);
-     if(localStorage.getItem(key)!==raw){
-       applyingCloud=true;
-       try{localStorage.setItem(key,raw);}finally{applyingCloud=false;}
-     }
+     let cached=null;try{cached=localStorage.getItem(key);}catch(e){}
+     if(cached!==raw){applyingCloud=true;try{localStorage.setItem(key,raw);}catch(e){status('戰報主資料庫正常；LocalStorage 快取空間不足，已略過快取更新。',true);}finally{applyingCloud=false;}}
    }
  }
  async function reconcileCloudRows(rows,initial=false){
@@ -12283,9 +12304,9 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
    if(IS_MOBILE_READER){
      for(const row of rows){
        const key=row.data_key;
-       if(!key||!key.startsWith('travian')||key===META_KEY)continue;
+       if(!isSyncableKey(key))continue;
        remoteKeys.add(key);
-       const cur=localValue(key),remoteSnapshot=stable(row.payload);
+       const cur=await readSyncValue(key),remoteSnapshot=stable(row.payload);
        if(!cur.exists||cur.snapshot!==remoteSnapshot){
          await applyCloudValue(key,row.payload);
          pulled++;
@@ -12307,9 +12328,9 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
    // 電腦主控端：本機有資料時一律以本機為準；雲端缺少的資料則補回本機。
    for(const row of rows){
      const key=row.data_key;
-     if(!key||!key.startsWith('travian')||key===META_KEY)continue;
+     if(!isSyncableKey(key))continue;
      remoteKeys.add(key);
-     const cur=localValue(key),remoteSnapshot=stable(row.payload);
+     const cur=await readSyncValue(key),remoteSnapshot=stable(row.payload);
      if(!cur.exists){
        await applyCloudValue(key,row.payload);
        meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
@@ -12324,9 +12345,9 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
      meta[key]={updated_at:row.updated_at,snapshot:remoteSnapshot};
      conflicts.delete(key);
    }
-   for(const key of allLocalKeys()){
+   for(const key of await allLocalKeys()){
      if(remoteKeys.has(key))continue;
-     const cur=localValue(key);if(!cur.exists)continue;
+     const cur=await readSyncValue(key);if(!cur.exists)continue;
      const updatedAt=stamp();
      await upsertKey(key,cur.value,updatedAt);
      meta[key]={updated_at:updatedAt,snapshot:cur.snapshot};
@@ -12342,7 +12363,7 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
    if(!confirm('這台裝置缺少共同同步基準，無法安全判斷本機與雲端哪一份較新。\n\n接下來會先將這台裝置目前的 Travian 資料完整備份到本機資料庫，再以雲端版本更新同名資料（包括戰報）。電腦上的雲端資料不會被覆蓋。\n\n確定繼續？'))return;
    setBusy(true);
    try{
-     const local=collectLocalData();
+     const local=await collectLocalData();
      const backupDb=await new Promise((resolve,reject)=>{
        const req=indexedDB.open('TravianCloudSyncBackupDB',1);
        req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('backups'))db.createObjectStore('backups',{keyPath:'id'});};
@@ -12356,7 +12377,7 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
      });
      backupDb.close();
      const rows=await fetchCloudRows();
-     const toolkitRows=rows.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY);
+     const toolkitRows=rows.filter(row=>isSyncableKey(row.data_key));
      if(!toolkitRows.length)throw new Error('雲端沒有可還原的 Travian 資料；本機備份已保留。');
      const meta=readMeta();
      for(const row of toolkitRows){
@@ -12380,13 +12401,13 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
        const indexRows=await fetchCloudIndex();
        const meta=readMeta();
        if(IS_MOBILE_READER){
-         const changed=indexRows.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY&&(!meta[row.data_key]||meta[row.data_key].updated_at!==row.updated_at)).map(row=>row.data_key);
+         const changed=indexRows.filter(row=>isSyncableKey(row.data_key)&&(!meta[row.data_key]||meta[row.data_key].updated_at!==row.updated_at)).map(row=>row.data_key);
          const rows=await fetchCloudRowsForKeys(changed);
          if(rows.length)await reconcileCloudRows(rows,false);
        }else{
          await refreshBattleCacheFromIndexedDB();
-         const localKeys=new Set(allLocalKeys());
-         const missing=indexRows.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY&&!localKeys.has(row.data_key)).map(row=>row.data_key);
+         const localKeys=new Set(await allLocalKeys());
+         const missing=indexRows.filter(row=>isSyncableKey(row.data_key)&&!localKeys.has(row.data_key)).map(row=>row.data_key);
          const rows=await fetchCloudRowsForKeys(missing);
          if(rows.length)await reconcileCloudRows(rows,false);
        }
@@ -12409,9 +12430,8 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
        const freshRows=rows.length?rows:await fetchCloudRows();
        if(!freshRows.length){
          status('電腦主控端：雲端尚無資料，正在首次上傳本機資料…');
-         for(const key of allLocalKeys()){
-           const cur=localValue(key);
-           if(cur.exists){const updatedAt=await upsertKey(key,cur.value);setBaseline(key,cur.value,updatedAt);}
+         for(const key of await allLocalKeys()){
+           const cur=await readSyncValue(key);if(cur.exists){const updatedAt=await upsertKey(key,cur.value);setBaseline(key,cur.value,updatedAt);}
          }
          status('✓ 電腦主控端首次上傳完成。');
        }else{
@@ -12425,7 +12445,7 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
  // a non-toolkit backup key, then make this device's local Travian keys canonical.
  async function initializeThisDeviceAsPrimary(){
    if(!client||!activeUser||busy)return;
-   const local=collectLocalData();
+   const local=await collectLocalData();
    const entries=Object.entries(local);
    if(!entries.length){status('這台電腦沒有可初始化的 Travian 資料。',true);return;}
    if(!confirm('將以這台電腦的 '+entries.length+' 組資料作為主要版本。\n\n系統會先把雲端目前所有資料另存為備份，再更新同名雲端資料。雲端原有資料不會直接刪除。\n\n確定執行？'))return;
@@ -12454,7 +12474,7 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
    finally{setBusy(false);setSession({user:activeUser});}
  }
  // Observe toolkit LocalStorage writes so additions/edits sync automatically.
- try{const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage)queueAutoPush(String(key));};}catch(e){}
+ try{const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage&&isSyncableKey(String(key)))queueAutoPush(String(key));};}catch(e){}
  async function upsertKey(key,payload,updatedAt=stamp()){
    const rowPayload={user_id:activeUser.id,data_key:key,payload:payload,updated_at:updatedAt};
    const {error}=await client.from(TABLE).upsert(rowPayload,{onConflict:'user_id,data_key'});
@@ -12466,7 +12486,7 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
    if(!client||!activeUser||busy)return;
    setBusy(true);
    try{
-     const data=collectLocalData();
+     const data=await collectLocalData();
      const entries=Object.entries(data);
      if(!entries.length)throw new Error('這台裝置沒有找到可同步的 Travian 資料。');
      for(const [key,value] of entries){const updatedAt=stamp();await upsertKey(key,value,updatedAt);setBaseline(key,value,updatedAt);}
@@ -12481,37 +12501,22 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
      const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id);
      if(error)throw error;
      if(!data||!data.length)throw new Error('雲端目前沒有資料。請先在有完整資料的裝置按「上傳本機資料」。');
-     const toolkitRows=data.filter(row=>row.data_key&&row.data_key.startsWith('travian')&&row.data_key!==META_KEY);
+     const toolkitRows=data.filter(row=>isSyncableKey(row.data_key));
      const incoming={};
      toolkitRows.forEach(row=>incoming[row.data_key]=row.payload);
      const count=Object.keys(incoming).length;
-     const hasLocal=Object.keys(collectLocalData()).length>0;
+     const hasLocal=Object.keys(await collectLocalData()).length>0;
      if(hasLocal && !confirm('即將下載 '+count+' 組雲端資料並覆蓋這台裝置相同名稱的本機資料。\n\n不同名稱的本機資料會保留。建議先在本機匯出備份。\n\n確定繼續？'))return;
      applyLocalData(incoming);
-     const downloadedMeta=readMeta();toolkitRows.forEach(row=>{downloadedMeta[row.data_key]={updated_at:row.updated_at,snapshot:stable(row.payload)};});writeMeta(downloadedMeta);
-     // The battle report cache also lives in IndexedDB. Refresh it so startup won't restore stale records.
-     if(Array.isArray(incoming.travian_oasis_battle_database_v1)){
-       await new Promise((resolve,reject)=>{
-         const req=indexedDB.open('TravianOasisBattleDB',1);
-         req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('reports'))db.createObjectStore('reports',{keyPath:'id'});};
-         req.onsuccess=()=>{
-           const db=req.result;
-           if(!db.objectStoreNames.contains('reports')){db.close();resolve();return;}
-           const tx=db.transaction('reports','readwrite'),store=tx.objectStore('reports');
-           store.clear();incoming.travian_oasis_battle_database_v1.forEach(r=>store.put(r));
-           tx.oncomplete=()=>{db.close();resolve();};
-           tx.onerror=()=>{db.close();reject(tx.error||new Error('IndexedDB 更新失敗'));};
-         };
-         req.onerror=()=>reject(req.error||new Error('無法開啟本機戰報資料庫'));
-       });
-     }
+   if(Array.isArray(incoming[BATTLE_DB_KEY]))await applyCloudValue(BATTLE_DB_KEY,incoming[BATTLE_DB_KEY]);
+   const downloadedMeta=readMeta();toolkitRows.forEach(row=>{downloadedMeta[row.data_key]={updated_at:row.updated_at,snapshot:stable(row.payload)};});writeMeta(downloadedMeta);
      status('✓ 手動下載完成：'+count+' 組資料已寫入本機。');
    }catch(e){status('下載失敗：'+(e.message||e),true);}
    finally{setBusy(false);setSession({user:activeUser});}
  }
  async function init(){
    renderDailyStats();
-   const autoToggle=$('v306-auto-sync');if(autoToggle){autoToggle.checked=autoSyncEnabled();autoToggle.addEventListener('change',()=>{localStorage.setItem(AUTO_SYNC_KEY,autoToggle.checked?'1':'0');if(!autoToggle.checked){stopAutoPolling();clearTimeout(syncTimer);dirtyKeys.clear();status('自動雲端同步已關閉；仍可手動下載雲端資料或由電腦手動上傳。');}else if(activeUser){status('已開啟自動雲端同步，正在檢查資料…');bootstrapSync();}else{status('已開啟自動雲端同步；登入後開始同步。');}});}
+   const autoToggle=$('v306-auto-sync');if(autoToggle){autoToggle.checked=autoSyncEnabled();autoToggle.addEventListener('change',()=>{try{localStorage.setItem(AUTO_SYNC_KEY,autoToggle.checked?'1':'0');}catch(e){autoToggle.checked=autoSyncEnabled();status('無法保存自動同步偏好：瀏覽器儲存空間不可用。',true);return;}if(!autoToggle.checked){stopAutoPolling();clearTimeout(syncTimer);dirtyKeys.clear();status('自動雲端同步已關閉；仍可手動下載雲端資料或由電腦手動上傳。');}else if(activeUser){status('已開啟自動雲端同步，正在檢查資料…');bootstrapSync();}else{status('已開啟自動雲端同步；登入後開始同步。');}});}
    if(!client){status('Supabase SDK 載入失敗，請確認網路連線。',true);return;}
    const {data,error}=await client.auth.getSession();
    if(error)status('登入狀態讀取失敗：'+error.message,true);
@@ -12875,6 +12880,7 @@ const TRIBES={
 
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+const escHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function tm(sec){
   sec=Math.round(sec);
   let h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
@@ -12917,8 +12923,8 @@ function render(){
     const d=document.createElement("div");
     d.className="unitrow"+(u.f?" fixed":"");
     d.dataset.k=u.k;
-    d.innerHTML=`<input class="check" type="checkbox" aria-label="選擇${u.n}">
-      <input class="name" type="text" value="${u.n}" aria-label="兵種名稱">
+    d.innerHTML=`<input class="check" type="checkbox" aria-label="選擇${escHtml(u.n)}">
+      <input class="name" type="text" value="${escHtml(u.n)}" aria-label="兵種名稱">
       <input class="w" type="number" value="${u.w}" min="1" title="木材成本">
       <input class="c" type="number" value="${u.c}" min="1" title="泥磚成本">
       <input class="i" type="number" value="${u.i}" min="1" title="鐵成本">
@@ -13042,13 +13048,13 @@ function renderNpcHistory(){
     <button class="npc-history-clear" id="clearNpcHistory" type="button">清空紀錄</button>
   </div>
   <div class="npc-history-list">${history.map((r,idx)=>{
-    const units=(r.units||[]).map(u=>`${u.n} × ${fmt(u.cnt)}`).join("、")||"—";
+    const units=(r.units||[]).map(u=>`${escHtml(u.n)} × ${fmt(u.cnt)}`).join("、")||"—";
     const npc=`木 ${fmt(r.npc?.[0]||0)}／泥 ${fmt(r.npc?.[1]||0)}／鐵 ${fmt(r.npc?.[2]||0)}`;
     const input=`木 ${fmt(r.input?.w||0)}／泥 ${fmt(r.input?.c||0)}／鐵 ${fmt(r.input?.i||0)}／米 ${fmt(r.input?.g||0)}`;
     return `<div class="npc-history-item">
-      <div class="npc-history-item-head"><span class="npc-history-meta">${r.tribeName||r.tribe} · ${r.time||""}</span><span class="npc-history-time">第 ${idx+1} 筆</span></div>
+      <div class="npc-history-item-head"><span class="npc-history-meta">${escHtml(r.tribeName||r.tribe)} · ${escHtml(r.time||"")}</span><span class="npc-history-time">第 ${idx+1} 筆</span></div>
       <div class="npc-history-units">⚔️ ${units}</div>
-      <div class="npc-history-detail">原始資源：${input}<br>NPC：${npc}<br>完成時間：${(r.units||[]).map(u=>`${u.n} ${tm(u.time)}`).join("、")||"—"}</div>
+      <div class="npc-history-detail">原始資源：${input}<br>NPC：${npc}<br>完成時間：${(r.units||[]).map(u=>`${escHtml(u.n)} ${tm(u.time)}`).join("、")||"—"}</div>
       <button class="npc-history-restore" type="button" data-history-index="${idx}">↩️ 恢復這筆資料</button>
     </div>`;
   }).join("")}</div>`;
@@ -13253,9 +13259,9 @@ function solve(){
 
   <section class="card"><div class="title">⑥ 生產結果</div>
   <div class="scroll"><table><thead><tr><th>兵種</th><th>數量</th><th>完成</th><th>木</th><th>泥</th><th>鐵</th><th>糧</th></tr></thead>
-  <tbody>${rows.map(r=>`<tr><td><b>${r.n}</b></td><td>${fmt(r.cnt)}</td><td class="ok">${tm(r.time)}</td><td>${fmt(r.w)}</td><td>${fmt(r.c)}</td><td>${fmt(r.i)}</td><td>${fmt(r.g)}</td></tr>`).join("")}</tbody></table></div>
+  <tbody>${rows.map(r=>`<tr><td><b>${escHtml(r.n)}</b></td><td>${fmt(r.cnt)}</td><td class="ok">${tm(r.time)}</td><td>${fmt(r.w)}</td><td>${fmt(r.c)}</td><td>${fmt(r.i)}</td><td>${fmt(r.g)}</td></tr>`).join("")}</tbody></table></div>
   <p class="small">完成時間最大差：<b>${tm(Math.max(...best.times)-Math.min(...best.times))}</b> · 本次糧食需求：<b>${fmt(totalCrop)}</b></p>
-  <div class="npc-goal-summary">${goalSummary}</div>
+  <div class="npc-goal-summary">${escHtml(goalSummary)}</div>
   </section>
 
   <section class="card"><div class="title">⑦ 最後資源</div>
@@ -13286,7 +13292,7 @@ function updateNpcGoalControls(){
   if(!select||!settings)return;
   const chosen=read();
   const previous=select.value;
-  select.innerHTML=chosen.map(u=>`<option value="${u.k}">${u.n}</option>`).join("");
+  select.innerHTML=chosen.map(u=>`<option value="${escHtml(u.k)}">${escHtml(u.n)}</option>`).join("");
   if(chosen.some(u=>u.k===previous))select.value=previous;
   else if(chosen.length)select.value=chosen[0].k;
   settings.hidden=mode!=="ratio";
@@ -13388,7 +13394,7 @@ function renderBeasts(){
   const box=$("#beastGrid"); box.innerHTML="";
   BEASTS.forEach(b=>{
     const d=document.createElement("div"); d.className="beast-item";
-    d.innerHTML=`<div class="beast-icon"><img src="${BEAST_ICONS[b.k]}" alt="${b.n}"></div><div class="beast-name">${b.n}</div>
+    d.innerHTML=`<div class="beast-icon"><img src="${escHtml(BEAST_ICONS[b.k])}" alt="${escHtml(b.n)}"></div><div class="beast-name">${escHtml(b.n)}</div>
       <input id="beast-${b.k}" type="number" min="0" value="" inputmode="numeric">`;
     box.appendChild(d);
   });
@@ -13426,7 +13432,7 @@ function renderOasisUnitInfo(){
   box.innerHTML=oasisAvailableUnits().map(u=>{
     const mult=OASIS_ATTACK_MULTIPLIER[u.k]||1;
     return `<div class="oasis-unit-card">
-      <div class="name">${u.n}</div>
+      <div class="name">${escHtml(u.n)}</div>
       <div class="data">基礎攻擊 ${fmt(u.a)}　校準攻擊 ${fmt(u.a*mult)} / 隻<br>單隻成本 ${fmt(u.w+u.c+u.i+u.g)} 資源</div>
     </div>`;
   }).join("");
@@ -13808,7 +13814,7 @@ window.calcOasis = function(){
   const plan=findBestOasisPlan();
   const pasteBox=$("#oasisPaste"); if(pasteBox) pasteBox.value="";
   const result=$("#oasisTopResult");
-  if(plan.error){result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ ${plan.error}</div></div>`;return;}
+  if(plan.error){result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ ${escHtml(plan.error)}</div></div>`;return;}
   const plans=plan.allPlans,p1=plans[0],p2=plans[1],p3=plans[2];
   // V403：單一評分指標，不顯示固定為 100% 的權重標籤。
   const scorePlan=p=>{
@@ -14206,7 +14212,7 @@ document.getElementById("oasisCalcTop").onclick=function(){
         }
       }, 120);
     }
-    catch(err){console.error(err);result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ 計算發生錯誤：${String(err.message||err)}</div></div>`;}
+    catch(err){console.error(err);result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ 計算發生錯誤：${escHtml(String(err.message||err))}</div></div>`;}
     finally{btn.disabled=false;btn.textContent="⚔️ 計算最佳派兵";}
   },30);
 };
@@ -16235,6 +16241,7 @@ const countryPresets=[
 
     if(attackCountdownInterval) clearInterval(attackCountdownInterval);
     const updateAttackCountdowns=()=>{
+      if(document.hidden)return;
       const nowEpoch=Math.floor(Date.now()/1000);
       const nowTaiwan=((nowEpoch+8*3600)%86400+86400)%86400;
       result.querySelectorAll('.attack-send-countdown').forEach(el=>{
@@ -16259,6 +16266,7 @@ const countryPresets=[
     };
     updateAttackCountdowns();
     attackCountdownInterval=setInterval(updateAttackCountdowns,1000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateAttackCountdowns();},{passive:true});
 
     $('atkSortSend').addEventListener('click',sortSend);
 
@@ -17091,7 +17099,9 @@ const countryPresets=[
 
   let battleDb=null;
   let idbReady=false;
+  let battleRecordsCache=null;
   let idbWriteQueue=Promise.resolve();
+  window.__travianBattleDbReady=false;
   const setStorageStatus = message => {
     const el=$('obdStorageStatus');
     if(el)el.textContent=message;
@@ -17110,44 +17120,45 @@ const countryPresets=[
     });
     return {records:upgraded,migrated};
   };
+  const readLocalBattleCache = () => {
+    try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(data)?upgradeRecords(data).records:[];}
+    catch(e){return [];}
+  };
+  const tryWriteLocalBattleCache = records => {try{localStorage.setItem(STORAGE_KEY,JSON.stringify(records));return true;}catch(e){return false;}};
   const load = () => {
-    try{
-      const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
-      if(!Array.isArray(data))return [];
-      const result=upgradeRecords(data);
-      if(result.migrated)localStorage.setItem(STORAGE_KEY,JSON.stringify(result.records));
-      return result.records;
-    }catch(e){return [];}
+    if(Array.isArray(battleRecordsCache))return battleRecordsCache.slice();
+    const result=upgradeRecords(readLocalBattleCache());battleRecordsCache=result.records;
+    if(result.migrated)tryWriteLocalBattleCache(result.records);
+    return result.records.slice();
+  };
+  const refreshBattleDashboard = () => {if(typeof window.__refreshTravianDashboard==='function'){try{window.__refreshTravianDashboard();}catch(err){console.warn('V514 戰報儀表板更新失敗',err);}}};
+  const enqueueBattleDbWrite = snapshot => {
+    if(!battleDb||!idbReady){
+      const ok=tryWriteLocalBattleCache(snapshot);
+      setStorageStatus(ok?'⚠ 戰報資料庫仍在初始化；已暫存至 LocalStorage。':'⛔ 資料庫初始化中且本機快取空間不足；請稍候再匯入。');
+      return;
+    }
+    idbWriteQueue=idbWriteQueue.then(()=>new Promise((resolve,reject)=>{
+      let tx;try{tx=battleDb.transaction('reports','readwrite');const store=tx.objectStore('reports');store.clear();snapshot.forEach(record=>store.put(record));}
+      catch(err){reject(err);return;}
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('IndexedDB 寫入失敗'));tx.onabort=()=>reject(tx.error||new Error('IndexedDB 寫入中止'));
+    })).then(()=>{
+      const cacheOk=tryWriteLocalBattleCache(snapshot);
+      setStorageStatus(`✓ IndexedDB 主資料庫已保存 ${snapshot.length.toLocaleString('en-US')} 份戰報。`+(cacheOk?' LocalStorage 快取已更新。':' LocalStorage 空間不足，已略過快取。'));
+      try{window.__travianCloudSyncBattleDb?.(snapshot);}catch(syncErr){console.warn('V514 戰報雲端同步通知失敗',syncErr);}
+    }).catch(err=>{
+      const cacheOk=tryWriteLocalBattleCache(snapshot);
+      setStorageStatus(cacheOk?'⚠ IndexedDB 寫入失敗；本次資料暫存至 LocalStorage，請立即匯出備份。':'⛔ IndexedDB 與 LocalStorage 均未能保存本次變更，請先匯出現有資料並檢查儲存空間。');
+      console.error('V514 戰報保存失敗',err);
+    });
   };
   const save = data => {
-    // LocalStorage 暫作即時快取與降級備援；IndexedDB 為主要持久化資料庫。
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-    // V304：同頁面寫入不會觸發 storage event；戰報解析／刪除後主動刷新儀表板。
-    // 儀表板讀取的是最新 LocalStorage 快取，因此不必等待 IndexedDB 或雲端同步。
-    const refreshDashboard = () => {
-      if(typeof window.__refreshTravianDashboard === 'function') {
-        try { window.__refreshTravianDashboard(); }
-        catch(err) { console.warn('V304 儀表板即時更新失敗',err); }
-      }
-    };
-    if(typeof requestAnimationFrame === 'function') requestAnimationFrame(refreshDashboard);
-    else setTimeout(refreshDashboard,0);
-    if(battleDb && idbReady){
-      const snapshot=JSON.parse(JSON.stringify(data));
-      idbWriteQueue=idbWriteQueue.then(()=>new Promise((resolve,reject)=>{
-        const tx=battleDb.transaction('reports','readwrite');
-        const store=tx.objectStore('reports');
-        store.clear();
-        snapshot.forEach(record=>store.put(record));
-        tx.oncomplete=()=>{setStorageStatus(`✓ IndexedDB 主資料庫已保存 ${snapshot.length.toLocaleString('en-US')} 份戰報；LocalStorage 保留快取備援。`);try{window.__travianCloudSyncBattleDb?.(snapshot);}catch(syncErr){console.warn('V293 戰報雲端同步通知失敗',syncErr);}resolve();};
-        tx.onerror=()=>reject(tx.error||new Error('IndexedDB 寫入失敗'));
-        tx.onabort=()=>reject(tx.error||new Error('IndexedDB 寫入中止'));
-      })).catch(err=>{
-        setStorageStatus('⚠ IndexedDB 寫入失敗，目前資料仍保留在 LocalStorage 快取。請先匯出 JSON 備份。');
-        console.error(err);
-      });
-    }
+    const snapshot=JSON.parse(JSON.stringify(Array.isArray(data)?data:[]));
+    battleRecordsCache=snapshot;
+    if(typeof requestAnimationFrame==='function')requestAnimationFrame(refreshBattleDashboard);else setTimeout(refreshBattleDashboard,0);
+    enqueueBattleDbWrite(snapshot);
   };
+  window.__travianSetBattleRecordsCache = records => {if(!Array.isArray(records))return;battleRecordsCache=JSON.parse(JSON.stringify(records));tryWriteLocalBattleCache(battleRecordsCache);refreshBattleDashboard();};
   const openBattleDb = () => new Promise((resolve,reject)=>{
     if(!('indexedDB' in window)){reject(new Error('瀏覽器不支援 IndexedDB'));return;}
     const request=indexedDB.open('TravianOasisBattleDB',1);
@@ -17180,29 +17191,29 @@ const countryPresets=[
     tx.onabort=()=>reject(tx.error||new Error('資料搬遷已中止'));
   });
   const initializeBattleDb = async () => {
-    const localRecords=load();
+    const localRecords=readLocalBattleCache();
     try{
       battleDb=await openBattleDb();
       const idbRecords=await readAllFromIdb(battleDb);
       if(idbRecords.length){
-        // IndexedDB 已有資料時以其為主，避免空白或舊快取覆蓋新資料。
-        localStorage.setItem(STORAGE_KEY,JSON.stringify(idbRecords));
-        idbReady=true;
-        setStorageStatus(`✓ 已連線 IndexedDB：${idbRecords.length.toLocaleString('en-US')} 份戰報。LocalStorage 快取保留作為備援。`);
+        battleRecordsCache=upgradeRecords(idbRecords).records;
+        idbReady=true;window.__travianBattleDbReady=true;
+        const cacheOk=tryWriteLocalBattleCache(battleRecordsCache);
+        setStorageStatus(`✓ 已連線 IndexedDB：${battleRecordsCache.length.toLocaleString('en-US')} 份戰報。`+(cacheOk?' LocalStorage 快取已更新。':' LocalStorage 空間不足，主資料庫仍正常。'));
       }else if(localRecords.length){
-        // 首次升級：只有 IndexedDB 完全空白時，才從舊 LocalStorage 搬遷。
         await writeAllToIdb(battleDb,localRecords);
         const verify=await readAllFromIdb(battleDb);
-        if(verify.length!==localRecords.length)throw new Error('搬遷後筆數核對不一致，舊資料未刪除。');
-        idbReady=true;
-        setStorageStatus(`✓ 首次搬遷成功：${verify.length.toLocaleString('en-US')} 份舊戰報已寫入 IndexedDB，並完成筆數核對。`);
+        const ids=new Set(verify.map(r=>String(r?.id||'')));
+        if(verify.length!==localRecords.length||localRecords.some(r=>!ids.has(String(r?.id||''))))throw new Error('搬遷後筆數或 ID 核對不一致；舊快取未刪除。');
+        battleRecordsCache=verify;idbReady=true;window.__travianBattleDbReady=true;tryWriteLocalBattleCache(verify);
+        setStorageStatus(`✓ 首次搬遷成功：${verify.length.toLocaleString('en-US')} 份舊戰報已寫入 IndexedDB，並完成筆數及 ID 核對。`);
       }else{
-        idbReady=true;
-        setStorageStatus('✓ IndexedDB 已建立，目前尚無戰報；新戰報將保存至 IndexedDB。');
+        battleRecordsCache=[];idbReady=true;window.__travianBattleDbReady=true;
+        setStorageStatus('✓ IndexedDB 已建立，目前尚無戰報；新戰報將優先保存至 IndexedDB。');
       }
     }catch(err){
-      idbReady=false;
-      setStorageStatus('⚠ IndexedDB 暫不可用，已改用 LocalStorage 備援；原有資料不會刪除。原因：'+err.message);
+      idbReady=false;window.__travianBattleDbReady=false;battleDb=null;battleRecordsCache=localRecords;
+      setStorageStatus('⚠ IndexedDB 暫不可用，暫以 LocalStorage 備援；舊資料不會刪除。原因：'+(err?.message||err));
       console.error(err);
     }
     // V287：最新 JSON 戰報依 ID 合併；保留使用者既有本機資料。
@@ -17432,14 +17443,6 @@ const countryPresets=[
   initializeBattleDb();
 })();
 </script>
-<style id="v224-metal-controls" data-tt-css-relocated="V509">
-</style>
-<style id="v226-recommended-plan-highlight" data-tt-css-relocated="V509">
-</style>
-<style id="v227-paste-scroll-offset" data-tt-css-relocated="V509">
-</style>
-<style id="battle-memoir-styles" data-tt-css-relocated="V509">
-</style>
 <script id="battle-memoir-script">
 (function(){
 'use strict';
@@ -17912,44 +17915,6 @@ $('memoirList').addEventListener('click',e=>{
 render();
 })();
 </script>
-<style id="v229-attack-troop-breakdown" data-tt-css-relocated="V509">
-</style>
-<style id="v230-defender-troop-breakdown" data-tt-css-relocated="V509">
-</style>
-<style id="v231-defender-label-correction" data-tt-css-relocated="V509">
-</style>
-<style id="v232-defender-troop-mapping-fix" data-tt-css-relocated="V509">
-</style>
-<style id="v234-defender-parser-note" data-tt-css-relocated="V509">
-</style>
-<style id="v235-confirmed-roman-defender-labels" data-tt-css-relocated="V509">
-</style>
-<style id="v236-gaul-reinforcement-labels" data-tt-css-relocated="V509">
-</style>
-<style id="v238-dynamic-oasis-safety" data-tt-css-relocated="V509">
-</style>
-<style id="v249-campaign-memoir" data-tt-css-relocated="V509">
-</style>
-<style id="v250-campaign-outcome" data-tt-css-relocated="V509">
-</style>
-<style id="v251-report-result" data-tt-css-relocated="V509">
-</style>
-<style id="v253-total-wipe-design" data-tt-css-relocated="V509">
-</style>
-<style id="v254-hidden-defender-explanation" data-tt-css-relocated="V509">
-</style>
-<style id="v255-victory-celebration" data-tt-css-relocated="V509">
-</style>
-<style id="v257-defense-report-design" data-tt-css-relocated="V509">
-</style>
-<style id="v258-enemy-annihilation-defense" data-tt-css-relocated="V509">
-</style>
-<style id="v263-training-result-scroll" data-tt-css-relocated="V509">
-</style>
-<style id="v264-ui-2-design-system" data-tt-css-relocated="V509">
-</style>
-<style id="v265-command-center-style" data-tt-css-relocated="V509">
-</style>
 <script id="v265-command-center-script">
 (function(){
   'use strict';
@@ -18041,12 +18006,6 @@ render();
   });
 })();
 </script>
-<style id="v268-achievement-style" data-tt-css-relocated="V509">
-</style>
-<style id="v273-navigation-polish" data-tt-css-relocated="V509">
-</style>
-<style id="v274-player-profile-style" data-tt-css-relocated="V509">
-</style>
 <script id="v278-player-profile-script">
 (()=>{
 const KEY='travian_player_profile_v1', $=id=>document.getElementById(id);
@@ -18163,13 +18122,6 @@ $('ppImportFile').addEventListener('change',async e=>{
 render();
 })();
 </script>
-<style id="v278-profile-readonly-style" data-tt-css-relocated="V509">
-</style><style id="v279-compact-player-paste" data-tt-css-relocated="V509">
-</style>
-<style id="v281-mobile-optimization" data-tt-css-relocated="V509">
-</style>
-<style id="v283-oasis-clipboard-button" data-tt-css-relocated="V509">
-</style>
 <script id="v301-full-backup-export">
 // V301：一鍵匯出工具箱完整個人資料（LocalStorage + 綠洲戰報 IndexedDB）。
 (function(){
@@ -18209,7 +18161,7 @@ render();
       const payload={
         format:'travian-toolkit-full-backup',
         version:1,
-        appVersion:'V309',
+        appVersion:'V514',
         exportedAt:new Date().toISOString(),
         summary:{localStorageKeys:Object.keys(localData).length,oasisBattleReports:oasisRecords.length},
         localStorage:localData,
@@ -18232,191 +18184,8 @@ render();
   });
 })();
 </script>
-<style id="v319-final-theme-button-override" data-tt-css-relocated="V509">
-</style>
-<style id="v320-full-interface-obsidian-champagne" data-tt-css-relocated="V509">
-</style>
-<style id="v321-full-surface-obsidian-champagne" data-tt-css-relocated="V509">
-</style>
-<style id="v322-hard-override-remaining-blue-surfaces" data-tt-css-relocated="V509">
-</style>
-<style id="v323-oasis-paste-zone-gold-fix" data-tt-css-relocated="V509">
-</style>
-<style id="v324-red-brand-and-last-blue-cleanup" data-tt-css-relocated="V509">
-</style>
-<style id="v325-victory-banner-contrast" data-tt-css-relocated="V509">
-</style>
-<style id="v326-profile-and-dashboard-gold-finish" data-tt-css-relocated="V509">
-</style>
-<style id="v327-mobile-responsive-layout" data-tt-css-relocated="V509">
-</style>
-<style id="v328-oasis-plan-crimson-metal-highlight" data-tt-css-relocated="V509">
-</style>
-<style id="v329-global-obsidian-crimson-theme" data-tt-css-relocated="V509">
-</style>
-<style id="v330-crimson-theme-cleanup" data-tt-css-relocated="V509">
-</style>
-<style id="v331-unified-navigation-tabs" data-tt-css-relocated="V509">
-</style>
-<style id="v332-clean-longpress-tool-reorder" data-tt-css-relocated="V509">
-</style>
-<style id="v333-cloud-center-crimson-hierarchy" data-tt-css-relocated="V509">
-</style>
-<style id="v334-oasis-calculator-obsidian-crimson" data-tt-css-relocated="V509">
-</style>
-<style id="v335-fullsite-obsidian-crimson-audit" data-tt-css-relocated="V509">
-</style>
-<style id="v336-player-profile-typography-refine" data-tt-css-relocated="V509">
-</style>
-<style id="v337-oasis-recommendation-visual-refine" data-tt-css-relocated="V509">
-</style>
-<style id="v338-oasis-remove-redundant-safety-badge" data-tt-css-relocated="V509">
-</style>
-<style id="v341-cloud-control-compact" data-tt-css-relocated="V509">
-</style>
-<style id="v343-cloud-center-density" data-tt-css-relocated="V509">
-</style>
-<style id="v344-training-templates" data-tt-css-relocated="V509">
-</style>
-<style id="v346-dashboard-readable-type" data-tt-css-relocated="V509">
-</style>
-
-<style id="v366-dawho-final-sweep" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v368-dawho-all-pages" data-tt-css-relocated="V509">
-</style>
-
-<style id="v369-dawho-global-border-unification" data-tt-css-relocated="V509">
-</style>
-
-<style id="v370-dawho-red-rail-fix" data-tt-css-relocated="V509">
-</style>
-
 <!-- V383: weighted oasis plan scoring; V377 low-reward TK exception retained. -->
 
-<style id="v385-oasis-result-cleanup" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v388-recommendation-color-and-scroll" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v393-obsidian-champagne-unified" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v406-legolas-elven-theme" data-tt-css-relocated="V509">
-</style>
-
-<style id="v406-elven-unification" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v375-hero-transfer-style" data-tt-css-relocated="V509">
-</style>
-
-<style id="v387-recommendation-action" data-tt-css-relocated="V509">
-</style>
-
-<style id="v389-recommendation-visual-refresh" data-tt-css-relocated="V509">
-</style>
-
-<style id="v390-neutral-oasis-background-red-action" data-tt-css-relocated="V509">
-</style>
-
-<style id="v391-oasis-card-typography" data-tt-css-relocated="V509">
-</style>
-
-<style id="v402-recommendation-emblem" data-tt-css-relocated="V509">
-</style>
-
-<style id="v408-elven-final-correction" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v408-rivendell-hard-override" data-tt-css-relocated="V509">
-</style>
-
-<style id="v409-command-center-forest-lock" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v410-command-center-specificity-fix" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v413-rec-info-chip" data-tt-css-relocated="V509">
-</style>
-
-<style id="v439-cybernetic-command-unified" data-tt-css-relocated="V509">
-</style>
-
-<style id="v440-cybernetic-last-mile" data-tt-css-relocated="V509">
-</style>
-
-<style id="v441-cybernetic-three-areas" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v442-cybernetic-green-removal" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v443-cybernetic-refresh-and-oasis-cleanup" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v444-targeted-cybernetic-green-removal" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v445-cybernetic-final-surface-cleanup" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v446-oasis-result-direct-blue-override" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v447-oasis-true-cascade-fix" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v448-recommendation-efficiency-cyan-fix" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v450-oasis-art-and-plan-color-identity" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v499-cybernetic-comparison-palette-and-unit-watermarks" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v452-true-fake-wave-visual-distinction" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v453-mobile-oasis-compact-layout" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v454-version-badge-harmonized" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v455-command-center-default-collapsed" data-tt-css-relocated="V509">
-</style>
 <script id="v455-command-center-collapse">
 (function(){
   const panel = document.getElementById('ttCommandCenter');
@@ -18443,146 +18212,6 @@ render();
 
 
 
-<style id="v456-true-fake-button-color-contrast" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v457-gettertools-import-style" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v458-true-fake-button-final-override" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v460-attack-type-colors-and-send-countdown" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v461-true-fake-inline-button-guard" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v463-persistent-paste-drafts" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v465-gettertools-exact-time-labels" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v466-gettertools-authoritative-arrival" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v468-gettertools-timezone-detection" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v469-gettertools-timezone-choice-style" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v470-gettertools-manual-isolation" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v473-attack-task-clear-button" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v474-attack-task-cloud-sync-note" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v475-cloud-center-mobile-redesign" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v476-training-template-npc-history-cyber-blue" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v477-npc-history-heading-green-removal" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v478-battle-memoir-title-strip-force-blue" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v479-attack-wave-command-center" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v480-single-clubmen-dispatch" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v481-main-wave-catapult-requirement" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v484-dual-desktop-mobile-layout" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v485-desktop-shell-balanced-width" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v486-desktop-button-hit-area" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v488-attack-countdown-date-display" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v489-arrival-date-inputs" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v490-attack-command-fake-wave-count" data-tt-css-relocated="V509">
-</style>
-
-
-
-<style id="v491-single-wave-count-control" data-tt-css-relocated="V509">
-</style>
-
-<style id="v493-resource-icon-fix" data-tt-css-relocated="V509">
-</style>
-
-<style id="v493-retire-standalone-fake-wave-page" data-tt-css-relocated="V509">
-</style>
-
-<style id="v494-homepage-feature-layout" data-tt-css-relocated="V509">
-</style>
 <script id="v494-homepage-feature-actions">
 (function(){
   function initV494(){
@@ -18619,18 +18248,6 @@ render();
   else initV494();
 })();
 </script>
-
-
-<style id="v496-tools-outside-cloud" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v500-three-plan-harmonic-color-coding" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v501-resource-army-center-style" data-tt-css-relocated="V509">
-</style>
 
 
 <script id="v501-resource-army-center-integration">
@@ -18681,16 +18298,6 @@ render();
 })();
 </script>
 
-
-<style id="v502-cybernetic-resource-glyphs" data-tt-css-relocated="V509">
-</style>
-
-<style id="v503-enemy-overview-player-quick-jump" data-tt-css-relocated="V509">
-</style>
-
-
-<style id="v508-training-console-optimization" data-tt-css-relocated="V509">
-</style>
 
 </body>
 </html>
