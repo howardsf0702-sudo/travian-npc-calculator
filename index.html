@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="518"/>
+<meta name="tt-build-version" content="519"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V518｜90-Min Oasis Repeat Warning｜HowardSN</title>
+<title>Travian Toolkit V519｜Enemy Record Save Guard + Auto Result Scroll｜HowardSN</title>
 <script id="v299-pwa-auto-update">
 /* V515：只讀取小型 version.json，避免每次啟動都下載整份 HTML。 */
 (function(){
@@ -12005,7 +12005,7 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V518</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V519</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -13486,14 +13486,35 @@ $("#tribe").onchange=()=>{
   renderLossUnits();
 };
 
+// V519：NPC 計算成功後自動捲動到結果區，減少手動尋找結果的操作。
 $("#calc").onclick=()=>{
   $("#calc").disabled=true;
   $("#calc").textContent="計算中…";
   $("#status").textContent="正在搜尋最佳同步組合…";
   setTimeout(()=>{
-    try{solve();$("#status").textContent="計算完成";}
+    let calculationSucceeded=false;
+    try{
+      solve();
+      $("#status").textContent="計算完成，正在定位結果…";
+      calculationSucceeded=true;
+    }
     catch(e){$("#status").textContent=e.message;}
     finally{$("#calc").disabled=false;$("#calc").textContent="開始計算";}
+    if(calculationSucceeded){
+      const result=$("#result");
+      if(result&&result.firstElementChild){
+        result.style.scrollMarginTop="16px";
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          result.scrollIntoView({
+            behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",
+            block:"start"
+          });
+          $("#status").textContent="計算完成";
+        }));
+      }else{
+        $("#status").textContent="計算完成";
+      }
+    }
   },30);
 };
 
@@ -14739,7 +14760,19 @@ try{
   let data=[];
   try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[];}catch(e){data=[];}
   if(!data.length){for(const legacyKey of ['travianEnemyPopulationV98','travianEnemyPopulationV97','travianEnemyPopulationV96','travianEnemyPopulationV92']){try{const legacy=JSON.parse(localStorage.getItem(legacyKey)||'[]');if(Array.isArray(legacy)&&legacy.length){data=legacy;break;}}catch(e){}}}
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}};
+  // V519：敵村資料寫入後立即讀回核對；失敗不再靜默顯示成功。
+  const save=()=>{
+    try{
+      const serialized=JSON.stringify(data);
+      localStorage.setItem(KEY,serialized);
+      const verified=localStorage.getItem(KEY);
+      if(verified!==serialized)throw new Error('寫入後讀回資料不一致。');
+      return {ok:true};
+    }catch(error){
+      console.error('V519 敵村人口監控保存失敗：',error);
+      return {ok:false,error};
+    }
+  };
   const fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
   const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const clean=s=>String(s||'').replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'').replace(/\\/g,'').trim();
@@ -14892,9 +14925,37 @@ try{
   parseBtn.addEventListener('click',()=>{
     const rows=parseVillages(paste.value);
     if(!rows.length){status.textContent='⚠️ 沒有辨識到完整的村莊資料。請把 Travian 村莊資訊整段貼上。';preview.innerHTML='';return;}
+    // 先保留完整快照；若瀏覽器拒絕寫入，還原記憶體資料並保留貼上文字。
+    const previousData=JSON.parse(JSON.stringify(data));
     const now=Date.now();
-    rows.forEach(r=>{const k=keyOf(r.player,r.village);let item=data.find(x=>x.key===k);if(!item){item={key:k,player:r.player,village:r.village,history:[]};data.push(item);}Object.assign(item,{player:r.player,village:r.village,role:r.role,coords:r.coords,tribe:r.tribe,alliance:r.alliance,distance:r.distance,villageId:r.villageId,playerId:r.playerId,allianceId:r.allianceId,resourceRatio:r.resourceRatio,dispatchUrl:r.dispatchUrl||item.dispatchUrl||'',mapUrl:r.mapUrl||item.mapUrl||''});const last=item.history[item.history.length-1];if(!last||last.pop!==r.population)item.history.push({ts:now,pop:r.population});item.history=item.history.slice(-60);});
-    save();paste.value='';preview.innerHTML='';status.textContent=`✅ 已解析並記錄 ${rows.length} 座村莊。相同玩家＋村名會更新原本紀錄，不會重複建立。`;render();
+    let createdCount=0,updatedCount=0,unchangedPopulationCount=0,historyAddedCount=0;
+    rows.forEach(r=>{
+      const k=keyOf(r.player,r.village);
+      let item=data.find(x=>x.key===k);
+      if(!item){item={key:k,player:r.player,village:r.village,history:[]};data.push(item);createdCount++;}
+      else updatedCount++;
+      if(!Array.isArray(item.history))item.history=[];
+      Object.assign(item,{player:r.player,village:r.village,role:r.role,coords:r.coords,tribe:r.tribe,alliance:r.alliance,distance:r.distance,villageId:r.villageId,playerId:r.playerId,allianceId:r.allianceId,resourceRatio:r.resourceRatio,dispatchUrl:r.dispatchUrl||item.dispatchUrl||'',mapUrl:r.mapUrl||item.mapUrl||''});
+      const last=item.history[item.history.length-1];
+      if(!last||Number(last.pop)!==Number(r.population)){item.history.push({ts:now,pop:r.population});historyAddedCount++;}
+      else unchangedPopulationCount++;
+      item.history=item.history.slice(-60);
+    });
+    const saved=save();
+    if(!saved.ok){
+      data=previousData;
+      const reason=saved.error?.name==='QuotaExceededError'
+        ?'瀏覽器儲存空間不足（QuotaExceededError）'
+        :String(saved.error?.message||saved.error||'未知儲存錯誤');
+      status.textContent=`⛔ 已辨識 ${rows.length} 座村莊，但未能確認保存成功：${reason}。貼上內容已保留，請先匯出／清理空間後重試。`;
+      previewParsed(rows);
+      render();
+      return;
+    }
+    paste.value='';
+    previewParsed(rows);
+    status.textContent=`✅ 已成功寫入並讀回核對 ${rows.length} 座村莊｜新增 ${createdCount} 座・更新 ${updatedCount} 座・人口未變 ${unchangedPopulationCount} 座・新增人口歷史 ${historyAddedCount} 筆。相同玩家＋村名會更新原紀錄，不會重複建立。`;
+    render();
   });
   clearBtn.addEventListener('click',()=>{paste.value='';preview.innerHTML='';status.textContent='已清除貼上內容。';});
 
