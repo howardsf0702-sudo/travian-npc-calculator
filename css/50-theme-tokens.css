@@ -4,53 +4,105 @@
 :root {
   color-scheme: dark;
 
-  /* Core Middle-earth / Obsidian Crimson palette */
-  --tt-theme-bg: #11110f;
-  --tt-theme-bg-deep: #0b0d0c;
-  --tt-theme-surface: #211f1a;
-  --tt-theme-surface-raised: #29261f;
-  --tt-theme-surface-soft: #302c25;
-  --tt-theme-inset: #151513;
-  --tt-theme-input: #141512;
-  --tt-theme-border: rgba(201, 173, 112, .36);
-  --tt-theme-border-strong: rgba(201, 173, 112, .62);
-  --tt-theme-border-soft: rgba(158, 170, 165, .24);
-  --tt-theme-accent: #c9ad70;
-  --tt-theme-accent-bright: #ead7a5;
-  --tt-theme-accent-deep: #98784a;
-  --tt-theme-text: #eee9dc;
-  --tt-theme-muted: #b8b09f;
-  --tt-theme-muted-strong: #d0c5ae;
-  --tt-theme-steel: #9eaaa5;
-  --tt-theme-steel-deep: #64736d;
-  --tt-theme-crimson: #792d32;
-  --tt-theme-crimson-bright: #b65355;
-  --tt-theme-crimson-deep: #4c2025;
+  /* Punch Memorial / Warm Forest palette */
+  --tt-theme-bg: #181512;
+  --tt-theme-bg-deep: #100d0b;
+  --tt-theme-surface: #28211d;
+  --tt-theme-surface-raised: #332822;
+  --tt-theme-surface-soft: #41322a;
+  --tt-theme-inset: #191411;
+  --tt-theme-input: #171310;
+  --tt-theme-border: rgba(211, 164, 126, .34);
+  --tt-theme-border-strong: rgba(229, 178, 137, .62);
+  --tt-theme-border-soft: rgba(193, 160, 137, .23);
+  --tt-theme-accent: #d9a16e;
+  --tt-theme-accent-bright: #f0cda4;
+  --tt-theme-accent-deep: #996443;
+  --tt-theme-text: #f4ece2;
+  --tt-theme-muted: #c7b4a3;
+  --tt-theme-muted-strong: #ddcabb;
+  --tt-theme-steel: #b8a79a;
+  --tt-theme-steel-deep: #766257;
+  --tt-theme-crimson: #8f4939;
+  --tt-theme-crimson-bright: #c46b50;
+  --tt-theme-crimson-deep: #512b25;
 
   /* Semantic states — keep readable and distinguishable from the theme accent. */
-  --tt-theme-success: #82bd91;
-  --tt-theme-warning: #e0bd70;
-  --tt-theme-danger: #e08a7d;
-  --tt-theme-info: #aab9bd;
-  --tt-theme-focus: #ead7a5;
+  --tt-theme-success: #91bb96;
+  --tt-theme-warning: #e2bb78;
+  --tt-theme-danger: #e18b79;
+  --tt-theme-info: #d0b9a9;
+  --tt-theme-focus: #f0cda4;
+  --tt-theme-punch-orange: #df8247;
+  --tt-theme-punch-orange-soft: #efad76;
+  --tt-theme-punch-blossom: #d69b9f;
+  --tt-theme-punch-moss: #71835e;
+  --tt-theme-punch-parchment: #f2dfc9;
+  --tt-theme-punch-glow: rgba(223,130,71,.22);
+  --tt-theme-page-glow: rgba(170,103,62,.16);
+  --tt-theme-page-glow-secondary: rgba(121,91,65,.13);
+  --tt-theme-wrap-tint: rgba(47,35,27,.28);
+  --tt-theme-brand-bg: #30241d;
+  --tt-theme-brand-bg-deep: #1b1713;
+  --tt-theme-brand-bg-soft: #292019;
+  --tt-theme-brand-border: rgba(218,164,120,.56);
+  --tt-theme-brand-text: #fff0df;
+  --tt-theme-brand-muted: #d1bdab;
+  --tt-theme-brand-kicker: #edb487;
+  --tt-theme-brand-shadow: rgba(0,0,0,.34);
+  --tt-theme-memorial-bg: #30231b;
+  --tt-theme-memorial-bg-soft: #211914;
+  --tt-theme-memorial-shade-strong: rgba(30,22,17,.99);
+  --tt-theme-memorial-shade-mid: rgba(34,24,18,.94);
+  --tt-theme-memorial-shade-soft: rgba(34,24,18,.55);
+  --tt-theme-memorial-title: #fff0df;
+  --tt-theme-memorial-copy: #e0c9b4;
+  --tt-theme-ui-button-top: #5a4333;
+  --tt-theme-ui-button-bottom: #38291f;
+  --tt-theme-ui-button-secondary: #4a382d;
+  --tt-theme-ui-button-secondary-deep: #2b211b;
+  --tt-theme-ui-dispatch-mid: #954d3a;
+  --tt-theme-ui-dispatch-text: #fff4e9;
+  --tt-theme-ui-table-head: #49352a;
+  --tt-theme-accent-ink: #2a1a12;
+  --tt-theme-page-glow-bottom: rgba(97,78,58,.13);
+  --tt-theme-wrap-tint-secondary: rgba(22,17,14,.22);
+  --tt-theme-wrap-border: rgba(205,154,111,.13);
+  --tt-theme-brand-glow: rgba(214,132,77,.16);
+  --tt-theme-brand-inner-highlight: rgba(255,232,207,.07);
+  --tt-theme-brand-edge: rgba(226,176,134,.15);
+  --tt-theme-brand-chip: rgba(79,52,36,.36);
+  --tt-theme-brand-chip-border: rgba(220,171,132,.44);
+  --tt-theme-brand-version-border: rgba(255,225,192,.72);
+  --tt-theme-brand-emblem-text: #f4c79d;
+  --tt-theme-brand-emblem-ring: rgba(223,130,71,.06);
+  --tt-theme-brand-emblem-highlight: rgba(255,235,214,.14);
+  --tt-theme-brand-divider-blossom: rgba(214,155,159,.32);
+  --tt-theme-memorial-shadow-highlight: rgba(255,232,211,.07);
+  --tt-theme-memorial-shade-fade: rgba(30,22,17,.04);
+  --tt-theme-memorial-shade-fade-mobile: rgba(30,22,17,.12);
+  --tt-theme-memorial-kicker-shadow: rgba(0,0,0,.4);
+  --tt-theme-memorial-title-shadow: rgba(0,0,0,.38);
+  --tt-theme-memorial-copy-shadow: rgba(0,0,0,.42);
+  --tt-theme-command-inset: rgba(24,18,14,.55);
   --tt-theme-shadow: 0 12px 30px rgba(0, 0, 0, .28);
   --tt-theme-shadow-soft: 0 5px 16px rgba(0, 0, 0, .20);
 
   /* True/fake wave identities remain distinct but follow the same theme. */
-  --tt-theme-wave-true-bg: #792d32;
-  --tt-theme-wave-true-top: #b65355;
-  --tt-theme-wave-true-mid: #792d32;
-  --tt-theme-wave-true-bottom: #4c2025;
-  --tt-theme-wave-true-text: #fff2e4;
-  --tt-theme-wave-true-border: #c88978;
-  --tt-theme-wave-true-glow: rgba(182,83,85,.30);
-  --tt-theme-wave-fake-bg: #35332e;
-  --tt-theme-wave-fake-top: #77766c;
-  --tt-theme-wave-fake-mid: #4a4942;
-  --tt-theme-wave-fake-bottom: #292823;
+  --tt-theme-wave-true-bg: #8f4939;
+  --tt-theme-wave-true-top: #c46b50;
+  --tt-theme-wave-true-mid: #8f4939;
+  --tt-theme-wave-true-bottom: #512b25;
+  --tt-theme-wave-true-text: #fff4e9;
+  --tt-theme-wave-true-border: #d79a7d;
+  --tt-theme-wave-true-glow: rgba(196,107,80,.26);
+  --tt-theme-wave-fake-bg: #3b3029;
+  --tt-theme-wave-fake-top: #89786c;
+  --tt-theme-wave-fake-mid: #51443b;
+  --tt-theme-wave-fake-bottom: #2c241f;
   --tt-theme-wave-fake-text: var(--tt-theme-text);
   --tt-theme-wave-fake-border: var(--tt-theme-border-strong);
-  --tt-theme-wave-fake-glow: rgba(201,173,112,.16);
+  --tt-theme-wave-fake-glow: rgba(217,161,110,.16);
 
   /* Backward-compatible aliases for historic feature palettes.
      Existing feature selectors can keep their local variable names while
@@ -209,7 +261,7 @@
   --riv-muted: var(--tt-theme-muted);
   --riv-emerald: #477b60;
 
-  /* Retain legacy feature hooks, but replace the old cyber palette with elven stone/gold. */
+  /* Retain legacy feature hooks, but map all legacy components to the Punch memorial warm palette. */
   --cy-bg: var(--tt-theme-bg-deep);
   --cy-bg2: var(--tt-theme-bg);
   --cy-panel: var(--tt-theme-surface);

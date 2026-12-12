@@ -1,0 +1,21 @@
+Travian Toolkit V525 — Punch Memorial Theme Guide
+
+CENTRAL PALETTE
+Edit css/50-theme-tokens.css near the start of :root to adjust the shared palette:
+- --tt-theme-bg / --tt-theme-bg-deep: page background
+- --tt-theme-surface / --tt-theme-surface-raised / --tt-theme-surface-soft: cards and panels
+- --tt-theme-input: input and paste surfaces
+- --tt-theme-border / --tt-theme-border-strong: outlines
+- --tt-theme-accent / --tt-theme-accent-bright / --tt-theme-accent-deep: warm amber and copper highlights
+- --tt-theme-punch-orange / --tt-theme-punch-blossom / --tt-theme-punch-moss: Punch memorial identity accents
+- --tt-theme-crimson: battle and dispatch action family
+- --tt-theme-success / warning / danger / info: semantic status colors
+
+VISUAL COMPOSITION
+css/60-punch-memorial.css contains the memorial banner layout and final theme bridge for older high-specificity feature styles.
+assets/images/punch-memorial-tribute.webp is the optimized memorial artwork.
+
+ACCESSIBILITY
+The artwork includes descriptive alternative text. Keep text/background contrast readable and retain distinct semantic status colors.
+
+To remove or change the memorial theme later, adjust the central tokens and the 60-punch-memorial.css layer; feature logic files do not need to be changed.
