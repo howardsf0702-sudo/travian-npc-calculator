@@ -1,0 +1,450 @@
+/* Travian Toolkit V526 — Punch Memorial theme completion layer.
+   This is the final visual override sheet. Ordinary interface colors are routed
+   through the central tokens in 50-theme-tokens.css. Semantic states (success,
+   warning, danger), troop/tribe identities, flags and chart series stay distinct. */
+
+/* Legacy aliases are centralized in css/50-theme-tokens.css. */
+
+/* Global shell and common surfaces. */
+html body:not(.light-mode) {
+  color: var(--tt-theme-text) !important;
+  background-color: var(--tt-theme-bg-deep) !important;
+}
+html body:not(.light-mode) .wrap,
+html body:not(.light-mode) section.card,
+html body:not(.light-mode) .card,
+html body:not(.light-mode) .panel,
+html body:not(.light-mode) .feature-panel,
+html body:not(.light-mode) .resource-field,
+html body:not(.light-mode) .tribe-select,
+html body:not(.light-mode) .attack-field,
+html body:not(.light-mode) .train-field,
+html body:not(.light-mode) .enemy-card,
+html body:not(.light-mode) .enemy-watch,
+html body:not(.light-mode) .metric,
+html body:not(.light-mode) .oasis-result-card,
+html body:not(.light-mode) .oasis-plan,
+html body:not(.light-mode) .fake-wave-card,
+html body:not(.light-mode) .fake-wave-section,
+html body:not(.light-mode) .npc-history-card,
+html body:not(.light-mode) .npc-history-item,
+html body:not(.light-mode) .memoir-card,
+html body:not(.light-mode) .attack-time-card,
+html body:not(.light-mode) .attack-country-item,
+html body:not(.light-mode) .attack-country-group {
+  color: var(--tt-theme-text) !important;
+  background-color: var(--tt-theme-surface) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) .resource-field,
+html body:not(.light-mode) .tribe-select,
+html body:not(.light-mode) .metric,
+html body:not(.light-mode) .oasis-plan-stat,
+html body:not(.light-mode) .enemy-metric,
+html body:not(.light-mode) .fake-wave-field,
+html body:not(.light-mode) .fake-wave-kpi,
+html body:not(.light-mode) .attack-formula,
+html body:not(.light-mode) .main-wave-big,
+html body:not(.light-mode) .attack-wave-summary-item,
+html body:not(.light-mode) .attack-wave-stage {
+  background: var(--tt-theme-surface-raised) !important;
+  border-color: var(--tt-theme-border-soft) !important;
+}
+html body:not(.light-mode) .resource-field input,
+html body:not(.light-mode) input:not([type="checkbox"]):not([type="radio"]),
+html body:not(.light-mode) textarea,
+html body:not(.light-mode) select,
+html body:not(.light-mode) .attack-paste,
+html body:not(.light-mode) .oasis-paste-box,
+html body:not(.light-mode) #oasisPaste,
+html body:not(.light-mode) .oasis-direct-paste-input {
+  color: var(--tt-theme-text) !important;
+  background: var(--tt-theme-input) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) input::placeholder,
+html body:not(.light-mode) textarea::placeholder {
+  color: var(--tt-theme-muted) !important;
+  opacity: .82;
+}
+html body:not(.light-mode) input:focus,
+html body:not(.light-mode) textarea:focus,
+html body:not(.light-mode) select:focus,
+html body:not(.light-mode) button:focus-visible,
+html body:not(.light-mode) a:focus-visible {
+  outline-color: var(--tt-theme-focus) !important;
+  border-color: var(--tt-theme-accent) !important;
+  box-shadow: 0 0 0 2px var(--tt-theme-punch-glow) !important;
+}
+
+/* Labels, helper copy and links. */
+html body:not(.light-mode) .sub,
+html body:not(.light-mode) .small,
+html body:not(.light-mode) label,
+html body:not(.light-mode) .enemy-meta,
+html body:not(.light-mode) .enemy-rank,
+html body:not(.light-mode) .enemy-watch-sub,
+html body:not(.light-mode) .oasis-subtitle,
+html body:not(.light-mode) .oasis-paste-hint,
+html body:not(.light-mode) .oasis-plan-stat .k,
+html body:not(.light-mode) .attack-country-sub,
+html body:not(.light-mode) .attack-country-zone,
+html body:not(.light-mode) .attack-time-zone,
+html body:not(.light-mode) .main-wave-follow-sub,
+html body:not(.light-mode) .npc-history-sub,
+html body:not(.light-mode) .npc-history-time,
+html body:not(.light-mode) .npc-history-detail {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) a,
+html body:not(.light-mode) .enemy-player-jump,
+html body:not(.light-mode) .resource-mode-icon,
+html body:not(.light-mode) .send-selected,
+html body:not(.light-mode) .oasis-card strong,
+html body:not(.light-mode) .train-total {
+  color: var(--tt-theme-accent-bright) !important;
+}
+
+/* Navigation, steps and generic controls. */
+html body:not(.light-mode) button:not(.oasis-send-link):not(.attack-send-row-btn):not(.train-calc-action) {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(180deg,var(--tt-theme-ui-button-top),var(--tt-theme-ui-button-bottom)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+}
+html body:not(.light-mode) .tool-tab,
+html body:not(.light-mode) .oasis-step,
+html body:not(.light-mode) .oasis-action,
+html body:not(.light-mode) .oasis-mini-btn,
+html body:not(.light-mode) .train-qty-preset,
+html body:not(.light-mode) .npc-history-clear,
+html body:not(.light-mode) .enemy-watch-btn,
+html body:not(.light-mode) button.secondary,
+html body:not(.light-mode) .secondary {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(180deg,var(--tt-theme-ui-button-secondary),var(--tt-theme-ui-button-secondary-deep)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) .tool-tab.active,
+html body:not(.light-mode) .oasis-step.active,
+html body:not(.light-mode) .resource-mode-btn.active,
+html body:not(.light-mode) .npc-history-restore,
+html body:not(.light-mode) .npc-transfer-button,
+html body:not(.light-mode) .oasis-paste-button,
+html body:not(.light-mode) .enemy-watch-reset,
+html body:not(.light-mode) .npc-history-restore,
+html body:not(.light-mode) .v494-feature-arrow:not(.v494-cloud-card .v494-feature-arrow) {
+  color: var(--tt-theme-ui-dispatch-text) !important;
+  background: linear-gradient(180deg,var(--tt-theme-ui-button-top),var(--tt-theme-ui-button-bottom)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+}
+html body:not(.light-mode) button:not(.oasis-send-link):not(.attack-send-row-btn):not(.train-calc-action),
+html body:not(.light-mode) .oasis-send-link,
+html body:not(.light-mode) .attack-send-row-btn,
+html body:not(.light-mode) #atkResult #attackWaveCalculate,
+html body:not(.light-mode) #trainingPage .train-actions .train-calc-action {
+  color: var(--tt-theme-ui-dispatch-text) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+}
+html body:not(.light-mode) .oasis-send-link,
+html body:not(.light-mode) .attack-send-row-btn,
+html body:not(.light-mode) #atkResult #attackWaveCalculate {
+  background: linear-gradient(180deg,var(--tt-theme-ui-dispatch-mid),var(--tt-theme-crimson-deep)) !important;
+}
+html body:not(.light-mode) #trainingPage .train-actions .train-calc-action {
+  color: var(--tt-theme-accent-ink) !important;
+  background: linear-gradient(180deg,var(--tt-theme-accent-bright),var(--tt-theme-accent)) !important;
+}
+html body:not(.light-mode) button#calc,
+html body:not(.light-mode) button#oasisCalcTop,
+html body:not(.light-mode) button#atkCalculate,
+html body:not(.light-mode) button#fakeWaveCalc,
+html body:not(.light-mode) button#enemyParse,
+html body:not(.light-mode) button#obdParseBtn,
+html body:not(.light-mode) button#memoirParseSave,
+html body:not(.light-mode) button#trainTemplateSave,
+html body:not(.light-mode) button#v288-push,
+html body:not(.light-mode) button#v301-export-all,
+html body:not(.light-mode) button#v494-cloud-jump {
+  color: var(--tt-theme-accent-ink) !important;
+  background: linear-gradient(180deg,var(--tt-theme-accent-bright),var(--tt-theme-accent)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  box-shadow: inset 0 1px 0 rgba(255,240,223,.32), 0 4px 12px rgba(65,37,20,.18) !important;
+}
+html body:not(.light-mode) .tool-tab:hover,
+html body:not(.light-mode) .oasis-action:hover,
+html body:not(.light-mode) .oasis-mini-btn:hover,
+html body:not(.light-mode) .enemy-watch-btn:hover,
+html body:not(.light-mode) .resource-mode-btn:hover {
+  border-color: var(--tt-theme-accent) !important;
+  background-color: var(--tt-theme-surface-soft) !important;
+}
+
+/* Tables and historical panels. */
+html body:not(.light-mode) table,
+html body:not(.light-mode) .enemy-summary-wrap,
+html body:not(.light-mode) .enemy-table,
+html body:not(.light-mode) .train-breakdown,
+html body:not(.light-mode) .attack-table {
+  color: var(--tt-theme-text) !important;
+  border-color: var(--tt-theme-border-soft) !important;
+}
+html body:not(.light-mode) th,
+html body:not(.light-mode) .enemy-summary-table th,
+html body:not(.light-mode) .enemy-table th,
+html body:not(.light-mode) .train-breakdown th {
+  color: var(--tt-theme-brand-text) !important;
+  background: linear-gradient(100deg,var(--tt-theme-ui-table-head),var(--tt-theme-surface-raised)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) td,
+html body:not(.light-mode) .enemy-summary-table td,
+html body:not(.light-mode) .enemy-table td,
+html body:not(.light-mode) .train-breakdown td {
+  color: var(--tt-theme-text) !important;
+  border-color: var(--tt-theme-border-soft) !important;
+}
+html body:not(.light-mode) .npc-history-card,
+html body:not(.light-mode) #npcPage > #npcHistory,
+html body:not(.light-mode) #npcPage > div#npcHistory.npc-history-card,
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-item,
+html body:not(.light-mode) #npcHistory.npc-history-card > .npc-history-head,
+html body:not(.light-mode) #npcPage #npcHistory.npc-history-card > .npc-history-head {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) .npc-history-head,
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-head,
+html body:not(.light-mode) #npcHistory.npc-history-card > .npc-history-head,
+html body:not(.light-mode) #npcPage #npcHistory.npc-history-card > .npc-history-head {
+  background: linear-gradient(100deg,var(--tt-theme-ui-table-head),var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) .npc-history-units,
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-units {
+  color: var(--tt-theme-brand-text) !important;
+  background: linear-gradient(100deg,var(--tt-theme-surface-soft),var(--tt-theme-surface-raised)) !important;
+}
+
+/* Oasis result cards: replace legacy navy/cyan/teal option treatments with
+   one warm family while retaining distinct option accents. */
+html body:not(.light-mode) #oasisPage .oasis-plan-head,
+html body:not(.light-mode) #oasisPage .oasis-plan-title-text,
+html body:not(.light-mode) #oasisPage .oasis-rec-heading,
+html body:not(.light-mode) #oasisPage .oasis-result-title,
+html body:not(.light-mode) #oasisPage .oasis-plan .oasis-plan-head,
+html body:not(.light-mode) #oasisPage .oasis-plan .oasis-plan-stats,
+html body:not(.light-mode) #oasisPage .oasis-plan-net .v,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .v {
+  color: var(--tt-theme-brand-text) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-result-card,
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan,
+html body:not(.light-mode) #oasisPage .oasis-result-card .oasis-plan,
+html body:not(.light-mode) div#oasisPage div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface) 70%,var(--tt-theme-inset)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat,
+html body:not(.light-mode) #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-plan-stat,
+html body:not(.light-mode) #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-stat-total,
+html body:not(.light-mode) #oasisPage .oasis-plan-option-1 .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage .oasis-plan-option-2 .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage .oasis-plan-option-3 .oasis-plan-stat {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg,var(--tt-theme-surface-soft),var(--tt-theme-surface-raised)) !important;
+  border-color: var(--tt-theme-border-soft) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-net,
+html body:not(.light-mode) #oasisPage .oasis-rec-net,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net {
+  color: var(--tt-theme-brand-text) !important;
+  background: linear-gradient(105deg,var(--tt-theme-crimson-deep),var(--tt-theme-crimson)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-option-1,
+html body:not(.light-mode) #oasisPage .oasis-plan-option-2,
+html body:not(.light-mode) #oasisPage .oasis-plan-option-3,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-1,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-2,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-3 {
+  --plan-accent: var(--tt-theme-punch-orange) !important;
+  --plan-border: var(--tt-theme-border-strong) !important;
+  --plan-accent-soft: var(--tt-theme-punch-glow) !important;
+  background: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface) 58%,var(--tt-theme-inset)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-option-2 { --plan-accent: var(--tt-theme-punch-blossom) !important; }
+html body:not(.light-mode) #oasisPage .oasis-plan-option-3 { --plan-accent: var(--tt-theme-punch-moss) !important; }
+
+/* NPC resource console and command center — old cyan/navy treatments. */
+html body:not(.light-mode) #npcPage .resource-center-switch,
+html body:not(.light-mode) #npcPage .resource-mode-btn,
+html body:not(.light-mode) #npcPage .npc-goal-field,
+html body:not(.light-mode) #npcPage .npc-goal-field select,
+html body:not(.light-mode) #npcPage .npc-goal-field input {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) #npcPage .resource-mode-btn.active {
+  background: linear-gradient(145deg,var(--tt-theme-ui-button-top),var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-accent) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements,
+html body:not(.light-mode) #npcPage > div#npcHistory.npc-history-card > .npc-history-head {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+
+/* Fake-wave and attack planner panels. */
+html body:not(.light-mode) #fakeWavePage section.card.fake-wave-card .fake-wave-section,
+html body:not(.light-mode) #fakeWavePage .fake-wave-section,
+html body:not(.light-mode) #fakeWavePage .fake-wave-rule,
+html body:not(.light-mode) #fakeWavePage .main-wave-highlight,
+html body:not(.light-mode) #fakeWavePage .main-wave-follow-grid > div,
+html body:not(.light-mode) #atkResult .attack-wave-command-panel,
+html body:not(.light-mode) #atkResult .attack-wave-stage,
+html body:not(.light-mode) #atkResult .attack-wave-summary-item,
+html body:not(.light-mode) #atkResult .attack-wave-availability-field,
+html body:not(.light-mode) #atkResult table.attack-table tbody tr,
+html body:not(.light-mode) #atkResult table.attack-table tbody tr:nth-child(even) {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) #fakeWavePage .fake-wave-section-title,
+html body:not(.light-mode) #fakeWavePage .fake-wave-title,
+html body:not(.light-mode) #atkResult .attack-wave-summary-item strong,
+html body:not(.light-mode) #atkResult .attack-wave-availability-field,
+html body:not(.light-mode) #atkResult .attack-wave-stage {
+  color: var(--tt-theme-brand-text) !important;
+}
+html body:not(.light-mode) #fakeWavePage .fake-wave-field,
+html body:not(.light-mode) #fakeWavePage .fake-wave-kpi,
+html body:not(.light-mode) #fakeWavePage .fake-wave-big,
+html body:not(.light-mode) #atkResult .attack-wave-availability-field input,
+html body:not(.light-mode) #atkResult .attack-wave-main-cat-field input,
+html body:not(.light-mode) #atkResult .attack-wave-fake-count-field input {
+  color: var(--tt-theme-text) !important;
+  background: var(--tt-theme-input) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) #atkResult .attack-wave-summary-item > span,
+html body:not(.light-mode) #atkResult #atkWaveAllocationStatus,
+html body:not(.light-mode) #atkResult .attack-wave-availability-field label {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #trainingPage .train-template-head,
+html body:not(.light-mode) #trainingPage .train-template-head b,
+html body:not(.light-mode) #trainingPage .train-template-info b {
+  color: var(--tt-theme-brand-text) !important;
+}
+html body:not(.light-mode) #trainingPage .train-template-panel,
+html body:not(.light-mode) #trainingPage .train-template-save,
+html body:not(.light-mode) #trainingPage .train-template-list,
+html body:not(.light-mode) #trainingPage .train-template-item {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) #trainingPage .train-coverage-track i {
+  background: linear-gradient(90deg,var(--tt-theme-accent-deep),var(--tt-theme-accent-bright)) !important;
+}
+
+/* Battle memoir and command cards. */
+html body:not(.light-mode) #battleMemoirPage .memoir-card-head,
+html body:not(.light-mode) #battleMemoirPage .memoir-report-title,
+html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card > .memoir-card-head,
+html body:not(.light-mode) #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head {
+  color: var(--tt-theme-brand-text) !important;
+  background: linear-gradient(100deg,var(--tt-theme-ui-table-head),var(--tt-theme-surface-raised)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) #battleMemoirPage .memoir-card-head .memoir-card-title,
+html body:not(.light-mode) #battleMemoirPage .memoir-report-title,
+html body:not(.light-mode) #battleMemoirPage .memoir-report-title span,
+html body:not(.light-mode) #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head .memoir-card-title {
+  color: var(--tt-theme-brand-text) !important;
+}
+html body:not(.light-mode) #battleMemoirPage .memoir-meta,
+html body:not(.light-mode) #battleMemoirPage .memoir-report-meta {
+  color: var(--tt-theme-muted) !important;
+}
+
+/* Enemy population monitor focus and links. Keep growth / danger semantics. */
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump,
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump span {
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:focus-visible,
+html body:not(.light-mode) #enemyPage .enemy-village-jump-target.enemy-jump-highlight {
+  outline-color: var(--tt-theme-focus) !important;
+  border-color: var(--tt-theme-accent) !important;
+}
+
+/* Homepage feature cards: remove remaining cold-blue cyan treatment. */
+html body:not(.light-mode) .v494-feature-card {
+  color: var(--tt-theme-text) !important;
+  background: radial-gradient(ellipse at 50% 110%,var(--tt-theme-punch-glow),transparent 65%),
+    linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface) 65%,var(--tt-theme-inset)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) .v494-feature-copy small {
+  color: var(--tt-theme-muted-strong) !important;
+}
+html body:not(.light-mode) .v494-feature-arrow {
+  color: var(--tt-theme-accent-bright) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+}
+html body:not(.light-mode) .v494-cloud-card {
+  background: radial-gradient(ellipse at 50% 110%,var(--tt-theme-brand-glow),transparent 65%),
+    linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface) 65%,var(--tt-theme-inset)) !important;
+}
+html body:not(.light-mode) .v494-cloud-card .v494-feature-copy small,
+html body:not(.light-mode) .v494-cloud-card .v494-feature-arrow {
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) .v494-cloud-card .v494-feature-arrow {
+  border-color: var(--tt-theme-border-strong) !important;
+}
+
+/* Preserve semantic colors while making neutral status/information chips warm. */
+html body:not(.light-mode) .oasis-badge,
+html body:not(.light-mode) .tribe-badge,
+html body:not(.light-mode) .enemy-flat,
+html body:not(.light-mode) .enemy-empty,
+html body:not(.light-mode) .enemy-watch-empty {
+  color: var(--tt-theme-muted-strong) !important;
+  background-color: var(--tt-theme-surface-soft) !important;
+  border-color: var(--tt-theme-border-soft) !important;
+}
+html body:not(.light-mode) .ok,
+html body:not(.light-mode) .oasis-good,
+html body:not(.light-mode) .enemy-up,
+html body:not(.light-mode) .status.success,
+html body:not(.light-mode) .success { color: var(--tt-theme-success) !important; }
+html body:not(.light-mode) .warn,
+html body:not(.light-mode) .oasis-warn,
+html body:not(.light-mode) .status.warning,
+html body:not(.light-mode) .warning { color: var(--tt-theme-warning) !important; }
+html body:not(.light-mode) .error,
+html body:not(.light-mode) .oasis-bad,
+html body:not(.light-mode) .enemy-down,
+html body:not(.light-mode) .status.error,
+html body:not(.light-mode) .danger { color: var(--tt-theme-danger) !important; }
+html body:not(.light-mode) .enemy-alert.blue,
+html body:not(.light-mode) .status.info,
+html body:not(.light-mode) .info { color: var(--tt-theme-info) !important; }
+
+/* Scrollbars and selection accents. */
+html body:not(.light-mode) ::selection {
+  color: var(--tt-theme-accent-ink) !important;
+  background: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) * {
+  scrollbar-color: var(--tt-theme-accent-deep) var(--tt-theme-bg-deep);
+}
