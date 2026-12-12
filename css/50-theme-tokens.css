@@ -90,6 +90,26 @@
   --tt-theme-shadow: 0 12px 30px rgba(0, 0, 0, .28);
   --tt-theme-shadow-soft: 0 5px 16px rgba(0, 0, 0, .20);
 
+  /* V528 full-site warm page surfaces and state-aware table treatments. */
+  --tt-theme-page-panel: #30251e;
+  --tt-theme-page-panel-raised: #3b2c22;
+  --tt-theme-page-panel-soft: #4a3528;
+  --tt-theme-page-inset: #1a1410;
+  --tt-theme-page-row-a: rgba(76, 51, 36, .46);
+  --tt-theme-page-row-b: rgba(40, 29, 22, .72);
+  --tt-theme-page-selected: rgba(210, 145, 83, .17);
+  --tt-theme-page-selected-edge: rgba(230, 174, 119, .9);
+  --tt-theme-page-glow-soft: rgba(218, 157, 105, .13);
+  --tt-theme-page-table-head: #503a2c;
+  --tt-theme-page-chip: rgba(112, 73, 45, .42);
+  --tt-theme-page-line: var(--tt-theme-border);
+  --tt-theme-page-line-strong: var(--tt-theme-border-strong);
+  --tt-theme-page-line-soft: var(--tt-theme-border-soft);
+  --tt-theme-page-text: var(--tt-theme-text);
+  --tt-theme-page-muted: var(--tt-theme-muted);
+  --tt-theme-page-accent: var(--tt-theme-accent);
+  --tt-theme-page-accent-bright: var(--tt-theme-accent-bright);
+
   /* True/fake wave identities remain distinct but follow the same theme. */
   --tt-theme-wave-true-bg: #8f4939;
   --tt-theme-wave-true-top: #c46b50;
