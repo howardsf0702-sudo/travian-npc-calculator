@@ -47,7 +47,7 @@
 
  const status = (msg, error=false) => {
    const el=$('v288-cloud-status');
-   if(el){el.textContent=msg;el.style.color=error?'#e99a83':'';}
+   if(el){el.textContent=msg;el.style.color=error?'var(--tt-theme-danger)':'';}
    const initBtn=$('v291-primary-init');
    if(initBtn && !busy) initBtn.style.display=(error && String(msg).includes('衝突') && !String(msg).includes('缺少共同同步基準'))?'inline-block':'none';
    const cloudBtn=$('v294-cloud-primary');

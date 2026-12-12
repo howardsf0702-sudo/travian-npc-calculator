@@ -556,14 +556,14 @@
         const duplicate = currentRecords.some(r=>[r.date,r.coord?.x,r.coord?.y,r.attacker?.sent,r.attacker?.lost,r.raw?.length].join('|')===signature);
         if(duplicate){
           $('obdParseStatus').textContent='⚠ 一鍵匯入完成：這份戰報已存在資料庫，未重複新增。';
-          $('obdParseStatus').style.color='#e5b65c';
+          $('obdParseStatus').style.color='var(--tt-theme-warning)';
         }else{
           currentRecords.push(importedRecord);
           const saved=await save(currentRecords);
           renderDatabase();
           refreshBadRecordCleanup();
           $('obdParseStatus').textContent=saved?.ok===false?'⚠ 戰報已暫存於 LocalStorage 備援，請立即匯出 JSON 備份。':'✓ Travian 戰報已一鍵解析並完成資料庫保存驗證！目前共 '+currentRecords.length+' 份戰報。';
-          $('obdParseStatus').style.color='#69d99a';
+          $('obdParseStatus').style.color='var(--tt-theme-success)';
         }
         $('obdRawInput').value='';
         const cleanUrl = new URL(location.href);
@@ -573,7 +573,7 @@
       }catch(err){
         $('obdRawInput').value=importedRaw;
         $('obdParseStatus').textContent='⚠ 一鍵匯入但解析失敗：'+err.message+'。原始文字已放入輸入框，請檢查後再按解析。';
-        $('obdParseStatus').style.color='#f0a66d';
+        $('obdParseStatus').style.color='var(--tt-theme-danger)';
         const cleanUrl = new URL(location.href);
         cleanUrl.searchParams.delete('battleReportImport');
         history.replaceState(null,'',cleanUrl.pathname+cleanUrl.hash);
@@ -661,8 +661,8 @@
       renderDatabase();
       refreshBadRecordCleanup();
       $('obdParseStatus').textContent=saved?.ok===false?'⚠ 已暫存刪除結果至 LocalStorage 備援；請立即匯出 JSON 備份。':'✓ 已刪除這筆誤收錄資料，IndexedDB 已完成保存驗證；其他戰報均已保留。';
-      $('obdParseStatus').style.color=saved?.ok===false?'#e5b65c':'#69d99a';
-    }catch(err){$('obdParseStatus').textContent='⚠ 刪除未完成：'+(err?.message||err);$('obdParseStatus').style.color='#f0a66d';}
+      $('obdParseStatus').style.color=saved?.ok===false?'var(--tt-theme-warning)':'var(--tt-theme-success)';
+    }catch(err){$('obdParseStatus').textContent='⚠ 刪除未完成：'+(err?.message||err);$('obdParseStatus').style.color='var(--tt-theme-danger)';}
   });
 
   $('obdParseBtn').addEventListener('click',async()=>{
@@ -674,7 +674,7 @@
       const duplicate=records.some(r=>[r.date,r.coord?.x,r.coord?.y,r.attacker?.sent,r.attacker?.lost,r.raw?.length].join('|')===signature);
       if(duplicate){
         $('obdParseStatus').textContent='⚠ 解析完成，但這份戰報已存在資料庫，沒有重複新增。';
-        $('obdParseStatus').style.color='#e5b65c';
+        $('obdParseStatus').style.color='var(--tt-theme-warning)';
         return;
       }
       records.push(parsedDraft);
@@ -685,12 +685,12 @@
       $('obdRawInput').value='';
       parsedDraft=null;
       $('obdParseStatus').textContent=saved?.ok===false?'⚠ 戰報已暫存於 LocalStorage 備援；請立即匯出 JSON 備份。':'✓ 解析成功並完成 IndexedDB 保存驗證！目前共 '+records.length+' 份戰報。可以直接貼上下一份戰報。';
-      $('obdParseStatus').style.color=saved?.ok===false?'#e5b65c':'#69d99a';
+      $('obdParseStatus').style.color=saved?.ok===false?'var(--tt-theme-warning)':'var(--tt-theme-success)';
     }catch(e){
       parsedDraft=null;
       $('obdPreview').style.display='none';
       $('obdParseStatus').textContent='⚠ '+e.message;
-      $('obdParseStatus').style.color='#f0a66d';
+      $('obdParseStatus').style.color='var(--tt-theme-danger)';
     }
   });
   $('obdClearInputBtn').addEventListener('click',()=>{
@@ -711,10 +711,10 @@
       if(typeof window.__travianDownloadBattleSafetyBackup!=='function')throw new Error('安全備份功能尚未載入。');
       await window.__travianDownloadBattleSafetyBackup();
       $('obdParseStatus').textContent='✓ 已匯出戰報雙來源安全備份，請確認下載資料夾內有 JSON 檔。';
-      $('obdParseStatus').style.color='#69d99a';
+      $('obdParseStatus').style.color='var(--tt-theme-success)';
     }catch(err){
       $('obdParseStatus').textContent='⚠ 雙來源備份匯出失敗：'+(err?.message||err);
-      $('obdParseStatus').style.color='#f0a66d';
+      $('obdParseStatus').style.color='var(--tt-theme-danger)';
     }finally{btn.disabled=false;btn.textContent=original;}
   });
   const downloadBattleBackup = (records, suffix='before-import') => {
@@ -761,10 +761,10 @@
         const saved=await save(result);renderDatabase();refreshBadRecordCleanup();
         $('obdParseStatus').textContent=saved?.ok===false?'⚠ 已合併至 LocalStorage 備援，但 IndexedDB 寫入未通過；請立即匯出備份。':`✓ 合併匯入完成並通過 IndexedDB 保存驗證，新增 ${added} 份戰報；原有資料保留，目前共 ${result.length} 份。`;
       }
-      $('obdParseStatus').style.color='#69d99a';
+      $('obdParseStatus').style.color='var(--tt-theme-success)';
     }catch(err){
       $('obdParseStatus').textContent='⚠ 匯入失敗：'+err.message;
-      $('obdParseStatus').style.color='#f0a66d';
+      $('obdParseStatus').style.color='var(--tt-theme-danger)';
     }
     e.target.value='';
   });

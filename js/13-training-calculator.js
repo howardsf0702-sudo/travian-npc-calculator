@@ -275,7 +275,7 @@
     const current=renderCurrent(dataForCurrent);
     const historyHtml=!history.length?"":`<section class="card train-history-card">
       <div class="title">🕘 最近 5 筆兵力計算</div>
-      <div class="small" style="margin:-4px 0 10px;color:#667085">保留最近 5 筆兵力計算紀錄，不影響上方目前正在計算的數據。</div>
+      <div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">保留最近 5 筆兵力計算紀錄，不影響上方目前正在計算的數據。</div>
       <div class="train-history-list">${history.map((r,i)=>`
         <div class="train-history-item">
           <div class="train-history-head"><b>第 ${i+1} 筆</b><span>${r.time}</span></div>

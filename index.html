@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<meta content="#07111f" name="theme-color"/>
+<meta content="#11110f" name="theme-color"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="523"/>
+<meta name="tt-build-version" content="524"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V523｜Refined Middle-earth Resource Icons｜HowardSN</title>
+<title>Travian Toolkit V524｜Centralized Middle-earth Theme｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css"/>
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./css/20-feature-components.css"/>
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css"/>
+<link rel="stylesheet" href="./css/50-theme-tokens.css"/>
 
 
 
@@ -225,7 +226,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">CYBERNETIC · COMMAND CENTER</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V523</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V524</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">◈</div>
@@ -288,7 +289,7 @@
 <button id="v288-login-open" type="button">登入 / 註冊</button>
 <button disabled="" id="v288-push" type="button">上傳電腦主資料</button>
 <button disabled="" id="v288-pull" type="button">下載雲端資料</button>
-<label id="v306-auto-sync-wrap" style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #47647a;border-radius:9px;background:#122333;font-weight:800;cursor:pointer"><input id="v306-auto-sync" style="width:17px;height:17px;margin:0;accent-color:#35a6e8" type="checkbox"/> 自動雲端同步</label>
+<label id="v306-auto-sync-wrap" style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--tt-theme-border);border-radius:9px;background:var(--tt-theme-surface);font-weight:800;cursor:pointer"><input id="v306-auto-sync" style="width:17px;height:17px;margin:0;accent-color:var(--tt-theme-accent)" type="checkbox"/> 自動雲端同步</label>
 <button disabled="" id="v288-logout" type="button">登出</button>
 <button id="v301-export-all" type="button">⬇️ 匯出完整備份</button>
 <div id="v288-cloud-status">電腦為主控端；手機／平板只從雲端讀取。</div>
@@ -374,7 +375,7 @@
 <section class="card">
 <div class="title">② 目前資源</div>
 <div class="grid">
-<div class="resource-field grain-field"><label><img class="tt-resource-glyph tt-resource-grain" src="./assets/images/resource-grain.svg" alt="糧食" decoding="async"/> NPC 米</label><label class="remember-npc-grain" style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:12px;font-weight:500;color:#666;cursor:pointer;"><input id="rememberNpcGrain" style="width:auto;min-height:auto;margin:0;accent-color:#2d7ff9;" type="checkbox"/> 記憶</label><input id="grain" min="0" type="number" value=""/></div>
+<div class="resource-field grain-field"><label><img class="tt-resource-glyph tt-resource-grain" src="./assets/images/resource-grain.svg" alt="糧食" decoding="async"/> NPC 米</label><label class="remember-npc-grain" style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:12px;font-weight:500;color:var(--tt-theme-muted);cursor:pointer;"><input id="rememberNpcGrain" style="width:auto;min-height:auto;margin:0;accent-color:var(--tt-theme-accent);" type="checkbox"/> 記憶</label><input id="grain" min="0" type="number" value=""/></div>
 <div class="resource-field wood-field"><label><img class="tt-resource-glyph tt-resource-wood" src="./assets/images/resource-wood.svg" alt="木材" decoding="async"/> 目前木頭</label><input id="wood" min="0" type="number" value=""/></div>
 <div class="resource-field clay-field"><label><img class="tt-resource-glyph tt-resource-clay" src="./assets/images/resource-clay.svg" alt="泥磚" decoding="async"/> 目前泥磚</label><input id="clay" min="0" type="number" value=""/></div>
 <div class="resource-field iron-field"><label><img class="tt-resource-glyph tt-resource-iron" src="./assets/images/resource-iron.svg" alt="鐵" decoding="async"/> 目前鐵</label><input id="iron" min="0" type="number" value=""/></div>
@@ -420,7 +421,7 @@
 <div class="tool-page" id="oasisPage">
 <section class="card oasis-card">
 <div class="title">⚔️ 綠洲野怪計算</div>
-<div class="small" style="margin:-4px 0 10px;color:#667085">輸入野怪數量，系統會算出符合「死兵成本 ≤ 英雄直接收益總和 ÷ 4」的最低派兵量。</div>
+<div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">輸入野怪數量，系統會算出符合「死兵成本 ≤ 英雄直接收益總和 ÷ 4」的最低派兵量。</div>
 <div class="tribe-select oasis-tribe-select">
 <label for="oasisTribe">部族</label>
 <select id="oasisTribe">
@@ -461,9 +462,9 @@
 <div aria-hidden="true" hidden="" id="oasisManualBeastInputs">
 <div class="oasis-section-title">綠洲座標</div>
 <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
-<input autocomplete="off" id="oasisX" inputmode="numeric" placeholder="X 座標" style="flex:1;min-height:42px;font-size:15px;padding:8px 12px;border:1px solid #d0d7de;border-radius:10px" type="number">
-<span style="font-weight:700;color:#667085">|</span>
-<input autocomplete="off" id="oasisY" inputmode="numeric" placeholder="Y 座標" style="flex:1;min-height:42px;font-size:15px;padding:8px 12px;border:1px solid #d0d7de;border-radius:10px" type="number">
+<input autocomplete="off" id="oasisX" inputmode="numeric" placeholder="X 座標" style="flex:1;min-height:42px;font-size:15px;padding:8px 12px;border:1px solid var(--tt-theme-border-strong);border-radius:10px" type="number">
+<span style="font-weight:700;color:var(--tt-theme-muted)">|</span>
+<input autocomplete="off" id="oasisY" inputmode="numeric" placeholder="Y 座標" style="flex:1;min-height:42px;font-size:15px;padding:8px 12px;border:1px solid var(--tt-theme-border-strong);border-radius:10px" type="number">
 </div>
 <div class="beast-grid" id="beastGrid"></div>
 <button class="oasis-action secondary" id="clearBeastsBtn" style="width:100%;margin-top:6px" type="button">清空野怪</button>
@@ -572,12 +573,12 @@
 <div class="obd-metrics" id="obdMetrics"></div>
 <div class="obd-storage-status" id="obdStorageStatus">正在檢查資料庫……</div>
 <div class="obd-storage-status" id="obdIntegrityStatus">正在比對 IndexedDB 與本機快取……</div>
-<div id="obdBadRecordCleanup" style="display:none;margin-top:10px;padding:12px 14px;border:1px solid #9b6b45;border-radius:10px;background:rgba(155,107,69,.12)">
-<div style="font-weight:800;color:#f0bd82;margin-bottom:5px">⚠️ 發現疑似誤收錄的非戰報資料</div>
-<div class="small" id="obdBadRecordCleanupText" style="margin-bottom:9px;color:#c6b7a5">只會刪除符合這筆誤收錄特徵的資料，不會清空其他戰報。</div>
+<div id="obdBadRecordCleanup" style="display:none;margin-top:10px;padding:12px 14px;border:1px solid var(--tt-theme-border-strong);border-radius:10px;background:rgba(201,173,112,.12)">
+<div style="font-weight:800;color:var(--tt-theme-warning);margin-bottom:5px">⚠️ 發現疑似誤收錄的非戰報資料</div>
+<div class="small" id="obdBadRecordCleanupText" style="margin-bottom:9px;color:var(--tt-theme-muted)">只會刪除符合這筆誤收錄特徵的資料，不會清空其他戰報。</div>
 <button class="obd-btn-secondary" id="obdDeleteBadRecordBtn" type="button">🗑️ 刪除這筆誤收錄</button>
 </div>
-<div class="obd-compact-note" style="margin-top:12px;padding:12px 14px;border:1px solid #344352;border-radius:10px;background:#1a2733;color:#91a9bd;font-size:13px;line-height:1.6">
+<div class="obd-compact-note" style="margin-top:12px;padding:12px 14px;border:1px solid var(--tt-theme-border);border-radius:10px;background:var(--tt-theme-surface);color:var(--tt-theme-muted);font-size:13px;line-height:1.6">
       戰報已自動保存至本機資料庫。為避免頁面過長，這裡不逐筆顯示戰報；需要完整資料時可匯出 JSON 備份。
     </div>
 <div class="obd-record-list" id="obdRecordList" style="display:none"></div>
@@ -591,7 +592,7 @@
 <div class="tool-page" id="attackTimerPage">
 <section class="card attack-timer-card">
 <div class="title">⚔️ 突襲計畫</div>
-<div class="small" style="margin:-4px 0 10px;color:#667085">設定伺服器速度、競技場、最慢兵種速度，選擇「希望抵達時間」或「希望發兵時間」，再貼上目標村莊資料。</div>
+<div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">設定伺服器速度、競技場、最慢兵種速度，選擇「希望抵達時間」或「希望發兵時間」，再貼上目標村莊資料。</div>
 <div class="attack-settings-grid">
 <div class="attack-field"><label for="atkServerSpeed">🌐 伺服器倍速</label><select id="atkServerSpeed"><option value="1">x1</option><option selected="" value="2">x2</option><option value="3">x3</option><option value="5">x5</option><option value="10">x10</option></select></div>
 <div class="attack-field"><div class="attack-label-row"><label for="atkArena">🏟️ 競技場等級</label><label class="inline-memory"><input id="rememberAtkArena" type="checkbox"/> 記憶</label></div><input id="atkArena" inputmode="numeric" max="20" min="0" type="number" value="0"/></div>
@@ -665,7 +666,7 @@
 
 <section class="card getter-import-card" id="getterTaskImport">
   <div class="title">📋 GetterTools 任務匯入</div>
-  <div class="small" style="margin:-4px 0 9px;color:#9bb7c9">
+  <div class="small" style="margin:-4px 0 9px;color:var(--tt-theme-muted)">
     直接貼上資訊長安排的完整任務表，自動辨識目標座標、真假波及每筆任務的抵達時間。
   </div>
   <div class="small getter-isolation-note">🔒 GetterTools 任務使用匯入內容自己的時間；上方手動抵達／發兵時間設定不會改動這些任務。</div>
@@ -692,7 +693,7 @@
 </section>
 <section class="card">
 <div class="title">🎯 貼上攻擊目標</div>
-<div class="small" style="margin:-4px 0 8px;color:#9bb7c9">此區只管理手動貼上的攻擊目標；清除不會影響上方已匯入的 GetterTools 任務。</div>
+<div class="small" style="margin:-4px 0 8px;color:var(--tt-theme-muted)">此區只管理手動貼上的攻擊目標；清除不會影響上方已匯入的 GetterTools 任務。</div>
 <textarea class="attack-paste" id="atkTargetPaste" placeholder="把要攻擊的敵村資料整段貼在這裡…\n例如：\n敵村 A (-80|60)\n敵村 B (120|-35)"></textarea>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
 <button id="atkCalculate" style="flex:1;min-width:180px" type="button">🧮 計算出兵時間</button>
@@ -702,7 +703,7 @@
 </section>
 <section class="card" id="atkResultCard" style="display:none">
 <div class="title">⚔️ 突襲計畫</div>
-<div class="small" style="margin:-4px 0 8px;color:#667085">依照「最早要出兵 → 最晚要出兵」排序。照表由上往下發兵即可讓攻擊盡量同時抵達。</div>
+<div class="small" style="margin:-4px 0 8px;color:var(--tt-theme-muted)">依照「最早要出兵 → 最晚要出兵」排序。照表由上往下發兵即可讓攻擊盡量同時抵達。</div>
 <div id="atkResult"></div>
 </section>
 </div>
@@ -725,8 +726,8 @@
 <div class="tool-page" id="enemyPage">
 <section class="card">
 <div class="title">🎯 敵村人口監控</div>
-<div class="small" style="margin:-4px 0 10px;color:#667085">把 Travian 村莊資訊整段貼進來，系統會自動抓取需要的情報並建立／更新紀錄。</div>
-<textarea id="enemyPaste" placeholder="把 Travian 村莊資訊貼在這裡…" style="width:100%;min-height:110px;resize:vertical;padding:12px;border:2px dashed #41627f;border-radius:14px;background:#0f161e;color:inherit;line-height:1.5"></textarea>
+<div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">把 Travian 村莊資訊整段貼進來，系統會自動抓取需要的情報並建立／更新紀錄。</div>
+<textarea id="enemyPaste" placeholder="把 Travian 村莊資訊貼在這裡…" style="width:100%;min-height:110px;resize:vertical;padding:12px;border:2px dashed var(--tt-theme-border-strong);border-radius:14px;background:var(--tt-theme-input);color:inherit;line-height:1.5"></textarea>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
 <button id="enemyParse" style="flex:1;min-width:180px" type="button">📋 解析並記錄</button>
 <button class="secondary" id="enemyClearPaste" style="flex:1;min-width:120px" type="button">🗑️ 清除</button>
@@ -744,14 +745,14 @@
 </section>
 <section class="card">
 <div class="title" style="display:flex;align-items:center;justify-content:space-between;gap:10px">👤 敵人／村莊列表 <button class="secondary enemy-mini" id="enemyDeleteAll" style="width:auto!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important" type="button">🗑️ 一鍵刪除全部監控</button></div>
-<div class="small" style="margin:-4px 0 8px;color:#667085">系統會保留每座村的歷史人口，以純文字方式記錄，並自動計算 24 小時／3 日／7 日變化。</div>
+<div class="small" style="margin:-4px 0 8px;color:var(--tt-theme-muted)">系統會保留每座村的歷史人口，以純文字方式記錄，並自動計算 24 小時／3 日／7 日變化。</div>
 <div id="enemyList"></div>
 </section>
 </div>
 <div class="resource-training-panel" id="trainingPage">
 <section class="card">
 <div class="title">🪖 兵力訓練計算機</div>
-<div class="small" style="margin:-4px 0 10px;color:#667085">可同時加入多種兵種；計算後會逐項比較倉庫庫存與訓練需求，直接看出不足或剩餘資源。</div>
+<div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">可同時加入多種兵種；計算後會逐項比較倉庫庫存與訓練需求，直接看出不足或剩餘資源。</div>
 <div id="trainRows"></div>
 <div class="train-stock-panel" id="trainStockPanel">
   <div class="train-stock-head">

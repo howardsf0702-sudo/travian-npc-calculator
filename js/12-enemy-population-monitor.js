@@ -140,7 +140,7 @@
       const d=(n)=>`${n>=0?'▲':'▼'} ${fmt(Math.abs(n))}`;
       const cls=(n)=>n>0?'enemy-up':n<0?'enemy-down':'';
       return `<tr><td><button type="button" class="enemy-player-jump" data-enemy-jump="${x.idx}" title="跳至此玩家的村莊紀錄並展開人口歷史">${esc(x.v.player)} <span aria-hidden="true">↘</span></button></td><td>${esc(x.v.village)}</td><td><b>${fmt(x.s.cur)}</b></td><td class="${cls(x.s.d1)}">${d(x.s.d1)}</td><td class="${cls(x.s.d3)}">${d(x.s.d3)}</td><td class="${cls(x.s.d7)}">${d(x.s.d7)}</td><td>${x.si[0]}</td></tr>`;
-    }).join('')}</tbody></table></div><div class="small" style="margin-top:7px;color:#667085">共 ${rows.length} 座村莊｜24h 變化由新到舊排序</div>`;
+    }).join('')}</tbody></table></div><div class="small" style="margin-top:7px;color:var(--tt-theme-muted)">共 ${rows.length} 座村莊｜24h 變化由新到舊排序</div>`;
   }
   function renderList(){
     if(!data.length){list.innerHTML='<div class="enemy-empty">還沒有敵村紀錄。</div>';return;}
@@ -184,7 +184,7 @@
   function render(){renderOverview();renderList();}
   function previewParsed(rows){
     if(!rows.length){preview.innerHTML='';return;}
-    preview.innerHTML=`<div style="border:1px solid #41627f;border-radius:12px;padding:10px"><b>🔎 解析到 ${rows.length} 座村莊</b><div class="small" style="margin-top:5px">${rows.map(x=>`${esc(x.player)}｜${esc(x.village)}｜人口 ${fmt(x.population)}${x.coords?'｜'+esc(x.coords):''}`).join('<br>')}</div></div>`;
+    preview.innerHTML=`<div style="border:1px solid var(--tt-theme-border-strong);border-radius:12px;padding:10px"><b>🔎 解析到 ${rows.length} 座村莊</b><div class="small" style="margin-top:5px">${rows.map(x=>`${esc(x.player)}｜${esc(x.village)}｜人口 ${fmt(x.population)}${x.coords?'｜'+esc(x.coords):''}`).join('<br>')}</div></div>`;
   }
   parseBtn.addEventListener('click',()=>{
     const rows=parseVillages(paste.value);

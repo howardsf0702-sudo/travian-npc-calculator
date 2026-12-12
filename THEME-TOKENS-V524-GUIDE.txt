@@ -1,0 +1,37 @@
+Travian Toolkit V524 — Theme Token Quick Guide
+
+Where to edit
+- Open css/50-theme-tokens.css.
+- Change only the Core Middle-earth / Obsidian Crimson palette values near the top.
+- Keep the variable names. The rest of the stylesheet and legacy aliases depend on them.
+
+Main visual tokens
+- --tt-theme-bg: page background
+- --tt-theme-bg-deep: deepest background
+- --tt-theme-surface: primary panel
+- --tt-theme-surface-raised: raised card surface
+- --tt-theme-surface-soft: secondary surface and table headers
+- --tt-theme-input: input / textarea inset
+- --tt-theme-border: standard border
+- --tt-theme-border-strong: focused / prominent border
+- --tt-theme-accent: antique gold
+- --tt-theme-accent-bright: highlighted gold
+- --tt-theme-accent-deep: darker gold
+- --tt-theme-text: primary text
+- --tt-theme-muted: secondary text
+- --tt-theme-crimson: deep red action color
+
+Semantic tokens
+- --tt-theme-success: success and positive status
+- --tt-theme-warning: caution / pending status
+- --tt-theme-danger: error / danger status
+- --tt-theme-info: informational status
+
+Dispatch wave tokens
+- --tt-theme-wave-true-*: true-wave button appearance
+- --tt-theme-wave-fake-*: fake-wave button appearance
+
+Notes
+- CSS aliases for historic palette names are below the canonical tokens.
+- Keep decorative photos, national flags, and chart category colors independent; they are content-specific rather than global interface chrome.
+- If a new feature introduces a new interface color, prefer a semantic token instead of adding another hard-coded hex value.

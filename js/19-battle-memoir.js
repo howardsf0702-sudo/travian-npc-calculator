@@ -158,7 +158,7 @@ function defenderTroopText(r){
 }
 function renderPreview(r){
  const b=r.buildings.length?r.buildings.map(x=>x.text).join('；'):'未辨識到建築破壞紀錄';
- $('memoirPreview').innerHTML=`<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.dateText)}<br>攻擊者：${escapeHtml(r.attacker||'未辨識')}｜出發村莊：${escapeHtml(r.attackerVillage||'未辨識')}<br><strong>攻擊兵力：</strong> ${escapeHtml(attackTroopText(r))}<br><strong>防守兵力：</strong> ${escapeHtml(defenderTroopText(r))}<br>攻擊總兵力：${fmt(r.totalAttack)}<br>戰鬥力：${fmt(r.attackPower)} vs ${fmt(r.defensePower)}<br>建築事件：${escapeHtml(b)}<br>資源損失：攻方 ${fmt(r.attackerResourceLoss)}／守方 ${fmt(r.defenderResourceLoss)}<br><span style="color:#9bb4c8">攻守兵種數量依各自兵力表第一列記錄；其他兵力列及原始戰報也完整保存。</span>`;
+ $('memoirPreview').innerHTML=`<strong>${escapeHtml(r.title)}</strong><br>${escapeHtml(r.dateText)}<br>攻擊者：${escapeHtml(r.attacker||'未辨識')}｜出發村莊：${escapeHtml(r.attackerVillage||'未辨識')}<br><strong>攻擊兵力：</strong> ${escapeHtml(attackTroopText(r))}<br><strong>防守兵力：</strong> ${escapeHtml(defenderTroopText(r))}<br>攻擊總兵力：${fmt(r.totalAttack)}<br>戰鬥力：${fmt(r.attackPower)} vs ${fmt(r.defensePower)}<br>建築事件：${escapeHtml(b)}<br>資源損失：攻方 ${fmt(r.attackerResourceLoss)}／守方 ${fmt(r.defenderResourceLoss)}<br><span style="color:var(--tt-theme-muted)">攻守兵種數量依各自兵力表第一列記錄；其他兵力列及原始戰報也完整保存。</span>`;
  $('memoirPreview').style.display='block';
 }
 function battleDescription(r){

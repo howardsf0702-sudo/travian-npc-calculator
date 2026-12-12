@@ -1,0 +1,568 @@
+/* Travian Toolkit V524 — Centralized theme token layer.
+   Change the palette in :root below to restyle the whole application.
+   Semantic status colors and national flags remain intentionally distinct. */
+:root {
+  color-scheme: dark;
+
+  /* Core Middle-earth / Obsidian Crimson palette */
+  --tt-theme-bg: #11110f;
+  --tt-theme-bg-deep: #0b0d0c;
+  --tt-theme-surface: #211f1a;
+  --tt-theme-surface-raised: #29261f;
+  --tt-theme-surface-soft: #302c25;
+  --tt-theme-inset: #151513;
+  --tt-theme-input: #141512;
+  --tt-theme-border: rgba(201, 173, 112, .36);
+  --tt-theme-border-strong: rgba(201, 173, 112, .62);
+  --tt-theme-border-soft: rgba(158, 170, 165, .24);
+  --tt-theme-accent: #c9ad70;
+  --tt-theme-accent-bright: #ead7a5;
+  --tt-theme-accent-deep: #98784a;
+  --tt-theme-text: #eee9dc;
+  --tt-theme-muted: #b8b09f;
+  --tt-theme-muted-strong: #d0c5ae;
+  --tt-theme-steel: #9eaaa5;
+  --tt-theme-steel-deep: #64736d;
+  --tt-theme-crimson: #792d32;
+  --tt-theme-crimson-bright: #b65355;
+  --tt-theme-crimson-deep: #4c2025;
+
+  /* Semantic states — keep readable and distinguishable from the theme accent. */
+  --tt-theme-success: #82bd91;
+  --tt-theme-warning: #e0bd70;
+  --tt-theme-danger: #e08a7d;
+  --tt-theme-info: #aab9bd;
+  --tt-theme-focus: #ead7a5;
+  --tt-theme-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+  --tt-theme-shadow-soft: 0 5px 16px rgba(0, 0, 0, .20);
+
+  /* True/fake wave identities remain distinct but follow the same theme. */
+  --tt-theme-wave-true-bg: #792d32;
+  --tt-theme-wave-true-top: #b65355;
+  --tt-theme-wave-true-mid: #792d32;
+  --tt-theme-wave-true-bottom: #4c2025;
+  --tt-theme-wave-true-text: #fff2e4;
+  --tt-theme-wave-true-border: #c88978;
+  --tt-theme-wave-true-glow: rgba(182,83,85,.30);
+  --tt-theme-wave-fake-bg: #35332e;
+  --tt-theme-wave-fake-top: #77766c;
+  --tt-theme-wave-fake-mid: #4a4942;
+  --tt-theme-wave-fake-bottom: #292823;
+  --tt-theme-wave-fake-text: var(--tt-theme-text);
+  --tt-theme-wave-fake-border: var(--tt-theme-border-strong);
+  --tt-theme-wave-fake-glow: rgba(201,173,112,.16);
+
+  /* Backward-compatible aliases for historic feature palettes.
+     Existing feature selectors can keep their local variable names while
+     drawing from this one theme source. */
+  --me-gold: var(--tt-theme-accent);
+  --me-gold-light: var(--tt-theme-accent-bright);
+  --me-stone: var(--tt-theme-surface);
+  --me-stone-2: var(--tt-theme-surface-raised);
+  --me-ink: var(--tt-theme-bg);
+  --me-crimson: var(--tt-theme-crimson);
+  --me-crimson-light: var(--tt-theme-crimson-bright);
+
+  --elf-bg: var(--tt-theme-bg);
+  --elf-bg-deep: var(--tt-theme-bg-deep);
+  --elf-panel: var(--tt-theme-surface);
+  --elf-panel-2: var(--tt-theme-surface-raised);
+  --elf-panel-soft: var(--tt-theme-surface-soft);
+  --elf-gold: var(--tt-theme-accent);
+  --elf-gold-bright: var(--tt-theme-accent-bright);
+  --elf-mithril: var(--tt-theme-steel);
+  --elf-mithril-soft: var(--tt-theme-steel-deep);
+  --elf-text: var(--tt-theme-text);
+  --elf-muted: var(--tt-theme-muted);
+  --elf-green: #477b60;
+  --elf-green-bright: var(--tt-theme-success);
+  --elf-red: var(--tt-theme-crimson);
+  --elf-red-bright: var(--tt-theme-crimson-bright);
+
+  --me-forest-0: var(--tt-theme-bg-deep);
+  --me-forest-1: var(--tt-theme-bg);
+  --me-forest-2: var(--tt-theme-surface);
+  --me-forest-3: var(--tt-theme-surface-raised);
+  --me-forest-4: var(--tt-theme-surface-soft);
+  --me-mithril: var(--tt-theme-steel);
+  --me-mithril-soft: var(--tt-theme-border-soft);
+  --me-gold-hi: var(--tt-theme-accent-bright);
+  --me-ivory: var(--tt-theme-text);
+  --me-muted: var(--tt-theme-muted);
+  --me-emerald: #477b60;
+  --me-emerald-hi: var(--tt-theme-success);
+
+  --obsidian-bg: var(--tt-theme-bg);
+  --obsidian-panel: var(--tt-theme-surface);
+  --obsidian-panel-deep: var(--tt-theme-inset);
+  --obsidian-field: var(--tt-theme-input);
+  --champagne: var(--tt-theme-accent);
+  --champagne-bright: var(--tt-theme-accent-bright);
+  --champagne-muted: var(--tt-theme-accent-deep);
+  --champagne-line: var(--tt-theme-border);
+  --warm-text: var(--tt-theme-text);
+  --warm-muted: var(--tt-theme-muted);
+
+  --v321-bg: var(--tt-theme-bg);
+  --v321-panel: var(--tt-theme-surface);
+  --v321-panel-hi: var(--tt-theme-surface-raised);
+  --v321-inset: var(--tt-theme-inset);
+  --v321-line: var(--tt-theme-border);
+  --v321-line-strong: var(--tt-theme-border-strong);
+  --v321-gold: var(--tt-theme-accent);
+  --v321-gold-soft: var(--tt-theme-muted-strong);
+  --v321-text: var(--tt-theme-text);
+  --v321-muted: var(--tt-theme-muted);
+  --v321-blue-muted: var(--tt-theme-steel-deep);
+
+  --tt-obsidian: var(--tt-theme-bg);
+  --tt-graphite: var(--tt-theme-bg-deep);
+  --tt-panel: var(--tt-theme-surface);
+  --tt-panel-red: #251719;
+  --tt-crimson: var(--tt-theme-crimson);
+  --tt-crimson-bright: var(--tt-theme-crimson-bright);
+  --tt-crimson-edge: var(--tt-theme-crimson-deep);
+  --tt-gold: var(--tt-theme-accent);
+  --tt-gold-soft: var(--tt-theme-accent-deep);
+  --tt-text: var(--tt-theme-text);
+  --tt-muted: var(--tt-theme-muted);
+
+  --v335-bg: var(--tt-theme-bg);
+  --v335-panel: var(--tt-theme-surface);
+  --v335-panel-2: var(--tt-theme-surface-raised);
+  --v335-inset: var(--tt-theme-inset);
+  --v335-line: var(--tt-theme-border);
+  --v335-line-strong: var(--tt-theme-border-strong);
+  --v335-red: var(--tt-theme-crimson);
+  --v335-red-hi: var(--tt-theme-crimson-bright);
+  --v335-red-deep: var(--tt-theme-crimson-deep);
+  --v335-gold: var(--tt-theme-accent);
+  --v335-text: var(--tt-theme-text);
+  --v335-muted: var(--tt-theme-muted);
+
+  --dawho-ink: var(--tt-theme-bg);
+  --dawho-panel: var(--tt-theme-surface);
+  --dawho-panel-soft: var(--tt-theme-surface-soft);
+  --dawho-gold: var(--tt-theme-accent);
+  --dawho-gold-light: var(--tt-theme-accent-bright);
+  --dawho-gold-deep: var(--tt-theme-accent-deep);
+  --dawho-cream: var(--tt-theme-text);
+  --dawho-muted: var(--tt-theme-muted);
+  --dw-bg: var(--tt-theme-bg);
+  --dw-surface: var(--tt-theme-surface);
+  --dw-surface2: var(--tt-theme-surface-raised);
+  --dw-input: var(--tt-theme-input);
+  --dw-gold: var(--tt-theme-accent);
+  --dw-gold-hi: var(--tt-theme-accent-bright);
+  --dw-gold2: var(--tt-theme-accent-bright);
+  --dw-text: var(--tt-theme-text);
+  --dw-muted: var(--tt-theme-muted);
+  --dw-border: var(--tt-theme-border);
+  --dw-edge: var(--tt-theme-accent-deep);
+
+  --v393-bg: var(--tt-theme-bg);
+  --v393-panel: var(--tt-theme-surface);
+  --v393-panel2: var(--tt-theme-surface-raised);
+  --v393-inset: var(--tt-theme-inset);
+  --v393-line: var(--tt-theme-border);
+  --v393-line-strong: var(--tt-theme-border-strong);
+  --v393-gold: var(--tt-theme-accent);
+  --v393-gold-hi: var(--tt-theme-accent-bright);
+  --v393-text: var(--tt-theme-text);
+  --v393-muted: var(--tt-theme-muted);
+  --v393-red: var(--tt-theme-crimson);
+  --v393-red-hi: var(--tt-theme-crimson-bright);
+
+  --elf-night: var(--tt-theme-bg-deep);
+  --elf-deep: var(--tt-theme-bg);
+  --elf-line: var(--tt-theme-border);
+  --elf-silver: var(--tt-theme-steel);
+  --elf-gold-hi: var(--tt-theme-accent-bright);
+  --elf-green-hi: var(--tt-theme-success);
+  --elven-bg: var(--tt-theme-bg-deep);
+  --elven-bg2: var(--tt-theme-bg);
+  --elven-panel: var(--tt-theme-surface);
+  --elven-panel2: var(--tt-theme-surface-raised);
+  --elven-line: var(--tt-theme-border-strong);
+  --elven-line-soft: var(--tt-theme-border);
+  --elven-gold: var(--tt-theme-accent);
+  --elven-gold-soft: var(--tt-theme-accent-bright);
+  --elven-silver: var(--tt-theme-steel);
+  --elven-text: var(--tt-theme-text);
+  --elven-muted: var(--tt-theme-muted);
+  --elven-green: #477b60;
+  --elven-green2: #294a38;
+  --elf-panel2: var(--tt-theme-surface-raised);
+  --elf-line: var(--tt-theme-border-strong);
+  --elf-line-soft: var(--tt-theme-border);
+  --elf-silver: var(--tt-theme-steel);
+  --elf-gold-hi: var(--tt-theme-accent-bright);
+  --elf-emerald: #477b60;
+  --elf-emerald-hi: var(--tt-theme-success);
+  --riv-forest: var(--tt-theme-bg);
+  --riv-forest-2: var(--tt-theme-surface);
+  --riv-forest-3: var(--tt-theme-surface-raised);
+  --riv-mithril: var(--tt-theme-steel);
+  --riv-mithril-soft: var(--tt-theme-border-soft);
+  --riv-gold: var(--tt-theme-accent);
+  --riv-ivory: var(--tt-theme-text);
+  --riv-muted: var(--tt-theme-muted);
+  --riv-emerald: #477b60;
+
+  /* Retain legacy feature hooks, but replace the old cyber palette with elven stone/gold. */
+  --cy-bg: var(--tt-theme-bg-deep);
+  --cy-bg2: var(--tt-theme-bg);
+  --cy-panel: var(--tt-theme-surface);
+  --cy-panel2: var(--tt-theme-surface-raised);
+  --cy-panel3: var(--tt-theme-surface-soft);
+  --cy-line: var(--tt-theme-border);
+  --cy-line2: var(--tt-theme-border-strong);
+  --cy-cyan: var(--tt-theme-accent-bright);
+  --cy-blue: var(--tt-theme-accent-deep);
+  --cy-gold: var(--tt-theme-accent);
+  --cy-text: var(--tt-theme-text);
+  --cy-muted: var(--tt-theme-muted);
+  --cy-green: var(--tt-theme-success);
+  --cy-red: var(--tt-theme-danger);
+  --cy-border: var(--tt-theme-border);
+
+  /* Existing attack-plan palette aliases */
+  --plan-accent: var(--tt-theme-accent-bright);
+  --plan-border: var(--tt-theme-border-strong);
+  --plan-glow: rgba(201, 173, 112, .20);
+  --plan-stat-border: var(--tt-theme-border);
+  --plan-bg-a: var(--tt-theme-surface-raised);
+  --plan-bg-b: var(--tt-theme-inset);
+  --plan-stat-a: var(--tt-theme-surface);
+  --plan-stat-b: var(--tt-theme-inset);
+  --plan-button-a: #7d3036;
+  --plan-button-b: #4e2025;
+  --plan-title: var(--tt-theme-accent-bright);
+  --plan-label: var(--tt-theme-muted);
+  --plan-hover: var(--tt-theme-crimson-bright);
+  --plan-accent-soft: rgba(201, 173, 112, .16);
+}
+
+html body:not(.light-mode) {
+  color: var(--tt-theme-text) !important;
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(201, 173, 112, .10), transparent 48%),
+    linear-gradient(180deg, var(--tt-theme-bg) 0%, var(--tt-theme-bg-deep) 100%) !important;
+}
+html body:not(.light-mode) :is(#app, main, .app-shell, .main-content, .wrap) {
+  color: var(--tt-theme-text) !important;
+}
+
+/* Common cards and resource panels */
+html body:not(.light-mode) :is(
+  .card, .panel, .tool-card, .tool-panel, .module-card, .section-card,
+  .dashboard-card, .feature-card, .content-card, .resource-field,
+  .tribe-select, .metric, .stat-card, .history-card, .record-card,
+  .train-unit-card, .train-stock-panel, .train-template-panel,
+  .enemy-card, .enemy-village-jump-target, .oasis-plan, .oasis-result-card,
+  .oasis-recommendation-v385
+) {
+  color: var(--tt-theme-text) !important;
+  border-color: var(--tt-theme-border) !important;
+  box-shadow: var(--tt-theme-shadow-soft) !important;
+}
+html body:not(.light-mode) :is(
+  .card, .panel, .tool-card, .tool-panel, .module-card, .section-card,
+  .dashboard-card, .feature-card, .content-card, .resource-field,
+  .tribe-select, .metric, .stat-card, .history-card, .record-card,
+  .train-unit-card, .train-stock-panel, .train-template-panel,
+  .enemy-card, .enemy-village-jump-target, .oasis-plan, .oasis-result-card
+) {
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-surface)) !important;
+}
+html body:not(.light-mode) :is(.metric, .enemy-metric, .train-resource-stats div, .oasis-rec-metric) {
+  background: var(--tt-theme-inset) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(.brand-hero, .oasis-recommendation-v385) {
+  border-color: var(--tt-theme-border-strong) !important;
+}
+
+/* Text, links and form controls */
+html body:not(.light-mode) :is(label, .small, .sub, .muted, .hint, .field-hint, .form-hint) {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) a,
+html body:not(.light-mode) .link,
+html body:not(.light-mode) :is(.brand-kicker, .brand-edition, .brand-credit, .title, .section-title) {
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) :is(
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select,
+  .paste-area, [contenteditable="true"]
+) {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg, var(--tt-theme-input), var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  caret-color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) :is(input, textarea, select):focus,
+html body:not(.light-mode) :is(input, textarea, select):focus-visible,
+html body:not(.light-mode) button:focus-visible {
+  outline-color: var(--tt-theme-focus) !important;
+  border-color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) input[type="checkbox"],
+html body:not(.light-mode) input[type="radio"] {
+  accent-color: var(--tt-theme-accent) !important;
+}
+
+/* Button hierarchy: neutral stone, gold primary, crimson dispatch/recommendation. */
+html body:not(.light-mode) button,
+html body:not(.light-mode) input[type="button"],
+html body:not(.light-mode) input[type="submit"],
+html body:not(.light-mode) .btn,
+html body:not(.light-mode) [role="button"] {
+  color: var(--tt-theme-text) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  background: linear-gradient(180deg, #3a3630 0%, #24211c 100%) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.10), 0 4px 12px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) :is(button, .btn, [role="button"]):hover {
+  border-color: var(--tt-theme-accent-bright) !important;
+  filter: brightness(1.08) !important;
+}
+html body:not(.light-mode) :is(button, .btn, [role="button"]):is(.primary, .primary-btn, .gold-button, [class*="calculate"], [class*="start"], [class*="submit"], [class*="confirm"]) {
+  color: #241d10 !important;
+  background: linear-gradient(180deg, var(--tt-theme-accent-bright) 0%, var(--tt-theme-accent) 58%, var(--tt-theme-accent-deep) 100%) !important;
+  border-color: var(--tt-theme-accent-bright) !important;
+  text-shadow: 0 1px rgba(255,255,255,.22) !important;
+}
+html body:not(.light-mode) :is(button, .btn, [role="button"]):is(.secondary, [class*="cancel"], [class*="reset"], [class*="clear"]) {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(180deg, #37332d, #211f1b) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(button, .btn, [role="button"]):is([class*="send"], [class*="dispatch"], [class*="recommend"], [class*="attack"]) {
+  color: #fff2e4 !important;
+  background: linear-gradient(180deg, #9b4549 0%, var(--tt-theme-crimson) 58%, var(--tt-theme-crimson-deep) 100%) !important;
+  border-color: #c78b79 !important;
+}
+html body:not(.light-mode) .tool-tab.active,
+html body:not(.light-mode) [aria-selected="true"] {
+  color: #241d10 !important;
+  background: linear-gradient(180deg, var(--tt-theme-accent-bright), var(--tt-theme-accent)) !important;
+  border-color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) button:disabled,
+html body:not(.light-mode) [role="button"][aria-disabled="true"] {
+  opacity: .52 !important;
+  filter: saturate(.45) !important;
+}
+
+/* Tables, separators, progress and status feedback */
+html body:not(.light-mode) :is(th, .table-head, .enemy-table th, .enemy-summary-table th) {
+  color: var(--tt-theme-accent-bright) !important;
+  background: var(--tt-theme-surface-soft) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(td, .enemy-table td, .enemy-summary-table td) {
+  color: var(--tt-theme-text) !important;
+  border-color: var(--tt-theme-border-soft) !important;
+}
+html body:not(.light-mode) :is(hr, .divider, .brand-divider) {
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(progress, .progress, .progress-track, .train-coverage-track) {
+  accent-color: var(--tt-theme-accent) !important;
+}
+html body:not(.light-mode) :is(.ok, .success, .is-success, [data-status="success"]) {
+  color: var(--tt-theme-success) !important;
+}
+html body:not(.light-mode) :is(.warning, .is-warning, [data-status="warning"]) {
+  color: var(--tt-theme-warning) !important;
+}
+html body:not(.light-mode) :is(.error, .danger, .is-danger, .is-short, [data-status="error"]) {
+  color: var(--tt-theme-danger) !important;
+}
+html body:not(.light-mode) :is(.info, .is-info, [data-status="info"]) {
+  color: var(--tt-theme-info) !important;
+}
+
+/* Plan panels keep a red action hierarchy while the rest follows stone and gold. */
+html body:not(.light-mode) :is(.attack-plan-card, .plan-card, .attack-wave-card, .attack-country-panel) {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-inset)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(.attack-plan-card, .plan-card, .attack-wave-card) :is(.plan-title, .attack-plan-title) {
+  color: var(--tt-theme-accent-bright) !important;
+}
+
+/* Decorative image assets, national flags and chart-specific data colors are intentionally not recolored. */
+
+/* Specificity bridge for legacy high-priority oasis and monitor accents.
+   These selectors intentionally follow the V499/V503 overrides so the old
+   cyber-blue component skin cannot bypass the central palette. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 {
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-inset)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  box-shadow: var(--tt-theme-shadow) !important;
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-result-title,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plan-head,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plan-title-text {
+  color: var(--tt-theme-accent-bright) !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,.35) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan {
+  --plan-accent: var(--tt-theme-accent);
+  --plan-border: var(--tt-theme-border-strong);
+  --plan-glow: rgba(201,173,112,.12);
+  --plan-stat-border: var(--tt-theme-border);
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-surface)) !important;
+  border: 1px solid var(--tt-theme-border-strong) !important;
+  border-radius: 13px !important;
+  box-shadow: inset 3px 0 0 var(--tt-theme-accent), var(--tt-theme-shadow-soft) !important;
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-stat-total {
+  background: linear-gradient(145deg, var(--tt-theme-inset), var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+  color: var(--tt-theme-text) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.035) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats .k,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net .label,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net .note {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats .v,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-rec-value {
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-stat-total {
+  border-color: var(--tt-theme-border-strong) !important;
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-inset)) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-stat-total .v,
+html body:not(.light-mode) #oasisPage .oasis-plan-net .v,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .value {
+  color: var(--tt-theme-success) !important;
+  text-shadow: none !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send) {
+  background: linear-gradient(180deg, #403b32, #24211c) !important;
+  background-color: var(--tt-theme-surface) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  color: var(--tt-theme-text) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.10), 0 3px 9px rgba(0,0,0,.22) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send,
+html body:not(.light-mode) #oasisPage .oasis-rec-send,
+html body:not(.light-mode) #oasisPage .oasis-recommend-send {
+  background: linear-gradient(180deg, #9b4549 0%, var(--tt-theme-crimson) 58%, var(--tt-theme-crimson-deep) 100%) !important;
+  border-color: var(--tt-theme-crimson-bright) !important;
+  color: #fff2e4 !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.28) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-rec-metric,
+html body:not(.light-mode) #oasisPage .metric {
+  background: linear-gradient(145deg, var(--tt-theme-inset), var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .k,
+html body:not(.light-mode) #oasisPage .oasis-rec-label,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .label,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .note {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .v,
+html body:not(.light-mode) #oasisPage .oasis-rec-value {
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-rec-track {
+  background: rgba(201,173,112,.16) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-rec-track i {
+  background: linear-gradient(90deg, var(--tt-theme-accent-deep), var(--tt-theme-accent-bright)) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-net,
+html body:not(.light-mode) #oasisPage .oasis-rec-net {
+  background: linear-gradient(105deg, var(--tt-theme-surface-raised), var(--tt-theme-inset)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.04), var(--tt-theme-shadow-soft) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-net .v,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .value {
+  color: var(--tt-theme-success) !important;
+  text-shadow: none !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-net .label,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .label,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .note {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-badges .oasis-good,
+html body:not(.light-mode) #oasisPage .oasis-good {
+  background: rgba(130,189,145,.12) !important;
+  border-color: rgba(130,189,145,.38) !important;
+  color: var(--tt-theme-success) !important;
+}
+html body:not(.light-mode) #oasisPage .ocr-ok,
+html body:not(.light-mode) #oasisPage #oasisParseStatus .ocr-ok {
+  color: var(--tt-theme-success) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-section-caption {
+  background: linear-gradient(90deg, rgba(201,173,112,.14), rgba(21,21,19,.10)) !important;
+  border-color: var(--tt-theme-border) !important;
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-section-caption span {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #npcPage .resource-mode-icon {
+  background: rgba(201,173,112,.12) !important;
+  border-color: var(--tt-theme-border) !important;
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump {
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump span {
+  color: var(--tt-theme-accent) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:hover {
+  color: var(--tt-theme-text) !important;
+  text-shadow: 0 0 10px rgba(201,173,112,.24) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:focus-visible {
+  outline-color: var(--tt-theme-focus) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-village-jump-target.enemy-jump-highlight {
+  border-color: var(--tt-theme-accent-bright) !important;
+  box-shadow: 0 0 0 2px rgba(201,173,112,.25), var(--tt-theme-shadow-soft) !important;
+}
+html body:not(.light-mode) #trainingPage .train-actions .train-calc-action {
+  color: #241d10 !important;
+  background: linear-gradient(180deg, var(--tt-theme-accent-bright), var(--tt-theme-accent) 58%, var(--tt-theme-accent-deep)) !important;
+  border-color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #trainingPage .train-current-resource {
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+}

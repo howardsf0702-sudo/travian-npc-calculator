@@ -517,7 +517,7 @@ const countryPresets=[
         const utcMs=localDateTimeToUtcMs(date,localTime,c.tz);
         const tw=fmtDateTime(utcMs,'Asia/Taipei');
         const local=fmtDateTime(utcMs,c.tz);
-        return '<div class="attack-country-result-item"><div class="country">'+c.flag+' '+c.zh+' <span style="color:#718091;font-weight:600">'+c.name+'</span></div><div class="local">當地抵達：'+local+'</div><div class="tw">🇹🇼 台灣發兵基準：'+tw+'</div></div>';
+        return '<div class="attack-country-result-item"><div class="country">'+c.flag+' '+c.zh+' <span style="color:var(--tt-theme-muted);font-weight:600">'+c.name+'</span></div><div class="local">當地抵達：'+local+'</div><div class="tw">🇹🇼 台灣發兵基準：'+tw+'</div></div>';
       }).join('')+
       '</div>';
   }
@@ -785,8 +785,8 @@ const countryPresets=[
         '<button id="atkSortSend" type="button" class="secondary attack-sort-btn">⏱️ 按出兵時間排序（早 → 晚）</button>'+
         '<button id="atkClearAllTasks" type="button" class="secondary attack-clear-tasks-btn">🗑️ 清除全部任務</button>'+
       '</div>'+
-      '<div class="small attack-mode-note" style="margin:-2px 0 4px;color:#8f9baa">目前方案：'+modeText+'</div>'+
-      '<div class="small attack-time-note" style="margin:0 0 8px;color:#7f8b98">時間同步顯示：<b>伺服器時間</b>＋<b>台灣時間（UTC+8）</b>'+
+      '<div class="small attack-mode-note" style="margin:-2px 0 4px;color:var(--tt-theme-muted)">目前方案：'+modeText+'</div>'+
+      '<div class="small attack-time-note" style="margin:0 0 8px;color:var(--tt-theme-muted)">時間同步顯示：<b>伺服器時間</b>＋<b>台灣時間（UTC+8）</b>'+
         (useCountry?'＋<b>目標國家當地時間</b>':'')+
       '</div>'+
       '<div class="attack-table-wrap"><table class="attack-table">'+
@@ -804,8 +804,8 @@ const countryPresets=[
         return '<tr>'+
           '<td class="attack-row-number" data-label="#">'+(i+1)+'</td>'+
           '<td class="attack-type-cell" data-label="波次類型"><button type="button" class="attack-type-btn '+(r.isTrue?'true':'false')+'" data-id="'+r.id+'" style="'+(r.isTrue
-            ? 'background:#a9362d !important;background-image:linear-gradient(180deg,#e06b4f 0%,#b53b30 52%,#76241f 100%) !important;color:#fff3e8 !important;border:2px solid #ffad83 !important;box-shadow:inset 0 1px 0 rgba(255,240,220,.35),0 0 12px rgba(232,79,48,.40) !important;text-shadow:0 1px 2px rgba(35,5,3,.8) !important;'
-            : 'background:#1e6385 !important;background-image:linear-gradient(180deg,#3b91b8 0%,#246b91 52%,#17445f 100%) !important;color:#eafaff !important;border:2px solid #8de3ff !important;box-shadow:inset 0 1px 0 rgba(235,252,255,.30),0 0 12px rgba(59,185,232,.38) !important;text-shadow:0 1px 2px rgba(2,19,31,.85) !important;'
+            ? 'background:var(--tt-theme-wave-true-bg) !important;background-image:linear-gradient(180deg,var(--tt-theme-wave-true-top) 0%,var(--tt-theme-wave-true-mid) 52%,var(--tt-theme-wave-true-bottom) 100%) !important;color:var(--tt-theme-wave-true-text) !important;border:2px solid var(--tt-theme-wave-true-border) !important;box-shadow:inset 0 1px 0 rgba(255,240,220,.22),0 0 12px var(--tt-theme-wave-true-glow) !important;text-shadow:0 1px 2px rgba(35,5,3,.55) !important;'
+            : 'background:var(--tt-theme-wave-fake-bg) !important;background-image:linear-gradient(180deg,var(--tt-theme-wave-fake-top) 0%,var(--tt-theme-wave-fake-mid) 52%,var(--tt-theme-wave-fake-bottom) 100%) !important;color:var(--tt-theme-wave-fake-text) !important;border:2px solid var(--tt-theme-wave-fake-border) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px var(--tt-theme-wave-fake-glow) !important;text-shadow:0 1px 2px rgba(0,0,0,.55) !important;'
           )+'">'+(r.isTrue?'🔥 真波':'❄ 假波')+'</button></td>'+
           '<td class="attack-target-cell" data-label="目標村莊">'+
             '<div class="attack-village-name">'+esc(r.name)+'</div>'+
@@ -1466,7 +1466,7 @@ const countryPresets=[
       sortDistance();
       const trueCount=batch.filter(x=>x.isTrue).length;
       const fakeCount=batch.length-trueCount;
-      getterStatus.innerHTML='✅ 成功匯入 <b>'+batch.length+'</b> 筆任務：<span style="color:#ffad75">真波 '+trueCount+' 筆</span>、<span style="color:#8bdcff">假波 '+fakeCount+' 筆</span>。依你選擇的 GetterTools 時區 UTC'+(utcOffsetHours>=0?'+':'')+utcOffsetHours+' 解析，並依每筆抵達時間計算；貼上內容已清除。';
+      getterStatus.innerHTML='✅ 成功匯入 <b>'+batch.length+'</b> 筆任務：<span style="color:var(--tt-theme-danger)">真波 '+trueCount+' 筆</span>、<span style="color:var(--tt-theme-muted-strong)">假波 '+fakeCount+' 筆</span>。依你選擇的 GetterTools 時區 UTC'+(utcOffsetHours>=0?'+':'')+utcOffsetHours+' 解析，並依每筆抵達時間計算；貼上內容已清除。';
       // 成功匯入後清空 GetterTools 原始貼上區，避免長任務表一直佔用畫面；
       // 已匯入的 allRows 與出兵倒數結果不受影響。
       getterPaste.value='';

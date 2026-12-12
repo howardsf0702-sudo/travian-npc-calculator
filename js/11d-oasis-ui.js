@@ -178,7 +178,7 @@ function parsePastedOasisInfo(){
     return true;
   }
 
-  $("#oasisParseStatus").innerHTML='<span style="color:#b42318;font-weight:800">⚠️ 沒有辨識到座標或野怪數量。</span>';
+  $("#oasisParseStatus").innerHTML='<span style="color:var(--tt-theme-danger);font-weight:800">⚠️ 沒有辨識到座標或野怪數量。</span>';
   return false;
 }
 
