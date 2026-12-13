@@ -887,25 +887,25 @@ body:not(.light-mode) .oasis-topflow .oasis-direct-paste-box {
 body:not(.light-mode) .oasis-topflow #oasisPaste,
 body:not(.light-mode) .oasis-topflow textarea#oasisPaste,
 body:not(.light-mode) .oasis-topflow .oasis-direct-paste-input {
-  background:linear-gradient(180deg,var(--tt-raw-color-171613) 0%,var(--tt-raw-color-10110f) 100%) !important;
+  background:linear-gradient(180deg,var(--tt-theme-page-inset),var(--tt-theme-input)) !important;
   border:1px dashed rgba(199,165,104,.88) !important;
   border-radius:10px !important;
-  color:#eee5d4 !important;
-  caret-color:#d7b979 !important;
+  color:var(--tt-theme-text) !important;
+  caret-color:var(--tt-theme-accent-bright) !important;
   box-shadow:inset 0 2px 9px rgba(0,0,0,.48),0 0 0 1px rgba(202,166,99,.06) !important;
 }
 body:not(.light-mode) .oasis-topflow #oasisPaste::placeholder,
 body:not(.light-mode) .oasis-topflow textarea#oasisPaste::placeholder,
 body:not(.light-mode) .oasis-topflow .oasis-direct-paste-input::placeholder {
-  color:#c2ad83 !important;
+  color:var(--tt-theme-muted) !important;
   opacity:.78 !important;
   text-shadow:0 0 9px rgba(207,171,105,.12) !important;
 }
 body:not(.light-mode) .oasis-topflow #oasisPaste:focus,
 body:not(.light-mode) .oasis-topflow .oasis-direct-paste-input:focus {
-  border:1px solid #d2b36f !important;
-  outline:1px solid rgba(210,179,111,.42) !important;
-  box-shadow:0 0 0 3px rgba(195,157,83,.12),0 0 18px rgba(204,165,91,.16),inset 0 2px 8px rgba(0,0,0,.4) !important;
+  border:1px dashed var(--tt-theme-accent-bright) !important;
+  outline:2px solid var(--tt-theme-focus) !important;
+  box-shadow:0 0 0 3px var(--tt-theme-punch-glow),inset 0 2px 8px rgba(0,0,0,.4) !important;
 }
 body:not(.light-mode) .oasis-topflow .oasis-paste-hint {
   color:#b8a989 !important;
@@ -1999,21 +1999,21 @@ body:not(.light-mode) #oasisPage .oasis-paste-box {
 }
 body:not(.light-mode) #oasisPage #oasisPaste,
 body:not(.light-mode) #oasisPage .oasis-direct-paste-input {
-  background:linear-gradient(145deg,#0e1113 0%,#151517 100%) !important;
-  border:1.5px dashed #98565a !important;
-  color:var(--tt-raw-color-f0e9e5) !important;
-  caret-color:#d28b7d !important;
+  background:linear-gradient(180deg,var(--tt-theme-page-inset),var(--tt-theme-input)) !important;
+  border:1.5px dashed var(--tt-theme-border-strong) !important;
+  color:var(--tt-theme-text) !important;
+  caret-color:var(--tt-theme-accent-bright) !important;
   box-shadow:inset 0 2px 8px rgba(0,0,0,.38) !important;
 }
 body:not(.light-mode) #oasisPage #oasisPaste:focus,
 body:not(.light-mode) #oasisPage .oasis-direct-paste-input:focus {
-  border-style:solid !important;
-  border-color:#c06d70 !important;
-  box-shadow:0 0 0 3px rgba(166,61,68,.15),inset 0 2px 8px rgba(0,0,0,.38) !important;
+  border-style:dashed !important;
+  border-color:var(--tt-theme-accent-bright) !important;
+  box-shadow:0 0 0 3px var(--tt-theme-punch-glow),inset 0 2px 8px rgba(0,0,0,.38) !important;
 }
 body:not(.light-mode) #oasisPage #oasisPaste::placeholder,
 body:not(.light-mode) #oasisPage .oasis-direct-paste-input::placeholder {
-  color:#a99591 !important;
+  color:var(--tt-theme-muted) !important;
   opacity:1 !important;
 }
 body:not(.light-mode) #oasisPage .oasis-paste-hint {
