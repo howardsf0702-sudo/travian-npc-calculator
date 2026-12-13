@@ -3649,3 +3649,6 @@ html body:not(.light-mode) #npcPage .npc-village-import {
 @media (max-width: 600px) {
   #npcPage #npcVillagePaste { min-height: 145px; }
 }
+
+/* V544 — leave breathing room when the village importer scrolls to production lines. */
+#npcPage #npcProductionSection { scroll-margin-top: 16px; }

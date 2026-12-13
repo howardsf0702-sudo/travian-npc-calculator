@@ -56,12 +56,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 543) fail(`Expected version.json version 543, found ${version.version}`);
-  if (!String(version.build || '').includes('npc-paste-auto-import-manual-grain')) fail('version.json build should identify the V543 auto-import/manual-grain workflow');
+  if (version.version !== 544) fail(`Expected version.json version 544, found ${version.version}`);
+  if (!String(version.build || '').includes('npc-paste-auto-clear-scroll-to-production-manual-grain')) fail('version.json build should identify the V544 auto-clear/production-scroll/manual-grain workflow');
   const html = read('index.html');
-  if (!html.includes('content="543"') || !html.includes('V543')) fail('index.html version markers are not consistently set to V543');
-  if (!html.includes('60-punch-theme-system.css?v=543')) fail('Main Punch theme CSS cache-buster is not set to v=543');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V543)');
+  if (!html.includes('content="544"') || !html.includes('V544')) fail('index.html version markers are not consistently set to V544');
+  if (!html.includes('60-punch-theme-system.css?v=544')) fail('Main Punch theme CSS cache-buster is not set to v=544');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V544)');
 }
 
 function checkJavaScript() {
@@ -331,17 +331,18 @@ function checkVillagePasteParser() {
   const html = read('index.html');
   const hasTextarea = html.includes('id="npcVillagePaste"');
   const hasAutoClear = html.includes('id="npcVillageClearBtn"');
-  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=543');
+  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=544');
+  const hasProductionTarget = html.includes('id="npcProductionSection"');
   const removedButtons = !html.includes('id="npcVillageParseBtn"') && !html.includes('id="npcVillagePasteClipboard"');
-  if (hasTextarea && hasAutoClear && hasParserScript && removedButtons) pass('NPC paste panel uses automatic parsing and keeps only the clear-text utility');
-  else fail('NPC paste panel should retain textarea/clear, load V543 parser, and remove manual parse/clipboard buttons');
+  if (hasTextarea && hasAutoClear && hasParserScript && hasProductionTarget && removedButtons) pass('NPC paste panel uses automatic parsing, clear utility and production scroll target');
+  else fail('NPC paste panel should retain textarea/clear, load V544 parser, include production scroll target and remove manual parse/clipboard buttons');
   const source = read('js/26-travian-village-paste-parser.js');
   const elements = new Map();
   const fakeDocument = { getElementById(id) {
-    if (!elements.has(id)) elements.set(id, { listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }, value: '', dispatchEvent() { this.dispatchCount = (this.dispatchCount || 0) + 1; }, focus() {} });
+    if (!elements.has(id)) elements.set(id, { listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }, value: '', dispatchEvent() { this.dispatchCount = (this.dispatchCount || 0) + 1; }, focus() {}, scrollIntoView(options) { this.scrollCount = (this.scrollCount || 0) + 1; this.scrollOptions = options; } });
     return elements.get(id);
   }};
-  const context = { document: fakeDocument, window: {}, navigator: {}, Event: function(){}, setTimeout: fn => fn(), console };
+  const context = { document: fakeDocument, window: {}, navigator: {}, Event: function(){}, setTimeout: fn => fn(), requestAnimationFrame: fn => fn(), console };
   context.window = context;
   try {
     vm.runInNewContext(source, context, { filename: 'js/26-travian-village-paste-parser.js' });
@@ -411,6 +412,10 @@ Silicon Photonics
       pasteInput.listeners.paste();
       if (elements.get('wood').value !== '4500' || elements.get('clay').value !== '3422' || elements.get('iron').value !== '13223') fail('Native paste should automatically populate wood, clay and iron');
       else pass('Native paste automatically fills wood, clay and iron without a parse button');
+      if (pasteInput.value === '') pass('Successful village paste automatically clears the textarea');
+      else fail('Successful village paste should clear the textarea');
+      if (elements.get('npcProductionSection').scrollCount === 1 && elements.get('npcProductionSection').scrollOptions?.behavior === 'smooth') pass('Successful village paste smoothly scrolls to production-line selection');
+      else fail('Successful village paste should smoothly scroll to production-line selection');
       if (elements.get('grain').value !== '777') fail('Village crop stock must never overwrite the manually entered NPC grain value');
       else pass('NPC 米 remains unchanged and requires manual entry');
       if (elements.get('npcVillageParseStatus').textContent.includes('NPC 米請自行輸入')) pass('Paste status clearly tells the user to enter NPC 米 manually');
@@ -420,9 +425,14 @@ Silicon Photonics
     }
     if (parsed.incoming[0]?.count !== 37 || parsed.outgoing[0]?.count !== 50) fail('Village parser should extract incoming and outgoing troop movements');
     else pass('Village parser extracts incoming and outgoing troop movements');
+    const invalidInput = elements.get('npcVillagePaste');
+    invalidInput.value = '這不是完整的 Travian 村莊資料';
+    invalidInput.listeners.paste();
+    if (invalidInput.value) pass('Failed paste parsing preserves the pasted source text for inspection');
+    else fail('Failed paste parsing must preserve pasted source text');
   } catch (error) { fail(`Village parser regression test failed: ${error.message}`); }
 }
-console.log('\nTravian Toolkit — V543 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V544 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

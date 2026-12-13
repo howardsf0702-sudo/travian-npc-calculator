@@ -1,4 +1,4 @@
-/* Travian Toolkit V543 — auto-import on paste; keep NPC grain manual. */
+/* Travian Toolkit V544 — auto-import, clear pasted text, then scroll to production lines; keep NPC grain manual. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -197,9 +197,20 @@
       preview.innerHTML = renderPreview(parsed);
       preview.hidden = false;
       status.className = 'npc-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
-      status.textContent = applied.length
-        ? `✓ 已自動解析並帶入：${applied.join('、')}。村莊穀物存量僅供預覽，NPC 米請自行輸入；倉庫／穀倉容量與額外穀物圖示不會填入資源欄。`
-        : '⚠️ 已解析村莊資料，但未找到可自動帶入的木材、泥磚或鐵存量；NPC 米維持手動輸入。請確認複製內容包含頁面最上方的資源圖示列。';
+      if (applied.length) {
+        // Only clear after at least one stock field was successfully imported.
+        // Keep the parsed preview visible, but remove the long source text from the textarea.
+        input.value = '';
+        status.textContent = `✓ 已自動解析並帶入：${applied.join('、')}。貼上框已清空，已移至③生產線；村莊穀物存量僅供預覽，NPC 米請自行輸入。`;
+        const productionSection = byId('npcProductionSection');
+        if (productionSection && typeof productionSection.scrollIntoView === 'function') {
+          const scrollToProduction = () => productionSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(scrollToProduction);
+          else setTimeout(scrollToProduction, 80);
+        }
+      } else {
+        status.textContent = '⚠️ 已解析村莊資料，但未找到可自動帶入的木材、泥磚或鐵存量；NPC 米維持手動輸入。請確認複製內容包含頁面最上方的資源圖示列。';
+      }
     } catch (error) {
       status.className = 'npc-village-import-status is-warning';
       status.textContent = '⚠️ ' + error.message;

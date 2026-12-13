@@ -1,7 +1,8 @@
 Travian Toolkit rolling maintenance audit
-Current package: V543
+Current package: V544
 
 V539-V540 NPC parent/history theme corrections retained.
 V541-V542 village paste parser and top resource-icon mapping retained.
-V543 simplifies the village paste workflow: native paste triggers parsing automatically; the clipboard-read and parse buttons are removed. Wood/clay/iron stocks populate their corresponding NPC fields. Crop stock is preview-only and never overwrites the manually controlled NPC 米 field.
+V543 automatic import and manual NPC 米 workflow retained.
+V544: after successful resource import, clear the pasted source text and smoothly scroll to the production-line selection section. Parse preview remains visible. If no resource stock was imported, preserve source text for inspection. NPC 米 remains manual.
 No calculation engine, troop costs, oasis logic, dispatch logic, cloud sync or local-storage schema changed.
