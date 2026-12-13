@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Travian Toolkit static QA / regression guardrails.
- * No third-party packages required. Run: npm run qa
+ * Uses the project's existing PostCSS dependency. Run: pnpm run qa
  * This checks repository integrity and critical source invariants; it is not a
  * substitute for real-browser visual testing or authenticated Supabase tests.
  */
@@ -9,6 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import postcss from 'postcss';
+import { countImportantDeclarations } from '../css-audit/important-count.mjs';
+import { cssFiles as cssAuditFiles } from '../css-audit/parse-css.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -38,6 +41,27 @@ const filesUnder = (relative, ext) => {
 };
 const normaliseRef = (value) => value.replaceAll('\\', '/').split(/[?#]/, 1)[0].trim();
 const isExternal = (value) => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value.trim());
+
+function checkCssFileRegistry() {
+  const actual = filesUnder('css', '.css').map(normaliseRef).sort();
+  const registered = cssAuditFiles.map(normaliseRef);
+  const registeredSet = new Set(registered);
+  const actualSet = new Set(actual);
+  const unregistered = actual.filter((file) => !registeredSet.has(file));
+  const missing = registered.filter((file) => !actualSet.has(file));
+  const duplicates = registered.filter((file, index) => registered.indexOf(file) !== index);
+
+  if (unregistered.length || missing.length || duplicates.length) {
+    const details = [
+      unregistered.length ? `unregistered CSS files: ${unregistered.join(', ')}` : '',
+      missing.length ? `registered files missing from css/: ${missing.join(', ')}` : '',
+      duplicates.length ? `duplicate registry entries: ${duplicates.join(', ')}` : '',
+    ].filter(Boolean).join('; ');
+    fail(`CSS file registry mismatch: ${details}`);
+  } else {
+    pass(`CSS file registry matches css/ (${registered.length} files)`);
+  }
+}
 
 function checkRequiredFiles() {
   const required = [
@@ -98,7 +122,8 @@ function stripCssCommentsAndStrings(source) {
 }
 
 function checkCss() {
-  const cssFiles = filesUnder('css', '.css');
+  checkCssFileRegistry();
+  const cssFiles = cssAuditFiles;
   let importantCount = 0;
   let scatteredHexCount = 0;
   let centralTokenHexCount = 0;
@@ -119,10 +144,17 @@ function checkCss() {
       }
     }
     if (stack.length) fail(`CSS has unclosed ${stack.at(-1).ch} in ${file}`);
-    importantCount += (source.match(/!important\b/g) || []).length;
     const hexCount = (source.match(/#[0-9a-f]{3,8}\b/gi) || []).length;
     if (file === 'css/50-theme-tokens.css') centralTokenHexCount += hexCount;
     else scatteredHexCount += hexCount;
+  }
+  for (const file of cssAuditFiles) {
+    try {
+      const ast = postcss.parse(read(file), { from: file });
+      importantCount += countImportantDeclarations(ast);
+    } catch (error) {
+      fail(`CSS parse error while counting !important in ${file}: ${error.message}`);
+    }
   }
   if (!errors.some((e) => e.startsWith('CSS '))) pass(`CSS delimiter/structure checks passed (${cssFiles.length} files)`);
   info.push(`CSS files: ${cssFiles.length}; !important declarations: ${importantCount}; scattered HEX literals: ${scatteredHexCount}; central token HEX values: ${centralTokenHexCount}`);
@@ -192,7 +224,7 @@ function checkHtmlIdsAndReferences() {
 }
 
 function checkCssAssetsAndThemeTokens() {
-  const cssFiles = filesUnder('css', '.css');
+  const cssFiles = cssAuditFiles;
   const definitions = new Set();
   const references = [];
   let checkedUrls = 0;

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import selectorParser from 'postcss-selector-parser';
 import { selectorSpecificity } from '@csstools/selector-specificity';
+import { countImportantDeclarations } from './important-count.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const cssFiles = [
@@ -46,6 +47,7 @@ export async function parseProjectCss() {
   const files = [];
   const syntaxErrors = [];
   let sourceOrder = 0;
+  let importantCount = 0;
   for (const [fileOrder, relativeFile] of cssFiles.entries()) {
     const absolute = path.join(root, relativeFile);
     const source = await readFile(absolute, 'utf8');
@@ -56,6 +58,7 @@ export async function parseProjectCss() {
       syntaxErrors.push({ file: relativeFile, line: error.line, column: error.column, message: error.reason });
       continue;
     }
+    importantCount += countImportantDeclarations(ast);
     let fileDeclarationCount = 0;
     ast.walkDecls((decl) => {
       sourceOrder += 1;
@@ -90,7 +93,7 @@ export async function parseProjectCss() {
   return {
     files,
     declarationCount: declarations.length,
-    importantCount: declarations.filter((decl) => decl.important).length,
+    importantCount,
     duplicateGroups,
     syntaxErrors,
     declarations,
