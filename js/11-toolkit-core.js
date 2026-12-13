@@ -232,7 +232,7 @@ function renderNpcHistory(){
       <div class="npc-history-item-head"><span class="npc-history-meta">${escHtml(r.tribeName||r.tribe)} · ${escHtml(r.time||"")}</span><span class="npc-history-time">第 ${idx+1} 筆</span></div>
       <div class="npc-history-units">⚔️ ${units}</div>
       <div class="npc-history-detail">原始資源：${input}<br>NPC：${npc}<br>完成時間：${(r.units||[]).map(u=>`${escHtml(u.n)} ${tm(u.time)}`).join("、")||"—"}</div>
-      <button class="npc-history-restore" type="button" data-history-index="${idx}">↩️ 恢復這筆資料</button>
+      <button class="npc-history-restore" type="button" data-history-index="${idx}">↶ 恢復這筆資料</button>
     </div>`;
   }).join("")}</div>`;
 
