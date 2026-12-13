@@ -4817,9 +4817,9 @@ html body:not(.light-mode) #battleMemoirPage .memoir-win-title,
 html body:not(.light-mode) #battleMemoirPage .memoir-win-count{color:#82f0d7!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-detail summary{background:rgba(14,39,57,.72)!important;border-color:#3b718f!important;color:#bcecff!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-visibility-note{background:rgba(85,56,34,.25)!important;border-color:#9a7745!important;color:#efd59d!important}
-html body:not(.light-mode) #battleMemoirPage .memoir-result-win{background:#123b39!important;border-color:#3aa99d!important;color:#9af2dd!important}
+html body:not(.light-mode) #battleMemoirPage .memoir-result-win{background:var(--tt-theme-success-surface)!important;border-color:var(--tt-theme-success-border)!important;color:#9af2dd!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-result-wall{background:#422433!important;border-color:#a95775!important;color:#ffc1d3!important}
-html body:not(.light-mode) #battleMemoirPage .memoir-result-mixed{background:#40361e!important;border-color:#a88d48!important;color:#ffe6a5!important}
+html body:not(.light-mode) #battleMemoirPage .memoir-result-mixed{background:var(--tt-theme-warning-surface)!important;border-color:var(--tt-theme-warning-border)!important;color:#ffe6a5!important}
 
 /* Player profile: force the real village table and rank cards onto the blue-metal palette. */
 html body:not(.light-mode) #playerProfilePage .player-profile-hero,

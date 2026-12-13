@@ -34,6 +34,10 @@
   --tt-theme-success: #91bb96;
   --tt-theme-warning: #e2bb78;
   --tt-theme-danger: #e18b79;
+  --tt-theme-success-surface: #123b39;
+  --tt-theme-success-border: #3aa99d;
+  --tt-theme-warning-surface: #40361e;
+  --tt-theme-warning-border: #a88d48;
   --tt-theme-info: #d0b9a9;
   --tt-theme-focus: #f0cda4;
   --tt-theme-punch-orange: #df8247;
