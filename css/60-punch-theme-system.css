@@ -209,6 +209,12 @@ html body:not(.light-mode) button:focus-visible {
   outline-color:var(--tt-theme-punch-orange-soft) !important;
   border-color:var(--tt-theme-accent-bright) !important;
 }
+html body:not(.light-mode) input:is(
+  [type="text"], [type="number"], [type="email"], [type="password"]
+):disabled {
+  opacity:.72;
+  cursor:not-allowed;
+}
 html body:not(.light-mode) input[type="checkbox"],
 html body:not(.light-mode) input[type="radio"] { accent-color:var(--tt-theme-punch-orange) !important; }
 html body:not(.light-mode) button,
