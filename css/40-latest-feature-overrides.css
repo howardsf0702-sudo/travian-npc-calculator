@@ -507,10 +507,16 @@ html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan
 button.oasis-send-link:not(.oasis-rec-send):hover,
 html body:not(.light-mode) #oasisPage #oasisTopResult
-.oasis-plan button.oasis-send-link:not(.oasis-rec-send):hover {
-  background:linear-gradient(180deg,#3a9bc6 0%,#216f96 56%,#15516f 100%) !important;
-  border-color:#a0edff !important;
-  box-shadow:0 0 0 2px rgba(83,207,241,.13),0 0 14px rgba(61,188,226,.18) !important;
+.oasis-plan button.oasis-send-link:not(.oasis-rec-send):hover,
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan
+button.oasis-send-link:not(.oasis-rec-send):focus-visible,
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-plan button.oasis-send-link:not(.oasis-rec-send):focus-visible {
+  background:linear-gradient(180deg,var(--tt-theme-ui-button-top) 0%,var(--tt-theme-accent-deep) 100%) !important;
+  border-color:var(--tt-theme-accent-bright) !important;
+  box-shadow:inset 0 1px 0 rgba(255,239,203,.18),0 0 0 2px rgba(201,173,112,.14),0 0 14px rgba(201,173,112,.18) !important;
+  --tt-theme-text:var(--tt-theme-accent-bright);
 }
 html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan
@@ -903,12 +909,12 @@ html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
   button.oasis-send-link:not(.oasis-rec-send):hover {
   filter:brightness(1.10) !important;
-  box-shadow:inset 0 1px 0 rgba(220,248,255,.20),0 0 0 2px rgba(101,231,255,.12),0 0 15px rgba(65,205,240,.22) !important;
+  box-shadow:inset 0 1px 0 rgba(255,239,203,.18),0 0 0 2px rgba(201,173,112,.14),0 0 14px rgba(201,173,112,.18) !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
   button.oasis-send-link:not(.oasis-rec-send):focus-visible {
-  outline:2px solid var(--tt-raw-color-65e7ff) !important;
+  outline:2px solid var(--tt-theme-accent-bright) !important;
   outline-offset:2px !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult

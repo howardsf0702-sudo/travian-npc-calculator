@@ -3652,3 +3652,97 @@ html body:not(.light-mode) #npcPage .npc-village-import {
 
 /* V544 — leave breathing room when the village importer scrolls to production lines. */
 #npcPage #npcProductionSection { scroll-margin-top: 16px; }
+
+/* V545 — Homepage command center Punch surfaces.
+   These selectors intentionally match/exceed the legacy !important dashboard
+   rules in 30/40 so the Punch semantic tokens win without changing other pages. */
+html body:not(.light-mode) section#ttCommandCenter.tt-command {
+  background:
+    radial-gradient(ellipse at 86% 0%, rgba(223,130,71,.09), transparent 46%),
+    linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-surface) 68%, var(--tt-theme-bg-deep)) !important;
+  background-color: var(--tt-theme-surface) !important;
+  border: 1px solid var(--tt-theme-border-strong) !important;
+  color: var(--tt-theme-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255,232,211,.045), var(--tt-theme-shadow-soft) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-command-metric {
+  background: linear-gradient(145deg, var(--tt-theme-command-inset), var(--tt-theme-inset)) !important;
+  background-color: var(--tt-theme-inset) !important;
+  border: 1px solid var(--tt-theme-border) !important;
+  color: var(--tt-theme-muted-strong) !important;
+  box-shadow: inset 0 1px 0 rgba(255,232,211,.035) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-command-metric b {
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-command-kicker,
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-achievements-heading small {
+  color: var(--tt-theme-accent) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-command-title,
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-achievements-heading,
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-achievement-card b {
+  color: var(--tt-theme-brand-text) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-command-sub,
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-command-foot,
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-latest,
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-achievement-card span,
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-achievement-card small {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command .tt-latest {
+  background: var(--tt-theme-command-inset) !important;
+  border-color: var(--tt-theme-border-soft) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievement-grid > .tt-achievement-card {
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-command-inset)) !important;
+  background-color: var(--tt-theme-surface-raised) !important;
+  border: 1px solid var(--tt-theme-border) !important;
+  color: var(--tt-theme-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255,232,211,.035) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievement-grid > .tt-achievement-card.attack {
+  border-top: 2px solid var(--tt-theme-accent) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievement-grid > .tt-achievement-card.defense {
+  border-top: 2px solid var(--tt-theme-success) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievement-grid > .tt-achievement-card.demolish {
+  border-top: 2px solid var(--tt-theme-danger) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievement-grid > .tt-achievement-card.casualties {
+  border-top: 2px solid var(--tt-theme-punch-blossom) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievements-heading {
+  color: var(--tt-theme-brand-text) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievements-heading small {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievement-grid > .tt-achievement-card span {
+  color: var(--tt-theme-muted-strong) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievement-grid > .tt-achievement-card b {
+  color: var(--tt-theme-brand-text) !important;
+  text-shadow: none !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievement-grid > .tt-achievement-card small {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command button#ttDashboardRefresh.tt-refresh {
+  background: linear-gradient(180deg, var(--tt-theme-ui-button-top), var(--tt-theme-ui-button-bottom)) !important;
+  background-color: var(--tt-theme-ui-button-bottom) !important;
+  border: 1px solid var(--tt-theme-border-strong) !important;
+  color: var(--tt-theme-accent-bright) !important;
+  box-shadow: inset 0 1px 0 rgba(255,232,211,.06), var(--tt-theme-shadow-soft) !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command button#ttDashboardRefresh.tt-refresh:hover {
+  background: linear-gradient(180deg, var(--tt-theme-accent-bright), var(--tt-theme-accent)) !important;
+  border-color: var(--tt-theme-accent-bright) !important;
+  color: var(--tt-theme-accent-ink) !important;
+  box-shadow: 0 0 12px var(--tt-theme-brand-glow) !important;
+  filter: none !important;
+}
