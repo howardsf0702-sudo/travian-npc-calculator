@@ -1,0 +1,26 @@
+# CSS Technical Debt Register
+
+盤點日期：2026-12-13。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
+
+本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。`!important` 基數目前掃描為 **6,582 次**，以下作為一項分批治理問題記錄，並非逐條列出所有宣告；逐條行號請以 `rg -n '!important' css` 取得。每項都列定位、影響與修改風險。沒有一項建議直接移除仍有用途的規則。
+
+| ID | 檔案／行號 | 類型與影響 | 嚴重度 | 建議處理 | 修改風險 | 影響 Punch |
+|---|---|---|---|---|---|---|
+| CSS-TD-01 | `css/00-foundation.css:6-9`；`css/60-punch-theme-system.css:1-30` | 基礎層保留淺色/舊色宣告，Punch 靠最後主題層覆蓋；新增規則插入位置錯誤會局部復舊色。 | 高 | 建 cascade layer／責任分區；把 Punch 作為唯一預設定義，逐段驗證後才移動宣告。 | 極高；容易改變全站背景、文字和元件對比。 | 是 |
+| CSS-TD-02 | 七份 CSS；`00:43`、`10:8`、`20:10`、`30:43`、`40:9`、`60:27` 為例 | `!important` 疊加；6,582 次字串命中。重要性與 specificity 互相交錯，難以預測覆蓋。 | 高 | 逐條建因果記錄（被覆蓋規則、目的、替代方案），先以 computed-style 驗證後改。只移除可證明冗餘者。 | 極高；可能破壞 Punch、狀態色、手機版或舊元件。 | 是 |
+| CSS-TD-03 | `css/50-theme-tokens.css:1-34,134-350`；`352` 起 | Token alias 數量龐大、跨年代命名及原始色混在同一 `:root`，同一角色可能有多個名稱。 | 高 | 建語意 token 字典和 alias owner；以搜尋引用逐批遷移，alias 保留至無引用且視覺驗證通過。 | 高；引用未盤清會令元件變透明/錯色。 | 是 |
+| CSS-TD-04 | `css/50-theme-tokens.css:352-632`（raw 色表範圍）；`css/40-latest-feature-overrides.css:9-10` | 原始/歷史 HEX 與現行 Punch token 並存；部分最新覆寫仍硬編碼顏色。散落顏色在切換主題時可能遺漏。 | 高 | 保留圖表、旗幟及語意狀態等刻意例外；其餘逐一判定角色後映射語意 token。 | 高；有些顏色屬狀態或品牌，不宜機械替換。 | 是 |
+| CSS-TD-05 | `css/30-responsive-and-surface-overrides.css:1-5119`；`css/40-latest-feature-overrides.css:1-3173`；`css/60-punch-theme-system.css:1-3654` | 多檔同時承擔全站覆寫；相同/相近選擇器可能透過次序、specificity、media 分歧。 | 高 | 建 selector ownership 與分層規範；先產出重複 selector/屬性差異報告，按頁面小批整理。 | 高；cascade 順序是現行 Punch 的一部分。 | 是 |
+| CSS-TD-06 | `index.html:8,304`；`js/10-cloud-sync.js` status 更新；`js/25-resource-army-center-integration.js:13`；多個 JS 模板 | Inline style 與 JS style/class 動態寫入，部分顏色、display、邊框和尺寸繞過 token 契約。搜尋約 72 行 `style=`、45 行 `.style.` 命中。 | 中 | 把主題相關值改為 class/data-state/token；保留必要的數值佈局和第三方整合 inline style。 | 中高；動態狀態可能仰賴原 inline specificity。 | 是 |
+| CSS-TD-07 | `css/30-responsive-and-surface-overrides.css:6` 起（全檔 122 個 media 命中）；`css/40...`、`60...` | 響應式規則分散，需檢查相同元件於多斷點的順序和覆蓋；手機/桌機可能不一致。 | 高 | 建標準斷點及元件 breakpoint 清單；逐元件做手機、平板、桌機截圖比較。 | 高；目前存在大量手機特別處理。 | 是 |
+| CSS-TD-08 | `css/00-foundation.css`、`30`、`40`、`60`；全 CSS 309 行命中互動狀態 | hover/active/focus/disabled/checked 狀態的可見性及語意色分散；靜態文字掃描無法證明鍵盤焦點完整。 | 高 | 建共用狀態 token/規則，對按鈕、輸入、tab、表格選取、錯誤和成功分別驗收鍵盤與觸控。 | 高；狀態辨識和可及性直接受影響。 | 是 |
+| CSS-TD-09 | `index.html:330-341`；`js/10-cloud-sync.js`；其他頁面樣式 | 有登入 modal，另有多個確認/匯入流程與選單，但無法只靠 `modal/popover/tooltip/toast` 命名完整證明浮層分類、z-index 與 focus 管理。 | 中 | 建浮層元件清冊，記錄 DOM owner、疊層、focus trap/restore、Escape、背景滾動及手機尺寸。用途不明先標待確認。 | 中高；疊層改動可能遮住內容或讓 modal 不可操作。 | 是 |
+| CSS-TD-10 | `css/10-theme-and-oasis.css:8`、`css/60-punch-theme-system.css`；`assets/images/MANIFEST.json` | 主題背景圖、裝飾圖、偽元素、gradient、shadow 等非單一色值。未完成資產是否隨主題變化的對照清單。 | 中 | 為資產標記 semantic role（品牌/內容/狀態/裝飾），把可替換資產列入 theme contract。 | 中；裝飾層可能影響文字對比或造成版面跳動。 | 是 |
+| CSS-TD-11 | 七份 CSS 全檔；特別 `30`、`40`、`60` | 潛在未使用 selector、重複宣告和無法確認用途的歷史選擇器尚未經動態 DOM 覆蓋率/瀏覽器檢查。 | 中 | 用 HTML+JS 靜態索引產生候選，再以頁面互動覆蓋率確認；不得直接依未命中靜態 HTML 判死。 | 高；動態生成內容和舊資料狀態可能只在執行時出現。 | 未知；候選規則需逐項核對 |
+| CSS-TD-12 | `tools/qa/check-project.mjs:94-156,272-329`；`tools/qa/theme-debt-budget.json:1-20`；`THEME-DEBT-REDUCTION-V538.md` | QA 有 CSS delimiter/token/資產檢查和外觀 hooks，但非 CSS parser、selector 使用率、computed-style 或視覺測試；門檻版本和文件基準落後目前版本。 | 高 | 增加 AST 級 lint/report、token 例外清單、selector 對照與人工視覺驗收證據；更新基線需保留歷史數據。 | 中；QA 若誤報會阻塞工作，若基線放寬會漏報。 | 是 |
+
+## 量測註記
+
+- 6,582 次 `!important` 是對七個 CSS 檔案的 literal match 總和，逐檔：00 905、10 419、20 46、30 2,397、40 1,337、50 121、60 1,357。
+- 舊 V538 文件記 6,624；目前 budget 設定的 maxV539 為 6,627。不同版本間差異需先核對實際變更，不把舊數字當作現況。
+- 行數與 literal 命中不是唯一 selector/declaration 數；CSS parser 才能準確區分註解、字串、巢狀 at-rule 與規則。

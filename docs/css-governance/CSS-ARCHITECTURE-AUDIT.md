@@ -1,0 +1,51 @@
+# CSS Architecture Audit
+
+盤點日期：2026-12-13（本地工作副本）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
+
+## 現行樣式載入順序
+
+`index.html:17-23` 順序如下；CSS 正常 cascade 次序使後面檔案能覆寫前面的同等 specificity 宣告：
+
+1. `css/00-foundation.css` — 基礎 reset、頁面與共用元素。檔案仍含淺色舊值，不能單獨代表目前正式外觀。
+2. `css/10-theme-and-oasis.css` — 品牌、主題及綠洲樣式。
+3. `css/20-feature-components.css` — 回憶錄等功能元件。
+4. `css/30-responsive-and-surface-overrides.css` — 多功能頁、響應式與表面覆寫。
+5. `css/40-latest-feature-overrides.css` — 後續特定回歸／元件覆寫。
+6. `css/50-theme-tokens.css` — Punch 語意色及舊變數相容映射。
+7. `css/60-punch-theme-system.css?v=545` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
+
+CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 267,785；40 138,372；50 40,778；60 211,254；合計 868,012 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` 字串命中合計 6,582。這是文字掃描統計，不是 CSS AST／瀏覽器解析器輸出。
+
+## 目前 Punch 主題實作
+
+- `50-theme-tokens.css:1-34` 定義 `:root` 暗色配色、背景／面板／文字／邊框／強調色、語意狀態與焦點色；另有 Punch 品牌、紀念視覺、表格、波次色等細項。
+- `50-theme-tokens.css:134` 起的大段相容 alias，將 `--me-*`、`--elf-*`、`--obsidian-*`、`--cy-*`、`--plan-*`、`--ui-*` 等歷史命名映射到目前 token；檔案後段另有 281 個 `--tt-raw-color-*` 過渡色 alias（數量依 V538 文件；本次未重新解析唯一名稱數）。
+- `60-punch-theme-system.css` 是最後的主題覆寫層，檔頭標示 Punch Memorial Theme System V536。其背景、共用元件及功能頁選擇器覆蓋基礎層殘留色；例如檔案開頭以 `!important` 設定 body 背景。
+- `index.html:8` `theme-color` meta 也直接寫入 Punch 背景色。這不是 CSS token，未來主題切換須同步更新或納入可生成策略。
+- `10`、`20`、`30`、`40` 中仍可見歷史硬編碼顏色；V538 audit 記載由 4,294 個散落 HEX 遷移 1,461 個，仍有大量顏色需語意化。Punch 主題目前依賴最後覆寫層及 alias 保持外觀；不得把舊層顏色直接當作可刪的無用規則。
+
+## 結構及責任觀察
+
+- 檔名呈現分層，但 `30`、`40`、`60` 都承載跨功能覆寫；功能元件並非完全只在 `20` 或單一檔案定義。
+- `50` 的 token 定義放在載入序列倒數第二，雖然 CSS custom property 在計算時會解析後續定義，但載入契約不直觀；`60` 可直接引用它們。這種安排應由 QA 明確固定，而不是假定檔名次序足夠。
+- CSS selectors 混用舊版 class、版本化前綴、功能頁 ID 與高 specificity 長 selector；存在逐步演進的痕跡。
+- 未見 CSS preprocessor、CSS module、postcss、utility framework 或打包設定。CSS 直接由 HTML 引用。
+- 註解文件的數據基準有版本差異：`THEME-DEBT-REDUCTION-V538.md` 記載 V538 為 6,624 個 `!important`；目前逐檔文字掃描為 6,582。`theme-debt-budget.json` 仍寫 version 539、上限 6,627。兩者需要治理基線更新，但不應藉更新基線掩蓋問題。
+
+## DOM 與樣式來源
+
+- 靜態介面在 `index.html`，包含首頁、NPC、綠洲、玩家檔案、戰報、回憶錄、突襲、敵村及訓練等頁面。大量留白不代表無用途。
+- 行內 `style=` 文字命中 72 行（包含 HTML 及 JS 字串／模板）；JS `.style.` 命中 45 行。這是搜尋命中行數，不等於元素或宣告總數。
+- 動態 `innerHTML`／`createElement` 主要見於 NPC 兵種列與結果／歷史、訓練列與模板、攻擊波次、戰報庫／回憶錄、玩家檔案、儀表板、綠洲野怪列、Village parser preview、首頁切換控制。選擇器與樣式覆蓋需以最終動態 DOM 核對。
+- 動態狀態包含 `hidden`、class toggles、按鈕 disabled、行內 display/color/scroll 等；JavaScript 寫入的顏色、狀態文字、尺寸和捲動不會自動被 token lint 完整涵蓋。
+
+## 圖片與視覺裝飾
+
+樣式及 HTML 使用 `assets/images` 中品牌 hero、Punch memorial、綠洲背景／流程圖、資源 SVG 與野怪 PNG；CSS 另有 gradients、glow、shadow、偽元素裝飾及背景定位。資產清單 `assets/images/MANIFEST.json` 有檔案大小、雜湊與尺寸。若要切換主題，需分辨中性的內容圖、主題專屬品牌圖、語意色資源圖示及 CSS filter/mask，不可只換顏色 token。
+
+## 不確定項目
+
+- 沒有執行瀏覽器，因此無法由本盤點證明每條 selector 是否命中、對比度、hover/focus 可見性、斷點實際版面、modal 疊層或 `prefers-reduced-motion` 的整體效果。
+- 未做完整 HTML class/id 與 CSS selector 的解析器級交叉比對；文字搜尋不能證明某 selector 未使用。
+- 遠端或使用者環境注入的元素／樣式、Travian 實際頁面和瀏覽器原生下拉選單外觀未確認。
+- 任何疑似舊色、舊 class、孤立宣告或未找到靜態 DOM 的動態 selector，均須先由瀏覽器 DOM／使用情境確認，不列為可刪除項目。
