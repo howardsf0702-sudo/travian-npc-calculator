@@ -5,6 +5,15 @@
   "description": "Travian Toolkit V545: accept 9-value Travian resource icon header, auto-import wood/clay/iron, clear and scroll; NPC 米 remains manual",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
-    "test": "npm run qa"
+    "test": "npm run qa",
+    "css:audit": "node ./tools/css-audit/parse-css.mjs",
+    "preview": "node ./tools/preview/server.mjs",
+    "test:preview": "playwright test -c playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@csstools/selector-specificity": "6.0.1",
+    "@playwright/test": "1.66.0",
+    "postcss": "8.5.35",
+    "postcss-selector-parser": "7.2.1"
   }
 }

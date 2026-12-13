@@ -1,0 +1,57 @@
+import { test, expect } from '@playwright/test';
+
+test('opens the local site with local styles and blocks live services', async ({ page, context }) => {
+  const environmentBlocks = [];
+  await page.addInitScript(() => { window.open = () => null; });
+  await context.route('**/*', async (route) => {
+    const requestUrl = new URL(route.request().url());
+    if (requestUrl.origin === 'http://127.0.0.1:4173') {
+      if (requestUrl.pathname.endsWith('/data/oasis-battle-reports-v287.js')) {
+        environmentBlocks.push('Real game report bundle blocked by preview test policy');
+        return route.abort('blockedbyclient');
+      }
+      return route.continue();
+    }
+    const host = requestUrl.hostname.toLowerCase();
+    if (host.includes('supabase')) environmentBlocks.push(`Supabase SDK/API blocked: ${host}`);
+    else if (host.includes('travian')) environmentBlocks.push(`Travian domain blocked: ${host}`);
+    else environmentBlocks.push(`External SDK/resource blocked: ${host}`);
+    return route.abort('blockedbyclient');
+  });
+
+  const cssResponses = [];
+  page.on('response', (response) => {
+    if (new URL(response.url()).pathname.endsWith('.css')) cssResponses.push(response.status());
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('body')).toBeVisible();
+  await expect(page).toHaveTitle(/Travian Toolkit/i);
+  expect(cssResponses.length).toBe(7);
+  expect(cssResponses.every((status) => status === 200)).toBe(true);
+
+  const versionResponse = await page.request.get('version.json');
+  expect(versionResponse.status()).toBe(200);
+  expect(await versionResponse.json()).toMatchObject({ version: expect.anything() });
+  const manifestResponse = await page.request.get('manifest.webmanifest');
+  expect(manifestResponse.status()).toBe(200);
+  expect(await manifestResponse.json()).toMatchObject({ name: expect.any(String) });
+  const arbitraryJsonResponse = await page.request.get('package.json');
+  expect(arbitraryJsonResponse.status()).toBe(403);
+  const manifestChildResponse = await page.request.get('manifest.webmanifest/extra');
+  expect(manifestChildResponse.status()).toBe(404);
+
+  const headResponse = await page.request.head('version.json');
+  expect(headResponse.status()).toBe(200);
+  const postResponse = await page.request.post('version.json');
+  expect(postResponse.status()).toBe(405);
+  const traversalResponse = await page.request.get('%2e%2e%2fpackage.json');
+  expect([400, 403]).toContain(traversalResponse.status());
+
+  if (environmentBlocks.length) {
+    test.info().annotations.push({
+      type: 'environment-warning',
+      description: `Intentionally blocked by preview policy (not a CSS failure): ${[...new Set(environmentBlocks)].join('; ')}`,
+    });
+    console.warn(`[preview environment] ${[...new Set(environmentBlocks)].join('; ')}`);
+  }
+});
