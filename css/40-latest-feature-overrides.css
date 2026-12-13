@@ -1,0 +1,3173 @@
+/* Travian Toolkit V520 CSS layer: Latest feature-specific UI refinements and fixes. */
+
+/* Preserved source style block 121 of 168. */
+
+/* V443 — address only the three items in the latest screenshots:
+   dashboard refresh button, oasis outer frame, and green surfaces in oasis results. */
+
+/* 1) Dashboard refresh: replace the remaining woodland-green control. */
+html body:not(.light-mode) #ttCommandCenter.tt-command button#ttDashboardRefresh.tt-refresh {
+  background:linear-gradient(180deg,#1d83b4 0%,#145779 56%,#0d3a58 100%) !important;
+  background-color:#145779 !important;
+  border:1px solid #65dfff !important;
+  color:#effbff !important;
+  box-shadow:inset 0 1px 0 rgba(220,248,255,.22),0 0 12px rgba(52,190,229,.19) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.35) !important;
+}
+html body:not(.light-mode) #ttCommandCenter.tt-command button#ttDashboardRefresh.tt-refresh:hover {
+  background:linear-gradient(180deg,#269acb 0%,#17688e 100%) !important;
+  border-color:#8aeaff !important;
+  filter:brightness(1.06) !important;
+}
+
+/* 2) Oasis page shell and its top-level cards: remove the leftover forest-green frame. */
+html body:not(.light-mode) div.tool-page#oasisPage {
+  background:linear-gradient(145deg,#0a1d2e 0%,#071523 58%,#0b2032 100%) !important;
+  background-color:#071523 !important;
+  border:1px solid rgba(63,151,191,.72) !important;
+  border-radius:16px !important;
+  color:var(--tt-raw-color-e5f4ff) !important;
+  box-shadow:inset 0 1px 0 rgba(184,230,251,.05),0 8px 24px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) div.tool-page#oasisPage > section.card,
+html body:not(.light-mode) div.tool-page#oasisPage > div.card {
+  background:linear-gradient(145deg,var(--tt-raw-color-122a40) 0%,var(--tt-raw-color-0a1b2c) 100%) !important;
+  background-color:var(--tt-raw-color-0a1b2c) !important;
+  border:1px solid rgba(66,153,192,.62) !important;
+  color:var(--tt-raw-color-e5f4ff) !important;
+  box-shadow:inset 0 1px 0 rgba(190,235,255,.045),0 6px 18px rgba(0,0,0,.20) !important;
+}
+html body:not(.light-mode) div.tool-page#oasisPage > section.card.oasis-card {
+  background:linear-gradient(145deg,#112a40 0%,#091a2b 100%) !important;
+  border-color:rgba(75,174,211,.72) !important;
+}
+
+/* 3) Calculation result, recommendation, and comparison cards: blue-metal instead of green. */
+html body:not(.light-mode) #oasisPage .oasis-result-card,
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385,
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan,
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan.oasis-plan-primary,
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan.oasis-plan-recommended {
+  background:linear-gradient(145deg,#142e45 0%,var(--tt-raw-color-0c2033) 62%,var(--tt-raw-color-0a1a2b) 100%) !important;
+  background-color:var(--tt-raw-color-0c2033) !important;
+  border:1px solid rgba(73,157,195,.65) !important;
+  color:var(--tt-raw-color-e6f5ff) !important;
+  box-shadow:inset 0 1px 0 rgba(190,235,255,.045),0 5px 15px rgba(0,0,0,.22) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan.oasis-plan-primary {
+  border-left:3px solid #d7b979 !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-head,
+html body:not(.light-mode) #oasisPage .oasis-plan-title-text,
+html body:not(.light-mode) #oasisPage .oasis-rec-heading,
+html body:not(.light-mode) #oasisPage .oasis-rec-name {
+  color:var(--tt-raw-color-e8f6ff) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stats {
+  background:transparent !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage .oasis-rec-metric,
+html body:not(.light-mode) #oasisPage .metric {
+  background:linear-gradient(145deg,var(--tt-raw-color-102a40) 0%,#0a1d30 100%) !important;
+  background-color:#0a1d30 !important;
+  border:1px solid rgba(66,143,181,.58) !important;
+  color:var(--tt-raw-color-e4f4ff) !important;
+  box-shadow:inset 0 1px 0 rgba(190,235,255,.035) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .k,
+html body:not(.light-mode) #oasisPage .oasis-rec-label {
+  color:#a9c8da !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .v,
+html body:not(.light-mode) #oasisPage .oasis-rec-value {
+  color:var(--tt-raw-color-f0f9ff) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-rec-track {
+  background:rgba(145,190,215,.18) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-rec-track i {
+  background:linear-gradient(90deg,#3aa8d1,#b4e7f7) !important;
+}
+
+/* Net reward remains visually positive, but shifts from green to luminous cyan-blue. */
+html body:not(.light-mode) #oasisPage .oasis-plan-net,
+html body:not(.light-mode) #oasisPage .oasis-rec-net {
+  background:linear-gradient(105deg,var(--tt-raw-color-123c55) 0%,var(--tt-raw-color-102b43) 100%) !important;
+  background-color:var(--tt-raw-color-102b43) !important;
+  border:1px solid rgba(87,195,226,.72) !important;
+  box-shadow:0 0 12px rgba(49,173,215,.10),inset 0 1px 0 rgba(210,245,255,.06) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-net .v,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .value {
+  color:var(--tt-raw-color-7fe5ff) !important;
+  text-shadow:0 0 10px rgba(72,202,239,.20) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-rec-net .label { color:#b8d9e9 !important; }
+html body:not(.light-mode) #oasisPage .oasis-rec-net .note { color:#91b4c7 !important; }
+
+/* Comparison dispatch buttons become blue; keep the main recommended dispatch button red. */
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-send-link,
+html body:not(.light-mode) #oasisPage .oasis-plans-grid button.oasis-send-link {
+  background:linear-gradient(180deg,#267fa9 0%,var(--tt-raw-color-185b7e) 58%,#103b5a 100%) !important;
+  background-color:var(--tt-raw-color-185b7e) !important;
+  border:1px solid #63cbea !important;
+  color:var(--tt-raw-color-f2fbff) !important;
+  box-shadow:inset 0 1px 0 rgba(220,248,255,.16),0 3px 9px rgba(0,0,0,.2) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send {
+  background:linear-gradient(180deg,#c85c63 0%,#a63f49 55%,#7d2c37 100%) !important;
+  border:1px solid #df8589 !important;
+  color:#fff7f5 !important;
+}
+
+/* Safety badges and auto-import confirmation use cyan as an informational accent, not green fills. */
+html body:not(.light-mode) #oasisPage .oasis-plan-badges .oasis-good,
+html body:not(.light-mode) #oasisPage .oasis-good {
+  background:rgba(28,111,151,.20) !important;
+  border:1px solid rgba(81,190,225,.55) !important;
+  color:#9de7fb !important;
+  box-shadow:none !important;
+}
+html body:not(.light-mode) #oasisPage .ocr-ok,
+html body:not(.light-mode) #oasisPage #oasisParseStatus .ocr-ok {
+  color:#77dcf5 !important;
+  font-weight:800 !important;
+}
+
+/* Remove the old green-tinted treatment from troop watermarks in the oasis result cards. */
+html body:not(.light-mode) #oasisPage .oasis-rec-unit-art img,
+html body:not(.light-mode) #oasisPage .oasis-plan-unit-art img {
+  filter:grayscale(1) brightness(1.35) contrast(1.08) drop-shadow(0 4px 7px rgba(0,0,0,.38)) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-section-caption {
+  background:linear-gradient(90deg,rgba(27,73,101,.62),rgba(12,32,51,.18)) !important;
+  border-top:1px solid rgba(76,163,201,.34) !important;
+  color:#cceeff !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-section-caption span { color:#93b5c9 !important; }
+
+
+/* Preserved source style block 122 of 168. */
+
+/* V444 — targeted cleanup for the exact remaining green surfaces from the latest screenshots.
+   Dark mode only. No geometry, calculation, storage, or interaction logic is changed. */
+
+/* Oasis comparison cards: force the card surface itself, not only the outer result panel. */
+html body:not(.light-mode) div#oasisPage div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan,
+html body:not(.light-mode) div#oasisPage div.oasis-plans-grid > div.oasis-plan,
+html body:not(.light-mode) div#oasisPage div.oasis-plan {
+  background-color:var(--tt-raw-color-0b1d30) !important;
+  background-image:linear-gradient(145deg,#17334b 0%,#10263b 52%,#0a1a2b 100%) !important;
+  border:1px solid rgba(75,174,215,.68) !important;
+  color:var(--tt-raw-color-e8f6ff) !important;
+  box-shadow:inset 0 1px 0 rgba(205,240,255,.07),0 5px 15px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) div#oasisPage div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-primary,
+html body:not(.light-mode) div#oasisPage div.oasis-plans-grid > div.oasis-plan.oasis-plan-primary {
+  border-left:3px solid #d8bb7c !important;
+}
+html body:not(.light-mode) div#oasisPage div.oasis-plan::before,
+html body:not(.light-mode) div#oasisPage div.oasis-plan::after {
+  content:none !important;
+  display:none !important;
+  background:none !important;
+  box-shadow:none !important;
+}
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-head,
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-stats {
+  background:transparent !important;
+  background-image:none !important;
+  color:var(--tt-raw-color-e8f6ff) !important;
+}
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-stat,
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-stat-total {
+  background-color:var(--tt-raw-color-102a40) !important;
+  background-image:linear-gradient(145deg,#17364e 0%,#0d2236 100%) !important;
+  border:1px solid rgba(74,156,196,.62) !important;
+  color:var(--tt-raw-color-e7f5ff) !important;
+  box-shadow:inset 0 1px 0 rgba(190,231,249,.045) !important;
+}
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-stat .k { color:#a9c8da !important; }
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-stat .v { color:#f1f9ff !important; }
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-net {
+  background-color:#10334c !important;
+  background-image:linear-gradient(105deg,#154664 0%,#103148 100%) !important;
+  border:1px solid rgba(91,202,235,.72) !important;
+  color:var(--tt-raw-color-e9faff) !important;
+}
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-net .v {
+  color:#82e6ff !important;
+  text-shadow:0 0 9px rgba(73,197,231,.20) !important;
+}
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-badges .oasis-good {
+  background-color:rgba(26,111,151,.22) !important;
+  background-image:none !important;
+  border:1px solid rgba(87,190,226,.62) !important;
+  color:#a6eaff !important;
+}
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-send-link {
+  background-color:var(--tt-raw-color-164b6a) !important;
+  background-image:linear-gradient(180deg,#287fa8 0%,#185779 58%,#103951 100%) !important;
+  border:1px solid #66ccea !important;
+  color:var(--tt-raw-color-f3fbff) !important;
+  box-shadow:inset 0 1px 0 rgba(220,248,255,.16),0 3px 8px rgba(0,0,0,.22) !important;
+}
+html body:not(.light-mode) div#oasisPage .oasis-plan-unit-art,
+html body:not(.light-mode) div#oasisPage .oasis-plan-unit-art img {
+  filter:grayscale(1) saturate(0) brightness(1.28) contrast(1.04) drop-shadow(0 3px 5px rgba(0,0,0,.38)) !important;
+}
+
+/* Fake-wave calculator: blue title strips and blue inset sections. */
+html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wave-section {
+  background-color:var(--tt-raw-color-0b2033) !important;
+  background-image:linear-gradient(145deg,#142f46 0%,#0c2033 100%) !important;
+  border:1px solid rgba(76,165,205,.66) !important;
+  color:var(--tt-raw-color-e7f5ff) !important;
+  box-shadow:inset 0 1px 0 rgba(195,235,255,.045) !important;
+}
+html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wave-section-title {
+  display:block !important;
+  background-color:var(--tt-raw-color-102b42) !important;
+  background-image:linear-gradient(90deg,rgba(32,111,151,.42) 0%,rgba(13,35,54,.88) 78%) !important;
+  border:1px solid rgba(70,157,198,.48) !important;
+  border-left:2px solid #55c9e9 !important;
+  border-radius:7px !important;
+  padding:5px 8px !important;
+  margin:0 0 8px !important;
+  color:var(--tt-raw-color-d8f3ff) !important;
+  box-shadow:none !important;
+}
+html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wave-section-title::before,
+html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wave-section-title::after {
+  content:none !important;
+  display:none !important;
+  background:none !important;
+}
+html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wave-field {
+  background-color:var(--tt-raw-color-0d263b) !important;
+  background-image:linear-gradient(145deg,#15354d 0%,#0d2236 100%) !important;
+  border:1px solid rgba(71,151,190,.58) !important;
+  color:var(--tt-raw-color-e6f5ff) !important;
+}
+html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wave-rule {
+  background-color:#12344e !important;
+  background-image:linear-gradient(90deg,#174665,#102b43) !important;
+  border:1px solid rgba(75,172,210,.5) !important;
+  color:#bfeeff !important;
+}
+
+/* Attack timer: the green background was on the small label rows, not the blue parent cards. */
+html body:not(.light-mode) div#attackTimerPage .attack-settings-grid .attack-field .attack-label-row,
+html body:not(.light-mode) div#attackTimerPage .attack-time-pair .attack-time-card .attack-label-row,
+html body:not(.light-mode) div#attackTimerPage .attack-source .attack-label-row {
+  background-color:var(--tt-raw-color-0d263b) !important;
+  background-image:linear-gradient(90deg,rgba(30,105,145,.42) 0%,rgba(11,31,48,.88) 100%) !important;
+  border:1px solid rgba(71,157,197,.48) !important;
+  border-left:2px solid #52c6e7 !important;
+  border-radius:7px !important;
+  padding:5px 7px !important;
+  color:var(--tt-raw-color-d8f3ff) !important;
+  box-shadow:none !important;
+}
+html body:not(.light-mode) div#attackTimerPage .attack-time-pair .attack-time-pair-title {
+  background-color:var(--tt-raw-color-0d263b) !important;
+  background-image:linear-gradient(90deg,rgba(30,105,145,.42) 0%,rgba(11,31,48,.88) 100%) !important;
+  border:1px solid rgba(71,157,197,.48) !important;
+  border-left:2px solid #52c6e7 !important;
+  border-radius:7px !important;
+  padding:5px 8px !important;
+  color:var(--tt-raw-color-d8f3ff) !important;
+  box-shadow:none !important;
+}
+html body:not(.light-mode) div#attackTimerPage .attack-label-row::before,
+html body:not(.light-mode) div#attackTimerPage .attack-label-row::after,
+html body:not(.light-mode) div#attackTimerPage .attack-time-pair-title::before,
+html body:not(.light-mode) div#attackTimerPage .attack-time-pair-title::after {
+  content:none !important;
+  display:none !important;
+  background:none !important;
+}
+html body:not(.light-mode) div#attackTimerPage .attack-label-row > label:first-child,
+html body:not(.light-mode) div#attackTimerPage .attack-time-pair-title span:first-child {
+  color:var(--tt-raw-color-d8f3ff) !important;
+}
+html body:not(.light-mode) div#attackTimerPage .attack-label-row .inline-memory,
+html body:not(.light-mode) div#attackTimerPage .attack-label-row .attack-time-zone {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:#9fc8dc !important;
+  padding:0 !important;
+}
+html body:not(.light-mode) div#attackTimerPage .attack-label-row input[type="checkbox"] {
+  accent-color:#55d8f2 !important;
+}
+
+
+/* Preserved source style block 123 of 168. */
+
+/* V445 — the last green surfaces visible in the 15:00 screenshots.
+   Visual-only overrides; preserve every script, calculation and stored-data path. */
+
+/* Battle memoir: make the campaign heading strip blue rather than inherited forest green. */
+html body:not(.light-mode) #battleMemoirPage .memoir-campaign-card,
+html body:not(.light-mode) #battleMemoirPage .memoir-card {
+  background:linear-gradient(145deg,var(--tt-raw-color-10283e) 0%,var(--tt-raw-color-0a1b2c) 100%) !important;
+  background-color:var(--tt-raw-color-0a1b2c) !important;
+  border:1px solid rgba(75,166,207,.72) !important;
+  color:var(--tt-raw-color-e7f5ff) !important;
+}
+html body:not(.light-mode) #battleMemoirPage .memoir-card-head,
+html body:not(.light-mode) #battleMemoirPage .memoir-report-title {
+  display:block;
+  padding:7px 9px !important;
+  border-radius:8px !important;
+  background:linear-gradient(90deg,#173d59 0%,var(--tt-raw-color-102b43) 68%,#0d2237 100%) !important;
+  background-color:var(--tt-raw-color-102b43) !important;
+  border:1px solid rgba(77,174,215,.48) !important;
+  border-left:2px solid #58d4f0 !important;
+  color:var(--tt-raw-color-d9f4ff) !important;
+  box-shadow:inset 0 1px 0 rgba(210,244,255,.06) !important;
+}
+html body:not(.light-mode) #battleMemoirPage .memoir-card-head .memoir-card-title,
+html body:not(.light-mode) #battleMemoirPage .memoir-report-title,
+html body:not(.light-mode) #battleMemoirPage .memoir-report-title span {
+  color:var(--tt-raw-color-d9f4ff) !important;
+}
+html body:not(.light-mode) #battleMemoirPage .memoir-card-head .memoir-meta,
+html body:not(.light-mode) #battleMemoirPage .memoir-report-title + .memoir-meta {
+  color:#9fc3d8 !important;
+}
+
+/* Player dossier population bar: replace the charcoal strip with a blue-metal inset. */
+html body:not(.light-mode) #playerProfilePage .player-profile-pop {
+  background:linear-gradient(105deg,#17344e 0%,#10273e 62%,#0c1f32 100%) !important;
+  background-color:#10273e !important;
+  border:1px solid rgba(76,161,200,.48) !important;
+  border-left:3px solid #55cde9 !important;
+  border-radius:9px !important;
+  padding:9px 11px !important;
+  margin-top:12px !important;
+  box-shadow:inset 0 1px 0 rgba(208,242,255,.06) !important;
+}
+html body:not(.light-mode) #playerProfilePage .player-profile-pop strong { color:var(--tt-raw-color-effaff) !important; }
+html body:not(.light-mode) #playerProfilePage .player-profile-pop span { color:#a7c9dc !important; }
+
+/* Growth history: remove the long brown/green band behind the statistic chips. */
+html body:not(.light-mode) #playerProfilePage .pp-history-item {
+  background:linear-gradient(145deg,var(--tt-raw-color-10283d) 0%,var(--tt-raw-color-0b1c2d) 100%) !important;
+  background-color:var(--tt-raw-color-0b1c2d) !important;
+  border:1px solid rgba(70,153,194,.62) !important;
+  color:var(--tt-raw-color-e6f5ff) !important;
+}
+html body:not(.light-mode) #playerProfilePage .pp-history-values {
+  background:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+}
+html body:not(.light-mode) #playerProfilePage .pp-history-values span {
+  background:linear-gradient(145deg,#19415d 0%,#102c44 100%) !important;
+  background-color:#12324b !important;
+  border:1px solid rgba(83,175,215,.58) !important;
+  color:var(--tt-raw-color-d9f3ff) !important;
+  box-shadow:inset 0 1px 0 rgba(217,245,255,.05) !important;
+}
+html body:not(.light-mode) #playerProfilePage .pp-history-item strong { color:#f0d89f !important; }
+html body:not(.light-mode) #playerProfilePage .pp-history-item small { color:#9fc0d3 !important; }
+
+/* Oasis comparison: explicitly override the old emerald recommendation treatment.
+   These selectors intentionally cover all plan cards, stat tiles and buttons. */
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan,
+html body:not(.light-mode) #oasisPage .oasis-result-card .oasis-plan {
+  background:linear-gradient(145deg,#112b42 0%,var(--tt-raw-color-0b1e30) 100%) !important;
+  background-color:var(--tt-raw-color-0b1e30) !important;
+  border:1px solid rgba(75,164,205,.68) !important;
+  color:var(--tt-raw-color-e8f6ff) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan .oasis-stat-total,
+html body:not(.light-mode) #oasisPage .oasis-result-card .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage .oasis-result-card .oasis-stat-total {
+  background:linear-gradient(145deg,#163951 0%,var(--tt-raw-color-0d263b) 100%) !important;
+  background-color:var(--tt-raw-color-102b41) !important;
+  border:1px solid rgba(78,163,202,.58) !important;
+  color:var(--tt-raw-color-e5f4ff) !important;
+  box-shadow:inset 0 1px 0 rgba(215,244,255,.045) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .k,
+html body:not(.light-mode) #oasisPage .oasis-stat-total .k { color:#a8c9db !important; }
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .v,
+html body:not(.light-mode) #oasisPage .oasis-stat-total .v { color:var(--tt-raw-color-f0f9ff) !important; }
+html body:not(.light-mode) #oasisPage .oasis-plans-grid button.oasis-send-link,
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan button.oasis-send-link,
+html body:not(.light-mode) #oasisPage .oasis-result-card .oasis-plan button.oasis-send-link {
+  appearance:none !important;
+  background:linear-gradient(180deg,#287fa8 0%,#1a5f83 58%,#113e5c 100%) !important;
+  background-color:var(--tt-raw-color-185b7e) !important;
+  border:1px solid #6bcfeb !important;
+  color:var(--tt-raw-color-f2fbff) !important;
+  box-shadow:inset 0 1px 0 rgba(220,248,255,.16),0 3px 9px rgba(0,0,0,.23) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan .oasis-plan-head,
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan .oasis-plan-title-text {
+  color:#dff4ff !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan .oasis-plan-unit-art img {
+  filter:grayscale(1) saturate(0) brightness(1.32) contrast(1.02) !important;
+  opacity:.34 !important;
+}
+
+
+/* Preserved source style block 124 of 168. */
+
+/* V446 — exact generated markup inside #oasisTopResult.
+   Use the result container itself as the anchor and higher-specificity selectors,
+   so legacy forest styles cannot repaint these controls after the previous themes. */
+
+/* Three plan-card dispatch buttons: blue metal, not emerald. Keep the separate
+   recommendation CTA (oasis-rec-send) unchanged. */
+html body #oasisTopResult .oasis-plan > button.oasis-send-link:not(.oasis-rec-send),
+html body #oasisTopResult .oasis-plan button[class~="oasis-send-link"]:not(.oasis-rec-send) {
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  background-color:var(--tt-raw-color-164b6a) !important;
+  background-image:linear-gradient(180deg,#2b82ad 0%,#1b6387 54%,#10435f 100%) !important;
+  border:1px solid #70d4ef !important;
+  color:var(--tt-raw-color-f3fbff) !important;
+  box-shadow:inset 0 1px 0 rgba(224,249,255,.19),0 3px 9px rgba(0,0,0,.24) !important;
+  text-shadow:0 1px 1px rgba(0,0,0,.25) !important;
+}
+html body #oasisTopResult .oasis-plan > button.oasis-send-link:not(.oasis-rec-send):hover,
+html body #oasisTopResult .oasis-plan button[class~="oasis-send-link"]:not(.oasis-rec-send):hover {
+  background-color:#1d668c !important;
+  background-image:linear-gradient(180deg,#3a9bc6 0%,#216f96 56%,#15516f 100%) !important;
+  border-color:#9beaff !important;
+  box-shadow:0 0 0 2px rgba(83,207,241,.13),0 0 14px rgba(61,188,226,.18) !important;
+}
+html body #oasisTopResult .oasis-plan > button.oasis-send-link:not(.oasis-rec-send):active,
+html body #oasisTopResult .oasis-plan button[class~="oasis-send-link"]:not(.oasis-rec-send):active {
+  background-image:linear-gradient(180deg,#12415c,#0d324a) !important;
+}
+
+/* Attack/reward and casualty-cost tiles. */
+html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-plan-stat,
+html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-stat-total {
+  background-color:var(--tt-raw-color-102b41) !important;
+  background-image:linear-gradient(145deg,#1a3b54 0%,#102a40 56%,#0b2033 100%) !important;
+  border:1px solid rgba(83,171,210,.72) !important;
+  color:var(--tt-raw-color-e8f6ff) !important;
+  box-shadow:inset 0 1px 0 rgba(220,245,255,.07),0 2px 7px rgba(0,0,0,.14) !important;
+}
+html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-plan-stat .k,
+html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-stat-total .k {
+  color:#a9cada !important;
+}
+html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-plan-stat .v,
+html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-stat-total .v {
+  color:#f2faff !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.28) !important;
+}
+
+/* Efficiency tile: match the other stat tiles, with a restrained cyan accent. */
+html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total,
+html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-stat-total {
+  background-color:#103149 !important;
+  background-image:linear-gradient(145deg,#19435d 0%,#102c43 100%) !important;
+  border:1px solid rgba(91,193,224,.78) !important;
+  box-shadow:inset 0 1px 0 rgba(224,249,255,.08),0 0 9px rgba(49,163,199,.08) !important;
+}
+html body #oasisTopResult .oasis-plan .oasis-stat-total .k { color:#b5d7e6 !important; }
+html body #oasisTopResult .oasis-plan .oasis-stat-total .v { color:var(--tt-raw-color-e9faff) !important; }
+
+
+/* Preserved source style block 125 of 168. */
+
+/* V447 — Correct the actual cause of the green surfaces.
+   V445's forest selectors had more specificity than the V446 rules.
+   This patch anchors on BOTH real containers and the complete generated result path. */
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan
+button.oasis-send-link:not(.oasis-rec-send),
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-plan button.oasis-send-link:not(.oasis-rec-send) {
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  background:linear-gradient(180deg,#2d8bb7 0%,#1b6388 56%,#10435f 100%) !important;
+  background-color:var(--tt-raw-color-164b6a) !important;
+  background-image:linear-gradient(180deg,#2d8bb7 0%,#1b6388 56%,#10435f 100%) !important;
+  border:1px solid #72d9f3 !important;
+  color:var(--tt-raw-color-f3fbff) !important;
+  box-shadow:inset 0 1px 0 rgba(224,249,255,.2),0 3px 9px rgba(0,0,0,.24) !important;
+  text-shadow:0 1px 1px rgba(0,0,0,.25) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan
+button.oasis-send-link:not(.oasis-rec-send):hover,
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-plan button.oasis-send-link:not(.oasis-rec-send):hover {
+  background:linear-gradient(180deg,#3a9bc6 0%,#216f96 56%,#15516f 100%) !important;
+  border-color:#a0edff !important;
+  box-shadow:0 0 0 2px rgba(83,207,241,.13),0 0 14px rgba(61,188,226,.18) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan
+.oasis-plan-stats > .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-plan .oasis-plan-stats > .oasis-plan-stat {
+  background:linear-gradient(145deg,#1a3e59 0%,var(--tt-raw-color-102b42) 58%,var(--tt-raw-color-0b2033) 100%) !important;
+  background-color:var(--tt-raw-color-102b41) !important;
+  background-image:linear-gradient(145deg,#1a3e59 0%,#102b42 58%,#0b2033 100%) !important;
+  border:1px solid rgba(90,188,225,.72) !important;
+  color:var(--tt-raw-color-e8f6ff) !important;
+  box-shadow:inset 0 1px 0 rgba(220,245,255,.08),0 2px 7px rgba(0,0,0,.16) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan
+.oasis-plan-stats > .oasis-plan-stat .k,
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-plan .oasis-plan-stats > .oasis-plan-stat .k {
+  color:#add0e2 !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan
+.oasis-plan-stats > .oasis-plan-stat .v,
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-plan .oasis-plan-stats > .oasis-plan-stat .v {
+  color:#f2faff !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.28) !important;
+}
+/* Efficiency score tile has its own emerald override in old styles. */
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan
+.oasis-plan-stats > .oasis-stat-total,
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-plan .oasis-plan-stats > .oasis-stat-total {
+  background:linear-gradient(145deg,#194660 0%,#102f48 100%) !important;
+  background-color:#103149 !important;
+  background-image:linear-gradient(145deg,#194660 0%,#102f48 100%) !important;
+  border:1px solid rgba(111,213,240,.82) !important;
+  color:var(--tt-raw-color-e9faff) !important;
+  box-shadow:inset 0 1px 0 rgba(224,249,255,.09),0 0 10px rgba(49,163,199,.10) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-plan .oasis-stat-total .k { color:#b5d7e6 !important; }
+html body:not(.light-mode) #oasisPage #oasisTopResult
+.oasis-plan .oasis-stat-total .v { color:var(--tt-raw-color-f0fbff) !important; }
+
+
+/* Preserved source style block 126 of 168. */
+
+/* V448 — The screenshot's remaining green tile is the RECOMMENDATION efficiency
+   metric (.oasis-rec-metric), not the comparison-card .oasis-stat-total tile.
+   Target the exact generated markup path, and recolor the progress track + fill. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385
+  section.oasis-recommendation-v385
+  div.oasis-rec-breakdown.oasis-rec-single > div.oasis-rec-metric {
+  background-color:#0b2236 !important;
+  background-image:linear-gradient(145deg,#153b55 0%,#0f2d45 56%,#0a2034 100%) !important;
+  border:1px solid rgba(83,190,225,.78) !important;
+  color:var(--tt-raw-color-eaf8ff) !important;
+  box-shadow:inset 0 1px 0 rgba(220,247,255,.08),0 0 12px rgba(43,166,207,.10) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385
+  section.oasis-recommendation-v385
+  div.oasis-rec-breakdown.oasis-rec-single > div.oasis-rec-metric .oasis-rec-label {
+  color:#acd0e2 !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385
+  section.oasis-recommendation-v385
+  div.oasis-rec-breakdown.oasis-rec-single > div.oasis-rec-metric .oasis-rec-value {
+  color:var(--tt-raw-color-f2fbff) !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.28) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385
+  section.oasis-recommendation-v385
+  div.oasis-rec-breakdown.oasis-rec-single > div.oasis-rec-metric .oasis-rec-track {
+  background-color:rgba(111,177,207,.20) !important;
+  background-image:none !important;
+  border:1px solid rgba(119,196,224,.22) !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.28) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385
+  section.oasis-recommendation-v385
+  div.oasis-rec-breakdown.oasis-rec-single > div.oasis-rec-metric .oasis-rec-track > i {
+  background-color:#55c4e8 !important;
+  background-image:linear-gradient(90deg,#238ab8 0%,#55c4e8 58%,#b6efff 100%) !important;
+  box-shadow:0 0 8px rgba(73,197,233,.24) !important;
+}
+
+
+/* Preserved source style block 127 of 168. */
+
+/* V450 — replace the low-contrast troop-art watermarks with one custom infernal titan watermark.
+   This is a visual-only change: no calculation, selection, dispatch, storage or event logic changes. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-rec-unit-art,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-unit-art {
+  background-color:transparent;
+  background-image:url("../assets/images/oasis-topflow-art.webp") !important;
+  background-repeat:no-repeat;
+  background-position:center 36%;
+  background-size:contain;
+  border:0;
+  box-shadow:none;
+  opacity:.27;
+  filter:drop-shadow(0 4px 9px rgba(255,91,33,.18));
+  mix-blend-mode:screen;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-rec-unit-art img,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-unit-art img {
+  opacity:0 !important;
+  visibility:hidden !important;
+  filter:none !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-unit-art.mixed img {
+  opacity:0 !important;
+  visibility:hidden !important;
+}
+
+/* Three strategy cards receive distinct but coordinated accent identities.
+   Plan 1 = Ember Amber; Plan 2 = Infernal Crimson; Plan 3 = Arcane Violet. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan:nth-child(1) {
+  --plan-accent:#ffb45c;
+  --plan-border:rgba(255,166,76,.72);
+  --plan-bg-a:#382719;
+  --plan-bg-b:#1b1715;
+  --plan-stat-a:#332419;
+  --plan-stat-b:#211915;
+  --plan-button-a:#c77b31;
+  --plan-button-b:#713b19;
+  --plan-title:#ffe0ad;
+  --plan-label:#d8b98e;
+  --plan-glow:rgba(255,180,92,.16);
+  --plan-stat-border:rgba(255,166,76,.48);
+  --plan-hover:rgba(255,166,76,.25);
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan:nth-child(2) {
+  --plan-accent:#ff716c;
+  --plan-border:rgba(239,91,91,.72);
+  --plan-bg-a:#381f26;
+  --plan-bg-b:#1d171b;
+  --plan-stat-a:#351f25;
+  --plan-stat-b:#22171c;
+  --plan-button-a:#b64d56;
+  --plan-button-b:#682832;
+  --plan-title:#ffd0cb;
+  --plan-label:#d9a5a2;
+  --plan-glow:rgba(255,113,108,.16);
+  --plan-stat-border:rgba(239,91,91,.48);
+  --plan-hover:rgba(239,91,91,.25);
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan:nth-child(3) {
+  --plan-accent:#b69aff;
+  --plan-border:rgba(161,130,237,.72);
+  --plan-bg-a:#2d2740;
+  --plan-bg-b:#191722;
+  --plan-stat-a:#29243a;
+  --plan-stat-b:#1c1929;
+  --plan-button-a:#795caf;
+  --plan-button-b:#45316f;
+  --plan-title:#e2d5ff;
+  --plan-label:#bdb0df;
+  --plan-glow:rgba(182,154,255,.16);
+  --plan-stat-border:rgba(161,130,237,.48);
+  --plan-hover:rgba(161,130,237,.25);
+}
+
+/* Apply each identity to the full card, including the card edge and subtle top glow. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan {
+  background-color:var(--plan-bg-b);
+  background-image:radial-gradient(ellipse at 94% 0%,var(--plan-glow),transparent 48%),
+    linear-gradient(145deg,var(--plan-bg-a),var(--plan-bg-b));
+  border:1px solid var(--plan-border);
+  box-shadow:inset 3px 0 0 var(--plan-accent),inset 0 1px 0 rgba(255,255,255,.055),0 5px 14px rgba(0,0,0,.24);
+  color:#f6eee5;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-head,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-title-text {
+  color:var(--plan-title);
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat {
+  background:linear-gradient(145deg,var(--plan-stat-a),var(--plan-stat-b)) !important;
+  background-color:var(--plan-stat-b) !important;
+  border:1px solid var(--plan-stat-border) !important;
+  color:#fff2e8 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat .k {
+  color:var(--plan-label) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat .v {
+  color:#fff7ef !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.35) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan button.oasis-send-link:not(.oasis-rec-send) {
+  background:linear-gradient(180deg,var(--plan-button-a),var(--plan-button-b)) !important;
+  background-color:var(--plan-button-b) !important;
+  border:1px solid var(--plan-border) !important;
+  color:#fff8f0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 9px rgba(0,0,0,.27) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan button.oasis-send-link:not(.oasis-rec-send):hover {
+  filter:brightness(1.12) !important;
+  box-shadow:0 0 0 2px var(--plan-hover),0 0 15px var(--plan-hover) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net {
+  background:linear-gradient(145deg,var(--plan-stat-a),var(--plan-stat-b));
+  border-color:var(--plan-stat-border) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net .v {
+  color:var(--plan-title);
+}
+
+
+/* Preserved source style block 128 of 168. */
+
+/* V451 — Softer, coordinated infernal palette and processed user-supplied troop-art watermarks.
+   The uploaded illustrations are background-cleaned, cropped, duotone-tinted and alpha-softened;
+   they are not placed as raw rectangular images. No application logic is changed. */
+
+/* Replace the prior oversized infernal-titan stamp with the two supplied character illustrations,
+   processed into a subtle shared watermark treatment. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-rec-unit-art,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-unit-art {
+  background-color:transparent !important;
+  background-repeat:no-repeat !important;
+  background-position:center center !important;
+  background-size:contain !important;
+  border:0 !important;
+  box-shadow:none !important;
+  opacity:.52 !important;
+  filter:drop-shadow(0 2px 5px rgba(10,6,4,.28)) !important;
+  mix-blend-mode:screen !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-rec-unit-art {
+  background-image:url("../assets/images/oasis-result-unit-art.webp") !important;
+  background-position:center 38% !important;
+  background-size:contain !important;
+  opacity:.30 !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-unit-art img,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-rec-unit-art img {
+  opacity:0 !important;
+  visibility:hidden !important;
+  filter:none !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plans-grid > .oasis-plan:nth-child(1) .oasis-plan-unit-art {
+  background-image:url("../assets/images/oasis-plan-art-01.webp") !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plans-grid > .oasis-plan:nth-child(2) .oasis-plan-unit-art {
+  background-image:url("../assets/images/oasis-plan-art-02.webp") !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plans-grid > .oasis-plan:nth-child(3) .oasis-plan-unit-art {
+  background-image:url("../assets/images/oasis-result-unit-art.webp") !important;
+}
+
+/* V499 — Cybernetic Command comparison palette.
+   Replace the copper / burgundy / violet card treatment with one coherent
+   deep-navy interface and restrained blue, cyan and steel-blue identities.
+   Layout, labels, calculations, selection and dispatch behavior are unchanged. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan:nth-child(1) {
+  --plan-accent:#3d9bd1;
+  --plan-border:rgba(73,165,210,.60);
+  --plan-glow:rgba(38,139,208,.12);
+  --plan-stat-border:rgba(78,163,202,.52);
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan:nth-child(2) {
+  --plan-accent:var(--tt-raw-color-65e7ff);
+  --plan-border:rgba(101,231,255,.72);
+  --plan-glow:rgba(101,231,255,.12);
+  --plan-stat-border:rgba(101,210,235,.58);
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan:nth-child(3) {
+  --plan-accent:#8aaec4;
+  --plan-border:rgba(138,174,196,.60);
+  --plan-glow:rgba(111,166,198,.10);
+  --plan-stat-border:rgba(107,164,197,.52);
+}
+
+/* All three cards share the same blue-black metal surface. The accent is a
+   thin edge and a faint holographic glow, not a different colored panel. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan {
+  background-color:var(--tt-raw-color-0b1b2d) !important;
+  background-image:
+    radial-gradient(ellipse at 94% 0%,var(--plan-glow),transparent 48%),
+    linear-gradient(145deg,#122d46 0%,#0d2034 56%,#091827 100%) !important;
+  border:1px solid var(--plan-border) !important;
+  border-radius:13px !important;
+  box-shadow:
+    inset 3px 0 0 var(--plan-accent),
+    inset 0 1px 0 rgba(205,240,255,.07),
+    0 5px 16px rgba(0,0,0,.28) !important;
+  color:var(--tt-raw-color-e7f3fc) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-head,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-title-text {
+  color:var(--tt-raw-color-e7f3fc) !important;
+  text-shadow:0 0 10px rgba(82,190,226,.10) !important;
+}
+/* Keep the surrounding comparison frame in the same deep-blue command theme. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 {
+  background:linear-gradient(145deg,var(--tt-raw-color-0d1b2b) 0%,#0b1725 100%) !important;
+  border:1px solid #315d79 !important;
+  box-shadow:inset 0 1px 0 rgba(190,235,255,.05),0 7px 22px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-result-title {
+  color:var(--tt-raw-color-e7f3fc) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-result-title small {
+  color:var(--tt-raw-color-9bbbd0) !important;
+}
+
+/* Attack / loss metrics and the efficiency score use the same recessed
+   deep-blue metric surface; cyan is reserved for key values and edges. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-stat-total {
+  background-color:var(--tt-raw-color-0d263b) !important;
+  background-image:linear-gradient(145deg,#173951 0%,#102b42 58%,#0b2033 100%) !important;
+  border:1px solid var(--plan-stat-border) !important;
+  border-radius:9px !important;
+  color:var(--tt-raw-color-e7f3fc) !important;
+  box-shadow:inset 0 1px 0 rgba(205,240,255,.055) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat .k,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total .k {
+  color:var(--tt-raw-color-9bbbd0) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat .v,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total .v {
+  color:var(--tt-raw-color-f0f9ff) !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.30) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total {
+  border-color:rgba(101,210,235,.62) !important;
+  background-image:linear-gradient(145deg,#16415a 0%,#10304a 58%,#0c2439 100%) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total .v {
+  color:#baf3ff !important;
+}
+
+/* Comparison dispatch controls are standard blue-cyan buttons. The separate
+   .oasis-rec-send recommended CTA is deliberately excluded. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send) {
+  appearance:none !important;
+  background:linear-gradient(180deg,#2d91bd 0%,#216e95 56%,#154866 100%) !important;
+  background-color:var(--tt-raw-color-185b7e) !important;
+  border:1px solid #63cbea !important;
+  border-radius:9px !important;
+  color:var(--tt-raw-color-f2fbff) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.25) !important;
+  box-shadow:inset 0 1px 0 rgba(220,248,255,.17),0 3px 9px rgba(0,0,0,.24),0 0 9px rgba(58,189,226,.09) !important;
+  transition:filter .16s ease,box-shadow .16s ease,transform .12s ease !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send):hover {
+  filter:brightness(1.10) !important;
+  box-shadow:inset 0 1px 0 rgba(220,248,255,.20),0 0 0 2px rgba(101,231,255,.12),0 0 15px rgba(65,205,240,.22) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send):focus-visible {
+  outline:2px solid var(--tt-raw-color-65e7ff) !important;
+  outline-offset:2px !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send):active {
+  transform:translateY(1px) !important;
+  filter:brightness(.96) !important;
+}
+
+/* Net profit is a shared semantic highlight: blue-navy backing and luminous
+   cyan value. Only negative values retain the danger semantic color. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net {
+  background:linear-gradient(105deg,var(--tt-raw-color-123c55) 0%,var(--tt-raw-color-102b43) 58%,#0c2238 100%) !important;
+  background-color:var(--tt-raw-color-102b43) !important;
+  border:1px solid rgba(87,195,226,.72) !important;
+  border-radius:9px !important;
+  box-shadow:0 0 12px rgba(49,173,215,.10),inset 0 1px 0 rgba(210,245,255,.06) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net .k {
+  color:#b8d9e9 !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net .v {
+  color:var(--tt-raw-color-7fe5ff) !important;
+  text-shadow:0 0 10px rgba(72,202,239,.20) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net.negative .v {
+  color:var(--tt-raw-color-ff9b91) !important;
+  text-shadow:none !important;
+}
+
+
+/* Preserved source style block 129 of 168. */
+
+/* V453 — Make TRUE and FAKE attack markers unmistakable, matching the Infernal theme. */
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn,
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true,
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false {
+  min-width:76px !important;
+  min-height:38px !important;
+  height:38px !important;
+  padding:5px 12px !important;
+  border-radius:10px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:6px !important;
+  font-size:13px !important;
+  font-weight:950 !important;
+  letter-spacing:.08em !important;
+  line-height:1 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.65) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 9px rgba(0,0,0,.28) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn::before {
+  content:"" !important;
+  width:8px !important;
+  height:8px !important;
+  border-radius:50% !important;
+  display:inline-block !important;
+  flex:none !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn::after {
+  content:"波" !important;
+  font-size:11px !important;
+  font-weight:900 !important;
+  opacity:.9 !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true {
+  color:var(--tt-raw-color-fff0dc) !important;
+  background:linear-gradient(145deg,#a83b35 0%,#762522 58%,#481b20 100%) !important;
+  border:1px solid #ed7957 !important;
+  box-shadow:inset 0 1px 0 rgba(255,218,176,.28),0 0 0 1px rgba(232,91,57,.18),0 3px 10px rgba(0,0,0,.34) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true::before {
+  background:#ffd18b !important;
+  box-shadow:0 0 7px rgba(255,157,75,.95) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false {
+  color:#f3dfc4 !important;
+  background:linear-gradient(145deg,#625044 0%,#40352f 58%,#292521 100%) !important;
+  border:1px solid #b58a5c !important;
+  box-shadow:inset 0 1px 0 rgba(255,231,194,.16),0 0 0 1px rgba(181,138,92,.13),0 3px 10px rgba(0,0,0,.34) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false::before {
+  background:#d7b27d !important;
+  box-shadow:0 0 6px rgba(215,178,125,.55) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true:hover {
+  filter:brightness(1.13) saturate(1.08) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false:hover {
+  filter:brightness(1.16) !important;
+}
+html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn:focus-visible {
+  outline:2px solid #ffd18b !important;
+  outline-offset:2px !important;
+}
+@media(max-width:650px){
+  html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn,
+  html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true,
+  html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false {
+    min-width:70px !important;
+    min-height:36px !important;
+    height:36px !important;
+    padding:4px 9px !important;
+  }
+}
+
+
+/* Preserved source style block 130 of 168. */
+
+/* V453 — 手機版綠洲比較區：卡片全寬直排，內部資訊改緊湊排列 */
+@media (max-width: 600px) {
+  html body #oasisPage #oasisTopResult .oasis-result-card {
+    padding: 9px !important;
+    overflow: hidden !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid > .oasis-plan,
+  html body #oasisPage #oasisTopResult .oasis-plans-grid > .small {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid > .oasis-plan {
+    padding: 10px !important;
+    gap: 8px !important;
+    border-radius: 12px !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-head {
+    min-height: 0 !important;
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-title-wrap {
+    min-height: 0 !important;
+    width: 100% !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-title-text {
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-send-link {
+    min-height: 40px !important;
+    height: auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+  }
+  /* 攻擊力與預測兵損並排，避免標籤逐字換行 */
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-stats {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-stat {
+    min-width: 0 !important;
+    padding: 7px 8px !important;
+    border-radius: 9px !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-stat .k {
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    overflow-wrap: normal !important;
+    word-break: keep-all !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-stat .v {
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+    margin-top: 3px !important;
+    overflow-wrap: anywhere !important;
+  }
+  /* 淨收益改成單行資訊條，不再把標籤擠成直排 */
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px 9px !important;
+    box-sizing: border-box !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net .k {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    word-break: keep-all !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net .v {
+    flex: 0 0 auto !important;
+    font-size: 20px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  /* 效率分數縮成小型橫向指標 */
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-efficiency,
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-efficiency {
+    width: fit-content !important;
+    min-width: 92px !important;
+    max-width: 100% !important;
+    padding: 7px 9px !important;
+  }
+  html body #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan > .small {
+    padding: 7px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+
+
+/* Preserved source style block 131 of 168. */
+
+/* V454 — Header version badge: align with Cybernetic Command palette */
+html body:not(.light-mode) .brand-edition .brand-version,
+html body:not(.light-mode) .brand-version {
+  color: #b9f5ff !important;
+  background: linear-gradient(145deg, rgba(18, 57, 82, .96), rgba(9, 30, 49, .98)) !important;
+  border: 1px solid rgba(82, 220, 255, .88) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(207, 250, 255, .16),
+    0 0 8px rgba(55, 205, 255, .24) !important;
+  text-shadow: 0 0 7px rgba(83, 220, 255, .35) !important;
+}
+html body.light-mode .brand-edition .brand-version,
+html body.light-mode .brand-version {
+  color: #15516e !important;
+  background: linear-gradient(145deg, var(--tt-raw-color-e9faff), #c9effa) !important;
+  border: 1px solid #55bcd9 !important;
+  box-shadow: 0 1px 5px rgba(26, 125, 159, .16) !important;
+  text-shadow: none !important;
+}
+
+
+/* Preserved source style block 132 of 168. */
+
+/* V486 — 戰況總覽預設收合，釋放手機首屏空間 */
+#ttCommandCenter .tt-command-head {
+  align-items: center !important;
+  gap: 10px !important;
+}
+#ttCommandCenter .tt-command-head > div:first-child {
+  min-width: 0 !important;
+}
+#ttCommandCenter .tt-command-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 7px !important;
+  flex: 0 0 auto !important;
+}
+#ttCommandCenter .tt-command-toggle {
+  min-height: 38px !important;
+  padding: 7px 12px !important;
+  border: 1px solid rgba(75, 210, 244, .82) !important;
+  border-radius: 10px !important;
+  color: #c8f7ff !important;
+  background: linear-gradient(145deg, #173c54, #0b263c) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 9px rgba(51,190,231,.14) !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+#ttCommandCenter .tt-command-toggle:active {
+  transform: translateY(1px);
+}
+#ttCommandCenter.is-collapsed .tt-command-metrics,
+#ttCommandCenter.is-collapsed .tt-achievements,
+#ttCommandCenter.is-collapsed .tt-command-bottom,
+#ttCommandCenter.is-collapsed .tt-command-foot {
+  display: none !important;
+}
+#ttCommandCenter.is-collapsed {
+  padding-bottom: 13px !important;
+}
+@media (max-width: 600px) {
+  #ttCommandCenter .tt-command-head {
+    align-items: flex-start !important;
+  }
+  #ttCommandCenter .tt-command-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  #ttCommandCenter .tt-command-actions .tt-refresh,
+  #ttCommandCenter .tt-command-toggle {
+    min-height: 36px !important;
+    padding: 6px 9px !important;
+    font-size: 12px !important;
+  }
+}
+
+
+/* Preserved source style block 133 of 168. */
+
+/* V486 — 真假波按鈕使用高對比顏色：真波熔岩橘紅、假波灰藍 */
+html body #atkResultCard .attack-table button.attack-type-btn.true,
+html body #atkResultCard .attack-table .attack-type-btn.true {
+  color: #fff4e8 !important;
+  background: linear-gradient(145deg, #a83b28 0%, #70231f 100%) !important;
+  border: 1px solid #ff9861 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 222, 188, .24),
+    0 0 0 1px rgba(255, 111, 64, .12),
+    0 0 12px rgba(255, 92, 45, .20) !important;
+  text-shadow: 0 1px 2px rgba(35, 8, 4, .65) !important;
+}
+html body #atkResultCard .attack-table button.attack-type-btn.true::before,
+html body #atkResultCard .attack-table .attack-type-btn.true::before {
+  background: #ffd18a !important;
+  box-shadow: 0 0 0 2px rgba(255, 209, 138, .18), 0 0 8px rgba(255, 177, 87, .85) !important;
+}
+html body #atkResultCard .attack-table button.attack-type-btn.false,
+html body #atkResultCard .attack-table .attack-type-btn.false {
+  color: #e4f3ff !important;
+  background: linear-gradient(145deg, #31546b 0%, #1b3448 100%) !important;
+  border: 1px solid #6ca9ca !important;
+  box-shadow:
+    inset 0 1px 0 rgba(215, 241, 255, .18),
+    0 0 0 1px rgba(91, 175, 220, .10),
+    0 0 10px rgba(71, 161, 211, .14) !important;
+  text-shadow: 0 1px 2px rgba(5, 19, 30, .7) !important;
+}
+html body #atkResultCard .attack-table button.attack-type-btn.false::before,
+html body #atkResultCard .attack-table .attack-type-btn.false::before {
+  background: #8bdcff !important;
+  box-shadow: 0 0 0 2px rgba(139, 220, 255, .18), 0 0 8px rgba(91, 201, 255, .72) !important;
+}
+html body #atkResultCard .attack-table .attack-type-btn.true:hover {
+  filter: brightness(1.12) !important;
+}
+html body #atkResultCard .attack-table .attack-type-btn.false:hover {
+  filter: brightness(1.12) !important;
+}
+html body.light-mode #atkResultCard .attack-table .attack-type-btn.true {
+  color: var(--tt-raw-color-fff) !important;
+  background: linear-gradient(145deg, #bd4a31, #8b2e26) !important;
+  border-color: #d96a4d !important;
+}
+html body.light-mode #atkResultCard .attack-table .attack-type-btn.false {
+  color: var(--tt-raw-color-fff) !important;
+  background: linear-gradient(145deg, #477c9b, #2b536d) !important;
+  border-color: #5a91b2 !important;
+}
+
+
+/* Preserved source style block 134 of 168. */
+
+#getterTaskImport{
+  border:1px solid rgba(82,205,239,.58)!important;
+  background:linear-gradient(145deg,rgba(15,43,64,.96),rgba(10,27,43,.98))!important;
+}
+#getterTaskImport .title{color:#c7f4ff!important}
+#getterTaskImport textarea{
+  min-height:118px!important;
+  border:1px solid rgba(93,177,211,.62)!important;
+  background:#101b25!important;
+}
+#getterTaskImport #getterTaskImportBtn{
+  background:linear-gradient(145deg,#23617b,#12384f)!important;
+  border:1px solid #65cce9!important;
+  color:var(--tt-raw-color-e9faff)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 12px rgba(65,190,226,.14)!important;
+}
+#getterTaskImport #getterTaskClearBtn{
+  min-height:40px!important;
+}
+@media(max-width:600px){
+  #getterTaskImport textarea{min-height:145px!important}
+  #getterTaskImport button{min-height:44px!important}
+}
+
+
+/* Preserved source style block 135 of 168. */
+
+/* V486：以更高權重覆蓋全站按鈕主題，讓真假波在桌機與手機都一眼可辨。 */
+html body #atkResultCard .attack-table td button.attack-type-btn.true,
+html body #atkResultCard .attack-table td .attack-type-btn.true {
+  color:#fff7ed !important;
+  background:#9f352b !important;
+  background-image:linear-gradient(180deg,#d45a43 0%,#a9362d 48%,#70221f 100%) !important;
+  border:1px solid #ff9a72 !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,220,.34),0 0 0 1px rgba(255,118,78,.20),0 0 13px rgba(255,79,53,.24) !important;
+  text-shadow:0 1px 2px rgba(35,5,3,.8) !important;
+}
+html body #atkResultCard .attack-table td button.attack-type-btn.true::before,
+html body #atkResultCard .attack-table td .attack-type-btn.true::before {
+  background:#ffe0a1 !important;
+  box-shadow:0 0 0 2px rgba(255,224,161,.22),0 0 9px rgba(255,202,113,.95) !important;
+}
+html body #atkResultCard .attack-table td button.attack-type-btn.false,
+html body #atkResultCard .attack-table td .attack-type-btn.false {
+  color:var(--tt-raw-color-effaff) !important;
+  background:#164e70 !important;
+  background-image:linear-gradient(180deg,#347fa5 0%,#205b7d 48%,#123b58 100%) !important;
+  border:1px solid var(--tt-raw-color-79d8f4) !important;
+  box-shadow:inset 0 1px 0 rgba(230,250,255,.30),0 0 0 1px rgba(85,205,242,.18),0 0 13px rgba(61,190,235,.22) !important;
+  text-shadow:0 1px 2px rgba(2,19,31,.85) !important;
+}
+html body #atkResultCard .attack-table td button.attack-type-btn.false::before,
+html body #atkResultCard .attack-table td .attack-type-btn.false::before {
+  background:#a9f0ff !important;
+  box-shadow:0 0 0 2px rgba(169,240,255,.22),0 0 9px rgba(101,222,255,.95) !important;
+}
+html body #atkResultCard .attack-table td button.attack-type-btn.true:hover,
+html body #atkResultCard .attack-table td button.attack-type-btn.false:hover {
+  filter:brightness(1.14) saturate(1.12) !important;
+}
+html body.light-mode #atkResultCard .attack-table td button.attack-type-btn.true {
+  color:var(--tt-raw-color-fff) !important;
+  background-image:linear-gradient(180deg,#d45a43,#8f2924) !important;
+  border-color:#c84b37 !important;
+}
+html body.light-mode #atkResultCard .attack-table td button.attack-type-btn.false {
+  color:var(--tt-raw-color-fff) !important;
+  background-image:linear-gradient(180deg,#347fa5,#174765) !important;
+  border-color:#347fa5 !important;
+}
+
+
+/* Preserved source style block 136 of 168. */
+
+/* V486: force true/false button colors above the global button theme */
+html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) button.attack-type-btn.true {
+  color:#fff3e8 !important;
+  background:#a9362d !important;
+  background-image:linear-gradient(180deg,#e06b4f 0%,#b53b30 52%,#76241f 100%) !important;
+  border:1px solid #ffad83 !important;
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.35),0 0 10px rgba(232,79,48,.35) !important;
+}
+html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) button.attack-type-btn.false {
+  color:#eafaff !important;
+  background:#1e6385 !important;
+  background-image:linear-gradient(180deg,#3b91b8 0%,#246b91 52%,#17445f 100%) !important;
+  border:1px solid #8de3ff !important;
+  box-shadow:inset 0 1px 0 rgba(235,252,255,.30),0 0 10px rgba(59,185,232,.30) !important;
+}
+html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) button.attack-type-btn.true::before {
+  background:#ffe0a8 !important;
+  box-shadow:0 0 8px #ffd18a !important;
+}
+html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) button.attack-type-btn.false::before {
+  background:#b9f2ff !important;
+  box-shadow:0 0 8px #72dcff !important;
+}
+html body #atkResultCard .attack-countdown-cell {
+  min-width:92px;
+  text-align:center;
+  white-space:nowrap;
+}
+html body #atkResultCard .attack-send-countdown {
+  display:inline-block;
+  color:#ffe19a !important;
+  font-size:15px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.3px;
+}
+html body #atkResultCard .attack-send-countdown.is-imminent {
+  color:#ff8b75 !important;
+  text-shadow:0 0 8px rgba(255,95,75,.45);
+}
+@media(max-width:700px){
+  html body #atkResultCard .attack-countdown-cell{min-width:88px}
+  html body #atkResultCard .attack-send-countdown{font-size:13px}
+}
+
+
+/* Preserved source style block 137 of 168. */
+
+/* 顏色與文字由 renderRows 寫入按鈕 inline !important；隱藏舊版共用金點。 */
+html body #atkResultCard #atkResult .attack-type-btn::before {
+  display:none !important;
+  content:none !important;
+}
+html body #atkResultCard #atkResult .attack-type-btn {
+  min-width:84px !important;
+  min-height:38px !important;
+  height:38px !important;
+  padding:5px 9px !important;
+  border-radius:10px !important;
+  font-size:12px !important;
+  font-weight:950 !important;
+  letter-spacing:.1px !important;
+  white-space:nowrap !important;
+}
+
+
+/* Preserved source style block 138 of 168. */
+
+#getterTaskImport .draft-kept-note,
+#attackTimerPage .draft-kept-note {
+  color:#8db8ca;
+  font-size:10px;
+  line-height:1.4;
+  margin-top:5px;
+}
+
+
+/* Preserved source style block 139 of 168. */
+
+#getterTaskImport .getter-time-note{color:#9fcde0}
+#atkResultCard .attack-countdown-cell{white-space:nowrap}
+#atkResultCard .attack-send-countdown{font-variant-numeric:tabular-nums}
+
+
+/* Preserved source style block 140 of 168. */
+
+#getterTaskImport .getter-arrival-hint{color:#a9d9ec;font-size:11px;line-height:1.45}
+#atkResultCard .attack-time-cell .taiwan-time{color:#8ee4c0}
+
+
+/* Preserved source style block 141 of 168. */
+
+#getterTaskImport #getterTaskStatus{line-height:1.55}
+#getterTaskImport #getterTaskStatus b{color:#c9f4ff}
+
+
+/* Preserved source style block 142 of 168. */
+
+#getterTaskImport .getter-timezone-choice{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:8px 0 10px;
+  padding:10px;
+  border:1px solid rgba(97,185,220,.42);
+  border-radius:11px;
+  background:linear-gradient(145deg,rgba(13,37,56,.96),rgba(10,27,42,.98));
+}
+#getterTaskImport .getter-timezone-choice-title,
+#getterTaskImport .getter-timezone-hint{
+  grid-column:1/-1;
+}
+#getterTaskImport .getter-timezone-choice-title{
+  color:#bfefff;
+  font-size:12px;
+  font-weight:900;
+}
+#getterTaskImport .getter-timezone-option{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  padding:9px 10px;
+  border:1px solid rgba(104,143,165,.45);
+  border-radius:9px;
+  background:rgba(20,35,48,.88);
+  cursor:pointer;
+}
+#getterTaskImport .getter-timezone-option input{
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+}
+#getterTaskImport .getter-timezone-dot{
+  width:15px;height:15px;flex:none;
+  border:2px solid #7899aa;border-radius:50%;
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.18);
+}
+#getterTaskImport .getter-timezone-option span:last-child{
+  display:flex;flex-direction:column;gap:2px;min-width:0;
+}
+#getterTaskImport .getter-timezone-option strong{
+  color:var(--tt-raw-color-e7f6ff);font-size:12px;line-height:1.2;
+}
+#getterTaskImport .getter-timezone-option small{
+  color:#9bb8c9;font-size:10px;
+}
+#getterTaskImport .getter-timezone-option:has(input:checked){
+  border-color:#6bdafa;
+  background:linear-gradient(145deg,rgba(25,83,111,.94),rgba(16,51,73,.96));
+  box-shadow:inset 0 0 0 1px rgba(104,222,255,.16),0 0 9px rgba(58,190,230,.12);
+}
+#getterTaskImport .getter-timezone-option:has(input:checked) .getter-timezone-dot{
+  border-color:#8cecff;
+  background:#5edaff;
+  box-shadow:inset 0 0 0 3px #15384d,0 0 7px rgba(94,218,255,.5);
+}
+#getterTaskImport .getter-timezone-hint{
+  color:#8eafc1;font-size:10px;line-height:1.4;
+}
+@media(max-width:430px){
+  #getterTaskImport .getter-timezone-choice{gap:6px;padding:8px}
+  #getterTaskImport .getter-timezone-option{padding:8px 6px;gap:6px}
+  #getterTaskImport .getter-timezone-option strong{font-size:11px}
+}
+
+
+/* Preserved source style block 143 of 168. */
+
+#getterTaskImport .getter-isolation-note{
+  margin:0 0 8px;
+  padding:7px 9px;
+  border-left:3px solid #65cce9;
+  border-radius:5px;
+  color:#a9d9ec;
+  background:rgba(20,58,79,.42);
+  font-size:10px;
+  line-height:1.45;
+}
+
+
+/* Preserved source style block 144 of 168. */
+
+#atkResult .attack-result-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+}
+#atkResult .attack-result-actions .attack-sort-btn{
+  margin:0!important;
+}
+#atkResult .attack-result-actions .attack-clear-tasks-btn{
+  min-height:36px!important;
+  padding:7px 12px!important;
+  border:1px solid rgba(255,145,113,.72)!important;
+  color:#ffe4d9!important;
+  background:linear-gradient(145deg,#68342f,#3c2527)!important;
+  box-shadow:inset 0 1px 0 rgba(255,231,220,.12),0 0 8px rgba(207,82,62,.12)!important;
+  border-radius:9px!important;
+  font-weight:850!important;
+}
+#atkResult .attack-result-actions .attack-clear-tasks-btn:active{
+  transform:translateY(1px);
+  filter:brightness(1.12);
+}
+@media(max-width:600px){
+  #atkResult .attack-result-actions{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:6px;
+  }
+  #atkResult .attack-result-actions .attack-sort-btn{
+    min-width:0!important;
+    width:100%!important;
+    font-size:11px!important;
+  }
+  #atkResult .attack-result-actions .attack-clear-tasks-btn{
+    min-width:0!important;
+    white-space:nowrap;
+    font-size:11px!important;
+    padding:7px 9px!important;
+  }
+}
+
+
+/* Preserved source style block 145 of 168. */
+
+#atkResult .attack-task-sync-note{
+  margin:4px 0 8px;
+  padding:6px 9px;
+  border-left:3px solid #62cde9;
+  border-radius:5px;
+  background:rgba(22,64,86,.34);
+  color:#9fcfe0;
+  font-size:10px;
+  line-height:1.45;
+}
+
+
+/* Preserved source style block 146 of 168. */
+
+/* V486: Mobile-first Cloud Control Center. Desktop layout remains unchanged. */
+@media (max-width:600px) {
+  #v288-cloud-bar {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    grid-auto-flow:row !important;
+    align-items:stretch !important;
+    gap:9px !important;
+    width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    margin:10px 0 14px !important;
+    padding:12px !important;
+    border-radius:16px !important;
+    overflow:hidden !important;
+  }
+
+  #v288-cloud-bar:before {
+    grid-column:1 / -1 !important;
+    grid-row:1 !important;
+    margin:0 0 1px !important;
+    font-size:8px !important;
+    letter-spacing:1.6px !important;
+  }
+
+  #v288-cloud-bar > strong {
+    grid-column:1 / -1 !important;
+    grid-row:2 !important;
+    display:flex !important;
+    align-items:center !important;
+    min-height:28px !important;
+    margin:0 !important;
+    font-size:17px !important;
+    line-height:1.2 !important;
+  }
+
+  #v288-cloud-bar > #v288-account-label {
+    grid-column:1 / -1 !important;
+    grid-row:3 !important;
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    margin:0 !important;
+    padding:9px 11px !important;
+    border-radius:10px !important;
+    text-align:left !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+    font-size:11px !important;
+    line-height:1.4 !important;
+  }
+
+  #v288-cloud-bar > #v288-login-open {
+    grid-column:1 / -1 !important;
+    grid-row:4 !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:43px !important;
+    height:auto !important;
+    margin:0 !important;
+    padding:10px 9px !important;
+    font-size:12px !important;
+    line-height:1.25 !important;
+  }
+
+  #v288-cloud-bar > #v288-push {
+    grid-column:1 !important;
+    grid-row:5 !important;
+  }
+
+  #v288-cloud-bar > #v288-pull {
+    grid-column:2 !important;
+    grid-row:5 !important;
+  }
+
+  #v288-cloud-bar > #v288-logout {
+    grid-column:1 !important;
+    grid-row:6 !important;
+  }
+
+  #v288-cloud-bar > #v301-export-all {
+    grid-column:2 !important;
+    grid-row:6 !important;
+  }
+
+  #v288-cloud-bar > #v288-push,
+  #v288-cloud-bar > #v288-pull,
+  #v288-cloud-bar > #v288-logout,
+  #v288-cloud-bar > #v301-export-all {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:44px !important;
+    height:auto !important;
+    margin:0 !important;
+    padding:9px 7px !important;
+    box-sizing:border-box !important;
+    border-radius:10px !important;
+    font-size:11px !important;
+    line-height:1.25 !important;
+    text-align:center !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+  }
+
+  #v288-cloud-bar > #v306-auto-sync-wrap {
+    grid-column:1 / -1 !important;
+    grid-row:7 !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:42px !important;
+    height:auto !important;
+    box-sizing:border-box !important;
+    margin:0 !important;
+    padding:9px 11px !important;
+    border:1px solid rgba(100,190,225,.30) !important;
+    border-radius:10px !important;
+    background:rgba(20,62,86,.44) !important;
+    color:#c6e8f6 !important;
+    font-size:11px !important;
+    line-height:1.3 !important;
+    font-weight:750 !important;
+    white-space:normal !important;
+  }
+
+  #v288-cloud-bar > #v306-auto-sync-wrap input {
+    flex:none !important;
+    width:18px !important;
+    height:18px !important;
+    margin:0 0 0 8px !important;
+    accent-color:#58c9eb !important;
+  }
+
+  #v288-cloud-bar > #v288-cloud-status {
+    grid-column:1 / -1 !important;
+    grid-row:8 !important;
+    width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    margin:0 !important;
+    padding:10px 11px !important;
+    border-radius:10px !important;
+    font-size:10px !important;
+    line-height:1.5 !important;
+    overflow-wrap:anywhere !important;
+  }
+
+  #v288-cloud-bar > #v305-sync-stats {
+    grid-column:1 / -1 !important;
+    grid-row:9 !important;
+    width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+    margin:0 !important;
+    padding:10px 11px !important;
+    border-radius:10px !important;
+    font-size:10px !important;
+    line-height:1.5 !important;
+    overflow-wrap:anywhere !important;
+  }
+
+  #v288-cloud-bar > #ttCommandCenter,
+  #v288-cloud-bar > .tool-tabs,
+  #v288-cloud-bar > .tool-tabs-hint {
+    grid-column:1 / -1 !important;
+    grid-row:auto !important;
+    min-width:0 !important;
+    width:100% !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+  }
+}
+
+@media (max-width:360px) {
+  #v288-cloud-bar {
+    gap:7px !important;
+    padding:9px !important;
+  }
+  #v288-cloud-bar > #v288-push,
+  #v288-cloud-bar > #v288-pull,
+  #v288-cloud-bar > #v288-logout,
+  #v288-cloud-bar > #v301-export-all {
+    min-height:42px !important;
+    padding:8px 5px !important;
+    font-size:10px !important;
+  }
+  #v288-cloud-bar > #v306-auto-sync-wrap {
+    font-size:10px !important;
+  }
+}
+
+
+/* Preserved source style block 147 of 168. */
+
+/* V486：移除訓練模板與 NPC 紀錄殘留的森林綠，統一深藍石墨＋青藍高光。 */
+html body:not(.light-mode) #trainingPage .train-template-panel,
+html body:not(.light-mode) #trainingPage .train-template-save,
+html body:not(.light-mode) #trainingPage .train-template-list,
+html body:not(.light-mode) #trainingPage .train-template-item,
+html body:not(.light-mode) #trainingPage .train-template-empty {
+  background:linear-gradient(145deg,var(--tt-raw-color-10283e) 0%,var(--tt-raw-color-0b1b2d) 100%) !important;
+  background-color:var(--tt-raw-color-0b1b2d) !important;
+  border-color:rgba(75,169,211,.55) !important;
+  color:var(--tt-raw-color-e4f4ff) !important;
+  box-shadow:inset 0 1px 0 rgba(190,235,255,.035) !important;
+}
+html body:not(.light-mode) #trainingPage .train-template-head,
+html body:not(.light-mode) #trainingPage .train-template-head b,
+html body:not(.light-mode) #trainingPage .train-template-info b {
+  color:var(--tt-raw-color-d9f4ff) !important;
+}
+html body:not(.light-mode) #trainingPage .train-template-head small,
+html body:not(.light-mode) #trainingPage .train-template-info small,
+html body:not(.light-mode) #trainingPage .train-template-empty {
+  color:#9ebed1 !important;
+}
+html body:not(.light-mode) #trainingPage .train-template-head > span {
+  color:#8cddf4 !important;
+}
+html body:not(.light-mode) #trainingPage .train-template-save input {
+  background:linear-gradient(145deg,var(--tt-raw-color-081827),#0d2032) !important;
+  border:1px solid #3f7897 !important;
+  color:var(--tt-raw-color-e8f7ff) !important;
+}
+html body:not(.light-mode) #trainingPage .train-template-save button,
+html body:not(.light-mode) #trainingPage .train-template-apply,
+html body:not(.light-mode) #trainingPage .train-template-delete {
+  background:linear-gradient(180deg,#285a78,#16344d) !important;
+  border:1px solid #5795b5 !important;
+  color:#e9f8ff !important;
+}
+html body:not(.light-mode) #trainingPage .train-template-save button:hover,
+html body:not(.light-mode) #trainingPage .train-template-apply:hover,
+html body:not(.light-mode) #trainingPage .train-template-delete:hover {
+  background:linear-gradient(180deg,#34799c,#1b4967) !important;
+  border-color:var(--tt-raw-color-79d8f4) !important;
+}
+
+/* NPC history outer card, heading strip, list rows, and detail area. */
+html body:not(.light-mode) #npcPage > #npcHistory,
+html body:not(.light-mode) #npcPage > div#npcHistory.npc-history-card {
+  background:linear-gradient(145deg,var(--tt-raw-color-10283e) 0%,var(--tt-raw-color-0a1929) 100%) ;
+  background-color:var(--tt-raw-color-0a1929) ;
+  border:1px solid #397b9b ;
+  color:var(--tt-raw-color-e4f4ff) ;
+  box-shadow:inset 0 1px 0 rgba(191,235,255,.05),0 8px 22px rgba(0,0,0,.2) ;
+}
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-head {
+  background:linear-gradient(145deg,var(--tt-raw-color-102b42),var(--tt-raw-color-0b1d2e)) ;
+  border:0 ;
+  border-radius:8px ;
+  color:var(--tt-raw-color-d9f3ff) ;
+}
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-title,
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-meta {
+  color:#e5f7ff ;
+}
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-sub,
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-time {
+  color:var(--tt-raw-color-9fc9dc) ;
+}
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-list {
+  background:transparent ;
+  border-color:var(--tt-raw-color-315e79) ;
+}
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-item {
+  background:linear-gradient(145deg,#122b42 0%,var(--tt-raw-color-0b1c2d) 100%) ;
+  border:1px solid #356985 ;
+  border-radius:11px ;
+  color:var(--tt-raw-color-e4f4ff) ;
+  box-shadow:inset 0 1px 0 rgba(190,235,255,.04) ;
+}
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-units {
+  background:linear-gradient(100deg,#17415e 0%,var(--tt-raw-color-102b43) 100%) ;
+  border:1px solid rgba(79,174,213,.38) ;
+  border-left:2px solid #5bd5f0 ;
+  color:#d2f2ff ;
+}
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-detail {
+  background:rgba(5,16,27,.72) ;
+  border-top:1px solid #315c76 ;
+  color:#a9c1d0 ;
+}
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-restore,
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-clear {
+  background:linear-gradient(180deg,#2b607d 0%,#17374f 100%) ;
+  border:1px solid #5795b5 ;
+  color:var(--tt-raw-color-e6f6ff) ;
+  box-shadow:inset 0 1px 0 rgba(210,241,255,.08) ;
+}
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-restore:hover,
+html body:not(.light-mode) #npcPage > #npcHistory .npc-history-clear:hover {
+  background:linear-gradient(180deg,#397d9d 0%,#1e4b69 100%) ;
+  border-color:var(--tt-raw-color-79d8f4) ;
+}
+
+/* Light mode remains legible and neutral. */
+html body.light-mode #trainingPage .train-template-panel,
+html body.light-mode #trainingPage .train-template-save,
+html body.light-mode #trainingPage .train-template-list,
+html body.light-mode #trainingPage .train-template-item,
+html body.light-mode #npcPage > #npcHistory {
+  background:linear-gradient(145deg,#f6fbff,#e8f3fa) !important;
+  border-color:#b6d7e8 !important;
+  color:#203e52 !important;
+}
+html body.light-mode #trainingPage .train-template-head b,
+html body.light-mode #trainingPage .train-template-info b,
+html body.light-mode #npcPage > #npcHistory .npc-history-title,
+html body.light-mode #npcPage > #npcHistory .npc-history-meta {
+  color:#1c4560 !important;
+}
+html body.light-mode #trainingPage .train-template-head small,
+html body.light-mode #trainingPage .train-template-info small,
+html body.light-mode #npcPage > #npcHistory .npc-history-sub,
+html body.light-mode #npcPage > #npcHistory .npc-history-detail {
+  color:#5b788c !important;
+}
+
+
+/* Preserved source style block 148 of 168. */
+
+/* V486：NPC 歷史標題列內層第一個 div 仍沿用舊綠底，這次一併清除。 */
+html body:not(.light-mode) #npcPage #npcHistory.npc-history-card > .npc-history-head,
+html body:not(.light-mode) #npcHistory.npc-history-card > .npc-history-head {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:10px !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+  margin:0 0 8px !important;
+  padding:8px 10px !important;
+  border:1px solid rgba(79,174,213,.38) !important;
+  border-radius:9px !important;
+  background:linear-gradient(100deg,var(--tt-raw-color-102b42) 0%,var(--tt-raw-color-0b1d2e) 100%) !important;
+  background-color:var(--tt-raw-color-0b1d2e) !important;
+  background-image:linear-gradient(100deg,#102b42 0%,#0b1d2e 100%) !important;
+  box-shadow:inset 0 1px 0 rgba(190,235,255,.045) !important;
+}
+html body:not(.light-mode) #npcPage #npcHistory.npc-history-card > .npc-history-head > div,
+html body:not(.light-mode) #npcHistory.npc-history-card > .npc-history-head > div {
+  display:block !important;
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  width:auto !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+html body:not(.light-mode) #npcPage #npcHistory.npc-history-card > .npc-history-head .npc-history-title,
+html body:not(.light-mode) #npcHistory.npc-history-card > .npc-history-head .npc-history-title {
+  display:block !important;
+  margin:0 !important;
+  padding:0 !important;
+  color:var(--tt-raw-color-d9f4ff) !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+html body:not(.light-mode) #npcPage #npcHistory.npc-history-card > .npc-history-head .npc-history-sub,
+html body:not(.light-mode) #npcHistory.npc-history-card > .npc-history-head .npc-history-sub {
+  display:block !important;
+  margin-top:3px !important;
+  padding:0 !important;
+  color:var(--tt-raw-color-9fc9dc) !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+html body:not(.light-mode) #npcPage #npcHistory.npc-history-card > .npc-history-head::before,
+html body:not(.light-mode) #npcPage #npcHistory.npc-history-card > .npc-history-head::after,
+html body:not(.light-mode) #npcHistory.npc-history-card > .npc-history-head::before,
+html body:not(.light-mode) #npcHistory.npc-history-card > .npc-history-head::after {
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+
+
+/* Preserved source style block 149 of 168. */
+
+/* V486：戰報檔案館每筆戰報標題條。取消任何殘留綠底，不依賴深色／淺色模式判斷。 */
+html body #battleMemoirPage article.memoir-card.memoir-campaign-card > .memoir-card-head,
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:10px !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+  margin:0 0 9px !important;
+  padding:7px 9px !important;
+  border:1px solid rgba(77,174,215,.48) !important;
+  border-left:2px solid #58d4f0 !important;
+  border-radius:8px !important;
+  background:var(--tt-raw-color-102b43) !important;
+  background-color:var(--tt-raw-color-102b43) !important;
+  background-image:linear-gradient(90deg,#173d59 0%,#102b43 68%,#0d2237 100%) !important;
+  color:var(--tt-raw-color-d9f4ff) !important;
+  box-shadow:inset 0 1px 0 rgba(210,244,255,.06) !important;
+}
+
+/* 標題外層文字容器不得再帶任何綠色區塊背景。 */
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head > div:first-child {
+  display:block !important;
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+
+/* 標題與日期資訊文字本身完全透明，藍色只由外層標題列提供。 */
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head .memoir-card-title,
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head .memoir-meta {
+  display:block !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head .memoir-card-title {
+  color:var(--tt-raw-color-d9f4ff) !important;
+}
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head .memoir-meta {
+  margin-top:3px !important;
+  color:#9fc3d8 !important;
+}
+
+/* 移除舊樣式在標題列內層可能產生的偽元素底色。 */
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head > div:first-child::before,
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head > div:first-child::after,
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head .memoir-card-title::before,
+html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head .memoir-card-title::after {
+  content:none !important;
+  display:none !important;
+  background:transparent !important;
+  background-image:none !important;
+}
+
+
+/* Preserved source style block 150 of 168. */
+
+#atkResult .attack-wave-command-panel{
+  margin:0 0 12px;
+  padding:12px;
+  border:1px solid rgba(80,178,218,.64);
+  border-radius:13px;
+  background:linear-gradient(145deg,#102d45 0%,var(--tt-raw-color-0b1d30) 100%);
+  box-shadow:inset 0 1px 0 rgba(210,245,255,.06),0 5px 16px rgba(0,0,0,.16);
+}
+#atkResult .attack-wave-panel-heading{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;
+}
+#atkResult .attack-wave-panel-title{font-size:15px;font-weight:950;color:#e2f7ff}
+#atkResult .attack-wave-panel-sub{font-size:10px;color:#9dbed1;line-height:1.45;margin-top:3px}
+#atkResult .attack-wave-panel-tag{
+  flex:none;padding:4px 7px;border:1px solid rgba(97,207,239,.45);border-radius:999px;
+  color:#87dff8;font-size:8px;font-weight:900;letter-spacing:1px;
+}
+#atkResult .attack-wave-availability-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#atkResult .attack-wave-availability-field{
+  display:flex;flex-direction:column;gap:5px;padding:8px 9px;border-radius:9px;
+  border:1px solid rgba(85,160,194,.48);background:rgba(8,24,38,.62);
+  color:#c8e9f7;font-size:11px;font-weight:850;
+}
+#atkResult .attack-wave-availability-field input{
+  width:100%;min-width:0;box-sizing:border-box;min-height:40px;padding:7px 9px;
+  border:1px solid #4b819e;border-radius:8px;background:#081725;color:var(--tt-raw-color-f0fbff);
+  font-size:17px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums;
+}
+#atkResult .attack-wave-panel-config{
+  margin-top:8px;padding:7px 9px;border-left:2px solid #54cbe9;border-radius:5px;
+  background:rgba(20,61,83,.45);color:#a8cfdf;font-size:10px;line-height:1.45;
+}
+#atkResult .attack-wave-panel-actions{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px;
+}
+#atkResult #attackWaveCalculate{
+  flex:1 1 220px;min-height:42px;padding:8px 12px;border-radius:9px;
+  border:1px solid #77d8f2;background:linear-gradient(180deg,#2c89ad,#165775);
+  color:#f1fcff;font-size:12px;font-weight:950;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 8px rgba(0,0,0,.15);
+}
+#atkResult #atkWaveAllocationStatus{color:var(--tt-raw-color-9fc9dc);font-size:10px;font-weight:800}
+#atkResult .attack-wave-summary-empty{
+  margin-top:8px;padding:9px;border:1px dashed rgba(95,169,199,.42);border-radius:8px;
+  color:#96b5c8;font-size:10px;line-height:1.5;
+}
+#atkResult .attack-wave-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+#atkResult .attack-wave-summary-item{
+  min-width:0;padding:8px 9px;border:1px solid rgba(71,145,177,.42);border-radius:9px;
+  background:linear-gradient(145deg,rgba(18,54,77,.78),rgba(9,30,47,.9));
+}
+#atkResult .attack-wave-summary-item>span{display:block;color:#9fc5d8;font-size:9px;font-weight:800}
+#atkResult .attack-wave-summary-item strong{display:block;margin-top:4px;color:#e5f8ff;font-size:13px;font-weight:950;line-height:1.35}
+#atkResult .attack-wave-summary-item small{display:block;margin-top:4px;color:#9ab9cb;font-size:9px;line-height:1.4}
+#atkResult .attack-wave-status-ok{color:#73e4c2!important}
+#atkResult .attack-wave-status-bad{color:#ff9d8b!important}
+#atkResult .attack-wave-rule-note{margin-top:7px;color:#8fb0c2;font-size:9px;line-height:1.4}
+#atkResult .attack-wave-action-cell{min-width:190px;max-width:250px}
+#atkResult .attack-row-wave-plan{
+  padding:6px 7px;border:1px solid rgba(84,169,205,.38);border-radius:7px;
+  background:rgba(13,43,65,.72);color:#d6f2ff;font-size:10px;font-weight:850;line-height:1.4;
+}
+#atkResult .attack-row-wave-plan.fake{border-left:3px solid #5dd8ff;color:#c6f2ff}
+#atkResult .attack-row-wave-plan.real{border-left:3px solid #ff9272;color:#ffe2d7}
+#atkResult .attack-row-wave-plan.pending{color:#8ba8b9;border-style:dashed;font-weight:700}
+#atkResult .attack-row-wave-plan small{display:block;margin-top:3px;color:#a4c5d7;font-size:9px;font-weight:650}
+#atkResult .attack-row-send-actions{display:flex;gap:5px;margin-top:5px}
+#atkResult .attack-wave-stage{
+  flex:1;min-width:0;height:31px;padding:3px 5px;border:1px solid #4a7892;border-radius:6px;
+  background:var(--tt-raw-color-0a1b2b);color:var(--tt-raw-color-d9f3ff);font-size:9px;font-weight:800;
+}
+#atkResult .attack-send-row-btn{
+  flex:none;min-height:32px;padding:5px 10px;border:1px solid #6fd2ed;border-radius:7px;
+  background:linear-gradient(180deg,#2a84a5,#164d69);color:#f1fcff;font-size:10px;font-weight:950;
+}
+#atkResult .attack-send-row-btn:disabled{
+  opacity:.42;filter:grayscale(.7);cursor:not-allowed;box-shadow:none;
+}
+@media(max-width:650px){
+  #atkResult .attack-wave-command-panel{padding:9px}
+  #atkResult .attack-wave-panel-title{font-size:14px}
+  #atkResult .attack-wave-summary-grid{gap:5px}
+  #atkResult .attack-wave-summary-item{padding:7px}
+  #atkResult .attack-wave-action-cell{min-width:175px}
+  #atkResult .attack-send-row-btn{padding:5px 8px}
+}
+@media(max-width:380px){
+  #atkResult .attack-wave-availability-grid{grid-template-columns:1fr}
+  #atkResult .attack-wave-summary-grid{grid-template-columns:1fr}
+  #atkResult .attack-wave-panel-tag{display:none}
+}
+
+
+/* Preserved source style block 151 of 168. */
+
+#atkResult .attack-row-send-actions{
+  display:flex!important;
+  width:100%;
+  margin-top:6px;
+}
+#atkResult .attack-row-send-actions .attack-send-row-btn{
+  width:100%!important;
+  min-width:0!important;
+  min-height:34px!important;
+  padding:6px 10px!important;
+  border-radius:8px!important;
+  font-size:11px!important;
+  font-weight:950!important;
+}
+#atkResult .attack-row-send-hint{
+  margin-top:4px;
+  color:#8fb7ca;
+  font-size:9px;
+  line-height:1.35;
+  text-align:center;
+}
+#atkResult .attack-wave-action-cell .attack-row-wave-plan small{
+  display:block;
+  margin-top:3px;
+}
+
+
+/* Preserved source style block 152 of 168. */
+
+#atkResult .attack-wave-main-cat-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:6px;
+  margin-top:8px;
+  padding:9px;
+  border:1px solid rgba(87,174,207,.52);
+  border-radius:10px;
+  background:linear-gradient(145deg,rgba(17,54,77,.82),rgba(9,29,45,.92));
+}
+#atkResult .attack-wave-main-cat-field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  color:#cceeff;
+  font-size:11px;
+  font-weight:900;
+}
+#atkResult .attack-wave-main-cat-field input{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  box-sizing:border-box;
+  padding:8px 10px;
+  border:1px solid #69b8d8;
+  border-radius:8px;
+  background:var(--tt-raw-color-081827);
+  color:var(--tt-raw-color-f0fbff);
+  font-size:18px;
+  font-weight:950;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+#atkResult .attack-wave-main-cat-hint{
+  color:#94b9cc;
+  font-size:10px;
+  line-height:1.45;
+}
+@media(max-width:380px){
+  #atkResult .attack-wave-main-cat-row{padding:8px}
+  #atkResult .attack-wave-main-cat-field{font-size:10px}
+}
+
+
+/* Preserved source style block 153 of 168. */
+
+/* V486 — shared calculation/data, independently composed desktop and mobile layouts. */
+
+/* Desktop and laptop: widen the application shell and fit the attack table without scrolling. */
+@media (min-width:761px) {
+  html body .wrap {
+    width:min(1480px,calc(100% - 40px));
+    max-width:1480px;
+    margin-left:auto;
+    margin-right:auto;
+    padding-left:18px;
+    padding-right:18px;
+    box-sizing:border-box;
+  }
+  html body #atkResultCard,
+  html body #atkResult,
+  html body #atkResult .attack-table-wrap {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+  }
+  html body #atkResult .attack-table-wrap {
+    overflow-x:hidden !important;
+    -webkit-overflow-scrolling:auto !important;
+  }
+  html body #atkResult table.attack-table {
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    table-layout:fixed !important;
+    box-sizing:border-box !important;
+  }
+  html body #atkResult table.attack-table th,
+  html body #atkResult table.attack-table td {
+    min-width:0 !important;
+    padding:8px 6px !important;
+    box-sizing:border-box !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+    vertical-align:middle !important;
+  }
+  html body #atkResult table.attack-table th {
+    font-size:clamp(10px,.76vw,12px) !important;
+    line-height:1.25 !important;
+    text-align:center !important;
+  }
+  html body #atkResult table.attack-table td {
+    font-size:clamp(10px,.78vw,12px) !important;
+  }
+
+  /* Widths of all ten columns add up to 100%. */
+  html body #atkResult table.attack-table th:nth-child(1),
+  html body #atkResult table.attack-table td:nth-child(1) {width:3.5% !important;text-align:center !important}
+  html body #atkResult table.attack-table th:nth-child(2),
+  html body #atkResult table.attack-table td:nth-child(2) {width:9% !important;text-align:center !important}
+  html body #atkResult table.attack-table th:nth-child(3),
+  html body #atkResult table.attack-table td:nth-child(3) {width:12% !important}
+  html body #atkResult table.attack-table th:nth-child(4),
+  html body #atkResult table.attack-table td:nth-child(4) {width:7% !important;text-align:center !important}
+  html body #atkResult table.attack-table th:nth-child(5),
+  html body #atkResult table.attack-table td:nth-child(5) {width:6% !important;text-align:center !important}
+  html body #atkResult table.attack-table th:nth-child(6),
+  html body #atkResult table.attack-table td:nth-child(6) {width:8% !important;text-align:center !important}
+  html body #atkResult table.attack-table th:nth-child(7),
+  html body #atkResult table.attack-table td:nth-child(7) {width:10.5% !important;text-align:center !important}
+  html body #atkResult table.attack-table th:nth-child(8),
+  html body #atkResult table.attack-table td:nth-child(8) {width:10.5% !important;text-align:center !important}
+  html body #atkResult table.attack-table th:nth-child(9),
+  html body #atkResult table.attack-table td:nth-child(9) {width:9.5% !important;text-align:center !important}
+  html body #atkResult table.attack-table th:nth-child(10),
+  html body #atkResult table.attack-table td:nth-child(10) {width:23.5% !important}
+
+  html body #atkResult .attack-village-name,
+  html body #atkResult .attack-target-meta,
+  html body #atkResult .attack-wave-action-cell,
+  html body #atkResult .attack-row-wave-plan,
+  html body #atkResult .attack-row-send-hint {
+    min-width:0 !important;
+    max-width:100% !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+  }
+  html body #atkResult .attack-wave-action-cell {max-width:none !important}
+  html body #atkResult .attack-row-send-actions,
+  html body #atkResult .attack-row-send-actions .attack-send-row-btn {width:100% !important;min-width:0 !important}
+}
+
+/* Mobile: transform the same task rows into compact, individually labeled cards. */
+@media (max-width:760px) {
+  html body .wrap {
+    width:100% !important;
+    max-width:100% !important;
+    margin:0 !important;
+    padding-left:max(8px,env(safe-area-inset-left)) !important;
+    padding-right:max(8px,env(safe-area-inset-right)) !important;
+    box-sizing:border-box !important;
+  }
+  html body #atkResultCard,
+  html body #atkResult,
+  html body #atkResult .attack-table-wrap {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+  }
+  html body #atkResult .attack-table-wrap {overflow:visible !important}
+  html body #atkResult table.attack-table {
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    table-layout:auto !important;
+    border:0 !important;
+    border-spacing:0 !important;
+    background:transparent !important;
+  }
+  html body #atkResult table.attack-table thead {display:none !important}
+  html body #atkResult table.attack-table tbody {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:9px !important;
+    width:100% !important;
+    min-width:0 !important;
+  }
+  html body #atkResult table.attack-table tbody tr {
+    position:relative !important;
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-template-areas:
+      "num num"
+      "type target"
+      "coord distance"
+      "travel travel"
+      "send arrival"
+      "countdown countdown"
+      "action action" !important;
+    gap:7px !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:10px !important;
+    border:1px solid rgba(87,177,214,.42) !important;
+    border-left:3px solid #4dbbdc !important;
+    border-radius:12px !important;
+    background:linear-gradient(145deg,#122c42 0%,var(--tt-raw-color-0b1d2e) 100%) !important;
+    box-shadow:inset 0 1px 0 rgba(207,239,255,.045),0 5px 14px rgba(0,0,0,.16) !important;
+  }
+  html body #atkResult table.attack-table tbody tr:nth-child(even) {
+    background:linear-gradient(145deg,#142f45 0%,#0d2031 100%) !important;
+  }
+  html body #atkResult table.attack-table tbody tr td {
+    display:flex !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+    align-items:flex-start !important;
+    gap:3px !important;
+    width:auto !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    margin:0 !important;
+    padding:7px 8px !important;
+    border:1px solid rgba(89,150,180,.23) !important;
+    border-radius:8px !important;
+    background:rgba(6,19,31,.48) !important;
+    color:var(--tt-raw-color-e4f4ff) !important;
+    text-align:left !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+    box-sizing:border-box !important;
+    font-size:12px !important;
+    line-height:1.35 !important;
+  }
+  html body #atkResult table.attack-table tbody tr td::before {
+    content:attr(data-label) !important;
+    display:block !important;
+    color:#83b9d1 !important;
+    font-size:9px !important;
+    line-height:1.2 !important;
+    font-weight:850 !important;
+    letter-spacing:.2px !important;
+  }
+  html body #atkResult table.attack-table tbody tr td.attack-row-number {
+    grid-area:num !important;
+    display:block !important;
+    padding:0 2px 1px !important;
+    border:0 !important;
+    background:transparent !important;
+    color:var(--tt-raw-color-8edcf3) !important;
+    font-size:10px !important;
+    font-weight:950 !important;
+  }
+  html body #atkResult table.attack-table tbody tr td.attack-row-number::before {
+    content:"任務 #" attr(data-label) !important;
+    display:inline !important;
+    margin-right:4px !important;
+    color:var(--tt-raw-color-8edcf3) !important;
+  }
+  html body #atkResult table.attack-table tbody tr td.attack-type-cell {
+    grid-area:type !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  html body #atkResult table.attack-table tbody tr td.attack-target-cell {
+    grid-area:target !important;
+    align-items:flex-start !important;
+  }
+  html body #atkResult table.attack-table tbody tr td.attack-coordinate-cell {grid-area:coord !important}
+  html body #atkResult table.attack-table tbody tr td.attack-distance {grid-area:distance !important}
+  html body #atkResult table.attack-table tbody tr td.attack-travel-cell {grid-area:travel !important}
+  html body #atkResult table.attack-table tbody tr td.attack-send-time-cell {grid-area:send !important}
+  html body #atkResult table.attack-table tbody tr td.attack-arrival-time-cell {grid-area:arrival !important}
+  html body #atkResult table.attack-table tbody tr td.attack-countdown-cell {
+    grid-area:countdown !important;
+    flex-direction:row !important;
+    justify-content:space-between !important;
+    align-items:center !important;
+    gap:10px !important;
+  }
+  html body #atkResult table.attack-table tbody tr td.attack-wave-action-cell {
+    grid-area:action !important;
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    align-items:stretch !important;
+    gap:7px !important;
+  }
+  html body #atkResult table.attack-table tbody tr td.attack-wave-action-cell::before {grid-column:1/-1 !important}
+  html body #atkResult .attack-type-btn {
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    min-height:36px !important;
+    height:auto !important;
+    padding:7px 8px !important;
+    white-space:nowrap !important;
+    font-size:11px !important;
+  }
+  html body #atkResult .attack-village-name {
+    max-width:100% !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+    font-size:12px !important;
+    line-height:1.35 !important;
+  }
+  html body #atkResult .attack-target-meta {
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+    font-size:9px !important;
+  }
+  html body #atkResult .attack-distance,
+  html body #atkResult .attack-coordinate-cell,
+  html body #atkResult .attack-travel-cell {font-variant-numeric:tabular-nums !important}
+  html body #atkResult .attack-time-cell .server-time,
+  html body #atkResult .attack-time-cell .taiwan-time,
+  html body #atkResult .attack-time-cell .country-local-time {
+    display:block !important;
+    max-width:100% !important;
+    white-space:nowrap !important;
+    font-variant-numeric:tabular-nums !important;
+  }
+  html body #atkResult .attack-send-countdown {font-size:14px !important;white-space:nowrap !important}
+  html body #atkResult .attack-wave-action-cell {min-width:0 !important;max-width:none !important}
+  html body #atkResult .attack-row-wave-plan {
+    min-width:0 !important;
+    padding:7px 8px !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+    font-size:10px !important;
+  }
+  html body #atkResult .attack-row-wave-plan small {white-space:normal !important;font-size:9px !important}
+  html body #atkResult .attack-row-send-actions {display:flex !important;width:100% !important;min-width:0 !important;margin:0 !important}
+  html body #atkResult .attack-row-send-actions .attack-send-row-btn {
+    width:100% !important;
+    min-width:0 !important;
+    min-height:42px !important;
+    padding:8px 7px !important;
+    font-size:11px !important;
+    white-space:nowrap !important;
+  }
+  html body #atkResult .attack-row-send-hint {grid-column:1/-1 !important;margin:0 !important;text-align:left !important;font-size:9px !important}
+  html body #atkResult .attack-result-actions {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto !important;
+    gap:7px !important;
+    width:100% !important;
+  }
+  html body #atkResult .attack-result-actions button {
+    min-width:0 !important;
+    max-width:100% !important;
+    min-height:40px !important;
+    white-space:normal !important;
+    font-size:11px !important;
+  }
+}
+@media (max-width:390px) {
+  html body #atkResult table.attack-table tbody tr {padding:8px !important;gap:6px !important}
+  html body #atkResult table.attack-table tbody tr td {padding:6px 7px !important}
+}
+
+
+/* Preserved source style block 154 of 168. */
+
+/* V486 — Balanced desktop canvas: wider than the old 790px shell, without stretching edge-to-edge. */
+@media (min-width:761px) {
+  html body .wrap {
+    width:min(1180px,calc(100% - 48px)) !important;
+    max-width:1180px !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
+    padding-left:16px !important;
+    padding-right:16px !important;
+    box-sizing:border-box !important;
+  }
+
+  /* Keep the desktop task list inside the balanced content canvas. */
+  html body #atkResultCard,
+  html body #atkResult,
+  html body #atkResult .attack-table-wrap,
+  html body #atkResult table.attack-table {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    box-sizing:border-box !important;
+  }
+}
+
+
+/* Preserved source style block 155 of 168. */
+
+/* V486 — Larger desktop hit areas. Mobile sizing remains governed by existing mobile rules. */
+@media (min-width:761px) {
+  /* Main feature navigation: clearer labels and a more comfortable click target. */
+  html body .tool-tabs {
+    gap:9px !important;
+    margin-top:16px !important;
+    margin-bottom:12px !important;
+  }
+  html body .tool-tabs .tool-tab {
+    min-height:52px !important;
+    height:auto !important;
+    padding:11px 12px !important;
+    font-size:13px !important;
+    line-height:1.25 !important;
+    font-weight:900 !important;
+    border-radius:11px !important;
+    white-space:normal !important;
+  }
+
+  /* Cloud control operations. */
+  html body #v288-cloud-bar > #v288-login-open,
+  html body #v288-cloud-bar > #v288-push,
+  html body #v288-cloud-bar > #v288-pull,
+  html body #v288-cloud-bar > #v288-logout,
+  html body #v288-cloud-bar > #v301-export-all {
+    min-height:43px !important;
+    height:auto !important;
+    padding:9px 15px !important;
+    font-size:13px !important;
+    line-height:1.25 !important;
+    font-weight:900 !important;
+    border-radius:10px !important;
+  }
+
+  html body #v288-cloud-bar > #v306-auto-sync-wrap {
+    min-height:36px !important;
+    padding:7px 10px !important;
+    font-size:12px !important;
+    gap:8px !important;
+    border-radius:9px !important;
+  }
+  html body #v288-cloud-bar > #v306-auto-sync-wrap input {
+    width:17px !important;
+    height:17px !important;
+  }
+
+  /* Dashboard refresh and overview-expansion controls. */
+  html body #ttCommandCenter button,
+  html body #ttCommandCenter .tt-refresh {
+    min-height:42px !important;
+    height:auto !important;
+    padding:8px 13px !important;
+    font-size:13px !important;
+    line-height:1.2 !important;
+    font-weight:900 !important;
+    border-radius:10px !important;
+  }
+
+  /* Keep small inline controls small where their compact footprint is intentional. */
+  html body button.npc-select-action,
+  html body .npc-select-action,
+  html body .inline-memory,
+  html body .tiny-btn,
+  html body .icon-button {
+    min-height:30px !important;
+    padding:5px 9px !important;
+    font-size:11px !important;
+  }
+}
+
+
+/* Preserved source style block 156 of 168. */
+
+/* V488：出兵倒數附上台灣日期，超過 24 小時改以「X天 HH:MM:SS」呈現。 */
+html body #atkResult .attack-send-countdown {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:2px !important;
+  white-space:nowrap !important;
+  line-height:1.15 !important;
+  font-variant-numeric:tabular-nums !important;
+}
+html body #atkResult .attack-countdown-date {
+  display:block !important;
+  color:#8fb8cc !important;
+  font-size:9px !important;
+  line-height:1.15 !important;
+  font-weight:800 !important;
+  letter-spacing:.2px !important;
+}
+html body #atkResult .attack-countdown-time {
+  display:block !important;
+  color:#ffdc91 !important;
+  font-size:13px !important;
+  line-height:1.2 !important;
+  font-weight:950 !important;
+  font-variant-numeric:tabular-nums !important;
+}
+html body #atkResult .attack-send-countdown.is-imminent .attack-countdown-time {
+  color:#ffad83 !important;
+}
+@media(max-width:760px) {
+  html body #atkResult .attack-countdown-date {font-size:9px !important}
+  html body #atkResult .attack-countdown-time {font-size:14px !important}
+}
+
+
+/* Preserved source style block 157 of 168. */
+
+/* V489：希望抵達時間增加日期欄位；日期與時間成對呈現。 */
+.attack-date-input-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(150px,46%);
+  align-items:center;
+  gap:10px;
+  margin-top:6px;
+  padding:6px 8px;
+  border:1px solid rgba(84,163,197,.28);
+  border-radius:8px;
+  background:rgba(8,27,43,.45);
+}
+.attack-date-input-row label{
+  color:#9ec9dc;
+  font-size:10px;
+  font-weight:850;
+  line-height:1.35;
+}
+.attack-date-input-row input[type="date"]{
+  width:100%;
+  min-width:0;
+  min-height:36px;
+  box-sizing:border-box;
+  padding:6px 8px;
+  border:1px solid #4a7892;
+  border-radius:7px;
+  background:#091a29;
+  color:var(--tt-raw-color-e7f6ff);
+  color-scheme:dark;
+  font-size:12px;
+  font-weight:800;
+}
+.attack-date-input-row input[type="date"]:disabled{
+  opacity:.45;
+}
+@media(max-width:600px){
+  .attack-date-input-row{
+    grid-template-columns:minmax(0,1fr);
+    gap:5px;
+    margin-top:5px;
+    padding:7px 8px;
+  }
+  .attack-date-input-row input[type="date"]{
+    min-height:40px;
+    font-size:13px;
+  }
+}
+body.light-mode .attack-date-input-row{
+  background:rgba(229,241,249,.65);
+  border-color:#c2d8e5;
+}
+body.light-mode .attack-date-input-row label{color:#416477}
+body.light-mode .attack-date-input-row input[type="date"]{
+  background:var(--tt-raw-color-fff);
+  border-color:#b1cad9;
+  color:#243d4f;
+  color-scheme:light;
+}
+
+
+/* Preserved source style block 158 of 168. */
+
+#atkResult .attack-wave-fake-count-row{
+  display:grid;
+  grid-template-columns:minmax(160px,.72fr) minmax(0,1.28fr);
+  align-items:center;
+  gap:10px;
+  margin-top:8px;
+  padding:9px;
+  border:1px solid rgba(87,174,207,.48);
+  border-radius:10px;
+  background:linear-gradient(145deg,rgba(16,49,72,.84),rgba(8,28,44,.94));
+}
+#atkResult .attack-wave-fake-count-field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  color:#d4efff;
+  font-size:11px;
+  font-weight:900;
+}
+#atkResult .attack-wave-fake-count-field input{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  box-sizing:border-box;
+  padding:8px 10px;
+  border:1px solid #65b5d5;
+  border-radius:8px;
+  background:var(--tt-raw-color-081827);
+  color:var(--tt-raw-color-f0fbff);
+  font-size:18px;
+  font-weight:950;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+#atkResult .attack-wave-fake-count-hint{
+  color:#9bc3d7;
+  font-size:10px;
+  line-height:1.5;
+}
+@media(max-width:600px){
+  #atkResult .attack-wave-fake-count-row{
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+    padding:8px;
+  }
+  #atkResult .attack-wave-fake-count-field{font-size:10px}
+  #atkResult .attack-wave-fake-count-field input{min-height:44px}
+}
+
+
+/* Preserved source style block 159 of 168. */
+
+#atkResult .attack-wave-fake-count-row{
+  grid-template-columns:minmax(190px,.72fr) minmax(0,1.28fr) !important;
+}
+#atkResult .attack-wave-fake-count-field input{
+  text-align:center !important;
+  letter-spacing:.4px !important;
+}
+@media(max-width:600px){
+  #atkResult .attack-wave-fake-count-row{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+
+
+/* Preserved source style block 160 of 168. */
+
+/* V493: replace damaged embedded Travian PNGs with clean, legible resource symbols. */
+.res-icon-emoji{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:42px !important;
+  height:42px !important;
+  margin-right:7px !important;
+  font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif !important;
+  font-size:34px !important;
+  line-height:1 !important;
+  vertical-align:middle !important;
+  object-fit:contain !important;
+  filter:none !important;
+  image-rendering:auto !important;
+}
+
+
+/* Preserved source style block 161 of 168. */
+
+html body #fakeWavePage, html body .tool-page#fakeWavePage {
+  display:none !important; visibility:hidden !important; width:0 !important;
+  height:0 !important; min-height:0 !important; overflow:hidden !important;
+  pointer-events:none !important;
+}
+#fakeWavePage .legacy-wave-engine-bridge {display:none !important}
+
+
+/* Preserved source style block 162 of 168. */
+
+/* V494：戰況總覽與雲端同步獨立成首頁快捷卡，不再夾在雲端控制中心內。 */
+.v494-feature-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+  width:100%!important;
+  margin:14px 0 12px!important;
+}
+.v494-feature-card{
+  appearance:none!important;
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-width:0!important;
+  min-height:94px!important;
+  padding:13px 12px!important;
+  overflow:hidden!important;
+  border-radius:19px!important;
+  text-align:left!important;
+  cursor:pointer!important;
+  color:#f3f7fb!important;
+  background:
+    radial-gradient(ellipse at 50% 110%,rgba(41,167,222,.25),transparent 65%),
+    linear-gradient(145deg,#12344b 0%,#0b1c2c 65%,#10283a 100%)!important;
+  border:1.5px solid rgba(63,205,244,.82)!important;
+  box-shadow:0 0 0 1px rgba(33,166,215,.15),0 0 19px rgba(31,181,231,.18),inset 0 1px 0 rgba(220,248,255,.16)!important;
+}
+.v494-cloud-card{
+  background:
+    radial-gradient(ellipse at 50% 110%,rgba(201,160,82,.25),transparent 65%),
+    linear-gradient(145deg,#393326 0%,#211f1b 65%,var(--tt-raw-color-30291f) 100%)!important;
+  border-color:rgba(222,185,112,.9)!important;
+  box-shadow:0 0 0 1px rgba(222,185,112,.12),0 0 18px rgba(205,157,70,.15),inset 0 1px 0 rgba(255,244,216,.16)!important;
+}
+.v494-feature-icon{flex:0 0 auto;font-size:27px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+.v494-feature-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.v494-feature-copy strong{font-size:16px!important;font-weight:950!important;line-height:1.2!important;white-space:nowrap}
+.v494-feature-copy small{font-size:8px!important;letter-spacing:1px!important;color:#a9dff4!important;white-space:nowrap}
+.v494-cloud-card .v494-feature-copy small{color:#e5c98d!important}
+.v494-feature-arrow{
+  display:flex;flex:0 0 27px;width:27px;height:27px;align-items:center;justify-content:center;
+  border-radius:50%;border:1px solid #55d8fa;color:#8beaff;font-size:25px;line-height:1;
+  box-shadow:0 0 11px rgba(65,203,245,.28)
+}
+.v494-cloud-card .v494-feature-arrow{border-color:#e5c47c;color:#f2d99e;box-shadow:0 0 11px rgba(215,174,91,.25)}
+.v494-feature-card:active{transform:translateY(1px);filter:brightness(1.12)}
+#ttCommandCenter{display:none!important;margin:0 0 14px!important}
+#ttCommandCenter.v494-open{display:block!important}
+#ttCommandCenter.v494-open .tt-command-head{margin-bottom:10px}
+#v288-cloud-bar{display:none!important;margin-top:12px!important}
+#v288-cloud-bar.v495-open{display:block!important}
+@media(max-width:380px){
+  .v494-feature-grid{gap:8px!important}
+  .v494-feature-card{min-height:82px!important;padding:10px 8px!important;gap:7px!important;border-radius:15px!important}
+  .v494-feature-icon{font-size:22px}
+  .v494-feature-copy strong{font-size:14px!important}
+  .v494-feature-copy small{font-size:7px!important;letter-spacing:.5px!important}
+  .v494-feature-arrow{width:23px;height:23px;flex-basis:23px;font-size:21px}
+}
+
+
+/* Preserved source style block 163 of 168. */
+
+/* V496：工具功能列獨立於雲端面板之外，雲端收合時仍保持顯示。 */
+#v288-cloud-bar + .tool-tabs,
+#v288-cloud-bar + .tool-tabs + .tool-tabs-hint,
+.tool-tabs{
+  position:relative;
+}
+
+
+/* Preserved source style block 164 of 168. */
+
+/* V500 — Scheme-specific accents: keep the shared Cybernetic navy shell,
+   then use restrained blue / teal / indigo to distinguish the three tactics.
+   Presentation only: no calculation, ranking, dispatch or storage logic changes. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-1 {
+  --plan-accent:#55baf0;
+  --plan-accent-soft:rgba(85,186,240,.22);
+  background-color:var(--tt-raw-color-0b1d30) !important;
+  background-image:linear-gradient(145deg,#15364f 0%,#10283d 48%,#091b2c 100%) !important;
+  border:1px solid rgba(85,186,240,.78) !important;
+  border-left:3px solid #55baf0 !important;
+  box-shadow:inset 0 1px 0 rgba(212,244,255,.08),0 0 13px rgba(61,168,222,.10),0 5px 15px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-2 {
+  --plan-accent:#52d5c8;
+  --plan-accent-soft:rgba(82,213,200,.20);
+  background-color:var(--tt-raw-color-0b1d30) !important;
+  background-image:linear-gradient(145deg,#143b40 0%,#102c35 48%,#091b2b 100%) !important;
+  border:1px solid rgba(82,213,200,.78) !important;
+  border-left:3px solid #52d5c8 !important;
+  box-shadow:inset 0 1px 0 rgba(210,255,248,.07),0 0 13px rgba(54,190,179,.10),0 5px 15px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-3 {
+  --plan-accent:#9aa8f5;
+  --plan-accent-soft:rgba(154,168,245,.20);
+  background-color:var(--tt-raw-color-0b1d30) !important;
+  background-image:linear-gradient(145deg,#202e4b 0%,#16243d 48%,#0a1b2d 100%) !important;
+  border:1px solid rgba(154,168,245,.76) !important;
+  border-left:3px solid #9aa8f5 !important;
+  box-shadow:inset 0 1px 0 rgba(231,235,255,.07),0 0 13px rgba(126,143,225,.10),0 5px 15px rgba(0,0,0,.24) !important;
+}
+
+/* Metric tiles inherit the hue of their own scheme, while all text remains legible. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-1 .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-1 .oasis-stat-total {
+  background:linear-gradient(145deg,#173b55 0%,var(--tt-raw-color-102b41) 100%) !important;
+  border:1px solid rgba(85,186,240,.45) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-2 .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-2 .oasis-stat-total {
+  background:linear-gradient(145deg,#174047 0%,#102d36 100%) !important;
+  border:1px solid rgba(82,213,200,.43) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasis-plan-stat,
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasis-stat-total {
+  background:linear-gradient(145deg,#263555 0%,#17263f 100%) !important;
+  border:1px solid rgba(154,168,245,.42) !important;
+}
+
+/* Dispatch buttons carry the same accent as their card; dimensions and actions stay intact. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-1 .oasis-send-link {
+  background:linear-gradient(180deg,#3199c7 0%,#216e99 58%,#164b70 100%) !important;
+  border:1px solid #70d0f8 !important;
+  box-shadow:inset 0 1px 0 rgba(235,250,255,.18),0 0 9px rgba(71,178,226,.12) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-2 .oasis-send-link {
+  background:linear-gradient(180deg,#2baea6 0%,#1d817e 58%,#145957 100%) !important;
+  border:1px solid #73e6dc !important;
+  box-shadow:inset 0 1px 0 rgba(235,255,250,.18),0 0 9px rgba(64,205,192,.12) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasis-send-link {
+  background:linear-gradient(180deg,#7788ca 0%,#53649d 58%,#374876 100%) !important;
+  border:1px solid #b0bcff !important;
+  box-shadow:inset 0 1px 0 rgba(245,246,255,.17),0 0 9px rgba(134,150,230,.12) !important;
+}
+
+/* Keep the net-return indicator consistent across plans: cyan means positive return. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net {
+  background:linear-gradient(105deg,var(--tt-raw-color-123c55) 0%,var(--tt-raw-color-102b43) 100%) !important;
+  border-color:rgba(87,195,226,.72) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plans-grid .oasis-plan-net .v {
+  color:var(--tt-raw-color-7fe5ff) !important;
+}
+
+/* Subtle unit watermark tint — recognizable but never brighter than the card title. */
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-1 .oasis-plan-unit-art img {
+  filter:sepia(.16) saturate(1.25) hue-rotate(155deg) brightness(1.18) drop-shadow(0 3px 5px rgba(0,0,0,.38)) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-2 .oasis-plan-unit-art img {
+  filter:sepia(.20) saturate(1.30) hue-rotate(115deg) brightness(1.16) drop-shadow(0 3px 5px rgba(0,0,0,.38)) !important;
+}
+html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasis-plan-unit-art img {
+  filter:sepia(.12) saturate(1.25) hue-rotate(205deg) brightness(1.18) drop-shadow(0 3px 5px rgba(0,0,0,.38)) !important;
+}
+
+
+/* Preserved source style block 165 of 168. */
+
+#npcPage .resource-center-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px;padding:8px;border:1px solid rgba(87,174,215,.42);border-radius:14px;background:linear-gradient(145deg,var(--tt-raw-color-0b1b2b),#10283c);box-shadow:inset 0 1px 0 rgba(220,245,255,.05),0 8px 22px rgba(0,0,0,.18)}
+#npcPage .resource-mode-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:58px;padding:10px 12px;border:1px solid rgba(78,143,178,.38);border-radius:11px;background:linear-gradient(145deg,#10243a,var(--tt-raw-color-0b1b2b));color:#dcecf7;text-align:left;cursor:pointer;transition:.18s ease}
+#npcPage .resource-mode-btn b{display:block;font-size:13px;font-weight:900;line-height:1.35}
+#npcPage .resource-mode-btn small{display:block;margin-top:3px;color:#85abc2;font-size:10px;letter-spacing:.2px}
+#npcPage .resource-mode-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:9px;background:rgba(70,177,221,.12);border:1px solid rgba(89,193,231,.28);color:var(--tt-raw-color-65e7ff);font-size:21px;font-weight:900}
+#npcPage .resource-mode-btn.active{border-color:#55c8eb;background:linear-gradient(145deg,#17445f,#102d45);box-shadow:inset 0 0 0 1px rgba(112,225,255,.12),0 0 15px rgba(63,184,223,.14)}
+#npcPage .resource-mode-btn.active small{color:#b6eaff}
+#npcPage .npc-goal-card{border-color:rgba(83,174,215,.58)!important;background:linear-gradient(145deg,rgba(13,31,48,.98),rgba(9,22,35,.98))!important}
+#npcPage .npc-goal-grid{display:grid;grid-template-columns:1fr;gap:9px}
+#npcPage .npc-goal-settings{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#npcPage .npc-goal-settings[hidden]{display:none!important}
+#npcPage .npc-goal-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--tt-raw-color-a9c9dc);font-size:11px;font-weight:800}
+#npcPage .npc-goal-field select,#npcPage .npc-goal-field input{width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid rgba(86,171,209,.48);border-radius:9px;background:#0b1d2d;color:#edf8ff;font-size:13px;font-weight:750}
+#npcPage .npc-goal-hint{margin-top:9px;padding:8px 10px;border-left:2px solid #50c7e8;border-radius:0 8px 8px 0;background:rgba(49,142,184,.10);color:#9bbfd4;font-size:11px;line-height:1.55}
+#npcPage .npc-goal-summary{margin:10px 0;padding:9px 11px;border:1px solid rgba(82,190,223,.35);border-radius:9px;background:rgba(47,139,176,.10);color:#b9ddec;font-size:12px;line-height:1.55}
+#npcPage .npc-transfer-button{width:100%;margin-top:8px;min-height:44px;border:1px solid #61d8f1;border-radius:10px;background:linear-gradient(180deg,#197ca3,#105272);color:#f3fcff;font-weight:900;box-shadow:0 0 13px rgba(73,195,229,.12)}
+#npcPage .npc-transfer-button:active{transform:translateY(1px)}
+#npcPage .resource-training-panel{min-width:0}
+#npcPage .npc-import-note{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(82,201,190,.42);border-radius:10px;background:rgba(37,151,139,.10);color:#b9eee7;font-size:12px;line-height:1.6}
+@media(max-width:560px){
+ #npcPage .resource-center-switch{gap:6px;padding:6px}
+ #npcPage .resource-mode-btn{gap:7px;padding:9px 8px;min-height:60px}
+ #npcPage .resource-mode-btn b{font-size:11px}
+ #npcPage .resource-mode-btn small{font-size:9px}
+ #npcPage .resource-mode-icon{flex-basis:29px;width:29px;height:29px;font-size:18px}
+ #npcPage .npc-goal-settings{grid-template-columns:1fr}
+}
+body.light-mode #npcPage .resource-center-switch{background:linear-gradient(145deg,#eef7fc,#e4f0f8);border-color:#bfd8e8}
+body.light-mode #npcPage .resource-mode-btn{background:linear-gradient(145deg,var(--tt-raw-color-fff),#edf6fb);color:#21445b;border-color:#bfd6e5}
+body.light-mode #npcPage .resource-mode-btn small{color:#66869b}
+body.light-mode #npcPage .resource-mode-btn.active{background:linear-gradient(145deg,#d9f3fc,#c5eafa);border-color:#4eafcf}
+body.light-mode #npcPage .npc-goal-card{background:linear-gradient(145deg,var(--tt-raw-color-f7fbfe),var(--tt-raw-color-edf5fa))!important}
+body.light-mode #npcPage .npc-goal-field{color:#496a80}
+body.light-mode #npcPage .npc-goal-field select,body.light-mode #npcPage .npc-goal-field input{background:var(--tt-raw-color-fff);color:#18384e;border-color:#b9d3e2}
+body.light-mode #npcPage .npc-goal-hint{color:#4e7187;background:#e8f5fb}
+body.light-mode #npcPage .npc-goal-summary{color:#315a70;background:#eaf7fb}
+body.light-mode #npcPage .npc-import-note{color:#28665e;background:#e9f8f4}
+
+
+/* Preserved source style block 166 of 168. */
+
+/* V523: refined Middle-earth resource icon family; shared SVG assets across NPC and training stock. */
+html body .tt-resource-glyph{
+  display:inline-block!important;width:32px!important;height:32px!important;
+  flex:0 0 32px!important;vertical-align:middle!important;overflow:visible!important;
+  filter:drop-shadow(0 0 4px rgba(193,157,91,.24)) drop-shadow(0 1px 1px rgba(0,0,0,.52))!important;
+}
+html body .resource-field .tt-resource-glyph{margin-right:2px!important}
+html body:not(.light-mode) .train-stock-field > span{
+  display:flex!important;align-items:center!important;gap:7px!important;
+  min-height:24px!important;line-height:1.2!important;
+}
+html body .train-stock-field .tt-resource-glyph{
+  width:21px!important;height:21px!important;flex:0 0 21px!important;
+  filter:drop-shadow(0 0 3px rgba(193,157,91,.2)) drop-shadow(0 1px 1px rgba(0,0,0,.5))!important;
+}
+body.light-mode .tt-resource-glyph{filter:drop-shadow(0 1px 2px rgba(20,45,65,.15))!important}
+body.light-mode .resource-field .tt-resource-glyph{width:32px;height:32px}
+
+
+/* Preserved source style block 167 of 168. */
+
+/* V503：玩家人口總表中的名稱是站內跳轉，不會開啟外部網頁。 */
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump{
+  appearance:none!important;-webkit-appearance:none!important;
+  display:inline-flex!important;align-items:center!important;gap:4px!important;
+  max-width:100%!important;padding:2px 0!important;margin:0!important;
+  border:0!important;border-radius:4px!important;background:transparent!important;
+  color:#a9e5ff!important;font:inherit!important;font-weight:850!important;
+  text-align:left!important;white-space:nowrap!important;cursor:pointer!important;
+  box-shadow:none!important;text-decoration:none!important;
+  transition:color .16s ease,text-shadow .16s ease!important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump span{
+  color:var(--tt-raw-color-65e7ff)!important;font-size:11px!important;opacity:.72!important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:hover{
+  color:#e8f9ff!important;text-decoration:underline!important;
+  text-underline-offset:3px!important;text-shadow:0 0 10px rgba(101,231,255,.42)!important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:focus-visible{
+  outline:2px solid var(--tt-raw-color-65e7ff)!important;outline-offset:3px!important;
+}
+html body #enemyPage .enemy-village-jump-target{scroll-margin-top:18px!important;}
+html body:not(.light-mode) #enemyPage .enemy-village-jump-target.enemy-jump-highlight{
+  border-color:var(--tt-raw-color-65e7ff)!important;
+  box-shadow:0 0 0 2px rgba(101,231,255,.34),0 0 22px rgba(45,185,230,.28)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump{transition:none!important;}
+}
+
+
+/* Preserved source style block 168 of 168. */
+
+/* V508 · 兵力訓練計算器：更緊湊的輸入、模板空狀態與主要操作層級。 */
+#trainingPage #trainRows{display:grid;gap:8px}
+#trainingPage .train-unit-card{padding:10px 11px;margin-top:0;border-radius:12px}
+#trainingPage .train-grid{gap:10px}
+#trainingPage .train-field label{margin-bottom:5px;font-size:11px;letter-spacing:.02em}
+#trainingPage .train-field select,
+#trainingPage .train-field input{min-height:42px;border-radius:9px}
+#trainingPage .train-qty-presets{gap:5px;margin-top:6px}
+#trainingPage .train-qty-preset{min-height:32px!important;height:32px!important;padding:4px 10px!important;font-size:11px!important}
+#trainingPage .train-remove{min-height:38px!important;padding:7px 10px!important;border-radius:9px!important;font-size:11px!important;white-space:nowrap}
+#trainingPage .train-stock-panel{padding:12px 13px;margin:10px 0;border-radius:13px}
+#trainingPage .train-stock-hint{margin-top:8px;font-size:10px;line-height:1.45}
+#trainingPage .train-template-panel{padding:10px 12px;margin:9px 0 8px;border-radius:12px}
+#trainingPage .train-template-save{gap:8px}
+#trainingPage .train-template-empty{display:flex;align-items:center;justify-content:center;min-height:38px;padding:7px 10px;line-height:1.45;border-radius:9px}
+#trainingPage .train-actions{display:grid;grid-template-columns:minmax(130px,.85fr) minmax(180px,1.15fr);gap:10px;margin-top:9px}
+#trainingPage .train-actions button{width:100%;min-width:0;min-height:48px;border-radius:11px;font-weight:900;letter-spacing:.02em}
+#trainingPage .train-actions .train-add-action{opacity:.92}
+html body:not(.light-mode) #trainingPage .train-actions .train-calc-action{
+  color:#281d0c!important;
+  background:linear-gradient(180deg,#f2d9a1 0%,#d4b174 54%,#a98750 100%)!important;
+  border:1px solid rgba(255,232,180,.72)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 5px 14px rgba(0,0,0,.25)!important;
+}
+#trainingPage .train-current-card{padding:13px}
+#trainingPage .train-current-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 11px;margin:0 0 10px;border-radius:10px;font-size:12px}
+#trainingPage .train-current-status b{font-size:12px;font-weight:900}
+#trainingPage .train-current-status span{font-size:10px;opacity:.82}
+#trainingPage .train-current-status.has-shortage{background:rgba(133,45,43,.18);border:1px solid rgba(220,105,95,.38);color:#ffb3a8}
+#trainingPage .train-current-status.all-covered{background:rgba(43,116,74,.16);border:1px solid rgba(98,183,126,.34);color:#b5e8c1}
+#trainingPage .train-current-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#trainingPage .train-current-resource{padding:11px;border-radius:11px;min-width:0}
+#trainingPage .train-resource-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:9px}
+#trainingPage .train-resource-top span{font-size:12px;font-weight:900;color:inherit}
+#trainingPage .train-resource-top em{font-size:9px;font-style:normal;font-weight:850;padding:3px 6px;border-radius:999px;white-space:nowrap}
+#trainingPage .train-current-resource.is-enough .train-resource-top em{background:rgba(66,157,94,.16);color:#a6e3b5}
+#trainingPage .train-current-resource.is-short .train-resource-top em{background:rgba(201,75,67,.17);color:var(--tt-raw-color-ffaaa0)}
+#trainingPage .train-resource-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#trainingPage .train-resource-stats div{min-width:0;padding:7px 8px;border-radius:8px;background:rgba(7,15,24,.22)}
+#trainingPage .train-resource-stats span{display:block;font-size:9px;opacity:.72;line-height:1.3}
+#trainingPage .train-resource-stats b{display:block;margin-top:3px;font-size:15px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#trainingPage .train-coverage-track{height:5px;margin-top:9px;overflow:hidden;border-radius:999px;background:rgba(137,157,173,.2)}
+#trainingPage .train-coverage-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4da7cf,#79d4dc)}
+#trainingPage .train-current-resource.is-short .train-coverage-track i{background:linear-gradient(90deg,#bd5b53,#e59b69)}
+#trainingPage .train-resource-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;font-size:10px}
+#trainingPage .train-resource-footer span{opacity:.75}
+#trainingPage .train-resource-footer strong{font-size:13px;font-weight:950;font-variant-numeric:tabular-nums}
+#trainingPage .train-current-resource.is-enough .train-resource-footer strong{color:#a6e3b5}
+#trainingPage .train-current-resource.is-short .train-resource-footer strong{color:var(--tt-raw-color-ffaaa0)}
+#trainingPage .train-current-grand{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;padding:10px 12px}
+#trainingPage .train-current-grand .train-grand-note{font-size:11px;font-weight:900}
+body.light-mode #trainingPage .train-current-status.has-shortage{color:#9d3029;background:#fff0ee;border-color:#e8b5ae}
+body.light-mode #trainingPage .train-current-status.all-covered{color:#216b37;background:#edf8ef;border-color:#b8ddc0}
+body.light-mode #trainingPage .train-resource-top em{background:rgba(0,0,0,.05)}
+body.light-mode #trainingPage .train-current-resource.is-enough .train-resource-top em,
+body.light-mode #trainingPage .train-current-resource.is-enough .train-resource-footer strong{color:var(--tt-raw-color-23743a)}
+body.light-mode #trainingPage .train-current-resource.is-short .train-resource-top em,
+body.light-mode #trainingPage .train-current-resource.is-short .train-resource-footer strong{color:#b43d35}
+body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48,.045)}
+@media(max-width:560px){
+  #trainingPage .train-actions{grid-template-columns:.85fr 1.15fr;gap:7px}
+  #trainingPage .train-actions button{min-height:44px;padding:8px 7px!important;font-size:12px!important}
+  #trainingPage .train-current-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #trainingPage .train-resource-stats{gap:5px}
+  #trainingPage .train-resource-stats div{padding:6px}
+  #trainingPage .train-resource-stats b{font-size:13px}
+}
+@media(max-width:360px){
+  #trainingPage .train-current-grid{grid-template-columns:1fr}
+  #trainingPage .train-actions{grid-template-columns:1fr 1.12fr}
+}
+
+
+

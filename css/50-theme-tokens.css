@@ -1,0 +1,959 @@
+/* Travian Toolkit V536 — SINGLE SOURCE OF TRUTH FOR THE PUNCH PALETTE.
+   Change global brand/surface colors only in this :root token block.
+   Page/component selectors live in 60-punch-theme-system.css.
+   Do not add new theme hex values to feature CSS or JavaScript.
+   Semantic status colors, chart series colors and national flags remain distinct. */
+:root {
+  color-scheme: dark;
+
+  /* Punch Memorial / Warm Forest palette */
+  --tt-theme-bg: #181512;
+  --tt-theme-bg-deep: #100d0b;
+  --tt-theme-surface: #28211d;
+  --tt-theme-surface-raised: #332822;
+  --tt-theme-surface-soft: #41322a;
+  --tt-theme-inset: #191411;
+  --tt-theme-input: #171310;
+  --tt-theme-border: rgba(211, 164, 126, .34);
+  --tt-theme-border-strong: rgba(229, 178, 137, .62);
+  --tt-theme-border-soft: rgba(193, 160, 137, .23);
+  --punch-line-soft: rgba(210, 157, 111, .24);
+  --tt-theme-accent: #d9a16e;
+  --tt-theme-accent-bright: #f0cda4;
+  --tt-theme-accent-deep: #996443;
+  --tt-theme-text: #f4ece2;
+  --tt-theme-muted: #c7b4a3;
+  --tt-theme-muted-strong: #ddcabb;
+  --tt-theme-steel: #b8a79a;
+  --tt-theme-steel-deep: #766257;
+  --tt-theme-crimson: #8f4939;
+  --tt-theme-crimson-bright: #c46b50;
+  --tt-theme-crimson-deep: #512b25;
+
+  /* Semantic states — keep readable and distinguishable from the theme accent. */
+  --tt-theme-success: #91bb96;
+  --tt-theme-warning: #e2bb78;
+  --tt-theme-danger: #e18b79;
+  --tt-theme-info: #d0b9a9;
+  --tt-theme-focus: #f0cda4;
+  --tt-theme-punch-orange: #df8247;
+  --tt-theme-punch-orange-soft: #efad76;
+  --tt-theme-punch-blossom: #d69b9f;
+  --tt-theme-punch-moss: #71835e;
+  --tt-theme-punch-moss-deep: #4b6044;
+  --tt-theme-punch-blossom-glow: rgba(214,155,159,.16);
+  --tt-theme-punch-parchment: #f2dfc9;
+  --tt-theme-punch-glow: rgba(223,130,71,.22);
+  --tt-theme-page-glow: rgba(170,103,62,.16);
+  --tt-theme-page-glow-secondary: rgba(121,91,65,.13);
+  --tt-theme-wrap-tint: rgba(47,35,27,.28);
+  --tt-theme-brand-bg: #30241d;
+  --tt-theme-brand-bg-deep: #1b1713;
+  --tt-theme-brand-bg-soft: #292019;
+  --tt-theme-brand-border: rgba(218,164,120,.56);
+  --tt-theme-brand-text: #fff0df;
+  --tt-theme-brand-muted: #d1bdab;
+  --tt-theme-brand-kicker: #edb487;
+  --tt-theme-brand-shadow: rgba(0,0,0,.34);
+  --tt-theme-memorial-bg: #30231b;
+  --tt-theme-memorial-bg-soft: #211914;
+  --tt-theme-memorial-shade-strong: rgba(30,22,17,.99);
+  --tt-theme-memorial-shade-mid: rgba(34,24,18,.94);
+  --tt-theme-memorial-shade-soft: rgba(34,24,18,.55);
+  --tt-theme-memorial-title: #fff0df;
+  --tt-theme-memorial-copy: #e0c9b4;
+  --tt-theme-ui-button-top: #5a4333;
+  --tt-theme-ui-button-bottom: #38291f;
+  --tt-theme-ui-button-secondary: #4a382d;
+  --tt-theme-ui-button-secondary-deep: #2b211b;
+  --tt-theme-ui-dispatch-mid: #954d3a;
+  --tt-theme-ui-dispatch-text: #fff4e9;
+  --tt-theme-ui-table-head: #49352a;
+  --tt-theme-accent-ink: #2a1a12;
+  --tt-theme-page-glow-bottom: rgba(97,78,58,.13);
+  --tt-theme-wrap-tint-secondary: rgba(22,17,14,.22);
+  --tt-theme-wrap-border: rgba(205,154,111,.13);
+  --tt-theme-brand-glow: rgba(214,132,77,.16);
+  --tt-theme-brand-inner-highlight: rgba(255,232,207,.07);
+  --tt-theme-brand-edge: rgba(226,176,134,.15);
+  --tt-theme-brand-chip: rgba(79,52,36,.36);
+  --tt-theme-brand-chip-border: rgba(220,171,132,.44);
+  --tt-theme-brand-version-border: rgba(255,225,192,.72);
+  --tt-theme-brand-emblem-text: #f4c79d;
+  --tt-theme-brand-emblem-ring: rgba(223,130,71,.06);
+  --tt-theme-brand-emblem-highlight: rgba(255,235,214,.14);
+  --tt-theme-brand-divider-blossom: rgba(214,155,159,.32);
+  --tt-theme-memorial-shadow-highlight: rgba(255,232,211,.07);
+  --tt-theme-memorial-shade-fade: rgba(30,22,17,.04);
+  --tt-theme-memorial-shade-fade-mobile: rgba(30,22,17,.12);
+  --tt-theme-memorial-kicker-shadow: rgba(0,0,0,.4);
+  --tt-theme-memorial-title-shadow: rgba(0,0,0,.38);
+  --tt-theme-memorial-copy-shadow: rgba(0,0,0,.42);
+  --tt-theme-command-inset: rgba(24,18,14,.55);
+  --tt-theme-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+  --tt-theme-shadow-soft: 0 5px 16px rgba(0, 0, 0, .20);
+
+  /* V528 full-site warm page surfaces and state-aware table treatments. */
+  --tt-theme-page-panel: #30251e;
+  --tt-theme-page-panel-raised: #3b2c22;
+  --tt-theme-page-panel-soft: #4a3528;
+  --tt-theme-page-inset: #1a1410;
+  --tt-theme-page-row-a: rgba(76, 51, 36, .46);
+  --tt-theme-page-row-b: rgba(40, 29, 22, .72);
+  --tt-theme-page-selected: rgba(210, 145, 83, .17);
+  --tt-theme-page-selected-edge: rgba(230, 174, 119, .9);
+  --tt-theme-page-glow-soft: rgba(218, 157, 105, .13);
+  --tt-theme-page-table-head: #503a2c;
+  --tt-theme-page-chip: rgba(112, 73, 45, .42);
+  --tt-theme-page-line: var(--tt-theme-border);
+  --tt-theme-page-line-strong: var(--tt-theme-border-strong);
+  --tt-theme-page-line-soft: var(--tt-theme-border-soft);
+  --tt-theme-page-text: var(--tt-theme-text);
+  --tt-theme-page-muted: var(--tt-theme-muted);
+  --tt-theme-page-accent: var(--tt-theme-accent);
+  --tt-theme-page-accent-bright: var(--tt-theme-accent-bright);
+
+  /* True/fake wave identities remain distinct but follow the same theme. */
+  --tt-theme-wave-true-bg: #8f4939;
+  --tt-theme-wave-true-top: #c46b50;
+  --tt-theme-wave-true-mid: #8f4939;
+  --tt-theme-wave-true-bottom: #512b25;
+  --tt-theme-wave-true-text: #fff4e9;
+  --tt-theme-wave-true-border: #d79a7d;
+  --tt-theme-wave-true-glow: rgba(196,107,80,.26);
+  --tt-theme-wave-fake-bg: #3b3029;
+  --tt-theme-wave-fake-top: #89786c;
+  --tt-theme-wave-fake-mid: #51443b;
+  --tt-theme-wave-fake-bottom: #2c241f;
+  --tt-theme-wave-fake-text: var(--tt-theme-text);
+  --tt-theme-wave-fake-border: var(--tt-theme-border-strong);
+  --tt-theme-wave-fake-glow: rgba(217,161,110,.16);
+
+  /* Backward-compatible aliases for historic feature palettes.
+     Existing feature selectors can keep their local variable names while
+     drawing from this one theme source. */
+  --me-gold: var(--tt-theme-accent);
+  --me-gold-light: var(--tt-theme-accent-bright);
+  --me-stone: var(--tt-theme-surface);
+  --me-stone-2: var(--tt-theme-surface-raised);
+  --me-ink: var(--tt-theme-bg);
+  --me-crimson: var(--tt-theme-crimson);
+  --me-crimson-light: var(--tt-theme-crimson-bright);
+
+  --elf-bg: var(--tt-theme-bg);
+  --elf-bg-deep: var(--tt-theme-bg-deep);
+  --elf-panel: var(--tt-theme-surface);
+  --elf-panel-2: var(--tt-theme-surface-raised);
+  --elf-panel-soft: var(--tt-theme-surface-soft);
+  --elf-gold: var(--tt-theme-accent);
+  --elf-gold-bright: var(--tt-theme-accent-bright);
+  --elf-mithril: var(--tt-theme-steel);
+  --elf-mithril-soft: var(--tt-theme-steel-deep);
+  --elf-text: var(--tt-theme-text);
+  --elf-muted: var(--tt-theme-muted);
+  --elf-green: var(--tt-theme-punch-moss);
+  --elf-green-bright: var(--tt-theme-success);
+  --elf-red: var(--tt-theme-crimson);
+  --elf-red-bright: var(--tt-theme-crimson-bright);
+
+  --me-forest-0: var(--tt-theme-bg-deep);
+  --me-forest-1: var(--tt-theme-bg);
+  --me-forest-2: var(--tt-theme-surface);
+  --me-forest-3: var(--tt-theme-surface-raised);
+  --me-forest-4: var(--tt-theme-surface-soft);
+  --me-mithril: var(--tt-theme-steel);
+  --me-mithril-soft: var(--tt-theme-border-soft);
+  --me-gold-hi: var(--tt-theme-accent-bright);
+  --me-ivory: var(--tt-theme-text);
+  --me-muted: var(--tt-theme-muted);
+  --me-emerald: var(--tt-theme-punch-moss);
+  --me-emerald-hi: var(--tt-theme-success);
+
+  --obsidian-bg: var(--tt-theme-bg);
+  --obsidian-panel: var(--tt-theme-surface);
+  --obsidian-panel-deep: var(--tt-theme-inset);
+  --obsidian-field: var(--tt-theme-input);
+  --champagne: var(--tt-theme-accent);
+  --champagne-bright: var(--tt-theme-accent-bright);
+  --champagne-muted: var(--tt-theme-accent-deep);
+  --champagne-line: var(--tt-theme-border);
+  --warm-text: var(--tt-theme-text);
+  --warm-muted: var(--tt-theme-muted);
+
+  --v321-bg: var(--tt-theme-bg);
+  --v321-panel: var(--tt-theme-surface);
+  --v321-panel-hi: var(--tt-theme-surface-raised);
+  --v321-inset: var(--tt-theme-inset);
+  --v321-line: var(--tt-theme-border);
+  --v321-line-strong: var(--tt-theme-border-strong);
+  --v321-gold: var(--tt-theme-accent);
+  --v321-gold-soft: var(--tt-theme-muted-strong);
+  --v321-text: var(--tt-theme-text);
+  --v321-muted: var(--tt-theme-muted);
+  --v321-blue-muted: var(--tt-theme-steel-deep);
+
+  --tt-obsidian: var(--tt-theme-bg);
+  --tt-graphite: var(--tt-theme-bg-deep);
+  --tt-panel: var(--tt-theme-surface);
+  --tt-panel-red: #251719;
+  --tt-crimson: var(--tt-theme-crimson);
+  --tt-crimson-bright: var(--tt-theme-crimson-bright);
+  --tt-crimson-edge: var(--tt-theme-crimson-deep);
+  --tt-gold: var(--tt-theme-accent);
+  --tt-gold-soft: var(--tt-theme-accent-deep);
+  --tt-text: var(--tt-theme-text);
+  --tt-muted: var(--tt-theme-muted);
+
+  --v335-bg: var(--tt-theme-bg);
+  --v335-panel: var(--tt-theme-surface);
+  --v335-panel-2: var(--tt-theme-surface-raised);
+  --v335-inset: var(--tt-theme-inset);
+  --v335-line: var(--tt-theme-border);
+  --v335-line-strong: var(--tt-theme-border-strong);
+  --v335-red: var(--tt-theme-crimson);
+  --v335-red-hi: var(--tt-theme-crimson-bright);
+  --v335-red-deep: var(--tt-theme-crimson-deep);
+  --v335-gold: var(--tt-theme-accent);
+  --v335-text: var(--tt-theme-text);
+  --v335-muted: var(--tt-theme-muted);
+
+  --dawho-ink: var(--tt-theme-bg);
+  --dawho-panel: var(--tt-theme-surface);
+  --dawho-panel-soft: var(--tt-theme-surface-soft);
+  --dawho-gold: var(--tt-theme-accent);
+  --dawho-gold-light: var(--tt-theme-accent-bright);
+  --dawho-gold-deep: var(--tt-theme-accent-deep);
+  --dawho-cream: var(--tt-theme-text);
+  --dawho-muted: var(--tt-theme-muted);
+  --dw-bg: var(--tt-theme-bg);
+  --dw-surface: var(--tt-theme-surface);
+  --dw-surface2: var(--tt-theme-surface-raised);
+  --dw-input: var(--tt-theme-input);
+  --dw-gold: var(--tt-theme-accent);
+  --dw-gold-hi: var(--tt-theme-accent-bright);
+  --dw-gold2: var(--tt-theme-accent-bright);
+  --dw-text: var(--tt-theme-text);
+  --dw-muted: var(--tt-theme-muted);
+  --dw-border: var(--tt-theme-border);
+  --dw-edge: var(--tt-theme-accent-deep);
+
+  --v393-bg: var(--tt-theme-bg);
+  --v393-panel: var(--tt-theme-surface);
+  --v393-panel2: var(--tt-theme-surface-raised);
+  --v393-inset: var(--tt-theme-inset);
+  --v393-line: var(--tt-theme-border);
+  --v393-line-strong: var(--tt-theme-border-strong);
+  --v393-gold: var(--tt-theme-accent);
+  --v393-gold-hi: var(--tt-theme-accent-bright);
+  --v393-text: var(--tt-theme-text);
+  --v393-muted: var(--tt-theme-muted);
+  --v393-red: var(--tt-theme-crimson);
+  --v393-red-hi: var(--tt-theme-crimson-bright);
+
+  --elf-night: var(--tt-theme-bg-deep);
+  --elf-deep: var(--tt-theme-bg);
+  --elf-line: var(--tt-theme-border);
+  --elf-silver: var(--tt-theme-steel);
+  --elf-gold-hi: var(--tt-theme-accent-bright);
+  --elf-green-hi: var(--tt-theme-success);
+  --elven-bg: var(--tt-theme-bg-deep);
+  --elven-bg2: var(--tt-theme-bg);
+  --elven-panel: var(--tt-theme-surface);
+  --elven-panel2: var(--tt-theme-surface-raised);
+  --elven-line: var(--tt-theme-border-strong);
+  --elven-line-soft: var(--tt-theme-border);
+  --elven-gold: var(--tt-theme-accent);
+  --elven-gold-soft: var(--tt-theme-accent-bright);
+  --elven-silver: var(--tt-theme-steel);
+  --elven-text: var(--tt-theme-text);
+  --elven-muted: var(--tt-theme-muted);
+  --elven-green: var(--tt-theme-punch-moss);
+  --elven-green2: var(--tt-theme-punch-moss-deep);
+  --elf-panel2: var(--tt-theme-surface-raised);
+  --elf-line: var(--tt-theme-border-strong);
+  --elf-line-soft: var(--tt-theme-border);
+  --elf-silver: var(--tt-theme-steel);
+  --elf-gold-hi: var(--tt-theme-accent-bright);
+  --elf-emerald: var(--tt-theme-punch-moss);
+  --elf-emerald-hi: var(--tt-theme-success);
+  --riv-forest: var(--tt-theme-bg);
+  --riv-forest-2: var(--tt-theme-surface);
+  --riv-forest-3: var(--tt-theme-surface-raised);
+  --riv-mithril: var(--tt-theme-steel);
+  --riv-mithril-soft: var(--tt-theme-border-soft);
+  --riv-gold: var(--tt-theme-accent);
+  --riv-ivory: var(--tt-theme-text);
+  --riv-muted: var(--tt-theme-muted);
+  --riv-emerald: var(--tt-theme-punch-moss);
+
+  /* Retain legacy feature hooks, but map all legacy components to the Punch memorial warm palette. */
+  --cy-bg: var(--tt-theme-bg-deep);
+  --cy-bg2: var(--tt-theme-bg);
+  --cy-panel: var(--tt-theme-surface);
+  --cy-panel2: var(--tt-theme-surface-raised);
+  --cy-panel3: var(--tt-theme-surface-soft);
+  --cy-line: var(--tt-theme-border);
+  --cy-line2: var(--tt-theme-border-strong);
+  --cy-cyan: var(--tt-theme-accent-bright);
+  --cy-blue: var(--tt-theme-accent-deep);
+  --cy-gold: var(--tt-theme-accent);
+  --cy-text: var(--tt-theme-text);
+  --cy-muted: var(--tt-theme-muted);
+  --cy-green: var(--tt-theme-success);
+  --cy-red: var(--tt-theme-danger);
+  --cy-border: var(--tt-theme-border);
+
+  /* Existing attack-plan palette aliases */
+  --plan-accent: var(--tt-theme-accent-bright);
+  --plan-border: var(--tt-theme-border-strong);
+  --plan-glow: rgba(201, 173, 112, .20);
+  --plan-stat-border: var(--tt-theme-border);
+  --plan-bg-a: var(--tt-theme-surface-raised);
+  --plan-bg-b: var(--tt-theme-inset);
+  --plan-stat-a: var(--tt-theme-surface);
+  --plan-stat-b: var(--tt-theme-inset);
+  --plan-button-a: #7d3036;
+  --plan-button-b: #4e2025;
+  --plan-title: var(--tt-theme-accent-bright);
+  --plan-label: var(--tt-theme-muted);
+  --plan-hover: var(--tt-theme-crimson-bright);
+  --plan-accent-soft: var(--tt-theme-punch-blossom-glow);
+
+  /* Unified legacy UI and cyber-style hooks. Keep legacy components on this palette. */
+  --ui-bg: var(--tt-theme-bg);
+  --ui-panel: var(--tt-theme-surface);
+  --ui-panel-2: var(--tt-theme-surface-raised);
+  --ui-panel-3: var(--tt-theme-surface-soft);
+  --ui-line: var(--tt-theme-border);
+  --ui-line-soft: var(--tt-theme-border-soft);
+  --ui-text: var(--tt-theme-text);
+  --ui-muted: var(--tt-theme-muted);
+  --ui-gold: var(--tt-theme-accent);
+  --ui-gold-hi: var(--tt-theme-accent-bright);
+  --ui-red: var(--tt-theme-crimson);
+  --ui-red-hi: var(--tt-theme-crimson-bright);
+  --tt-accent: var(--tt-theme-accent);
+  --tt-accent-strong: var(--tt-theme-accent-deep);
+  --tt-gold: var(--tt-theme-accent);
+  --elf-green: var(--tt-theme-punch-moss);
+  --me-emerald: var(--tt-theme-punch-moss);
+  --elven-green: var(--tt-theme-punch-moss);
+  --elf-emerald: var(--tt-theme-punch-moss);
+  --riv-emerald: var(--tt-theme-punch-moss);
+  --plan-accent: var(--tt-theme-punch-orange);
+  --plan-button-a: var(--tt-theme-crimson-bright);
+  --plan-button-b: var(--tt-theme-crimson-deep);
+  --plan-title: var(--tt-theme-brand-text);
+  --plan-label: var(--tt-theme-muted-strong);
+  --plan-glow: var(--tt-theme-punch-glow);
+  --plan-hover: var(--tt-theme-brand-inner-highlight);
+  --plan-accent-soft: var(--tt-theme-punch-blossom-glow);
+  /* V538 repeated historical color literals — transitional centralized aliases. These preserve existing rendering; gradually replace them with semantic --tt-theme-* roles. Do not add new raw literals elsewhere. */
+  --tt-raw-color-060d17: #060d17;
+  --tt-raw-color-081827: #081827;
+  --tt-raw-color-091522: #091522;
+  --tt-raw-color-091a2a: #091a2a;
+  --tt-raw-color-0a1929: #0a1929;
+  --tt-raw-color-0a1a2a: #0a1a2a;
+  --tt-raw-color-0a1a2b: #0a1a2b;
+  --tt-raw-color-0a1b2b: #0a1b2b;
+  --tt-raw-color-0a1b2c: #0a1b2c;
+  --tt-raw-color-0b1b2b: #0b1b2b;
+  --tt-raw-color-0b1b2d: #0b1b2d;
+  --tt-raw-color-0b1c2d: #0b1c2d;
+  --tt-raw-color-0b1d2e: #0b1d2e;
+  --tt-raw-color-0b1d30: #0b1d30;
+  --tt-raw-color-0b1e30: #0b1e30;
+  --tt-raw-color-0b2033: #0b2033;
+  --tt-raw-color-0c2033: #0c2033;
+  --tt-raw-color-0d151e: #0d151e;
+  --tt-raw-color-0d1b2b: #0d1b2b;
+  --tt-raw-color-0d263b: #0d263b;
+  --tt-raw-color-0f161e: #0f161e;
+  --tt-raw-color-10110f: #10110f;
+  --tt-raw-color-101113: #101113;
+  --tt-raw-color-101923: #101923;
+  --tt-raw-color-101a23: #101a23;
+  --tt-raw-color-101a25: #101a25;
+  --tt-raw-color-102219: #102219;
+  --tt-raw-color-10253a: #10253a;
+  --tt-raw-color-10263a: #10263a;
+  --tt-raw-color-10283d: #10283d;
+  --tt-raw-color-10283e: #10283e;
+  --tt-raw-color-102a40: #102a40;
+  --tt-raw-color-102b41: #102b41;
+  --tt-raw-color-102b42: #102b42;
+  --tt-raw-color-102b43: #102b43;
+  --tt-raw-color-111315: #111315;
+  --tt-raw-color-111a23: #111a23;
+  --tt-raw-color-111b25: #111b25;
+  --tt-raw-color-111c28: #111c28;
+  --tt-raw-color-120e0b: #120e0b;
+  --tt-raw-color-12283d: #12283d;
+  --tt-raw-color-122a40: #122a40;
+  --tt-raw-color-123c55: #123c55;
+  --tt-raw-color-12618e: #12618e;
+  --tt-raw-color-142b40: #142b40;
+  --tt-raw-color-151514: #151514;
+  --tt-raw-color-151719: #151719;
+  --tt-raw-color-151d26: #151d26;
+  --tt-raw-color-151f29: #151f29;
+  --tt-raw-color-164b6a: #164b6a;
+  --tt-raw-color-16794b: #16794b;
+  --tt-raw-color-17110d: #17110d;
+  --tt-raw-color-171613: #171613;
+  --tt-raw-color-171715: #171715;
+  --tt-raw-color-171717: #171717;
+  --tt-raw-color-171719: #171719;
+  --tt-raw-color-171817: #171817;
+  --tt-raw-color-17181a: #17181a;
+  --tt-raw-color-17191c: #17191c;
+  --tt-raw-color-172635: #172635;
+  --tt-raw-color-172c20: #172c20;
+  --tt-raw-color-172d21: #172d21;
+  --tt-raw-color-17364d: #17364d;
+  --tt-raw-color-17364e: #17364e;
+  --tt-raw-color-18191b: #18191b;
+  --tt-raw-color-183047: #183047;
+  --tt-raw-color-185b7e: #185b7e;
+  --tt-raw-color-191719: #191719;
+  --tt-raw-color-191917: #191917;
+  --tt-raw-color-191a18: #191a18;
+  --tt-raw-color-191a1c: #191a1c;
+  --tt-raw-color-191c1f: #191c1f;
+  --tt-raw-color-1a2733: #1a2733;
+  --tt-raw-color-1a2d3d: #1a2d3d;
+  --tt-raw-color-1b1410: #1b1410;
+  --tt-raw-color-1b1a17: #1b1a17;
+  --tt-raw-color-1b2632: #1b2632;
+  --tt-raw-color-1d1b1d: #1d1b1d;
+  --tt-raw-color-1d3828: #1d3828;
+  --tt-raw-color-1f6feb: #1f6feb;
+  --tt-raw-color-201a1c: #201a1c;
+  --tt-raw-color-202326: #202326;
+  --tt-raw-color-20252b: #20252b;
+  --tt-raw-color-203a29: #203a29;
+  --tt-raw-color-211711: #211711;
+  --tt-raw-color-211812: #211812;
+  --tt-raw-color-21191b: #21191b;
+  --tt-raw-color-211b12: #211b12;
+  --tt-raw-color-211b1d: #211b1d;
+  --tt-raw-color-211d19: #211d19;
+  --tt-raw-color-211e19: #211e19;
+  --tt-raw-color-211f1a: #211f1a;
+  --tt-raw-color-22211f: #22211f;
+  --tt-raw-color-23743a: #23743a;
+  --tt-raw-color-241811: #241811;
+  --tt-raw-color-242225: #242225;
+  --tt-raw-color-242321: #242321;
+  --tt-raw-color-25292d: #25292d;
+  --tt-raw-color-26231e: #26231e;
+  --tt-raw-color-281b14: #281b14;
+  --tt-raw-color-28a7d5: #28a7d5;
+  --tt-raw-color-29251f: #29251f;
+  --tt-raw-color-29261f: #29261f;
+  --tt-raw-color-292d30: #292d30;
+  --tt-raw-color-292d31: #292d31;
+  --tt-raw-color-29465e: #29465e;
+  --tt-raw-color-2b1e16: #2b1e16;
+  --tt-raw-color-2b261f: #2b261f;
+  --tt-raw-color-2b2925: #2b2925;
+  --tt-raw-color-2c2018: #2c2018;
+  --tt-raw-color-2c3947: #2c3947;
+  --tt-raw-color-302219: #302219;
+  --tt-raw-color-302326: #302326;
+  --tt-raw-color-30291f: #30291f;
+  --tt-raw-color-302d28: #302d28;
+  --tt-raw-color-30485d: #30485d;
+  --tt-raw-color-31513b: #31513b;
+  --tt-raw-color-315e79: #315e79;
+  --tt-raw-color-334455: #334455;
+  --tt-raw-color-34251c: #34251c;
+  --tt-raw-color-344054: #344054;
+  --tt-raw-color-344352: #344352;
+  --tt-raw-color-34495e: #34495e;
+  --tt-raw-color-344b5e: #344b5e;
+  --tt-raw-color-344e63: #344e63;
+  --tt-raw-color-35312a: #35312a;
+  --tt-raw-color-38271d: #38271d;
+  --tt-raw-color-38291f: var(--tt-theme-ui-button-bottom);
+  --tt-raw-color-38342e: #38342e;
+  --tt-raw-color-386b89: #386b89;
+  --tt-raw-color-3a291f: #3a291f;
+  --tt-raw-color-3a7898: #3a7898;
+  --tt-raw-color-3b2a20: #3b2a20;
+  --tt-raw-color-3d1b20: #3d1b20;
+  --tt-raw-color-403033: #403033;
+  --tt-raw-color-41627f: #41627f;
+  --tt-raw-color-482329: #482329;
+  --tt-raw-color-496653: #496653;
+  --tt-raw-color-496b56: #496b56;
+  --tt-raw-color-4a3325: #4a3325;
+  --tt-raw-color-4b936b: #4b936b;
+  --tt-raw-color-4bdfff: #4bdfff;
+  --tt-raw-color-4c3628: #4c3628;
+  --tt-raw-color-4f5963: #4f5963;
+  --tt-raw-color-51432d: #51432d;
+  --tt-raw-color-51483a: #51483a;
+  --tt-raw-color-523b2b: #523b2b;
+  --tt-raw-color-55765d: #55765d;
+  --tt-raw-color-58745c: #58745c;
+  --tt-raw-color-5e8065: #5e8065;
+  --tt-raw-color-604735: #604735;
+  --tt-raw-color-62e6a5: #62e6a5;
+  --tt-raw-color-65e7ff: #65e7ff;
+  --tt-raw-color-667085: #667085;
+  --tt-raw-color-66717d: #66717d;
+  --tt-raw-color-66856b: #66856b;
+  --tt-raw-color-6a737c: #6a737c;
+  --tt-raw-color-6d9273: #6d9273;
+  --tt-raw-color-72b895: #72b895;
+  --tt-raw-color-75464b: #75464b;
+  --tt-raw-color-79d8f4: #79d8f4;
+  --tt-raw-color-7beaff: #7beaff;
+  --tt-raw-color-7ee2a8: #7ee2a8;
+  --tt-raw-color-7f8d9c: #7f8d9c;
+  --tt-raw-color-7fe5ff: #7fe5ff;
+  --tt-raw-color-805056: #805056;
+  --tt-raw-color-806b49: #806b49;
+  --tt-raw-color-81383e: #81383e;
+  --tt-raw-color-8edcf3: #8edcf3;
+  --tt-raw-color-8f9baa: #8f9baa;
+  --tt-raw-color-8fa9bc: #8fa9bc;
+  --tt-raw-color-91a4b7: #91a4b7;
+  --tt-raw-color-9a6700: #9a6700;
+  --tt-raw-color-9aa7b5: #9aa7b5;
+  --tt-raw-color-9bbbd0: #9bbbd0;
+  --tt-raw-color-9fc9dc: #9fc9dc;
+  --tt-raw-color-a34b50: #a34b50;
+  --tt-raw-color-a6e0a9: #a6e0a9;
+  --tt-raw-color-a94343: #a94343;
+  --tt-raw-color-a9854e: #a9854e;
+  --tt-raw-color-a9c9dc: #a9c9dc;
+  --tt-raw-color-aab7c4: #aab7c4;
+  --tt-raw-color-b29359: #b29359;
+  --tt-raw-color-b42318: #b42318;
+  --tt-raw-color-b8aaa5: #b8aaa5;
+  --tt-raw-color-b8c4b5: #b8c4b5;
+  --tt-raw-color-b9afa1: #b9afa1;
+  --tt-raw-color-bd7774: #bd7774;
+  --tt-raw-color-c16b70: #c16b70;
+  --tt-raw-color-c5a36b: #c5a36b;
+  --tt-raw-color-c5a66b: #c5a66b;
+  --tt-raw-color-c65b64: #c65b64;
+  --tt-raw-color-c6a36b: #c6a36b;
+  --tt-raw-color-c7a461: #c7a461;
+  --tt-raw-color-c8efff: #c8efff;
+  --tt-raw-color-c9a66b: #c9a66b;
+  --tt-raw-color-c9ad70: #c9ad70;
+  --tt-raw-color-c9efff: #c9efff;
+  --tt-raw-color-cbd5e1: #cbd5e1;
+  --tt-raw-color-cbdce8: #cbdce8;
+  --tt-raw-color-cfd7df: #cfd7df;
+  --tt-raw-color-d0d7de: #d0d7de;
+  --tt-raw-color-d2b477: #d2b477;
+  --tt-raw-color-d5bd83: #d5bd83;
+  --tt-raw-color-d5dde5: #d5dde5;
+  --tt-raw-color-d8bd79: #d8bd79;
+  --tt-raw-color-d8f3ff: #d8f3ff;
+  --tt-raw-color-d9f3ff: #d9f3ff;
+  --tt-raw-color-d9f4ff: #d9f4ff;
+  --tt-raw-color-dbe5ef: #dbe5ef;
+  --tt-raw-color-dce4ec: #dce4ec;
+  --tt-raw-color-dce6ef: #dce6ef;
+  --tt-raw-color-dcecf6: #dcecf6;
+  --tt-raw-color-dfe5ea: #dfe5ea;
+  --tt-raw-color-e0c98f: #e0c98f;
+  --tt-raw-color-e1e7ec: #e1e7ec;
+  --tt-raw-color-e4f4ff: #e4f4ff;
+  --tt-raw-color-e4f5ff: #e4f5ff;
+  --tt-raw-color-e5e9ed: #e5e9ed;
+  --tt-raw-color-e5f4ff: #e5f4ff;
+  --tt-raw-color-e6edf3: #e6edf3;
+  --tt-raw-color-e6f5ff: #e6f5ff;
+  --tt-raw-color-e6f6ff: #e6f6ff;
+  --tt-raw-color-e7f3fc: #e7f3fc;
+  --tt-raw-color-e7f5ff: #e7f5ff;
+  --tt-raw-color-e7f6ff: #e7f6ff;
+  --tt-raw-color-e8d1a0: #e8d1a0;
+  --tt-raw-color-e8f5ff: #e8f5ff;
+  --tt-raw-color-e8f6ff: #e8f6ff;
+  --tt-raw-color-e8f7ff: #e8f7ff;
+  --tt-raw-color-e9dfcc: #e9dfcc;
+  --tt-raw-color-e9eef4: #e9eef4;
+  --tt-raw-color-e9faff: #e9faff;
+  --tt-raw-color-ead7a5: #ead7a5;
+  --tt-raw-color-eaf7ff: #eaf7ff;
+  --tt-raw-color-eaf8ff: #eaf8ff;
+  --tt-raw-color-edf5fa: #edf5fa;
+  --tt-raw-color-eee5d5: #eee5d5;
+  --tt-raw-color-eee6d8: #eee6d8;
+  --tt-raw-color-eee8e4: #eee8e4;
+  --tt-raw-color-eee9dc: #eee9dc;
+  --tt-raw-color-eee9e4: #eee9e4;
+  --tt-raw-color-eeeae3: #eeeae3;
+  --tt-raw-color-eef2f6: #eef2f6;
+  --tt-raw-color-eef6ff: #eef6ff;
+  --tt-raw-color-efbf88: #efbf88;
+  --tt-raw-color-effaff: #effaff;
+  --tt-raw-color-f0cda4: var(--tt-theme-accent-bright);
+  --tt-raw-color-f0dfcf: #f0dfcf;
+  --tt-raw-color-f0e4df: #f0e4df;
+  --tt-raw-color-f0e5df: #f0e5df;
+  --tt-raw-color-f0e9e5: #f0e9e5;
+  --tt-raw-color-f0eadb: #f0eadb;
+  --tt-raw-color-f0ecdf: #f0ecdf;
+  --tt-raw-color-f0f6fc: #f0f6fc;
+  --tt-raw-color-f0f9ff: #f0f9ff;
+  --tt-raw-color-f0fbff: #f0fbff;
+  --tt-raw-color-f1eadb: #f1eadb;
+  --tt-raw-color-f2e9e5: #f2e9e5;
+  --tt-raw-color-f2eddf: #f2eddf;
+  --tt-raw-color-f2fbff: #f2fbff;
+  --tt-raw-color-f3ebdd: #f3ebdd;
+  --tt-raw-color-f3fbff: #f3fbff;
+  --tt-raw-color-f4f7fa: #f4f7fa;
+  --tt-raw-color-f4f8fc: #f4f8fc;
+  --tt-raw-color-f5efeb: #f5efeb;
+  --tt-raw-color-f7fbfe: #f7fbfe;
+  --tt-raw-color-f8fafc: #f8fafc;
+  --tt-raw-color-fbfcfd: #fbfcfd;
+  --tt-raw-color-ff9b91: #ff9b91;
+  --tt-raw-color-ff9b9f: #ff9b9f;
+  --tt-raw-color-ffaaa0: #ffaaa0;
+  --tt-raw-color-ffd0d0: #ffd0d0;
+  --tt-raw-color-fff: #fff;
+  --tt-raw-color-fff0dc: #fff0dc;
+  --tt-raw-color-fff0df: var(--tt-theme-brand-text);
+  --tt-raw-color-fff0eb: #fff0eb;
+  --tt-raw-color-fff0f0: #fff0f0;
+  --tt-raw-color-fff1e4: #fff1e4;
+  --tt-raw-color-fff2ed: #fff2ed;
+  --tt-raw-color-fff7e6: #fff7e6;
+}
+
+html body:not(.light-mode) {
+  color: var(--tt-theme-text) !important;
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(201, 173, 112, .10), transparent 48%),
+    linear-gradient(180deg, var(--tt-theme-bg) 0%, var(--tt-theme-bg-deep) 100%) !important;
+}
+html body:not(.light-mode) :is(#app, main, .app-shell, .main-content, .wrap) {
+  color: var(--tt-theme-text) !important;
+}
+
+/* Common cards and resource panels */
+html body:not(.light-mode) :is(
+  .card, .panel, .tool-card, .tool-panel, .module-card, .section-card,
+  .dashboard-card, .feature-card, .content-card, .resource-field,
+  .tribe-select, .metric, .stat-card, .history-card, .record-card,
+  .train-unit-card, .train-stock-panel, .train-template-panel,
+  .enemy-card, .enemy-village-jump-target, .oasis-plan, .oasis-result-card,
+  .oasis-recommendation-v385
+) {
+  color: var(--tt-theme-text) !important;
+  border-color: var(--tt-theme-border) !important;
+  box-shadow: var(--tt-theme-shadow-soft) !important;
+}
+html body:not(.light-mode) :is(
+  .card, .panel, .tool-card, .tool-panel, .module-card, .section-card,
+  .dashboard-card, .feature-card, .content-card, .resource-field,
+  .tribe-select, .metric, .stat-card, .history-card, .record-card,
+  .train-unit-card, .train-stock-panel, .train-template-panel,
+  .enemy-card, .enemy-village-jump-target, .oasis-plan, .oasis-result-card
+) {
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-surface)) !important;
+}
+html body:not(.light-mode) :is(.metric, .enemy-metric, .train-resource-stats div, .oasis-rec-metric) {
+  background: var(--tt-theme-inset) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(.brand-hero, .oasis-recommendation-v385) {
+  border-color: var(--tt-theme-border-strong) !important;
+}
+
+/* Text, links and form controls */
+html body:not(.light-mode) :is(label, .small, .sub, .muted, .hint, .field-hint, .form-hint) {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) a,
+html body:not(.light-mode) .link,
+html body:not(.light-mode) :is(.brand-kicker, .brand-edition, .brand-credit, .title, .section-title) {
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) :is(
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select,
+  .paste-area, [contenteditable="true"]
+) {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg, var(--tt-theme-input), var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  caret-color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) :is(input, textarea, select):focus,
+html body:not(.light-mode) :is(input, textarea, select):focus-visible,
+html body:not(.light-mode) button:focus-visible {
+  outline-color: var(--tt-theme-focus) !important;
+  border-color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) input[type="checkbox"],
+html body:not(.light-mode) input[type="radio"] {
+  accent-color: var(--tt-theme-accent) !important;
+}
+
+/* Button hierarchy: neutral stone, gold primary, crimson dispatch/recommendation. */
+html body:not(.light-mode) button,
+html body:not(.light-mode) input[type="button"],
+html body:not(.light-mode) input[type="submit"],
+html body:not(.light-mode) .btn,
+html body:not(.light-mode) [role="button"] {
+  color: var(--tt-theme-text) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  background: linear-gradient(180deg, #3a3630 0%, #24211c 100%) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.10), 0 4px 12px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) :is(button, .btn, [role="button"]):hover {
+  border-color: var(--tt-theme-accent-bright) !important;
+  filter: brightness(1.08) !important;
+}
+html body:not(.light-mode) :is(button, .btn, [role="button"]):is(.primary, .primary-btn, .gold-button, [class*="calculate"], [class*="start"], [class*="submit"], [class*="confirm"]) {
+  color: #241d10 !important;
+  background: linear-gradient(180deg, var(--tt-theme-accent-bright) 0%, var(--tt-theme-accent) 58%, var(--tt-theme-accent-deep) 100%) !important;
+  border-color: var(--tt-theme-accent-bright) !important;
+  text-shadow: 0 1px rgba(255,255,255,.22) !important;
+}
+html body:not(.light-mode) :is(button, .btn, [role="button"]):is(.secondary, [class*="cancel"], [class*="reset"], [class*="clear"]) {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(180deg, #37332d, #211f1b) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(button, .btn, [role="button"]):is([class*="send"], [class*="dispatch"], [class*="recommend"], [class*="attack"]) {
+  color: #fff2e4 !important;
+  background: linear-gradient(180deg, #9b4549 0%, var(--tt-theme-crimson) 58%, var(--tt-theme-crimson-deep) 100%) !important;
+  border-color: #c78b79 !important;
+}
+html body:not(.light-mode) .tool-tab.active,
+html body:not(.light-mode) [aria-selected="true"] {
+  color: #241d10 !important;
+  background: linear-gradient(180deg, var(--tt-theme-accent-bright), var(--tt-theme-accent)) !important;
+  border-color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) button:disabled,
+html body:not(.light-mode) [role="button"][aria-disabled="true"] {
+  opacity: .52 !important;
+  filter: saturate(.45) !important;
+}
+
+/* Tables, separators, progress and status feedback */
+html body:not(.light-mode) :is(th, .table-head, .enemy-table th, .enemy-summary-table th) {
+  color: var(--tt-theme-accent-bright) !important;
+  background: var(--tt-theme-surface-soft) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(td, .enemy-table td, .enemy-summary-table td) {
+  color: var(--tt-theme-text) !important;
+  border-color: var(--tt-theme-border-soft) !important;
+}
+html body:not(.light-mode) :is(hr, .divider, .brand-divider) {
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(progress, .progress, .progress-track, .train-coverage-track) {
+  accent-color: var(--tt-theme-accent) !important;
+}
+html body:not(.light-mode) :is(.ok, .success, .is-success, [data-status="success"]) {
+  color: var(--tt-theme-success) !important;
+}
+html body:not(.light-mode) :is(.warning, .is-warning, [data-status="warning"]) {
+  color: var(--tt-theme-warning) !important;
+}
+html body:not(.light-mode) :is(.error, .danger, .is-danger, .is-short, [data-status="error"]) {
+  color: var(--tt-theme-danger) !important;
+}
+html body:not(.light-mode) :is(.info, .is-info, [data-status="info"]) {
+  color: var(--tt-theme-info) !important;
+}
+
+/* Plan panels keep a red action hierarchy while the rest follows stone and gold. */
+html body:not(.light-mode) :is(.attack-plan-card, .plan-card, .attack-wave-card, .attack-country-panel) {
+  color: var(--tt-theme-text) !important;
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-inset)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+html body:not(.light-mode) :is(.attack-plan-card, .plan-card, .attack-wave-card) :is(.plan-title, .attack-plan-title) {
+  color: var(--tt-theme-accent-bright) !important;
+}
+
+/* Decorative image assets, national flags and chart-specific data colors are intentionally not recolored. */
+
+/* Specificity bridge for legacy high-priority oasis and monitor accents.
+   These selectors intentionally follow the V499/V503 overrides so the old
+   cyber-blue component skin cannot bypass the central palette. */
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 {
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-inset)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  box-shadow: var(--tt-theme-shadow) !important;
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-result-title,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plan-head,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plan-title-text {
+  color: var(--tt-theme-accent-bright) !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,.35) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan {
+  --plan-accent: var(--tt-theme-accent);
+  --plan-border: var(--tt-theme-border-strong);
+  --plan-glow: rgba(201,173,112,.12);
+  --plan-stat-border: var(--tt-theme-border);
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-surface)) !important;
+  border: 1px solid var(--tt-theme-border-strong) !important;
+  border-radius: 13px !important;
+  box-shadow: inset 3px 0 0 var(--tt-theme-accent), var(--tt-theme-shadow-soft) !important;
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats > .oasis-plan-stat,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-stat-total {
+  background: linear-gradient(145deg, var(--tt-theme-inset), var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+  color: var(--tt-theme-text) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.035) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats .k,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net .label,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net .note {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-stats .v,
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-rec-value {
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-stat-total {
+  border-color: var(--tt-theme-border-strong) !important;
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-inset)) !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-stat-total .v,
+html body:not(.light-mode) #oasisPage .oasis-plan-net .v,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .value {
+  color: var(--tt-theme-success) !important;
+  text-shadow: none !important;
+}
+html body:not(.light-mode) div#oasisPage div#oasisTopResult
+  div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan
+  button.oasis-send-link:not(.oasis-rec-send) {
+  background: linear-gradient(180deg, #403b32, #24211c) !important;
+  background-color: var(--tt-theme-surface) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  color: var(--tt-theme-text) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.10), 0 3px 9px rgba(0,0,0,.22) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send,
+html body:not(.light-mode) #oasisPage .oasis-rec-send,
+html body:not(.light-mode) #oasisPage .oasis-recommend-send {
+  background: linear-gradient(180deg, #9b4549 0%, var(--tt-theme-crimson) 58%, var(--tt-theme-crimson-deep) 100%) !important;
+  border-color: var(--tt-theme-crimson-bright) !important;
+  color: #fff2e4 !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.28) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-rec-metric,
+html body:not(.light-mode) #oasisPage .metric {
+  background: linear-gradient(145deg, var(--tt-theme-inset), var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .k,
+html body:not(.light-mode) #oasisPage .oasis-rec-label,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .label,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .note {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .v,
+html body:not(.light-mode) #oasisPage .oasis-rec-value {
+  color: var(--tt-theme-text) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-rec-track {
+  background: rgba(201,173,112,.16) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-rec-track i {
+  background: linear-gradient(90deg, var(--tt-theme-accent-deep), var(--tt-theme-accent-bright)) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-net,
+html body:not(.light-mode) #oasisPage .oasis-rec-net {
+  background: linear-gradient(105deg, var(--tt-theme-surface-raised), var(--tt-theme-inset)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.04), var(--tt-theme-shadow-soft) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-net .v,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .value {
+  color: var(--tt-theme-success) !important;
+  text-shadow: none !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-net .label,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .label,
+html body:not(.light-mode) #oasisPage .oasis-rec-net .note {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-plan-badges .oasis-good,
+html body:not(.light-mode) #oasisPage .oasis-good {
+  background: rgba(130,189,145,.12) !important;
+  border-color: rgba(130,189,145,.38) !important;
+  color: var(--tt-theme-success) !important;
+}
+html body:not(.light-mode) #oasisPage .ocr-ok,
+html body:not(.light-mode) #oasisPage #oasisParseStatus .ocr-ok {
+  color: var(--tt-theme-success) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-section-caption {
+  background: linear-gradient(90deg, rgba(201,173,112,.14), rgba(21,21,19,.10)) !important;
+  border-color: var(--tt-theme-border) !important;
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #oasisPage .oasis-section-caption span {
+  color: var(--tt-theme-muted) !important;
+}
+html body:not(.light-mode) #npcPage .resource-mode-icon {
+  background: rgba(201,173,112,.12) !important;
+  border-color: var(--tt-theme-border) !important;
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump {
+  color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump span {
+  color: var(--tt-theme-accent) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:hover {
+  color: var(--tt-theme-text) !important;
+  text-shadow: 0 0 10px rgba(201,173,112,.24) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:focus-visible {
+  outline-color: var(--tt-theme-focus) !important;
+}
+html body:not(.light-mode) #enemyPage .enemy-village-jump-target.enemy-jump-highlight {
+  border-color: var(--tt-theme-accent-bright) !important;
+  box-shadow: 0 0 0 2px rgba(201,173,112,.25), var(--tt-theme-shadow-soft) !important;
+}
+html body:not(.light-mode) #trainingPage .train-actions .train-calc-action {
+  color: #241d10 !important;
+  background: linear-gradient(180deg, var(--tt-theme-accent-bright), var(--tt-theme-accent) 58%, var(--tt-theme-accent-deep)) !important;
+  border-color: var(--tt-theme-accent-bright) !important;
+}
+html body:not(.light-mode) #trainingPage .train-current-resource {
+  background: linear-gradient(145deg, var(--tt-theme-surface-raised), var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
+
+
