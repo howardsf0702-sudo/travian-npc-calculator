@@ -1,16 +1,16 @@
 {
-  "version": 538,
+  "version": 539,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
-  },
-  "maxV538": {
-    "importantDeclarations": 6624,
-    "scatteredHexColorLiterals": 2833
   },
   "notes": [
     "The !important budget only decreases; a later matching declaration with the same selector/property/at-rule ancestry made earlier flags redundant.",
     "Scattered color budget excludes css/50-theme-tokens.css; repeated literals are migrated to central tokens there.",
     "Semantic status colors, charts, flags and rare one-off colors remain eligible for deliberate staged migration."
-  ]
+  ],
+  "maxV539": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  }
 }

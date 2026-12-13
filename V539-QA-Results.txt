@@ -1,0 +1,45 @@
+
+> travian-toolkit@539.0.0 qa
+> node ./tools/qa/check-project.mjs
+
+
+Travian Toolkit — V539 Quality Assurance
+================================================
+
+RESULTS
+  PASS  Required project files present (15 checked)
+  PASS  Version metadata and HTML build markers agree (V539)
+  PASS  JavaScript syntax valid (21 files + 0 inline scripts)
+  PASS  CSS delimiter/structure checks passed (7 files)
+  PASS  !important debt within V539 budget (6627/6627; reduced from 6947)
+  PASS  Scattered color literals within V539 budget (2833/2833; recurring colors moved to central tokens)
+  PASS  Central color registry valid (281/281 transitional aliases; 1461 references)
+  PASS  No duplicate static HTML IDs (202 unique IDs)
+  PASS  HTML local references resolve (17 checked)
+  PASS  CSS assets resolve (8 URLs); CSS variables defined or have fallbacks (3146 references)
+  PASS  Critical JavaScript module load order preserved
+  PASS  Regression invariant: Oasis mixed-unit weight coefficients (40 / 150)
+  PASS  Regression invariant: Low-hero-reward TK cap (250)
+  PASS  Regression invariant: Oasis repeat-dispatch window (90 minutes)
+  PASS  Regression invariant: Enemy village monitor storage key/save path
+  PASS  Regression invariant: IndexedDB battle-report database/store
+  PASS  Regression invariant: Supabase sync table and explicit sync allowlist
+  PASS  Oasis battle report bundle valid (543 records)
+  PASS  Battle report IDs are present and unique
+  PASS  Central Punch theme system stylesheet linked
+  PASS  Central theme tokens load before component theme rules
+  PASS  Punch memorial hero asset present
+  PASS  Visual regression guard: NPC result tables: both odd/even TD cells have page-specific warm-theme rules
+  PASS  Visual regression guard: NPC recent history: item header and detail surfaces have explicit warm-theme rules
+  PASS  Visual regression guard: V538 baseline visual regression section remains present in the central theme system
+  PASS  Visual regression guard: NPC page parent shell and exposed spacing areas use warm page background tokens
+  INFO  JavaScript modules: 21; inline scripts: 0
+  INFO  CSS files: 7; !important declarations: 6627; scattered HEX literals: 2833; central token HEX values: 358
+  INFO  Static HTML IDs: 202; local HTML references: 17
+  INFO  Defined CSS variables: 608; variable references: 3146; CSS URLs: 8
+  WARN  Remaining !important technical debt: 6627; continue reducing only when cascade-safe.
+  WARN  Remaining rare/one-off hard-coded colors: 2833; migrate by semantic role in later passes.
+  WARN  manifest.webmanifest is intentionally preserved from the existing repository and is not included in the deployment bundle.
+
+26 passed · 3 warnings · 0 failures
+Quality gate passed. This is static QA; run the browser checklist before publishing major UI changes.

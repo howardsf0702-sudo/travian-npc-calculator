@@ -56,12 +56,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 538) fail(`Expected version.json version 538, found ${version.version}`);
-  if (!String(version.build || '').includes('css-debt-reduction')) fail('version.json build should identify the V538 CSS debt reduction');
+  if (version.version !== 539) fail(`Expected version.json version 539, found ${version.version}`);
+  if (!String(version.build || '').includes('npc-page-parent-surface')) fail('version.json build should identify the V539 NPC parent surface repair');
   const html = read('index.html');
-  if (!html.includes('content="538"') || !html.includes('V538')) fail('index.html version markers are not consistently set to V538');
-  if (!html.includes('60-punch-theme-system.css?v=538')) fail('Main Punch theme CSS cache-buster is not set to v=538');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V538)');
+  if (!html.includes('content="539"') || !html.includes('V539')) fail('index.html version markers are not consistently set to V539');
+  if (!html.includes('60-punch-theme-system.css?v=539')) fail('Main Punch theme CSS cache-buster is not set to v=539');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V539)');
 }
 
 function checkJavaScript() {
@@ -128,15 +128,15 @@ function checkCss() {
   info.push(`CSS files: ${cssFiles.length}; !important declarations: ${importantCount}; scattered HEX literals: ${scatteredHexCount}; central token HEX values: ${centralTokenHexCount}`);
 
   const debtBudget = JSON.parse(read('tools/qa/theme-debt-budget.json'));
-  if (importantCount > debtBudget.maxV538.importantDeclarations) {
-    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV538.importantDeclarations}`);
+  if (importantCount > debtBudget.maxV539.importantDeclarations) {
+    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV539.importantDeclarations}`);
   } else {
-    pass(`!important debt within V538 budget (${importantCount}/${debtBudget.maxV538.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
+    pass(`!important debt within V539 budget (${importantCount}/${debtBudget.maxV539.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
   }
-  if (scatteredHexCount > debtBudget.maxV538.scatteredHexColorLiterals) {
-    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV538.scatteredHexColorLiterals}`);
+  if (scatteredHexCount > debtBudget.maxV539.scatteredHexColorLiterals) {
+    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV539.scatteredHexColorLiterals}`);
   } else {
-    pass(`Scattered color literals within V538 budget (${scatteredHexCount}/${debtBudget.maxV538.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
+    pass(`Scattered color literals within V539 budget (${scatteredHexCount}/${debtBudget.maxV539.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
   }
 
   const tokenSource = read('css/50-theme-tokens.css');
@@ -284,7 +284,14 @@ function checkVisualRegressionHooks() {
     ],
     [
       theme.includes('NPC 計算結果表格與最近計算紀錄內層底色（V538 回歸驗收）'),
-      'V538 visual regression section is present in the central theme system'
+      'V538 baseline visual regression section remains present in the central theme system'
+    ],
+    [
+      theme.includes('NPC 父層背景與間距區域（V539）') &&
+      theme.includes('div#npcPage.tool-page') &&
+      theme.includes('var(--tt-theme-bg)') &&
+      theme.includes('var(--tt-theme-bg-deep)'),
+      'NPC page parent shell and exposed spacing areas use warm page background tokens'
     ]
   ];
   for (const [ok, label] of checks) {
@@ -306,7 +313,7 @@ function checkThemeAndVersionHooks() {
   else pass('Punch memorial hero asset present');
 }
 
-console.log('\nTravian Toolkit — V538 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V539 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

@@ -1,0 +1,13 @@
+Travian Toolkit V538
+CSS Debt Reduction Audit
+
+!important: 6,947 -> 6,624 (323 safe demotions)
+Scattered HEX literals: 4,294 -> 2,833 (1,461 usages centralized)
+Central aliases: 281 transitional color aliases
+CSS semantic comparison: 11,635 declarations, zero value/selector/property differences after variable expansion and HEX-case normalization
+JavaScript modules: 21 unchanged
+Assets: 23 unchanged
+Bundled oasis reports: 543 unchanged
+Static QA: 25 passed, 0 failed, 3 warnings
+
+See THEME-DEBT-REDUCTION-V538.md for details.

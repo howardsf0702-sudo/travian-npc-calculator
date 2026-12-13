@@ -3515,3 +3515,20 @@ html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card
 }
 
 
+
+
+/* ============================================================================
+   12 — NPC 父層背景與間距區域（V539）
+   ----------------------------------------------------------------------------
+   The remaining blue visible around the NPC history card is not part of the
+   history records. It is the #npcPage tool-page shell, which inherits a legacy
+   blue shared-panel fill from 30-responsive-and-surface-overrides.css.
+   Recolor only the NPC page shell and its exposed spacing areas with the warm
+   page background tokens. Child cards, history records, dimensions and spacing
+   remain unchanged.
+   ============================================================================ */
+html body:not(.light-mode) div#npcPage.tool-page {
+  background: linear-gradient(180deg, var(--tt-theme-bg) 0%, var(--tt-theme-bg-deep) 100%) !important;
+  border-color: var(--tt-theme-wrap-border) !important;
+  box-shadow: none !important;
+}

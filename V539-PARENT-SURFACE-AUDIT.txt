@@ -1,0 +1,10 @@
+Travian Toolkit V539 — Parent Surface Audit
+
+Confirmed legacy source:
+- `30-responsive-and-surface-overrides.css` groups `.tool-page` with blue shared-panel surfaces.
+- `#npcPage` is the NPC page's `.tool-page` parent, so the blue background remains visible in the gaps outside its warm child cards.
+
+Repair:
+- Added a final, higher-specificity rule in `60-punch-theme-system.css` targeting only `div#npcPage.tool-page`.
+- Uses `--tt-theme-bg`, `--tt-theme-bg-deep`, and `--tt-theme-wrap-border`.
+- Leaves children, spacing, sizing, and behavior untouched.
