@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="540"/>
+<meta name="tt-build-version" content="542"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V540｜Punch Memorial Edition · NPC History Nested Surface Fix｜HowardSN</title>
+<title>Travian Toolkit V542｜Punch Memorial Edition · NPC Resource Icon Mapping｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css"/>
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=540"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=542"/>
 
 
 
@@ -227,7 +227,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V540</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V542</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -383,6 +383,21 @@
 <option value="roman">羅馬人</option>
 </select>
 </div>
+</section>
+<section class="card npc-village-import" aria-labelledby="npcVillageImportTitle">
+  <div class="npc-village-import-head">
+    <div class="title" id="npcVillageImportTitle">📋 村莊資料快速貼上</div>
+    <span class="npc-village-import-tag">Travian Page Parser</span>
+  </div>
+  <div class="npc-village-import-hint">在 Travian 村莊頁面按 Ctrl+A、Ctrl+C，將整頁文字貼在這裡。系統會依頂端資源圖示順序辨識木材、泥磚、鐵與穀物存量，並帶入四個 NPC 資源欄；倉庫／穀倉容量不會當成存量。也會解析每小時產量、駐軍、玩家與村莊座標。</div>
+  <textarea id="npcVillagePaste" rows="5" spellcheck="false" aria-label="貼上 Travian 村莊頁面文字" placeholder="在這裡貼上 Travian 村莊頁面全文……"></textarea>
+  <div class="npc-village-import-actions">
+    <button type="button" id="npcVillagePasteClipboard">📋 從剪貼簿貼上</button>
+    <button type="button" class="secondary" id="npcVillageParseBtn">🔎 解析並帶入</button>
+    <button type="button" class="secondary" id="npcVillageClearBtn">清空</button>
+  </div>
+  <div id="npcVillageParseStatus" class="npc-village-import-status" role="status" aria-live="polite">貼上村莊頁全文後，按「解析並帶入」。系統會將資源圖示列中的木、泥、鐵、穀物存量帶入 NPC 資源欄；穀物存量會填入 NPC 米。</div>
+  <div id="npcVillageParsePreview" class="npc-village-import-preview" hidden></div>
 </section>
 <section class="card">
 <div class="title">② 目前資源</div>
@@ -821,7 +836,7 @@
 
 
 <script id="v501-resource-army-center-integration" src="./js/25-resource-army-center-integration.js"></script>
-
+<script id="v542-npc-village-paste-parser" src="./js/26-travian-village-paste-parser.js?v=542"></script>
 
 </body>
 </html>

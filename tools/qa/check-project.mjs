@@ -44,7 +44,7 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/26-travian-village-paste-parser.js',
     'data/oasis-battle-reports-v287.js', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
@@ -56,12 +56,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 540) fail(`Expected version.json version 540, found ${version.version}`);
-  if (!String(version.build || '').includes('npc-history-nested-surface')) fail('version.json build should identify the V540 NPC history nested-surface repair');
+  if (version.version !== 542) fail(`Expected version.json version 542, found ${version.version}`);
+  if (!String(version.build || '').includes('npc-village-resource-icon-mapping')) fail('version.json build should identify the V542 NPC resource icon mapping');
   const html = read('index.html');
-  if (!html.includes('content="540"') || !html.includes('V540')) fail('index.html version markers are not consistently set to V540');
-  if (!html.includes('60-punch-theme-system.css?v=540')) fail('Main Punch theme CSS cache-buster is not set to v=540');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V540)');
+  if (!html.includes('content="542"') || !html.includes('V542')) fail('index.html version markers are not consistently set to V542');
+  if (!html.includes('60-punch-theme-system.css?v=542')) fail('Main Punch theme CSS cache-buster is not set to v=542');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V542)');
 }
 
 function checkJavaScript() {
@@ -299,6 +299,12 @@ function checkVisualRegressionHooks() {
       theme.includes('> div.npc-history-list {') &&
       theme.includes('border: 1px solid var(--tt-theme-border) !important;'),
       'NPC history list and nested record borders override legacy blue styles on the actual DOM path'
+    ],
+    [
+      theme.includes('V541 — NPC village-page paste parser') &&
+      theme.includes('#npcPage .npc-village-import') &&
+      theme.includes('#npcPage #npcVillagePaste'),
+      'NPC village paste panel has responsive warm-theme styling'
     ]
   ];
   for (const [ok, label] of checks) {
@@ -320,7 +326,84 @@ function checkThemeAndVersionHooks() {
   else pass('Punch memorial hero asset present');
 }
 
-console.log('\nTravian Toolkit — V540 Quality Assurance\n' + '='.repeat(48));
+
+function checkVillagePasteParser() {
+  const html = read('index.html');
+  if (html.includes('id="npcVillagePaste"') && html.includes('id="npcVillageParseBtn"') && html.includes('26-travian-village-paste-parser.js?v=542')) pass('NPC page includes paste textarea, parse action and versioned parser script');
+  else fail('NPC page paste parser markup or script reference is missing');
+  const source = read('js/26-travian-village-paste-parser.js');
+  const elements = new Map();
+  const fakeDocument = { getElementById(id) {
+    if (!elements.has(id)) elements.set(id, { listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }, value: '', dispatchEvent() {}, focus() {} });
+    return elements.get(id);
+  }};
+  const context = { document: fakeDocument, window: {}, navigator: {}, Event: function(){}, setTimeout, console };
+  context.window = context;
+  try {
+    vm.runInNewContext(source, context, { filename: 'js/26-travian-village-paste-parser.js' });
+    const sample = `Privacy settings
+3
+2,131
+14
+240,000
+4,500
+3,422
+13,223
+245,000
+129,974
+4,794
+切換為代管的頭像
+英雄
+伺服器標準時間： 3:34:20 (UTC)
+建築物：
+取消穀倉 等級 60:00:18 小時 完成時間於 03:34
+來村部隊:
+37 援軍在 0:00:15 小時
+離村部隊:
+50 攻擊在 0:04:14 小時
+1 援軍在 0:02:43 小時
+每小時的產量：
+木材: 2100
+磚塊: 4375
+鋼鐵: 4200
+穀物: -40590
+軍隊：
+棍棒兵 4087 棍棒兵
+偵察兵 100 偵察兵
+條頓騎士 1636 條頓騎士
+弩炮 1 弩炮
+HowardSN
+Silicon Photonics
+人口： 1083
+忠誠度: 100%
+村莊群組
+Silicon Photonics
+(-59|83)`;
+    const parsed = context.__ttParseTravianVillageText(sample);
+    if (parsed.production.wood !== 2100 || parsed.production.clay !== 4375 || parsed.production.iron !== 4200 || parsed.production.crop !== -40590) fail('Village parser should extract all four hourly production values');
+    else pass('Village parser extracts four hourly production values');
+    if (parsed.troops.length !== 4 || parsed.troops[0]?.count !== 4087 || parsed.troops[2]?.count !== 1636) fail('Village parser should extract the supplied army counts');
+    else pass('Village parser extracts army counts from the supplied page text');
+    if (parsed.player !== 'HowardSN' || parsed.village !== 'Silicon Photonics' || parsed.population !== 1083 || parsed.coordinates !== '-59|83') fail('Village parser should identify player, active village, population and coordinates');
+    else pass('Village parser identifies player, village, population and coordinates');
+    if (parsed.stocks.wood !== 4500 || parsed.stocks.clay !== 3422 || parsed.stocks.iron !== 13223 || parsed.stocks.crop !== 129974) fail('Village parser should map the four top-bar resource icon values to wood, clay, iron and crop stock');
+    else pass('Village parser maps icon-only top-bar values to the four current resource stocks');
+    if (parsed.topBar?.warehouseCapacity !== 240000 || parsed.topBar?.granaryCapacity !== 245000 || parsed.topBar?.cropBarExtra !== 4794) fail('Village parser should keep warehouse/granary capacities and the extra crop icon value separate from stock');
+    else pass('Village parser separates storage capacities and extra crop icon value from resource stocks');
+    const labelled = context.__ttParseTravianVillageText('木材: 42,514\n泥磚: 43,463\n鐵: 42,716\n穀物: 99,000\n每小時的產量：\n木材: 2100\n軍隊：\n棍棒兵 1 棍棒兵');
+    if (labelled.stocks.wood !== 42514 || labelled.stocks.clay !== 43463 || labelled.stocks.iron !== 42716 || labelled.stocks.crop !== 99000) fail('Village parser should identify explicitly labelled current resource stocks');
+    else pass('Village parser continues to prioritize explicitly labelled current resource stocks');
+    const pasteInput = elements.get('npcVillagePaste');
+    pasteInput.value = sample;
+    elements.get('npcVillageParseBtn').listeners.click();
+    if (elements.get('wood').value !== '4500' || elements.get('clay').value !== '3422' || elements.get('iron').value !== '13223' || elements.get('grain').value !== '129974') fail('Village paste import should populate all four NPC resource fields from top-bar stocks');
+    else pass('Village paste import fills wood, clay, iron and NPC grain fields from icon stocks');
+    if (parsed.incoming[0]?.count !== 37 || parsed.outgoing[0]?.count !== 50) fail('Village parser should extract incoming and outgoing troop movements');
+    else pass('Village parser extracts incoming and outgoing troop movements');
+  } catch (error) { fail(`Village parser regression test failed: ${error.message}`); }
+}
+
+console.log('\nTravian Toolkit — V542 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
@@ -331,6 +414,7 @@ checkScriptOrderAndRegressionInvariants();
 checkBattleReportBundle();
 checkThemeAndVersionHooks();
 checkVisualRegressionHooks();
+checkVillagePasteParser();
 
 console.log('\nRESULTS');
 for (const message of passed) console.log(`  PASS  ${message}`);

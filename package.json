@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "540.0.0",
-  "description": "Travian Toolkit static QA and visual regression guardrails",
+  "version": "542.0.0",
+  "description": "Travian Toolkit resource-icon parser and static QA",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa"

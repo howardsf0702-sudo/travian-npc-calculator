@@ -1,23 +1,9 @@
-Travian Toolkit V540
-NPC History Nested-Surface Audit
+Travian Toolkit rolling maintenance audit
+Current package: V542
 
-CSS debt baseline carried forward from V538/V539:
-- Existing central theme token system retained.
-- Existing project files and directory paths retained; no additional version-suffixed audit files are introduced.
-
-V539 retained fix:
-- NPC page parent shell uses the warm page background tokens.
-
-V540 NPC history repair:
-- Renderer DOM confirmed as #npcHistory > .npc-history-list > .npc-history-item.
-- Previous inner-card selector incorrectly targeted .npc-history-item as a direct child of #npcHistory, so it did not match the rendered records.
-- Added final, higher-specificity selectors for the actual nested list and record nodes.
-- Reset the list wrapper background/border/shadow and explicitly set each history record border/background to the warm theme.
-- Updated CSS cache-buster to v=540.
-
-Scope exclusions:
-- No JavaScript logic, formulas, troop rules, storage keys, sync behavior, record data, dimensions, spacing, or restore/clear interactions changed.
-- Static QA: 27 passed, 0 failed, 3 inherited warnings.
-- Static QA checks source structure; deployed browser visual confirmation remains necessary.
-
-> Filename intentionally retained as `V538-CSS-Debt-Audit.txt` so GitHub upload overwrites the existing file instead of creating a new audit file for each release.
+V539-V540 NPC parent/history theme corrections retained.
+V541 village paste panel retained.
+V542 parser now maps the icon-only resource header in its copied text order:
+warehouse capacity -> wood stock -> clay stock -> iron stock -> granary capacity -> crop stock -> extra crop icon value.
+Only wood/clay/iron/crop stock values populate the four NPC fields. Capacities and the additional crop icon value are preview-only.
+No calculation engine, troop costs, oasis logic, dispatch logic, cloud sync or local-storage schema changed.
