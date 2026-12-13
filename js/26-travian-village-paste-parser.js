@@ -1,4 +1,4 @@
-/* Travian Toolkit V544 — auto-import, clear pasted text, then scroll to production lines; keep NPC grain manual. */
+/* Travian Toolkit V545 — accept the normal 9-value Travian header icon sequence; keep NPC grain manual. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -49,7 +49,7 @@
 
     // Travian's copied header drops the resource-icon labels, but the icon sequence is stable:
     // warehouse capacity, wood, clay, iron, granary capacity, crop stock, then the extra crop icon value.
-    // The three preceding standalone values are UI counters/currencies, not resource stocks.
+    // The two preceding standalone values are UI counters, not resource stocks.
     const privacyIndex = lines.findIndex(line => /^Privacy settings$/i.test(line));
     const avatarIndex = lines.findIndex(line => /切換為代管的頭像|Switch to sitter avatar/i.test(line));
     const topBarLines = lines.slice(
@@ -60,8 +60,8 @@
       .filter(line => /^\d[\d,]*\+?$/.test(line))
       .map(numberFrom)
       .filter(value => value != null);
-    result.unlabelledNumbers = topBarValues.length >= 10 ? [] : topBarValues.slice(0, 12);
-    if (topBarValues.length >= 10) {
+    result.unlabelledNumbers = topBarValues.length >= 9 ? [] : topBarValues.slice(0, 12);
+    if (topBarValues.length >= 9) {
       const [warehouseCapacity, wood, clay, iron, granaryCapacity, crop, cropBarExtra] = topBarValues.slice(-7);
       result.topBar = { warehouseCapacity, granaryCapacity, cropBarExtra };
       // Explicitly labelled stocks win; otherwise use the resource icon positions from the header.

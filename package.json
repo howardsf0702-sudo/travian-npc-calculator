@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "544.0.0",
-  "description": "Travian Toolkit auto-import, clear and scroll to production with manual NPC grain",
+  "version": "545.0.0",
+  "description": "Travian Toolkit V545: accept 9-value Travian resource icon header, auto-import wood/clay/iron, clear and scroll; NPC 米 remains manual",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa"

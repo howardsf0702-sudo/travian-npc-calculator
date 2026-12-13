@@ -56,12 +56,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 544) fail(`Expected version.json version 544, found ${version.version}`);
-  if (!String(version.build || '').includes('npc-paste-auto-clear-scroll-to-production-manual-grain')) fail('version.json build should identify the V544 auto-clear/production-scroll/manual-grain workflow');
+  if (version.version !== 545) fail(`Expected version.json version 545, found ${version.version}`);
+  if (!String(version.build || '').includes('npc-paste-accept-nine-header-values-auto-clear-scroll-manual-grain')) fail('version.json build should identify the V545 nine-value-header auto-import/clear/production-scroll/manual-grain workflow');
   const html = read('index.html');
-  if (!html.includes('content="544"') || !html.includes('V544')) fail('index.html version markers are not consistently set to V544');
-  if (!html.includes('60-punch-theme-system.css?v=544')) fail('Main Punch theme CSS cache-buster is not set to v=544');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V544)');
+  if (!html.includes('content="545"') || !html.includes('V545')) fail('index.html version markers are not consistently set to V545');
+  if (!html.includes('60-punch-theme-system.css?v=545')) fail('Main Punch theme CSS cache-buster is not set to v=545');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V545)');
 }
 
 function checkJavaScript() {
@@ -331,11 +331,11 @@ function checkVillagePasteParser() {
   const html = read('index.html');
   const hasTextarea = html.includes('id="npcVillagePaste"');
   const hasAutoClear = html.includes('id="npcVillageClearBtn"');
-  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=544');
+  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=545');
   const hasProductionTarget = html.includes('id="npcProductionSection"');
   const removedButtons = !html.includes('id="npcVillageParseBtn"') && !html.includes('id="npcVillagePasteClipboard"');
   if (hasTextarea && hasAutoClear && hasParserScript && hasProductionTarget && removedButtons) pass('NPC paste panel uses automatic parsing, clear utility and production scroll target');
-  else fail('NPC paste panel should retain textarea/clear, load V544 parser, include production scroll target and remove manual parse/clipboard buttons');
+  else fail('NPC paste panel should retain textarea/clear, load V545 parser, include production scroll target and remove manual parse/clipboard buttons');
   const source = read('js/26-travian-village-paste-parser.js');
   const elements = new Map();
   const fakeDocument = { getElementById(id) {
@@ -395,13 +395,43 @@ Silicon Photonics
     else pass('Village parser maps icon-only top-bar values while retaining crop for preview');
     if (parsed.topBar?.warehouseCapacity !== 240000 || parsed.topBar?.granaryCapacity !== 245000 || parsed.topBar?.cropBarExtra !== 4794) fail('Village parser should keep capacities and extra crop icon separate from stock');
     else pass('Village parser separates storage capacities and extra crop icon value from stock');
+    const nineValueHeader = `Privacy settings
+2,128
+14
+240,000
+129,670
+131,715
+70,138
+249,600
+121,035
+4,790
+切換為代管的頭像
+英雄
+每小時的產量：
+木材: 2100
+磚塊: 4375
+鋼鐵: 4200
+穀物: -41033
+軍隊：
+棍棒兵 127 棍棒兵
+HowardSN
+Silicon
+人口： 1087
+村莊群組
+Silicon
+(-59|83)`;
+    const nineValueParsed = context.__ttParseTravianVillageText(nineValueHeader);
+    if (nineValueParsed.stocks.wood !== 129670 || nineValueParsed.stocks.clay !== 131715 || nineValueParsed.stocks.iron !== 70138 || nineValueParsed.stocks.crop !== 121035) fail('Nine-value Travian top-bar header should map resource icon values correctly');
+    else pass('Village parser maps wood, clay, iron and crop from the normal 9-value top-bar header');
+    if (nineValueParsed.topBar?.warehouseCapacity !== 240000 || nineValueParsed.topBar?.granaryCapacity !== 249600 || nineValueParsed.topBar?.cropBarExtra !== 4790) fail('Nine-value top-bar header should keep warehouse, granary and extra crop value separate');
+    else pass('Nine-value top-bar parser keeps capacities and extra crop icon separate');
     const labelled = context.__ttParseTravianVillageText('木材: 42,514\n泥磚: 43,463\n鐵: 42,716\n穀物: 99,000\n每小時的產量：\n木材: 2100\n軍隊：\n棍棒兵 1 棍棒兵');
     if (labelled.stocks.wood !== 42514 || labelled.stocks.clay !== 43463 || labelled.stocks.iron !== 42716 || labelled.stocks.crop !== 99000) fail('Village parser should identify explicitly labelled current stocks');
     else pass('Village parser continues to prioritize explicitly labelled stocks');
 
     // Simulate a native paste: values are inserted first, then the paste event fires.
     const pasteInput = elements.get('npcVillagePaste');
-    pasteInput.value = sample;
+    pasteInput.value = nineValueHeader;
     ['wood', 'clay', 'iron', 'grain'].forEach(id => fakeDocument.getElementById(id));
     elements.get('wood').value = '0';
     elements.get('clay').value = '0';
@@ -410,8 +440,8 @@ Silicon Photonics
     if (typeof pasteInput.listeners.paste !== 'function') fail('Village paste input should register a native paste listener');
     else {
       pasteInput.listeners.paste();
-      if (elements.get('wood').value !== '4500' || elements.get('clay').value !== '3422' || elements.get('iron').value !== '13223') fail('Native paste should automatically populate wood, clay and iron');
-      else pass('Native paste automatically fills wood, clay and iron without a parse button');
+      if (elements.get('wood').value !== '129670' || elements.get('clay').value !== '131715' || elements.get('iron').value !== '70138') fail('Native paste should automatically populate wood, clay and iron from the 9-value header');
+      else pass('Native paste automatically fills wood, clay and iron from the 9-value header without a parse button');
       if (pasteInput.value === '') pass('Successful village paste automatically clears the textarea');
       else fail('Successful village paste should clear the textarea');
       if (elements.get('npcProductionSection').scrollCount === 1 && elements.get('npcProductionSection').scrollOptions?.behavior === 'smooth') pass('Successful village paste smoothly scrolls to production-line selection');
@@ -420,8 +450,8 @@ Silicon Photonics
       else pass('NPC 米 remains unchanged and requires manual entry');
       if (elements.get('npcVillageParseStatus').textContent.includes('NPC 米請自行輸入')) pass('Paste status clearly tells the user to enter NPC 米 manually');
       else fail('Paste status should explicitly explain that NPC 米 is manual');
-      if (elements.get('npcVillageParsePreview').innerHTML.includes('穀物 129,974')) pass('Village crop stock remains visible in the parse preview');
-      else fail('Village crop stock should remain visible in the parse preview');
+      if (elements.get('npcVillageParsePreview').innerHTML.includes('穀物 121,035')) pass('Village crop stock remains visible in the parse preview');
+      else fail('Village crop stock from the 9-value header should remain visible in the parse preview');
     }
     if (parsed.incoming[0]?.count !== 37 || parsed.outgoing[0]?.count !== 50) fail('Village parser should extract incoming and outgoing troop movements');
     else pass('Village parser extracts incoming and outgoing troop movements');
@@ -432,7 +462,7 @@ Silicon Photonics
     else fail('Failed paste parsing must preserve pasted source text');
   } catch (error) { fail(`Village parser regression test failed: ${error.message}`); }
 }
-console.log('\nTravian Toolkit — V544 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V545 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
