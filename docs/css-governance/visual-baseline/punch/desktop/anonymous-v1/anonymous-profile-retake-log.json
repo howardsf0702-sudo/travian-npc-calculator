@@ -1,0 +1,66 @@
+{
+  "browser": "Playwright-managed Chromium",
+  "networkPolicy": "local preview only; external domains and formal report bundle blocked",
+  "captures": [
+    {
+      "file": "09-player-profile-empty-anonymous.png",
+      "status": "captured",
+      "anonymization": {
+        "residual": [],
+        "profileBioTitle": "📜 TestPlayer Profile"
+      },
+      "pngSignature": "89504e470d0a1a0a",
+      "width": 1440,
+      "height": 2707,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+      ],
+      "blockedRequests": [
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0",
+        "http://127.0.0.1:4179/travian-toolkit/data/oasis-battle-reports-v287.js"
+      ]
+    },
+    {
+      "file": "synthetic-20-player-profile-input-anonymous.png",
+      "status": "captured",
+      "anonymization": {
+        "residual": [],
+        "profileBioTitle": "📜 TestPlayer Profile"
+      },
+      "pngSignature": "89504e470d0a1a0a",
+      "width": 1440,
+      "height": 1698,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+      ],
+      "blockedRequests": [
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0",
+        "http://127.0.0.1:4179/travian-toolkit/data/oasis-battle-reports-v287.js"
+      ]
+    },
+    {
+      "file": "synthetic-21-player-profile-result-anonymous.png",
+      "status": "captured",
+      "anonymization": {
+        "residual": [],
+        "profileBioTitle": "📜 TestPlayer Profile"
+      },
+      "pngSignature": "89504e470d0a1a0a",
+      "width": 1440,
+      "height": 1894,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+      ],
+      "blockedRequests": [
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0",
+        "http://127.0.0.1:4179/travian-toolkit/data/oasis-battle-reports-v287.js"
+      ]
+    }
+  ]
+}

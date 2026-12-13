@@ -1,0 +1,134 @@
+{
+  "browser": "Playwright-managed Chromium",
+  "browserPath": "C:\\Users\\USER\\AppData\\Local\\ms-playwright",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "networkPolicy": "local preview only; all external origins, Supabase, Travian and formal report bundle blocked",
+  "captures": [
+    {
+      "file": "synthetic-oasis-hover-punch-after-anonymous.png",
+      "status": "captured",
+      "historicalReference": false,
+      "anonymization": {
+        "residual": []
+      },
+      "pngSignature": "89504e470d0a1a0a",
+      "width": 1440,
+      "height": 2200,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+      ],
+      "blockedRequests": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0",
+          "reason": "external origin blocked"
+        },
+        {
+          "url": "http://127.0.0.1:4177/travian-toolkit/data/oasis-battle-reports-v287.js",
+          "reason": "formal bundle blocked"
+        }
+      ]
+    },
+    {
+      "file": "synthetic-oasis-hover-history-reference-anonymous.png",
+      "status": "captured",
+      "historicalReference": true,
+      "anonymization": {
+        "residual": []
+      },
+      "pngSignature": "89504e470d0a1a0a",
+      "width": 1440,
+      "height": 2200,
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+        "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+      ],
+      "blockedRequests": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0",
+          "reason": "external origin blocked"
+        },
+        {
+          "url": "http://127.0.0.1:4177/travian-toolkit/data/oasis-battle-reports-v287.js",
+          "reason": "formal bundle blocked"
+        }
+      ]
+    },
+    {
+      "responsiveViewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dashboard": {
+        "scrollWidth": 1440,
+        "viewport": 1440,
+        "overflow": false
+      },
+      "usefulLinks": {
+        "scrollWidth": 1440,
+        "viewport": 1440,
+        "overflow": false
+      },
+      "profile": {
+        "scrollWidth": 1440,
+        "viewport": 1440,
+        "overflow": false
+      },
+      "pageErrors": []
+    },
+    {
+      "responsiveViewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dashboard": {
+        "scrollWidth": 390,
+        "viewport": 390,
+        "overflow": false
+      },
+      "usefulLinks": {
+        "scrollWidth": 390,
+        "viewport": 390,
+        "overflow": false
+      },
+      "profile": {
+        "scrollWidth": 390,
+        "viewport": 390,
+        "overflow": false
+      },
+      "pageErrors": []
+    },
+    {
+      "responsiveViewport": {
+        "width": 360,
+        "height": 800
+      },
+      "dashboard": {
+        "scrollWidth": 360,
+        "viewport": 360,
+        "overflow": false
+      },
+      "usefulLinks": {
+        "scrollWidth": 360,
+        "viewport": 360,
+        "overflow": false
+      },
+      "profile": {
+        "scrollWidth": 360,
+        "viewport": 360,
+        "overflow": false
+      },
+      "pageErrors": []
+    },
+    {
+      "contactSheet": "synthetic-contact-sheet-anonymous.png",
+      "pngSignature": "89504e470d0a1a0a",
+      "sourceCount": 23
+    }
+  ]
+}
