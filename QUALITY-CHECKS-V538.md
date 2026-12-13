@@ -1,11 +1,11 @@
 # Travian Toolkit — Quality Checks (rolling file)
 
-Current release: V542 — NPC top resource-icon mapping.
+Current release: V543 — NPC village paste auto-import; NPC 米 remains manual.
 
 - JavaScript syntax and repository references checked.
-- NPC village parser regression uses the copied Travian top-bar icon order.
-- Expected stocks from the current supplied example: wood 4,500; clay 3,422; iron 13,223; crop/NPC 米 129,974.
-- Warehouse capacity 240,000 and granary capacity 245,000 are metadata only, never stock values.
-- Additional crop-bar icon value 4,794 is shown separately and not written into a stock field.
-- Labeled hourly-production values remain parsed separately from current stock.
+- Pasting village-page text into the textarea automatically parses and imports without an action button.
+- Only wood, clay and iron stocks populate their matching NPC fields.
+- Village crop stock remains visible in the parse preview only; it never writes to the NPC 米 field.
+- The clipboard-read and manual parse buttons are removed; the clear-text control remains.
+- Warehouse/granary capacities and the additional crop-bar icon value remain preview-only.
 - Static QA does not replace an authenticated in-browser Travian smoke test.

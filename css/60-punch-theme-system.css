@@ -3626,10 +3626,10 @@ html body:not(.light-mode) #npcPage .npc-village-import {
   border-color: var(--tt-theme-page-accent-bright);
 }
 #npcPage .npc-village-import-actions {
-  display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px;
+  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 7px; margin-top: 9px;
 }
 #npcPage .npc-village-import-actions button {
-  min-height: 36px; padding: 7px 13px; font-size: 12px;
+  width: auto !important; min-width: 104px; min-height: 34px; padding: 6px 12px; font-size: 12px; flex: 0 0 auto;
 }
 #npcPage .npc-village-import-status {
   color: var(--tt-theme-muted); font-size: 12px; line-height: 1.6; margin-top: 8px;
@@ -3647,6 +3647,5 @@ html body:not(.light-mode) #npcPage .npc-village-import {
 }
 #npcPage .npc-village-import-preview .preview-muted { color: var(--tt-theme-muted); }
 @media (max-width: 600px) {
-  #npcPage .npc-village-import-actions button { flex: 1 1 auto; }
   #npcPage #npcVillagePaste { min-height: 145px; }
 }

@@ -56,12 +56,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 542) fail(`Expected version.json version 542, found ${version.version}`);
-  if (!String(version.build || '').includes('npc-village-resource-icon-mapping')) fail('version.json build should identify the V542 NPC resource icon mapping');
+  if (version.version !== 543) fail(`Expected version.json version 543, found ${version.version}`);
+  if (!String(version.build || '').includes('npc-paste-auto-import-manual-grain')) fail('version.json build should identify the V543 auto-import/manual-grain workflow');
   const html = read('index.html');
-  if (!html.includes('content="542"') || !html.includes('V542')) fail('index.html version markers are not consistently set to V542');
-  if (!html.includes('60-punch-theme-system.css?v=542')) fail('Main Punch theme CSS cache-buster is not set to v=542');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V542)');
+  if (!html.includes('content="543"') || !html.includes('V543')) fail('index.html version markers are not consistently set to V543');
+  if (!html.includes('60-punch-theme-system.css?v=543')) fail('Main Punch theme CSS cache-buster is not set to v=543');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V543)');
 }
 
 function checkJavaScript() {
@@ -329,15 +329,19 @@ function checkThemeAndVersionHooks() {
 
 function checkVillagePasteParser() {
   const html = read('index.html');
-  if (html.includes('id="npcVillagePaste"') && html.includes('id="npcVillageParseBtn"') && html.includes('26-travian-village-paste-parser.js?v=542')) pass('NPC page includes paste textarea, parse action and versioned parser script');
-  else fail('NPC page paste parser markup or script reference is missing');
+  const hasTextarea = html.includes('id="npcVillagePaste"');
+  const hasAutoClear = html.includes('id="npcVillageClearBtn"');
+  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=543');
+  const removedButtons = !html.includes('id="npcVillageParseBtn"') && !html.includes('id="npcVillagePasteClipboard"');
+  if (hasTextarea && hasAutoClear && hasParserScript && removedButtons) pass('NPC paste panel uses automatic parsing and keeps only the clear-text utility');
+  else fail('NPC paste panel should retain textarea/clear, load V543 parser, and remove manual parse/clipboard buttons');
   const source = read('js/26-travian-village-paste-parser.js');
   const elements = new Map();
   const fakeDocument = { getElementById(id) {
-    if (!elements.has(id)) elements.set(id, { listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }, value: '', dispatchEvent() {}, focus() {} });
+    if (!elements.has(id)) elements.set(id, { listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }, value: '', dispatchEvent() { this.dispatchCount = (this.dispatchCount || 0) + 1; }, focus() {} });
     return elements.get(id);
   }};
-  const context = { document: fakeDocument, window: {}, navigator: {}, Event: function(){}, setTimeout, console };
+  const context = { document: fakeDocument, window: {}, navigator: {}, Event: function(){}, setTimeout: fn => fn(), console };
   context.window = context;
   try {
     vm.runInNewContext(source, context, { filename: 'js/26-travian-village-paste-parser.js' });
@@ -386,24 +390,39 @@ Silicon Photonics
     else pass('Village parser extracts army counts from the supplied page text');
     if (parsed.player !== 'HowardSN' || parsed.village !== 'Silicon Photonics' || parsed.population !== 1083 || parsed.coordinates !== '-59|83') fail('Village parser should identify player, active village, population and coordinates');
     else pass('Village parser identifies player, village, population and coordinates');
-    if (parsed.stocks.wood !== 4500 || parsed.stocks.clay !== 3422 || parsed.stocks.iron !== 13223 || parsed.stocks.crop !== 129974) fail('Village parser should map the four top-bar resource icon values to wood, clay, iron and crop stock');
-    else pass('Village parser maps icon-only top-bar values to the four current resource stocks');
-    if (parsed.topBar?.warehouseCapacity !== 240000 || parsed.topBar?.granaryCapacity !== 245000 || parsed.topBar?.cropBarExtra !== 4794) fail('Village parser should keep warehouse/granary capacities and the extra crop icon value separate from stock');
-    else pass('Village parser separates storage capacities and extra crop icon value from resource stocks');
+    if (parsed.stocks.wood !== 4500 || parsed.stocks.clay !== 3422 || parsed.stocks.iron !== 13223 || parsed.stocks.crop !== 129974) fail('Village parser should map icon-only resource values to wood, clay, iron and crop stock');
+    else pass('Village parser maps icon-only top-bar values while retaining crop for preview');
+    if (parsed.topBar?.warehouseCapacity !== 240000 || parsed.topBar?.granaryCapacity !== 245000 || parsed.topBar?.cropBarExtra !== 4794) fail('Village parser should keep capacities and extra crop icon separate from stock');
+    else pass('Village parser separates storage capacities and extra crop icon value from stock');
     const labelled = context.__ttParseTravianVillageText('木材: 42,514\n泥磚: 43,463\n鐵: 42,716\n穀物: 99,000\n每小時的產量：\n木材: 2100\n軍隊：\n棍棒兵 1 棍棒兵');
-    if (labelled.stocks.wood !== 42514 || labelled.stocks.clay !== 43463 || labelled.stocks.iron !== 42716 || labelled.stocks.crop !== 99000) fail('Village parser should identify explicitly labelled current resource stocks');
-    else pass('Village parser continues to prioritize explicitly labelled current resource stocks');
+    if (labelled.stocks.wood !== 42514 || labelled.stocks.clay !== 43463 || labelled.stocks.iron !== 42716 || labelled.stocks.crop !== 99000) fail('Village parser should identify explicitly labelled current stocks');
+    else pass('Village parser continues to prioritize explicitly labelled stocks');
+
+    // Simulate a native paste: values are inserted first, then the paste event fires.
     const pasteInput = elements.get('npcVillagePaste');
     pasteInput.value = sample;
-    elements.get('npcVillageParseBtn').listeners.click();
-    if (elements.get('wood').value !== '4500' || elements.get('clay').value !== '3422' || elements.get('iron').value !== '13223' || elements.get('grain').value !== '129974') fail('Village paste import should populate all four NPC resource fields from top-bar stocks');
-    else pass('Village paste import fills wood, clay, iron and NPC grain fields from icon stocks');
+    ['wood', 'clay', 'iron', 'grain'].forEach(id => fakeDocument.getElementById(id));
+    elements.get('wood').value = '0';
+    elements.get('clay').value = '0';
+    elements.get('iron').value = '0';
+    elements.get('grain').value = '777';
+    if (typeof pasteInput.listeners.paste !== 'function') fail('Village paste input should register a native paste listener');
+    else {
+      pasteInput.listeners.paste();
+      if (elements.get('wood').value !== '4500' || elements.get('clay').value !== '3422' || elements.get('iron').value !== '13223') fail('Native paste should automatically populate wood, clay and iron');
+      else pass('Native paste automatically fills wood, clay and iron without a parse button');
+      if (elements.get('grain').value !== '777') fail('Village crop stock must never overwrite the manually entered NPC grain value');
+      else pass('NPC 米 remains unchanged and requires manual entry');
+      if (elements.get('npcVillageParseStatus').textContent.includes('NPC 米請自行輸入')) pass('Paste status clearly tells the user to enter NPC 米 manually');
+      else fail('Paste status should explicitly explain that NPC 米 is manual');
+      if (elements.get('npcVillageParsePreview').innerHTML.includes('穀物 129,974')) pass('Village crop stock remains visible in the parse preview');
+      else fail('Village crop stock should remain visible in the parse preview');
+    }
     if (parsed.incoming[0]?.count !== 37 || parsed.outgoing[0]?.count !== 50) fail('Village parser should extract incoming and outgoing troop movements');
     else pass('Village parser extracts incoming and outgoing troop movements');
   } catch (error) { fail(`Village parser regression test failed: ${error.message}`); }
 }
-
-console.log('\nTravian Toolkit — V542 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V543 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

@@ -1,4 +1,4 @@
-/* Travian Toolkit V542 — map the icon-only Travian top resource bar to NPC inputs. */
+/* Travian Toolkit V543 — auto-import on paste; keep NPC grain manual. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -168,19 +168,18 @@
   }
 
   const input = byId('npcVillagePaste');
-  const parseButton = byId('npcVillageParseBtn');
   const clearButton = byId('npcVillageClearBtn');
-  const clipboardButton = byId('npcVillagePasteClipboard');
   const status = byId('npcVillageParseStatus');
   const preview = byId('npcVillageParsePreview');
-  if (!input || !parseButton || !clearButton || !status || !preview) return;
+  if (!input || !clearButton || !status || !preview) return;
 
   function runImport() {
     try {
       const parsed = parseTravianVillageText(input.value);
       const applied = [];
-      const fieldMap = { wood: 'wood', clay: 'clay', iron: 'iron', crop: 'grain' };
-      const fieldNames = { wood: '木材', clay: '泥磚', iron: '鐵', crop: 'NPC 米（村莊穀物存量）' };
+      // NPC 米 is intentionally manual: village crop stock is shown in preview only.
+      const fieldMap = { wood: 'wood', clay: 'clay', iron: 'iron' };
+      const fieldNames = { wood: '木材', clay: '泥磚', iron: '鐵' };
       for (const [key, fieldId] of Object.entries(fieldMap)) {
         if (parsed.stocks[key] == null) continue;
         const field = byId(fieldId);
@@ -199,8 +198,8 @@
       preview.hidden = false;
       status.className = 'npc-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
       status.textContent = applied.length
-        ? `✓ 解析完成，已帶入：${applied.join('、')}。倉庫／穀倉容量與額外穀物圖示數值僅供預覽，不會填入資源欄。`
-        : '✓ 已解析村莊資料，但未找到可辨識的資源列數字；請確認複製內容包含頁面最上方的資源圖示列。';
+        ? `✓ 已自動解析並帶入：${applied.join('、')}。村莊穀物存量僅供預覽，NPC 米請自行輸入；倉庫／穀倉容量與額外穀物圖示不會填入資源欄。`
+        : '⚠️ 已解析村莊資料，但未找到可自動帶入的木材、泥磚或鐵存量；NPC 米維持手動輸入。請確認複製內容包含頁面最上方的資源圖示列。';
     } catch (error) {
       status.className = 'npc-village-import-status is-warning';
       status.textContent = '⚠️ ' + error.message;
@@ -209,7 +208,7 @@
     }
   }
 
-  parseButton.addEventListener('click', runImport);
+  // Native paste event runs after the browser inserts the pasted text.
   input.addEventListener('paste', () => setTimeout(runImport, 0));
   clearButton.addEventListener('click', () => {
     input.value = '';
@@ -218,15 +217,5 @@
     status.className = 'npc-village-import-status';
     status.textContent = '已清空貼上文字；目前資源與既有計算資料不變。';
   });
-  clipboardButton?.addEventListener('click', async () => {
-    try {
-      if (!navigator.clipboard?.readText) throw new Error('瀏覽器未提供剪貼簿讀取權限，請直接點文字框後按 Ctrl+V。');
-      input.value = await navigator.clipboard.readText();
-      runImport();
-    } catch (error) {
-      status.className = 'npc-village-import-status is-warning';
-      status.textContent = '⚠️ ' + error.message;
-      input.focus();
-    }
-  });
+
 })();

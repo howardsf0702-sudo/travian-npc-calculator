@@ -1,9 +1,7 @@
 Travian Toolkit rolling maintenance audit
-Current package: V542
+Current package: V543
 
 V539-V540 NPC parent/history theme corrections retained.
-V541 village paste panel retained.
-V542 parser now maps the icon-only resource header in its copied text order:
-warehouse capacity -> wood stock -> clay stock -> iron stock -> granary capacity -> crop stock -> extra crop icon value.
-Only wood/clay/iron/crop stock values populate the four NPC fields. Capacities and the additional crop icon value are preview-only.
+V541-V542 village paste parser and top resource-icon mapping retained.
+V543 simplifies the village paste workflow: native paste triggers parsing automatically; the clipboard-read and parse buttons are removed. Wood/clay/iron stocks populate their corresponding NPC fields. Crop stock is preview-only and never overwrites the manually controlled NPC 米 field.
 No calculation engine, troop costs, oasis logic, dispatch logic, cloud sync or local-storage schema changed.
