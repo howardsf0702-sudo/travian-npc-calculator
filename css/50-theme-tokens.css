@@ -1,4 +1,4 @@
-/* Travian Toolkit V535 — SINGLE SOURCE OF TRUTH FOR THE PUNCH PALETTE.
+/* Travian Toolkit V536 — SINGLE SOURCE OF TRUTH FOR THE PUNCH PALETTE.
    Change global brand/surface colors only in this :root token block.
    Page/component selectors live in 60-punch-theme-system.css.
    Do not add new theme hex values to feature CSS or JavaScript.
@@ -17,6 +17,7 @@
   --tt-theme-border: rgba(211, 164, 126, .34);
   --tt-theme-border-strong: rgba(229, 178, 137, .62);
   --tt-theme-border-soft: rgba(193, 160, 137, .23);
+  --punch-line-soft: rgba(210, 157, 111, .24);
   --tt-theme-accent: #d9a16e;
   --tt-theme-accent-bright: #f0cda4;
   --tt-theme-accent-deep: #996443;

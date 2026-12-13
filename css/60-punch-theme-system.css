@@ -1,5 +1,5 @@
 /* ============================================================================
-   TRAVIAN TOOLKIT — PUNCH MEMORIAL THEME SYSTEM (V535)
+   TRAVIAN TOOLKIT — PUNCH MEMORIAL THEME SYSTEM (V536)
    ---------------------------------------------------------------------------
    維護規則：
    1) 要換整站色票：只修改 ../css/50-theme-tokens.css 的 :root 主色變數。
@@ -3438,4 +3438,78 @@ html body:not(.light-mode) div#trainingPage.resource-training-panel > section.ca
 html body:not(.light-mode) div#trainingPage.resource-training-panel > section.card > div#trainStockPanel.train-stock-panel .train-stock-hint {
   color: var(--tt-theme-page-muted, #cbb7a5) !important;
   background: transparent !important;
+}
+
+
+/* ============================================================================
+   11 — NPC 計算結果表格與最近計算紀錄內層底色（V537）
+   ----------------------------------------------------------------------------
+   修正 V536 截圖確認的兩處漏色：
+   1) NPC「生產結果／最後資源」表格 td 曾被舊版全站 tbody zebra 規則
+      套回海軍藍；必須直接設定 td，而不只設定 tr。
+   2) 最近 NPC 計算紀錄的 item header、兵種摘要與 detail 內層，
+      明確指定暖木色，避免繼承舊版藍／綠底色。
+   ============================================================================ */
+
+/* NPC result tables: apply warm alternating fills directly to cells.
+   The old global rule targets tbody tr:nth-child(even) td with !important;
+   these page-specific selectors intentionally outrank it. */
+html body:not(.light-mode) div#npcPage.tool-page #result .scroll table thead th {
+  color: var(--tt-theme-brand-text, #f2dfc8) !important;
+  background: linear-gradient(100deg, #59402f, #3b2a20) !important;
+  border-color: var(--tt-theme-border-strong, rgba(216,165,123,.48)) !important;
+}
+html body:not(.light-mode) div#npcPage.tool-page #result .scroll table tbody tr,
+html body:not(.light-mode) div#npcPage.tool-page #result .scroll table tbody tr td {
+  color: var(--tt-theme-text, #eee5d8) !important;
+  border-color: var(--tt-theme-border-soft, rgba(216,165,123,.22)) !important;
+}
+html body:not(.light-mode) div#npcPage.tool-page #result .scroll table tbody tr:nth-child(odd),
+html body:not(.light-mode) div#npcPage.tool-page #result .scroll table tbody tr:nth-child(odd) td {
+  background: linear-gradient(100deg, #38271d 0%, #2b1e16 100%) !important;
+  background-color: #2b1e16 !important;
+}
+html body:not(.light-mode) div#npcPage.tool-page #result .scroll table tbody tr:nth-child(even),
+html body:not(.light-mode) div#npcPage.tool-page #result .scroll table tbody tr:nth-child(even) td {
+  background: linear-gradient(100deg, #302219 0%, #241912 100%) !important;
+  background-color: #241912 !important;
+}
+html body:not(.light-mode) div#npcPage.tool-page #result .scroll table tbody tr:hover,
+html body:not(.light-mode) div#npcPage.tool-page #result .scroll table tbody tr:hover td {
+  background: linear-gradient(100deg, #4a3324 0%, #35251a 100%) !important;
+  background-color: #35251a !important;
+}
+
+/* NPC recent-calculation history: style every nested surface, not only the card.
+   Keep date/unit text readable while all plates use the same warm wood family. */
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card > div.npc-history-item,
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card > div.npc-history-item > div.npc-history-item-head,
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card > div.npc-history-item > div.npc-history-units,
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card > div.npc-history-item > div.npc-history-detail {
+  color: var(--tt-theme-text, #eee5d8) !important;
+  background: linear-gradient(145deg, #3a291f 0%, #271b14 100%) !important;
+  background-color: #2b1e16 !important;
+  border-color: var(--tt-theme-border, rgba(216,165,123,.36)) !important;
+  box-shadow: none !important;
+}
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card > div.npc-history-item > div.npc-history-item-head {
+  background: linear-gradient(100deg, #493425 0%, #332319 100%) !important;
+  border-bottom: 1px solid var(--tt-theme-border-soft, rgba(216,165,123,.22)) !important;
+}
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card > div.npc-history-item > div.npc-history-units {
+  background: linear-gradient(100deg, #523a29 0%, #38271c 100%) !important;
+  border: 1px solid var(--tt-theme-border-strong, rgba(216,165,123,.48)) !important;
+  border-left: 3px solid var(--tt-theme-punch-orange, #d98655) !important;
+}
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card > div.npc-history-item > div.npc-history-detail {
+  background: linear-gradient(145deg, rgba(45,31,22,.96), rgba(31,21,15,.98)) !important;
+  border-top: 1px solid var(--tt-theme-border-soft, rgba(216,165,123,.22)) !important;
+}
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card .npc-history-meta {
+  color: var(--tt-theme-brand-text, #f2dfc8) !important;
+  background: transparent !important;
+}
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card .npc-history-time,
+html body:not(.light-mode) div#npcPage.tool-page div#npcHistory.npc-history-card .npc-history-detail {
+  color: var(--tt-theme-muted, #c8b6a5) !important;
 }
