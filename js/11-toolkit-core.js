@@ -520,7 +520,6 @@ $("#grain").addEventListener("input",()=>{
 $("#tribe").onchange=()=>{
   localStorage.setItem("travian_tribe",$("#tribe").value);
   render();
-  renderLossUnits();
 };
 
 // V519：NPC 計算成功後自動捲動到結果區，減少手動尋找結果的操作。
@@ -567,7 +566,6 @@ $("#reset").onclick=()=>{
   $("#clay").value="";
   $("#iron").value="";
   render();
-  renderLossUnits();
   $("#result").innerHTML="";
   $("#status").textContent="";
 };

@@ -336,7 +336,6 @@ document.getElementById("oasisCalcTop").onclick=function(){
 
 $("#tribe").addEventListener("change",()=>{
   render();
-  renderLossUnits();
   renderOasisUnitInfo();
 });
 

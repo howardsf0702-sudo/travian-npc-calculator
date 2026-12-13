@@ -2,14 +2,14 @@
 (function(){
   let pressTimer=null;
   document.addEventListener('pointerdown',function(e){
-    const btn=e.target.closest('button');
+    const btn=e.target instanceof Element ? e.target.closest('button') : null;
     if(!btn || btn.disabled) return;
     btn.classList.add('btn-pressed');
     clearTimeout(pressTimer);
     pressTimer=setTimeout(()=>btn.classList.remove('btn-pressed'),220);
   },{passive:true});
   const release=function(e){
-    const btn=e.target.closest('button');
+    const btn=e.target instanceof Element ? e.target.closest('button') : null;
     if(btn) btn.classList.remove('btn-pressed');
   };
   document.addEventListener('pointerup',release,{passive:true});
