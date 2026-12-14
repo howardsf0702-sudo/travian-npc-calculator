@@ -93,6 +93,8 @@ function openTravianSendPage(plan){
     if(!tk){alert("找不到這個兵種的 Travian URL 代碼。");return;}
     params.set(`troop[${tk}]`,String(plan.n));
   }
+  params.set("c","3");
+  params.set("gid","16");
   params.set("eventType","4");
   const url=`${base}/build.php?${params.toString()}`;
   const sendTab=window.open(url,"_blank");
