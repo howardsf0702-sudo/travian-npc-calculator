@@ -2738,7 +2738,7 @@ html body:not(.light-mode) #oasisDatabasePage :is(.obd-btn-secondary, .obd-impor
   border-color: var(--punch-line-strong) !important;
 }
 html body:not(.light-mode) #oasisDatabasePage :is(.obd-btn-primary, #obdParseBtn) {
-  color: #2a1a12 !important;
+  color: var(--tt-theme-accent-ink) !important;
   background: linear-gradient(180deg, #f0d4a0, #c99b5e) !important;
   border-color: #f2d8a8 !important;
 }
