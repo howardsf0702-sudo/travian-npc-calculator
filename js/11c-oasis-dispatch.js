@@ -80,7 +80,7 @@ function openTravianSendPage(plan){
   localStorage.setItem("travianServerBase",base);
   const tribe=oasisSelectedTribe();
   const params=new URLSearchParams();
-  params.set("id","39");
+  params.set("id","16");
   params.set("tt","2");
   params.set("x",String(coord.x));
   params.set("y",String(coord.y));
@@ -94,7 +94,7 @@ function openTravianSendPage(plan){
     params.set(`troop[${tk}]`,String(plan.n));
   }
   params.set("eventType","4");
-  const url=`${base}/build.php?${params.toString()}`;
+  const url=`${base}/building?${params.toString()}`;
   const sendTab=window.open(url,"_blank");
   if(!sendTab){
     alert("瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有寫入 90 分鐘紀錄。");
