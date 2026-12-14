@@ -3305,7 +3305,7 @@ html body:not(.light-mode) #npcPage.tool-page #npcHistory.npc-history-card butto
 }
 html body:not(.light-mode) #npcPage.tool-page #npcHistory.npc-history-card button.npc-history-restore:hover {
   background: linear-gradient(180deg, #896344 0%, #59402d 58%, #3a291e 100%) !important;
-  border-color: #e5b78d !important;
+  border-color: var(--tt-theme-action-hover-border) !important;
 }
 html body:not(.light-mode) #npcPage.tool-page #npcHistory.npc-history-card button.npc-history-restore::first-letter {
   color: var(--tt-theme-accent-bright, var(--tt-raw-color-f0cda4)) !important;
@@ -3348,7 +3348,7 @@ html body:not(.light-mode) #enemyPage .enemy-summary-table button.enemy-player-j
 html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:hover {
   color: var(--tt-raw-color-fff0df) !important;
   background: linear-gradient(180deg, #896344, #523a29) !important;
-  border-color: #e5b78d !important;
+  border-color: var(--tt-theme-action-hover-border) !important;
 }
 html body:not(.light-mode) #enemyPage .enemy-summary-table button.enemy-player-jump:focus-visible,
 html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:focus-visible {
