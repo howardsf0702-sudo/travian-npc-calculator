@@ -2373,7 +2373,7 @@ body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) {
   border-color:#a9854b !important;
 }
 body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) .memoir-win-title {
-  color:#fff0c8 !important;
+  color:var(--tt-theme-success) !important;
   text-shadow:0 2px 4px rgba(0,0,0,.8) !important;
 }
 body:not(.light-mode) .memoir-enemy-loss,
@@ -4808,7 +4808,7 @@ html body:not(.light-mode) #battleMemoirPage .memoir-total-wipe-banner{backgroun
 html body:not(.light-mode) #battleMemoirPage .memoir-total-win-banner{background:linear-gradient(145deg,#123b4a,#0d2738)!important;border-color:#55c8c3!important;color:#e6ffff!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-wipe-title,
 html body:not(.light-mode) #battleMemoirPage .memoir-wipe-count{color:#ff9aaf!important}
-html body:not(.light-mode) #battleMemoirPage .memoir-win-title,
+html body:not(.light-mode) #battleMemoirPage .memoir-defense-success .memoir-win-title,
 html body:not(.light-mode) #battleMemoirPage .memoir-win-count{color:#82f0d7!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-detail summary{background:rgba(14,39,57,.72)!important;border-color:#3b718f!important;color:#bcecff!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-visibility-note{background:rgba(85,56,34,.25)!important;border-color:#9a7745!important;color:#efd59d!important}
