@@ -414,6 +414,12 @@ function checkOasisTroopInventory() {
     if (parsed.initial.club1 !== 4 || parsed.initial.knight1 !== 83) fail('Oasis inventory parser should read 4 Clubmen and 83 Teutonic Knights from the Travian sample');
     else pass('Oasis inventory parser reads the supplied Clubmen / Teutonic Knight counts');
 
+    const noTrackedRows = sample.replace('棍棒兵 4 棍棒兵', '劍士 4 劍士').replace('條頓騎士 83 條頓騎士', '破城槌 83 破城槌');
+    let missingTrackedRejected = false;
+    try { context.OasisTroopInventory.parseVillageArmy(noTrackedRows); } catch (error) { missingTrackedRejected = String(error.message).includes('沒有辨識到棍棒兵或條頓騎士'); }
+    if (!missingTrackedRejected) fail('Incomplete or irrelevant army list must not be synced as zero Clubmen / TK');
+    else pass('Army sync rejects pasted lists with no verifiable Clubmen / TK rows');
+
     const synced = context.OasisTroopInventory.syncFromText(sample);
     if (!synced.ok || synced.source.village !== 'CW Laser') fail('Oasis inventory sync should bind the ledger to the source village');
     else pass('Oasis inventory sync records player, source village and coordinates');
