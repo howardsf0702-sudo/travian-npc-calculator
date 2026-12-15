@@ -61,6 +61,15 @@ function saveOasisDispatch(coord){
 }
 
 function openTravianSendPage(plan){
+  // V546：攔截短時間重複點擊，避免連開兩個相同派兵頁。
+  const dispatchAttemptNow=Date.now();
+  const previousDispatchAttempt=Number(window.__ttOasisLastDispatchAttemptAt||0);
+  if(dispatchAttemptNow-previousDispatchAttempt<1200){
+    alert("偵測到短時間重複點擊，這次操作已阻擋。請確認上一趟派兵頁後再繼續。");
+    return;
+  }
+  window.__ttOasisLastDispatchAttemptAt=dispatchAttemptNow;
+
   const coord=parseOasisCoord();
   if(!coord){alert("請先輸入綠洲 X、Y 座標。");return;}
 
