@@ -84,7 +84,7 @@ function checkVersion() {
   if (!String(version.build || '').includes('oasis-troop-inventory-guard')) fail('version.json build should identify the V546 oasis troop inventory guard');
   const html = read('index.html');
   if (!html.includes('content="546"') || !html.includes('V546')) fail('index.html version markers are not consistently set to V546');
-  if (!html.includes('60-punch-theme-system.css?v=545')) fail('Main Punch theme CSS cache-buster is not set to v=545');
+  if (!html.includes('60-punch-theme-system.css?v=546')) fail('Main Punch theme CSS cache-buster is not set to v=546');
   if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V546)');
 }
 
