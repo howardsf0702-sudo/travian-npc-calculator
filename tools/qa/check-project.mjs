@@ -362,6 +362,9 @@ function checkThemeAndVersionHooks() {
 
 function checkOasisTroopInventory() {
   const source = read('js/11e-oasis-troop-inventory.js');
+  const dispatch = read('js/11c-oasis-dispatch.js');
+  if (!dispatch.includes('__ttOasisLastDispatchAttemptAt') || !dispatch.includes('1200')) fail('Oasis dispatch should guard against rapid duplicate clicks');
+  else pass('Oasis dispatch blocks rapid duplicate clicks');
   const parser = read('js/26-travian-village-paste-parser.js');
   const elements = new Map();
   const fakeDocument = {
