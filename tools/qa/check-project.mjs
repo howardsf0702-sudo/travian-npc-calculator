@@ -464,7 +464,7 @@ function checkVillagePasteParser() {
   const hasProductionTarget = html.includes('id="npcProductionSection"');
   const removedButtons = !html.includes('id="npcVillageParseBtn"') && !html.includes('id="npcVillagePasteClipboard"');
   if (hasTextarea && hasAutoClear && hasParserScript && hasProductionTarget && removedButtons) pass('NPC paste panel uses automatic parsing, clear utility and production scroll target');
-  else fail('NPC paste panel should retain textarea/clear, load V545 parser, include production scroll target and remove manual parse/clipboard buttons');
+  else fail('NPC paste panel should retain textarea/clear, load the V546 cache-busted village parser, include production scroll target and remove manual parse/clipboard buttons');
   const source = read('js/26-travian-village-paste-parser.js');
   const elements = new Map();
   const fakeDocument = { getElementById(id) {
