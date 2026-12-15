@@ -118,10 +118,13 @@
       throw new Error("沒有辨識到日耳曼軍隊。此兵力上限目前只管理棍棒兵與條頓騎士。");
     }
 
-    const club1 = troops.filter(function (unit) { return /^棍棒兵$/.test(String(unit.name || "").trim()); })
-      .reduce(function (sum, unit) { return sum + (safeNumber(unit.count) || 0); }, 0);
-    const knight1 = troops.filter(function (unit) { return /^(?:條頓騎士|條頓騎兵)$/.test(String(unit.name || "").trim()); })
-      .reduce(function (sum, unit) { return sum + (safeNumber(unit.count) || 0); }, 0);
+    const clubRows = troops.filter(function (unit) { return /^棍棒兵$/.test(String(unit.name || "").trim()); });
+    const knightRows = troops.filter(function (unit) { return /^(?:條頓騎士|條頓騎兵)$/.test(String(unit.name || "").trim()); });
+    if (!clubRows.length && !knightRows.length) {
+      throw new Error("軍隊清單中沒有辨識到棍棒兵或條頓騎士列。請重新複製完整軍隊清單，避免把未讀到的兵力誤判為 0。");
+    }
+    const club1 = clubRows.reduce(function (sum, unit) { return sum + (safeNumber(unit.count) || 0); }, 0);
+    const knight1 = knightRows.reduce(function (sum, unit) { return sum + (safeNumber(unit.count) || 0); }, 0);
 
     return {
       source: {
@@ -325,7 +328,7 @@
     return withLock(function () {
       const state = readState();
       if (!state) return { ok: false, message: "尚未同步兵力。" };
-      const record = state.records.slice().reverse().find(function (item) { return item.status === "opened"; });
+      const record = state.records.slice().reverse().find(function (item) { return item.status === "opened" || item.status === "pending"; });
       if (!record) return { ok: false, message: "目前沒有可以復原的派兵扣除紀錄。" };
       state.used.club1 = Math.max(0, state.used.club1 - record.club1);
       state.used.knight1 = Math.max(0, state.used.knight1 - record.knight1);
@@ -390,10 +393,10 @@
     }
     if (tripCount) {
       const totalTrips = state ? Number(state.tripCounter || 0) : 0;
-      tripCount.textContent = state ? "本輪已派出第 " + formatCount(totalTrips) + " 趟" : "尚無派兵紀錄";
+      tripCount.textContent = state ? "本輪派兵趟次編號：" + formatCount(totalTrips) : "尚無派兵紀錄";
     }
     if (undo) {
-      undo.disabled = !state || !state.records.some(function (item) { return item.status === "opened"; });
+      undo.disabled = !state || !state.records.some(function (item) { return item.status === "opened" || item.status === "pending"; });
     }
     if (details && !state && !readError) details.open = true;
     if (history) {
@@ -401,7 +404,7 @@
         history.innerHTML = '<div class="oasis-inventory-history-empty">目前沒有派兵紀錄。</div>';
       } else {
         history.innerHTML = state.records.slice().reverse().slice(0, 5).map(function (item) {
-          const statusLabel = item.status === "cancelled" ? "已撤銷" : (item.status === "opened" ? "已開啟派兵頁" : "處理中");
+          const statusLabel = item.status === "cancelled" ? "已撤銷" : (item.status === "opened" ? "已開啟派兵頁（待遊戲送出）" : "已預留／待開啟");
           return '<div class="oasis-inventory-history-row"><span>第 ' + formatCount(item.sequence) + ' 趟　(' + escapeHtml(item.coord) + ')</span><span>棍棒 ' +
             formatCount(item.club1) + '／TK ' + formatCount(item.knight1) + ' · ' + statusLabel + '</span></div>';
         }).join("");
