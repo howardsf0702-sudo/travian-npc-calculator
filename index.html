@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="545"/>
+<meta name="tt-build-version" content="546"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V545｜Punch Memorial Edition · NPC Paste Auto-Clear & Production Scroll｜HowardSN</title>
+<title>Travian Toolkit V546｜Punch Memorial Edition · NPC Paste Auto-Clear & Production Scroll｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css"/>
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=545"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=546"/>
 
 
 
@@ -227,7 +227,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V545</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V546</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -466,6 +466,43 @@
   <span class="oasis-data-basis-muted">V374：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，單一與混合兵種傷亡統一採用 Raid 公式；帳號攻擊力仍沿用實戰校準值。 TK 使用規則：若每種英雄資源獎勵（總英雄獎勵 ÷ 4）≥ 單隻 TK 成本 1,525，正常搜尋 TK 方案；若低於 1,525，仍允許「TK 不超過 200 且預測 TK 零陣亡」的純 TK／混合方案，其餘排除。</span>
 </div>
 </details>
+<section class="oasis-inventory-panel" id="oasisTroopInventory" aria-label="綠洲派兵兵力上限">
+  <div class="oasis-inventory-header">
+    <div>
+      <div class="title">🛡️ 本輪可用兵力</div>
+      <div class="small">貼上出發村莊的 Travian 完整頁面，建立棍棒兵與條頓騎士的本輪派兵上限。</div>
+    </div>
+    <span class="oasis-inventory-badge is-empty" id="oasisTroopInventoryBadge">尚未同步</span>
+  </div>
+  <div class="oasis-inventory-source" id="oasisTroopInventorySource">請先貼上目前出發村莊的完整頁面，建立本輪兵力上限。</div>
+  <div class="oasis-inventory-grid">
+    <div class="oasis-inventory-unit">
+      <div class="oasis-inventory-unit-name">棍棒兵</div>
+      <div class="oasis-inventory-remaining"><span id="oasisInventoryClubRemaining">—</span><small>剩餘可派</small></div>
+      <div class="oasis-inventory-breakdown">初始 <b id="oasisInventoryClubInitial">—</b>　已使用 <b id="oasisInventoryClubUsed">—</b></div>
+    </div>
+    <div class="oasis-inventory-unit">
+      <div class="oasis-inventory-unit-name">條頓騎士 TK</div>
+      <div class="oasis-inventory-remaining"><span id="oasisInventoryTKRemaining">—</span><small>剩餘可派</small></div>
+      <div class="oasis-inventory-breakdown">初始 <b id="oasisInventoryTKInitial">—</b>　已使用 <b id="oasisInventoryTKUsed">—</b></div>
+    </div>
+  </div>
+  <div class="oasis-inventory-toolbar">
+    <span class="small" id="oasisTroopInventoryTripCount">尚無派兵紀錄</span>
+    <button class="secondary" id="oasisTroopInventoryUndoBtn" type="button" disabled>↶ 復原上一趟扣除</button>
+  </div>
+  <details class="oasis-inventory-details" id="oasisTroopInventoryDetails">
+    <summary>📋 貼上軍隊資訊／重新同步兵力</summary>
+    <textarea id="oasisTroopInventoryPaste" rows="5" placeholder="將目前出發村莊的 Travian 完整頁面貼在這裡……&#10;需包含「軍隊」清單、玩家名稱、村莊名稱與座標。"></textarea>
+    <div class="oasis-inventory-actions">
+      <button id="oasisTroopInventorySyncBtn" type="button">📥 解析並同步兵力</button>
+      <button class="secondary" id="oasisTroopInventoryClearBtn" type="button">清除貼上文字</button>
+    </div>
+    <div class="oasis-inventory-note">開啟 Travian 派兵頁後，該趟兵力會先從本輪可用額度扣除；若遊戲內尚未按下實際送出，可用「復原上一趟扣除」。重新同步會重設本輪額度，並封存舊紀錄。</div>
+  </details>
+  <div class="oasis-inventory-status" id="oasisTroopInventoryStatus" role="status" aria-live="polite"></div>
+  <div class="oasis-inventory-history" id="oasisTroopInventoryHistory"><div class="oasis-inventory-history-empty">目前沒有派兵紀錄。</div></div>
+</section>
 <div class="oasis-topflow">
 <div class="oasis-paste-wrap" id="oasisPasteWrap">
 <div class="oasis-paste-box oasis-direct-paste-box">
@@ -614,6 +651,7 @@
 <script id="v522-oasis-engine" src="./js/11b-oasis-engine.js"></script>
 <script id="v522-oasis-dispatch" src="./js/11c-oasis-dispatch.js"></script>
 <script id="v522-oasis-ui" src="./js/11d-oasis-ui.js"></script>
+<script id="v546-oasis-troop-inventory" src="./js/11e-oasis-troop-inventory.js?v=546"></script>
 <div class="tool-page" id="attackTimerPage">
 <section class="card attack-timer-card">
 <div class="title">⚔️ 突襲計畫</div>
@@ -834,7 +872,7 @@
 
 
 <script id="v501-resource-army-center-integration" src="./js/25-resource-army-center-integration.js"></script>
-<script id="v545-npc-village-paste-parser" src="./js/26-travian-village-paste-parser.js?v=545"></script>
+<script id="v545-npc-village-paste-parser" src="./js/26-travian-village-paste-parser.js?v=546"></script>
 
 </body>
 </html>

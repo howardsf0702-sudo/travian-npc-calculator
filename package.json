@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "545.0.0",
-  "description": "Travian Toolkit V545: accept 9-value Travian resource icon header, auto-import wood/clay/iron, clear and scroll; NPC 米 remains manual",
+  "version": "546.0.0",
+  "description": "Travian Toolkit V546: per-village Clubmen / Teutonic Knight inventory, dispatch guard, rollback and resync",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

@@ -67,7 +67,7 @@ function checkRequiredFiles() {
   const required = [
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
-    'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js',
+    'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
     'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/26-travian-village-paste-parser.js',
     'data/oasis-battle-reports-v287.js', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
@@ -80,12 +80,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 545) fail(`Expected version.json version 545, found ${version.version}`);
-  if (!String(version.build || '').includes('npc-paste-accept-nine-header-values-auto-clear-scroll-manual-grain')) fail('version.json build should identify the V545 nine-value-header auto-import/clear/production-scroll/manual-grain workflow');
+  if (version.version !== 546) fail(`Expected version.json version 546, found ${version.version}`);
+  if (!String(version.build || '').includes('oasis-troop-inventory-guard')) fail('version.json build should identify the V546 oasis troop inventory guard');
   const html = read('index.html');
-  if (!html.includes('content="545"') || !html.includes('V545')) fail('index.html version markers are not consistently set to V545');
+  if (!html.includes('content="546"') || !html.includes('V546')) fail('index.html version markers are not consistently set to V546');
   if (!html.includes('60-punch-theme-system.css?v=545')) fail('Main Punch theme CSS cache-buster is not set to v=545');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V545)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V546)');
 }
 
 function checkJavaScript() {
@@ -257,7 +257,7 @@ function checkScriptOrderAndRegressionInvariants() {
   const srcs = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map((m) => m[1]);
   const requiredOrder = [
     './js/11-toolkit-core.js', './js/11b-oasis-engine.js', './js/11c-oasis-dispatch.js',
-    './js/11d-oasis-ui.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js'
+    './js/11d-oasis-ui.js', './js/11e-oasis-troop-inventory.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js'
   ];
   const positions = requiredOrder.map((src) => srcs.indexOf(src));
   if (positions.some((p) => p < 0) || positions.some((p, i) => i > 0 && p <= positions[i - 1])) {
@@ -359,11 +359,108 @@ function checkThemeAndVersionHooks() {
 }
 
 
+
+function checkOasisTroopInventory() {
+  const source = read('js/11e-oasis-troop-inventory.js');
+  const parser = read('js/26-travian-village-paste-parser.js');
+  const elements = new Map();
+  const fakeDocument = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        listeners: {}, value: '', textContent: '', innerHTML: '', hidden: false,
+        className: '', disabled: false, open: false,
+        addEventListener(name, fn) { this.listeners[name] = fn; },
+        dispatchEvent() {}, scrollIntoView() {}
+      });
+      return elements.get(id);
+    }
+  };
+  const storage = new Map();
+  const fakeStorage = {
+    getItem(key) { return storage.has(key) ? storage.get(key) : null; },
+    setItem(key, value) { storage.set(key, String(value)); },
+    removeItem(key) { storage.delete(key); }
+  };
+  const context = {
+    document: fakeDocument,
+    localStorage: fakeStorage,
+    navigator: {},
+    Event: function(){},
+    setTimeout: fn => fn(),
+    requestAnimationFrame: fn => fn(),
+    confirm: () => true,
+    alert: () => {},
+    console,
+    Date,
+    Math,
+    URLSearchParams
+  };
+  context.window = context;
+  try {
+    vm.runInNewContext(parser, context, { filename: 'js/26-travian-village-paste-parser.js' });
+    vm.runInNewContext(source, context, { filename: 'js/11e-oasis-troop-inventory.js' });
+    const sample = [
+      'Privacy settings', '11', '2,087', '165', '320,000', '19,633', '4,538', '11,311',
+      '560,000', '208,891', '3,064', '切換為代管的頭像', '英雄',
+      '伺服器標準時間： 13:31:58 (UTC)', '來村部隊:', '22 援軍在 0:00:31 小時',
+      '離村部隊:', '67 攻擊在 0:00:16 小時', '每小時的產量：',
+      '木材: 5750', '磚塊: 5050', '鋼鐵: 5750', '穀物: -128979', '軍隊：',
+      '英雄 1 英雄', '棍棒兵 4 棍棒兵', '矛兵 12480 矛兵', '偵察兵 803 偵察兵',
+      '條頓騎士 83 條頓騎士', '破城槌 2275 破城槌', '禁衛兵 13957 禁衛兵',
+      'HowardSN', 'CW Laser', '人口： 1136', '村莊群組', 'CW Laser', '(-58|82)'
+    ].join('\n');
+
+    const parsed = context.OasisTroopInventory.parseVillageArmy(sample);
+    if (parsed.initial.club1 !== 4 || parsed.initial.knight1 !== 83) fail('Oasis inventory parser should read 4 Clubmen and 83 Teutonic Knights from the Travian sample');
+    else pass('Oasis inventory parser reads the supplied Clubmen / Teutonic Knight counts');
+
+    const synced = context.OasisTroopInventory.syncFromText(sample);
+    if (!synced.ok || synced.source.village !== 'CW Laser') fail('Oasis inventory sync should bind the ledger to the source village');
+    else pass('Oasis inventory sync records player, source village and coordinates');
+
+    const tooMany = context.OasisTroopInventory.validatePlan({ mixed: true, clubswingers: 5, teutonicKnights: 84 }, 'germanic');
+    if (tooMany.ok || !String(tooMany.message).includes('超出')) fail('Oasis inventory should block an over-limit dispatch without changing the calculation plan');
+    else pass('Oasis inventory blocks over-limit plans at dispatch validation');
+
+    const reservation = context.OasisTroopInventory.reservePlan({ mixed: true, clubswingers: 4, teutonicKnights: 30 }, { x: -10, y: 20 }, 'germanic');
+    let snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!reservation.ok || snapshot.remaining.club1 !== 0 || snapshot.remaining.knight1 !== 53) fail('A valid mixed dispatch reservation should deduct each troop type from the remaining inventory');
+    else pass('Successful dispatch reservation deducts the correct Clubmen and TK counts');
+
+    context.OasisTroopInventory.markOpened(reservation.recordId);
+    const blockedSecond = context.OasisTroopInventory.reservePlan({ u: { k: 'club1' }, n: 1 }, { x: -11, y: 20 }, 'germanic');
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (blockedSecond.ok || snapshot.remaining.club1 !== 0 || snapshot.remaining.knight1 !== 53) fail('A second over-limit dispatch must be blocked and must not alter the ledger');
+    else pass('Over-limit second dispatch is blocked without partial deduction');
+
+    const undo = context.OasisTroopInventory.undoLast();
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!undo.ok || snapshot.remaining.club1 !== 4 || snapshot.remaining.knight1 !== 83) fail('Undo should restore the last opened dispatch counts');
+    else pass('Undo restores the latest dispatch deduction when the game did not send it');
+
+    const rollbackReservation = context.OasisTroopInventory.reservePlan({ u: { k: 'knight1' }, n: 10 }, { x: -12, y: 20 }, 'germanic');
+    context.OasisTroopInventory.rollbackReservation(rollbackReservation.recordId);
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (snapshot.remaining.club1 !== 4 || snapshot.remaining.knight1 !== 83) fail('A blocked popup rollback should restore the reservation');
+    else pass('Popup-blocked dispatch rollback restores the reserved troops');
+
+    const nextSample = sample.replace('棍棒兵 4 棍棒兵', '棍棒兵 6 棍棒兵').replace('條頓騎士 83 條頓騎士', '條頓騎士 90 條頓騎士');
+    const resync = context.OasisTroopInventory.syncFromText(nextSample);
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!resync.ok || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90 ||
+        snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 1) {
+      fail('Resync should reset the new source counts and archive the previous session');
+    } else pass('Resync resets the new inventory baseline and archives the previous session');
+  } catch (error) {
+    fail('Oasis troop inventory regression test failed: ' + error.message);
+  }
+}
+
 function checkVillagePasteParser() {
   const html = read('index.html');
   const hasTextarea = html.includes('id="npcVillagePaste"');
   const hasAutoClear = html.includes('id="npcVillageClearBtn"');
-  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=545');
+  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=546');
   const hasProductionTarget = html.includes('id="npcProductionSection"');
   const removedButtons = !html.includes('id="npcVillageParseBtn"') && !html.includes('id="npcVillagePasteClipboard"');
   if (hasTextarea && hasAutoClear && hasParserScript && hasProductionTarget && removedButtons) pass('NPC paste panel uses automatic parsing, clear utility and production scroll target');
@@ -494,7 +591,7 @@ Silicon
     else fail('Failed paste parsing must preserve pasted source text');
   } catch (error) { fail(`Village parser regression test failed: ${error.message}`); }
 }
-console.log('\nTravian Toolkit — V545 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V546 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
@@ -506,6 +603,7 @@ checkBattleReportBundle();
 checkThemeAndVersionHooks();
 checkVisualRegressionHooks();
 checkVillagePasteParser();
+checkOasisTroopInventory();
 
 console.log('\nRESULTS');
 for (const message of passed) console.log(`  PASS  ${message}`);
