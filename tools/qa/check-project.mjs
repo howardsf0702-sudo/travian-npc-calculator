@@ -680,6 +680,7 @@ function checkTrainingVillageImport() {
       fail('Training import should retain the server time context');
     } else pass('Training importer retains the source server time');
 
+    ['wood', 'clay', 'iron', 'grain'].forEach(id => fakeDocument.getElementById(id));
     const pasteInput = elements.get('trainVillagePaste');
     elements.get('wood').value = '777';
     elements.get('clay').value = '777';
