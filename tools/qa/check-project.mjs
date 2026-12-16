@@ -318,11 +318,11 @@ function checkOasisLowHeroRewardTkPolicy() {
       fail('20 bats should enter the low-hero-reward rule (800 reward per resource versus 1,525 TK cost)');
     } else pass('Oasis TK regression fixture activates the low-hero-reward condition');
 
-    if (at250?.knightDeaths !== 1 || at300?.knightDeaths !== 0) {
+    if (at250?.deathCount !== 1 || at300?.deathCount !== 0) {
       fail('Regression fixture should require more than 250 TK: 250 predicts one death, 300 predicts zero');
     } else pass('Oasis battle formula confirms zero TK deaths are first reached above 250 in the regression fixture');
 
-    if (!pureTk || pureTk.n !== 300 || pureTk.e?.knightDeaths !== 0 || pureTk.e?.deathCost > pureTk.e?.maxLoss) {
+    if (!pureTk || pureTk.n !== 300 || pureTk.e?.deathCount !== 0 || pureTk.e?.deathCost > pureTk.e?.maxLoss) {
       fail('Low-reward pure TK plan should select 300 units only after meeting zero-death and 1/4 loss-cost safety rules');
     } else pass('Pure TK plan can exceed 250 while preserving zero TK deaths and the original loss-cost ceiling');
 
