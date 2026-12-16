@@ -121,6 +121,10 @@
       '<div class="train-village-import-table-wrap"><table class="train-village-import-table">' +
       '<thead><tr><th>村莊</th>' + [1,2,3,4,5,6].map(n => '<th>欄位 ' + n + '</th>').join('') + '</tr></thead>' +
       '<tbody>' + allRows + '</tbody></table></div></details>' +
+      '<section class="train-queue-optimizer" id="trainQueueOptimizer">'+
+      '<div class="train-queue-optimizer-head"><div><b>⚖️ 同村訓練排程平衡建議</b><small>依 NPC 區已勾選兵種、每隻訓練秒數及目前四種資源，平衡前五條生產線；醫院不參與。</small></div><span class="train-queue-optimizer-badge" id="trainQueueOptimizerBadge">等待計算</span></div>'+
+      '<div id="trainQueueOptimizerContent" class="train-queue-optimizer-content">正在整理目前村莊的訓練佇列……</div>'+
+      '</section>'+
       '<div class="train-village-import-footnote">「—」表示原頁面為空白／無倒數；「•」為原頁面複製出的符號。來源表格的欄位圖示未包含在文字中，因此暫以欄位 1–6 保留原始順序，不擅自推定兵種或建築名稱。</div>' +
       '</div>';
   }
@@ -161,7 +165,8 @@
       const snapshot = parseSnapshot(input.value);
       const applied = applySnapshot(snapshot);
       preview.innerHTML = renderSnapshot(snapshot);
-      preview.hidden = false;
+      preview.hidden = false;      window.__ttLastTrainingVillageSnapshot = snapshot;
+      if (typeof window.__ttUpdateTrainingQueuePlanner === 'function') window.__ttUpdateTrainingQueuePlanner(snapshot);
       if (badge) {
         badge.textContent = applied.length ? '已解析／已同步' : '訓練時間已解析';
         badge.className = 'train-village-import-badge ' + (applied.length ? 'is-ready' : 'is-warning');

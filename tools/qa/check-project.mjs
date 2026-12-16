@@ -68,7 +68,7 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
     'data/oasis-battle-reports-v287.js', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
@@ -80,12 +80,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 547) fail(`Expected version.json version 547, found ${version.version}`);
-  if (!String(version.build || '').includes('training-village-resource-queue-import')) fail('version.json build should identify the V547 training village resource and queue importer');
+  if (version.version !== 548) fail(`Expected version.json version 548, found ${version.version}`);
+  if (!String(version.build || '').includes('training-queue-balance-planner')) fail('version.json build should identify the V548 training queue balance planner');
   const html = read('index.html');
-  if (!html.includes('content="547"') || !html.includes('V547')) fail('index.html version markers are not consistently set to V546');
-  if (!html.includes('60-punch-theme-system.css?v=547')) fail('Main Punch theme CSS cache-buster is not set to v=546');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V547)');
+  if (!html.includes('content="548"') || !html.includes('V548')) fail('index.html version markers are not consistently set to V546');
+  if (!html.includes('60-punch-theme-system.css?v=548')) fail('Main Punch theme CSS cache-buster is not set to v=546');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V548)');
 }
 
 function checkJavaScript() {
@@ -257,7 +257,7 @@ function checkScriptOrderAndRegressionInvariants() {
   const srcs = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map((m) => m[1].split(/[?#]/, 1)[0]);
   const requiredOrder = [
     './js/11-toolkit-core.js', './js/11b-oasis-engine.js', './js/11c-oasis-dispatch.js',
-    './js/11d-oasis-ui.js', './js/11e-oasis-troop-inventory.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js', './js/26-travian-village-paste-parser.js', './js/27-training-village-import.js'
+    './js/11d-oasis-ui.js', './js/11e-oasis-troop-inventory.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js', './js/26-travian-village-paste-parser.js', './js/27-training-village-import.js', './js/28-training-queue-optimizer.js'
   ];
   const positions = requiredOrder.map((src) => srcs.indexOf(src));
   if (positions.some((p) => p < 0) || positions.some((p, i) => i > 0 && p <= positions[i - 1])) {
@@ -712,7 +712,123 @@ function checkTrainingVillageImport() {
   }
 }
 
-console.log('\nTravian Toolkit — V547 Quality Assurance\n' + '='.repeat(48));
+
+function checkTrainingQueueOptimizer() {
+  const source = read('js/28-training-queue-optimizer.js');
+  const elements = new Map();
+  const fakeDocument = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        id, listeners: {}, value: '', textContent: '', innerHTML: '', hidden: false,
+        className: '', dataset: {}, addEventListener(name, fn) { this.listeners[name] = fn; }
+      });
+      return elements.get(id);
+    },
+    querySelectorAll() { return []; },
+    addEventListener() {}
+  };
+  const context = {
+    document: fakeDocument,
+    console,
+    Math,
+    Number,
+    String,
+    Set,
+    Map,
+    Object,
+    Array,
+    Intl
+  };
+  context.window = context;
+  try {
+    vm.runInNewContext(source, context, { filename: 'js/28-training-queue-optimizer.js' });
+    const build = context.__ttBuildTrainingQueuePlan;
+    const classify = context.__ttClassifyTrainingCandidate;
+    if (typeof build !== 'function' || typeof classify !== 'function') {
+      fail('Training queue optimizer should expose deterministic planner functions for regression checks');
+      return;
+    }
+
+    const sampleSnapshot = {
+      villageData: {
+        village: 'Sivers',
+        stocks: { wood: 1000000, clay: 1000000, iron: 1000000, crop: 1000000 }
+      },
+      activeQueue: {
+        village: 'Sivers',
+        cells: ['5:19:24','2:31:26','11:03:47','9:48:59','0:01:19','190:19:46']
+      }
+    };
+    const candidates = [
+      { key: 'club2', name: '大棍棒兵', tribe: 'germanic', category: 'greatInfantry', time: 45, costs: {w:285,c:225,i:120,g:120} },
+      { key: 'knight2', name: '大條頓騎士', tribe: 'germanic', category: 'greatCavalry', time: 166, costs: {w:1350,c:1545,i:1440,g:240} },
+      { key: 'club1', name: '棍棒兵', tribe: 'germanic', category: 'infantry', time: 45, costs: {w:95,c:75,i:40,g:40} },
+      { key: 'knight1', name: '條頓騎士', tribe: 'germanic', category: 'cavalry', time: 166, costs: {w:450,c:515,i:480,g:80} },
+      { key: 'ram', name: '衝撞車', tribe: 'germanic', category: 'siege', time: 261, costs: {w:1000,c:300,i:350,g:70} }
+    ];
+    const plan = build(sampleSnapshot, candidates);
+    if (!plan.ok || plan.village !== 'Sivers') fail('Training queue optimizer should calculate a plan for the active village');
+    else pass('Training queue optimizer calculates against the active village');
+
+    if (plan.referenceTime !== (11 * 3600 + 3 * 60 + 47)) {
+      fail('Hospital time must not affect the five-lane maximum queue reference');
+    } else pass('Training queue optimizer excludes hospital time from the balancing target');
+
+    const expectedIds = ['greatBarracks','greatStable','barracks','stable','workshop'];
+    if (plan.lines.map(line => line.id).join('|') !== expectedIds.join('|')) {
+      fail('Training queue optimizer maps the first five columns to the five production buildings');
+    } else pass('Training queue optimizer maps all five production columns in the defined order');
+
+    const greatBarracks = plan.lines.find(line => line.id === 'greatBarracks');
+    const greatStable = plan.lines.find(line => line.id === 'greatStable');
+    if (greatBarracks?.candidate?.time !== 45 || greatStable?.candidate?.time !== 166) {
+      fail('Great-building variants should use the NPC per-unit seconds directly, without multiplying them again');
+    } else pass('Great Barracks and Great Stable use the NPC large-unit seconds without double multiplication');
+
+    if (!plan.recommendations.some(item => item.buildingId === 'greatBarracks' && item.quantity > 0) ||
+        !plan.recommendations.some(item => item.buildingId === 'greatStable' && item.quantity > 0) ||
+        !plan.recommendations.some(item => item.buildingId === 'stable' && item.quantity > 0) ||
+        !plan.recommendations.some(item => item.buildingId === 'workshop' && item.quantity > 0)) {
+      fail('With ample resources, optimizer should produce building-specific troop quantity recommendations');
+    } else pass('Optimizer creates troop quantities for each compatible production line');
+
+    const usedWithinBudget = ['w','c','i','g'].every(key => plan.used[key] <= plan.resources[key] && plan.remaining[key] >= 0);
+    if (!usedWithinBudget) fail('Training plan must not exceed any of the four active-village resource stocks');
+    else pass('Training plan respects wood, clay, iron and crop budgets');
+
+    const lowResourceSnapshot = {
+      villageData: { village: 'Sivers', stocks: { wood: 182, clay: 16783, iron: 27177, crop: 163420 } },
+      activeQueue: sampleSnapshot.activeQueue
+    };
+    const lowPlan = build(lowResourceSnapshot, candidates);
+    if (!lowPlan.ok || ['w','c','i','g'].some(key => lowPlan.used[key] > lowResourceSnapshot.villageData.stocks[
+      ({w:'wood',c:'clay',i:'iron',g:'crop'})[key]
+    ])) fail('Actual Sivers resource stocks should never be overspent by the recommended queue plan');
+    else pass('Optimizer stays within the supplied Sivers resource amounts');
+
+    if (classify({key:'club2'}) !== 'greatInfantry' ||
+        classify({key:'knight2'}) !== 'greatCavalry' ||
+        classify({key:'club1',type:'inf'}) !== 'infantry' ||
+        classify({key:'knight1',type:'cav'}) !== 'cavalry' ||
+        classify({key:'ram'}) !== 'siege' ||
+        classify({key:'settler',type:'inf'}) !== null) {
+      fail('NPC selected unit keys should map to the corresponding building families');
+    } else pass('NPC unit variants map to Great Barracks, Great Stable, Barracks, Stable and Workshop');
+
+    const allIdle = {
+      villageData: { village: 'Idle', stocks: { wood: 1000, clay: 1000, iron: 1000, crop: 1000 } },
+      activeQueue: { village: 'Idle', cells: ['-','-','-','-','-','99:00:00'] }
+    };
+    const noBaseline = build(allIdle, candidates);
+    if (noBaseline.ok || !String(noBaseline.reason).includes('沒有正在訓練')) {
+      fail('When all five troop-production queues are idle, planner should ask for an existing queue baseline');
+    } else pass('Optimizer reports when no non-hospital queue exists to balance');
+  } catch (error) {
+    fail('Training queue optimizer regression test failed: ' + error.message);
+  }
+}
+
+console.log('\nTravian Toolkit — V548 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
@@ -726,6 +842,7 @@ checkVisualRegressionHooks();
 checkVillagePasteParser();
 checkOasisTroopInventory();
 checkTrainingVillageImport();
+checkTrainingQueueOptimizer();
 
 console.log('\nRESULTS');
 for (const message of passed) console.log(`  PASS  ${message}`);

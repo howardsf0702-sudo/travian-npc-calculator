@@ -1,5 +1,5 @@
 {
-  "version": 547,
-  "build": "training-village-resource-queue-import",
+  "version": 548,
+  "build": "training-queue-balance-planner",
   "releasedAt": "2026-12-16"
 }
