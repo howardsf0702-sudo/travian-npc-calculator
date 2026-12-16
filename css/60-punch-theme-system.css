@@ -3933,14 +3933,14 @@ html body:not(.light-mode) #oasisPage #oasisTroopInventoryUndoBtn:disabled {
    The inventory must stay on the warm palette even if a legacy script leaves
    the body light-mode class behind. Keep status color separate from the panel. */
 html body #oasisPage section#oasisTroopInventory.oasis-inventory-panel {
-  background-color: var(--tt-theme-surface) !important;
-  background-image: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface)) !important;
-  border-color: var(--tt-theme-border-strong) !important;
-  color: var(--tt-theme-text) !important;
-  box-shadow: var(--tt-theme-shadow-soft) !important;
+  background-color: var(--tt-theme-surface);
+  background-image: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface));
+  border-color: var(--tt-theme-border-strong);
+  color: var(--tt-theme-text);
+  box-shadow: var(--tt-theme-shadow-soft);
 }
 html body #oasisPage section#oasisTroopInventory .oasis-inventory-unit {
-  background-color: var(--tt-theme-inset) !important;
-  background-image: linear-gradient(145deg,var(--tt-theme-inset),var(--tt-theme-surface)) !important;
-  border-color: var(--tt-theme-border) !important;
+  background-color: var(--tt-theme-inset);
+  background-image: linear-gradient(145deg,var(--tt-theme-inset),var(--tt-theme-surface));
+  border-color: var(--tt-theme-border);
 }
