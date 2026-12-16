@@ -80,12 +80,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 548) fail(`Expected version.json version 548, found ${version.version}`);
-  if (!String(version.build || '').includes('training-queue-balance-planner')) fail('version.json build should identify the V548 training queue balance planner');
+  if (version.version !== 549) fail(`Expected version.json version 549, found ${version.version}`);
+  if (!String(version.build || '').includes('oasis-tk-zero-death-no-cap')) fail('version.json build should identify the V548 training queue balance planner');
   const html = read('index.html');
-  if (!html.includes('content="548"') || !html.includes('V548')) fail('index.html version markers are not consistently set to V546');
+  if (!html.includes('content="549"') || !html.includes('V549')) fail('index.html version markers are not consistently set to V549');
   if (!html.includes('60-punch-theme-system.css?v=548')) fail('Main Punch theme CSS cache-buster is not set to v=546');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V548)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V549)');
 }
 
 function checkJavaScript() {
@@ -271,13 +271,92 @@ function checkScriptOrderAndRegressionInvariants() {
   const cloud = read('js/10-cloud-sync.js');
   const invariants = [
     [engine.includes('40*Math.max(0,clubswingers)') && engine.includes('150*Math.max(0,teutonicKnights)'), 'Oasis mixed-unit weight coefficients (40 / 150)'],
-    [engine.includes('const TK_LOW_REWARD_CAP=250'), 'Low-hero-reward TK cap (250)'],
+    [engine.includes('options.requireZeroTKDeaths===true') && engine.includes('e.knightDeaths===0') && engine.includes('requireZeroDeaths:true') && !engine.includes('TK_LOW_REWARD_CAP') && !engine.includes('maxTK'), 'Low-hero-reward TK zero-death safety retained without a troop-count cap'],
     [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 90 * 60 * 1000'), 'Oasis repeat-dispatch window (90 minutes)'],
     [enemy.includes("const KEY='travianEnemyPopulationV99'") && enemy.includes('localStorage.setItem(KEY,serialized)'), 'Enemy village monitor storage key/save path'],
     [battleDb.includes('TravianOasisBattleDB') && battleDb.includes("createObjectStore('reports'"), 'IndexedDB battle-report database/store'],
     [cloud.includes('toolkit_sync_data') && cloud.includes('SYNCABLE_KEYS'), 'Supabase sync table and explicit sync allowlist']
   ];
   for (const [ok, label] of invariants) if (!ok) fail(`Regression invariant missing: ${label}`); else pass(`Regression invariant: ${label}`);
+}
+
+function checkOasisLowHeroRewardTkPolicy() {
+  const core = read('js/11-toolkit-core.js');
+  const engine = read('js/11b-oasis-engine.js');
+  const ui = read('js/11d-oasis-ui.js');
+  const tribesMatch = core.match(/const TRIBES=(\{[\s\S]*?\n\});/);
+  if (!tribesMatch) { fail('Could not extract canonical tribe unit data for the oasis TK policy test'); return; }
+
+  const values = new Map([['#oasisTribe', 'germanic'], ['#beast-bat', '20']]);
+  const context = {
+    console,
+    Math,
+    Number,
+    String,
+    Object,
+    Array,
+    Set,
+    Map,
+    $: (selector) => ({ value: values.get(selector) ?? '0' }),
+    fmt: (value) => String(Math.round(Number(value) || 0)),
+    getOasisTravelInfo: () => null
+  };
+
+  try {
+    vm.runInNewContext('TRIBES = ' + tribesMatch[1] + ';', context, { filename: 'Travian tribe data fixture' });
+    vm.runInNewContext(engine, context, { filename: 'js/11b-oasis-engine.js' });
+
+    const beasts = context.oasisReadBeastData();
+    const knight = context.TRIBES.germanic.units.find((unit) => unit.k === 'knight1');
+    const at250 = context.evaluateSingleOasisUnit(beasts, knight, 250);
+    const at300 = context.evaluateSingleOasisUnit(beasts, knight, 300);
+    const plan = context.findBestOasisPlan();
+    const pureTk = plan?.allPlans?.[1];
+    const mixed = plan?.allPlans?.[2];
+
+    if (!plan?.tkRule?.lowHeroReward || plan.tkRule.heroRewardPerResource !== 800 || plan.tkRule.tkUnitCost !== 1525) {
+      fail('20 bats should enter the low-hero-reward rule (800 reward per resource versus 1,525 TK cost)');
+    } else pass('Oasis TK regression fixture activates the low-hero-reward condition');
+
+    if (at250?.knightDeaths !== 1 || at300?.knightDeaths !== 0) {
+      fail('Regression fixture should require more than 250 TK: 250 predicts one death, 300 predicts zero');
+    } else pass('Oasis battle formula confirms zero TK deaths are first reached above 250 in the regression fixture');
+
+    if (!pureTk || pureTk.n !== 300 || pureTk.e?.knightDeaths !== 0 || pureTk.e?.deathCost > pureTk.e?.maxLoss) {
+      fail('Low-reward pure TK plan should select 300 units only after meeting zero-death and 1/4 loss-cost safety rules');
+    } else pass('Pure TK plan can exceed 250 while preserving zero TK deaths and the original loss-cost ceiling');
+
+    if (!mixed || !mixed.safe || mixed.e?.knightDeaths !== 0 || mixed.e?.deathCost > mixed.e?.maxLoss) {
+      fail('Low-reward mixed plan must retain zero TK deaths and total troop-loss cost <= hero reward / 4');
+    } else pass('Low-reward mixed plan retains zero TK deaths and the total 1/4 hero-reward loss ceiling');
+
+    if (/TK_LOW_REWARD_CAP|maxTK/.test(engine) || /TK 250|TK ≤ 250|250 隻內/.test(ui)) {
+      fail('Legacy 250-TK cap or UI wording remains in the oasis calculation files');
+    } else pass('Legacy 250-TK cap and related UI wording are fully removed');
+  } catch (error) {
+    fail('Low-hero-reward oasis TK policy regression test failed: ' + error.message);
+  }
+
+  // A second low-reward fixture checks that removing the quantity cap does not bypass the old fallback gate.
+  const highDefenseValues = new Map([['#oasisTribe', 'germanic'], ['#beast-elephant', '7']]);
+  const fallbackContext = {
+    console, Math, Number, String, Object, Array, Set, Map,
+    $: (selector) => ({ value: highDefenseValues.get(selector) ?? '0' }),
+    fmt: (value) => String(Math.round(Number(value) || 0)),
+    getOasisTravelInfo: () => null
+  };
+  try {
+    vm.runInNewContext('TRIBES = ' + tribesMatch[1] + ';', fallbackContext, { filename: 'Travian tribe data fixture (fallback)' });
+    vm.runInNewContext(engine, fallbackContext, { filename: 'js/11b-oasis-engine.js (fallback)' });
+    const fallback = fallbackContext.findBestOasisPlan();
+    if (!fallback?.tkRule?.lowHeroReward || !fallback.tkRule.fallbackToClub ||
+        fallback.allPlans?.[1] !== null || fallback.allPlans?.[2] !== null ||
+        !fallback.allPlans?.[0]?.safe) {
+      fail('When zero-death TK cannot pass the original safety rule, mixed TK must stay disabled and safe Clubmen fallback retained');
+    } else pass('Low-reward fallback still disables TK/mixed recommendations when pure TK cannot pass zero-death safety');
+  } catch (error) {
+    fail('Low-hero-reward fallback regression test failed: ' + error.message);
+  }
 }
 
 function checkBattleReportBundle() {
@@ -845,6 +924,7 @@ checkThemeAndVersionHooks();
 checkVisualRegressionHooks();
 checkVillagePasteParser();
 checkOasisTroopInventory();
+checkOasisLowHeroRewardTkPolicy();
 checkTrainingVillageImport();
 checkTrainingQueueOptimizer();
 

@@ -83,7 +83,7 @@ window.calcOasis = function(){
       tkPriorityApplied=true;
     }
 
-    // V517：低英雄收益且純 TK 在 250 隻內無法安全零陣亡時，強制回到純棍棒兵備援。
+    // V549：低英雄收益且純 TK 無法通過零陣亡／1/4 兵損安全線時，維持純棍棒兵備援。
     if(plan.tkRule?.fallbackToClub && p1?.safe){
       recommended=p1;
       recommendedIndex=0;
@@ -96,7 +96,7 @@ window.calcOasis = function(){
   const recommendationHtml=recommended?`<section class="oasis-recommendation-v385">
     <div class="oasis-rec-heading"><span>🏆 本次最佳方案</span><span class="oasis-rec-emblem oasis-rec-info" aria-label="推薦依據">
       <strong>${clubFallbackApplied?'棍棒兵備援':tkPriorityApplied?'TK 優先':'收益最佳'}</strong>
-      <small>${clubFallbackApplied?'TK 250 隻內未通過安全條件':tkPriorityApplied?'白名單命中':'方案評分最高'}</small>
+      <small>${clubFallbackApplied?'TK 未通過零陣亡／兵損安全條件':tkPriorityApplied?'白名單命中':'方案評分最高'}</small>
     </span></div>
     <div class="oasis-rec-unit-row">${oasisPlanArt(recommended,true)}<div class="oasis-rec-unit-copy"><div class="oasis-rec-name">${recommended.mixed?`混合兵種：${fmt(recommended.clubswingers)} 棍棒＋${fmt(recommended.teutonicKnights)} TK`:`${recommended.u.n} ${fmt(recommended.n)} 隻`}</div></div></div>
     <div class="oasis-rec-net ${oasisPlanNet(recommended).value<0?'negative':''}"><div><div class="label">預期本次出擊淨收益</div><div class="value">${oasisPlanNet(recommended).display}</div><div class="note">英雄資源獎勵 − 預測兵損成本</div></div><div class="oasis-rec-net-mark">✦</div></div>
@@ -110,7 +110,7 @@ window.calcOasis = function(){
     <div class="oasis-plan-stat"><div class="k">預測兵損成本（安全檢查）</div><div class="v">${fmt(p.e.deathCost)}</div></div>
     <div class="oasis-plan-net ${oasisPlanNet(p).value<0?'negative':''}"><span class="k">預期本次出擊淨收益</span><span class="v">${oasisPlanNet(p).display}</span></div>
     <div class="oasis-plan-stat oasis-stat-total"><div class="k">效率分數</div><div class="v">${p.safe&&p.scoreDetail?p.scoreDetail.total.toFixed(2):'未納入推薦'}</div></div>
-  </div>${p.unsafe&&!p.mixed?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:''}</div>`:`<div class="small">${(idx===1||idx===2)&&plan.tkRule&&plan.tkRule.lowHeroReward?`${label}：${idx===1?'找不到 TK ≤ 250 且零陣亡、符合原 1/4 安全線的純 TK 方案': '純 TK 未能在 250 隻內通過安全檢查，因此不提供含 TK 的混合備援，改由純棍棒兵方案承接'}`:(idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量')}</div>`;
+  </div>${p.unsafe&&!p.mixed?`<div class="small oasis-warn" style="margin-top:8px">預測損兵：${"成本 "+fmt(p.e.deathCost)}｜安全上限：${"成本 "+fmt(p.e.maxLoss)}｜超出安全線：${"成本 "+fmt(p.safetyExcess)}</div><div class="small" style="margin-top:4px">此方案僅供參考，不建議派兵。</div>`:''}</div>`:`<div class="small">${(idx===1||idx===2)&&plan.tkRule&&plan.tkRule.lowHeroReward?`${label}：${idx===1?'找不到 TK 零陣亡且符合原 1/4 安全線的純 TK 方案': '純 TK 未通過零陣亡與原 1/4 安全檢查，因此不提供含 TK 的混合備援，改由純棍棒兵方案承接'}`:(idx===2?'目前部族不支援混合方案或找不到符合安全條件的混合兵量':'找不到可獲勝的派兵數量')}</div>`;
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";

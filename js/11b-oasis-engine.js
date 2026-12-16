@@ -130,43 +130,13 @@ function evaluateMixedOasisUnit(beasts,clubswingers,teutonicKnights){
 function findBestMixedOasisPlan(beasts,options={}){
   if(oasisSelectedTribe()!=="germanic")return null;
 
-  // 低英雄收益例外：只接受 TK <= 250 且預測 TK 零陣亡的混合方案。
-  // 各兵種維持 50 隻進位；全程仍須勝利且總死亡成本 <= 英雄獎勵總額 1/4。
-  if(Number.isFinite(options.maxTK)){
-    const maxTotal=20000, maxTK=options.maxTK;
-    const isEligible=e=>!!(e&&e.win&&e.deathCost<=e.maxLoss&&e.knightDeaths===0);
-    let best=null;
-    for(let T=100;T<=maxTK;T+=50){
-      for(let C=250;C+T<=maxTotal;C+=50){
-        const e=evaluateMixedOasisUnit(beasts,C,T);
-        if(!isEligible(e))continue;
-        const candidate={
-          mixed:true,experimental:true,safe:true,
-          u:{k:"mixed",n:"棍棒兵＋條頓騎士"},n:C+T,e,
-          clubswingers:C,teutonicKnights:T,
-          rawN:C+T,rawClubswingers:C,rawTeutonicKnights:T,
-          safetyMargin:0,
-          safetyReason:`低英雄收益例外：TK ${T} 隻（不超過 ${maxTK}）且預測零陣亡；總兵損仍符合英雄獎勵 1/4`,
-          safetyConfidence:"零 TK 陣亡限制",
-          net:e.expectedRewardTotal-e.deathCost,
-          ratio:e.deathCost>0?e.expectedRewardTotal/e.deathCost:Infinity,
-          sendCost:e.sendCost
-        };
-        candidate.travelInfo=getOasisTravelInfo();
-        candidate.searchRatios=0;
-        candidate.lossAllocationNote=`低英雄收益例外：TK ${T} 隻（上限 ${maxTK}），預測 TK 零陣亡；棍棒 ${C} 隻。已重新驗證勝利及總死亡成本不超過英雄獎勵 1/4。混合傷亡分配仍待實戰校準。`;
-        if(!best||candidate.n<best.n||(candidate.n===best.n&&candidate.e.deathCost<best.e.deathCost))best=candidate;
-        break; // 此 TK 數量下，已找到最少棍棒兵的安全解
-      }
-    }
-    return best;
-  }
+  const requireZeroTKDeaths=options.requireZeroTKDeaths===true;
 
   // V374：混合方案沿用統一的英雄獎勵四分之一兵損成本門檻。
   // 先找符合「勝利＋總死亡成本 <= 英雄獎勵總額 1/4」的最低兵量，
   // 再將棍棒兵與 TK 各自向上進位至 50 的倍數，作為簡單安全緩衝。
   const maxTotal=20000;
-  const isSafe=(e)=>!!(e&&e.win&&e.deathCost<=e.maxLoss);
+  const isSafe=(e)=>!!(e&&e.win&&e.deathCost<=e.maxLoss&&(!requireZeroTKDeaths||e.knightDeaths===0));
   let bestBase=null;
 
   // 逐一測試棍棒比例；每個比例只取第一個符合基本門檻的最低總兵量。
@@ -361,34 +331,33 @@ function findBestOasisPlan(){
   if(!beasts.length)return {error:"請先輸入野怪數量。"};
   if(!units.length)return {error:"目前部族沒有可用的兩種攻擊兵種資料。"};
 
-  // V517：低英雄收益時，純 TK 例外上限由 500 降至 250。
-  // 若 250 隻內仍無法同時符合「TK 零陣亡＋原英雄獎勵 1/4 兵損線」，
-  // 就不再提供含 TK 的混合備援，改由純棍棒兵方案承接；棍棒仍須符合原 1/4 安全線。
+  // V549：低英雄收益時不再限制 TK 數量，只保留零 TK 陣亡與原兵損安全線。
+  // 純 TK 必須零陣亡；混合方案也必須零 TK 陣亡，且所有兵種的總死亡成本
+  // 不得超過英雄資源獎勵總額的 1/4。純 TK 無法通過時，仍由純棍棒兵備援。
   const heroRewardPerResource=oasisHeroReward();
   const tkUnit=TRIBES.germanic.units.find(u=>u.k==="knight1");
   const tkUnitCost=tkUnit?tkUnit.w+tkUnit.c+tkUnit.i+tkUnit.g:Infinity;
   const isGermanic=oasisSelectedTribe()==="germanic";
   const lowHeroReward=isGermanic&&heroRewardPerResource<tkUnitCost;
-  const TK_LOW_REWARD_CAP=250;
   const tkRule={
     heroRewardPerResource,
     tkUnitCost,
     allowTK:!lowHeroReward,
     lowHeroReward,
-    maxTKException:TK_LOW_REWARD_CAP,
+    requireZeroTKDeaths:lowHeroReward,
     fallbackToClub:false,
     reason:!isGermanic
       ? "目前部族不是日耳曼人，TK 收益限制不適用"
       : !lowHeroReward
         ? `每種英雄資源獎勵 ${fmt(heroRewardPerResource)} ≥ 單隻 TK 成本 ${fmt(tkUnitCost)}，正常提供 TK 方案`
-        : `每種英雄資源獎勵 ${fmt(heroRewardPerResource)} < 單隻 TK 成本 ${fmt(tkUnitCost)}；純 TK 最多 ${TK_LOW_REWARD_CAP} 隻，且必須預測零陣亡並符合原兵損 1/4 安全線。若無法通過，改用符合原安全線的純棍棒兵方案。`
+        : `每種英雄資源獎勵 ${fmt(heroRewardPerResource)} < 單隻 TK 成本 ${fmt(tkUnitCost)}；純 TK 與混合方案均須預測 TK 零陣亡，且整體兵損成本不得超過英雄獎勵總額 1/4。若純 TK 無法通過，改用符合原安全線的純棍棒兵方案。`
   };
 
   // 固定索引：第一方案棍棒、第二方案純 TK、第三方案混合，避免 UI 與派兵按鈕錯位。
   const plans=units.map(u=>{
     if(u.k==="knight1"&&lowHeroReward){
-      const plan=findMinimumSafeForUnit(beasts,u,0,{maxTroops:TK_LOW_REWARD_CAP,requireZeroDeaths:true});
-      if(plan)plan.safetyReason=`低英雄收益例外：TK 不超過 ${TK_LOW_REWARD_CAP} 隻、預測零陣亡，且符合原兵損 1/4 安全線`;
+      const plan=findMinimumSafeForUnit(beasts,u,0,{requireZeroDeaths:true});
+      if(plan)plan.safetyReason="低英雄收益例外：純 TK 必須預測零陣亡，且符合原兵損 1/4 安全線";
       return plan;
     }
     const plan=findMinimumSafeForUnit(beasts,u,0);
@@ -396,17 +365,17 @@ function findBestOasisPlan(){
     return plan;
   });
 
-  // 低英雄收益時，只有純 TK 在 250 隻內先通過安全檢查，才繼續提供含 TK 的混合方案。
-  // 若純 TK 未通過，就切換成純棍棒兵備援，不讓混合方案繞過這條規則。
+  // 低英雄收益時，保留原有混合方案閘門：純 TK 必須先通過零陣亡及 1/4 安全線。
+  // 混合方案本身也必須零 TK 陣亡，且全體兵種的總死亡成本符合同一條安全線。
   const pureTKIsSafe=!!(plans[1]&&plans[1].safe);
   const mixedPlan=isGermanic
     ? (lowHeroReward
-        ? (pureTKIsSafe?findBestMixedOasisPlan(beasts,{maxTK:TK_LOW_REWARD_CAP}):null)
+        ? (pureTKIsSafe?findBestMixedOasisPlan(beasts,{requireZeroTKDeaths:true}):null)
         : findBestMixedOasisPlan(beasts))
     : null;
   tkRule.fallbackToClub=!!(lowHeroReward&&!pureTKIsSafe&&plans[0]&&plans[0].safe);
   if(tkRule.fallbackToClub){
-    tkRule.reason += ` 棍棒備援已啟動：TK 在 ${TK_LOW_REWARD_CAP} 隻內無安全零陣亡方案，改推薦純棍棒兵。`;
+    tkRule.reason += " 棍棒備援已啟動：純 TK 無法通過零陣亡及原 1/4 安全線，改推薦純棍棒兵。";
   }
   const allPlans=[...plans,mixedPlan];
   if(!allPlans.some(Boolean))return {error:"搜尋上限內找不到可獲勝的派兵數量。"};
