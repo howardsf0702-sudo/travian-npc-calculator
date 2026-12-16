@@ -35,7 +35,7 @@ window.calcOasis = function(){
   const plan=findBestOasisPlan();
   const pasteBox=$("#oasisPaste"); if(pasteBox) pasteBox.value="";
   const result=$("#oasisTopResult");
-  if(plan.error){result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ ${escHtml(plan.error)}</div></div>`;return;}
+  if(plan.error){result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ 無法提供安全派兵方案</div><div class="small oasis-warn" role="status" aria-live="polite" style="margin-top:8px">${escHtml(plan.error)}<br>目前沒有可供安全派出的完整方案，請確認野怪資料後重新計算。</div></div>`;return;}
   const plans=plan.allPlans,p1=plans[0],p2=plans[1],p3=plans[2];
   // V403：單一評分指標，不顯示固定為 100% 的權重標籤。
   const scorePlan=p=>{
@@ -125,7 +125,7 @@ window.calcOasis = function(){
     </div>
     <button type="button" class="oasis-send-link oasis-rec-send" data-plan="${recommendedIndex}">🚀 使用推薦方案，直接前往派兵</button>
     <div id="oasisDispatchFallbackStatus" class="small oasis-warn" role="status" aria-live="polite" hidden></div>
-  </section>`:`<div class="small oasis-warn" style="margin-bottom:8px">目前沒有符合安全門檻的方案，因此不提供推薦。</div>`;
+  </section>`:`<div class="small oasis-warn" role="status" aria-live="polite" style="margin-bottom:8px;padding:12px 14px;border:1px solid var(--tt-theme-border-strong);border-radius:10px;background:var(--tt-theme-surface);font-weight:700">⚠️ 本次沒有符合完整安全條件的方案，無法安全派兵。<br><span style="font-weight:500">請確認野怪數量或重新計算；系統不會產生不安全派兵連結。</span></div>`;
   const row=(label,p,idx)=>p?`<div class="oasis-plan oasis-plan-option-${idx+1} ${idx===0?'oasis-plan-primary':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><div class="oasis-plan-title-wrap">${oasisPlanArt(p)}<span class="oasis-plan-title-text">${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span></div><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?'':`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}<div class="oasis-plan-stats">
     <div class="oasis-plan-stat oasis-stat-primary"><div class="k">攻擊力／收益</div><div class="v">${p.metricDetail?p.metricDetail.rewardPerAttack.toFixed(2):'—'}</div></div>
     <div class="oasis-plan-stat"><div class="k">預測兵損成本（安全檢查）</div><div class="v">${fmt(p.e.deathCost)}</div></div>

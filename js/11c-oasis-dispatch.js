@@ -90,9 +90,17 @@ function refreshOasisDispatchAvailability(){
   const plans=Array.isArray(window.__ttOasisDispatchCandidatePlans)?window.__ttOasisDispatchCandidatePlans:[];
   const availability=getOasisDispatchAvailability(plans,oasisSelectedTribe());
   buttons.forEach(button=>{
-    button.disabled=!availability.available;
-    button.setAttribute("aria-disabled",String(!availability.available));
-    button.title=availability.available?"":"本輪剩餘兵力不足，沒有任何完整安全方案可派出。";
+    // Keep the control clickable even when every complete plan is short on troops.
+    // Clicking it runs the final reservation check and shows an alert with the exact deficits.
+    const readyLabel=button.dataset.readyLabel||button.textContent||"🚀 前往派兵";
+    button.dataset.readyLabel=readyLabel;
+    button.disabled=false;
+    button.setAttribute("aria-disabled","false");
+    button.dataset.availabilityBlocked=String(!availability.available);
+    button.title=availability.available
+      ? ""
+      : "目前沒有足夠兵力；點擊查看各兵種需求與不足數量。";
+    button.textContent=availability.available?readyLabel:"⚠️ 點擊查看不足原因";
   });
 
   const feedback=document.getElementById("oasisDispatchFallbackStatus");
@@ -103,9 +111,9 @@ function refreshOasisDispatchAvailability(){
       if(availability.blocked&&availability.failures.length){
         unavailableMessage="派兵已鎖定："+availability.failures[availability.failures.length-1].message;
       }else if(availability.failures.length&&availability.failures.every(item=>item.result&&item.result.reason==="insufficient")){
-        unavailableMessage="本輪剩餘兵力不足，所有完整安全方案均無法派出；已停用全部派兵按鈕。";
+        unavailableMessage="⚠️ 本輪剩餘兵力不足，沒有任何完整安全方案可派出。派兵按鈕仍可點擊，點擊後會列出各兵種需求、剩餘數量與不足數量。";
       }else{
-        unavailableMessage="請先同步本村軍隊資訊，確認本輪可用兵力後才能派兵。";
+        unavailableMessage="⚠️ 尚未同步或無法讀取本村兵力。點擊派兵按鈕會顯示具體原因；請先同步軍隊資訊。";
       }
       feedback.hidden=false;
       feedback.textContent=[fallbackMessage,unavailableMessage].filter(Boolean).join("；");

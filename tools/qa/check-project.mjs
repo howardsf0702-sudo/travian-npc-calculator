@@ -80,12 +80,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 551) fail(`Expected version.json version 551, found ${version.version}`);
-  if (!String(version.build || '').includes('oasis-troop-auto-fallback')) fail('version.json build should identify the V551 oasis troop auto-fallback');
+  if (version.version !== 552) fail(`Expected version.json version 552, found ${version.version}`);
+  if (!String(version.build || '').includes('oasis-no-troop-alert')) fail('version.json build should identify the V552 no-troop dispatch alert');
   const html = read('index.html');
-  if (!html.includes('content="551"') || !html.includes('V551')) fail('index.html version markers are not consistently set to V551');
+  if (!html.includes('content="552"') || !html.includes('V552')) fail('index.html version markers are not consistently set to V552');
   if (!html.includes('60-punch-theme-system.css?v=550')) fail('Main Punch theme CSS cache-buster is not set to v=546');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V551)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V552)');
 }
 
 function checkJavaScript() {
@@ -276,7 +276,9 @@ function checkScriptOrderAndRegressionInvariants() {
     [engine.includes('options.requireZeroTKDeaths===true') && engine.includes('e.knightDeaths===0') && engine.includes('requireZeroDeaths:true') && !engine.includes('TK_LOW_REWARD_CAP') && !engine.includes('maxTK'), 'Low-hero-reward TK zero-death safety retained without a troop-count cap'],
     [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 90 * 60 * 1000'), 'Oasis repeat-dispatch window (90 minutes)'],
     [dispatch.includes('attempt.reason==="insufficient"') && dispatch.includes('selectedPlan=candidate') && dispatch.includes('window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability'), 'Oasis dispatch auto-selects a complete available fallback plan'],
+    [dispatch.includes('button.disabled=false') && dispatch.includes('⚠️ 點擊查看不足原因') && dispatch.includes('alert(reservation.message)'), 'Oasis no-troop actions remain clickable and alert with the exact shortage details'],
     [inventory.includes('reason: "insufficient"') && oasisUi.includes('dispatchPlanOrder') && oasisUi.includes('openTravianSendPage(p,dispatchPlanOrder)'), 'Oasis UI passes ranked complete candidates to the dispatch guard'],
+    [oasisUi.includes('本次沒有符合完整安全條件的方案，無法安全派兵') && oasisUi.includes('無法提供安全派兵方案'), 'Oasis UI visibly explains when no safe troop plan can be generated'],
     [enemy.includes("const KEY='travianEnemyPopulationV99'") && enemy.includes('localStorage.setItem(KEY,serialized)'), 'Enemy village monitor storage key/save path'],
     [battleDb.includes('TravianOasisBattleDB') && battleDb.includes("createObjectStore('reports'"), 'IndexedDB battle-report database/store'],
     [cloud.includes('toolkit_sync_data') && cloud.includes('SYNCABLE_KEYS'), 'Supabase sync table and explicit sync allowlist']
@@ -944,7 +946,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V551 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V552 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
