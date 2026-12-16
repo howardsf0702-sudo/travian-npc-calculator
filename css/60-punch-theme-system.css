@@ -3928,3 +3928,19 @@ html body:not(.light-mode) #oasisPage #oasisTroopInventoryUndoBtn:disabled {
   html body:not(.light-mode) #oasisPage .oasis-inventory-remaining { font-size:23px; }
   html body:not(.light-mode) #oasisPage .oasis-inventory-history-row { display:grid; }
 }
+
+/* V546 preview — mode-independent Punch surface for the troop inventory.
+   The inventory must stay on the warm palette even if a legacy script leaves
+   the body light-mode class behind. Keep status color separate from the panel. */
+html body #oasisPage section#oasisTroopInventory.oasis-inventory-panel {
+  background-color: var(--tt-theme-surface) !important;
+  background-image: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border-strong) !important;
+  color: var(--tt-theme-text) !important;
+  box-shadow: var(--tt-theme-shadow-soft) !important;
+}
+html body #oasisPage section#oasisTroopInventory .oasis-inventory-unit {
+  background-color: var(--tt-theme-inset) !important;
+  background-image: linear-gradient(145deg,var(--tt-theme-inset),var(--tt-theme-surface)) !important;
+  border-color: var(--tt-theme-border) !important;
+}
