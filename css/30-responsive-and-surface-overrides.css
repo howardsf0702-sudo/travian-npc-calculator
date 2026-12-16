@@ -3638,7 +3638,7 @@ html body:not(.light-mode) .oasis-section-caption{color:#e4dfd6!important}
 :root{--elf-night:#0b1513;--elf-deep:#10211d;--elf-panel:#172923;--elf-panel2:#1d3029;--elf-line:rgba(166,190,174,.30);--elf-silver:#c7d4ce;--elf-muted:#a6b8ae;--elf-gold:var(--tt-raw-color-c9ad70);--elf-gold-hi:#f0dba5;--elf-green:#2d7658;--elf-green-hi:#4a9b73;--elf-text:var(--tt-raw-color-eee9dc);}
 html body:not(.light-mode){background-color:var(--elf-night);background-image:linear-gradient(180deg,rgba(5,13,11,.88),rgba(7,16,14,.94) 42%,rgba(6,13,12,.97)),url("../assets/images/middle-earth-background.webp");background-position:center top!important;background-size:cover!important;background-attachment:fixed;color:var(--elf-text);}
 html body:not(.light-mode) .wrap{background:linear-gradient(145deg,rgba(19,35,29,.90),rgba(11,20,18,.94));border-color:rgba(194,169,112,.46);box-shadow:0 16px 48px rgba(0,0,0,.38),inset 0 1px 0 rgba(236,225,194,.07);}
-html body:not(.light-mode) .card,html body:not(.light-mode) .tool-page:not(#oasisPage),html body:not(.light-mode) [class*="card"],html body:not(.light-mode) [class*="panel"]:not(.oasis-inventory-panel),html body:not(.light-mode) [class*="section"]{background:linear-gradient(145deg,rgba(28,48,40,.96),rgba(17,31,26,.97))!important;color:var(--elf-text)!important;border-color:var(--elf-line)!important;box-shadow:inset 0 1px 0 rgba(232,242,231,.045),0 5px 16px rgba(0,0,0,.22)!important;}
+html body:not(.light-mode) .card,html body:not(.light-mode) [class*="card"],html body:not(.light-mode) [class*="panel"]:not(.oasis-inventory-panel),html body:not(.light-mode) [class*="section"]{background:linear-gradient(145deg,rgba(28,48,40,.96),rgba(17,31,26,.97))!important;color:var(--elf-text)!important;border-color:var(--elf-line)!important;box-shadow:inset 0 1px 0 rgba(232,242,231,.045),0 5px 16px rgba(0,0,0,.22)!important;}
 html body:not(.light-mode) .title:not(#oasisTroopInventory .title),html body:not(.light-mode) h1,html body:not(.light-mode) h2,html body:not(.light-mode) h3,html body:not(.light-mode) .tt-command-title{color:#e8e4d7!important;text-shadow:0 1px 8px rgba(0,0,0,.28)!important;}
 html body:not(.light-mode) .sub,html body:not(.light-mode) .small:not(#oasisTroopInventory .small),html body:not(.light-mode) .tt-command-sub,html body:not(.light-mode) label{color:var(--elf-muted)!important;}
 /* Shared controls: mithril steel with restrained gold edging. */
@@ -3666,7 +3666,7 @@ html body:not(.light-mode) table td{border-color:rgba(166,190,174,.20)!important
 html body:not(.light-mode) hr,html body:not(.light-mode) .divider{border-color:rgba(201,173,112,.30);}
 html body:not(.light-mode) .status,html body:not(.light-mode) .success,html body:not(.light-mode) [class*="success"]{color:#9ac9a8!important;}
 html body:not(.light-mode) .danger,html body:not(.light-mode) [class*="danger"]{border-color:rgba(174,103,91,.52)!important;}
-@media(max-width:700px){html body:not(.light-mode){background-attachment:scroll;background-position:center top!important;}html body:not(.light-mode) .wrap{background:rgba(13,26,21,.93)!important;}}
+@media(max-width:700px){html body:not(.light-mode){background-attachment:scroll;background-position:center top!important;}html body:not(.light-mode) .wrap{background:linear-gradient(180deg,var(--tt-theme-wrap-tint),var(--tt-theme-wrap-tint-secondary))!important;}}
 
 
 /* Preserved source style block 106 of 168. */
@@ -3677,8 +3677,7 @@ html body:not(.light-mode) .danger,html body:not(.light-mode) [class*="danger"]{
  --elven-line:var(--tt-raw-color-496653);--elven-line-soft:#344b3d;--elven-gold:#c9aa68;--elven-gold-soft:#e2c98f;
  --elven-silver:#9eafa7;--elven-text:var(--tt-raw-color-eee9dc);--elven-muted:#b4b9a9;--elven-green:#3c8a65;--elven-green2:#245b43;
 }
-html,body{background-color:var(--elven-bg)!important;color:var(--elven-text)!important}
-body{background-image:radial-gradient(ellipse at 50% -10%,rgba(77,116,83,.16),transparent 55%),linear-gradient(180deg,#0b1713 0%,#101b16 55%,#0b1511 100%)!important}
+html,body{background-color:var(--tt-theme-bg-deep)!important;color:var(--elven-text)!important}
 .card,.panel,.tool-section,.npc-history-card,.pp-section,.memoir-section,.obd-section{
  background:linear-gradient(145deg,rgba(29,45,35,.97),rgba(17,29,23,.98))!important;
  border-color:var(--elven-line)!important;color:var(--elven-text)!important;
