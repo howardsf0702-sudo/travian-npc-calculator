@@ -4068,10 +4068,17 @@ html body:not(.light-mode) #npcHistory .npc-history-clear{
 }
 
 /* Oasis calculator: direct overrides for data-basis, paste panel, inputs and result cards. */
-html body:not(.light-mode) #oasisPage,
-html body:not(.light-mode) #oasisPage .oasis-card{
-  background:linear-gradient(145deg,var(--tt-raw-color-172d21) 0%,var(--tt-raw-color-102219) 58%,#172b20 100%)!important;
-  border:1px solid var(--tt-raw-color-58745c)!important;border-radius:16px!important;color:var(--tt-raw-color-eee9dc)!important;
+html body:not(.light-mode) #oasisPage {
+  background:linear-gradient(145deg,var(--tt-theme-bg),var(--tt-theme-bg-deep))!important;
+  border-color:var(--tt-theme-border-strong)!important;
+  border-radius:16px!important;
+  color:var(--tt-theme-text)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-card {
+  background:linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface))!important;
+  border:1px solid var(--tt-theme-border-strong)!important;
+  border-radius:16px!important;
+  color:var(--tt-theme-text)!important;
 }
 html body:not(.light-mode) #oasisPage .title,
 html body:not(.light-mode) #oasisPage .oasis-section-title{color:var(--tt-raw-color-eee9dc)!important}
