@@ -80,12 +80,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 550) fail(`Expected version.json version 550, found ${version.version}`);
-  if (!String(version.build || '').includes('training-import-punch-refine')) fail('version.json build should identify the V548 training queue balance planner');
+  if (version.version !== 551) fail(`Expected version.json version 551, found ${version.version}`);
+  if (!String(version.build || '').includes('oasis-troop-auto-fallback')) fail('version.json build should identify the V551 oasis troop auto-fallback');
   const html = read('index.html');
-  if (!html.includes('content="550"') || !html.includes('V550')) fail('index.html version markers are not consistently set to V549');
+  if (!html.includes('content="551"') || !html.includes('V551')) fail('index.html version markers are not consistently set to V551');
   if (!html.includes('60-punch-theme-system.css?v=550')) fail('Main Punch theme CSS cache-buster is not set to v=546');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V549)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V551)');
 }
 
 function checkJavaScript() {
@@ -266,6 +266,8 @@ function checkScriptOrderAndRegressionInvariants() {
 
   const engine = read('js/11b-oasis-engine.js');
   const dispatch = read('js/11c-oasis-dispatch.js');
+  const inventory = read('js/11e-oasis-troop-inventory.js');
+  const oasisUi = read('js/11d-oasis-ui.js');
   const enemy = read('js/12-enemy-population-monitor.js');
   const battleDb = read('js/18-oasis-battle-database.js');
   const cloud = read('js/10-cloud-sync.js');
@@ -273,6 +275,8 @@ function checkScriptOrderAndRegressionInvariants() {
     [engine.includes('40*Math.max(0,clubswingers)') && engine.includes('150*Math.max(0,teutonicKnights)'), 'Oasis mixed-unit weight coefficients (40 / 150)'],
     [engine.includes('options.requireZeroTKDeaths===true') && engine.includes('e.knightDeaths===0') && engine.includes('requireZeroDeaths:true') && !engine.includes('TK_LOW_REWARD_CAP') && !engine.includes('maxTK'), 'Low-hero-reward TK zero-death safety retained without a troop-count cap'],
     [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 90 * 60 * 1000'), 'Oasis repeat-dispatch window (90 minutes)'],
+    [dispatch.includes('attempt.reason==="insufficient"') && dispatch.includes('selectedPlan=candidate') && dispatch.includes('window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability'), 'Oasis dispatch auto-selects a complete available fallback plan'],
+    [inventory.includes('reason: "insufficient"') && oasisUi.includes('dispatchPlanOrder') && oasisUi.includes('openTravianSendPage(p,dispatchPlanOrder)'), 'Oasis UI passes ranked complete candidates to the dispatch guard']
     [enemy.includes("const KEY='travianEnemyPopulationV99'") && enemy.includes('localStorage.setItem(KEY,serialized)'), 'Enemy village monitor storage key/save path'],
     [battleDb.includes('TravianOasisBattleDB') && battleDb.includes("createObjectStore('reports'"), 'IndexedDB battle-report database/store'],
     [cloud.includes('toolkit_sync_data') && cloud.includes('SYNCABLE_KEYS'), 'Supabase sync table and explicit sync allowlist']
@@ -507,7 +511,7 @@ function checkOasisTroopInventory() {
     else pass('Oasis inventory sync records player, source village and coordinates');
 
     const tooMany = context.OasisTroopInventory.validatePlan({ mixed: true, clubswingers: 5, teutonicKnights: 84 }, 'germanic');
-    if (tooMany.ok || !String(tooMany.message).includes('超出')) fail('Oasis inventory should block an over-limit dispatch without changing the calculation plan');
+    if (tooMany.ok || tooMany.reason !== 'insufficient' || !String(tooMany.message).includes('超出')) fail('Oasis inventory should identify an insufficient complete plan without changing the calculation plan');
     else pass('Oasis inventory blocks over-limit plans at dispatch validation');
 
     const reservation = context.OasisTroopInventory.reservePlan({ mixed: true, clubswingers: 4, teutonicKnights: 30 }, { x: -10, y: 20 }, 'germanic');
@@ -940,7 +944,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V550 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V551 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

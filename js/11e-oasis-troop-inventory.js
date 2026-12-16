@@ -239,6 +239,7 @@
       if (knightShort) details.push("條頓騎士需求 " + formatCount(required.knight1) + "、剩餘 " + formatCount(remaining.knight1) + "，超出 " + formatCount(knightShort) + " 隻");
       return {
         ok: false,
+        reason: "insufficient",
         message: "兵力不足，這趟派兵已被阻擋。\n" + details.join("\n") + "\n\n計算結果保留原始數量，請調整方案或重新同步兵力。",
         required: required,
         remaining: remaining,
@@ -409,6 +410,10 @@
             formatCount(item.club1) + '／TK ' + formatCount(item.knight1) + ' · ' + statusLabel + '</span></div>';
         }).join("");
       }
+    }
+
+    if (typeof window.refreshOasisDispatchAvailability === "function") {
+      window.refreshOasisDispatchAvailability();
     }
   }
 

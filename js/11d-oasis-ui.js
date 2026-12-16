@@ -92,11 +92,31 @@ window.calcOasis = function(){
     }
 
     candidates.forEach(x=>{x.p.scoreDetail=x.s;});
+
+    // V551：依本輪剩餘兵力檢查完整安全方案；只切換兵種組合，不縮減兵數。
+    var inventoryFallbackApplied=false;
+    var inventoryOriginalRecommendation=null;
+    if(oasisSelectedTribe()==="germanic"&&window.OasisTroopInventory){
+      const availabilityOrder=recommended
+        ? [recommended,...candidates.map(x=>x.p).filter(candidate=>candidate!==recommended)]
+        : candidates.map(x=>x.p);
+      const fittingCandidate=availabilityOrder.find(candidate=>window.OasisTroopInventory.validatePlan(candidate,"germanic").ok);
+      if(recommended&&!window.OasisTroopInventory.validatePlan(recommended,"germanic").ok&&fittingCandidate){
+        inventoryOriginalRecommendation=recommended;
+        recommended=fittingCandidate;
+        recommendedIndex=plan.allPlans.indexOf(fittingCandidate);
+        inventoryFallbackApplied=true;
+      }
+    }
   }
+  const dispatchPlanOrder=recommended
+    ? [recommended,...candidates.map(x=>x.p).filter(candidate=>candidate!==recommended)]
+    : [];
+  window.__ttOasisDispatchCandidatePlans=dispatchPlanOrder;
   const recommendationHtml=recommended?`<section class="oasis-recommendation-v385">
     <div class="oasis-rec-heading"><span>🏆 本次最佳方案</span><span class="oasis-rec-emblem oasis-rec-info" aria-label="推薦依據">
-      <strong>${clubFallbackApplied?'棍棒兵備援':tkPriorityApplied?'TK 優先':'收益最佳'}</strong>
-      <small>${clubFallbackApplied?'TK 未通過零陣亡／兵損安全條件':tkPriorityApplied?'白名單命中':'方案評分最高'}</small>
+      <strong>${inventoryFallbackApplied?'兵力不足自動切換':clubFallbackApplied?'棍棒兵備援':tkPriorityApplied?'TK 優先':'收益最佳'}</strong>
+      <small>${inventoryFallbackApplied?'原推薦方案超出本輪可用兵力':clubFallbackApplied?'TK 未通過零陣亡／兵損安全條件':tkPriorityApplied?'白名單命中':'方案評分最高'}</small>
     </span></div>
     <div class="oasis-rec-unit-row">${oasisPlanArt(recommended,true)}<div class="oasis-rec-unit-copy"><div class="oasis-rec-name">${recommended.mixed?`混合兵種：${fmt(recommended.clubswingers)} 棍棒＋${fmt(recommended.teutonicKnights)} TK`:`${recommended.u.n} ${fmt(recommended.n)} 隻`}</div></div></div>
     <div class="oasis-rec-net ${oasisPlanNet(recommended).value<0?'negative':''}"><div><div class="label">預期本次出擊淨收益</div><div class="value">${oasisPlanNet(recommended).display}</div><div class="note">英雄資源獎勵 − 預測兵損成本</div></div><div class="oasis-rec-net-mark">✦</div></div>
@@ -104,6 +124,7 @@ window.calcOasis = function(){
       <div class="oasis-rec-metric"><div class="oasis-rec-label">效率分數</div><div class="oasis-rec-value">${Math.round(recommended.scoreDetail.scores.yield)}</div><div class="oasis-rec-track"><i style="width:${recommended.scoreDetail.scores.yield}%"></i></div></div>
     </div>
     <button type="button" class="oasis-send-link oasis-rec-send" data-plan="${recommendedIndex}">🚀 使用推薦方案，直接前往派兵</button>
+    <div id="oasisDispatchFallbackStatus" class="small oasis-warn" role="status" aria-live="polite" hidden></div>
   </section>`:`<div class="small oasis-warn" style="margin-bottom:8px">目前沒有符合安全門檻的方案，因此不提供推薦。</div>`;
   const row=(label,p,idx)=>p?`<div class="oasis-plan oasis-plan-option-${idx+1} ${idx===0?'oasis-plan-primary':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><div class="oasis-plan-title-wrap">${oasisPlanArt(p)}<span class="oasis-plan-title-text">${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span></div><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?'':`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}<div class="oasis-plan-stats">
     <div class="oasis-plan-stat oasis-stat-primary"><div class="k">攻擊力／收益</div><div class="v">${p.metricDetail?p.metricDetail.rewardPerAttack.toFixed(2):'—'}</div></div>
@@ -115,7 +136,16 @@ window.calcOasis = function(){
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
   result.innerHTML=`<div class="oasis-result-card oasis-result-v385"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-section-caption">方案比較 <span>僅列出本次計算結果</span></div><div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><details class="oasis-result-details"><summary>安全條件與計算說明</summary><div>統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>。${compactCalibration}<br>${compactTravel}<br>${plan.tkRule?plan.tkRule.reason:""}<br>安全門檻先排除不合格方案；符合安全門檻的方案只比較攻擊力收益（100%）。攻擊力收益＝英雄資源總獎勵 ÷ 派出部隊總攻擊力；本次安全候選方案中最高值為 100 分，其餘按比例換算。兵損成本只用於安全檢查，不再參與評分。僅計英雄資源，不計一般掠奪。</div></details></div>`;
-  document.querySelectorAll(".oasis-send-link").forEach(btn=>{btn.onclick=()=>{const p=plan.allPlans[Number(btn.dataset.plan)];if(p&&p.safe)openTravianSendPage(p);};});
+  document.querySelectorAll("#oasisTopResult .oasis-send-link").forEach(btn=>{btn.onclick=()=>{const p=plan.allPlans[Number(btn.dataset.plan)];if(p&&p.safe)openTravianSendPage(p,dispatchPlanOrder);};});
+  const fallbackStatus=document.getElementById("oasisDispatchFallbackStatus");
+  if(fallbackStatus&&inventoryFallbackApplied){
+    const fallbackMessage="原推薦方案 "+describeOasisDispatchPlan(inventoryOriginalRecommendation)+" 兵力不足，已自動切換為 "+describeOasisDispatchPlan(recommended)+"。";
+    fallbackStatus.dataset.fallbackActive="true";
+    fallbackStatus.dataset.fallbackMessage=fallbackMessage;
+    fallbackStatus.hidden=false;
+    fallbackStatus.textContent="⚠️ "+fallbackMessage;
+  }
+  if(typeof window.refreshOasisDispatchAvailability==="function")window.refreshOasisDispatchAvailability();
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
 

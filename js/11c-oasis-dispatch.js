@@ -60,7 +60,67 @@ function saveOasisDispatch(coord){
   }
 }
 
-function openTravianSendPage(plan){
+function describeOasisDispatchPlan(plan){
+  const count=value=>Number(value||0).toLocaleString("zh-TW");
+  if(plan&&plan.mixed)return "綜合方案（棍棒 "+count(plan.clubswingers)+"＋TK "+count(plan.teutonicKnights)+"）";
+  if(plan&&plan.u&&plan.u.k==="club1")return "純棍棒兵 "+count(plan.n);
+  if(plan&&plan.u&&plan.u.k==="knight1")return "純 TK "+count(plan.n);
+  return "未知方案";
+}
+
+function getOasisDispatchAvailability(plans,tribe){
+  const inventory=window.OasisTroopInventory;
+  if(tribe!=="germanic")return {available:true,selected:null,failures:[]};
+  if(!inventory)return {available:false,selected:null,failures:[{message:"兵力上限管理器尚未載入，請重新整理 Toolkit。"}]};
+  const failures=[];
+  for(const candidate of (Array.isArray(plans)?plans:[])){
+    if(!candidate||!candidate.safe)continue;
+    const check=inventory.validatePlan(candidate,tribe);
+    if(check.ok)return {available:true,selected:candidate,failures:failures};
+    failures.push({plan:candidate,result:check,message:check.message||"兵力不足"});
+    if(check.reason!=="insufficient")return {available:false,selected:null,failures:failures,blocked:true};
+  }
+  return {available:false,selected:null,failures:failures};
+}
+
+function refreshOasisDispatchAvailability(){
+  if(typeof document==="undefined")return;
+  const buttons=document.querySelectorAll("#oasisTopResult .oasis-send-link");
+  if(!buttons.length)return;
+  const plans=Array.isArray(window.__ttOasisDispatchCandidatePlans)?window.__ttOasisDispatchCandidatePlans:[];
+  const availability=getOasisDispatchAvailability(plans,oasisSelectedTribe());
+  buttons.forEach(button=>{
+    button.disabled=!availability.available;
+    button.setAttribute("aria-disabled",String(!availability.available));
+    button.title=availability.available?"":"本輪剩餘兵力不足，沒有任何完整安全方案可派出。";
+  });
+
+  const feedback=document.getElementById("oasisDispatchFallbackStatus");
+  if(feedback){
+    const fallbackMessage=feedback.dataset.fallbackMessage||"";
+    if(!availability.available){
+      let unavailableMessage="";
+      if(availability.blocked&&availability.failures.length){
+        unavailableMessage="派兵已鎖定："+availability.failures[availability.failures.length-1].message;
+      }else if(availability.failures.length&&availability.failures.every(item=>item.result&&item.result.reason==="insufficient")){
+        unavailableMessage="本輪剩餘兵力不足，所有完整安全方案均無法派出；已停用全部派兵按鈕。";
+      }else{
+        unavailableMessage="請先同步本村軍隊資訊，確認本輪可用兵力後才能派兵。";
+      }
+      feedback.hidden=false;
+      feedback.textContent=[fallbackMessage,unavailableMessage].filter(Boolean).join("；");
+    }else if(feedback.dataset.fallbackActive==="true"){
+      feedback.hidden=false;
+      feedback.textContent=fallbackMessage;
+    }else{
+      feedback.hidden=true;
+      feedback.textContent="";
+    }
+  }
+}
+window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability;
+
+function openTravianSendPage(plan,candidatePlans=[]){
   // V546：攔截短時間重複點擊，避免連開兩個相同派兵頁。
   const dispatchAttemptNow=Date.now();
   const previousDispatchAttempt=Number(window.__ttOasisLastDispatchAttemptAt||0);
@@ -74,79 +134,133 @@ function openTravianSendPage(plan){
   if(!coord){alert("請先輸入綠洲 X、Y 座標。");return;}
 
   // 同座標在最近 90 分鐘內已開啟過派兵頁：只提醒，不鎖定。
-  // 使用者可自行選擇取消，或確認後仍繼續前往派兵。
   const previous=findRecentOasisDispatch(coord);
   if(previous){
     const elapsed=Math.max(0,Date.now()-Number(previous.ts));
     const remaining=Math.max(1,Math.ceil((OASIS_DISPATCH_BLOCK_MS-elapsed)/60000));
     const when=new Date(Number(previous.ts)).toLocaleTimeString("zh-TW",{hour12:false});
     const proceed=confirm(`⚠️ 這座綠洲最近已經開啟過派兵頁！\n\n座標：(${coord.x}|${coord.y})\n上次開啟：${when}\n距離上次操作：約 ${Math.floor(elapsed/60000)} 分鐘\n紀錄剩餘時間：約 ${remaining} 分鐘\n\n可能是另一個村莊已經安排攻擊。\n\n要仍然繼續前往派兵嗎？\n\n【確定】繼續派兵　【取消】返回工具`);
-    if(!proceed) return;
+    if(!proceed)return;
   }
 
-  // 固定使用 Asia 21 x2，避免舊版 localStorage 把 /map?fullscreen=1... 當成伺服器網址。
+  const tribe=oasisSelectedTribe();
+  const inventory=window.OasisTroopInventory;
+  const queue=[];
+  [plan].concat(Array.isArray(candidatePlans)?candidatePlans:[]).forEach(candidate=>{
+    if(candidate&&candidate.safe&&!queue.includes(candidate))queue.push(candidate);
+  });
+
+  let selectedPlan=plan;
+  let reservation={ok:true,tracked:false};
+  let shortageFailures=[];
+  if(tribe==="germanic"){
+    if(!inventory){
+      reservation={ok:false,message:"兵力上限管理器尚未載入，為避免超額派兵，這次操作已阻擋。"};
+    }else{
+      reservation={ok:false,message:"沒有可用的安全派兵方案。"};
+      for(const candidate of queue){
+        const attempt=inventory.reservePlan(candidate,coord,tribe);
+        if(attempt.ok){
+          selectedPlan=candidate;
+          reservation=attempt;
+          break;
+        }
+        if(attempt.reason==="insufficient"){
+          shortageFailures.push({plan:candidate,result:attempt});
+          continue;
+        }
+        reservation=attempt;
+        break;
+      }
+      if(!reservation.ok&&shortageFailures.length===queue.length&&queue.length){
+        const detail=shortageFailures.map(item=>
+          describeOasisDispatchPlan(item.plan)+"："+String(item.result.message||"兵力不足").replace(/^兵力不足，這趟派兵已被阻擋。\n?/,"").replace(/\n/g,"；")
+        ).join("\n");
+        reservation.message="⚠️ 本輪剩餘兵力不足，所有完整安全方案都無法派出，已停止派兵。\n"+detail;
+      }
+    }
+  }else if(inventory){
+    reservation=inventory.reservePlan(plan,coord,tribe);
+  }
+
+  if(!reservation.ok){
+    if(inventory)inventory.setStatus(reservation.message);
+    refreshOasisDispatchAvailability();
+    alert(reservation.message);
+    return;
+  }
+
   const base="https://ts21.x2.asia.travian.com";
   localStorage.setItem("travianServerBase",base);
-  const tribe=oasisSelectedTribe();
   const params=new URLSearchParams();
   params.set("id","16");
   params.set("tt","2");
   params.set("x",String(coord.x));
   params.set("y",String(coord.y));
-  if(plan.mixed){
-    if(tribe!=="germanic"){alert("混合方案目前僅支援日耳曼人。");return;}
-    params.set("troop[t1]",String(plan.clubswingers));
-    params.set("troop[t6]",String(plan.teutonicKnights));
+  if(selectedPlan.mixed){
+    if(tribe!=="germanic"){
+      if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
+      alert("混合方案目前僅支援日耳曼人。");
+      return;
+    }
+    params.set("troop[t1]",String(selectedPlan.clubswingers));
+    params.set("troop[t6]",String(selectedPlan.teutonicKnights));
   }else{
-    const tk=troopUrlKey(tribe,plan.u.k);
-    if(!tk){alert("找不到這個兵種的 Travian URL 代碼。");return;}
-    params.set(`troop[${tk}]`,String(plan.n));
+    const tk=troopUrlKey(tribe,selectedPlan.u.k);
+    if(!tk){
+      if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
+      alert("找不到這個兵種的 Travian URL 代碼。");
+      return;
+    }
+    params.set(`troop[${tk}]`,String(selectedPlan.n));
   }
   params.set("eventType","4");
   const url=`${base}/building?${params.toString()}`;
 
-  // V546：只在實際前往派兵頁時檢查／預留兵力；不改動上方計算結果。
-  const inventory=window.OasisTroopInventory;
-  const reservation=inventory
-    ? inventory.reservePlan(plan,coord,tribe)
-    : (tribe==="germanic"
-        ? {ok:false,message:"兵力上限管理器尚未載入，為避免超額派兵，這次操作已阻擋。"}
-        : {ok:true,tracked:false});
-  if(!reservation.ok){
-    if(inventory) inventory.setStatus(reservation.message);
-    alert(reservation.message);
-    return;
+  const fallbackUsed=selectedPlan!==plan;
+  const fallbackMessage=fallbackUsed
+    ? "原方案 "+describeOasisDispatchPlan(plan)+" 兵力不足，已自動切換為 "+describeOasisDispatchPlan(selectedPlan)
+    : "";
+  const feedback=document.getElementById("oasisDispatchFallbackStatus");
+  if(feedback){
+    feedback.dataset.fallbackActive=fallbackUsed?"true":"";
+    feedback.dataset.fallbackMessage=fallbackMessage;
+    feedback.hidden=!fallbackUsed;
+    feedback.textContent=fallbackUsed?"⚠️ "+fallbackMessage+"。":"";
   }
 
   let sendTab=null;
-  try{ sendTab=window.open(url,"_blank"); }catch(error){ sendTab=null; }
+  try{sendTab=window.open(url,"_blank");}catch(error){sendTab=null;}
   if(!sendTab){
-    if(reservation.recordId && inventory) inventory.rollbackReservation(reservation.recordId);
+    if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
     const message="瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有扣除兵力，也沒有寫入 90 分鐘紀錄。";
-    if(inventory) inventory.setStatus(message);
+    if(inventory)inventory.setStatus(message);
+    if(feedback){
+      feedback.dataset.fallbackActive="";
+      feedback.dataset.fallbackMessage="";
+      feedback.hidden=true;
+      feedback.textContent="";
+    }
+    refreshOasisDispatchAvailability();
     alert(message);
     return;
   }
 
-  if(reservation.recordId && inventory){
+  if(reservation.recordId&&inventory){
     const opened=inventory.markOpened(reservation.recordId);
     if(!opened.ok){
       inventory.setStatus("派兵頁已開啟，但紀錄狀態更新失敗；兵力仍保留扣除以避免超額。請檢查帳本後再操作。");
     }else{
-      inventory.setStatus("第 "+reservation.sequence+" 趟派兵頁已開啟，兵力已從本輪可用額度扣除。若遊戲內未實際送出，請使用「復原上一趟扣除」。");
+      inventory.setStatus("第 "+reservation.sequence+" 趟派兵頁已開啟，"+(fallbackUsed?("已由 "+describeOasisDispatchPlan(plan)+" 自動切換為 "+describeOasisDispatchPlan(selectedPlan)+"；"):"")+"兵力已從本輪可用額度扣除。若遊戲內未實際送出，請使用「復原上一趟扣除」。");
     }
   }
 
-  // 只有成功開啟派兵頁才寫入，避免被瀏覽器封鎖時誤鎖座標。
   saveOasisDispatch(coord);
+  refreshOasisDispatchAvailability();
 
-  // 派兵頁開在新分頁後，原工具頁自動回到最上方的貼上框，方便連續處理下一座綠洲。
   setTimeout(()=>{
     const pasteTarget=$("#oasisPaste");
-    if(pasteTarget){
-      pasteTarget.scrollIntoView({behavior:"smooth",block:"start"});
-    }else{
-      window.scrollTo({top:0,behavior:"smooth"});
-    }
+    if(pasteTarget)pasteTarget.scrollIntoView({behavior:"smooth",block:"start"});
+    else window.scrollTo({top:0,behavior:"smooth"});
   },120);
 }

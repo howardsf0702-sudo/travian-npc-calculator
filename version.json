@@ -1,5 +1,5 @@
 {
-  "version": 550,
-  "build": "training-import-punch-refine",
+  "version": 551,
+  "build": "oasis-troop-auto-fallback",
   "releasedAt": "2026-12-16"
 }

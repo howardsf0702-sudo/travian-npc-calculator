@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "550.0.0",
-  "description": "Travian Toolkit V550: refine Punch training queue UI and automatic paste import",
+  "version": "551.0.0",
+  "description": "Travian Toolkit V551: add safe oasis dispatch troop auto-fallback",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
