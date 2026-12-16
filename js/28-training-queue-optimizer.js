@@ -337,7 +337,7 @@
     const remaining = RESOURCE_KEYS.map(key => RESOURCE_LABELS[key] + ' ' + fmt(plan.remaining[key])).join('／');
     const recCount = plan.recommendations.length;
     const applyButton = recCount
-      ? '<button type="button" class="train-queue-optimizer-apply" id="trainQueueApplyBtn">將建議帶入訓練計算器（' + recCount + ' 條）</button>'
+      ? '<button type="button" class="train-queue-optimizer-apply primary" id="trainQueueApplyBtn">將建議帶入訓練計算器（' + recCount + ' 條）</button>'
       : '<span class="train-queue-optimizer-no-apply">目前沒有可套用的追加兵量</span>';
     return '<div class="train-queue-optimizer-summary">' +
       '<div><span>目前最長排程</span><b>' + formatDuration(plan.referenceTime) + '</b></div>' +

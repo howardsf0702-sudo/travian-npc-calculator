@@ -80,11 +80,11 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 549) fail(`Expected version.json version 549, found ${version.version}`);
-  if (!String(version.build || '').includes('oasis-tk-zero-death-no-cap')) fail('version.json build should identify the V548 training queue balance planner');
+  if (version.version !== 550) fail(`Expected version.json version 550, found ${version.version}`);
+  if (!String(version.build || '').includes('training-import-punch-refine')) fail('version.json build should identify the V548 training queue balance planner');
   const html = read('index.html');
-  if (!html.includes('content="549"') || !html.includes('V549')) fail('index.html version markers are not consistently set to V549');
-  if (!html.includes('60-punch-theme-system.css?v=548')) fail('Main Punch theme CSS cache-buster is not set to v=546');
+  if (!html.includes('content="550"') || !html.includes('V550')) fail('index.html version markers are not consistently set to V549');
+  if (!html.includes('60-punch-theme-system.css?v=550')) fail('Main Punch theme CSS cache-buster is not set to v=546');
   if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V549)');
 }
 
@@ -789,12 +789,41 @@ function checkTrainingVillageImport() {
           !elements.get('trainVillageImportPreview').innerHTML.includes('Sivers')) {
         fail('Training import preview should expose the parsed village table and active village');
       } else pass('Training importer renders all village queues and the matched active village');
+
+      if (pasteInput.value === '') pass('Successful training paste automatically clears the source textarea');
+      else fail('Successful training paste should clear the source textarea after parsing');
+      if (elements.get('trainVillageImportStatus').textContent.includes('貼上文字已自動清空')) pass('Training import status confirms automatic source clearing');
+      else fail('Training import status should confirm automatic source clearing');
+
+      pasteInput.value = 'invalid training page';
+      pasteInput.listeners.paste();
+      if (pasteInput.value === 'invalid training page') pass('Failed training paste preserves source text for inspection');
+      else fail('Failed training paste should preserve the original text');
     }
   } catch (error) {
     fail('Training village import regression test failed: ' + error.message);
   }
 }
 
+
+function checkTrainingImportPunchUx() {
+  const html = read('index.html');
+  const importer = read('js/27-training-village-import.js');
+  const theme = read('css/60-punch-theme-system.css');
+  const globalCss = read('css/30-responsive-and-surface-overrides.css');
+
+  if (html.includes('id="trainVillageImportBtn"') || html.includes('id="trainVillageClearBtn"')) fail('Training village paste panel should not show manual parse or clear buttons');
+  else pass('Training village paste panel has no redundant manual parse/clear buttons');
+
+  if (importer.includes("input.addEventListener('paste', () => setTimeout(runImport, 0))") && importer.includes("input.value = '';") && importer.includes('貼上文字已自動清空')) pass('Training village importer auto-parses paste and clears source text only after success');
+  else fail('Training village importer must auto-parse native paste and clear source text after success');
+
+  if (globalCss.includes('td:not(#trainingPage .train-queue-optimizer-table td)') && theme.includes('#trainingPage .train-queue-optimizer-table tbody tr:nth-child(odd) td') && theme.includes('background:var(--tt-theme-page-row-a)') && theme.includes('#trainingPage .train-queue-optimizer-table tbody tr:nth-child(even) td') && theme.includes('background:var(--tt-theme-page-row-b)')) pass('Training queue table is isolated from legacy green/blue rows and uses Punch surfaces');
+  else fail('Training queue table should be isolated from legacy global table colors and use Punch row tokens');
+
+  if (theme.includes('grid-template-columns:repeat(2,minmax(0,250px))') && theme.includes('grid-template-columns:minmax(0,1fr)') && theme.includes('min-height:46px')) pass('Training optimizer buttons have equal desktop sizing and a single-column mobile layout');
+  else fail('Training optimizer action buttons should have consistent dimensions and responsive stacking');
+}
 
 function checkTrainingQueueOptimizer() {
   const source = read('js/28-training-queue-optimizer.js');
@@ -911,7 +940,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V548 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V550 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
@@ -927,6 +956,7 @@ checkOasisTroopInventory();
 checkOasisLowHeroRewardTkPolicy();
 checkTrainingVillageImport();
 checkTrainingQueueOptimizer();
+checkTrainingImportPunchUx();
 
 console.log('\nRESULTS');
 for (const message of passed) console.log(`  PASS  ${message}`);

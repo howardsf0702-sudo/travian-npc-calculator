@@ -4316,15 +4316,25 @@ html body:not(.light-mode) #trainingPage .train-queue-optimizer-resource b {
   color:var(--tt-theme-text);
 }
 html body:not(.light-mode) #trainingPage .train-queue-optimizer-actions {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,250px));
+  align-items:stretch;
+  justify-content:start;
+  gap:10px;
 }
 html body:not(.light-mode) #trainingPage .train-queue-optimizer-actions button {
-  width:auto;
-  min-height:38px;
-  padding:8px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  padding:10px 13px;
+  border-radius:10px;
+  font-size:12px;
+  line-height:1.35;
+  text-align:center;
+  white-space:normal;
 }
 html body:not(.light-mode) #trainingPage .train-queue-optimizer-apply {
   border:1px solid var(--tt-theme-border-strong);
@@ -4345,4 +4355,24 @@ html body:not(.light-mode) #trainingPage .train-queue-optimizer-no-apply {
   html body:not(.light-mode) #trainingPage .train-queue-optimizer-summary b {
     font-size:16px;
   }
+  html body:not(.light-mode) #trainingPage .train-queue-optimizer-actions {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+
+/* V550 — training queue optimizer follows the Punch palette, not legacy global table skins. */
+html body:not(.light-mode) #trainingPage .train-queue-optimizer-table tbody tr:nth-child(odd) td {
+  color:var(--tt-theme-page-text);
+  background:var(--tt-theme-page-row-a);
+  border-color:var(--tt-theme-page-line-soft);
+}
+html body:not(.light-mode) #trainingPage .train-queue-optimizer-table tbody tr:nth-child(even) td {
+  color:var(--tt-theme-page-text);
+  background:var(--tt-theme-page-row-b);
+  border-color:var(--tt-theme-page-line-soft);
+}
+html body:not(.light-mode) #trainingPage .train-queue-optimizer-table tbody tr:hover td {
+  color:var(--tt-theme-brand-text);
+  background:var(--tt-theme-page-selected);
 }

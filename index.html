@@ -9,18 +9,18 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="549"/>
+<meta name="tt-build-version" content="550"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V549｜Punch Memorial Edition · NPC Paste Auto-Clear & Production Scroll｜HowardSN</title>
+<title>Travian Toolkit V550｜Punch Memorial Edition · NPC Paste Auto-Clear & Production Scroll｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css"/>
 <link rel="stylesheet" href="./css/10-theme-and-oasis.css"/>
 <link rel="stylesheet" href="./css/20-feature-components.css"/>
-<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=546-punch-shell-5"/>
+<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=550-training-punch"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=548-training-queue-balance"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=550-training-import-refine"/>
 
 
 
@@ -227,7 +227,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V549</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V550</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -824,12 +824,8 @@
     </div>
     <span class="train-village-import-badge" id="trainVillageImportBadge">尚未解析</span>
   </div>
-  <textarea id="trainVillagePaste" rows="6" spellcheck="false" aria-label="貼上 Travian 訓練頁面全文" placeholder="在這裡貼上 Travian 訓練頁面全文……"></textarea>
-  <div class="train-village-import-actions">
-    <button type="button" id="trainVillageImportBtn">📋 解析並同步資源／訓練時間</button>
-    <button type="button" class="secondary" id="trainVillageClearBtn">清空文字</button>
-  </div>
-  <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">貼上後會自動解析；也可以按「解析並同步」。只會更新下方訓練資源欄，不會更動 NPC 米。</div>
+  <textarea id="trainVillagePaste" rows="4" spellcheck="false" aria-label="貼上 Travian 訓練頁面全文" placeholder="在這裡貼上 Travian 訓練頁面全文，貼上後會自動解析；成功後自動清空文字框……"></textarea>
+  <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">直接貼上 Travian「訓練」頁面全文即可自動解析；成功後會清空文字框，解析結果與資源同步紀錄保留在下方。NPC 米不會被更動。</div>
   <div class="train-village-import-preview" id="trainVillageImportPreview" hidden></div>
 </div>
 <div id="trainRows"></div>
@@ -889,8 +885,8 @@
 
 <script id="v501-resource-army-center-integration" src="./js/25-resource-army-center-integration.js"></script>
 <script id="v545-npc-village-paste-parser" src="./js/26-travian-village-paste-parser.js?v=546"></script>
-<script id="v547-training-village-import" src="./js/27-training-village-import.js?v=548"></script>
-<script id="v548-training-queue-optimizer" src="./js/28-training-queue-optimizer.js?v=548"></script>
+<script id="v550-training-village-import" src="./js/27-training-village-import.js?v=550"></script>
+<script id="v550-training-queue-optimizer" src="./js/28-training-queue-optimizer.js?v=550"></script>
 
 </body>
 </html>
