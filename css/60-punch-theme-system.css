@@ -3928,30 +3928,3 @@ html body:not(.light-mode) #oasisPage #oasisTroopInventoryUndoBtn:disabled {
   html body:not(.light-mode) #oasisPage .oasis-inventory-remaining { font-size:23px; }
   html body:not(.light-mode) #oasisPage .oasis-inventory-history-row { display:grid; }
 }
-
-/* V546 preview correction — keep the troop inventory panel on the Punch warm surface.
-   The ready badge remains semantic green; the container itself is not a success banner. */
-html body #oasisPage section#oasisTroopInventory.oasis-inventory-panel {
-  background: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface)) !important;
-  border-color: var(--tt-theme-border-strong) !important;
-  color: var(--tt-theme-text) !important;
-  box-shadow: var(--tt-theme-shadow-soft) !important;
-}
-html body #oasisPage section#oasisTroopInventory .oasis-inventory-unit {
-  background: linear-gradient(145deg,var(--tt-theme-inset),var(--tt-theme-surface)) !important;
-}
-
-/* V546 preview hotfix 2 — pin both Oasis shells to Punch warm surfaces.
-   Use explicit color fallbacks and apply regardless of a stale body mode class. */
-html body #oasisPage.tool-page > section.card.oasis-card,
-html body #oasisPage.tool-page section#oasisTroopInventory.oasis-inventory-panel,
-html body #oasisPage #oasisTroopInventory.oasis-inventory-panel {
-  background-color: #28211d !important;
-  background-image: linear-gradient(145deg,#332822 0%,#28211d 100%) !important;
-  border-color: #e5b289 !important;
-  color: #f4ece2 !important;
-}
-html body #oasisPage #oasisTroopInventory .oasis-inventory-unit {
-  background-color: #191411 !important;
-  background-image: linear-gradient(145deg,#191411 0%,#28211d 100%) !important;
-}
