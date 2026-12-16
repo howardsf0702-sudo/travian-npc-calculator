@@ -3276,7 +3276,7 @@ html body:not(.light-mode) #usefulLinksPage .useful-link-card{
 }
 /* ALL buttons in ALL feature pages: neutral charcoal by default */
 html body:not(.light-mode) #npcPage button,
-html body:not(.light-mode) #oasisPage button,
+html body:not(.light-mode) #oasisPage button:not(#oasisTroopInventorySyncBtn):not(#oasisTroopInventoryClearBtn):not(#oasisTroopInventoryUndoBtn),
 html body:not(.light-mode) #trainingPage button,
 html body:not(.light-mode) #enemyPage button,
 html body:not(.light-mode) #fakeWavePage button,
@@ -3638,13 +3638,13 @@ html body:not(.light-mode) .oasis-section-caption{color:#e4dfd6!important}
 :root{--elf-night:#0b1513;--elf-deep:#10211d;--elf-panel:#172923;--elf-panel2:#1d3029;--elf-line:rgba(166,190,174,.30);--elf-silver:#c7d4ce;--elf-muted:#a6b8ae;--elf-gold:var(--tt-raw-color-c9ad70);--elf-gold-hi:#f0dba5;--elf-green:#2d7658;--elf-green-hi:#4a9b73;--elf-text:var(--tt-raw-color-eee9dc);}
 html body:not(.light-mode){background-color:var(--elf-night);background-image:linear-gradient(180deg,rgba(5,13,11,.88),rgba(7,16,14,.94) 42%,rgba(6,13,12,.97)),url("../assets/images/middle-earth-background.webp");background-position:center top!important;background-size:cover!important;background-attachment:fixed;color:var(--elf-text);}
 html body:not(.light-mode) .wrap{background:linear-gradient(145deg,rgba(19,35,29,.90),rgba(11,20,18,.94));border-color:rgba(194,169,112,.46);box-shadow:0 16px 48px rgba(0,0,0,.38),inset 0 1px 0 rgba(236,225,194,.07);}
-html body:not(.light-mode) .card,html body:not(.light-mode) .tool-page,html body:not(.light-mode) [class*="card"],html body:not(.light-mode) [class*="panel"],html body:not(.light-mode) [class*="section"]{background:linear-gradient(145deg,rgba(28,48,40,.96),rgba(17,31,26,.97))!important;color:var(--elf-text)!important;border-color:var(--elf-line)!important;box-shadow:inset 0 1px 0 rgba(232,242,231,.045),0 5px 16px rgba(0,0,0,.22)!important;}
-html body:not(.light-mode) .title,html body:not(.light-mode) h1,html body:not(.light-mode) h2,html body:not(.light-mode) h3,html body:not(.light-mode) .tt-command-title{color:#e8e4d7!important;text-shadow:0 1px 8px rgba(0,0,0,.28)!important;}
-html body:not(.light-mode) .sub,html body:not(.light-mode) .small,html body:not(.light-mode) .tt-command-sub,html body:not(.light-mode) label{color:var(--elf-muted)!important;}
+html body:not(.light-mode) .card,html body:not(.light-mode) .tool-page:not(#oasisPage),html body:not(.light-mode) [class*="card"],html body:not(.light-mode) [class*="panel"]:not(.oasis-inventory-panel),html body:not(.light-mode) [class*="section"]{background:linear-gradient(145deg,rgba(28,48,40,.96),rgba(17,31,26,.97))!important;color:var(--elf-text)!important;border-color:var(--elf-line)!important;box-shadow:inset 0 1px 0 rgba(232,242,231,.045),0 5px 16px rgba(0,0,0,.22)!important;}
+html body:not(.light-mode) .title:not(#oasisTroopInventory .title),html body:not(.light-mode) h1,html body:not(.light-mode) h2,html body:not(.light-mode) h3,html body:not(.light-mode) .tt-command-title{color:#e8e4d7!important;text-shadow:0 1px 8px rgba(0,0,0,.28)!important;}
+html body:not(.light-mode) .sub,html body:not(.light-mode) .small:not(#oasisTroopInventory .small),html body:not(.light-mode) .tt-command-sub,html body:not(.light-mode) label{color:var(--elf-muted)!important;}
 /* Shared controls: mithril steel with restrained gold edging. */
 html body:not(.light-mode) button,html body:not(.light-mode) .tool-tab,html body:not(.light-mode) .tab-button,html body:not(.light-mode) .nav-button{background:linear-gradient(180deg,#34463f 0%,#24362f 55%,#192a24 100%)!important;color:var(--tt-raw-color-f0eadb)!important;border:1px solid rgba(178,195,183,.48)!important;box-shadow:inset 0 1px 0 rgba(245,248,235,.12),0 3px 0 #0a1712,0 5px 12px rgba(0,0,0,.25)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important;}
 html body:not(.light-mode) button:hover,html body:not(.light-mode) .tool-tab:hover{filter:brightness(1.12)!important;border-color:rgba(224,203,151,.72)!important;}
-html body:not(.light-mode) input,html body:not(.light-mode) textarea,html body:not(.light-mode) select{background:linear-gradient(180deg,#101d19,#0c1714)!important;color:var(--tt-raw-color-f0eadb)!important;border:1px solid rgba(166,190,174,.42)!important;box-shadow:inset 0 2px 7px rgba(0,0,0,.30)!important;}
+html body:not(.light-mode) input,html body:not(.light-mode) textarea:not(#oasisTroopInventoryPaste),html body:not(.light-mode) select{background:linear-gradient(180deg,#101d19,#0c1714)!important;color:var(--tt-raw-color-f0eadb)!important;border:1px solid rgba(166,190,174,.42)!important;box-shadow:inset 0 2px 7px rgba(0,0,0,.30)!important;}
 html body:not(.light-mode) input:focus,html body:not(.light-mode) textarea:focus,html body:not(.light-mode) select:focus{outline:2px solid rgba(201,173,112,.38)!important;border-color:var(--elf-gold)!important;}
 html body:not(.light-mode) .resource-field,html body:not(.light-mode) .tribe-select,html body:not(.light-mode) .oasis-tribe-select,html body:not(.light-mode) .oasis-safety-control{background:linear-gradient(145deg,#1b3028,#12231d)!important;border-color:rgba(166,190,174,.34)!important;color:var(--elf-text)!important;}
 /* Main calculations: ancient gold, like an elven-forged artifact. */
@@ -4068,10 +4068,17 @@ html body:not(.light-mode) #npcHistory .npc-history-clear{
 }
 
 /* Oasis calculator: direct overrides for data-basis, paste panel, inputs and result cards. */
-html body:not(.light-mode) #oasisPage,
-html body:not(.light-mode) #oasisPage .oasis-card{
-  background:linear-gradient(145deg,var(--tt-raw-color-172d21) 0%,var(--tt-raw-color-102219) 58%,#172b20 100%)!important;
-  border:1px solid var(--tt-raw-color-58745c)!important;border-radius:16px!important;color:var(--tt-raw-color-eee9dc)!important;
+html body:not(.light-mode) #oasisPage {
+  background:linear-gradient(145deg,var(--tt-theme-bg),var(--tt-theme-bg-deep))!important;
+  border-color:var(--tt-theme-border-strong)!important;
+  border-radius:16px!important;
+  color:var(--tt-theme-text)!important;
+}
+html body:not(.light-mode) #oasisPage .oasis-card {
+  background:linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface))!important;
+  border:1px solid var(--tt-theme-border-strong)!important;
+  border-radius:16px!important;
+  color:var(--tt-theme-text)!important;
 }
 html body:not(.light-mode) #oasisPage .title,
 html body:not(.light-mode) #oasisPage .oasis-section-title{color:var(--tt-raw-color-eee9dc)!important}
@@ -4097,7 +4104,7 @@ html body:not(.light-mode) #oasisPage .oasis-paste-box textarea::placeholder{col
 html body:not(.light-mode) #oasisPage .oasis-clipboard-paste,
 html body:not(.light-mode) #oasisPage .oasis-paste-actions button,
 html body:not(.light-mode) #oasisPage .oasis-action,
-html body:not(.light-mode) #oasisPage button.secondary{
+html body:not(.light-mode) #oasisPage button.secondary:not(#oasisTroopInventoryUndoBtn):not(#oasisTroopInventoryClearBtn){
   background:linear-gradient(180deg,var(--tt-raw-color-31513b),var(--tt-raw-color-1d3828))!important;
   border:1px solid #6b8c70!important;color:var(--tt-raw-color-f0ecdf)!important;border-radius:9px!important;
 }

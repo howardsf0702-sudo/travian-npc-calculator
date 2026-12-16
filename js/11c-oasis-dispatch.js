@@ -61,6 +61,15 @@ function saveOasisDispatch(coord){
 }
 
 function openTravianSendPage(plan){
+  // V546：攔截短時間重複點擊，避免連開兩個相同派兵頁。
+  const dispatchAttemptNow=Date.now();
+  const previousDispatchAttempt=Number(window.__ttOasisLastDispatchAttemptAt||0);
+  if(dispatchAttemptNow-previousDispatchAttempt<1200){
+    alert("偵測到短時間重複點擊，這次操作已阻擋。請確認上一趟派兵頁後再繼續。");
+    return;
+  }
+  window.__ttOasisLastDispatchAttemptAt=dispatchAttemptNow;
+
   const coord=parseOasisCoord();
   if(!coord){alert("請先輸入綠洲 X、Y 座標。");return;}
 
@@ -95,10 +104,37 @@ function openTravianSendPage(plan){
   }
   params.set("eventType","4");
   const url=`${base}/building?${params.toString()}`;
-  const sendTab=window.open(url,"_blank");
-  if(!sendTab){
-    alert("瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有寫入 90 分鐘紀錄。");
+
+  // V546：只在實際前往派兵頁時檢查／預留兵力；不改動上方計算結果。
+  const inventory=window.OasisTroopInventory;
+  const reservation=inventory
+    ? inventory.reservePlan(plan,coord,tribe)
+    : (tribe==="germanic"
+        ? {ok:false,message:"兵力上限管理器尚未載入，為避免超額派兵，這次操作已阻擋。"}
+        : {ok:true,tracked:false});
+  if(!reservation.ok){
+    if(inventory) inventory.setStatus(reservation.message);
+    alert(reservation.message);
     return;
+  }
+
+  let sendTab=null;
+  try{ sendTab=window.open(url,"_blank"); }catch(error){ sendTab=null; }
+  if(!sendTab){
+    if(reservation.recordId && inventory) inventory.rollbackReservation(reservation.recordId);
+    const message="瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有扣除兵力，也沒有寫入 90 分鐘紀錄。";
+    if(inventory) inventory.setStatus(message);
+    alert(message);
+    return;
+  }
+
+  if(reservation.recordId && inventory){
+    const opened=inventory.markOpened(reservation.recordId);
+    if(!opened.ok){
+      inventory.setStatus("派兵頁已開啟，但紀錄狀態更新失敗；兵力仍保留扣除以避免超額。請檢查帳本後再操作。");
+    }else{
+      inventory.setStatus("第 "+reservation.sequence+" 趟派兵頁已開啟，兵力已從本輪可用額度扣除。若遊戲內未實際送出，請使用「復原上一趟扣除」。");
+    }
   }
 
   // 只有成功開啟派兵頁才寫入，避免被瀏覽器封鎖時誤鎖座標。
