@@ -102,8 +102,8 @@
     const activeQueueHtml = activeQueue
       ? '<div class="train-village-import-queue-head"><span>目前村莊訓練倒數 · ' + escapeHtml(activeQueue.village) + '</span><span>共 6 欄</span></div>' +
         '<div class="train-village-import-queue-grid">' + activeQueue.cells.map((value, index) =>
-          '<div class="train-village-import-queue-cell ' + queueCellClass(value) + '"><span>' + queueColumnNames[index] + ' +
-          '</span><b>' + escapeHtml(value === '-' ? '—' : value) + '</b></div>'
+          '<div class="train-village-import-queue-cell ' + queueCellClass(value) + '"><span>' + queueColumnNames[index] + '</span><b>' +
+            escapeHtml(value === '-' ? '—' : value) + '</b></div>'
         ).join('') + '</div>'
       : '<div class="train-village-import-queue-head"><span>目前村莊訓練倒數</span></div><div class="train-village-import-footnote">訓練表中沒有找到「' +
         escapeHtml(villageName) + '」的同名列；仍可在下方查看已解析的所有村莊。</div>';
