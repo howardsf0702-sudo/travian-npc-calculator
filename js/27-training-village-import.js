@@ -75,6 +75,7 @@
 
   function renderSnapshot(snapshot) {
     const data = snapshot.villageData;
+    const queueColumnNames = ['大兵營', '大馬場', '兵營', '馬場', '工廠', '醫院'];
     const stockLabels = [
       ['wood', '木材'],
       ['clay', '泥磚'],
@@ -101,7 +102,7 @@
     const activeQueueHtml = activeQueue
       ? '<div class="train-village-import-queue-head"><span>目前村莊訓練倒數 · ' + escapeHtml(activeQueue.village) + '</span><span>共 6 欄</span></div>' +
         '<div class="train-village-import-queue-grid">' + activeQueue.cells.map((value, index) =>
-          '<div class="train-village-import-queue-cell ' + queueCellClass(value) + '"><span>訓練欄位 ' + (index + 1) +
+          '<div class="train-village-import-queue-cell ' + queueCellClass(value) + '"><span>' + queueColumnNames[index] + ' +
           '</span><b>' + escapeHtml(value === '-' ? '—' : value) + '</b></div>'
         ).join('') + '</div>'
       : '<div class="train-village-import-queue-head"><span>目前村莊訓練倒數</span></div><div class="train-village-import-footnote">訓練表中沒有找到「' +
@@ -119,13 +120,13 @@
       activeQueueHtml +
       '<details class="train-village-import-all"><summary>查看全部 ' + snapshot.queues.length + ' 個村莊的六欄訓練時間</summary>' +
       '<div class="train-village-import-table-wrap"><table class="train-village-import-table">' +
-      '<thead><tr><th>村莊</th>' + [1,2,3,4,5,6].map(n => '<th>欄位 ' + n + '</th>').join('') + '</tr></thead>' +
+      '<thead><tr><th>村莊</th>' + queueColumnNames.map(name => '<th>' + name + '</th>').join('') + '</tr></thead>' +
       '<tbody>' + allRows + '</tbody></table></div></details>' +
       '<section class="train-queue-optimizer" id="trainQueueOptimizer">'+
       '<div class="train-queue-optimizer-head"><div><b>⚖️ 同村訓練排程平衡建議</b><small>依 NPC 區已勾選兵種、每隻訓練秒數及目前四種資源，平衡前五條生產線；醫院不參與。</small></div><span class="train-queue-optimizer-badge" id="trainQueueOptimizerBadge">等待計算</span></div>'+
       '<div id="trainQueueOptimizerContent" class="train-queue-optimizer-content">正在整理目前村莊的訓練佇列……</div>'+
       '</section>'+
-      '<div class="train-village-import-footnote">「—」表示原頁面為空白／無倒數；「•」為原頁面複製出的符號。來源表格的欄位圖示未包含在文字中，因此暫以欄位 1–6 保留原始順序，不擅自推定兵種或建築名稱。</div>' +
+      '<div class="train-village-import-footnote">六欄依圖示由左至右對應：大兵營、大馬場、兵營、馬場、工廠、醫院。「—」表示沒有剩餘倒數；「•」為原頁面複製出的符號，因無法確定它代表的狀態，排程建議會先略過該欄。</div>' +
       '</div>';
   }
 

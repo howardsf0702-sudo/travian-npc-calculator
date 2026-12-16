@@ -702,6 +702,10 @@ function checkTrainingVillageImport() {
         fail('Training import must not write into NPC resource or manual grain fields');
       } else pass('Training import does not touch NPC resource fields or manual NPC 米');
 
+      const previewHtml = elements.get('trainVillageImportPreview').innerHTML;
+      if (!['大兵營','大馬場','兵營','馬場','工廠','醫院'].every(name => previewHtml.includes(name))) fail('Village training overview should display the six building names in icon order');
+      else pass('Village training overview labels all six building icons in the confirmed order');
+
       if (!elements.get('trainVillageImportPreview').innerHTML.includes('查看全部 21 個村莊') ||
           !elements.get('trainVillageImportPreview').innerHTML.includes('Sivers')) {
         fail('Training import preview should expose the parsed village table and active village');

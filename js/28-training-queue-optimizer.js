@@ -262,13 +262,14 @@
       finishSeconds: line.finishSeconds
     }));
     const finalTimes = plannedLines.filter(line => line.known).map(line => line.finishSeconds);
-    const finalSpread = Math.max(...finalTimes) - Math.min(...finalTimes);
+    const finalMinimum = Math.min(...finalTimes);
+    const finalSpread = Math.max(...finalTimes) - finalMinimum;
     return {
       ok: true,
       village,
       resources,
       referenceTime,
-      targetTime: best.target,
+      targetTime: finalMinimum,
       finalSpread,
       used: best.used,
       remaining,
