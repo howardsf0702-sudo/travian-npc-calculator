@@ -68,7 +68,7 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/26-travian-village-paste-parser.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js',
     'data/oasis-battle-reports-v287.js', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
@@ -80,12 +80,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 546) fail(`Expected version.json version 546, found ${version.version}`);
-  if (!String(version.build || '').includes('oasis-troop-inventory-guard')) fail('version.json build should identify the V546 oasis troop inventory guard');
+  if (version.version !== 547) fail(`Expected version.json version 547, found ${version.version}`);
+  if (!String(version.build || '').includes('training-village-resource-queue-import')) fail('version.json build should identify the V547 training village resource and queue importer');
   const html = read('index.html');
-  if (!html.includes('content="546"') || !html.includes('V546')) fail('index.html version markers are not consistently set to V546');
-  if (!html.includes('60-punch-theme-system.css?v=546')) fail('Main Punch theme CSS cache-buster is not set to v=546');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V546)');
+  if (!html.includes('content="547"') || !html.includes('V547')) fail('index.html version markers are not consistently set to V546');
+  if (!html.includes('60-punch-theme-system.css?v=547')) fail('Main Punch theme CSS cache-buster is not set to v=546');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V547)');
 }
 
 function checkJavaScript() {
@@ -257,7 +257,7 @@ function checkScriptOrderAndRegressionInvariants() {
   const srcs = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map((m) => m[1].split(/[?#]/, 1)[0]);
   const requiredOrder = [
     './js/11-toolkit-core.js', './js/11b-oasis-engine.js', './js/11c-oasis-dispatch.js',
-    './js/11d-oasis-ui.js', './js/11e-oasis-troop-inventory.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js'
+    './js/11d-oasis-ui.js', './js/11e-oasis-troop-inventory.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js', './js/26-travian-village-paste-parser.js', './js/27-training-village-import.js'
   ];
   const positions = requiredOrder.map((src) => srcs.indexOf(src));
   if (positions.some((p) => p < 0) || positions.some((p, i) => i > 0 && p <= positions[i - 1])) {
@@ -600,7 +600,118 @@ Silicon
     else fail('Failed paste parsing must preserve pasted source text');
   } catch (error) { fail(`Village parser regression test failed: ${error.message}`); }
 }
-console.log('\nTravian Toolkit — V546 Quality Assurance\n' + '='.repeat(48));
+
+function checkTrainingVillageImport() {
+  const source = read('js/27-training-village-import.js');
+  const villageParser = read('js/26-travian-village-paste-parser.js');
+  const elements = new Map();
+  const fakeDocument = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        id, listeners: {}, value: '', textContent: '', innerHTML: '', hidden: false,
+        className: '', style: {}, dispatchCount: 0,
+        addEventListener(name, fn) { this.listeners[name] = fn; },
+        dispatchEvent() { this.dispatchCount += 1; },
+        scrollIntoView() {}, focus() {}, blur() {}
+      });
+      return elements.get(id);
+    }
+  };
+  const context = {
+    document: fakeDocument,
+    Event: function(){},
+    setTimeout: fn => fn(),
+    console,
+    Date,
+    Math,
+    Intl
+  };
+  context.window = context;
+  try {
+    vm.runInNewContext(villageParser, context, { filename: 'js/26-travian-village-paste-parser.js' });
+    vm.runInNewContext(source, context, { filename: 'js/27-training-village-import.js' });
+
+    const sample = [
+      'Privacy settings','1','2,057','667','240,000','182','16,783','27,177','320,000','163,420','4,772',
+      '切換為代管的頭像','英雄','伺服器標準時間： 14:24:34 (UTC)','聯盟旗幟','Untouchable',
+      '村莊總覽','概要','資源','文化點數','軍隊','您的軍隊','村莊內的軍隊','盔甲廠','醫院','訓練',
+      '村莊',
+      'Nvidia - - - - - -',
+      'Lumentum 10:31:18 9:55:07 10:28:50 10:36:49 11:17:39 190:19:46',
+      'Sivers 5:19:24 2:31:26 11:03:47 10:18:39 9:48:59 0:01:19',
+      'SpaceX - - - - - -',
+      'Anthropic - - • - - -','OpenAI - - • - - -','TSMC - - • - - -','Micron - - • - - -',
+      'Axti - - - • - -','AMD - - • - - -','Broadcom - - • - - -','Marvell - - • - - -',
+      'Intel - - • - - -','Microsoft - - • - - -','Amazon - - • - - -','Apple - - • - - -',
+      'Eli Lilly - - • - - -','Meta - - • - - -','Coherent - - • - - -','Tesla - - • - - -','Google - - - - - -',
+      'HowardSN','Sivers','人口：: 1108','忠誠度: 100%','村莊群組',
+      'Nvidia','(-59|82)','Lumentum','(-58|82)','Sivers','(-59|83)'
+    ].join('\n');
+
+    const parsed = context.__ttParseTrainingVillageSnapshot(sample);
+    if (parsed.villageData.stocks.wood !== 182 || parsed.villageData.stocks.clay !== 16783 ||
+        parsed.villageData.stocks.iron !== 27177 || parsed.villageData.stocks.crop !== 163420) {
+      fail('Training import should map active-village wood/clay/iron/crop values from the copied top bar');
+    } else pass('Training importer maps all four active-village resource stocks');
+
+    if (parsed.villageData.village !== 'Sivers' || parsed.villageData.player !== 'HowardSN' ||
+        parsed.villageData.population !== 1108 || parsed.villageData.coordinates !== '-59|83') {
+      fail('Training import should identify the active village and coordinates');
+    } else pass('Training importer identifies the active village and coordinates');
+
+    if (parsed.queues.length !== 21) fail('Training import should parse all 21 village rows; found ' + parsed.queues.length);
+    else pass('Training importer parses all 21 village rows and six countdown columns');
+
+    const sivers = parsed.activeQueue;
+    if (!sivers || sivers.village !== 'Sivers' ||
+        sivers.cells.join('|') !== '5:19:24|2:31:26|11:03:47|10:18:39|9:48:59|0:01:19') {
+      fail('Training import should preserve the active Sivers six queue countdowns in source order');
+    } else pass('Training importer highlights and preserves the active Sivers six countdowns');
+
+    const longQueue = parsed.queues.find(row => row.village === 'Lumentum');
+    if (!longQueue || longQueue.cells[5] !== '190:19:46') fail('Training import should preserve queue durations longer than 24 hours');
+    else pass('Training importer preserves long training countdowns over 24 hours');
+
+    const markerRow = parsed.queues.find(row => row.village === 'Anthropic');
+    if (!markerRow || markerRow.cells[2] !== '•') fail('Training import should preserve the source bullet marker rather than infer a unit/building');
+    else pass('Training importer preserves copied bullet markers without guessing their meaning');
+
+    if (!parsed.serverTime || parsed.serverTime.time !== '14:24:34' || parsed.serverTime.zone !== 'UTC') {
+      fail('Training import should retain the server time context');
+    } else pass('Training importer retains the source server time');
+
+    const pasteInput = elements.get('trainVillagePaste');
+    elements.get('wood').value = '777';
+    elements.get('clay').value = '777';
+    elements.get('iron').value = '777';
+    elements.get('grain').value = '777';
+    pasteInput.value = sample;
+    if (typeof pasteInput.listeners.paste !== 'function') fail('Training paste input should register a native paste listener');
+    else {
+      pasteInput.listeners.paste();
+      if (elements.get('trainStockWood').value !== '182' ||
+          elements.get('trainStockClay').value !== '16783' ||
+          elements.get('trainStockIron').value !== '27177' ||
+          elements.get('trainStockCrop').value !== '163420') {
+        fail('Pasting the training report should fill only the four training-stock inputs');
+      } else pass('Pasting the report synchronizes all four training resource input fields');
+
+      if (elements.get('wood').value !== '777' || elements.get('clay').value !== '777' ||
+          elements.get('iron').value !== '777' || elements.get('grain').value !== '777') {
+        fail('Training import must not write into NPC resource or manual grain fields');
+      } else pass('Training import does not touch NPC resource fields or manual NPC 米');
+
+      if (!elements.get('trainVillageImportPreview').innerHTML.includes('查看全部 21 個村莊') ||
+          !elements.get('trainVillageImportPreview').innerHTML.includes('Sivers')) {
+        fail('Training import preview should expose the parsed village table and active village');
+      } else pass('Training importer renders all village queues and the matched active village');
+    }
+  } catch (error) {
+    fail('Training village import regression test failed: ' + error.message);
+  }
+}
+
+console.log('\nTravian Toolkit — V547 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
@@ -613,6 +724,7 @@ checkThemeAndVersionHooks();
 checkVisualRegressionHooks();
 checkVillagePasteParser();
 checkOasisTroopInventory();
+checkTrainingVillageImport();
 
 console.log('\nRESULTS');
 for (const message of passed) console.log(`  PASS  ${message}`);

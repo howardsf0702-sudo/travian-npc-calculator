@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "546.0.0",
-  "description": "Travian Toolkit V546: per-village Clubmen / Teutonic Knight inventory, dispatch guard, rollback and resync",
+  "version": "547.0.0",
+  "description": "Travian Toolkit V547: import active-village resources and six-column training queue overview",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

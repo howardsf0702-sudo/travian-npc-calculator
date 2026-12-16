@@ -1,0 +1,198 @@
+/* Travian Toolkit V547 — import active-village resources and six-column training overview. */
+(function () {
+  'use strict';
+
+  const byId = id => document.getElementById(id);
+  const clean = value => String(value ?? '')
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')
+    .replace(/\u00a0/g, ' ')
+    .trim();
+  const fmt = value => Number(value).toLocaleString('zh-TW');
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+
+  const CELL_TOKEN = /^(?:\d{1,5}:[0-5]\d:[0-5]\d|[-\u2013\u2014\u2212\u2022\u00b7\u25cf])$/;
+
+  function parseTrainingRows(raw) {
+    const lines = String(raw ?? '').replace(/\r/g, '').split('\n').map(clean);
+    const trainingHeadings = [];
+    lines.forEach((line, index) => {
+      if (/^(?:訓練|Training)$/i.test(line)) trainingHeadings.push(index);
+    });
+
+    let villageHeader = -1;
+    for (const heading of trainingHeadings) {
+      const found = lines.findIndex((line, index) =>
+        index > heading && index <= heading + 12 && /^(?:村莊|Village)$/i.test(line)
+      );
+      if (found > heading) villageHeader = found;
+    }
+    if (villageHeader < 0) {
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (/^(?:村莊|Village)$/i.test(lines[i])) { villageHeader = i; break; }
+      }
+    }
+    if (villageHeader < 0) throw new Error('找不到「訓練」區塊的「村莊」表頭；請貼上包含訓練總覽的完整頁面。');
+
+    const rows = [];
+    for (let i = villageHeader + 1; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line) continue;
+      const tokens = line.split(/\s+/);
+      if (tokens.length >= 7) {
+        const cells = tokens.slice(-6);
+        const village = tokens.slice(0, -6).join(' ');
+        if (village && cells.every(token => CELL_TOKEN.test(token))) {
+          rows.push({ village, cells });
+          continue;
+        }
+      }
+      if (rows.length) break;
+    }
+    if (!rows.length) throw new Error('找到訓練表頭，但沒有辨識到村莊與六欄訓練資料。');
+    return rows;
+  }
+
+  function parseSnapshot(raw) {
+    const villageParser = window.__ttParseTravianVillageText;
+    if (typeof villageParser !== 'function') {
+      throw new Error('村莊資源解析器尚未載入，請重新整理頁面後再試。');
+    }
+    const villageData = villageParser(raw);
+    const queues = parseTrainingRows(raw);
+    const activeQueue = queues.find(row => row.village.toLocaleLowerCase() === String(villageData.village || '').toLocaleLowerCase()) || null;
+    const serverMatch = String(raw).match(/伺服器標準時間\s*[：:]\s*(\d{1,2}:\d{2}:\d{2})\s*\(([^)]+)\)/i);
+    const serverTime = serverMatch ? { time: serverMatch[1], zone: serverMatch[2] } : null;
+    return { villageData, queues, activeQueue, serverTime };
+  }
+
+  function queueCellClass(value) {
+    if (/^[-\u2013\u2014\u2212]$/.test(value)) return 'is-idle';
+    if (/^[\u2022\u00b7\u25cf]$/.test(value)) return 'is-marker';
+    return '';
+  }
+
+  function renderSnapshot(snapshot) {
+    const data = snapshot.villageData;
+    const stockLabels = [
+      ['wood', '木材'],
+      ['clay', '泥磚'],
+      ['iron', '鐵'],
+      ['crop', '糧食']
+    ];
+    const stockHtml = stockLabels.map(([key, label]) => {
+      const value = data.stocks[key];
+      return '<div class="train-village-import-stock"><span>' + label + '</span><b>' +
+        (value == null ? '未辨識' : fmt(value)) + '</b></div>';
+    }).join('');
+
+    const villageName = data.village || '目前村莊未辨識';
+    const metaParts = [
+      data.player ? '<b>' + escapeHtml(data.player) + '</b>' : '',
+      data.village ? escapeHtml(data.village) : '',
+      data.coordinates ? '（' + escapeHtml(data.coordinates) + '）' : '',
+      data.population != null ? '人口 ' + fmt(data.population) : '',
+      snapshot.serverTime ? '伺服器時間 ' + escapeHtml(snapshot.serverTime.time) + ' (' + escapeHtml(snapshot.serverTime.zone) + ')' : ''
+    ].filter(Boolean);
+    const meta = metaParts.join(' · ');
+
+    const activeQueue = snapshot.activeQueue;
+    const activeQueueHtml = activeQueue
+      ? '<div class="train-village-import-queue-head"><span>目前村莊訓練倒數 · ' + escapeHtml(activeQueue.village) + '</span><span>共 6 欄</span></div>' +
+        '<div class="train-village-import-queue-grid">' + activeQueue.cells.map((value, index) =>
+          '<div class="train-village-import-queue-cell ' + queueCellClass(value) + '"><span>訓練欄位 ' + (index + 1) +
+          '</span><b>' + escapeHtml(value === '-' ? '—' : value) + '</b></div>'
+        ).join('') + '</div>'
+      : '<div class="train-village-import-queue-head"><span>目前村莊訓練倒數</span></div><div class="train-village-import-footnote">訓練表中沒有找到「' +
+        escapeHtml(villageName) + '」的同名列；仍可在下方查看已解析的所有村莊。</div>';
+
+    const allRows = snapshot.queues.map(row => {
+      const active = data.village && row.village.toLocaleLowerCase() === String(data.village).toLocaleLowerCase();
+      return '<tr class="' + (active ? 'is-active' : '') + '"><td>' + escapeHtml(row.village) + '</td>' +
+        row.cells.map(value => '<td>' + escapeHtml(value === '-' ? '—' : value) + '</td>').join('') + '</tr>';
+    }).join('');
+
+    return '<div class="train-village-import-preview-content">' +
+      '<div class="train-village-import-meta">' + (meta || '已讀取 Travian 訓練總覽') + '</div>' +
+      '<div class="train-village-import-stock-grid">' + stockHtml + '</div>' +
+      activeQueueHtml +
+      '<details class="train-village-import-all"><summary>查看全部 ' + snapshot.queues.length + ' 個村莊的六欄訓練時間</summary>' +
+      '<div class="train-village-import-table-wrap"><table class="train-village-import-table">' +
+      '<thead><tr><th>村莊</th>' + [1,2,3,4,5,6].map(n => '<th>欄位 ' + n + '</th>').join('') + '</tr></thead>' +
+      '<tbody>' + allRows + '</tbody></table></div></details>' +
+      '<div class="train-village-import-footnote">「—」表示原頁面為空白／無倒數；「•」為原頁面複製出的符號。來源表格的欄位圖示未包含在文字中，因此暫以欄位 1–6 保留原始順序，不擅自推定兵種或建築名稱。</div>' +
+      '</div>';
+  }
+
+  function applySnapshot(snapshot) {
+    const stockToField = {
+      wood: 'trainStockWood',
+      clay: 'trainStockClay',
+      iron: 'trainStockIron',
+      crop: 'trainStockCrop'
+    };
+    const labels = { wood: '木材', clay: '泥磚', iron: '鐵', crop: '糧食' };
+    const applied = [];
+    for (const [key, id] of Object.entries(stockToField)) {
+      const value = snapshot.villageData.stocks[key];
+      const field = byId(id);
+      if (value == null || !field) continue;
+      field.value = String(value);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+      applied.push(labels[key]);
+    }
+    return applied;
+  }
+
+  window.__ttParseTrainingVillageSnapshot = parseSnapshot;
+
+  const input = byId('trainVillagePaste');
+  const parseButton = byId('trainVillageImportBtn');
+  const clearButton = byId('trainVillageClearBtn');
+  const status = byId('trainVillageImportStatus');
+  const preview = byId('trainVillageImportPreview');
+  const badge = byId('trainVillageImportBadge');
+  if (!input || !parseButton || !clearButton || !status || !preview) return;
+
+  function runImport() {
+    try {
+      const snapshot = parseSnapshot(input.value);
+      const applied = applySnapshot(snapshot);
+      preview.innerHTML = renderSnapshot(snapshot);
+      preview.hidden = false;
+      if (badge) {
+        badge.textContent = applied.length ? '已解析／已同步' : '訓練時間已解析';
+        badge.className = 'train-village-import-badge ' + (applied.length ? 'is-ready' : 'is-warning');
+      }
+      const village = snapshot.villageData.village || '目前村莊';
+      const activeNote = snapshot.activeQueue
+        ? '；已定位 ' + village + ' 的六欄倒數'
+        : '；目前村莊未能與訓練表同名配對';
+      const stockNote = applied.length
+        ? '已更新訓練區的' + applied.join('、') + '庫存'
+        : '沒有辨識到可同步的資源數字，原庫存欄位保持不變';
+      status.className = 'train-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
+      status.textContent = '✓ 已解析 ' + snapshot.queues.length + ' 個村莊' + activeNote + '；' + stockNote +
+        '。資料只帶入兵力訓練區，不會更動 NPC 資源欄或 NPC 米。';
+    } catch (error) {
+      if (badge) {
+        badge.textContent = '解析未完成';
+        badge.className = 'train-village-import-badge is-warning';
+      }
+      status.className = 'train-village-import-status is-warning';
+      status.textContent = '⚠️ ' + error.message + '；現有訓練庫存未變更。';
+      preview.hidden = true;
+      preview.innerHTML = '';
+    }
+  }
+
+  input.addEventListener('paste', () => setTimeout(runImport, 0));
+  parseButton.addEventListener('click', runImport);
+  clearButton.addEventListener('click', () => {
+    input.value = '';
+    status.className = 'train-village-import-status';
+    status.textContent = '已清空貼上文字；已同步的資源與訓練時間顯示不受影響。';
+  });
+})();
