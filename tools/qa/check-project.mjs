@@ -172,7 +172,7 @@ function checkCss() {
   }
 
   const tokenSource = read('css/50-theme-tokens.css');
-  const rawTokenDefinitions = [...tokenSource.matchAll(/(--tt-raw-color-[a-f0-9]+)\s*:/g)].map((m) => m[1]);
+  const rawTokenDefinitions = [...tokenSource.matchAll(/(--tt-raw-color-[a-f0-9]+)\s*:/g)].map((m) => m[1].replace(/[?#].*$/, ''));
   const rawTokenRefs = cssFiles
     .filter((file) => file !== 'css/50-theme-tokens.css')
     .flatMap((file) => [...read(file).matchAll(/var\(\s*(--tt-raw-color-[a-f0-9]+)\s*\)/g)].map((m) => m[1]));
