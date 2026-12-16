@@ -254,7 +254,7 @@ function checkCssAssetsAndThemeTokens() {
 
 function checkScriptOrderAndRegressionInvariants() {
   const html = read('index.html');
-  const srcs = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map((m) => m[1]);
+  const srcs = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map((m) => m[1].split(/[?#]/, 1)[0]);
   const requiredOrder = [
     './js/11-toolkit-core.js', './js/11b-oasis-engine.js', './js/11c-oasis-dispatch.js',
     './js/11d-oasis-ui.js', './js/11e-oasis-troop-inventory.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js'
