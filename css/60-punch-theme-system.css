@@ -4602,3 +4602,23 @@ html body:not(.light-mode) #npcPage .npc-unit-other-rows {
     color:var(--punch-gold);
   }
 }
+
+
+/* Mobile village-overview selection — Punch palette */
+html body:not(.light-mode) #trainingPage .train-village-select-label {
+  display:block;
+  margin:10px 0 6px;
+  color:var(--tt-theme-accent-bright);
+  font-size:12px;
+  font-weight:850;
+}
+html body:not(.light-mode) #trainingPage .train-village-select {
+  width:100%;
+  min-height:42px;
+  padding:8px 12px;
+  color:var(--tt-theme-text);
+  background:var(--tt-theme-inset);
+  border:1px solid var(--tt-theme-border);
+  border-radius:9px;
+  font:inherit;
+}
