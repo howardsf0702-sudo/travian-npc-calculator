@@ -80,22 +80,27 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 558) fail(`Expected version.json version 558, found ${version.version}`);
-  if (!String(version.build || '').includes('two-stage-training-balance')) fail('version.json build should identify V558 two-stage training balance');
+  if (version.version !== 559) fail(`Expected version.json version 559, found ${version.version}`);
+  if (!String(version.build || '').includes('unified-training-center')) fail('version.json build should identify V559 unified troop training center');
   const html = read('index.html');
-  if (!html.includes('content="558"') || !html.includes('V558')) fail('index.html version markers are not consistently set to V558');
-  if (!html.includes('60-punch-theme-system.css?v=558-two-stage-training-balance')) fail('Main Punch theme CSS cache-buster is not set for V558 two-stage training balance');
-  if (!html.includes('js/27-training-village-import.js?v=558-two-stage-training-balance') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=558-two-stage-training-balance')) {
+  if (!html.includes('content="559"') || !html.includes('V559')) fail('index.html version markers are not consistently set to V558');
+  if (!html.includes('60-punch-theme-system.css?v=559-unified-training-center')) fail('Main Punch theme CSS cache-buster is not set for V559 unified training center');
+  if (!html.includes('js/27-training-village-import.js?v=559-unified-training-center') ||
+      !html.includes('js/28-training-queue-optimizer.js?v=559-unified-training-center')) {
     fail('Training importer and queue optimizer script cache-busters must both match V558');
   } else pass('Training importer and queue optimizer script cache-busters match V558');
-  const oasisResultEnd = html.indexOf('</div>\n<section class="oasis-inventory-panel"');
+  const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
+  const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
-  const oasisResultPos = html.indexOf('id="oasisTopResult"');
-  if (oasisInventoryPos > oasisResultPos && oasisResultEnd >= 0 && oasisInventoryPos > oasisResultEnd) {
-    pass('Oasis troop inventory panel is positioned below calculator and recommendation/dispatch results');
-  } else fail('Oasis troop inventory panel must remain below calculator results and dispatch controls');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V558)');
+  const oasisTopFlowPos = html.indexOf('class="oasis-topflow"', oasisDetailsEnd);
+  if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
+    pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
+  } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
+  if (!html.includes('js/11-toolkit-core.js?v=559-training-unit-selector') ||
+      !html.includes('js/13-training-calculator.js?v=559-unified-training-center')) {
+    fail('Unified training core and calculator cache-busters must both match V559');
+  } else pass('Unified training core and calculator cache-busters match V559');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V559)');
 }
 
 function checkJavaScript() {
@@ -609,13 +614,30 @@ function checkOasisTroopInventory() {
 
 function checkVillagePasteParser() {
   const html = read('index.html');
-  const hasTextarea = html.includes('id="npcVillagePaste"');
-  const hasAutoClear = html.includes('id="npcVillageClearBtn"');
+  const hasUnifiedTraining = html.includes('id="trainingUnitSelector"') &&
+    html.includes('id="trainingPage"') && html.includes('id="tribe"') &&
+    html.includes('id="units"') && html.includes('id="rememberNpcUnits"');
   const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=546');
-  const hasProductionTarget = html.includes('id="npcProductionSection"');
-  const removedButtons = !html.includes('id="npcVillageParseBtn"') && !html.includes('id="npcVillagePasteClipboard"');
-  if (hasTextarea && hasAutoClear && hasParserScript && hasProductionTarget && removedButtons) pass('NPC paste panel uses automatic parsing, clear utility and production scroll target');
-  else fail('NPC paste panel should retain textarea/clear, load the V546 cache-busted village parser, include production scroll target and remove manual parse/clipboard buttons');
+  const oldNpcUiRemoved = !html.includes('id="npcVillagePaste"') &&
+    !html.includes('id="npcVillageClearBtn"') && !html.includes('id="npcGoalCard"') &&
+    !html.includes('id="npcHistory"') && !html.includes('id="grain"') &&
+    !html.includes('id="npcVillageParseStatus"');
+  const oldModeSwitcherRemoved = !html.includes('25-resource-army-center-integration.js');
+  const unitCore = read('js/11-toolkit-core.js');
+  const cloudSource = read('js/10-cloud-sync.js');
+  const optimizerSource = read('js/28-training-queue-optimizer.js');
+  const legacySolverRemoved = !/function solve\(\)|NPC_HISTORY_KEY|saveNpcHistory/.test(unitCore);
+  const unitSelectionIntegrated = unitCore.includes('function currentUnits()') &&
+    unitCore.includes('function saveTrainingUnitMemory()') &&
+    optimizerSource.includes('readSelectedTrainingCandidates');
+  const obsoleteNpcSyncRemoved = !cloudSource.includes("'travian_inputs'") &&
+    !cloudSource.includes("'travian_npc_history'") &&
+    !cloudSource.includes('__travarianRestoreNpcHistory') &&
+    !cloudSource.includes('__travianRestoreNpcHistory');
+  if (hasUnifiedTraining && hasParserScript && oldNpcUiRemoved && oldModeSwitcherRemoved &&
+      legacySolverRemoved && unitSelectionIntegrated && obsoleteNpcSyncRemoved) {
+    pass('NPC resource calculator removed; training selector, two-stage planner and resource sync are consolidated');
+  } else fail('Unified troop training center must own unit selection/planning, remove the NPC solver/cloud history, and keep the Oasis parser loaded');
   const source = read('js/26-travian-village-paste-parser.js');
   const elements = new Map();
   const fakeDocument = { getElementById(id) {
@@ -1003,8 +1025,8 @@ function checkTrainingQueueOptimizer() {
         classify({key:'knight1',type:'cav'}) !== 'cavalry' ||
         classify({key:'ram'}) !== 'siege' ||
         classify({key:'settler',type:'inf'}) !== null) {
-      fail('NPC selected unit keys should map to the corresponding building families');
-    } else pass('NPC unit variants map to Great Barracks, Great Stable, Barracks, Stable and Workshop');
+      fail('Selected training unit keys should map to the corresponding building families');
+    } else pass('Training unit variants map to Great Barracks, Great Stable, Barracks, Stable and Workshop');
 
     const allIdle = {
       villageData: { village: 'Idle', stocks: { wood: 1000000, clay: 1000000, iron: 1000000, crop: 1000000 } },
@@ -1021,7 +1043,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V558 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V559 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
