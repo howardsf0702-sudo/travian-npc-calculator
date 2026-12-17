@@ -89,7 +89,7 @@ function checkVersion() {
   if (!String(version.build || '').includes('training-unit-fold-and-attack-punch')) fail('version.json build should identify V561 unit folding and mobile Punch attack rows');
   const html = read('index.html');
   if (!html.includes('content="561"') || !html.includes('V561')) fail('index.html version markers are not consistently set to V558');
-  if (!html.includes('60-punch-theme-system.css?v=562-training-rows-warm-oasis-button-hidden')) fail('Main Punch theme CSS cache-buster is not set for V561 unit fold and mobile attack Punch');
+  if (!html.includes('60-punch-theme-system.css?v=20261217-punchi-memorial')) fail('Main Punch theme CSS cache-buster is not set for the PUNCHI memorial banner');
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
