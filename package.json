@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "557.0.0",
-  "description": "Travian Toolkit V557: move oasis troop inventory below dispatch results",
+  "version": "558.0.0",
+  "description": "Travian Toolkit V558: two-stage synchronized troop training allocation",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
