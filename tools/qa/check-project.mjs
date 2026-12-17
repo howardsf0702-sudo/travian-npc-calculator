@@ -495,6 +495,9 @@ function checkThemeAndVersionHooks() {
 
 function checkOasisTroopInventory() {
   const source = read('js/11e-oasis-troop-inventory.js');
+  const html = read('index.html');
+  if (html.includes('<details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>')) pass('Oasis manual troop entry and army paste area is expanded by default');
+  else fail('Oasis manual troop entry and army paste area must remain expanded by default');
   const dispatch = read('js/11c-oasis-dispatch.js');
   if (!dispatch.includes('__ttOasisLastDispatchAttemptAt') || !dispatch.includes('1200')) fail('Oasis dispatch should guard against rapid duplicate clicks');
   else pass('Oasis dispatch blocks rapid duplicate clicks');
@@ -506,7 +509,7 @@ function checkOasisTroopInventory() {
         listeners: {}, value: '', textContent: '', innerHTML: '', hidden: false,
         className: '', disabled: false, open: false,
         addEventListener(name, fn) { this.listeners[name] = fn; },
-        dispatchEvent() {}, scrollIntoView() {}
+        dispatchEvent() {}, scrollIntoView() { this.scrolledIntoView = true; }
       });
       return elements.get(id);
     }
@@ -628,7 +631,33 @@ function checkOasisTroopInventory() {
     if (!manualResync.ok || snapshot.initial.club1 !== 35000 || snapshot.initial.knight1 !== 9000 ||
         snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 3) {
       fail('Manual resync should reset both troop counts and archive the prior session');
+
     } else pass('Manual resync resets counts and archives the prior inventory session');
+
+    const pasteField = fakeDocument.getElementById('oasisTroopInventoryPaste');
+    const oasisPasteField = fakeDocument.getElementById('oasisPaste');
+    pasteField.value = nextSample;
+    if (typeof pasteField.listeners.paste !== 'function') {
+      fail('Pasting an army page should automatically trigger parsing');
+    } else {
+      pasteField.listeners.paste();
+      snapshot = context.OasisTroopInventory.getSnapshot();
+      if (pasteField.value !== '' || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90) {
+        fail('Successful army paste should parse the troop counts and clear the pasted text');
+      } else pass('Pasting a complete army page automatically parses and synchronizes troop counts');
+      if (!oasisPasteField.scrolledIntoView) fail('Successful army paste should scroll to the Oasis data paste area');
+      else pass('Successful army paste scrolls to the Oasis data paste area');
+    }
+
+    const manualClubField = fakeDocument.getElementById('oasisTroopInventoryManualClub');
+    const manualKnightField = fakeDocument.getElementById('oasisTroopInventoryManualKnight');
+    const manualSyncButton = fakeDocument.getElementById('oasisTroopInventoryManualSyncBtn');
+    oasisPasteField.scrolledIntoView = false;
+    manualClubField.value = '120';
+    manualKnightField.value = '30';
+    if (typeof manualSyncButton.listeners.click === 'function') manualSyncButton.listeners.click();
+    if (!oasisPasteField.scrolledIntoView) fail('Successful manual troop setup should scroll to the Oasis data paste area');
+    else pass('Setting the current troop inventory scrolls to the Oasis data paste area');
   } catch (error) {
     fail('Oasis troop inventory regression test failed: ' + error.message);
   }
