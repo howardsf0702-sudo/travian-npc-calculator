@@ -224,9 +224,6 @@
       if(readRows().length)renderHistory(readRows());
       const stockStatus=$('trainStockCalculateStatus');
       if(stockStatus)stockStatus.textContent='資源數值已更新；確認四項數量後，按「計算產兵」產生最新建議。';
-      if(window.__ttLastTrainingVillageSnapshot && typeof window.__ttUpdateTrainingQueuePlanner === 'function') {
-        window.__ttUpdateTrainingQueuePlanner(window.__ttLastTrainingVillageSnapshot);
-      }
     });
   });
   $('trainStockClear')?.addEventListener('click',()=>{
