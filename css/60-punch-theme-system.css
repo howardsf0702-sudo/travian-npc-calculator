@@ -4485,3 +4485,10 @@ html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table
   background-color:var(--tt-theme-page-selected);
   border-color:var(--tt-theme-page-selected-edge);
 }
+
+
+/* V560 — the old dual-mode bar is retired; training is a single unified page. */
+html body #npcPage .resource-center-switch,
+html body #npcPage .resource-mode-btn {
+  display: none !important;
+}
