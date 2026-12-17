@@ -1,4 +1,4 @@
-/* Travian Toolkit V546 — Oasis troop inventory and dispatch guard. */
+/* Travian Toolkit V553 — Oasis troop inventory, manual baseline entry, and dispatch guard. */
 (function () {
   "use strict";
 
@@ -137,7 +137,14 @@
   }
 
   function sameSource(a, b) {
-    return !!(a && b && a.player === b.player && a.village === b.village && a.coordinates === b.coordinates);
+    return !!(a && b &&
+      (a.mode || "travian") === (b.mode || "travian") &&
+      a.player === b.player && a.village === b.village && a.coordinates === b.coordinates);
+  }
+
+  function describeSource(source) {
+    if (source && source.mode === "manual") return "手動輸入兵力（未綁定村莊）";
+    return source ? String(source.village || "未知村莊") + "（" + String(source.coordinates || "無座標") + "）" : "未知來源";
   }
 
   function archiveState(state) {
@@ -168,7 +175,7 @@
     if (current) {
       const changed = !sameSource(current.source, parsed.source);
       const prompt = changed
-        ? "目前帳本來源是 " + current.source.village + "（" + current.source.coordinates + "）。\n新資料來源是 " + parsed.source.village + "（" + parsed.source.coordinates + "）。\n\n同步會切換村莊並重設本輪兵力；舊村莊紀錄會封存。確定繼續嗎？"
+        ? "目前兵力來源是 " + describeSource(current.source) + "。\n新資料來源是 " + describeSource(parsed.source) + "。\n\n同步會重設本輪兵力；舊紀錄會封存。確定繼續嗎？"
         : "目前已有本輪兵力及派兵紀錄。\n重新同步會以貼上的遊戲內數量重設本輪可用兵力，並封存目前紀錄。\n\n請確認貼上的是最新村莊軍隊資料。確定重新同步嗎？";
       if (typeof confirm === "function" && !confirm(prompt)) {
         return { ok: false, cancelled: true, message: "已取消同步，原本兵力帳本保持不變。" };
@@ -184,6 +191,61 @@
         sessionId: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
         source: parsed.source,
         initial: parsed.initial,
+        used: { club1: 0, knight1: 0 },
+        tripCounter: 0,
+        records: [],
+        archives: archives.slice(-MAX_ARCHIVES),
+        syncedAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      writeState(state);
+      render();
+      return { ok: true, source: state.source, initial: state.initial, remaining: getRemaining(state) };
+    });
+  }
+
+  function syncFromManual(clubRaw, knightRaw) {
+    const normalizeInput = function (value) {
+      return String(value == null ? "" : value).trim().replace(/[，,\s]/g, "");
+    };
+    const clubText = normalizeInput(clubRaw);
+    const knightText = normalizeInput(knightRaw);
+    if (!clubText || !knightText) {
+      return { ok: false, message: "請分別輸入棍棒兵與條頓騎士數量；沒有的兵種請填 0。" };
+    }
+    if (!/^\d+$/.test(clubText) || !/^\d+$/.test(knightText)) {
+      return { ok: false, message: "兵力數量只能輸入非負整數，不能有小數或其他文字。" };
+    }
+
+    const club1 = safeNumber(clubText);
+    const knight1 = safeNumber(knightText);
+    if (club1 === null || knight1 === null) {
+      return { ok: false, message: "兵力數量超出安全整數範圍，請重新確認輸入。" };
+    }
+    if (club1 === 0 && knight1 === 0) {
+      return { ok: false, message: "棍棒兵與條頓騎士不能同時為 0，請確認本輪兵力。" };
+    }
+
+    let current = null;
+    try { current = readState(); } catch (error) {
+      return { ok: false, message: String(error && error.message || error) };
+    }
+    if (current && typeof confirm === "function" && !confirm(
+      "目前已有本輪兵力及派兵紀錄。\n手動輸入會重設本輪兵力上限，並封存目前紀錄。\n\n棍棒兵：" + formatCount(club1) +
+      "\n條頓騎士：" + formatCount(knight1) + "\n\n確定使用這組數量建立新一輪兵力嗎？"
+    )) {
+      return { ok: false, cancelled: true, message: "已取消手動設定，原本兵力帳本保持不變。" };
+    }
+
+    return withLock(function () {
+      const latest = readState();
+      const archives = latest ? latest.archives.slice() : [];
+      if (latest) archives.push(archiveState(latest));
+      const state = {
+        version: 1,
+        sessionId: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+        source: { mode: "manual" },
+        initial: { club1: club1, knight1: knight1 },
         used: { club1: 0, knight1: 0 },
         tripCounter: 0,
         records: [],
@@ -226,7 +288,7 @@
     if (!state) {
       return {
         ok: false,
-        message: "尚未同步本村兵力。請先貼上 Travian 村莊完整頁面，解析棍棒兵與條頓騎士後才能派兵。",
+        message: "尚未設定本輪兵力。請貼上 Travian 村莊完整頁面，或手動輸入棍棒兵與條頓騎士數量後才能派兵。",
         required: required
       };
     }
@@ -389,8 +451,8 @@
     }
     if (source) {
       source.textContent = readError ? readError : (state
-        ? state.source.player + " · " + state.source.village + "（" + state.source.coordinates + "）"
-        : "請先貼上目前出發村莊的完整頁面，建立本輪兵力上限。");
+        ? (state.source.mode === "manual" ? "手動輸入兵力（未綁定村莊）" : state.source.player + " · " + state.source.village + "（" + state.source.coordinates + "）")
+        : "請貼上完整軍隊頁面，或手動輸入棍棒兵與條頓騎士數量，建立本輪兵力上限。");
     }
     if (tripCount) {
       const totalTrips = state ? Number(state.tripCounter || 0) : 0;
@@ -421,6 +483,10 @@
     const paste = document.getElementById("oasisTroopInventoryPaste");
     const sync = document.getElementById("oasisTroopInventorySyncBtn");
     const clear = document.getElementById("oasisTroopInventoryClearBtn");
+    const manualClub = document.getElementById("oasisTroopInventoryManualClub");
+    const manualKnight = document.getElementById("oasisTroopInventoryManualKnight");
+    const manualSync = document.getElementById("oasisTroopInventoryManualSyncBtn");
+    const manualClear = document.getElementById("oasisTroopInventoryManualClearBtn");
     const undo = document.getElementById("oasisTroopInventoryUndoBtn");
 
     if (sync) sync.addEventListener("click", function () {
@@ -435,6 +501,24 @@
     if (clear) clear.addEventListener("click", function () {
       if (paste) paste.value = "";
       setStatus("已清除貼上文字；目前兵力帳本不受影響。");
+    });
+
+    if (manualSync) manualSync.addEventListener("click", function () {
+      const result = syncFromManual(manualClub ? manualClub.value : "", manualKnight ? manualKnight.value : "");
+      setStatus(result.message || (result.ok
+        ? "✅ 已手動設定本輪兵力：棍棒兵 " + formatCount(result.initial.club1) + "、條頓騎士 " + formatCount(result.initial.knight1) + "。"
+        : ""));
+      if (result.ok) {
+        if (manualClub) manualClub.value = "";
+        if (manualKnight) manualKnight.value = "";
+        render();
+      }
+    });
+
+    if (manualClear) manualClear.addEventListener("click", function () {
+      if (manualClub) manualClub.value = "";
+      if (manualKnight) manualKnight.value = "";
+      setStatus("已清空手動輸入欄位；目前兵力帳本不受影響。");
     });
 
     if (undo) undo.addEventListener("click", function () {
@@ -457,6 +541,7 @@
     getSnapshot: getSnapshot,
     parseVillageArmy: parseVillageArmy,
     syncFromText: syncFromText,
+    syncFromManual: syncFromManual,
     getPlanRequirements: getPlanRequirements,
     validatePlan: validatePlan,
     reservePlan: reservePlan,

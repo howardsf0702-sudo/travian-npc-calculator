@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "552.0.0",
-  "description": "Travian Toolkit V552: keep no-troop actions clickable and show explicit dispatch alerts",
+  "version": "553.0.0",
+  "description": "Travian Toolkit V553: manual oasis troop inventory input",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

@@ -80,12 +80,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 552) fail(`Expected version.json version 552, found ${version.version}`);
-  if (!String(version.build || '').includes('oasis-no-troop-alert')) fail('version.json build should identify the V552 no-troop dispatch alert');
+  if (version.version !== 553) fail(`Expected version.json version 553, found ${version.version}`);
+  if (!String(version.build || '').includes('oasis-manual-troop-input')) fail('version.json build should identify the V553 manual oasis troop input');
   const html = read('index.html');
-  if (!html.includes('content="552"') || !html.includes('V552')) fail('index.html version markers are not consistently set to V552');
-  if (!html.includes('60-punch-theme-system.css?v=550')) fail('Main Punch theme CSS cache-buster is not set to v=546');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V552)');
+  if (!html.includes('content="553"') || !html.includes('V553')) fail('index.html version markers are not consistently set to V553');
+  if (!html.includes('60-punch-theme-system.css?v=553-oasis-manual-input')) fail('Main Punch theme CSS cache-buster is not set for V553 manual oasis input');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V553)');
 }
 
 function checkJavaScript() {
@@ -545,6 +545,42 @@ function checkOasisTroopInventory() {
         snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 1) {
       fail('Resync should reset the new source counts and archive the previous session');
     } else pass('Resync resets the new inventory baseline and archives the previous session');
+
+    const manualEmpty = context.OasisTroopInventory.syncFromManual('', '9');
+    const manualDecimal = context.OasisTroopInventory.syncFromManual('12.5', '9');
+    const manualZero = context.OasisTroopInventory.syncFromManual('0', '0');
+    if (manualEmpty.ok || manualDecimal.ok || manualZero.ok) fail('Manual inventory should reject missing, decimal, and all-zero inputs');
+    else pass('Manual inventory rejects missing values, decimals, and two zero troop counts');
+
+    const manual = context.OasisTroopInventory.syncFromManual('37,914', '9,280');
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!manual.ok || snapshot.initial.club1 !== 37914 || snapshot.initial.knight1 !== 9280 ||
+        snapshot.remaining.club1 !== 37914 || snapshot.remaining.knight1 !== 9280 ||
+        snapshot.source.mode !== 'manual' || snapshot.source.village !== undefined) {
+      fail('Manual inventory should establish the two entered troop counts without a village identity');
+    } else pass('Manual inventory creates a village-independent baseline with the exact troop counts');
+
+    const manualReservation = context.OasisTroopInventory.reservePlan(
+      { mixed: true, clubswingers: 100, teutonicKnights: 20 }, { x: -10, y: 20 }, 'germanic'
+    );
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!manualReservation.ok || snapshot.remaining.club1 !== 37814 || snapshot.remaining.knight1 !== 9260) {
+      fail('Manual inventory should use the normal dispatch deduction ledger');
+    } else pass('Manual inventory uses the normal dispatch deduction ledger');
+
+    context.OasisTroopInventory.markOpened(manualReservation.recordId);
+    const manualUndo = context.OasisTroopInventory.undoLast();
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!manualUndo.ok || snapshot.remaining.club1 !== 37914 || snapshot.remaining.knight1 !== 9280) {
+      fail('Manual inventory should restore the latest dispatch using the existing undo action');
+    } else pass('Manual inventory supports the existing undo-last-dispatch action');
+
+    const manualResync = context.OasisTroopInventory.syncFromManual('35000', '9000');
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!manualResync.ok || snapshot.initial.club1 !== 35000 || snapshot.initial.knight1 !== 9000 ||
+        snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 3) {
+      fail('Manual resync should reset both troop counts and archive the prior session');
+    } else pass('Manual resync resets counts and archives the prior inventory session');
   } catch (error) {
     fail('Oasis troop inventory regression test failed: ' + error.message);
   }
@@ -946,7 +982,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V552 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V553 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

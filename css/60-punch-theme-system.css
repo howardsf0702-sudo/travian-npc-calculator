@@ -4376,3 +4376,83 @@ html body:not(.light-mode) #trainingPage .train-queue-optimizer-table tbody tr:h
   color:var(--tt-theme-brand-text);
   background:var(--tt-theme-page-selected);
 }
+
+
+/* V553 — Oasis manual troop input; Punch semantic tokens only. */
+html body #oasisPage .oasis-inventory-manual {
+  display:grid;
+  gap:10px;
+  margin:11px 0 12px;
+  padding:12px;
+  border:1px solid var(--tt-theme-border);
+  border-radius:11px;
+  background:linear-gradient(145deg,var(--tt-theme-surface),var(--tt-theme-inset));
+  color:var(--tt-theme-text);
+}
+html body #oasisPage .oasis-inventory-manual-title {
+  color:var(--tt-theme-accent-bright);
+  font-size:13px;
+  font-weight:900;
+}
+html body #oasisPage .oasis-inventory-manual-hint,
+html body #oasisPage .oasis-inventory-manual-note,
+html body #oasisPage .oasis-inventory-manual-divider {
+  color:var(--tt-theme-muted);
+  font-size:11px;
+  line-height:1.6;
+}
+html body #oasisPage .oasis-inventory-manual-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+html body #oasisPage .oasis-inventory-manual-field {
+  display:grid;
+  gap:5px;
+  min-width:0;
+  color:var(--tt-theme-muted);
+  font-size:11px;
+  font-weight:800;
+}
+html body #oasisPage .oasis-inventory-manual-field input {
+  width:100%;
+  min-width:0;
+  min-height:43px;
+  padding:9px 10px;
+  border:1px solid var(--tt-theme-border-strong);
+  border-radius:9px;
+  background:var(--tt-theme-input);
+  color:var(--tt-theme-text);
+  font:inherit;
+  font-size:16px;
+  font-variant-numeric:tabular-nums;
+}
+html body #oasisPage .oasis-inventory-manual-field input:focus {
+  outline:2px solid var(--tt-theme-accent);
+  outline-offset:1px;
+}
+html body #oasisPage .oasis-inventory-manual-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+html body #oasisPage .oasis-inventory-manual-actions button {
+  min-height:42px;
+}
+html body #oasisPage .oasis-inventory-manual-divider {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:3px 0 8px;
+}
+html body #oasisPage .oasis-inventory-manual-divider::before,
+html body #oasisPage .oasis-inventory-manual-divider::after {
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--tt-theme-border);
+}
+@media(max-width:520px) {
+  html body #oasisPage .oasis-inventory-manual-grid { gap:7px; }
+  html body #oasisPage .oasis-inventory-manual { padding:10px; }
+}
