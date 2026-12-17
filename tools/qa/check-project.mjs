@@ -93,7 +93,7 @@ function checkVersion() {
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
-  if (!html.includes('js/11-toolkit-core.js?v=561-selected-unit-fold"></script>')) {
+  if (!html.includes('js/11-toolkit-core.js?v=562-six-common-units"></script>')) {
     fail('Training unit selector script reference must be a well-formed V561 script tag');
   } else pass('Training unit selector script reference is well formed');
   const responsiveCss = read('css/40-latest-feature-overrides.css');
@@ -118,7 +118,7 @@ function checkVersion() {
   if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
     pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
   } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
-  if (!html.includes('js/11-toolkit-core.js?v=561-selected-unit-fold') ||
+  if (!html.includes('js/11-toolkit-core.js?v=562-six-common-units') ||
       !html.includes('js/13-training-calculator.js?v=560-unified-training-center')) {
     fail('Unified training core cache-buster must match V561; calculator remains on V560');
   } else pass('Unified training core cache-buster matches V561; training calculator cache remains valid');
@@ -957,8 +957,15 @@ function checkTrainingVillageImport() {
 function checkTrainingImportPunchUx() {
   const html = read('index.html');
   const importer = read('js/27-training-village-import.js');
+  const core = read('js/11-toolkit-core.js');
   const theme = read('css/60-punch-theme-system.css');
   const globalCss = read('css/30-responsive-and-surface-overrides.css');
+
+  const sixGermanicDefaults = core.includes('germanic:["club1","knight1","ram","catapult","club2","knight2"]');
+  const legacyDefaultMigration = core.includes('previousDefaults=["club1","knight1","ram","club2","knight2"]') &&
+    core.includes('keys.push("catapult")') && core.includes('TRAINING_UNIT_GERMANIC_MIGRATION_KEY');
+  if (sixGermanicDefaults && legacyDefaultMigration) pass('Germanic common training defaults include both ram and catapult, with one-time migration from the former five-unit setup');
+  else fail('Germanic common training defaults must include six units (including ram and catapult) and migrate the former five-unit default');
 
   if (html.includes('id="trainVillageImportBtn"') || html.includes('id="trainVillageClearBtn"')) fail('Training village paste panel should not show manual parse or clear buttons');
   else pass('Training village paste panel has no redundant manual parse/clear buttons');
