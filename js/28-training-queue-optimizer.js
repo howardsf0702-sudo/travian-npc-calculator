@@ -1,4 +1,4 @@
-/* Travian Toolkit V548 — balance the five troop-production queues using checked NPC unit rows. */
+/* Travian Toolkit V558 — two-stage queue balancing and final troop quantities. */
 (function () {
   'use strict';
 
@@ -123,132 +123,241 @@
         seconds: parsed.seconds,
         candidate: null,
         quantity: 0,
+        phaseOneQuantity: 0,
+        phaseTwoQuantity: 0,
         addedSeconds: 0,
         finishSeconds: parsed.seconds
       };
     });
     const knownLines = lines.filter(line => line.known);
     if (!knownLines.length) return { ok: false, reason: '五條生產線都沒有可辨識的倒數資料。', village };
+
     const referenceTime = Math.max(...knownLines.map(line => line.seconds));
-    if (referenceTime <= 0) {
-      return {
-        ok: false,
-        reason: '目前五條生產線都沒有正在訓練的倒數；需要至少一條非醫院生產線作為平衡基準。',
-        village,
-        lines
-      };
-    }
-
     const groups = groupCandidates(candidates);
+    const zeroCosts = () => ({ w: 0, c: 0, i: 0, g: 0 });
+    const addCosts = (a, b) => ({
+      w: a.w + b.w, c: a.c + b.c, i: a.i + b.i, g: a.g + b.g
+    });
+    const fitsBudget = (used, budget) =>
+      RESOURCE_KEYS.every(key => used[key] <= budget[key]);
+
+    // Stage 1: bring every shorter, trainable queue as close as possible to
+    // the longest existing queue without spending more than current stocks.
     const adjustable = knownLines.filter(line =>
-      line.seconds < referenceTime && groups[line.id]?.length
+      referenceTime > 0 && line.seconds < referenceTime && groups[line.id]?.length
     );
-    if (!adjustable.length) {
-      return {
-        ok: true,
-        village,
-        resources,
-        referenceTime,
-        targetTime: referenceTime,
-        finalSpread: referenceTime - Math.min(...knownLines.map(line => line.seconds)),
-        used: { w: 0, c: 0, i: 0, g: 0 },
-        remaining: { ...resources },
-        lines: lines.map(line => ({
-          ...line,
-          reason: !line.known ? '原始標記「' + line.raw + '」無法判讀，略過' :
-            line.seconds === referenceTime ? '目前最長排程基準' : 'NPC 區尚未勾選此建築可訓練的兵種'
-        })),
-        recommendations: [],
-        message: '目前沒有可用的已勾選兵種能延長較短的生產線。請確認 NPC 區已勾選大兵營／大馬場／兵營／馬場／工廠對應兵種。'
-      };
+    let firstBest = null;
+    const firstById = new Map();
+    let firstUsed = zeroCosts();
+
+    if (adjustable.length) {
+      function evaluateFirst(target) {
+        let best = null;
+        const chosen = new Array(adjustable.length);
+        function visit(index) {
+          if (index < adjustable.length) {
+            const options = groups[adjustable[index].id] || [];
+            for (const option of options) {
+              chosen[index] = option;
+              visit(index + 1);
+            }
+            return;
+          }
+
+          const used = zeroCosts();
+          const selectedLines = [];
+          for (let i = 0; i < adjustable.length; i++) {
+            const line = adjustable[i];
+            const unit = chosen[i];
+            const quantity = Math.max(0, Math.floor((target - line.seconds) / unit.time));
+            const lineCosts = zeroCosts();
+            for (const key of RESOURCE_KEYS) {
+              lineCosts[key] = quantity * Number(unit.costs[key]);
+              used[key] += lineCosts[key];
+            }
+            selectedLines.push({
+              id: line.id,
+              candidate: unit,
+              quantity,
+              addedSeconds: quantity * unit.time,
+              finishSeconds: line.seconds + quantity * unit.time,
+              costs: lineCosts
+            });
+          }
+          if (!fitsBudget(used, resources)) return;
+
+          const selectedById = new Map(selectedLines.map(item => [item.id, item]));
+          const finalTimes = knownLines.map(line =>
+            selectedById.get(line.id)?.finishSeconds ?? line.seconds
+          );
+          const minFinish = Math.min(...selectedLines.map(item => item.finishSeconds));
+          const spread = Math.max(...finalTimes) - Math.min(...finalTimes);
+          // Keep more stock for Stage 2 when Stage 1 timing results are equivalent.
+          const resourceScore = RESOURCE_KEYS.reduce((sum, key) =>
+            sum + (resources[key] > 0 ? used[key] / resources[key] : 0), 0);
+          const better = !best ||
+            minFinish > best.score.minFinish ||
+            (minFinish === best.score.minFinish && spread < best.score.spread) ||
+            (minFinish === best.score.minFinish && spread === best.score.spread && resourceScore < best.score.resourceScore);
+          if (better) best = {
+            target,
+            used,
+            selectedLines,
+            score: { minFinish, spread, resourceScore }
+          };
+        }
+        visit(0);
+        return best;
+      }
+
+      let low = Math.min(...adjustable.map(line => line.seconds));
+      let high = referenceTime;
+      while (low < high) {
+        const middle = Math.floor((low + high + 1) / 2);
+        if (evaluateFirst(middle)) low = middle;
+        else high = middle - 1;
+      }
+      firstBest = evaluateFirst(low);
+      if (firstBest) {
+        firstUsed = firstBest.used;
+        firstBest.selectedLines.forEach(item => firstById.set(item.id, item));
+      }
     }
 
-    function evaluate(target) {
-      let best = null;
-      const chosen = new Array(adjustable.length);
-      function visit(index) {
-        if (index < adjustable.length) {
-          const options = groups[adjustable[index].id] || [];
-          for (const option of options) {
-            chosen[index] = option;
-            visit(index + 1);
-          }
-          return;
-        }
+    // Stage 2: spend the remaining stocks across all checked, usable queues.
+    // A building already extended in Stage 1 must continue with the same troop type.
+    // A queue untouched in Stage 1 may choose the best checked type for that building.
+    const remainingAfterFirst = {};
+    for (const key of RESOURCE_KEYS) remainingAfterFirst[key] = resources[key] - firstUsed[key];
+    const eligible = knownLines.filter(line => groups[line.id]?.length);
+    const baseRows = eligible.map(line => {
+      const first = firstById.get(line.id);
+      return {
+        line,
+        baseFinish: first ? first.finishSeconds : line.seconds,
+        first,
+        options: first && first.quantity > 0 ? [first.candidate] : groups[line.id]
+      };
+    });
 
-        const used = { w: 0, c: 0, i: 0, g: 0 };
+    let secondBest = null;
+    if (baseRows.length) {
+      const maxBaseFinish = Math.max(...baseRows.map(row => row.baseFinish));
+      const totalRemaining = RESOURCE_KEYS.reduce((sum, key) => sum + remainingAfterFirst[key], 0);
+      const candidateOptions = baseRows.flatMap(row => row.options);
+      const minUnitCost = Math.min(...candidateOptions.map(unit =>
+        RESOURCE_KEYS.reduce((sum, key) => sum + Number(unit.costs[key]), 0)
+      ));
+      const maxUnitTime = Math.max(...candidateOptions.map(unit => Number(unit.time)));
+      const maxAdditionalUnits = minUnitCost > 0
+        ? Math.min(1000000, Math.floor(totalRemaining / minUnitCost) + 1)
+        : 100000;
+      const maxTarget = Math.min(
+        Number.MAX_SAFE_INTEGER - 1,
+        maxBaseFinish + (maxAdditionalUnits + 1) * maxUnitTime + 1
+      );
+
+      function evaluateSecond(target, chosen) {
+        const used = zeroCosts();
         const selectedLines = [];
-        for (let i = 0; i < adjustable.length; i++) {
-          const line = adjustable[i];
+        for (let i = 0; i < baseRows.length; i++) {
+          const row = baseRows[i];
           const unit = chosen[i];
-          const quantity = Math.max(0, Math.floor((target - line.seconds) / unit.time));
-          const lineCosts = {};
+          const quantity = Math.min(1000000, Math.max(0, Math.floor((target - row.baseFinish) / unit.time)));
+          const lineCosts = zeroCosts();
           for (const key of RESOURCE_KEYS) {
             lineCosts[key] = quantity * Number(unit.costs[key]);
             used[key] += lineCosts[key];
           }
           selectedLines.push({
-            id: line.id,
+            id: row.line.id,
             candidate: unit,
-            quantity,
-            addedSeconds: quantity * unit.time,
-            finishSeconds: line.seconds + quantity * unit.time,
-            costs: lineCosts
+            phaseOneQuantity: row.first?.quantity || 0,
+            phaseTwoQuantity: quantity,
+            quantity: (row.first?.quantity || 0) + quantity,
+            phaseOneCosts: row.first?.costs || zeroCosts(),
+            phaseTwoCosts: lineCosts,
+            costs: addCosts(row.first?.costs || zeroCosts(), lineCosts),
+            finishSeconds: row.baseFinish + quantity * unit.time
           });
         }
-        if (RESOURCE_KEYS.some(key => used[key] > resources[key])) return;
+        if (!fitsBudget(used, remainingAfterFirst)) return null;
 
-        const finals = lines.filter(line => line.known).map(line => {
-          const selected = selectedLines.find(item => item.id === line.id);
-          return selected ? selected.finishSeconds : line.seconds;
-        });
-        const minFinish = Math.min(...selectedLines.map(line => line.finishSeconds));
-        const maxFinish = Math.max(...finals);
-        const spread = maxFinish - minFinish;
+        const selectedById = new Map(selectedLines.map(item => [item.id, item]));
+        const finalTimes = knownLines.map(line =>
+          selectedById.get(line.id)?.finishSeconds ?? line.seconds
+        );
+        const minFinish = Math.min(...selectedLines.map(item => item.finishSeconds));
+        const spread = Math.max(...finalTimes) - Math.min(...finalTimes);
         const resourceScore = RESOURCE_KEYS.reduce((sum, key) =>
-          sum + (resources[key] > 0 ? used[key] / resources[key] : (used[key] > 0 ? 1000000 : 0)), 0);
-        const score = { minFinish, spread, resourceScore };
-        const better = !best ||
-          score.minFinish > best.score.minFinish ||
-          (score.minFinish === best.score.minFinish && score.spread < best.score.spread) ||
-          (score.minFinish === best.score.minFinish && score.spread === best.score.spread && score.resourceScore < best.score.resourceScore);
-        if (better) best = { target, used, selectedLines, score };
+          sum + (remainingAfterFirst[key] > 0 ? used[key] / remainingAfterFirst[key] : 0), 0);
+        const addedSeconds = selectedLines.reduce((sum, item) =>
+          sum + item.phaseTwoQuantity * item.candidate.time, 0);
+        return { target, used, selectedLines, minFinish, spread, resourceScore, addedSeconds };
       }
-      visit(0);
-      return best;
+
+      function considerSecond(candidate) {
+        if (!candidate) return;
+        const better = !secondBest ||
+          candidate.minFinish > secondBest.minFinish ||
+          (candidate.minFinish === secondBest.minFinish && candidate.spread < secondBest.spread) ||
+          (candidate.minFinish === secondBest.minFinish && candidate.spread === secondBest.spread && candidate.resourceScore > secondBest.resourceScore) ||
+          (candidate.minFinish === secondBest.minFinish && candidate.spread === secondBest.spread && candidate.resourceScore === secondBest.resourceScore && candidate.addedSeconds > secondBest.addedSeconds);
+        if (better) secondBest = candidate;
+      }
+
+      function searchSecondCandidates(index, chosen) {
+        if (index < baseRows.length) {
+          for (const option of baseRows[index].options) {
+            chosen[index] = option;
+            searchSecondCandidates(index + 1, chosen);
+          }
+          return;
+        }
+
+        let low = maxBaseFinish;
+        let high = Math.max(low + 1, maxTarget);
+        while (low < high) {
+          const middle = Math.floor((low + high + 1) / 2);
+          if (evaluateSecond(middle, chosen)) low = middle;
+          else high = middle - 1;
+        }
+        considerSecond(evaluateSecond(low, chosen));
+      }
+      searchSecondCandidates(0, new Array(baseRows.length));
     }
 
-    let low = Math.min(...adjustable.map(line => line.seconds));
-    let high = referenceTime;
-    while (low < high) {
-      const middle = Math.floor((low + high + 1) / 2);
-      if (evaluate(middle)) low = middle;
-      else high = middle - 1;
-    }
-    const best = evaluate(low);
-    if (!best) return { ok: false, reason: '目前資源不足，無法組成可執行的訓練建議。', village };
+    const secondById = new Map((secondBest?.selectedLines || []).map(item => [item.id, item]));
+    const secondUsed = secondBest?.used || zeroCosts();
+    const totalUsed = addCosts(firstUsed, secondUsed);
+    const remaining = {};
+    for (const key of RESOURCE_KEYS) remaining[key] = resources[key] - totalUsed[key];
 
-    const selectedById = new Map(best.selectedLines.map(item => [item.id, item]));
     const plannedLines = lines.map(line => {
-      const selected = selectedById.get(line.id);
-      if (selected) {
+      const second = secondById.get(line.id);
+      const first = firstById.get(line.id);
+      if (second) {
+        const quantity = second.quantity;
         return {
           ...line,
-          candidate: selected.candidate,
-          quantity: selected.quantity,
-          addedSeconds: selected.addedSeconds,
-          finishSeconds: selected.finishSeconds,
-          costs: selected.costs,
-          reason: selected.quantity > 0 ? '可追加訓練' : '單隻訓練時間過長或已接近目標，不建議硬塞一隻'
+          candidate: second.candidate,
+          quantity,
+          phaseOneQuantity: second.phaseOneQuantity,
+          phaseTwoQuantity: second.phaseTwoQuantity,
+          addedSeconds: quantity * second.candidate.time,
+          finishSeconds: second.finishSeconds,
+          costs: second.costs,
+          reason: second.phaseTwoQuantity > 0
+            ? (second.phaseOneQuantity > 0 ? '先補齊原排程，再同步追加' : '剩餘資源同步追加')
+            : (second.phaseOneQuantity > 0 ? '已補齊原有排程' : '不需追加或資源不足')
         };
       }
       if (!line.known) return { ...line, reason: '原始標記「' + line.raw + '」無法判讀，略過' };
-      if (line.seconds === referenceTime) return { ...line, reason: '目前最長排程基準' };
+      if (groups[line.id]?.length) return { ...line, reason: '目前沒有可執行的追加兵量' };
+      if (line.seconds === referenceTime && referenceTime > 0) return { ...line, reason: '目前最長排程基準' };
       return { ...line, reason: 'NPC 區尚未勾選此建築可訓練的兵種' };
     });
 
-    const remaining = {};
-    for (const key of RESOURCE_KEYS) remaining[key] = resources[key] - best.used[key];
     const recommendations = plannedLines.filter(line => line.quantity > 0).map(line => ({
       building: line.name,
       buildingId: line.id,
@@ -256,14 +365,17 @@
       name: line.candidate.name,
       tribe: line.candidate.tribe,
       quantity: line.quantity,
+      phaseOneQuantity: line.phaseOneQuantity || 0,
+      phaseTwoQuantity: line.phaseTwoQuantity || 0,
       timePerUnit: line.candidate.time,
       costs: { ...line.candidate.costs },
       totalCosts: { ...line.costs },
       finishSeconds: line.finishSeconds
     }));
     const finalTimes = plannedLines.filter(line => line.known).map(line => line.finishSeconds);
-    const finalMinimum = Math.min(...finalTimes);
-    const finalSpread = Math.max(...finalTimes) - finalMinimum;
+    const finalMinimum = finalTimes.length ? Math.min(...finalTimes) : 0;
+    const finalSpread = finalTimes.length ? Math.max(...finalTimes) - finalMinimum : 0;
+
     return {
       ok: true,
       village,
@@ -271,16 +383,18 @@
       referenceTime,
       targetTime: finalMinimum,
       finalSpread,
-      used: best.used,
+      used: totalUsed,
       remaining,
+      phaseOneUsed: firstUsed,
+      phaseTwoUsed: secondUsed,
+      phaseOneTargetTime: firstBest?.score.minFinish ?? referenceTime,
       lines: plannedLines,
       recommendations,
       message: recommendations.length
-        ? '建議已依同村資源上限最佳化；數量使用 NPC 勾選列的單隻成本與秒／隻，沒有額外乘算。'
-        : '目前庫存或單隻訓練時間限制，沒有適合追加的整數兵量；不建議為了追時間而超過最長排程。'
+        ? '已先補齊既有較短排程，再把剩餘資源同步分配到所有可訓練生產線；表格數量就是每條生產線最終應追加的總兵數。'
+        : '目前沒有可用的已勾選兵種，或剩餘資源不足以追加一隻；原有訓練佇列不會被更動。'
     };
   }
-
   function readSelectedNpcCandidates() {
     if (typeof TRIBES === 'undefined') return [];
     const tribe = byId('tribe')?.value || 'germanic';
@@ -340,20 +454,20 @@
       ? '<button type="button" class="train-queue-optimizer-apply primary" id="trainQueueApplyBtn">將建議帶入訓練計算器（' + recCount + ' 條）</button>'
       : '<span class="train-queue-optimizer-no-apply">目前沒有可套用的追加兵量</span>';
     return '<div class="train-queue-optimizer-summary">' +
-      '<div><span>目前最長排程</span><b>' + formatDuration(plan.referenceTime) + '</b></div>' +
-      '<div><span>平衡目標</span><b>' + formatDuration(plan.targetTime) + '</b></div>' +
-      '<div><span>調整後時間差</span><b>' + formatDuration(plan.finalSpread) + '</b></div>' +
+      '<div><span>原排程最長</span><b>' + formatDuration(plan.referenceTime) + '</b></div>' +
+      '<div><span>最終同步目標</span><b>' + formatDuration(plan.targetTime) + '</b></div>' +
+      '<div><span>最終時間差</span><b>' + formatDuration(plan.finalSpread) + '</b></div>' +
       '</div>' +
       '<div class="train-queue-optimizer-table-wrap"><table class="train-queue-optimizer-table">' +
-      '<thead><tr><th>生產線</th><th>目前倒數</th><th>建議兵種</th><th>數量</th><th>預估完成</th><th>說明</th></tr></thead>' +
+      '<thead><tr><th>生產線</th><th>原有倒數</th><th>最終訓練兵種</th><th>最終追加兵數</th><th>預估完成</th><th>說明</th></tr></thead>' +
       '<tbody>' + timeRows + '</tbody></table></div>' +
-      '<div class="train-queue-optimizer-resource"><b>預計消耗：</b>' + used + '<br><b>預計剩餘：</b>' + remaining + '</div>' +
+      '<div class="train-queue-optimizer-resource"><b>預計總消耗：</b>' + used + '<br><b>最終剩餘：</b>' + remaining + '</div>' +
       '<div class="train-queue-optimizer-message">' + escapeHtml(plan.message) + '</div>' +
       '<div class="train-queue-optimizer-actions">' +
       '<button type="button" class="secondary" id="trainQueueRecalcBtn">重新讀取 NPC 勾選並計算</button>' +
       applyButton +
       '</div>' +
-      '<div class="train-queue-optimizer-footnote">只使用 NPC 區目前已勾選的兵種列及其可編輯成本、秒／隻；大兵營／大馬場對應「大」兵種列，該列資料已含自身設定，不重複乘以 3。醫院時間完全排除；「•」等非時間標記不推測用途，先略過。</div>';
+      '<div class="train-queue-optimizer-footnote">表格只顯示最終應追加的總兵數：系統先補齊既有排程時間，再將剩餘資源同步分配。每座建築同一時間只安排一種兵種；醫院不參與計算，「•」等無法辨識的時間標記會略過。</div>';
   }
 
   let lastPlan = null;
