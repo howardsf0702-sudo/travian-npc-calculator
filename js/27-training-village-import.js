@@ -179,7 +179,7 @@
         : '沒有辨識到可同步的資源數字，原庫存欄位保持不變';
       status.className = 'train-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
       status.textContent = '✓ 已解析 ' + snapshot.queues.length + ' 個村莊' + activeNote + '；' + stockNote +
-        '。貼上文字已自動清空；解析結果會保留在下方，且不會更動 NPC 資源欄或 NPC 米。';
+        '。貼上文字已自動清空；解析結果與資源同步紀錄保留在下方。';
       input.value = '';
     } catch (error) {
       if (badge) {
