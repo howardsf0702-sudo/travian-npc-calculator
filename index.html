@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=550-training-punch"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=561-attack-punch-mobile"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=20261218-punchi-mobile-stock-entry"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=20261218-mobile-stock-calculate"/>
 
 
 
@@ -410,7 +410,11 @@
     <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-iron" src="./assets/images/resource-iron.svg" alt="" aria-hidden="true" decoding="async"/> 鐵</span><input id="trainStockIron" type="number" min="0" step="1" inputmode="numeric" placeholder="目前鐵" value=""></label>
     <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-grain" src="./assets/images/resource-grain.svg" alt="" aria-hidden="true" decoding="async"/> 糧食</span><input id="trainStockCrop" type="number" min="0" step="1" inputmode="numeric" placeholder="目前糧食" value=""></label>
   </div>
-  <div class="train-stock-hint">手機版手動輸入的庫存只暫存在這台裝置；每次完成計算後自動清空，避免誤用上一村的數量。</div>
+  <div class="train-stock-calculate-wrap">
+    <button type="button" class="train-stock-calculate" id="trainStockCalculate">🪖 計算產兵</button>
+    <div class="train-stock-calculate-status" id="trainStockCalculateStatus" role="status" aria-live="polite">四項資源填寫完成後，按「計算產兵」更新五條生產線建議。請先貼上訓練頁並選定本次村莊。</div>
+  </div>
+  <div class="train-stock-hint">計算完成後會保留產兵建議並清空本次手動輸入，避免下一次誤用舊資源。</div>
 </div>
 <div class="train-template-panel" id="trainTemplatePanel">
 <div class="train-template-head">
