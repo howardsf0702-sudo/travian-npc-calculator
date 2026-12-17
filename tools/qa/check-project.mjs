@@ -80,18 +80,18 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 557) fail(`Expected version.json version 557, found ${version.version}`);
-  if (!String(version.build || '').includes('oasis-inventory-reposition')) fail('version.json build should identify V557 oasis inventory repositioning');
+  if (version.version !== 558) fail(`Expected version.json version 558, found ${version.version}`);
+  if (!String(version.build || '').includes('two-stage-training-balance')) fail('version.json build should identify V558 two-stage training balance');
   const html = read('index.html');
-  if (!html.includes('content="557"') || !html.includes('V557')) fail('index.html version markers are not consistently set to V557');
-  if (!html.includes('60-punch-theme-system.css?v=557-oasis-inventory-reposition')) fail('Main Punch theme CSS cache-buster is not set for V557 oasis inventory repositioning');
+  if (!html.includes('content="558"') || !html.includes('V558')) fail('index.html version markers are not consistently set to V558');
+  if (!html.includes('60-punch-theme-system.css?v=558-two-stage-training-balance')) fail('Main Punch theme CSS cache-buster is not set for V558 two-stage training balance');
   const oasisResultEnd = html.indexOf('</div>\n<section class="oasis-inventory-panel"');
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
   const oasisResultPos = html.indexOf('id="oasisTopResult"');
   if (oasisInventoryPos > oasisResultPos && oasisResultEnd >= 0 && oasisInventoryPos > oasisResultEnd) {
     pass('Oasis troop inventory panel is positioned below calculator and recommendation/dispatch results');
   } else fail('Oasis troop inventory panel must remain below calculator results and dispatch controls');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V557)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V558)');
 }
 
 function checkJavaScript() {
