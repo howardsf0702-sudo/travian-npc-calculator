@@ -984,6 +984,8 @@ function checkTrainingImportPunchUx() {
 
   const mobileStockPanel = html.includes('手機版手動輸入資源') &&
     html.includes('桌機版自動採用貼上資料解析結果') &&
+    html.indexOf('id="trainStockPanel"') < html.indexOf('id="trainVillageImport"') &&
+    html.indexOf('id="trainVillageImport"') < html.indexOf('id="trainVillagePaste"') &&
     theme.includes(`html body #trainingPage #trainStockPanel {\n  display:none;\n}`) &&
     theme.includes('@media (max-width:680px)') &&
     theme.includes(`html body #trainingPage #trainStockPanel {\n    display:block;\n  }`);

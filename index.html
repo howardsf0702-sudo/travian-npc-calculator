@@ -386,19 +386,6 @@
   <div id="units"></div>
 </div>
 
-<div class="train-village-import" id="trainVillageImport">
-  <div class="train-village-import-head">
-    <div>
-      <b>📥 貼上村莊資源與訓練時間</b>
-      <small>複製 Travian「訓練」頁面全文，會同步目前村莊的四種資源，並整理所有村莊的訓練倒數。</small>
-    </div>
-    <span class="train-village-import-badge" id="trainVillageImportBadge">尚未解析</span>
-  </div>
-  <textarea id="trainVillagePaste" rows="4" spellcheck="false" aria-label="貼上 Travian 訓練頁面全文" placeholder="在這裡貼上 Travian 訓練頁面全文，貼上後會自動解析；成功後自動清空文字框……"></textarea>
-  <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">直接貼上 Travian「訓練」頁面全文即可自動解析；成功後會清空文字框，解析結果與資源同步紀錄保留在下方。NPC 米不會被更動。</div>
-  <div class="train-village-import-preview" id="trainVillageImportPreview" hidden></div>
-</div>
-<div id="trainRows"></div>
 <div class="train-stock-panel" id="trainStockPanel">
   <div class="train-stock-head">
     <div><b>📱 手機版手動輸入資源</b><small>桌機版自動採用貼上資料解析結果；手機版可手動輸入或覆蓋四種資源，手動修改後優先採用。</small></div>
@@ -416,6 +403,20 @@
   </div>
   <div class="train-stock-hint">計算完成後會保留產兵建議並清空本次手動輸入，避免下一次誤用舊資源。</div>
 </div>
+
+<div class="train-village-import" id="trainVillageImport">
+  <div class="train-village-import-head">
+    <div>
+      <b>📥 貼上村莊資源與訓練時間</b>
+      <small>複製 Travian「訓練」頁面全文，會同步目前村莊的四種資源，並整理所有村莊的訓練倒數。</small>
+    </div>
+    <span class="train-village-import-badge" id="trainVillageImportBadge">尚未解析</span>
+  </div>
+  <textarea id="trainVillagePaste" rows="4" spellcheck="false" aria-label="貼上 Travian 訓練頁面全文" placeholder="在這裡貼上 Travian 訓練頁面全文，貼上後會自動解析；成功後自動清空文字框……"></textarea>
+  <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">直接貼上 Travian「訓練」頁面全文即可自動解析；成功後會清空文字框，解析結果與資源同步紀錄保留在下方。NPC 米不會被更動。</div>
+  <div class="train-village-import-preview" id="trainVillageImportPreview" hidden></div>
+</div>
+<div id="trainRows"></div>
 <div class="train-template-panel" id="trainTemplatePanel">
 <div class="train-template-head">
 <div><b>⭐ 常用訓練模板</b><small>儲存常用兵種與數量，下次一鍵套用</small></div>
