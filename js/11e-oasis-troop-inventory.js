@@ -489,13 +489,31 @@
     const manualClear = document.getElementById("oasisTroopInventoryManualClearBtn");
     const undo = document.getElementById("oasisTroopInventoryUndoBtn");
 
-    if (sync) sync.addEventListener("click", function () {
-      const result = syncFromText(paste ? paste.value : "");
+    function scrollToOasisPaste() {
+      const target = document.getElementById("oasisPaste") || document.getElementById("oasisPasteWrap");
+      if (!target || typeof target.scrollIntoView !== "function") return;
+      window.requestAnimationFrame(function () {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+
+    function syncPastedArmy() {
+      if (!paste || !String(paste.value || "").trim()) return;
+      const result = syncFromText(paste.value);
       setStatus(result.message || (result.ok
         ? "✅ 已同步 " + result.source.village + "：棍棒兵 " + formatCount(result.initial.club1) + "、條頓騎士 " + formatCount(result.initial.knight1) + "。"
         : ""));
-      if (result.ok && paste) paste.value = "";
-      if (result.ok) render();
+      if (result.ok) {
+        paste.value = "";
+        render();
+        scrollToOasisPaste();
+      }
+    }
+
+    if (sync) sync.addEventListener("click", syncPastedArmy);
+    if (paste) paste.addEventListener("paste", function () {
+      // Wait until the browser has inserted the clipboard text before parsing it.
+      window.setTimeout(syncPastedArmy, 0);
     });
 
     if (clear) clear.addEventListener("click", function () {
@@ -512,6 +530,7 @@
         if (manualClub) manualClub.value = "";
         if (manualKnight) manualKnight.value = "";
         render();
+        scrollToOasisPaste();
       }
     });
 
