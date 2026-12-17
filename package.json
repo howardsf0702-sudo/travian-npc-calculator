@@ -1,7 +1,7 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "559.0.0,
+  "version": "559.0.0",
   "description": "Travian Toolkit V559: unified troop training center without NPC resource calculator",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
