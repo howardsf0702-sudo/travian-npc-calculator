@@ -56,9 +56,6 @@
 
   function parseSnapshot(raw) {
     const villageParser = window.__ttParseTravianVillageText;
-    if (typeof villageParser !== 'function') {
-      throw new Error('村莊資源解析器尚未載入，請重新整理頁面後再試。');
-    }
     const queues = parseTrainingRows(raw);
     let villageData;
     try {
