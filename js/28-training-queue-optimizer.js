@@ -224,11 +224,10 @@
       }
     }
 
-    // Stage 2: spend the remaining stocks across all checked, usable queues.
-    // A building already extended in Stage 1 must continue with the same troop type.
-    // A queue untouched in Stage 1 may choose the best checked type for that building.
-    const remainingAfterFirst = {};
-    for (const key of RESOURCE_KEYS) remainingAfterFirst[key] = resources[key] - firstUsed[key];
+    // Stage 2: use the NPC balanced-mode priority on the stocks left by Stage 1:
+    // minimize total remaining resources first, then finish-time spread, then maximize
+    // total added training time. Counts are tested immediately below / above a shared
+    // target time so integer troop quantities stay close to a synchronized schedule.
     const eligible = knownLines.filter(line => groups[line.id]?.length);
     const baseRows = eligible.map(line => {
       const first = firstById.get(line.id);
@@ -242,68 +241,12 @@
 
     let secondBest = null;
     if (baseRows.length) {
-      const maxBaseFinish = Math.max(...baseRows.map(row => row.baseFinish));
-      const totalRemaining = RESOURCE_KEYS.reduce((sum, key) => sum + remainingAfterFirst[key], 0);
-      const candidateOptions = baseRows.flatMap(row => row.options);
-      const minUnitCost = Math.min(...candidateOptions.map(unit =>
-        RESOURCE_KEYS.reduce((sum, key) => sum + Number(unit.costs[key]), 0)
-      ));
-      const maxUnitTime = Math.max(...candidateOptions.map(unit => Number(unit.time)));
-      const maxAdditionalUnits = minUnitCost > 0
-        ? Math.min(1000000, Math.floor(totalRemaining / minUnitCost) + 1)
-        : 100000;
-      const maxTarget = Math.min(
-        Number.MAX_SAFE_INTEGER - 1,
-        maxBaseFinish + (maxAdditionalUnits + 1) * maxUnitTime + 1
-      );
-
-      function evaluateSecond(target, chosen) {
-        const used = zeroCosts();
-        const selectedLines = [];
-        for (let i = 0; i < baseRows.length; i++) {
-          const row = baseRows[i];
-          const unit = chosen[i];
-          const quantity = Math.min(1000000, Math.max(0, Math.floor((target - row.baseFinish) / unit.time)));
-          const lineCosts = zeroCosts();
-          for (const key of RESOURCE_KEYS) {
-            lineCosts[key] = quantity * Number(unit.costs[key]);
-            used[key] += lineCosts[key];
-          }
-          selectedLines.push({
-            id: row.line.id,
-            candidate: unit,
-            phaseOneQuantity: row.first?.quantity || 0,
-            phaseTwoQuantity: quantity,
-            quantity: (row.first?.quantity || 0) + quantity,
-            phaseOneCosts: row.first?.costs || zeroCosts(),
-            phaseTwoCosts: lineCosts,
-            costs: addCosts(row.first?.costs || zeroCosts(), lineCosts),
-            finishSeconds: row.baseFinish + quantity * unit.time
-          });
-        }
-        if (!fitsBudget(used, remainingAfterFirst)) return null;
-
-        const selectedById = new Map(selectedLines.map(item => [item.id, item]));
-        const finalTimes = knownLines.map(line =>
-          selectedById.get(line.id)?.finishSeconds ?? line.seconds
-        );
-        const minFinish = Math.min(...selectedLines.map(item => item.finishSeconds));
-        const spread = Math.max(...finalTimes) - Math.min(...finalTimes);
-        const resourceScore = RESOURCE_KEYS.reduce((sum, key) =>
-          sum + (remainingAfterFirst[key] > 0 ? used[key] / remainingAfterFirst[key] : 0), 0);
-        const addedSeconds = selectedLines.reduce((sum, item) =>
-          sum + item.phaseTwoQuantity * item.candidate.time, 0);
-        return { target, used, selectedLines, minFinish, spread, resourceScore, addedSeconds };
-      }
-
-      function considerSecond(candidate) {
-        if (!candidate) return;
-        const better = !secondBest ||
-          candidate.minFinish > secondBest.minFinish ||
-          (candidate.minFinish === secondBest.minFinish && candidate.spread < secondBest.spread) ||
-          (candidate.minFinish === secondBest.minFinish && candidate.spread === secondBest.spread && candidate.resourceScore > secondBest.resourceScore) ||
-          (candidate.minFinish === secondBest.minFinish && candidate.spread === secondBest.spread && candidate.resourceScore === secondBest.resourceScore && candidate.addedSeconds > secondBest.addedSeconds);
-        if (better) secondBest = candidate;
+      function isBetterSecond(candidate, best) {
+        if (!best) return true;
+        if (candidate.leftover !== best.leftover) return candidate.leftover < best.leftover;
+        if (candidate.spread !== best.spread) return candidate.spread < best.spread;
+        if (candidate.totalTime !== best.totalTime) return candidate.totalTime > best.totalTime;
+        return false;
       }
 
       function searchSecondCandidates(index, chosen) {
@@ -315,15 +258,105 @@
           return;
         }
 
-        let low = maxBaseFinish;
-        let high = Math.max(low + 1, maxTarget);
-        while (low < high) {
-          const middle = Math.floor((low + high + 1) / 2);
-          if (evaluateSecond(middle, chosen)) low = middle;
-          else high = middle - 1;
+        const minTarget = Math.min(...baseRows.map(row => row.baseFinish));
+        const maxTarget = Math.min(...baseRows.map((row, i) => {
+          const unit = chosen[i];
+          let maxCount = 1000000;
+          let hasResourceCost = false;
+          for (const key of RESOURCE_KEYS) {
+            const unitCost = Number(unit.costs[key]);
+            if (unitCost > 0) {
+              hasResourceCost = true;
+              maxCount = Math.min(maxCount, Math.floor(remainingAfterFirst[key] / unitCost));
+            }
+          }
+          if (!hasResourceCost) maxCount = 100000;
+          return row.baseFinish + Math.max(0, maxCount) * unit.time;
+        }));
+        let combinationBest = null;
+
+        function evaluateSecond(counts) {
+          const used = zeroCosts();
+          const selectedLines = [];
+          for (let i = 0; i < baseRows.length; i++) {
+            const row = baseRows[i];
+            const unit = chosen[i];
+            const quantity = counts[i];
+            const lineCosts = zeroCosts();
+            for (const key of RESOURCE_KEYS) {
+              lineCosts[key] = quantity * Number(unit.costs[key]);
+              used[key] += lineCosts[key];
+            }
+            selectedLines.push({
+              id: row.line.id,
+              candidate: unit,
+              phaseOneQuantity: row.first?.quantity || 0,
+              phaseTwoQuantity: quantity,
+              quantity: (row.first?.quantity || 0) + quantity,
+              phaseOneCosts: row.first?.costs || zeroCosts(),
+              phaseTwoCosts: lineCosts,
+              costs: addCosts(row.first?.costs || zeroCosts(), lineCosts),
+              finishSeconds: row.baseFinish + quantity * unit.time
+            });
+          }
+          if (!fitsBudget(used, remainingAfterFirst)) return null;
+
+          const selectedById = new Map(selectedLines.map(item => [item.id, item]));
+          const finalTimes = knownLines.map(line =>
+            selectedById.get(line.id)?.finishSeconds ?? line.seconds
+          );
+          const leftover = RESOURCE_KEYS.reduce((sum, key) =>
+            sum + remainingAfterFirst[key] - used[key], 0);
+          const spread = Math.max(...finalTimes) - Math.min(...finalTimes);
+          const totalTime = selectedLines.reduce((sum, item) =>
+            sum + item.phaseTwoQuantity * item.candidate.time, 0);
+          return { used, selectedLines, leftover, spread, totalTime };
         }
-        considerSecond(evaluateSecond(low, chosen));
+
+        function near(target) {
+          const options = baseRows.map((row, i) => {
+            const raw = (target - row.baseFinish) / chosen[i].time;
+            const floorCount = Math.max(0, Math.floor(raw));
+            const ceilCount = Math.max(0, Math.ceil(raw));
+            return [...new Set([
+              Math.min(1000000, floorCount),
+              Math.min(1000000, ceilCount)
+            ])];
+          });
+          function visit(index, counts) {
+            if (index === options.length) {
+              const candidate = evaluateSecond(counts);
+              if (candidate && isBetterSecond(candidate, combinationBest)) {
+                combinationBest = candidate;
+              }
+              return;
+            }
+            for (const quantity of options[index]) {
+              counts[index] = quantity;
+              visit(index + 1, counts);
+            }
+          }
+          visit(0, new Array(baseRows.length));
+        }
+
+        // NPC-style coarse scan, followed by a one-second refinement around the
+        // best common finish time. Cap the coarse pass to keep large villages responsive.
+        const span = Math.max(0, maxTarget - minTarget);
+        const step = Math.max(30, Math.ceil(span / 4000 / 30) * 30);
+        for (let target = minTarget; target <= maxTarget; target += step) near(target);
+        near(maxTarget);
+
+        if (combinationBest) {
+          const center = Math.round(combinationBest.selectedLines.reduce(
+            (sum, item) => sum + item.finishSeconds, 0
+          ) / combinationBest.selectedLines.length);
+          const fineStart = Math.max(minTarget, center - 300);
+          const fineEnd = Math.min(maxTarget, center + 300);
+          for (let target = fineStart; target <= fineEnd; target++) near(target);
+          if (isBetterSecond(combinationBest, secondBest)) secondBest = combinationBest;
+        }
       }
+
       searchSecondCandidates(0, new Array(baseRows.length));
     }
 
