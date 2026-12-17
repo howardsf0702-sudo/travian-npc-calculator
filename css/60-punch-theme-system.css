@@ -4622,3 +4622,24 @@ html body:not(.light-mode) #trainingPage .train-village-select {
   border-radius:9px;
   font:inherit;
 }
+
+
+/* V562 — force the training queue rows to Punch walnut tones above legacy !important table skins. */
+html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td {
+  color:var(--tt-theme-page-text) !important;
+  background:var(--tt-theme-page-row-a) !important;
+  background-color:var(--tt-theme-page-row-a) !important;
+  border-color:var(--tt-theme-page-line-soft) !important;
+}
+html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(even) > td {
+  color:var(--tt-theme-page-text) !important;
+  background:var(--tt-theme-page-row-b) !important;
+  background-color:var(--tt-theme-page-row-b) !important;
+  border-color:var(--tt-theme-page-line-soft) !important;
+}
+html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:hover > td {
+  color:var(--tt-theme-brand-text) !important;
+  background:var(--tt-theme-page-selected) !important;
+  background-color:var(--tt-theme-page-selected) !important;
+  border-color:var(--tt-theme-page-selected-edge) !important;
+}
