@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="558"/>
+<meta name="tt-build-version" content="559"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V558｜Punch Memorial Edition · Two-Stage Training Balance｜HowardSN</title>
+<title>Travian Toolkit V559｜Punch Memorial Edition · Unified Troop Training Center｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css"/>
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=550-training-punch"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=558-two-stage-training-balance"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=559-unified-training-center"/>
 
 
 
@@ -314,7 +314,7 @@
 <button id="v294-cloud-primary" style="display:none" type="button">以雲端資料更新這台裝置（先備份本機）</button>
 </div>
 <div class="tool-tabs">
-<button class="tool-tab active" data-page="npcPage" type="button">📦 資源與兵力中心</button>
+<button class="tool-tab active" data-page="npcPage" type="button">🪖 兵力訓練計算機</button>
 <button class="tool-tab" data-page="oasisPage" type="button">🌿 綠洲收益分析</button>
 
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
@@ -373,75 +373,72 @@
 <section class="card pp-section"><div class="pp-section-head"><div class="title">📈 成長紀錄</div><span class="pp-muted">成功解析時自動保存快照</span></div><div class="pp-history" id="ppHistory"></div></section>
 </div>
 <div class="tool-page active" id="npcPage">
+<div class="resource-training-panel" id="trainingPage">
 <section class="card">
-<div class="title">① 部族</div>
-<div class="tribe-select">
-<label for="tribe">選擇你的部族</label>
-<select id="tribe">
-<option value="germanic">日耳曼人</option>
-<option value="gaul">高盧人</option>
-<option value="roman">羅馬人</option>
-</select>
-</div>
-</section>
-<section class="card npc-village-import" aria-labelledby="npcVillageImportTitle">
-  <div class="npc-village-import-head">
-    <div class="title" id="npcVillageImportTitle">📋 村莊資料快速貼上</div>
-    <span class="npc-village-import-tag">Travian Page Parser</span>
-  </div>
-  <div class="npc-village-import-hint">在 Travian 村莊頁面按 Ctrl+A、Ctrl+C，直接貼在這裡就會自動解析並帶入木材、泥磚、鐵。穀物存量只顯示在解析結果中，NPC 米請自行輸入；倉庫／穀倉容量不會當成存量。也會解析每小時產量、駐軍、玩家與村莊座標。</div>
-  <textarea id="npcVillagePaste" rows="5" spellcheck="false" aria-label="貼上 Travian 村莊頁面文字" placeholder="在這裡貼上 Travian 村莊頁面全文……"></textarea>
-  <div class="npc-village-import-actions">
-    <button type="button" class="secondary" id="npcVillageClearBtn">清空貼上文字</button>
-  </div>
-  <div id="npcVillageParseStatus" class="npc-village-import-status" role="status" aria-live="polite">直接貼上村莊頁全文即可自動解析；木材、泥磚與鐵會自動帶入，NPC 米請自行輸入。</div>
-  <div id="npcVillageParsePreview" class="npc-village-import-preview" hidden></div>
-</section>
-<section class="card">
-<div class="title">② 目前資源</div>
-<div class="grid">
-<div class="resource-field grain-field"><label><img class="tt-resource-glyph tt-resource-grain" src="./assets/images/resource-grain.svg" alt="糧食" decoding="async"/> NPC 米</label><label class="remember-npc-grain" style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:12px;font-weight:500;color:var(--tt-theme-muted);cursor:pointer;"><input id="rememberNpcGrain" style="width:auto;min-height:auto;margin:0;accent-color:var(--tt-theme-accent);" type="checkbox"/> 記憶</label><input id="grain" min="0" type="number" value=""/></div>
-<div class="resource-field wood-field"><label><img class="tt-resource-glyph tt-resource-wood" src="./assets/images/resource-wood.svg" alt="木材" decoding="async"/> 目前木頭</label><input id="wood" min="0" type="number" value=""/></div>
-<div class="resource-field clay-field"><label><img class="tt-resource-glyph tt-resource-clay" src="./assets/images/resource-clay.svg" alt="泥磚" decoding="async"/> 目前泥磚</label><input id="clay" min="0" type="number" value=""/></div>
-<div class="resource-field iron-field"><label><img class="tt-resource-glyph tt-resource-iron" src="./assets/images/resource-iron.svg" alt="鐵" decoding="async"/> 目前鐵</label><input id="iron" min="0" type="number" value=""/></div>
-</div>
-</section>
-<section class="card" id="npcProductionSection">
-<div class="npc-production-heading">
-<div class="title">③ 生產線 <label class="npc-unit-memory"><input id="rememberNpcUnits" type="checkbox"/> 記憶</label></div>
-<div class="npc-production-actions">
-<button class="npc-select-action" id="npcSelectAll" type="button">全選</button>
-<button class="npc-select-action" id="npcClearAll" type="button">清空</button>
-</div>
-</div>
-<div class="small">勾選要同步生產的兵種；資源成本可直接修改，已選兵種會自動排在前面。</div>
-<div id="units"></div>
-</section>
-<section class="card npc-goal-card" id="npcGoalCard">
-  <div class="title">④ 生產策略</div>
-  <div class="npc-goal-grid">
-    <label class="npc-goal-field"><span>計算目標</span>
-      <select id="npcGoalMode">
-        <option value="balanced">均衡完成時間（原模式）</option>
-        <option value="ratio">指定主力兵種比例，最大化總兵數（糧食另行核對）</option>
-      </select>
-    </label>
-    <div id="npcGoalSettings" class="npc-goal-settings" hidden>
-      <label class="npc-goal-field"><span>主力兵種</span><select id="npcGoalUnit"></select></label>
-      <label class="npc-goal-field"><span>主力兵種數量佔比（%）</span>
-        <input id="npcGoalShare" type="number" min="10" max="95" step="5" value="70" inputmode="numeric">
-      </label>
+<div class="title">🪖 兵力訓練計算機</div>
+<div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">可同時加入多種兵種；計算後會逐項比較倉庫庫存與訓練需求，直接看出不足或剩餘資源。</div>
+<div class="train-unit-config" id="trainingUnitSelector">
+  <div class="npc-production-heading">
+    <div class="title">🛡️ 排程可用兵種 <label class="npc-unit-memory"><input id="rememberNpcUnits" type="checkbox"/> 記憶</label></div>
+    <div class="npc-production-actions">
+      <button class="npc-select-action" id="npcSelectAll" type="button">全選</button>
+      <button class="npc-select-action" id="npcClearAll" type="button">清空</button>
     </div>
   </div>
-  <div class="npc-goal-hint" id="npcGoalHint">沿用原本的同步完成時間演算法，優先降低資源剩餘並平衡各生產線完成時間。</div>
+  <div class="small">選擇五條生產線可使用的兵種；成本與每隻訓練秒數可直接調整。排程會依這些勾選項目計算最終訓練數量。</div>
+  <div class="tribe-select">
+    <label for="tribe">部族</label>
+    <select id="tribe"><option value="germanic">日耳曼人</option><option value="gaul">高盧人</option><option value="roman">羅馬人</option></select>
+  </div>
+  <div id="units"></div>
+</div>
+
+<div class="train-village-import" id="trainVillageImport">
+  <div class="train-village-import-head">
+    <div>
+      <b>📥 貼上村莊資源與訓練時間</b>
+      <small>複製 Travian「訓練」頁面全文，會同步目前村莊的四種資源，並整理所有村莊的訓練倒數。</small>
+    </div>
+    <span class="train-village-import-badge" id="trainVillageImportBadge">尚未解析</span>
+  </div>
+  <textarea id="trainVillagePaste" rows="4" spellcheck="false" aria-label="貼上 Travian 訓練頁面全文" placeholder="在這裡貼上 Travian 訓練頁面全文，貼上後會自動解析；成功後自動清空文字框……"></textarea>
+  <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">直接貼上 Travian「訓練」頁面全文即可自動解析；成功後會清空文字框，解析結果與資源同步紀錄保留在下方。NPC 米不會被更動。</div>
+  <div class="train-village-import-preview" id="trainVillageImportPreview" hidden></div>
+</div>
+<div id="trainRows"></div>
+<div class="train-stock-panel" id="trainStockPanel">
+  <div class="train-stock-head">
+    <div><b>📦 目前已有資源</b><small>填入本次訓練村莊的現有庫存；計算結果會顯示庫存、需求與差額。</small></div>
+    <button type="button" class="secondary train-stock-clear" id="trainStockClear">清空</button>
+  </div>
+  <div class="train-stock-grid">
+    <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-wood" src="./assets/images/resource-wood.svg" alt="" aria-hidden="true" decoding="async"/> 木材</span><input id="trainStockWood" type="number" min="0" step="1" inputmode="numeric" placeholder="目前木材" value="0"></label>
+    <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-clay" src="./assets/images/resource-clay.svg" alt="" aria-hidden="true" decoding="async"/> 泥磚</span><input id="trainStockClay" type="number" min="0" step="1" inputmode="numeric" placeholder="目前泥磚" value="0"></label>
+    <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-iron" src="./assets/images/resource-iron.svg" alt="" aria-hidden="true" decoding="async"/> 鐵</span><input id="trainStockIron" type="number" min="0" step="1" inputmode="numeric" placeholder="目前鐵" value="0"></label>
+    <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-grain" src="./assets/images/resource-grain.svg" alt="" aria-hidden="true" decoding="async"/> 糧食</span><input id="trainStockCrop" type="number" min="0" step="1" inputmode="numeric" placeholder="目前糧食" value="0"></label>
+  </div>
+  <div class="train-stock-hint">庫存會暫存在這台裝置；每次完成計算後自動清空，避免下一次誤用上一村的數量。</div>
+</div>
+<div class="train-template-panel" id="trainTemplatePanel">
+<div class="train-template-head">
+<div><b>⭐ 常用訓練模板</b><small>儲存常用兵種與數量，下次一鍵套用</small></div>
+<span id="trainTemplateCount">0 / 20</span>
+</div>
+<div class="train-template-save">
+<input id="trainTemplateName" maxlength="24" placeholder="輸入模板名稱，例如：棍棒兵日常訓練" type="text"/>
+<button class="secondary" id="trainTemplateSave" type="button">＋ 儲存目前配置</button>
+</div>
+<div class="train-template-list" id="trainTemplateList">
+<div class="train-template-empty">尚無常用模板。先設定兵種與數量，再按「儲存目前配置」；之後即可一鍵套用。</div>
+</div>
+</div>
+<div class="train-actions">
+<button class="secondary train-add-action" id="trainAddRow" type="button">＋ 新增兵種</button>
+<button class="train-calc-action" id="trainCalc" type="button">🧮 計算總資源</button>
+</div>
 </section>
-<section class="card">
-<button id="calc">開始計算</button>
-<div class="status" id="status"></div>
-<button class="secondary" id="reset">恢復預設</button>
-</section>
-<div id="result"></div>
-<div class="card npc-history-card" id="npcHistory" style="display:none"></div>
+<div id="trainResult"></div>
+</div>
 </div>
 <div class="tool-page" id="oasisPage">
 <section class="card oasis-card">
@@ -466,23 +463,6 @@
   <span class="oasis-data-basis-muted">V374：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，單一與混合兵種傷亡統一採用 Raid 公式；帳號攻擊力仍沿用實戰校準值。 TK 使用規則：若每種英雄資源獎勵（總英雄獎勵 ÷ 4）≥ 單隻 TK 成本 1,525，正常搜尋 TK 方案；若低於 1,525，仍允許「TK 不超過 200 且預測 TK 零陣亡」的純 TK／混合方案，其餘排除。</span>
 </div>
 </details>
-<div class="oasis-topflow">
-<div class="oasis-paste-wrap" id="oasisPasteWrap">
-<div class="oasis-paste-box oasis-direct-paste-box">
-<textarea aria-label="貼上 Travian 綠洲資訊" class="oasis-direct-paste-input" id="oasisPaste" placeholder="📋  貼上 Travian 綠洲資料後，自動解析並計算最佳派兵"></textarea>
-<button class="oasis-clipboard-paste" id="oasisClipboardPaste" type="button">📋 從剪貼簿貼上（自動解析＋計算）</button>
-<div class="oasis-paste-hint">📱 將 Travian 綠洲資料貼進上方欄位後，系統會自動辨識座標與野怪；也可使用剪貼簿按鈕快速貼上。</div>
-</div>
-<div class="oasis-paste-actions">
-<button class="oasis-mini-btn danger" id="oasisClearPaste" type="button">清除</button>
-</div>
-</div>
-<div class="oasis-top-actions">
-<button id="oasisCalcTop" type="button">⚔️ 計算最佳派兵</button>
-</div>
-<div class="small" id="oasisParseStatus" style="margin-top:5px"></div>
-<div class="oasis-top-result" id="oasisTopResult"></div>
-</div>
 <section class="oasis-inventory-panel" id="oasisTroopInventory" aria-label="綠洲派兵兵力上限">
   <div class="oasis-inventory-header">
     <div>
@@ -540,6 +520,24 @@
   <div class="oasis-inventory-status" id="oasisTroopInventoryStatus" role="status" aria-live="polite"></div>
   <div class="oasis-inventory-history" id="oasisTroopInventoryHistory"><div class="oasis-inventory-history-empty">目前沒有派兵紀錄。</div></div>
 </section>
+<div class="oasis-topflow">
+<div class="oasis-paste-wrap" id="oasisPasteWrap">
+<div class="oasis-paste-box oasis-direct-paste-box">
+<textarea aria-label="貼上 Travian 綠洲資訊" class="oasis-direct-paste-input" id="oasisPaste" placeholder="📋  貼上 Travian 綠洲資料後，自動解析並計算最佳派兵"></textarea>
+<button class="oasis-clipboard-paste" id="oasisClipboardPaste" type="button">📋 從剪貼簿貼上（自動解析＋計算）</button>
+<div class="oasis-paste-hint">📱 將 Travian 綠洲資料貼進上方欄位後，系統會自動辨識座標與野怪；也可使用剪貼簿按鈕快速貼上。</div>
+</div>
+<div class="oasis-paste-actions">
+<button class="oasis-mini-btn danger" id="oasisClearPaste" type="button">清除</button>
+</div>
+</div>
+<div class="oasis-top-actions">
+<button id="oasisCalcTop" type="button">⚔️ 計算最佳派兵</button>
+</div>
+<div class="small" id="oasisParseStatus" style="margin-top:5px"></div>
+<div class="oasis-top-result" id="oasisTopResult"></div>
+</div>
+
 <div class="small" style="margin-bottom:4px">收益只計算<strong>英雄因擊殺野怪直接獲得的四種資源</strong>；攜帶回村的資源完全不列入。</div>
 <div aria-hidden="true" hidden="" id="oasisManualBeastInputs">
 <div class="oasis-section-title">綠洲座標</div>
@@ -667,7 +665,7 @@
 <div class="obd-footnote">戰報以 IndexedDB 作為本機主資料庫；登入雲端後可由電腦上傳、手機下載。仍建議定期匯出 JSON 備份。</div>
 </section>
 </div>
-<script src="./js/11-toolkit-core.js"></script>
+<script id="v559-training-unit-selector" src="./js/11-toolkit-core.js?v=559-training-unit-selector"></script>
 <script id="v549-oasis-tk-policy" src="./js/11b-oasis-engine.js?v=549"></script>
 <script id="v552-oasis-dispatch" src="./js/11c-oasis-dispatch.js?v=552"></script>
 <script id="v554-oasis-ui-policy" src="./js/11d-oasis-ui.js?v=554"></script>
@@ -832,58 +830,9 @@
 <div id="enemyList"></div>
 </section>
 </div>
-<div class="resource-training-panel" id="trainingPage">
-<section class="card">
-<div class="title">🪖 兵力訓練計算機</div>
-<div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">可同時加入多種兵種；計算後會逐項比較倉庫庫存與訓練需求，直接看出不足或剩餘資源。</div>
-<div class="train-village-import" id="trainVillageImport">
-  <div class="train-village-import-head">
-    <div>
-      <b>📥 貼上村莊資源與訓練時間</b>
-      <small>複製 Travian「訓練」頁面全文，會同步目前村莊的四種資源，並整理所有村莊的訓練倒數。</small>
-    </div>
-    <span class="train-village-import-badge" id="trainVillageImportBadge">尚未解析</span>
-  </div>
-  <textarea id="trainVillagePaste" rows="4" spellcheck="false" aria-label="貼上 Travian 訓練頁面全文" placeholder="在這裡貼上 Travian 訓練頁面全文，貼上後會自動解析；成功後自動清空文字框……"></textarea>
-  <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">直接貼上 Travian「訓練」頁面全文即可自動解析；成功後會清空文字框，解析結果與資源同步紀錄保留在下方。NPC 米不會被更動。</div>
-  <div class="train-village-import-preview" id="trainVillageImportPreview" hidden></div>
-</div>
-<div id="trainRows"></div>
-<div class="train-stock-panel" id="trainStockPanel">
-  <div class="train-stock-head">
-    <div><b>📦 目前已有資源</b><small>填入本次訓練村莊的現有庫存；計算結果會顯示庫存、需求與差額。</small></div>
-    <button type="button" class="secondary train-stock-clear" id="trainStockClear">清空</button>
-  </div>
-  <div class="train-stock-grid">
-    <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-wood" src="./assets/images/resource-wood.svg" alt="" aria-hidden="true" decoding="async"/> 木材</span><input id="trainStockWood" type="number" min="0" step="1" inputmode="numeric" placeholder="目前木材" value="0"></label>
-    <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-clay" src="./assets/images/resource-clay.svg" alt="" aria-hidden="true" decoding="async"/> 泥磚</span><input id="trainStockClay" type="number" min="0" step="1" inputmode="numeric" placeholder="目前泥磚" value="0"></label>
-    <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-iron" src="./assets/images/resource-iron.svg" alt="" aria-hidden="true" decoding="async"/> 鐵</span><input id="trainStockIron" type="number" min="0" step="1" inputmode="numeric" placeholder="目前鐵" value="0"></label>
-    <label class="train-stock-field"><span><img class="tt-resource-glyph tt-resource-grain" src="./assets/images/resource-grain.svg" alt="" aria-hidden="true" decoding="async"/> 糧食</span><input id="trainStockCrop" type="number" min="0" step="1" inputmode="numeric" placeholder="目前糧食" value="0"></label>
-  </div>
-  <div class="train-stock-hint">庫存會暫存在這台裝置；每次完成計算後自動清空，避免下一次誤用上一村的數量。</div>
-</div>
-<div class="train-template-panel" id="trainTemplatePanel">
-<div class="train-template-head">
-<div><b>⭐ 常用訓練模板</b><small>儲存常用兵種與數量，下次一鍵套用</small></div>
-<span id="trainTemplateCount">0 / 20</span>
-</div>
-<div class="train-template-save">
-<input id="trainTemplateName" maxlength="24" placeholder="輸入模板名稱，例如：棍棒兵日常訓練" type="text"/>
-<button class="secondary" id="trainTemplateSave" type="button">＋ 儲存目前配置</button>
-</div>
-<div class="train-template-list" id="trainTemplateList">
-<div class="train-template-empty">尚無常用模板。先設定兵種與數量，再按「儲存目前配置」；之後即可一鍵套用。</div>
-</div>
-</div>
-<div class="train-actions">
-<button class="secondary train-add-action" id="trainAddRow" type="button">＋ 新增兵種</button>
-<button class="train-calc-action" id="trainCalc" type="button">🧮 計算總資源</button>
-</div>
-</section>
-<div id="trainResult"></div>
-</div>
+
 <script src="./js/12-enemy-population-monitor.js"></script>
-<script src="./js/13-training-calculator.js"></script>
+<script id="v559-training-calculator" src="./js/13-training-calculator.js?v=559-unified-training-center"></script>
 <script id="v158-fake-wave-script" src="./js/14-fake-wave-calculator.js"></script>
 <script id="v497-dark-only" src="./js/15-dark-mode-guard.js"></script>
 </div>
@@ -903,10 +852,10 @@
 <script id="v494-homepage-feature-actions" src="./js/24-homepage-feature-actions.js"></script>
 
 
-<script id="v501-resource-army-center-integration" src="./js/25-resource-army-center-integration.js"></script>
+
 <script id="v545-npc-village-paste-parser" src="./js/26-travian-village-paste-parser.js?v=546"></script>
-<script id="v558-training-village-import" src="./js/27-training-village-import.js?v=558-two-stage-training-balance"></script>
-<script id="v558-training-queue-optimizer" src="./js/28-training-queue-optimizer.js?v=558-two-stage-training-balance"></script>
+<script id="v559-training-village-import" src="./js/27-training-village-import.js?v=559-unified-training-center"></script>
+<script id="v559-training-queue-optimizer" src="./js/28-training-queue-optimizer.js?v=559-unified-training-center"></script>
 
 </body>
 </html>
