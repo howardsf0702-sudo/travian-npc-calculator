@@ -104,7 +104,7 @@ function checkVersion() {
   const mobileCellsWarm = responsiveCss.includes('background:rgba(27,19,14,.56) !important;') &&
     !responsiveCss.includes('background:rgba(6,19,31,.48) !important;');
   const finalPunchGuard = punchThemeCss.includes('#atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(even)') &&
-    punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%) !important;');
+    punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
   if (!html.includes('js/27-training-village-import.js?v=560-unified-training-center') ||
