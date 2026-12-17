@@ -482,8 +482,14 @@ function checkThemeAndVersionHooks() {
   const tokensIdx = cssRefs.findIndex((ref) => ref.includes('50-theme-tokens.css'));
   if (tokensIdx < 0 || tokensIdx > themeIdx) fail('Central theme tokens must load before the Punch theme system');
   else pass('Central theme tokens load before component theme rules');
-  if (!exists('assets/images/punch-memorial-tribute.webp')) fail('Punch memorial hero image missing');
-  else pass('Punch memorial hero asset present');
+  if (!exists('assets/images/punchi-memorial-banner.webp')) fail('Punchi memorial banner image missing');
+  else pass('Punchi memorial banner asset present');
+  const memorialHtml = read('index.html');
+  if (memorialHtml.includes('./assets/images/punchi-memorial-banner.webp') &&
+      memorialHtml.includes('aria-label="Punchi 紀念"') &&
+      memorialHtml.includes('alt="Punchi — Always Remembered')) {
+    pass('Homepage uses the accessible PUNCHI memorial banner');
+  } else fail('Homepage must use the accessible PUNCHI memorial banner');
   const theme = read('css/60-punch-theme-system.css');
   if (theme.includes('html body #oasisPage #oasisTroopInventoryHistory') &&
       /#oasisTroopInventoryHistory\s*\{\s*display:\s*none\s*!important;\s*\}/.test(theme)) {
