@@ -21,7 +21,7 @@
  const SYNCABLE_KEYS = new Set([
    'travianEnemyPopulationV99','travianEnemyPopulationV98','travianEnemyPopulationV97','travianEnemyPopulationV96','travianEnemyPopulationV92',
    'travianOasisDispatchLogV1','travianServerBase','travian_attack_tasks_v1','travian_attack_wave_loadout_v1',
-   'travian_attack_wave_summary_v1','travian_battle_memoir_v1','travian_inputs','travian_npc_history',
+   'travian_attack_wave_summary_v1','travian_battle_memoir_v1',
    BATTLE_DB_KEY,'travian_player_profile_v1','travian_training_available_resources_v1',
    'travian_training_history_v89','travian_training_templates_v344','travian_tribe'
  ]);
@@ -101,10 +101,7 @@
       typeof window.__travianRestoreTrainingTemplates==='function'){
      try{window.__travianRestoreTrainingTemplates();}catch(e){console.warn('雲端訓練模板還原失敗：',e);}
    }
-   if(Object.prototype.hasOwnProperty.call(payload,'travian_npc_history') &&
-      typeof window.__travianRestoreNpcHistory==='function'){
-     try{window.__travianRestoreNpcHistory();}catch(e){console.warn('雲端 NPC 計算紀錄還原失敗：',e);}
-   }
+
  }
  async function writeBattleRecordsToIndexedDB(records){
    if(!Array.isArray(records))throw new Error('雲端戰報資料格式不正確。');
