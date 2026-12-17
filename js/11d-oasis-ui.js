@@ -1,4 +1,4 @@
-/* Travian Toolkit V522 — Oasis User Interface
+/* Travian Toolkit V554 — Oasis User Interface
  * Responsibilities: beast form rendering, calculation results, paste parsing, clipboard, and UI events.
  * Loads after the calculation engine and dispatch module.
  */
@@ -39,13 +39,11 @@ window.calcOasis = function(){
   const plans=plan.allPlans,p1=plans[0],p2=plans[1],p3=plans[2];
   // V403：單一評分指標，不顯示固定為 100% 的權重標籤。
   const scorePlan=p=>{
-    const clubs=p.mixed?(p.clubswingers||0):(p.u?.k==="club1"?(p.n||0):0);
-    const knights=p.mixed?(p.teutonicKnights||0):(p.u?.k==="knight1"?(p.n||0):0);
-    const clubUnit=TRIBES.germanic.units.find(u=>u.k==="club1");
-    const knightUnit=TRIBES.germanic.units.find(u=>u.k==="knight1");
-    const attackPower=clubs*(clubUnit?.a||0)+knights*(knightUnit?.a||0);
+    // 使用戰鬥模型實際攻擊力（包含校準倍率），統一比較各兵種效率。
+    const attackPower=Number(p.e?.attack)||0;
+    const rewardTotal=Number(p.e?.expectedRewardTotal)||0;
     return {
-      rewardPerAttack:attackPower>0?p.e.expectedRewardTotal/attackPower:0,
+      rewardPerAttack:attackPower>0?rewardTotal/attackPower:0,
       attackPower
     };
   };
@@ -58,7 +56,6 @@ window.calcOasis = function(){
     return Math.max(0,Math.min(100,(value/hi)*100));
   };
   let recommendedIndex=-1,recommended=null;
-  let tkPriorityApplied=false;
   let clubFallbackApplied=false;
   if(candidates.length){
     const yields=candidates.map(x=>x.s.rewardPerAttack);
@@ -69,25 +66,10 @@ window.calcOasis = function(){
     candidates.sort((a,b)=>b.s.total-a.s.total);
     recommended=candidates[0].p;recommendedIndex=candidates[0].i;
 
-    // V412：指定野怪組合優先推薦純 TK。僅調整推薦順序，不更動兵量、戰損、收益或安全門檻。
-    // 白名單：老鼠、蜘蛛、毒蛇、蝙蝠、野豬；只有全部野怪都在白名單內才觸發。
-    const tkPriorityBeastKeys=new Set(["rat","spider","snake","bat","boar"]);
-    const isTKPriorityOasis=
-      oasisSelectedTribe()==="germanic" &&
-      plan.beasts.length>0 &&
-      plan.beasts.every(b=>tkPriorityBeastKeys.has(b.k));
-    const pureTKPlan=plans[1];
-    if(isTKPriorityOasis && pureTKPlan && pureTKPlan.safe){
-      recommended=pureTKPlan;
-      recommendedIndex=1;
-      tkPriorityApplied=true;
-    }
-
     // V549：低英雄收益且純 TK 無法通過零陣亡／1/4 兵損安全線時，維持純棍棒兵備援。
     if(plan.tkRule?.fallbackToClub && p1?.safe){
       recommended=p1;
       recommendedIndex=0;
-      tkPriorityApplied=false;
       clubFallbackApplied=true;
     }
 
@@ -115,8 +97,8 @@ window.calcOasis = function(){
   window.__ttOasisDispatchCandidatePlans=dispatchPlanOrder;
   const recommendationHtml=recommended?`<section class="oasis-recommendation-v385">
     <div class="oasis-rec-heading"><span>🏆 本次最佳方案</span><span class="oasis-rec-emblem oasis-rec-info" aria-label="推薦依據">
-      <strong>${inventoryFallbackApplied?'兵力不足自動切換':clubFallbackApplied?'棍棒兵備援':tkPriorityApplied?'TK 優先':'收益最佳'}</strong>
-      <small>${inventoryFallbackApplied?'原推薦方案超出本輪可用兵力':clubFallbackApplied?'TK 未通過零陣亡／兵損安全條件':tkPriorityApplied?'白名單命中':'方案評分最高'}</small>
+      <strong>${inventoryFallbackApplied?'兵力不足自動切換':clubFallbackApplied?'棍棒兵備援':'攻擊效率最佳'}</strong>
+      <small>${inventoryFallbackApplied?'原推薦方案超出本輪可用兵力':clubFallbackApplied?'TK 未通過零陣亡／兵損安全條件':'所有安全方案依攻擊效率排序'}</small>
     </span></div>
     <div class="oasis-rec-unit-row">${oasisPlanArt(recommended,true)}<div class="oasis-rec-unit-copy"><div class="oasis-rec-name">${recommended.mixed?`混合兵種：${fmt(recommended.clubswingers)} 棍棒＋${fmt(recommended.teutonicKnights)} TK`:`${recommended.u.n} ${fmt(recommended.n)} 隻`}</div></div></div>
     <div class="oasis-rec-net ${oasisPlanNet(recommended).value<0?'negative':''}"><div><div class="label">預期本次出擊淨收益</div><div class="value">${oasisPlanNet(recommended).display}</div><div class="note">英雄資源獎勵 − 預測兵損成本</div></div><div class="oasis-rec-net-mark">✦</div></div>
@@ -135,7 +117,7 @@ window.calcOasis = function(){
   const travelLine=plan.travelInfo?`出發：CW Laser (-58|82)　｜　綠洲：(${Number($("#oasisX").value)}|${Number($("#oasisY").value)})　｜　直線距離：${plan.travelInfo.distance.toFixed(1)} 格　｜　估算行軍：${Math.floor(plan.travelInfo.hours)} 小時 ${Math.round((plan.travelInfo.hours%1)*60)} 分`:"未取得綠洲座標，行軍時間未納入自動判斷";
   const compactCalibration=(p1?.safetyReason||p2?.safetyReason||"實戰資料校準").replace(/；/g,"｜");
   const compactTravel=plan.travelInfo?`CW Laser → (${Number($("#oasisX").value)}|${Number($("#oasisY").value)})｜${plan.travelInfo.distance.toFixed(1)} 格｜${Math.floor(plan.travelInfo.hours)}小時${Math.round((plan.travelInfo.hours%1)*60)}分`:"未取得座標，未計入行軍時間";
-  result.innerHTML=`<div class="oasis-result-card oasis-result-v385"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-section-caption">方案比較 <span>僅列出本次計算結果</span></div><div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><details class="oasis-result-details"><summary>安全條件與計算說明</summary><div>統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>。${compactCalibration}<br>${compactTravel}<br>${plan.tkRule?plan.tkRule.reason:""}<br>安全門檻先排除不合格方案；符合安全門檻的方案只比較攻擊力收益（100%）。攻擊力收益＝英雄資源總獎勵 ÷ 派出部隊總攻擊力；本次安全候選方案中最高值為 100 分，其餘按比例換算。兵損成本只用於安全檢查，不再參與評分。僅計英雄資源，不計一般掠奪。</div></details></div>`;
+  result.innerHTML=`<div class="oasis-result-card oasis-result-v385"><div class="oasis-result-title">✅ 計算完成</div>${recommendationHtml}<div class="oasis-section-caption">方案比較 <span>僅列出本次計算結果</span></div><div class="oasis-plans-grid">${row("第一方案",p1,0)}${row("第二方案",p2,1)}${row("第三方案（混合）",p3,2)}</div><details class="oasis-result-details"><summary>安全條件與計算說明</summary><div>統一安全緩衝：<b>各兵種分別向上進位至 50 的倍數</b>。${compactCalibration}<br>${compactTravel}<br>${plan.tkRule?plan.tkRule.reason:""}<br>安全門檻先排除不合格方案；符合安全門檻的方案一律比較攻擊效率。攻擊效率＝英雄資源總獎勵 ÷ 戰鬥模型計算的派出部隊攻擊力；本次安全候選方案中最高值為 100 分，其餘按比例換算。兵損成本只用於安全檢查，不再參與評分。僅計英雄資源，不計一般掠奪。</div></details></div>`;
   document.querySelectorAll("#oasisTopResult .oasis-send-link").forEach(btn=>{btn.onclick=()=>{const p=plan.allPlans[Number(btn.dataset.plan)];if(p&&p.safe)openTravianSendPage(p,dispatchPlanOrder);};});
   const fallbackStatus=document.getElementById("oasisDispatchFallbackStatus");
   if(fallbackStatus&&inventoryFallbackApplied){
