@@ -882,13 +882,13 @@ function checkTrainingImportPunchUx() {
   else fail('Training village importer must auto-parse native paste and clear source text after success');
 
   const oddPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
-    theme.includes('background:var(--tt-theme-page-row-a) !important;');
+    theme.includes('background:var(--tt-theme-page-row-a);');
   const evenPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(even) > td') &&
-    theme.includes('background:var(--tt-theme-page-row-b) !important;');
+    theme.includes('background:var(--tt-theme-page-row-b);');
   const hoverPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:hover > td') &&
-    theme.includes('background:var(--tt-theme-page-selected) !important;');
-  if (globalCss.includes('td:not(#trainingPage .train-queue-optimizer-table td)') && oddPunchRows && evenPunchRows && hoverPunchRows) pass('Training queue optimizer rows enforce Punch warm tones in every theme state, including stale light-mode class');
-  else fail('Training queue optimizer rows must enforce warm Punch tokens with mode-independent high-priority row styling');
+    theme.includes('background:var(--tt-theme-page-selected);');
+  if (globalCss.includes('td:not(#trainingPage .train-queue-optimizer-table td)') && oddPunchRows && evenPunchRows && hoverPunchRows) pass('Training queue optimizer rows enforce Punch warm tones with mode-independent high-specificity selectors');
+  else fail('Training queue optimizer rows must enforce warm Punch tokens with mode-independent high-specificity selectors');
 
   if (theme.includes('grid-template-columns:repeat(2,minmax(0,250px))') && theme.includes('grid-template-columns:minmax(0,1fr)') && theme.includes('min-height:46px')) pass('Training optimizer buttons have equal desktop sizing and a single-column mobile layout');
   else fail('Training optimizer action buttons should have consistent dimensions and responsive stacking');
