@@ -4463,3 +4463,25 @@ html body #oasisPage .oasis-inventory-manual-divider::after {
 html body #oasisPage #oasisTroopInventoryHistory {
   display:none !important;
 }
+
+
+/* V556 — Training queue table rows always use the Punch warm palette.
+   This deliberately ignores a stale light-mode class left by legacy theme scripts. */
+html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td {
+  color:var(--tt-theme-page-text) !important;
+  background:var(--tt-theme-page-row-a) !important;
+  background-color:var(--tt-theme-page-row-a) !important;
+  border-color:var(--tt-theme-page-line-soft) !important;
+}
+html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(even) > td {
+  color:var(--tt-theme-page-text) !important;
+  background:var(--tt-theme-page-row-b) !important;
+  background-color:var(--tt-theme-page-row-b) !important;
+  border-color:var(--tt-theme-page-line-soft) !important;
+}
+html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:hover > td {
+  color:var(--tt-theme-brand-text) !important;
+  background:var(--tt-theme-page-selected) !important;
+  background-color:var(--tt-theme-page-selected) !important;
+  border-color:var(--tt-theme-page-selected-edge) !important;
+}
