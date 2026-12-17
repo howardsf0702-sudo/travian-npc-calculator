@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "556.0.0",
-  "description": "Travian Toolkit V556: enforce Punch warm rows in training queue table",
+  "version": "557.0.0",
+  "description": "Travian Toolkit V557: move oasis troop inventory below dispatch results",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
