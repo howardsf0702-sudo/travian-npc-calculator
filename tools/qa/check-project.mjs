@@ -984,9 +984,9 @@ function checkTrainingImportPunchUx() {
 
   const mobileStockPanel = html.includes('手機版手動輸入資源') &&
     html.includes('桌機版自動採用貼上資料解析結果') &&
-    theme.includes(`html body #trainingPage #trainStockPanel {\n  display:none !important;\n}`) &&
+    theme.includes(`html body #trainingPage #trainStockPanel {\n  display:none;\n}`) &&
     theme.includes('@media (max-width:680px)') &&
-    theme.includes(`html body #trainingPage #trainStockPanel {\n    display:block !important;\n  }`);
+    theme.includes(`html body #trainingPage #trainStockPanel {\n    display:block;\n  }`);
   if (mobileStockPanel) pass('Manual training stock inputs are shown only on mobile while desktop stays parser-driven');
   else fail('Manual training stock panel must be mobile-only and preserve desktop automatic parsing');
 
