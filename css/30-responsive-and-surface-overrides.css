@@ -332,10 +332,10 @@ body:not(.light-mode) .pp-village-table td {
   border-color:rgba(147,126,89,.27) !important;
   color:#e5ddcf;
 }
-body:not(.light-mode) tbody tr:nth-child(even) td:not(#trainingPage .train-queue-optimizer-table td) {
+body:not(.light-mode) table:not(.train-queue-optimizer-table) tbody tr:nth-child(even) td {
   background:rgba(179,146,87,.035) !important;
 }
-body:not(.light-mode) tbody tr:hover td:not(#trainingPage .train-queue-optimizer-table td) {
+body:not(.light-mode) table:not(.train-queue-optimizer-table) tbody tr:hover td {
   background:rgba(197,166,107,.085) !important;
 }
 
@@ -4596,8 +4596,8 @@ html body:not(.light-mode) .useful-link-tag{border-color:#47758f!important;backg
 /* Tables and status strips: remove olive alternating rows and improve contrast. */
 html body:not(.light-mode) table{color:var(--tt-raw-color-dcecf6)!important;border-color:#35536b!important}
 html body:not(.light-mode) th{background:#182d40!important;color:#a9d8ed!important;border-color:#35536b!important}
-html body:not(.light-mode) td:not(#trainingPage .train-queue-optimizer-table td){background:rgba(10,26,42,.82)!important;color:var(--tt-raw-color-dcecf6)!important;border-color:rgba(74,117,145,.34)!important}
-html body:not(.light-mode) tbody tr:nth-child(even) td:not(#trainingPage .train-queue-optimizer-table td){background:rgba(19,43,63,.88)!important}
+html body:not(.light-mode) table:not(.train-queue-optimizer-table) td{background:rgba(10,26,42,.82)!important;color:var(--tt-raw-color-dcecf6)!important;border-color:rgba(74,117,145,.34)!important}
+html body:not(.light-mode) table:not(.train-queue-optimizer-table) tbody tr:nth-child(even) td{background:rgba(19,43,63,.88)!important}
 html body:not(.light-mode) .status,html body:not(.light-mode) .obd-status,
 html body:not(.light-mode) #enemyStatus,html body:not(.light-mode) #memoirStatus,
 html body:not(.light-mode) #ppStatus,html body:not(.light-mode) #obdParseStatus{
