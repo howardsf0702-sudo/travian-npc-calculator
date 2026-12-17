@@ -982,7 +982,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V552 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V553 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
