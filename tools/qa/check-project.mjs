@@ -93,6 +93,9 @@ function checkVersion() {
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
+  if (!html.includes('js/11-toolkit-core.js?v=561-selected-unit-fold"></script>')) {
+    fail('Training unit selector script reference must be a well-formed V561 script tag');
+  } else pass('Training unit selector script reference is well formed');
   const responsiveCss = read('css/40-latest-feature-overrides.css');
   const punchThemeCss = read('css/60-punch-theme-system.css');
   const mobileRowsWarm = responsiveCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-3a291f) 0%,#261b14 100%) !important;') &&
