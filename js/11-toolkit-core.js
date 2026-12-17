@@ -67,6 +67,10 @@ function tm(sec){
 /* V559 — Unit selection now belongs to the unified troop-training center. */
 const TRAINING_UNIT_MEMORY_KEY="travian_npc_unit_memory_v1";
 const TRAINING_UNIT_REMEMBER_PREF_KEY="travian_npc_unit_remember_pref_v1";
+const TRAINING_UNIT_GERMANIC_MIGRATION_KEY="travian_npc_unit_germanic_six_defaults_v562";
+const TRAINING_UNIT_DEFAULTS={
+  germanic:["club1","knight1","ram","catapult","club2","knight2"]
+};
 function currentUnits(){
   const tribe=$("#tribe")?.value||"germanic";
   const units=TRIBES[tribe]?.units||TRIBES.germanic.units;
@@ -104,8 +108,36 @@ function applyTrainingUnitMemory(){
   const checkbox=$("#rememberNpcUnits");
   if(checkbox)checkbox.checked=preference===null?true:preference==="1";
   if(!checkbox?.checked)return;
+
   const tribe=$("#tribe")?.value||"germanic";
-  const selected=new Set(Array.isArray(loadTrainingUnitMemory()[tribe])?loadTrainingUnitMemory()[tribe]:[]);
+  const memory=loadTrainingUnitMemory();
+  let keys=Array.isArray(memory[tribe])?[...memory[tribe]]:null;
+
+  // V562: a fresh Germanic setup starts with six common units, including both siege units.
+  if(!keys&&TRAINING_UNIT_DEFAULTS[tribe]){
+    keys=[...TRAINING_UNIT_DEFAULTS[tribe]];
+    memory[tribe]=keys;
+    try{localStorage.setItem(TRAINING_UNIT_MEMORY_KEY,JSON.stringify(memory));}catch(e){}
+  }
+
+  // Migrate the previous five-unit Germanic default once, preserving the user's other settings.
+  if(tribe==="germanic"){
+    let migrated=false;
+    try{migrated=localStorage.getItem(TRAINING_UNIT_GERMANIC_MIGRATION_KEY)==="1";}catch(e){}
+    if(!migrated){
+      const previousDefaults=["club1","knight1","ram","club2","knight2"];
+      const isPreviousDefault=Array.isArray(keys)&&keys.length===previousDefaults.length&&
+        previousDefaults.every(key=>keys.includes(key));
+      if(isPreviousDefault&&!keys.includes("catapult")){
+        keys.push("catapult");
+        memory[tribe]=keys;
+        try{localStorage.setItem(TRAINING_UNIT_MEMORY_KEY,JSON.stringify(memory));}catch(e){}
+      }
+      try{localStorage.setItem(TRAINING_UNIT_GERMANIC_MIGRATION_KEY,"1");}catch(e){}
+    }
+  }
+
+  const selected=new Set(Array.isArray(keys)?keys:[]);
   document.querySelectorAll("#units .unitrow").forEach(row=>{
     const input=row.querySelector(".check");if(input)input.checked=selected.has(row.dataset.k);
   });
