@@ -59,8 +59,15 @@
     if (typeof villageParser !== 'function') {
       throw new Error('村莊資源解析器尚未載入，請重新整理頁面後再試。');
     }
-    const villageData = villageParser(raw);
     const queues = parseTrainingRows(raw);
+    let villageData;
+    try {
+      if (typeof villageParser !== 'function') throw new Error('資源解析器未載入');
+      villageData = villageParser(raw);
+    } catch (error) {
+      villageData = { village: '', player: '', coordinates: '', population: null,
+        stocks: { wood: null, clay: null, iron: null, crop: null } };
+    }
     const activeQueue = queues.find(row => row.village.toLocaleLowerCase() === String(villageData.village || '').toLocaleLowerCase()) || null;
     const serverMatch = String(raw).match(/伺服器標準時間\s*[：:]\s*(\d{1,2}:\d{2}:\d{2})\s*\(([^)]+)\)/i);
     const serverTime = serverMatch ? { time: serverMatch[1], zone: serverMatch[2] } : null;
@@ -99,6 +106,12 @@
     const meta = metaParts.join(' · ');
 
     const activeQueue = snapshot.activeQueue;
+    const villageSelectHtml = !data.village
+      ? '<label class="train-village-select-label" for="trainVillageSelectedVillage">選擇本次計算村莊</label>' +
+        '<select id="trainVillageSelectedVillage" class="train-village-select"><option value="">請選擇村莊</option>' +
+        snapshot.queues.map(row => '<option value="' + escapeHtml(row.village) + '">' + escapeHtml(row.village) + '</option>').join('') +
+        '</select>'
+      : '';
     const activeQueueHtml = activeQueue
       ? '<div class="train-village-import-queue-head"><span>目前村莊訓練倒數 · ' + escapeHtml(activeQueue.village) + '</span><span>共 6 欄</span></div>' +
         '<div class="train-village-import-queue-grid">' + activeQueue.cells.map((value, index) =>
@@ -116,7 +129,8 @@
 
     return '<div class="train-village-import-preview-content">' +
       '<div class="train-village-import-meta">' + (meta || '已讀取 Travian 訓練總覽') + '</div>' +
-      '<div class="train-village-import-stock-grid">' + stockHtml + '</div>' +
+      (data.village ? '<div class="train-village-import-stock-grid">' + stockHtml + '</div>' : '') +
+      villageSelectHtml +
       activeQueueHtml +
       '<details class="train-village-import-all"><summary>查看全部 ' + snapshot.queues.length + ' 個村莊的六欄訓練時間</summary>' +
       '<div class="train-village-import-table-wrap"><table class="train-village-import-table">' +
@@ -159,24 +173,37 @@
   const badge = byId('trainVillageImportBadge');
   if (!input || !status || !preview) return;
 
+  function showSnapshot(snapshot) {
+    preview.innerHTML = renderSnapshot(snapshot);
+    preview.hidden = false;
+    window.__ttLastTrainingVillageSnapshot = snapshot;
+    const selector = byId('trainVillageSelectedVillage');
+    if (selector) selector.addEventListener('change', () => {
+      const selected = snapshot.queues.find(row => row.village === selector.value) || null;
+      snapshot.activeQueue = selected;
+      snapshot.villageData.village = selected?.village || '';
+      showSnapshot(snapshot);
+      if (typeof window.__ttUpdateTrainingQueuePlanner === 'function') window.__ttUpdateTrainingQueuePlanner(snapshot);
+    });
+  }
+
   function runImport() {
     try {
       const snapshot = parseSnapshot(input.value);
       const applied = applySnapshot(snapshot);
-      preview.innerHTML = renderSnapshot(snapshot);
-      preview.hidden = false;      window.__ttLastTrainingVillageSnapshot = snapshot;
+      showSnapshot(snapshot);
       if (typeof window.__ttUpdateTrainingQueuePlanner === 'function') window.__ttUpdateTrainingQueuePlanner(snapshot);
       if (badge) {
         badge.textContent = applied.length ? '已解析／已同步' : '訓練時間已解析';
         badge.className = 'train-village-import-badge ' + (applied.length ? 'is-ready' : 'is-warning');
       }
-      const village = snapshot.villageData.village || '目前村莊';
+      const village = snapshot.villageData.village || '尚未選擇村莊';
       const activeNote = snapshot.activeQueue
         ? '；已定位 ' + village + ' 的六欄倒數'
-        : '；目前村莊未能與訓練表同名配對';
+        : '；請從下方選擇本次要計算的村莊';
       const stockNote = applied.length
         ? '已更新訓練區的' + applied.join('、') + '庫存'
-        : '沒有辨識到可同步的資源數字，原庫存欄位保持不變';
+        : '保留目前手動輸入的四種資源，不覆蓋原庫存';
       status.className = 'train-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
       status.textContent = '✓ 已解析 ' + snapshot.queues.length + ' 個村莊' + activeNote + '；' + stockNote +
         '。貼上文字已自動清空；解析結果與資源同步紀錄保留在下方。';
