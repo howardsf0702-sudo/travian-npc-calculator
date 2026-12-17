@@ -80,16 +80,30 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 560) fail(`Expected version.json version 560, found ${version.version}`);
+  if (version.version !== 561) fail(`Expected version.json version 561, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '560.0.0') fail(`Expected package.json version 560.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V560');
-  if (!String(version.build || '').includes('unified-training-center')) fail('version.json build should identify V560 unified troop training center');
+  if (packageMeta && packageMeta.version !== '561.0.0') fail(`Expected package.json version 561.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V561');
+  if (!String(version.build || '').includes('training-unit-fold-and-attack-punch')) fail('version.json build should identify V561 unit folding and mobile Punch attack rows');
   const html = read('index.html');
-  if (!html.includes('content="560"') || !html.includes('V560')) fail('index.html version markers are not consistently set to V558');
-  if (!html.includes('60-punch-theme-system.css?v=560-unified-training-center')) fail('Main Punch theme CSS cache-buster is not set for V560 unified training center');
+  if (!html.includes('content="561"') || !html.includes('V561')) fail('index.html version markers are not consistently set to V558');
+  if (!html.includes('60-punch-theme-system.css?v=561-training-unit-fold-attack-punch')) fail('Main Punch theme CSS cache-buster is not set for V561 unit fold and mobile attack Punch');
+  if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
+    fail('Responsive attack table CSS cache-buster must match V561');
+  } else pass('Responsive attack table CSS cache-buster matches V561');
+  const responsiveCss = read('css/40-latest-feature-overrides.css');
+  const punchThemeCss = read('css/60-punch-theme-system.css');
+  const mobileRowsWarm = responsiveCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-3a291f) 0%,#261b14 100%) !important;') &&
+    responsiveCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%) !important;') &&
+    !responsiveCss.includes('background:linear-gradient(145deg,#122c42 0%,var(--tt-raw-color-0b1d2e) 100%) !important;');
+  const mobileCellsWarm = responsiveCss.includes('background:rgba(27,19,14,.56) !important;') &&
+    !responsiveCss.includes('background:rgba(6,19,31,.48) !important;');
+  const finalPunchGuard = punchThemeCss.includes('#atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(even)') &&
+    punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%) !important;');
+  if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
+  else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
   if (!html.includes('js/27-training-village-import.js?v=560-unified-training-center') ||
       !html.includes('js/28-training-queue-optimizer.js?v=560-unified-training-center')) {
     fail('Training importer and queue optimizer script cache-busters must both match V558');
@@ -101,11 +115,11 @@ function checkVersion() {
   if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
     pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
   } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
-  if (!html.includes('js/11-toolkit-core.js?v=560-training-unit-selector') ||
+  if (!html.includes('js/11-toolkit-core.js?v=561-selected-unit-fold') ||
       !html.includes('js/13-training-calculator.js?v=560-unified-training-center')) {
-    fail('Unified training core and calculator cache-busters must both match V560');
-  } else pass('Unified training core and calculator cache-busters match V560');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V560)');
+    fail('Unified training core cache-buster must match V561; calculator remains on V560');
+  } else pass('Unified training core cache-buster matches V561; training calculator cache remains valid');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V561)');
 }
 
 function checkJavaScript() {
@@ -642,14 +656,19 @@ function checkVillagePasteParser() {
   const unitSelectionIntegrated = unitCore.includes('function currentUnits()') &&
     unitCore.includes('function saveTrainingUnitMemory()') &&
     optimizerSource.includes('readSelectedTrainingCandidates');
+  const unitFoldingIntegrated = unitCore.includes('npc-unit-selected-rows') &&
+    unitCore.includes('npc-unit-other-details') &&
+    unitCore.includes('npc-unit-other-rows') &&
+    unitCore.includes('npc-unit-other-count') &&
+    unitCore.includes('selectedBox.querySelectorAll(".unitrow")');
   const obsoleteNpcSyncRemoved = !cloudSource.includes("'travian_inputs'") &&
     !cloudSource.includes("'travian_npc_history'") &&
     !cloudSource.includes('__travarianRestoreNpcHistory') &&
     !cloudSource.includes('__travianRestoreNpcHistory');
   if (hasUnifiedTraining && hasParserScript && oldNpcUiRemoved && oldModeSwitcherRemoved &&
-      staleShellFallback && legacySolverRemoved && unitSelectionIntegrated && obsoleteNpcSyncRemoved) {
-    pass('NPC resource calculator removed; training selector, two-stage planner and resource sync are consolidated');
-  } else fail('Unified troop training center must own unit selection/planning, remove the NPC solver/cloud history, and keep the Oasis parser loaded');
+      staleShellFallback && legacySolverRemoved && unitSelectionIntegrated && unitFoldingIntegrated && obsoleteNpcSyncRemoved) {
+    pass('Unified training center displays checked troop units and folds unchecked variants while retaining planner data');
+  } else fail('Unified troop training center must own unit selection/planning, fold unchecked variants, remove the NPC solver/cloud history, and keep the Oasis parser loaded');
   const source = read('js/26-travian-village-paste-parser.js');
   const elements = new Map();
   const fakeDocument = { getElementById(id) {
@@ -1055,7 +1074,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V560 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V561 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
