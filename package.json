@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "560.0.0",
-  "description": "Travian Toolkit V560: unified troop training center with legacy mode switcher retired",
+  "version": "561.0.0",
+  "description": "Travian Toolkit V561: fold unselected troop units and apply Punch colors to mobile attack rows",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
