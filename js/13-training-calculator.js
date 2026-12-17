@@ -221,12 +221,18 @@
       available[k]=Math.max(0,Math.floor(Number(el.value)||0));
       try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
       if(readRows().length)renderHistory(readRows());
+      if(window.__ttLastTrainingVillageSnapshot && typeof window.__ttUpdateTrainingQueuePlanner === 'function') {
+        window.__ttUpdateTrainingQueuePlanner(window.__ttLastTrainingVillageSnapshot);
+      }
     });
   });
   $('trainStockClear')?.addEventListener('click',()=>{
     Object.entries(stockInputs).forEach(([k,el])=>{available[k]=0;if(el)el.value='0';});
     try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
     if(readRows().length)renderHistory(readRows());
+    if(window.__ttLastTrainingVillageSnapshot && typeof window.__ttUpdateTrainingQueuePlanner === 'function') {
+      window.__ttUpdateTrainingQueuePlanner(window.__ttLastTrainingVillageSnapshot);
+    }
   });
   function renderCurrent(data){
     if(!data.length){return "";}
