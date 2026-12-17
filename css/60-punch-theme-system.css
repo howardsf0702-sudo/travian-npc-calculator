@@ -4456,3 +4456,10 @@ html body #oasisPage .oasis-inventory-manual-divider::after {
   html body #oasisPage .oasis-inventory-manual-grid { gap:7px; }
   html body #oasisPage .oasis-inventory-manual { padding:10px; }
 }
+
+
+/* V555 — Hide the per-trip oasis dispatch history from the UI.
+   Keep the underlying inventory records active for deductions, undo, and archives. */
+html body #oasisPage #oasisTroopInventoryHistory {
+  display:none !important;
+}
