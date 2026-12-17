@@ -958,6 +958,7 @@ function checkTrainingImportPunchUx() {
   const html = read('index.html');
   const importer = read('js/27-training-village-import.js');
   const core = read('js/11-toolkit-core.js');
+  const oasisUi = read('js/11d-oasis-ui.js');
   const theme = read('css/60-punch-theme-system.css');
   const globalCss = read('css/30-responsive-and-surface-overrides.css');
 
@@ -974,13 +975,22 @@ function checkTrainingImportPunchUx() {
   else fail('Training village importer must auto-parse native paste and clear source text after success');
 
   const oddPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
-    theme.includes('background:var(--tt-theme-page-row-a);');
+    theme.includes('background:var(--tt-theme-page-row-a) !important;') &&
+    theme.includes('background-color:var(--tt-theme-page-row-a) !important;');
   const evenPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(even) > td') &&
-    theme.includes('background:var(--tt-theme-page-row-b);');
+    theme.includes('background:var(--tt-theme-page-row-b) !important;') &&
+    theme.includes('background-color:var(--tt-theme-page-row-b) !important;');
   const hoverPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:hover > td') &&
-    theme.includes('background:var(--tt-theme-page-selected);');
-  if (globalCss.includes('td:not(#trainingPage .train-queue-optimizer-table td)') && oddPunchRows && evenPunchRows && hoverPunchRows) pass('Training queue optimizer rows enforce Punch warm tones with mode-independent high-specificity selectors');
-  else fail('Training queue optimizer rows must enforce warm Punch tokens with mode-independent high-specificity selectors');
+    theme.includes('background:var(--tt-theme-page-selected) !important;') &&
+    theme.includes('background-color:var(--tt-theme-page-selected) !important;');
+  if (globalCss.includes('td:not(#trainingPage .train-queue-optimizer-table td)') && oddPunchRows && evenPunchRows && hoverPunchRows) pass('Training queue optimizer rows enforce Punch warm tones above legacy !important table skins');
+  else fail('Training queue optimizer rows must force Punch warm tokens above legacy !important table skins');
+
+  const oasisCalcButtonHidden = html.includes('<div class="oasis-top-actions" hidden>') &&
+    html.includes('id="oasisCalcTop"') &&
+    oasisUi.includes('getElementById("oasisCalcTop")?.click()');
+  if (oasisCalcButtonHidden) pass('Redundant visible Oasis calculate button is hidden while automatic calculation retains its internal trigger');
+  else fail('Oasis calculate control should be hidden from the UI without breaking automatic calculation');
 
   if (theme.includes('grid-template-columns:repeat(2,minmax(0,250px))') && theme.includes('grid-template-columns:minmax(0,1fr)') && theme.includes('min-height:46px')) pass('Training optimizer buttons have equal desktop sizing and a single-column mobile layout');
   else fail('Training optimizer action buttons should have consistent dimensions and responsive stacking');
