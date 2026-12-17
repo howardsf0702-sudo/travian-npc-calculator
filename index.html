@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="556"/>
+<meta name="tt-build-version" content="557"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V556｜Punch Memorial Edition · Training Queue Row Color Fix｜HowardSN</title>
+<title>Travian Toolkit V557｜Punch Memorial Edition · Oasis Troop Inventory Reposition｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css"/>
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=550-training-punch"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=556-training-queue-punch-rows"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=557-oasis-inventory-reposition"/>
 
 
 
@@ -227,7 +227,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V556</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version">V557</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -466,6 +466,23 @@
   <span class="oasis-data-basis-muted">V374：三種方案統一採用「勝利且兵損成本不超過英雄獎勵總額 1/4」；最低兵量為棍棒 250、TK 100，最後各兵種獨立向上進位至 50 的倍數。不追求零傷亡、不限制 TK 陣亡數。混合防禦力採官方實測加權公式，單一與混合兵種傷亡統一採用 Raid 公式；帳號攻擊力仍沿用實戰校準值。 TK 使用規則：若每種英雄資源獎勵（總英雄獎勵 ÷ 4）≥ 單隻 TK 成本 1,525，正常搜尋 TK 方案；若低於 1,525，仍允許「TK 不超過 200 且預測 TK 零陣亡」的純 TK／混合方案，其餘排除。</span>
 </div>
 </details>
+<div class="oasis-topflow">
+<div class="oasis-paste-wrap" id="oasisPasteWrap">
+<div class="oasis-paste-box oasis-direct-paste-box">
+<textarea aria-label="貼上 Travian 綠洲資訊" class="oasis-direct-paste-input" id="oasisPaste" placeholder="📋  貼上 Travian 綠洲資料後，自動解析並計算最佳派兵"></textarea>
+<button class="oasis-clipboard-paste" id="oasisClipboardPaste" type="button">📋 從剪貼簿貼上（自動解析＋計算）</button>
+<div class="oasis-paste-hint">📱 將 Travian 綠洲資料貼進上方欄位後，系統會自動辨識座標與野怪；也可使用剪貼簿按鈕快速貼上。</div>
+</div>
+<div class="oasis-paste-actions">
+<button class="oasis-mini-btn danger" id="oasisClearPaste" type="button">清除</button>
+</div>
+</div>
+<div class="oasis-top-actions">
+<button id="oasisCalcTop" type="button">⚔️ 計算最佳派兵</button>
+</div>
+<div class="small" id="oasisParseStatus" style="margin-top:5px"></div>
+<div class="oasis-top-result" id="oasisTopResult"></div>
+</div>
 <section class="oasis-inventory-panel" id="oasisTroopInventory" aria-label="綠洲派兵兵力上限">
   <div class="oasis-inventory-header">
     <div>
@@ -523,23 +540,6 @@
   <div class="oasis-inventory-status" id="oasisTroopInventoryStatus" role="status" aria-live="polite"></div>
   <div class="oasis-inventory-history" id="oasisTroopInventoryHistory"><div class="oasis-inventory-history-empty">目前沒有派兵紀錄。</div></div>
 </section>
-<div class="oasis-topflow">
-<div class="oasis-paste-wrap" id="oasisPasteWrap">
-<div class="oasis-paste-box oasis-direct-paste-box">
-<textarea aria-label="貼上 Travian 綠洲資訊" class="oasis-direct-paste-input" id="oasisPaste" placeholder="📋  貼上 Travian 綠洲資料後，自動解析並計算最佳派兵"></textarea>
-<button class="oasis-clipboard-paste" id="oasisClipboardPaste" type="button">📋 從剪貼簿貼上（自動解析＋計算）</button>
-<div class="oasis-paste-hint">📱 將 Travian 綠洲資料貼進上方欄位後，系統會自動辨識座標與野怪；也可使用剪貼簿按鈕快速貼上。</div>
-</div>
-<div class="oasis-paste-actions">
-<button class="oasis-mini-btn danger" id="oasisClearPaste" type="button">清除</button>
-</div>
-</div>
-<div class="oasis-top-actions">
-<button id="oasisCalcTop" type="button">⚔️ 計算最佳派兵</button>
-</div>
-<div class="small" id="oasisParseStatus" style="margin-top:5px"></div>
-<div class="oasis-top-result" id="oasisTopResult"></div>
-</div>
 <div class="small" style="margin-bottom:4px">收益只計算<strong>英雄因擊殺野怪直接獲得的四種資源</strong>；攜帶回村的資源完全不列入。</div>
 <div aria-hidden="true" hidden="" id="oasisManualBeastInputs">
 <div class="oasis-section-title">綠洲座標</div>
