@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "554.0.0",
-  "description": "Travian Toolkit V554: rank safe oasis plans by attack efficiency without beast priority",
+  "version": "555.0.0",
+  "description": "Travian Toolkit V555: hide oasis dispatch history from the UI",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
