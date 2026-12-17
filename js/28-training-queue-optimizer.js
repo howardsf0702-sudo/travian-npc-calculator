@@ -391,7 +391,7 @@
       if (!line.known) return { ...line, reason: '原始標記「' + line.raw + '」無法判讀，略過' };
       if (groups[line.id]?.length) return { ...line, reason: '目前沒有可執行的追加兵量' };
       if (line.seconds === referenceTime && referenceTime > 0) return { ...line, reason: '目前最長排程基準' };
-      return { ...line, reason: 'NPC 區尚未勾選此建築可訓練的兵種' };
+      return { ...line, reason: '排程兵種設定尚未勾選此建築可訓練的兵種' };
     });
 
     const recommendations = plannedLines.filter(line => line.quantity > 0).map(line => ({
@@ -431,7 +431,7 @@
         : '目前沒有可用的已勾選兵種，或剩餘資源不足以追加一隻；原有訓練佇列不會被更動。'
     };
   }
-  function readSelectedNpcCandidates() {
+  function readSelectedTrainingCandidates() {
     if (typeof TRIBES === 'undefined') return [];
     const tribe = byId('tribe')?.value || 'germanic';
     const tribeData = TRIBES[tribe];
@@ -517,7 +517,7 @@
     const root = byId('trainQueueOptimizerContent');
     const badge = byId('trainQueueOptimizerBadge');
     if (!root) return null;
-    const candidates = readSelectedNpcCandidates();
+    const candidates = readSelectedTrainingCandidates();
     lastPlan = buildPlan(lastSnapshot, candidates);
     root.innerHTML = renderPlan(lastPlan);
     if (badge) {
@@ -537,7 +537,7 @@
       }
       if (event.target.closest('#trainQueueApplyBtn')) {
         if (!lastPlan?.ok || !lastPlan.recommendations.length) return;
-        if (typeof window.__travianImportNpcPlan !== 'function') {
+        if (typeof window.__travianImportTrainingPlan !== 'function') {
           alert('訓練計算器尚未載入，請重新整理頁面後再試。');
           return;
         }
@@ -547,7 +547,7 @@
           qty: item.quantity,
           costs: { ...item.costs }
         }));
-        window.__travianImportNpcPlan({
+        window.__travianImportTrainingPlan({
           tribe,
           units,
           available: {
