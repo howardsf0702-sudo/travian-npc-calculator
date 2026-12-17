@@ -4568,37 +4568,37 @@ html body:not(.light-mode) #npcPage .npc-unit-other-rows {
   html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(odd),
   html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:nth-child(odd),
   html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:nth-child(odd) {
-    color:var(--punch-text) !important;
-    background:linear-gradient(145deg,var(--tt-raw-color-3a291f) 0%,#261b14 100%) !important;
-    background-color:#261b14 !important;
-    border-color:var(--punch-line) !important;
-    border-left-color:var(--punch-orange) !important;
+    color:var(--punch-text);
+    background:linear-gradient(145deg,var(--tt-raw-color-3a291f) 0%,#261b14 100%);
+    background-color:#261b14;
+    border-color:var(--punch-line);
+    border-left-color:var(--punch-orange);
   }
   html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(even),
   html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:nth-child(even),
   html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:nth-child(even) {
-    color:var(--punch-text) !important;
-    background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%) !important;
-    background-color:#1d1510 !important;
-    border-color:var(--punch-line) !important;
-    border-left-color:var(--punch-orange) !important;
+    color:var(--punch-text);
+    background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);
+    background-color:#1d1510;
+    border-color:var(--punch-line);
+    border-left-color:var(--punch-orange);
   }
   html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr > td,
   html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr > td,
   html body:not(.light-mode) #atkResult table.attack-table > tbody > tr > td {
-    color:var(--punch-text) !important;
-    background:transparent !important;
-    background-color:transparent !important;
-    border-color:rgba(210,157,111,.24) !important;
+    color:var(--punch-text);
+    background:transparent;
+    background-color:transparent;
+    border-color:rgba(210,157,111,.24);
   }
   html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr > td::before,
   html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr > td::before,
   html body:not(.light-mode) #atkResult table.attack-table > tbody > tr > td::before {
-    color:var(--punch-muted) !important;
+    color:var(--punch-muted);
   }
   html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr > td.attack-row-number,
   html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr > td.attack-row-number,
   html body:not(.light-mode) #atkResult table.attack-table > tbody > tr > td.attack-row-number {
-    color:var(--punch-gold) !important;
+    color:var(--punch-gold);
   }
 }
