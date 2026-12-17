@@ -85,6 +85,10 @@ function checkVersion() {
   const html = read('index.html');
   if (!html.includes('content="558"') || !html.includes('V558')) fail('index.html version markers are not consistently set to V558');
   if (!html.includes('60-punch-theme-system.css?v=558-two-stage-training-balance')) fail('Main Punch theme CSS cache-buster is not set for V558 two-stage training balance');
+  if (!html.includes('js/27-training-village-import.js?v=558-two-stage-training-balance') ||
+      !html.includes('js/28-training-queue-optimizer.js?v=558-two-stage-training-balance')) {
+    fail('Training importer and queue optimizer script cache-busters must both match V558');
+  } else pass('Training importer and queue optimizer script cache-busters match V558');
   const oasisResultEnd = html.indexOf('</div>\n<section class="oasis-inventory-panel"');
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
   const oasisResultPos = html.indexOf('id="oasisTopResult"');
