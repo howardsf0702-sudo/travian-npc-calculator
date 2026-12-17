@@ -224,6 +224,9 @@
       }
     }
 
+    const remainingAfterFirst = {};
+    for (const key of RESOURCE_KEYS) remainingAfterFirst[key] = resources[key] - firstUsed[key];
+
     // Stage 2: use the NPC balanced-mode priority on the stocks left by Stage 1:
     // minimize total remaining resources first, then finish-time spread, then maximize
     // total added training time. Counts are tested immediately below / above a shared
