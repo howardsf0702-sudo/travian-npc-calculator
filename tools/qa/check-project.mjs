@@ -89,7 +89,7 @@ function checkVersion() {
   if (!String(version.build || '').includes('training-unit-fold-and-attack-punch')) fail('version.json build should identify V561 unit folding and mobile Punch attack rows');
   const html = read('index.html');
   if (!html.includes('content="561"') || !html.includes('V561')) fail('index.html version markers are not consistently set to V558');
-  if (!html.includes('60-punch-theme-system.css?v=20261218-punchi-mobile-stock-entry')) fail('Main Punch theme CSS cache-buster is not set for the PUNCHI memorial banner');
+  if (!html.includes('60-punch-theme-system.css?v=20261218-mobile-stock-calculate')) fail('Main Punch theme CSS cache-buster is not set for the PUNCHI memorial banner');
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
@@ -995,6 +995,17 @@ function checkTrainingImportPunchUx() {
     optimizer.includes("stockFields[key]?.dataset?.ttManualOverride === 'true'");
   if (manualStockPriority) pass('Manually edited training stock overrides parsed stock; parser updates clear the override flag');
   else fail('Training stock source priority must recognize manual mobile edits and reset on parser sync');
+
+  const manualStockCalculate = html.includes('id="trainStockCalculate"') &&
+    html.includes('id="trainStockCalculateStatus"') &&
+    trainingCalc.includes("$('trainStockCalculate')?.addEventListener('click'") &&
+    trainingCalc.includes('window.__ttUpdateTrainingQueuePlanner(snapshot)') &&
+    trainingCalc.includes("raw===''||!Number.isSafeInteger(value)||value<0") &&
+    trainingCalc.includes("localStorage.removeItem(TRAIN_STOCK_KEY)") &&
+    theme.includes('.train-stock-calculate-wrap') &&
+    theme.includes('.train-stock-calculate-status');
+  if (manualStockCalculate) pass('Mobile resource submit validates all four values, runs the existing queue optimizer and clears stock only after a troop plan is produced');
+  else fail('Mobile manual stock calculate button must validate, calculate with the existing optimizer and safely clear successful submissions');
 
   const oddPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
     theme.includes('background:var(--tt-theme-page-row-a);') &&

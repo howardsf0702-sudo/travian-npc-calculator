@@ -222,18 +222,77 @@
       available[k]=Math.max(0,Math.floor(Number(el.value)||0));
       try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
       if(readRows().length)renderHistory(readRows());
-      if(window.__ttLastTrainingVillageSnapshot && typeof window.__ttUpdateTrainingQueuePlanner === 'function') {
-        window.__ttUpdateTrainingQueuePlanner(window.__ttLastTrainingVillageSnapshot);
-      }
+      const stockStatus=$('trainStockCalculateStatus');
+      if(stockStatus)stockStatus.textContent='資源數值已更新；確認四項數量後，按「計算產兵」產生最新建議。';
     });
   });
   $('trainStockClear')?.addEventListener('click',()=>{
     Object.entries(stockInputs).forEach(([k,el])=>{available[k]=0;if(el){el.value='';if(el.dataset)el.dataset.ttManualOverride='true';}});
     try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
+    const stockStatus=$('trainStockCalculateStatus');
+    if(stockStatus)stockStatus.textContent='四項資源已清空；請重新輸入後再計算。';
     if(readRows().length)renderHistory(readRows());
     if(window.__ttLastTrainingVillageSnapshot && typeof window.__ttUpdateTrainingQueuePlanner === 'function') {
       window.__ttUpdateTrainingQueuePlanner(window.__ttLastTrainingVillageSnapshot);
     }
+  });
+
+  // 手機版：明確提交四項手動資源，觸發五條生產線的既有佇列最佳化。
+  $('trainStockCalculate')?.addEventListener('click',()=>{
+    const status=$('trainStockCalculateStatus');
+    const snapshot=window.__ttLastTrainingVillageSnapshot;
+    const say=message=>{if(status)status.textContent=message;};
+    if(!snapshot){
+      say('請先貼上 Travian 訓練頁面全文，讓系統讀取目前村莊與五條生產線倒數。');
+      return;
+    }
+    if(!snapshot.activeQueue){
+      say('目前尚未選定可計算的村莊；請先在貼上資料的解析結果中選擇本次村莊。');
+      return;
+    }
+    const submitted={};
+    const labels={w:'木材',c:'泥磚',i:'鐵',g:'糧食'};
+    for(const [key,field] of Object.entries(stockInputs)){
+      const raw=String(field?.value??'').trim();
+      const value=Number(raw);
+      if(raw===''||!Number.isSafeInteger(value)||value<0){
+        say('請確認木材、泥磚、鐵、糧食四項都已輸入有效的非負整數。');
+        field?.focus();
+        return;
+      }
+      submitted[key]=value;
+    }
+    if(typeof window.__ttUpdateTrainingQueuePlanner!=='function'){
+      say('產兵計算模組尚未載入；請重新整理頁面後再試。');
+      return;
+    }
+    Object.entries(stockInputs).forEach(([key,field])=>{
+      available[key]=submitted[key];
+      if(field?.dataset)field.dataset.ttManualOverride='true';
+    });
+    try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
+    const plan=window.__ttUpdateTrainingQueuePlanner(snapshot);
+    if(!plan?.ok){
+      say(plan?.reason||'目前資料不足，尚無法產生產兵建議；請檢查村莊訓練資料。');
+      return;
+    }
+    if(!Array.isArray(plan.recommendations)||!plan.recommendations.length){
+      say('已完成分析，但目前沒有可追加的兵量。請檢查排程可用兵種勾選、訓練倒數與資源數量；輸入先予以保留。');
+      return;
+    }
+
+    // 計算結果已寫入佇列建議區，清空本次欄位與裝置暫存，避免誤用舊資源。
+    Object.entries(stockInputs).forEach(([key,field])=>{
+      available[key]=0;
+      if(field){field.value='';if(field.dataset)field.dataset.ttManualOverride='false';}
+    });
+    try{localStorage.removeItem(TRAIN_STOCK_KEY);}catch(e){}
+    const total=plan.recommendations.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+    say('✓ 已依本次手動資源完成計算，共建議訓練 '+total.toLocaleString('zh-TW')+' 隻；結果保留在上方「五條生產線最終訓練建議」，本次資源欄位已清空。');
+    requestAnimationFrame(()=>{
+      const target=$('trainQueueOptimizer')||$('trainQueueOptimizerContent');
+      target?.scrollIntoView({behavior:'smooth',block:'start'});
+    });
   });
   function renderCurrent(data){
     if(!data.length){return "";}
