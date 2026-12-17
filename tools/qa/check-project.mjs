@@ -81,6 +81,11 @@ function checkVersion() {
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
   if (version.version !== 559) fail(`Expected version.json version 559, found ${version.version}`);
+  let packageMeta;
+  try { packageMeta = JSON.parse(read('package.json')); }
+  catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
+  if (packageMeta && packageMeta.version !== '559.0.0') fail(`Expected package.json version 559.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V559');
   if (!String(version.build || '').includes('unified-training-center')) fail('version.json build should identify V559 unified troop training center');
   const html = read('index.html');
   if (!html.includes('content="559"') || !html.includes('V559')) fail('index.html version markers are not consistently set to V558');
