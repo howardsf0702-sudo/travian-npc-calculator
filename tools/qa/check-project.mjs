@@ -80,12 +80,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 554) fail(`Expected version.json version 554, found ${version.version}`);
-  if (!String(version.build || '').includes('oasis-efficiency-ranking-no-species-priority')) fail('version.json build should identify the V553 manual oasis troop input');
+  if (version.version !== 555) fail(`Expected version.json version 555, found ${version.version}`);
+  if (!String(version.build || '').includes('oasis-efficiency-ranking-hide-dispatch-history')) fail('version.json build should identify the V553 manual oasis troop input');
   const html = read('index.html');
-  if (!html.includes('content="554"') || !html.includes('V554')) fail('index.html version markers are not consistently set to V553');
-  if (!html.includes('60-punch-theme-system.css?v=554-oasis-efficiency-ranking')) fail('Main Punch theme CSS cache-buster is not set for V553 manual oasis input');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V554)');
+  if (!html.includes('content="555"') || !html.includes('V555')) fail('index.html version markers are not consistently set to V553');
+  if (!html.includes('60-punch-theme-system.css?v=555-hide-oasis-dispatch-history')) fail('Main Punch theme CSS cache-buster is not set for V553 manual oasis input');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V555)');
 }
 
 function checkJavaScript() {
@@ -447,6 +447,11 @@ function checkThemeAndVersionHooks() {
   else pass('Central theme tokens load before component theme rules');
   if (!exists('assets/images/punch-memorial-tribute.webp')) fail('Punch memorial hero image missing');
   else pass('Punch memorial hero asset present');
+  const theme = read('css/60-punch-theme-system.css');
+  if (theme.includes('html body #oasisPage #oasisTroopInventoryHistory') &&
+      /#oasisTroopInventoryHistory\s*\{\s*display:\s*none\s*!important;\s*\}/.test(theme)) {
+    pass('Oasis per-trip dispatch history is hidden while its underlying inventory state remains intact');
+  } else fail('Oasis per-trip dispatch history should remain visually hidden without removing its state logic');
 }
 
 
@@ -988,7 +993,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V554 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V555 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
