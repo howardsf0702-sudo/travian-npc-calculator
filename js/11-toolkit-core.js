@@ -111,8 +111,24 @@ function applyTrainingUnitMemory(){
   });
 }
 function sortNpcUnitRows(){
-  const rowsBox=$("#units")?.querySelector(".npc-unit-rows");if(!rowsBox)return;
-  [...rowsBox.querySelectorAll(".unitrow")].sort((a,b)=>Number(b.querySelector(".check").checked)-Number(a.querySelector(".check").checked)).forEach(row=>rowsBox.appendChild(row));
+  const root=$("#units");
+  const selectedBox=root?.querySelector(".npc-unit-selected-rows");
+  const otherBox=root?.querySelector(".npc-unit-other-rows");
+  const details=root?.querySelector(".npc-unit-other-details");
+  if(!root||!selectedBox||!otherBox||!details)return;
+  const order=new Map(currentUnits().map((unit,index)=>[unit.k,index]));
+  const rows=[...root.querySelectorAll(".unitrow")].sort((a,b)=>(order.get(a.dataset.k)??999)-(order.get(b.dataset.k)??999));
+  rows.forEach(row=>(row.querySelector(".check")?.checked?selectedBox:otherBox).appendChild(row));
+  const selectedCount=selectedBox.querySelectorAll(".unitrow").length;
+  const otherCount=otherBox.querySelectorAll(".unitrow").length;
+  const selectedLabel=selectedBox.parentElement?.querySelector(".npc-unit-selected-count");
+  const otherLabel=details.querySelector(".npc-unit-other-count");
+  const emptyState=selectedBox.parentElement?.querySelector(".npc-unit-selected-empty");
+  if(selectedLabel)selectedLabel.textContent=String(selectedCount);
+  if(otherLabel)otherLabel.textContent=String(otherCount);
+  if(emptyState)emptyState.hidden=selectedCount>0;
+  if(otherCount===0){details.hidden=true;details.open=false;}
+  else{const wasHidden=details.hidden;details.hidden=false;if(wasHidden)details.open=false;}
 }
 function read(){
   const tribe=$("#tribe")?.value||"germanic";
@@ -129,8 +145,18 @@ function render(){
   const box=$("#units"),tribeSelect=$("#tribe");if(!box||!tribeSelect)return;
   box.innerHTML=`<div class="npc-unit-scroll"><div class="npc-unit-table">
     <div class="npc-unit-header"><span></span><span>兵種</span><span>🪵 木</span><span>🧱 泥</span><span>⚙️ 鐵</span><span>⏱ 秒／隻</span></div>
-    <div class="npc-unit-rows"></div></div></div>`;
-  const rowsBox=box.querySelector(".npc-unit-rows");
+    <div class="npc-unit-selected-label">已勾選常用兵種（<b class="npc-unit-selected-count">0</b>）</div>
+    <div class="npc-unit-rows npc-unit-selected-rows"></div>
+    <div class="npc-unit-selected-empty" hidden>目前沒有勾選兵種，請展開「其他兵種」選擇。</div>
+    <details class="npc-unit-other-details">
+      <summary class="npc-unit-other-summary">
+        <span class="npc-unit-other-title">其他兵種</span>
+        <span class="npc-unit-other-count-wrap"><b class="npc-unit-other-count">0</b> 種未勾選</span>
+      </summary>
+      <div class="npc-unit-rows npc-unit-other-rows"></div>
+    </details>
+  </div></div>`;
+  const rowsBox=box.querySelector(".npc-unit-selected-rows");
   currentUnits().forEach(unit=>{
     const row=document.createElement("div");row.className="unitrow"+(unit.f?" fixed":"");row.dataset.k=unit.k;
     row.innerHTML=`<input class="check" type="checkbox" aria-label="將${escHtml(unit.n)}納入排程">
@@ -141,11 +167,14 @@ function render(){
       <input class="t" type="number" value="${unit.t}" min="0.1" step="0.1" title="訓練秒數／隻">`;
     rowsBox.appendChild(row);
     row.querySelector(".check").addEventListener("change",()=>{
-      sortNpcUnitRows();if($("#rememberNpcUnits")?.checked)saveTrainingUnitMemory();refreshTrainingQueuePlan();
+      sortNpcUnitRows();
+      if($("#rememberNpcUnits")?.checked)saveTrainingUnitMemory();
+      refreshTrainingQueuePlan();
     });
     row.querySelectorAll(".name,.w,.c,.i,.t").forEach(input=>input.addEventListener("change",refreshTrainingQueuePlan));
   });
-  applyTrainingUnitMemory();sortNpcUnitRows();
+  applyTrainingUnitMemory();
+  sortNpcUnitRows();
 }
 try{const saved=localStorage.getItem("travian_tribe");if(saved&&TRIBES[saved]&&$("#tribe"))$("#tribe").value=saved;}catch(e){}
 $("#npcSelectAll")?.addEventListener("click",()=>{
