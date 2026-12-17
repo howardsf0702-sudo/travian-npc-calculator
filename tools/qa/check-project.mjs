@@ -964,10 +964,20 @@ function checkTrainingQueueOptimizer() {
 
     if (!plan.recommendations.some(item => item.buildingId === 'greatBarracks' && item.quantity > 0) ||
         !plan.recommendations.some(item => item.buildingId === 'greatStable' && item.quantity > 0) ||
+        !plan.recommendations.some(item => item.buildingId === 'barracks' && item.quantity > 0) ||
         !plan.recommendations.some(item => item.buildingId === 'stable' && item.quantity > 0) ||
         !plan.recommendations.some(item => item.buildingId === 'workshop' && item.quantity > 0)) {
-      fail('With ample resources, optimizer should produce building-specific troop quantity recommendations');
-    } else pass('Optimizer creates troop quantities for each compatible production line');
+      fail('With ample resources, optimizer should produce final troop quantities for all five selected production lines');
+    } else pass('Optimizer creates final troop quantities across all five compatible production lines');
+
+    if (!plan.lines.every(line => line.phaseTwoQuantity > 0) ||
+        !plan.lines.every(line => line.quantity === line.phaseOneQuantity + line.phaseTwoQuantity)) {
+      fail('Stage 2 should distribute leftover resources to every eligible line and show the combined final quantity');
+    } else pass('Stage 2 synchronously distributes leftover resources and returns combined final quantities');
+
+    if (!plan.lines.find(line => line.id === 'barracks')?.phaseTwoQuantity) {
+      fail('The original longest queue should also receive Stage 2 training when resources remain');
+    } else pass('The original longest queue also receives Stage 2 resources');
 
     const usedWithinBudget = ['w','c','i','g'].every(key => plan.used[key] <= plan.resources[key] && plan.remaining[key] >= 0);
     if (!usedWithinBudget) fail('Training plan must not exceed any of the four active-village resource stocks');
@@ -993,19 +1003,21 @@ function checkTrainingQueueOptimizer() {
     } else pass('NPC unit variants map to Great Barracks, Great Stable, Barracks, Stable and Workshop');
 
     const allIdle = {
-      villageData: { village: 'Idle', stocks: { wood: 1000, clay: 1000, iron: 1000, crop: 1000 } },
+      villageData: { village: 'Idle', stocks: { wood: 1000000, clay: 1000000, iron: 1000000, crop: 1000000 } },
       activeQueue: { village: 'Idle', cells: ['-','-','-','-','-','99:00:00'] }
     };
-    const noBaseline = build(allIdle, candidates);
-    if (noBaseline.ok || !String(noBaseline.reason).includes('沒有正在訓練')) {
-      fail('When all five troop-production queues are idle, planner should ask for an existing queue baseline');
-    } else pass('Optimizer reports when no non-hospital queue exists to balance');
+    const idlePlan = build(allIdle, candidates);
+    if (!idlePlan.ok || idlePlan.referenceTime !== 0 || idlePlan.recommendations.length !== 5 ||
+        !idlePlan.lines.every(line => line.phaseTwoQuantity > 0) ||
+        idlePlan.finalSpread > Math.max(...candidates.map(unit => unit.time))) {
+      fail('When all five queues are idle, Stage 2 should start all selected lines with synchronized final times');
+    } else pass('Optimizer can start five idle production lines with synchronized final quantities');
   } catch (error) {
     fail('Training queue optimizer regression test failed: ' + error.message);
   }
 }
 
-console.log('\nTravian Toolkit — V557 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V558 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
