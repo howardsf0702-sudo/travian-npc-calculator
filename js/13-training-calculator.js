@@ -216,8 +216,9 @@
   }catch(e){}
   Object.entries(stockInputs).forEach(([k,el])=>{
     if(!el)return;
-    el.value=String(available[k]||0);
+    el.value=available[k] > 0 ? String(available[k]) : '';
     el.addEventListener('input',()=>{
+      if(el.dataset)el.dataset.ttManualOverride='true';
       available[k]=Math.max(0,Math.floor(Number(el.value)||0));
       try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
       if(readRows().length)renderHistory(readRows());
@@ -227,7 +228,7 @@
     });
   });
   $('trainStockClear')?.addEventListener('click',()=>{
-    Object.entries(stockInputs).forEach(([k,el])=>{available[k]=0;if(el)el.value='0';});
+    Object.entries(stockInputs).forEach(([k,el])=>{available[k]=0;if(el){el.value='';if(el.dataset)el.dataset.ttManualOverride='true';}});
     try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
     if(readRows().length)renderHistory(readRows());
     if(window.__ttLastTrainingVillageSnapshot && typeof window.__ttUpdateTrainingQueuePlanner === 'function') {
@@ -399,7 +400,7 @@
     // 避免下一次計算誤用上一輪的村莊庫存數字。
     Object.entries(stockInputs).forEach(([k,el])=>{
       available[k]=0;
-      if(el)el.value='';
+      if(el){el.value='';if(el.dataset)el.dataset.ttManualOverride='false';}
     });
     try{localStorage.removeItem(TRAIN_STOCK_KEY);}catch(e){}
 
@@ -424,7 +425,7 @@
       // 只更新本次排程使用的四種資源；訓練糧食仍獨立保留。
       if(!Object.prototype.hasOwnProperty.call(nextStock,k))return;
       available[k]=Math.max(0,Math.floor(Number(nextStock[k])||0));
-      if(el)el.value=String(available[k]);
+      if(el){el.value=String(available[k]);if(el.dataset)el.dataset.ttManualOverride='false';}
     });
     try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
 

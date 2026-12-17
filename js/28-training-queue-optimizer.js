@@ -109,8 +109,11 @@
     const resources = Object.fromEntries(RESOURCE_KEYS.map(key => {
       const imported = sourceStocks[key];
       const manual = stockFields[key]?.value;
-      const value = imported != null && Number.isFinite(Number(imported))
-        ? Number(imported) : Number(manual);
+      const manualOverride = stockFields[key]?.dataset?.ttManualOverride === 'true';
+      const value = manualOverride
+        ? Number(manual)
+        : imported != null && Number.isFinite(Number(imported))
+          ? Number(imported) : Number(manual);
       return [key, value];
     }));
     const missingResources = RESOURCE_KEYS.filter(key => !Number.isFinite(resources[key]) || resources[key] < 0);

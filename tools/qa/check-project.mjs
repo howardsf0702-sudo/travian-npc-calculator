@@ -89,7 +89,7 @@ function checkVersion() {
   if (!String(version.build || '').includes('training-unit-fold-and-attack-punch')) fail('version.json build should identify V561 unit folding and mobile Punch attack rows');
   const html = read('index.html');
   if (!html.includes('content="561"') || !html.includes('V561')) fail('index.html version markers are not consistently set to V558');
-  if (!html.includes('60-punch-theme-system.css?v=20261217-punchi-memorial')) fail('Main Punch theme CSS cache-buster is not set for the PUNCHI memorial banner');
+  if (!html.includes('60-punch-theme-system.css?v=20261218-punchi-mobile-stock-entry')) fail('Main Punch theme CSS cache-buster is not set for the PUNCHI memorial banner');
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
@@ -963,6 +963,8 @@ function checkTrainingVillageImport() {
 function checkTrainingImportPunchUx() {
   const html = read('index.html');
   const importer = read('js/27-training-village-import.js');
+  const trainingCalc = read('js/13-training-calculator.js');
+  const optimizer = read('js/28-training-queue-optimizer.js');
   const core = read('js/11-toolkit-core.js');
   const oasisUi = read('js/11d-oasis-ui.js');
   const theme = read('css/60-punch-theme-system.css');
@@ -979,6 +981,20 @@ function checkTrainingImportPunchUx() {
 
   if (importer.includes("input.addEventListener('paste', () => setTimeout(runImport, 0))") && importer.includes("input.value = '';") && importer.includes('貼上文字已自動清空')) pass('Training village importer auto-parses paste and clears source text only after success');
   else fail('Training village importer must auto-parse native paste and clear source text after success');
+
+  const mobileStockPanel = html.includes('手機版手動輸入資源') &&
+    html.includes('桌機版自動採用貼上資料解析結果') &&
+    theme.includes(`html body #trainingPage #trainStockPanel {\n  display:none !important;\n}`) &&
+    theme.includes('@media (max-width:680px)') &&
+    theme.includes(`html body #trainingPage #trainStockPanel {\n    display:block !important;\n  }`);
+  if (mobileStockPanel) pass('Manual training stock inputs are shown only on mobile while desktop stays parser-driven');
+  else fail('Manual training stock panel must be mobile-only and preserve desktop automatic parsing');
+
+  const manualStockPriority = trainingCalc.includes("el.dataset.ttManualOverride='true'") &&
+    importer.includes("field.dataset.ttManualOverride = 'false'") &&
+    optimizer.includes("stockFields[key]?.dataset?.ttManualOverride === 'true'");
+  if (manualStockPriority) pass('Manually edited training stock overrides parsed stock; parser updates clear the override flag');
+  else fail('Training stock source priority must recognize manual mobile edits and reset on parser sync');
 
   const oddPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
     theme.includes('background:var(--tt-theme-page-row-a);') &&
@@ -1067,6 +1083,19 @@ function checkTrainingQueueOptimizer() {
     if (plan.lines.map(line => line.id).join('|') !== expectedIds.join('|')) {
       fail('Training queue optimizer maps the first five columns to the five production buildings');
     } else pass('Training queue optimizer maps all five production columns in the defined order');
+
+    const manualStockValues = { w: 1234, c: 2345, i: 3456, g: 4567 };
+    const stockInputIds = { w: 'trainStockWood', c: 'trainStockClay', i: 'trainStockIron', g: 'trainStockCrop' };
+    Object.entries(manualStockValues).forEach(([key, value]) => {
+      const field = elements.get(stockInputIds[key]);
+      field.value = String(value);
+      field.dataset.ttManualOverride = 'true';
+    });
+    const manualStockPlan = build(sampleSnapshot, candidates);
+    if (!manualStockPlan.ok || Object.entries(manualStockValues).some(([key, value]) => manualStockPlan.resources[key] !== value)) {
+      fail('Manually edited phone stock values should override the values parsed from the pasted page');
+    } else pass('Manual phone stock values override parsed resources in the queue optimizer');
+    Object.values(stockInputIds).forEach(id => { elements.get(id).dataset.ttManualOverride = 'false'; });
 
     const greatBarracks = plan.lines.find(line => line.id === 'greatBarracks');
     const greatStable = plan.lines.find(line => line.id === 'greatStable');
