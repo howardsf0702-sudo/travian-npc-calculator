@@ -157,6 +157,7 @@
       field.value = String(value);
       field.dispatchEvent(new Event('input', { bubbles: true }));
       field.dispatchEvent(new Event('change', { bubbles: true }));
+      if (field.dataset) field.dataset.ttManualOverride = 'false';
       applied.push(labels[key]);
     }
     return applied;
