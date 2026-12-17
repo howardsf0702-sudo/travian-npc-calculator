@@ -4492,3 +4492,113 @@ html body #npcPage .resource-center-switch,
 html body #npcPage .resource-mode-btn {
   display: none !important;
 }
+
+
+/* V561 — Selected troop units stay visible; unchecked unit variants live in a compact details disclosure. */
+html body:not(.light-mode) #npcPage .npc-unit-selected-label {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:9px 0 7px;
+  color:var(--tt-theme-accent-bright);
+  font-size:11px;
+  font-weight:900;
+}
+html body:not(.light-mode) #npcPage .npc-unit-selected-count {
+  color:var(--tt-theme-brand-text);
+  font-variant-numeric:tabular-nums;
+}
+html body:not(.light-mode) #npcPage .npc-unit-selected-empty {
+  margin:8px 0;
+  padding:10px 12px;
+  color:var(--tt-theme-muted);
+  background:var(--tt-theme-inset);
+  border:1px dashed var(--tt-theme-border);
+  border-radius:9px;
+  font-size:11px;
+}
+html body:not(.light-mode) #npcPage .npc-unit-other-details {
+  margin-top:8px;
+  overflow:hidden;
+  color:var(--tt-theme-text);
+  background:linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-inset));
+  border:1px solid var(--tt-theme-border);
+  border-radius:10px;
+}
+html body:not(.light-mode) #npcPage .npc-unit-other-summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:38px;
+  padding:8px 11px;
+  color:var(--tt-theme-accent-bright);
+  background:linear-gradient(180deg,var(--tt-theme-ui-button-secondary),var(--tt-theme-ui-button-secondary-deep));
+  cursor:pointer;
+  list-style:none;
+  font-size:11px;
+  font-weight:900;
+}
+html body:not(.light-mode) #npcPage .npc-unit-other-summary::-webkit-details-marker { display:none; }
+html body:not(.light-mode) #npcPage .npc-unit-other-summary::before {
+  content:"▸";
+  margin-right:1px;
+  color:var(--tt-theme-punch-orange);
+  font-size:14px;
+}
+html body:not(.light-mode) #npcPage .npc-unit-other-details[open] > .npc-unit-other-summary::before { content:"▾"; }
+html body:not(.light-mode) #npcPage .npc-unit-other-title { flex:1; }
+html body:not(.light-mode) #npcPage .npc-unit-other-count-wrap {
+  color:var(--tt-theme-muted);
+  font-size:10px;
+  font-weight:750;
+  white-space:nowrap;
+}
+html body:not(.light-mode) #npcPage .npc-unit-other-count {
+  color:var(--tt-theme-brand-text);
+  font-variant-numeric:tabular-nums;
+}
+html body:not(.light-mode) #npcPage .npc-unit-other-rows {
+  padding:8px;
+  border-top:1px solid var(--tt-theme-border-soft);
+}
+
+/* V561 — Mobile attack task cards use Punch walnut rows and copper separators, not legacy navy zebra fills. */
+@media (max-width:760px) {
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(odd),
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:nth-child(odd),
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:nth-child(odd) {
+    color:var(--punch-text) !important;
+    background:linear-gradient(145deg,var(--tt-raw-color-3a291f) 0%,#261b14 100%) !important;
+    background-color:#261b14 !important;
+    border-color:var(--punch-line) !important;
+    border-left-color:var(--punch-orange) !important;
+  }
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(even),
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:nth-child(even),
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:nth-child(even) {
+    color:var(--punch-text) !important;
+    background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%) !important;
+    background-color:#1d1510 !important;
+    border-color:var(--punch-line) !important;
+    border-left-color:var(--punch-orange) !important;
+  }
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr > td,
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr > td,
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr > td {
+    color:var(--punch-text) !important;
+    background:transparent !important;
+    background-color:transparent !important;
+    border-color:rgba(210,157,111,.24) !important;
+  }
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr > td::before,
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr > td::before,
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr > td::before {
+    color:var(--punch-muted) !important;
+  }
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr > td.attack-row-number,
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr > td.attack-row-number,
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr > td.attack-row-number {
+    color:var(--punch-gold) !important;
+  }
+}
