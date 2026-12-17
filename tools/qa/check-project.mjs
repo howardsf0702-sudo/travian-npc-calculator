@@ -80,12 +80,18 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 556) fail(`Expected version.json version 556, found ${version.version}`);
-  if (!String(version.build || '').includes('training-queue-punch-rows')) fail('version.json build should identify the V553 manual oasis troop input');
+  if (version.version !== 557) fail(`Expected version.json version 557, found ${version.version}`);
+  if (!String(version.build || '').includes('oasis-inventory-reposition')) fail('version.json build should identify V557 oasis inventory repositioning');
   const html = read('index.html');
-  if (!html.includes('content="556"') || !html.includes('V556')) fail('index.html version markers are not consistently set to V553');
-  if (!html.includes('60-punch-theme-system.css?v=556-training-queue-punch-rows')) fail('Main Punch theme CSS cache-buster is not set for V553 manual oasis input');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V556)');
+  if (!html.includes('content="557"') || !html.includes('V557')) fail('index.html version markers are not consistently set to V557');
+  if (!html.includes('60-punch-theme-system.css?v=557-oasis-inventory-reposition')) fail('Main Punch theme CSS cache-buster is not set for V557 oasis inventory repositioning');
+  const oasisResultEnd = html.indexOf('</div>\n<section class="oasis-inventory-panel"');
+  const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
+  const oasisResultPos = html.indexOf('id="oasisTopResult"');
+  if (oasisInventoryPos > oasisResultPos && oasisResultEnd >= 0 && oasisInventoryPos > oasisResultEnd) {
+    pass('Oasis troop inventory panel is positioned below calculator and recommendation/dispatch results');
+  } else fail('Oasis troop inventory panel must remain below calculator results and dispatch controls');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V557)');
 }
 
 function checkJavaScript() {
@@ -999,7 +1005,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V556 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V557 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
