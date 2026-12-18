@@ -47,7 +47,7 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 
 | Metric | V569 main baseline | V570 audit branch |
 |---|---:|---:|
-| CSS declarations | 13,201 | 13,074 |
+| CSS declarations | 13,210 | 13,074 |
 | !important | 6,626 | 6,595 |
 | Scattered HEX literals | 2,795 | 2,775 |
 | Central token HEX | 364 | 364 |
