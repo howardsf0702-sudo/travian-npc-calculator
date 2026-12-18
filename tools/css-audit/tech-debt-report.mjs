@@ -32,6 +32,16 @@ let totalHexTokens = 0;
 let totalMedia = 0;
 let maxSpecificity = { a: 0, b: 0, c: 0, selector: null, file: null, line: null };
 
+// Per-file ceilings keep the V570 responsive/surface layer from regrowing
+// priority and scattered-color debt measured after the safe cleanup pass.
+const fileDebtBudgets = {
+  'css/30-responsive-and-surface-overrides.css': {
+    important: 2380,
+    hexLiterals: 1113,
+    baseline: 'V570 responsive/surface cleanup'
+  }
+};
+
 function increment(map, key, amount = 1) {
   map.set(key, (map.get(key) || 0) + amount);
 }
@@ -142,6 +152,7 @@ for (const relative of cssFiles) {
   totalImportant += important;
   if (relative === 'css/50-theme-tokens.css') totalHexTokens += hex;
   else totalHexScattered += hex;
+  const debtBudget = fileDebtBudgets[relative] || null;
   files.push({
     file: relative,
     lines: source.split('\n').length,
@@ -151,7 +162,8 @@ for (const relative of cssFiles) {
     important,
     hexLiterals: hex,
     rawColorTokenReferences: rawRefs.length,
-    mediaQueries: fileMedia
+    mediaQueries: fileMedia,
+    debtBudget
   });
 }
 
@@ -177,9 +189,24 @@ const fileTotals = files.reduce((sum, file) => ({
   declarations: sum.declarations + file.declarations
 }), { lines: 0, bytes: 0, rules: 0, declarations: 0 });
 
+const fileDebtBudgetViolations = files.filter(file => file.debtBudget && (
+  file.important > file.debtBudget.important ||
+  file.hexLiterals > file.debtBudget.hexLiterals
+));
+
 const report = {
   basis: 'V569 main baseline; run from repository root',
   files,
+  fileDebtBudgets: files.filter(file => file.debtBudget).map(file => ({
+    file: file.file,
+    baseline: file.debtBudget.baseline,
+    important: file.important,
+    maxImportant: file.debtBudget.important,
+    hexLiterals: file.hexLiterals,
+    maxHexLiterals: file.debtBudget.hexLiterals,
+    withinBudget: file.important <= file.debtBudget.important &&
+      file.hexLiterals <= file.debtBudget.hexLiterals
+  })),
   totals: {
     files: files.length,
     ...fileTotals,
@@ -234,12 +261,23 @@ if (process.argv.includes('--json')) {
   for (const file of files) {
     console.log('  ' + file.file + ': ' + file.important + ' important, ' +
       file.hexLiterals + ' HEX, ' + file.declarations + ' declarations');
+    if (file.debtBudget) {
+      console.log('    V570 no-regression budget: !important <= ' +
+        file.debtBudget.important + ', HEX <= ' + file.debtBudget.hexLiterals);
+    }
   }
 }
 if (checkMode && (duplicateRuleCandidates.length || exactGroups.length)) {
   console.error('CSS exact duplicate declaration gate failed: ' +
     duplicateRuleCandidates.length + ' same-rule repeats and ' +
     exactGroups.length + ' exact selector/context duplicate groups remain.');
+  process.exitCode = 1;
+}
+if (checkMode && fileDebtBudgetViolations.length) {
+  console.error('CSS file debt budget failed: ' + fileDebtBudgetViolations.map(file =>
+    file.file + ' (!important ' + file.important + '/' + file.debtBudget.important +
+    ', HEX ' + file.hexLiterals + '/' + file.debtBudget.hexLiterals + ')'
+  ).join('; '));
   process.exitCode = 1;
 }
 if (rawUnused.length || rawUndefined.length) {
