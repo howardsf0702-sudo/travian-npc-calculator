@@ -7,7 +7,7 @@ Theme constraint: preserve the current Punch visual baseline. No theme redesign 
 
 ## Executive summary
 
-The V570 audit branch now reports **6,526 !important declarations**, down from the V569 baseline of 6,626; **2,722 scattered HEX literals**, down from 2,795 outside the central token stylesheet, and **358 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **275 transitional --tt-raw-color-* aliases**, referenced **1,395 times**, down from 1,452 by the six other CSS files.
+The V570 audit branch now reports **6,526 !important declarations**, down from the V569 baseline of 6,626; **2,722 scattered HEX literals**, down from 2,795 outside the central token stylesheet, and **364 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **281 transitional --tt-raw-color-* aliases**, referenced **1,395 times**, down from 1,452 by the six other CSS files.
 
 The largest !important concentrations are the responsive/surface layer, the latest feature overrides, and the Punch theme system. These files account for most of the remaining priority flags; cleanup must therefore be selector- and state-specific rather than a global search-and-replace.
 
@@ -56,18 +56,18 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 - Removed **135 declarations** from `css/40-latest-feature-overrides.css` after proving that each had a later declaration with the exact same full selector list, identical at-rule context, and same property, at equal or higher importance. This includes 48 declarations superseded later in file 40, 32 superseded by file 50, and 55 superseded by the final Punch system in file 60.
 - Removed **25 now-empty CSS rules** after their declarations were removed.
 - Reduced file 40 from **1,335 to 1,266 `!important` declarations** and from **473 to 421 HEX literals**. This pass removes 69 priority flags and 52 scattered HEX literals.
-- The removed declarations contained 35 references to transitional raw-color aliases. Six aliases became unused and were removed from the central token file only after confirming no remaining CSS, JavaScript, or HTML consumers.
+- The removed declarations contained 35 references to transitional raw-color aliases. Six aliases still have active legacy references in file 30, so their central definitions were retained. All 281 aliases remain available and referenced; this avoids introducing undefined CSS variables in the responsive layer.
 - Added a CI no-regression budget for file 40: at most **1,266 `!important` declarations** and **421 scattered HEX literals**. The technical-debt gate now protects both file 30 and file 40.
-- Updated project totals: **12,933 CSS declarations**, **6,526 `!important` declarations**, **2,722 scattered HEX literals**, **358 central-token HEX literals**, and **1,395 raw-color token references**. All remaining raw-color aliases are referenced; no undefined aliases remain.
+- Updated project totals: **12,933 CSS declarations**, **6,526 `!important` declarations**, **2,722 scattered HEX literals**, **364 central-token HEX literals**, and **1,395 raw-color token references**. All remaining raw-color aliases are referenced; no undefined aliases remain.
 
 ## V570 measured results
 
 | Metric | V569 main baseline | V570 audit branch |
 |---|---:|---:|
-| CSS declarations | 13,210 | 12,933 |
+| CSS declarations | 13,210 | 12,939 |
 | !important | 6,626 | 6,526 |
 | Scattered HEX literals | 2,795 | 2,722 |
-| Central token HEX | 364 | 358 |
+| Central token HEX | 364 | 364 |
 | Raw-color token references | 1,452 | 1,395 |
 | Exact duplicate selector/context groups | 117 | 0 |
 
