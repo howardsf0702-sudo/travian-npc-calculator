@@ -80,19 +80,35 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 567) fail(`Expected version.json version 567, found ${version.version}`);
+  if (version.version !== 568) fail(`Expected version.json version 568, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '567.0.0') fail(`Expected package.json version 567.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V567');
-  if (!String(version.build || '').includes('attack-single-task-delete-and-auto-paste-parse')) fail('version.json build should identify V567 attack task management');
+  if (packageMeta && packageMeta.version !== '568.0.0') fail(`Expected package.json version 568.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V568');
+  if (!String(version.build || '').includes('exclude-training-queue-from-legacy-green-zebra-rows')) fail('version.json build should identify V568 Punch training queue row-surface fix');
   const html = read('index.html');
-  if (!html.includes('content="567"') || !html.includes('V567')) fail('index.html version markers are not consistently set to V567');
-  if (!html.includes('60-punch-theme-system.css?v=567-attack-task-actions') ||
+  if (!html.includes('content="568"') || !html.includes('V568')) fail('index.html version markers are not consistently set to V568');
+  const legacyRowTheme = read('css/10-theme-and-oasis.css');
+  if (!html.includes('10-theme-and-oasis.css?v=568-training-queue-row-exclusion') ||
+      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') ||
+      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even)') ||
+      legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(odd)') ||
+      legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
+    fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
+  } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
+  if (!html.includes('60-punch-theme-system.css?v=568-training-queue-opaque-punch') ||
       !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=567-attack-task-actions')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=568-training-queue-opaque-punch')) fail('Punch token and theme CSS cache-busters must match their current versions');
+  const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
+  if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
+      !trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') ||
+      !trainingQueuePunchCss.includes('background-color:var(--tt-theme-page-panel-raised)') ||
+      !trainingQueuePunchCss.includes('background-color:var(--tt-theme-page-panel);') ||
+      trainingQueuePunchCss.slice(trainingQueuePunchCss.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
+    fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
+  } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
   if (!html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('Attack timer script cache-buster must match V567');
   const attackTimer = read('js/17-attack-timer.js');
   const attackTaskDelete = attackTimer.includes('class="secondary attack-delete-row-btn"') &&
@@ -112,7 +128,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=565-punch-panel-scope"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=568-training-queue-cell-exclusions"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -1037,17 +1053,25 @@ function checkTrainingImportPunchUx() {
   if (manualStockCalculate) pass('Mobile resource submit validates all four values, runs the existing queue optimizer and clears stock only after a troop plan is produced');
   else fail('Mobile manual stock calculate button must validate, calculate with the existing optimizer and safely clear successful submissions');
 
-  const oddPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
-    theme.includes('background:var(--tt-theme-page-row-a);') &&
-    theme.includes('background-color:var(--tt-theme-page-row-a);');
-  const evenPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(even) > td') &&
-    theme.includes('background:var(--tt-theme-page-row-b);') &&
-    theme.includes('background-color:var(--tt-theme-page-row-b);');
-  const hoverPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:hover > td') &&
-    theme.includes('background:var(--tt-theme-page-selected);') &&
-    theme.includes('background-color:var(--tt-theme-page-selected);');
-  if (globalCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even) td') && oddPunchRows && evenPunchRows && hoverPunchRows) pass('Legacy global blue table overrides explicitly exclude the Punch training queue, preserving its warm row tokens');
-  else fail('Training queue optimizer rows must force Punch warm tokens above legacy !important table skins');
+  const queuePunchStyle = theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
+    theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
+    theme.includes('background-color:var(--tt-theme-page-panel-raised)') &&
+    theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') &&
+    theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel),var(--tt-theme-page-inset))') &&
+    theme.includes('background-color:var(--tt-theme-page-panel)') &&
+    theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:hover > td') &&
+    theme.includes('background-color:var(--tt-theme-page-selected)');
+  const legacyGreenTableCss = read('css/10-theme-and-oasis.css');
+  const legacyCellSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
+  const legacyCellFillsExcluded = legacyCellSurfaceCss.includes('.tool-page table:not(.train-queue-optimizer-table) td') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table) td{background:var(--tt-raw-color-22211f)!important') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table) tr:nth-child(even) td') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table) tr:hover td');
+  if (legacyCellFillsExcluded &&
+      legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') &&
+      legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even)') && queuePunchStyle) {
+    pass('Legacy green zebra rows and !important table-cell fills exclude the training queue; one direct owner applies opaque warm Punch odd/even cells and hover state');
+  } else fail('Training queue must be excluded from legacy green rows and legacy !important cell fills in css/10 and css/30, and use its single opaque Punch row-style owner');
 
   const buildingLevelSettingsUi = html.includes('id="trainBuildingLevelPanel"') &&
     !/id="trainLevel_(?:greatBarracks|greatStable|barracks|stable|workshop)"[^>]*disabled/.test(html) &&
@@ -1080,17 +1104,15 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=565-punch-panel-scope') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=568-training-queue-cell-exclusions') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
     theme.includes('#npcPage #trainingUnitSelector .unitrow:has(.check:checked)') &&
     theme.includes('background:linear-gradient(105deg,var(--tt-theme-page-selected),var(--tt-theme-page-panel-raised))') &&
-    theme.includes('#npcPage #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table td.train-queue-optimizer-qty') &&
-    theme.includes('background-color:var(--tt-theme-page-selected)') &&
     !theme.slice(theme.indexOf('/* V565 — the building-level panel')).includes('!important');
-  if (trainingWarmSurfaces) pass('V565 excludes the training panel from the legacy forest-green wildcard and applies the warm Punch surface directly by ID; selected troops and computed quantities remain warm');
-  else fail('The legacy forest-green wildcard must exclude the training panel; its direct ID style, selected troop rows and computed quantities must use warm Punch tokens');
+  if (trainingWarmSurfaces) pass('V565 excludes the building-level panel from the legacy forest-green wildcard and applies the warm Punch surface directly by ID; selected troop rows remain warm');
+  else fail('The legacy forest-green wildcard must exclude the building-level panel; its direct ID style and selected troop rows must use warm Punch tokens');
 
   const oasisCalcButtonHidden = html.includes('<div class="oasis-top-actions" hidden>') &&
     html.includes('id="oasisCalcTop"') &&

@@ -2488,7 +2488,7 @@ body:not(.light-mode) .tool-page th {
   color:#e2c6b9 !important;
   border-color:rgba(133,79,78,.42) !important;
 }
-body:not(.light-mode) .tool-page td {
+body:not(.light-mode) .tool-page table:not(.train-queue-optimizer-table) td {
   background:transparent !important;
   color:#e6ded9 !important;
   border-color:rgba(133,79,78,.25) !important;
@@ -3230,7 +3230,7 @@ body:not(.light-mode) textarea,body:not(.light-mode) select{
 }
 body:not(.light-mode) input[type=checkbox],body:not(.light-mode) input[type=radio]{accent-color:var(--tt-raw-color-c9a66b)!important}
 body:not(.light-mode) table th{background:var(--tt-raw-color-302d28)!important;color:var(--tt-raw-color-e8d1a0)!important}
-body:not(.light-mode) table td{background:var(--tt-raw-color-22211f)!important;color:var(--tt-raw-color-f3ebdd)!important;border-color:rgba(201,166,107,.18)!important}
+body:not(.light-mode) table:not(.train-queue-optimizer-table) td{background:var(--tt-raw-color-22211f)!important;color:var(--tt-raw-color-f3ebdd)!important;border-color:rgba(201,166,107,.18)!important}
 body:not(.light-mode) a{color:#E0C38D!important}
 body:not(.light-mode) .muted,body:not(.light-mode) .small,body:not(.light-mode) .pp-muted{color:var(--tt-raw-color-b9afa1)!important}
 
@@ -3353,7 +3353,7 @@ html body:not(.light-mode) #playerProfilePage textarea,html body:not(.light-mode
 }
 html body:not(.light-mode) input[type=checkbox],html body:not(.light-mode) input[type=radio]{accent-color:var(--tt-raw-color-c9a66b)!important}
 html body:not(.light-mode) table th{background:var(--tt-raw-color-302d28);color:var(--tt-raw-color-e8d1a0)}
-html body:not(.light-mode) table td{background:var(--tt-raw-color-22211f)!important;color:var(--tt-raw-color-f3ebdd);border-color:rgba(201,166,107,.2)}
+html body:not(.light-mode) table:not(.train-queue-optimizer-table) td{background:var(--tt-raw-color-22211f)!important;color:var(--tt-raw-color-f3ebdd);border-color:rgba(201,166,107,.2)}
 html body:not(.light-mode) a{color:#E0C38D!important}
 html body:not(.light-mode) .enemy-alert.red{background:var(--tt-raw-color-302d28)!important;color:var(--tt-raw-color-e8d1a0)!important;border-color:var(--tt-raw-color-806b49)!important}
 
@@ -3703,8 +3703,8 @@ html,body{background-color:var(--tt-theme-bg-deep)!important;color:var(--elven-t
 table{border-color:var(--tt-raw-color-496653)!important}
 th{background:#263a2d!important;color:var(--tt-raw-color-e0c98f)!important;border-bottom:1px solid #6d805e!important}
 td{border-top-color:#344b3d!important;color:#e6e3d8!important}
-tr:nth-child(even) td{background:rgba(77,112,80,.10)!important}
-tr:hover td{background:rgba(91,133,91,.18)!important}
+table:not(.train-queue-optimizer-table) tr:nth-child(even) td{background:rgba(77,112,80,.10)!important}
+table:not(.train-queue-optimizer-table) tr:hover td{background:rgba(91,133,91,.18)!important}
 /* Player dossier and village list */
 .player-profile-hero{background:radial-gradient(ellipse at 88% 0%,rgba(105,145,91,.18),transparent 48%),linear-gradient(145deg,#1d3025,#122019 65%,#1a2a20)!important;border:1px solid #71866a!important;color:var(--tt-raw-color-eee9dc)!important}
 .player-profile-pop{border-top-color:var(--tt-raw-color-496653)!important}

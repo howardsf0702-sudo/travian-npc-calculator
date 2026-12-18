@@ -1,5 +1,5 @@
 {
-  "version": 567,
-  "build": "attack-single-task-delete-and-auto-paste-parse",
+  "version": 568,
+  "build": "exclude-training-queue-from-legacy-green-zebra-rows",
   "releasedAt": "2026-12-18"
 }
