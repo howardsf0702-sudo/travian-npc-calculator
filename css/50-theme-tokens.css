@@ -645,7 +645,7 @@
 }
 
 html body:not(.light-mode) {
-  color: var(--tt-theme-text) !important;
+  
   background:
     radial-gradient(ellipse at 50% -12%, rgba(201, 173, 112, .10), transparent 48%),
     linear-gradient(180deg, var(--tt-theme-bg) 0%, var(--tt-theme-bg-deep) 100%) !important;
@@ -719,7 +719,7 @@ html body:not(.light-mode) input[type="button"],
 html body:not(.light-mode) input[type="submit"],
 html body:not(.light-mode) .btn,
 html body:not(.light-mode) [role="button"] {
-  color: var(--tt-theme-text) !important;
+  
   border-color: var(--tt-theme-border-strong) !important;
   background: linear-gradient(180deg, #3a3630 0%, #24211c 100%) !important;
   box-shadow: inset 0 1px rgba(255,255,255,.10), 0 4px 12px rgba(0,0,0,.24) !important;

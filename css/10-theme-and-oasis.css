@@ -32,13 +32,13 @@ html body:not(.light-mode) .oasis-result-card{background:linear-gradient(145deg,
 :root{
  --elf-bg:#101a17; --elf-bg-deep:#0b1411; --elf-panel:#1b2923; --elf-panel-2:#202f28;
  --elf-panel-soft:#26372e; --elf-gold:#c8aa70; --elf-gold-bright:#ead5a0;
- --elf-mithril:#9eaaa5; --elf-mithril-soft:#64736d; --elf-text:var(--tt-raw-color-eee9dc);
+ --elf-mithril:#9eaaa5; --elf-mithril-soft:#64736d; 
  --elf-muted:#b7b6a8; --elf-green:#39775c; --elf-green-bright:var(--tt-raw-color-72b895);
  --elf-red:#713d43; --elf-red-bright:#a96b70;
 }
 html body:not(.light-mode){
  background-color:var(--elf-bg)!important;
- color:var(--elf-text);
+ 
 }
 html body:not(.light-mode) #app,
 html body:not(.light-mode) main,
@@ -261,7 +261,7 @@ html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send
   filter:brightness(1.09)!important;
 }
 html body:not(.light-mode) #oasisPage .oasis-recommendation-v385 .oasis-rec-send:active{
-  transform:translateY(1px)!important;
+  
 }
 /* Comparison cards: stone-and-forest, with gold only on the leading recommendation. */
 html body:not(.light-mode) #oasisPage .oasis-result-card.oasis-result-v385 .oasis-plans-grid .oasis-plan{
@@ -838,11 +838,11 @@ body.light-mode #oasisPage .oasis-plans-grid .oasis-plan-net .v{
 /* Preserved source style block 042 of 168. */
 
 /* V438 Cybernetic Command: visual layer only. All application logic and layouts remain intact. */
-:root{color-scheme:dark;--cy-cyan:#55eaff;--cy-blue:#438cff;--cy-gold:#e8c77a;--cy-panel:#101b2a;--cy-border:rgba(75,190,255,.42)}
-html body:not(.light-mode){background:#050b15!important;background-image:radial-gradient(ellipse at 50% -12%,rgba(18,111,177,.34),transparent 48%),radial-gradient(ellipse at 8% 38%,rgba(0,205,222,.09),transparent 34%),linear-gradient(145deg,#050a13 0%,#0a1422 48%,#07101c 100%)!important;background-attachment:fixed!important;color:#dcecff!important}
+:root{--cy-cyan:#55eaff;--cy-blue:#438cff;--cy-gold:#e8c77a;--cy-panel:#101b2a;--cy-border:rgba(75,190,255,.42)}
+html body:not(.light-mode){background:#050b15!important;background-image:radial-gradient(ellipse at 50% -12%,rgba(18,111,177,.34),transparent 48%),radial-gradient(ellipse at 8% 38%,rgba(0,205,222,.09),transparent 34%),linear-gradient(145deg,#050a13 0%,#0a1422 48%,#07101c 100%)!important;color:#dcecff!important}
 html body:not(.light-mode) .brand-hero{background:linear-gradient(120deg,rgba(8,20,36,.98),rgba(10,34,55,.96) 55%,rgba(9,17,31,.98))!important;border:1px solid rgba(68,203,255,.72)!important;border-radius:16px!important;box-shadow:0 0 0 1px rgba(40,144,220,.16),0 0 28px rgba(0,177,255,.2),inset 0 0 34px rgba(0,158,225,.1)!important;position:relative;overflow:hidden}
-html body:not(.light-mode) .brand-hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 10%,rgba(65,218,255,.08) 48%,transparent 72%),repeating-linear-gradient(0deg,transparent 0 23px,rgba(69,192,255,.035) 24px 25px);}
-html body:not(.light-mode) .brand-kicker{color:#72eaff!important;letter-spacing:3px!important;text-shadow:0 0 12px rgba(52,220,255,.55)}
+html body:not(.light-mode) .brand-hero:before{background:linear-gradient(110deg,transparent 10%,rgba(65,218,255,.08) 48%,transparent 72%),repeating-linear-gradient(0deg,transparent 0 23px,rgba(69,192,255,.035) 24px 25px);}
+html body:not(.light-mode) .brand-kicker{color:#72eaff!important;text-shadow:0 0 12px rgba(52,220,255,.55)}
 html body:not(.light-mode) .brand-version{color:#071421!important;background:linear-gradient(135deg,#a8f5ff,#4ac5f2)!important;border:1px solid #a7f5ff!important;box-shadow:0 0 14px rgba(65,214,255,.55)!important}
 html body:not(.light-mode) .brand-title{color:var(--tt-raw-color-e8f7ff)!important;text-shadow:0 0 18px rgba(67,193,255,.36)!important}
 html body:not(.light-mode) .brand-subtitle{color:#9dbbd0!important}
@@ -860,12 +860,12 @@ html body:not(.light-mode) h2,html body:not(.light-mode) h3,html body:not(.light
 html body:not(.light-mode) .oasis-rec-net,html body:not(.light-mode) .oasis-rec-emblem.oasis-rec-info{border-color:rgba(226,194,112,.7)!important;box-shadow:0 0 13px rgba(220,185,95,.12)!important}
 html body:not(.light-mode) #v288-cloud-bar{background:linear-gradient(100deg,var(--tt-raw-color-0b1b2b),#102c43)!important;border:1px solid rgba(73,190,232,.4)!important;color:#c9eaff!important}
 html body:not(.light-mode) .oasis-send-link,html body:not(.light-mode) button.recommended,html body:not(.light-mode) .recommended button{background:linear-gradient(180deg,#8a5427,#573016)!important;border-color:#e2b56b!important;color:#fff4dc!important;box-shadow:0 0 14px rgba(224,161,76,.22)!important}
-@media(max-width:700px){html body:not(.light-mode){background-attachment:scroll!important}}
+@media(max-width:700px){html body:not(.light-mode){}}
 
 
 /* Preserved source style block 043 of 168. */
 
-#v288-cloud-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:relative;z-index:1;margin:12px 0 14px;padding:10px 12px;border:1px solid #36536a;border-left:3px solid #63b8f5;border-radius:14px;background:linear-gradient(135deg,#182b3b,#0f1b27);color:#dce9f5;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#v288-cloud-bar{display:flex;flex-wrap:wrap;align-items:center;position:relative;z-index:1;margin:12px 0 14px;padding:10px 12px;border:1px solid #36536a;border-left:3px solid #63b8f5;border-radius:14px;background:linear-gradient(135deg,#182b3b,#0f1b27);color:#dce9f5;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #v288-cloud-bar button{width:auto;min-height:36px;padding:7px 12px;font-size:12px;font-weight:800}
 #v288-cloud-status{flex:1 1 100%;color:#9eb4c8;line-height:1.5}
 #v288-cloud-status:after{content:''}

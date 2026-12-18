@@ -167,6 +167,7 @@ const rawUndefined = [...variableReferences.keys()]
   .filter(name => /^--tt-raw-color-[a-f0-9]+$/.test(name) && !variableDefinitions.has(name));
 const duplicateSelectorGroups = [...selectorGroups.entries()].filter(([, occurrences]) => occurrences.length > 1);
 const exactGroups = [...exactDeclarationGroups.entries()].filter(([, occurrences]) => occurrences.length > 1);
+const cascadeDuplicateCount = exactGroups.reduce((sum, [, occurrences]) => sum + occurrences.length - 1, 0);
 const conflictingSelectorProperties = [...selectorPropertyGroups.entries()]
   .filter(([, values]) => values.size > 1);
 const fileTotals = files.reduce((sum, file) => ({
@@ -194,6 +195,7 @@ const report = {
   selectorDebt: {
     repeatedSelectorAndContextGroups: duplicateSelectorGroups.length,
     exactDuplicateDeclarationGroups: exactGroups.length,
+    exactDuplicateDeclarationsBeyondLastOccurrence: cascadeDuplicateCount,
     selectorPropertyGroupsWithMultipleValues: conflictingSelectorProperties.length,
     safeSameRuleDuplicateDeclarations: duplicateRuleCandidates.length,
     highestSpecificity: maxSpecificity
@@ -226,15 +228,18 @@ if (process.argv.includes('--json')) {
     ' | exact duplicate declaration groups: ' + report.selectorDebt.exactDuplicateDeclarationGroups);
   console.log('Selector/property groups with multiple values: ' +
     report.selectorDebt.selectorPropertyGroupsWithMultipleValues);
+  console.log('Exact duplicate declarations removable by keeping the last identical selector/context declaration: ' +
+    report.selectorDebt.exactDuplicateDeclarationsBeyondLastOccurrence);
   console.log('Safe same-rule exact duplicates: ' + duplicateRuleCandidates.length);
   for (const file of files) {
     console.log('  ' + file.file + ': ' + file.important + ' important, ' +
       file.hexLiterals + ' HEX, ' + file.declarations + ' declarations');
   }
 }
-if (checkMode && duplicateRuleCandidates.length) {
-  console.error('CSS exact duplicate declaration gate failed:\n' +
-    JSON.stringify(duplicateRuleCandidates, null, 2));
+if (checkMode && (duplicateRuleCandidates.length || exactGroups.length)) {
+  console.error('CSS exact duplicate declaration gate failed: ' +
+    duplicateRuleCandidates.length + ' same-rule repeats and ' +
+    exactGroups.length + ' exact selector/context duplicate groups remain.');
   process.exitCode = 1;
 }
 if (rawUnused.length || rawUndefined.length) {

@@ -824,7 +824,7 @@ html body:not(.light-mode) div#oasisPage div#oasisTopResult
     radial-gradient(ellipse at 94% 0%,var(--plan-glow),transparent 48%),
     linear-gradient(145deg,#122d46 0%,#0d2034 56%,#091827 100%) !important;
   border:1px solid var(--plan-border) !important;
-  border-radius:13px !important;
+  
   box-shadow:
     inset 3px 0 0 var(--plan-accent),
     inset 0 1px 0 rgba(205,240,255,.07),
