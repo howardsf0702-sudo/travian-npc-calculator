@@ -7,7 +7,7 @@ Theme constraint: preserve the current Punch visual baseline. No theme redesign 
 
 ## Executive summary
 
-The V570 audit branch now reports **6,595 !important declarations**, down from the V569 baseline of 6,626; **2,774 scattered HEX literals**, down from 2,795 outside the central token stylesheet, and **364 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **281 transitional --tt-raw-color-* aliases**, referenced **1,430 times**, down from 1,452 by the six other CSS files.
+The V570 audit branch now reports **6,526 !important declarations**, down from the V569 baseline of 6,626; **2,722 scattered HEX literals**, down from 2,795 outside the central token stylesheet, and **358 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **275 transitional --tt-raw-color-* aliases**, referenced **1,395 times**, down from 1,452 by the six other CSS files.
 
 The largest !important concentrations are the responsive/surface layer, the latest feature overrides, and the Punch theme system. These files account for most of the remaining priority flags; cleanup must therefore be selector- and state-specific rather than a global search-and-replace.
 
@@ -51,15 +51,24 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 - The V570 responsive/surface file now measures **2,380 `!important` declarations** and **1,113 HEX literals**, down from the V569 baseline of 2,400 and 1,126. Project totals are **2,774 scattered HEX literals** and **1,430 raw-color token references**. No rendered color, layout rule, interaction or application logic was changed.
 
 
+## V570 third latest-feature override pass
+
+- Removed **135 declarations** from `css/40-latest-feature-overrides.css` after proving that each had a later declaration with the exact same full selector list, identical at-rule context, and same property, at equal or higher importance. This includes 48 declarations superseded later in file 40, 32 superseded by file 50, and 55 superseded by the final Punch system in file 60.
+- Removed **25 now-empty CSS rules** after their declarations were removed.
+- Reduced file 40 from **1,335 to 1,266 `!important` declarations** and from **473 to 421 HEX literals**. This pass removes 69 priority flags and 52 scattered HEX literals.
+- The removed declarations contained 35 references to transitional raw-color aliases. Six aliases became unused and were removed from the central token file only after confirming no remaining CSS, JavaScript, or HTML consumers.
+- Added a CI no-regression budget for file 40: at most **1,266 `!important` declarations** and **421 scattered HEX literals**. The technical-debt gate now protects both file 30 and file 40.
+- Updated project totals: **12,933 CSS declarations**, **6,526 `!important` declarations**, **2,722 scattered HEX literals**, **358 central-token HEX literals**, and **1,395 raw-color token references**. All remaining raw-color aliases are referenced; no undefined aliases remain.
+
 ## V570 measured results
 
 | Metric | V569 main baseline | V570 audit branch |
 |---|---:|---:|
-| CSS declarations | 13,210 | 13,074 |
-| !important | 6,626 | 6,595 |
-| Scattered HEX literals | 2,795 | 2,774 |
-| Central token HEX | 364 | 364 |
-| Raw-color token references | 1,452 | 1,430 |
+| CSS declarations | 13,210 | 12,933 |
+| !important | 6,626 | 6,526 |
+| Scattered HEX literals | 2,795 | 2,722 |
+| Central token HEX | 364 | 358 |
+| Raw-color token references | 1,452 | 1,395 |
 | Exact duplicate selector/context groups | 117 | 0 |
 
 ## Next cleanup batches
@@ -67,7 +76,7 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 | Batch | Scope | Safe approach | Release gate |
 |---|---|---|---|
 | A | 30-responsive-and-surface-overrides.css | First safe pass complete: exact declaration dedupe, one exact HEX-to-token mapping, and a per-file no-regression budget. Further removals require DOM/computed-style evidence. | CSS audit + desktop/mobile visual checks. |
-| B | 40-latest-feature-overrides.css | Retire only rules fully superseded by a later equivalent Punch selector/property/context. | Computed-style equivalence + Playwright. |
+| B | 40-latest-feature-overrides.css | First safe pass complete: removed 135 superseded declarations and 25 empty rules; added a per-file no-regression budget. | CSS audit + Playwright. |
 | C | 00-foundation.css and 10-theme-and-oasis.css | Move legacy shared rules by component, retaining their fallback semantics. | Full-page regression; no global selector regressions. |
 | D | 60-punch-theme-system.css | Consolidate only within the documented section ownership; preserve order. | Screenshot baseline at desktop and mobile widths. |
 | E | 50-theme-tokens.css | Migrate raw aliases to semantic tokens after reference counts reach zero. | Token registry + no undefined variables + appearance check. |
