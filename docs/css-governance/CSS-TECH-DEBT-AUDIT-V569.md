@@ -7,7 +7,7 @@ Theme constraint: preserve the current Punchi visual baseline. No theme redesign
 
 ## Executive summary
 
-The existing QA baseline reports **6,595 !important declarations after cleanup**, down from 6,626; **2,775 scattered HEX literals after cleanup**, down from 2,795 outside the central token stylesheet, and **364 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **281 transitional --tt-raw-color-* aliases**, referenced **1,429 times after cleanup**, down from 1,452 by the six other CSS files.
+The existing QA baseline reports **6,595 !important declarations after cleanup**, down from 6,626; **2,774 scattered HEX literals after cleanup**, down from 2,795 outside the central token stylesheet, and **364 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **281 transitional --tt-raw-color-* aliases**, referenced **1,430 times after cleanup**, down from 1,452 by the six other CSS files.
 
 The largest !important concentrations are the responsive/surface layer, the latest feature overrides, and the Punch theme system. These files account for most of the remaining priority flags; cleanup must therefore be selector- and state-specific rather than a global search-and-replace.
 
@@ -20,7 +20,7 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 | 00-foundation.css | 2,385 | 905 | 520 | Early shared structure; global selectors can affect every page. |
 | 10-theme-and-oasis.css | 1,040 | 419 | 242 | Historic theme and Oasis layer; overlapping legacy rules need DOM ownership review. |
 | 20-feature-components.css | 546 | 46 | 293 | Feature components; lowest priority-flag count, but some literal status colors are intentional. |
-| 30-responsive-and-surface-overrides.css | 5,128 | 2,400 | 1,126 | Largest file and largest priority/color hotspot; many responsive and historical patches. |
+| 30-responsive-and-surface-overrides.css | 5,128 | 2,380 | 1,113 | Largest file and largest priority/color hotspot; many responsive and historical patches. |
 | 40-latest-feature-overrides.css | 3,178 | 1,336 | 473 | Late feature patches; inspect each selector against the final Punch owner before retiring it. |
 | 50-theme-tokens.css | 972 | 121 | 364 | Current token source plus 281 transitional raw-color aliases and legacy compatibility values. |
 | 60-punch-theme-system.css | 4,889 | 1,399 | 140 | Current Punch owner; section order and selector specificity are part of the live appearance contract. |
@@ -36,6 +36,14 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 
 ## V570 first cleanup completed on the audit branch
 
+## V570 second responsive/surface pass
+
+- Replaced the single exact `#f0e5df` literal in `css/30-responsive-and-surface-overrides.css` with the existing global `var(--tt-raw-color-f0e5df)` token. The token is defined as the identical `#f0e5df` value in `:root`; no rendered color is changed.
+- Did not remove any additional `!important` flags. The later stylesheets contain no exact same-selector, same-property, same-value declaration that makes one of these flags safely redundant; differing selectors, states, breakpoints and legacy overrides remain intact.
+- Added a CI no-regression budget for the responsive/surface file: at most **2,380 `!important` declarations** and **1,113 scattered HEX literals**. The budget is checked only in `pnpm run css:debt -- --check` and must be deliberately revised when a future change genuinely requires additional debt.
+- Updated V570 totals: scattered HEX is **2,774** and raw-color token references are **1,430**. No color values, layout rules, interactions or application logic were changed.
+
+
 - Removed nine repeated alias declarations from css/50-theme-tokens.css.
 - Removed 127 earlier declarations across 117 exact duplicate selector/property/value/importance/at-rule groups, retaining the final declaration.
 - Reduced !important from 6,626 to 6,595 and scattered HEX from 2,795 to 2,775; raw-color references fell from 1,452 to 1,429. No color values or UI logic were changed.
@@ -49,16 +57,16 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 |---|---:|---:|
 | CSS declarations | 13,210 | 13,074 |
 | !important | 6,626 | 6,595 |
-| Scattered HEX literals | 2,795 | 2,775 |
+| Scattered HEX literals | 2,795 | 2,774 |
 | Central token HEX | 364 | 364 |
-| Raw-color token references | 1,452 | 1,429 |
+| Raw-color token references | 1,452 | 1,430 |
 | Exact duplicate selector/context groups | 117 | 0 |
 
 ## Next cleanup batches
 
 | Batch | Scope | Safe approach | Release gate |
 |---|---|---|---|
-| A | 30-responsive-and-surface-overrides.css | Map each selector to the final DOM owner and breakpoint before deduplicating. | CSS audit + desktop/mobile visual checks. |
+| A | 30-responsive-and-surface-overrides.css | First safe pass complete: exact declaration dedupe, one exact HEX-to-token mapping, and a per-file no-regression budget. Further removals require DOM/computed-style evidence. | CSS audit + desktop/mobile visual checks. |
 | B | 40-latest-feature-overrides.css | Retire only rules fully superseded by a later equivalent Punch selector/property/context. | Computed-style equivalence + Playwright. |
 | C | 00-foundation.css and 10-theme-and-oasis.css | Move legacy shared rules by component, retaining their fallback semantics. | Full-page regression; no global selector regressions. |
 | D | 60-punch-theme-system.css | Consolidate only within the documented section ownership; preserve order. | Screenshot baseline at desktop and mobile widths. |
