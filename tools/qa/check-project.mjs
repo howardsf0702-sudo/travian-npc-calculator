@@ -93,6 +93,16 @@ function checkVersion() {
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
+  const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=561-enemy-monitor-punch"');
+  const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
+  const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
+  const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
+    enemyStatusPunchRule[1].includes('var(--tt-theme-page-text)');
+  const enemyAlertUsesPunch = enemyAlertPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
+    enemyAlertPunchRule[1].includes('var(--tt-theme-page-line)');
+  if (enemyMonitorPunchCacheBuster && enemyStatusUsesPunch && enemyAlertUsesPunch) pass('Enemy population monitor status and blue alert surfaces use Punch tokens with a refreshed CSS cache-buster');
+  else fail('Enemy population monitor status strips and blue alerts must use Punch warm surfaces');
   if (!html.includes('js/11-toolkit-core.js?v=562-six-common-units"></script>')) {
     fail('Training unit selector script reference must be a well-formed V561 script tag');
   } else pass('Training unit selector script reference is well formed');
