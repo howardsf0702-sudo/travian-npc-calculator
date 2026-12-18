@@ -96,8 +96,11 @@ function checkVersion() {
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
   const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=561-enemy-monitor-punch"');
   const enemyPatchStart = enemyMonitorResponsiveCss.indexOf('/* Troop training, enemy watchlist, battle database, fake-wave and timer modules. */');
-  const enemySurfaceBlock = enemyPatchStart >= 0
-    ? enemyMonitorResponsiveCss.slice(enemyPatchStart).split('html body:not(.light-mode) #trainingPage .train-stock-head')[0]
+  const enemySurfaceStart = enemyPatchStart >= 0
+    ? enemyMonitorResponsiveCss.indexOf('html body:not(.light-mode) #enemyPage .enemy-card,', enemyPatchStart)
+    : -1;
+  const enemySurfaceBlock = enemySurfaceStart >= 0
+    ? enemyMonitorResponsiveCss.slice(enemySurfaceStart).split('html body:not(.light-mode) #trainingPage .train-stock-head')[0]
     : '';
   const enemyAlertUsesPunchSurface = enemySurfaceBlock.includes('html body:not(.light-mode) #enemyPage .enemy-alert') &&
     enemySurfaceBlock.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));border-color:var(--tt-theme-page-line);color:var(--tt-theme-page-text);') &&
