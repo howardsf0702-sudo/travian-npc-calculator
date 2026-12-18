@@ -58,7 +58,7 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 - Reduced file 40 from **1,335 to 1,266 `!important` declarations** and from **473 to 421 HEX literals**. This pass removes 69 priority flags and 52 scattered HEX literals.
 - The removed declarations contained 35 references to transitional raw-color aliases. Six aliases still have active legacy references in file 30, so their central definitions were retained. All 281 aliases remain available and referenced; this avoids introducing undefined CSS variables in the responsive layer.
 - Added a CI no-regression budget for file 40: at most **1,266 `!important` declarations** and **421 scattered HEX literals**. The technical-debt gate now protects both file 30 and file 40.
-- Updated project totals: **12,933 CSS declarations**, **6,526 `!important` declarations**, **2,722 scattered HEX literals**, **364 central-token HEX literals**, and **1,395 raw-color token references**. All remaining raw-color aliases are referenced; no undefined aliases remain.
+- Updated project totals: **12,939 CSS declarations**, **6,526 `!important` declarations**, **2,722 scattered HEX literals**, **364 central-token HEX literals**, and **1,395 raw-color token references**. All remaining raw-color aliases are referenced; no undefined aliases remain.
 
 ## V570 measured results
 
