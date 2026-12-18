@@ -1032,11 +1032,12 @@ function checkTrainingImportPunchUx() {
   else fail('Training queue optimizer rows must force Punch warm tokens above legacy !important table skins');
 
   const buildingLevelSettingsUi = importer.includes('id="trainBuildingLevelPanel"') &&
-    importer.includes('id="trainLevel_greatBarracks"') &&
-    importer.includes('id="trainLevel_greatStable"') &&
-    importer.includes('id="trainLevel_barracks"') &&
-    importer.includes('id="trainLevel_stable"') &&
-    importer.includes('id="trainLevel_workshop"') &&
+    importer.includes("['greatBarracks', '大兵營']") &&
+    importer.includes("['greatStable', '大馬場']") &&
+    importer.includes("['barracks', '兵營']") &&
+    importer.includes("['stable', '馬場']") &&
+    importer.includes("['workshop', '工廠']") &&
+    importer.includes("'trainLevel_' + id") &&
     importer.includes('id="trainWorldSpeed"') &&
     optimizer.includes('travian_training_building_levels_v1') &&
     optimizer.includes('coordinates') &&
