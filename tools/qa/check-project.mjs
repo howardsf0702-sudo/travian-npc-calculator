@@ -92,10 +92,11 @@ function checkVersion() {
   if (!html.includes('60-punch-theme-system.css?v=567-attack-task-actions') ||
       !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=565-direct-training-panel')) fail('Punch token and theme CSS cache-busters must both match V565');
+      !html.includes('60-punch-theme-system.css?v=567-attack-task-actions')) fail('Punch token and theme CSS cache-busters must match their current versions');
+  if (!html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('Attack timer script cache-buster must match V567');
   const attackTimer = read('js/17-attack-timer.js');
   const attackTaskDelete = attackTimer.includes('class="secondary attack-delete-row-btn"') &&
-    attackTimer.includes('data-attack-delete-id="'+r.id+'"') &&
+    attackTimer.includes("data-attack-delete-id=\"'+r.id+'\"") &&
     attackTimer.includes("allRows=allRows.filter(row=>row.id!==rowId)") &&
     attackTimer.includes("invalidateAttackWaveAllocation('已刪除單筆任務");
   const manualTargetAutoPaste = attackTimer.includes("manualTargetPaste.addEventListener('paste'") &&
