@@ -31,10 +31,17 @@ test('opens the local site with local styles and blocks live services', async ({
     await expect(page.locator('#trainLevel_' + id)).toBeVisible();
   }
   await expect(page.locator('#trainWorldSpeed')).toBeVisible();
-  const levelPanelBackground = await page.locator('#trainBuildingLevelPanel').evaluate(el => getComputedStyle(el).backgroundImage);
-  expect(levelPanelBackground).toContain('rgb(59, 44, 34)');
-  expect(levelPanelBackground).toContain('rgb(48, 37, 30)');
-  await expect(page.locator('.npc-unit-other-details')).toHaveAttribute('open', '');
+  const levelPanelStyles = await page.locator('#trainBuildingLevelPanel').evaluate(el => {
+    const style = getComputedStyle(el);
+    return { backgroundImage: style.backgroundImage, backgroundColor: style.backgroundColor };
+  });
+  expect(levelPanelStyles.backgroundImage).toContain('rgb(59, 44, 34)');
+  expect(levelPanelStyles.backgroundImage).toContain('rgb(48, 37, 30)');
+  expect(levelPanelStyles.backgroundColor).toBe('rgb(48, 37, 30)');
+  const otherUnitsDetails = page.locator('.npc-unit-other-details');
+  await expect(otherUnitsDetails).not.toHaveAttribute('open', '');
+  await otherUnitsDetails.locator('summary').click();
+  await expect(otherUnitsDetails).toHaveAttribute('open', '');
   for (const cost of ['w','c','i']) {
     await expect(page.locator('#units .unitrow .' + cost).first()).toHaveAttribute('type', 'hidden');
   }
