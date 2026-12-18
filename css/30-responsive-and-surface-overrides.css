@@ -4599,9 +4599,14 @@ html body:not(.light-mode) th{background:#182d40!important;color:#a9d8ed!importa
 html body:not(.light-mode) table:not(.train-queue-optimizer-table) td{background:rgba(10,26,42,.82)!important;color:var(--tt-raw-color-dcecf6)!important;border-color:rgba(74,117,145,.34)!important}
 html body:not(.light-mode) table:not(.train-queue-optimizer-table) tbody tr:nth-child(even) td{background:rgba(19,43,63,.88)!important}
 html body:not(.light-mode) .status,html body:not(.light-mode) .obd-status,
-html body:not(.light-mode) #enemyStatus,html body:not(.light-mode) #memoirStatus,
-html body:not(.light-mode) #ppStatus,html body:not(.light-mode) #obdParseStatus{
+html body:not(.light-mode) #memoirStatus,html body:not(.light-mode) #ppStatus,
+html body:not(.light-mode) #obdParseStatus{
   background:rgba(12,37,56,.86)!important;border-color:rgba(63,145,184,.45)!important;color:#b8e9fa!important;
+}
+html body:not(.light-mode) #enemyPage #enemyStatus{
+  background:var(--tt-theme-page-panel-soft);
+  border-color:var(--tt-theme-page-line);
+  color:var(--tt-theme-page-text);
 }
 html body:not(.light-mode) hr,html body:not(.light-mode) .divider{border-color:rgba(74,147,183,.36)!important}
 html body:not(.light-mode) .positive,html body:not(.light-mode) .profit,html body:not(.light-mode) .success{color:#72e7c6!important}
