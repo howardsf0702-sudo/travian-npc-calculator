@@ -176,7 +176,7 @@ function refreshTrainingQueuePlan(){
 function render(){
   const box=$("#units"),tribeSelect=$("#tribe");if(!box||!tribeSelect)return;
   box.innerHTML=`<div class="npc-unit-scroll"><div class="npc-unit-table">
-    <div class="npc-unit-header"><span></span><span>兵種</span><span>🪵 木</span><span>🧱 泥</span><span>⚙️ 鐵</span><span>⏱ 秒／隻</span></div>
+    <div class="npc-unit-header"><span></span><span>兵種</span><span>🪵 木</span><span>🧱 泥</span><span>⚙️ 鐵</span><span>⏱ x2／20級基準秒</span></div>
     <div class="npc-unit-selected-label">已勾選常用兵種（<b class="npc-unit-selected-count">0</b>）</div>
     <div class="npc-unit-rows npc-unit-selected-rows"></div>
     <div class="npc-unit-selected-empty" hidden>目前沒有勾選兵種，請展開「其他兵種」選擇。</div>
@@ -196,7 +196,7 @@ function render(){
       <input class="w" type="number" value="${unit.w}" min="1" title="木材成本">
       <input class="c" type="number" value="${unit.c}" min="1" title="泥磚成本">
       <input class="i" type="number" value="${unit.i}" min="1" title="鐵成本">
-      <input class="t" type="number" value="${unit.t}" min="0.1" step="0.1" title="訓練秒數／隻">`;
+      <input class="t" type="number" value="${unit.t}" min="0.1" step="0.1" title="x2 世界、20 級建築的基準訓練秒數／隻">`;
     rowsBox.appendChild(row);
     row.querySelector(".check").addEventListener("change",()=>{
       sortNpcUnitRows();
