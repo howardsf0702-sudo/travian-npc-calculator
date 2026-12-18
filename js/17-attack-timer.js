@@ -833,6 +833,7 @@ const countryPresets=[
             '<div class="attack-row-send-actions">'+
               '<button type="button" class="attack-send-row-btn" data-attack-send-id="'+r.id+'" '+(r.wavePlan&&r.wavePlan.ready&&r.wavePlan.club>0?'':'disabled')+'>🚀 出兵</button>'+
             '</div>'+
+            '<button type="button" class="secondary attack-delete-row-btn" data-attack-delete-id="'+r.id+'" aria-label="刪除任務：'+esc(r.name)+'" title="單獨刪除此任務">🗑 刪除此任務</button>'+
             (r.wavePlan
               ? '<div class="attack-row-send-hint">只預填本波棍棒兵；其他兵種進入遊戲後自行填寫</div>'
               : '')+
@@ -904,6 +905,19 @@ const countryPresets=[
       b.addEventListener('click',()=>{
         const rowId=Number(b.dataset.attackSendId);
         openAttackTaskSendPage(rowId);
+      });
+    });
+
+    result.querySelectorAll('.attack-delete-row-btn').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const rowId=Number(b.dataset.attackDeleteId);
+        const removed=allRows.find(row=>row.id===rowId);
+        if(!removed)return;
+        allRows=allRows.filter(row=>row.id!==rowId);
+        invalidateAttackWaveAllocation('已刪除單筆任務；剩餘任務的時間保留，兵力配置已清除，請重新計算。');
+        const status=$('atkStatus');
+        if(status)status.textContent='🗑️ 已刪除「'+removed.name+'」（'+removed.coord.x+'|'+removed.coord.y+'）；保留 '+allRows.length+' 筆其他任務。';
+        renderRows();
       });
     });
 
@@ -1196,9 +1210,8 @@ const countryPresets=[
       const countryNames=countries.map(c=>c.zh).join('、');
       status.innerHTML=
         '✅ 本次加入 '+targets.length+' 個目標，總計 '+allRows.length+' 個目標。'+
-        ' 已以 '+countryNames+' 的當地 '+fmtTime(countryTime)+' 抵達為基準，回推台灣發兵時間。';
-
-      // 國家時間模式也保留原始目標貼上內容，方便重新開啟或再次匯入。
+        ' 已以 '+countryNames+' 的當地 '+fmtTime(countryTime)+' 抵達為基準，回推台灣發兵時間；貼上內容已清空。';
+      clearManualTargetPaste();
       return;
     }
 
@@ -1258,9 +1271,9 @@ const countryPresets=[
       '✅ 本次加入 '+targets.length+' 個目標，總計 '+allRows.length+' 個目標。'+
       (useSendTaiwan
         ? ' 首波抵達時間已建立，後續波次將自動對齊。'
-        : ' 已依抵達時間倒推發兵時間。');
+        : ' 已依抵達時間倒推發兵時間。')+' 貼上內容已清空。';
 
-    // 保留最後一次手動貼上的攻擊目標內容。
+    clearManualTargetPaste();
   }
 
   function formatDuration(sec){
@@ -1307,6 +1320,21 @@ const countryPresets=[
   }catch(e){}
   if(getterPaste) getterPaste.value='';
   if(manualTargetPaste) manualTargetPaste.value='';
+
+  function clearManualTargetPaste(){
+    if(manualTargetPaste)manualTargetPaste.value='';
+    try{localStorage.removeItem(ATTACK_DRAFT_KEY);}catch(e){}
+  }
+
+  // 貼上後等瀏覽器完成填入文字，再直接執行既有計算流程。
+  // 驗證失敗時 calculate() 會保留原文；只有成功新增任務才清空。
+  if(manualTargetPaste){
+    manualTargetPaste.addEventListener('paste',()=>{
+      setTimeout(()=>{
+        if(String(manualTargetPaste.value||'').trim())calculate();
+      },0);
+    });
+  }
 
   const GETTER_TZ_MODE_KEY='travian_gettertools_timezone_mode_v1';
   const getterTimezoneServer=$('getterTimezoneServer');
