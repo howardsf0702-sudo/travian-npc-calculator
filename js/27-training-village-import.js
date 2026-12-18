@@ -123,10 +123,20 @@
       return '<tr class="' + (active ? 'is-active' : '') + '"><td>' + escapeHtml(row.village) + '</td>' +
         row.cells.map(value => '<td>' + escapeHtml(value === '-' ? '—' : value) + '</td>').join('') + '</tr>';
     }).join('');
-      '<section class="train-queue-optimizer" id="trainQueueOptimizer">'+
-      '<div class="train-queue-optimizer-head"><div><b>⚖️ 五條生產線最終訓練建議</b><small>先補齊既有排程時間，再將剩餘四種資源同步分配；表格直接顯示每條生產線最終應追加的兵數。</small></div><span class="train-queue-optimizer-badge" id="trainQueueOptimizerBadge">等待計算</span></div>'+
-      '<div id="trainQueueOptimizerContent" class="train-queue-optimizer-content">正在整理目前村莊的訓練佇列……</div>'+
-      '</section>'+
+
+    return '<div class="train-village-import-preview-content">' +
+      '<div class="train-village-import-meta">' + (meta || '已讀取 Travian 訓練總覽') + '</div>' +
+      (data.village ? '<div class="train-village-import-stock-grid">' + stockHtml + '</div>' : '') +
+      villageSelectHtml +
+      activeQueueHtml +
+      '<details class="train-village-import-all"><summary>查看全部 ' + snapshot.queues.length + ' 個村莊的六欄訓練時間</summary>' +
+      '<div class="train-village-import-table-wrap"><table class="train-village-import-table">' +
+      '<thead><tr><th>村莊</th>' + queueColumnNames.map(name => '<th>' + name + '</th>').join('') + '</tr></thead>' +
+      '<tbody>' + allRows + '</tbody></table></div></details>' +
+      '<section class="train-queue-optimizer" id="trainQueueOptimizer">' +
+      '<div class="train-queue-optimizer-head"><div><b>⚖️ 五條生產線最終訓練建議</b><small>先補齊既有排程時間，再將剩餘四種資源同步分配；表格直接顯示每條生產線最終應追加的兵數。</small></div><span class="train-queue-optimizer-badge" id="trainQueueOptimizerBadge">等待計算</span></div>' +
+      '<div id="trainQueueOptimizerContent" class="train-queue-optimizer-content">正在整理目前村莊的訓練佇列……</div>' +
+      '</section>' +
       '<div class="train-village-import-footnote">六欄依圖示由左至右對應：大兵營、大馬場、兵營、馬場、工廠、醫院。「—」表示沒有剩餘倒數；「•」為原頁面複製出的符號，因無法確定它代表的狀態，排程建議會先略過該欄。</div>' +
       '</div>';
   }
