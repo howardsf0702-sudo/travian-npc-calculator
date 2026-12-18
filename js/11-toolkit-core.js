@@ -160,7 +160,7 @@ function sortNpcUnitRows(){
   if(otherLabel)otherLabel.textContent=String(otherCount);
   if(emptyState)emptyState.hidden=selectedCount>0;
   if(otherCount===0){details.hidden=true;details.open=false;}
-  else{const wasHidden=details.hidden;details.hidden=false;if(wasHidden)details.open=false;}
+  else{details.hidden=false;details.open=true;}
 }
 function read(){
   const tribe=$("#tribe")?.value||"germanic";
@@ -176,13 +176,13 @@ function refreshTrainingQueuePlan(){
 function render(){
   const box=$("#units"),tribeSelect=$("#tribe");if(!box||!tribeSelect)return;
   box.innerHTML=`<div class="npc-unit-scroll"><div class="npc-unit-table">
-    <div class="npc-unit-header"><span></span><span>兵種</span><span>🪵 木</span><span>🧱 泥</span><span>⚙️ 鐵</span><span>⏱ x2／20級基準秒</span></div>
+    <div class="npc-unit-header"><span></span><span>可勾選兵種</span><span>⏱ x2／20級基準秒</span></div>
     <div class="npc-unit-selected-label">已勾選常用兵種（<b class="npc-unit-selected-count">0</b>）</div>
     <div class="npc-unit-rows npc-unit-selected-rows"></div>
-    <div class="npc-unit-selected-empty" hidden>目前沒有勾選兵種，請展開「其他兵種」選擇。</div>
-    <details class="npc-unit-other-details">
+    <div class="npc-unit-selected-empty" hidden>目前沒有勾選兵種，請從下方清單直接勾選。</div>
+    <details class="npc-unit-other-details" open>
       <summary class="npc-unit-other-summary">
-        <span class="npc-unit-other-title">其他兵種</span>
+        <span class="npc-unit-other-title">其他可勾選兵種</span>
         <span class="npc-unit-other-count-wrap"><b class="npc-unit-other-count">0</b> 種未勾選</span>
       </summary>
       <div class="npc-unit-rows npc-unit-other-rows"></div>
@@ -193,9 +193,9 @@ function render(){
     const row=document.createElement("div");row.className="unitrow"+(unit.f?" fixed":"");row.dataset.k=unit.k;
     row.innerHTML=`<input class="check" type="checkbox" aria-label="將${escHtml(unit.n)}納入排程">
       <input class="name" type="text" value="${escHtml(unit.n)}" aria-label="兵種名稱">
-      <input class="w" type="number" value="${unit.w}" min="1" title="木材成本">
-      <input class="c" type="number" value="${unit.c}" min="1" title="泥磚成本">
-      <input class="i" type="number" value="${unit.i}" min="1" title="鐵成本">
+      <input class="w" type="hidden" value="${unit.w}" aria-hidden="true">
+      <input class="c" type="hidden" value="${unit.c}" aria-hidden="true">
+      <input class="i" type="hidden" value="${unit.i}" aria-hidden="true">
       <input class="t" type="number" value="${unit.t}" min="0.1" step="0.1" title="x2 世界、20 級建築的基準訓練秒數／隻">`;
     rowsBox.appendChild(row);
     row.querySelector(".check").addEventListener("change",()=>{
