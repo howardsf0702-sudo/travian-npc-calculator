@@ -95,9 +95,12 @@ function checkVersion() {
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
   const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=561-enemy-monitor-punch"');
-  const enemySurfaceBlock = enemyMonitorResponsiveCss.split('html body:not(.light-mode) #enemyPage .enemy-card,')[1]?.split('html body:not(.light-mode) #trainingPage .train-stock-head')[0] || '';
-  const enemyAlertUsesPunchSurface = enemySurfaceBlock.includes('#enemyPage .enemy-alert') &&
-    enemySurfaceBlock.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))!important;border-color:var(--tt-theme-page-line)!important;color:var(--tt-theme-page-text)!important;') &&
+  const enemyPatchStart = enemyMonitorResponsiveCss.indexOf('/* Troop training, enemy watch, battle database, fake-wave and timer modules. */');
+  const enemySurfaceBlock = enemyPatchStart >= 0
+    ? enemyMonitorResponsiveCss.slice(enemyPatchStart).split('html body:not(.light-mode) #trainingPage .train-stock-head')[0]
+    : '';
+  const enemyAlertUsesPunchSurface = enemySurfaceBlock.includes('html body:not(.light-mode) #enemyPage .enemy-alert') &&
+    enemySurfaceBlock.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));border-color:var(--tt-theme-page-line);color:var(--tt-theme-page-text);') &&
     !enemySurfaceBlock.includes('var(--tt-raw-color-12283d)');
   if (enemyMonitorPunchCacheBuster && enemyAlertUsesPunchSurface) pass('Enemy population monitor alert surfaces use Punch tokens and a refreshed CSS cache-buster');
   else fail('Enemy population monitor must not retain the legacy blue-gray alert surface');
