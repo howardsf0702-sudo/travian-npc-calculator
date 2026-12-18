@@ -4365,22 +4365,7 @@ html body:not(.light-mode) #trainingPage .train-queue-optimizer-no-apply {
 }
 
 
-/* V550 — training queue optimizer follows the Punch palette, not legacy global table skins. */
-html body:not(.light-mode) #trainingPage .train-queue-optimizer-table tbody tr:nth-child(odd) td {
-  color:var(--tt-theme-page-text);
-  background:var(--tt-theme-page-row-a);
-  border-color:var(--tt-theme-page-line-soft);
-}
-html body:not(.light-mode) #trainingPage .train-queue-optimizer-table tbody tr:nth-child(even) td {
-  color:var(--tt-theme-page-text);
-  background:var(--tt-theme-page-row-b);
-  border-color:var(--tt-theme-page-line-soft);
-}
-html body:not(.light-mode) #trainingPage .train-queue-optimizer-table tbody tr:hover td {
-  color:var(--tt-theme-brand-text);
-  background:var(--tt-theme-page-selected);
-}
-
+/* V550/V556 translucent queue-row overrides retired in V568; one opaque Punch owner is defined at the end of this file. */
 
 /* V553 — Oasis manual troop input; Punch semantic tokens only. */
 html body #oasisPage .oasis-inventory-manual {
@@ -4466,28 +4451,6 @@ html body #oasisPage .oasis-inventory-manual-divider::after {
    Keep the underlying inventory records active for deductions, undo, and archives. */
 html body #oasisPage #oasisTroopInventoryHistory {
   display:none !important;
-}
-
-
-/* V556 — Training queue table rows always use the Punch warm palette.
-   This deliberately ignores a stale light-mode class left by legacy theme scripts. */
-html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td {
-  color:var(--tt-theme-page-text);
-  background:var(--tt-theme-page-row-a);
-  background-color:var(--tt-theme-page-row-a);
-  border-color:var(--tt-theme-page-line-soft);
-}
-html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(even) > td {
-  color:var(--tt-theme-page-text);
-  background:var(--tt-theme-page-row-b);
-  background-color:var(--tt-theme-page-row-b);
-  border-color:var(--tt-theme-page-line-soft);
-}
-html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:hover > td {
-  color:var(--tt-theme-brand-text);
-  background:var(--tt-theme-page-selected);
-  background-color:var(--tt-theme-page-selected);
-  border-color:var(--tt-theme-page-selected-edge);
 }
 
 
@@ -4899,27 +4862,6 @@ html body #npcPage #trainingUnitSelector .unitrow:has(.check:checked) .name,
 html body #npcPage #trainingUnitSelector .unitrow:has(.check:checked) .t {
   border-color:var(--tt-theme-page-line-strong);
 }
-html body #npcPage #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td {
-  background:var(--tt-theme-page-row-a);
-  background-color:var(--tt-theme-page-row-a);
-  color:var(--tt-theme-page-text);
-}
-html body #npcPage #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(even) > td {
-  background:var(--tt-theme-page-row-b);
-  background-color:var(--tt-theme-page-row-b);
-  color:var(--tt-theme-page-text);
-}
-html body #npcPage #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table td.train-queue-optimizer-qty {
-  background:var(--tt-theme-page-selected);
-  background-color:var(--tt-theme-page-selected);
-  border-left:1px solid var(--tt-theme-page-line);
-  border-right:1px solid var(--tt-theme-page-line);
-  color:var(--tt-theme-accent-bright);
-  font-weight:950;
-}
-
-
-
 html body #trainBuildingLevelPanel.train-building-level-panel {
   border-color:var(--tt-theme-page-line-strong);
   background-image:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
@@ -4949,4 +4891,34 @@ html body #atkResult .attack-delete-row-btn {
 html body #atkResult .attack-delete-row-btn:hover {
   border-color:var(--tt-theme-page-line-strong);
   filter:brightness(1.08);
+}
+
+
+/* V568 — the queue table has one explicit Punch surface owner.
+   Opaque cell fills ensure no legacy <tr> background can bleed through. */
+html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td {
+  color:var(--tt-theme-page-text);
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
+  background-color:var(--tt-theme-page-panel-raised);
+  border-color:var(--tt-theme-page-line-soft);
+}
+html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td {
+  color:var(--tt-theme-page-text);
+  background:linear-gradient(145deg,var(--tt-theme-page-panel),var(--tt-theme-page-inset));
+  background-color:var(--tt-theme-page-panel);
+  border-color:var(--tt-theme-page-line-soft);
+}
+html body #npcPage .train-queue-optimizer-table tbody tr:hover > td {
+  color:var(--tt-theme-brand-text);
+  background:var(--tt-theme-page-selected);
+  background-color:var(--tt-theme-page-selected);
+  border-color:var(--tt-theme-page-selected-edge);
+}
+html body #npcPage .train-queue-optimizer-table td.train-queue-optimizer-qty {
+  background:var(--tt-theme-page-panel-soft);
+  background-color:var(--tt-theme-page-panel-soft);
+  border-left:1px solid var(--tt-theme-page-line);
+  border-right:1px solid var(--tt-theme-page-line);
+  color:var(--tt-theme-accent-bright);
+  font-weight:950;
 }
