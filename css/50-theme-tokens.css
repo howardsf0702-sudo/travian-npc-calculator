@@ -962,4 +962,10 @@ html body:not(.light-mode) #trainingPage .train-current-resource {
   border-color: var(--tt-theme-border) !important;
 }
 
+  --tt-raw-color-0b1d2e: #0b1d2e;
+  --tt-raw-color-0d1b2b: #0d1b2b;
+  --tt-raw-color-10283d: #10283d;
+  --tt-raw-color-315e79: #315e79;
+  --tt-raw-color-e6f6ff: #e6f6ff;
+  --tt-raw-color-e8f7ff: #e8f7ff;
 
