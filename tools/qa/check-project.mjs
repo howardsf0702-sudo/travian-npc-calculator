@@ -88,7 +88,7 @@ function checkVersion() {
   else if (packageMeta) pass('package.json version metadata matches V569');
   if (!String(version.build || '').includes('remove-redundant-training-queue-actions-and-import-bridge')) fail('version.json build should identify V569 removal of redundant training queue actions');
   const html = read('index.html');
-  if (!html.includes('content="569"') || !html.includes('V568')) fail('index.html version markers are not consistently set to V569');
+  if (!html.includes('content="569"') || !html.includes('V569')) fail('index.html version markers are not consistently set to V569');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=568-training-queue-row-exclusion') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') ||

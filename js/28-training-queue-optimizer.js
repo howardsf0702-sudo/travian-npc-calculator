@@ -738,6 +738,7 @@
         saveTrainingSettings();
         window.__ttUpdateTrainingQueuePlanner(lastSnapshot);
       }
-    });  }
+    });
+  }
   hydrateTrainingSettingsPanel();
 })();
