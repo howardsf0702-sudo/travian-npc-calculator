@@ -180,15 +180,17 @@
       const village = String(snapshot.activeQueue?.village || snapshot.villageData.village || '').trim();
       const coordinates = snapshot.activeQueue?.village === snapshot.villageData.village
         ? String(snapshot.villageData.coordinates || '').trim() : '';
-      levelPanel.dataset.village = village;
-      levelPanel.dataset.coordinates = coordinates;
-      levelPanel.dataset.ttHydratedKey = '';
+      const panelData = levelPanel.dataset || (levelPanel.dataset = {});
+      panelData.village = village;
+      panelData.coordinates = coordinates;
+      panelData.ttHydratedKey = '';
       const label = byId('trainBuildingLevelVillageLabel');
       if (label) label.textContent = village
         ? '目前設定村莊：' + village + (coordinates ? '（' + coordinates + '）' : '') + '。請選擇各建築目前等級。'
         : '尚未辨識目前村莊，請先確認下方村莊選擇。';
-      levelPanel.querySelectorAll('select[id^="trainLevel_"]').forEach(select => {
-        select.disabled = !village;
+      ['greatBarracks','greatStable','barracks','stable','workshop'].forEach(id => {
+        const select = byId('trainLevel_' + id);
+        if (select) select.disabled = !village;
       });
     }
     const selector = byId('trainVillageSelectedVillage');
