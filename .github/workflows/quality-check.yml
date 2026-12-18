@@ -35,3 +35,7 @@ jobs:
         run: pnpm run qa
       - name: Run CSS architecture audit
         run: pnpm run css:audit
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run browser preview regressions
+        run: pnpm run test:preview
