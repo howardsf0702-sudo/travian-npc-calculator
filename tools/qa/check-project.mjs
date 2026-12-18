@@ -95,9 +95,10 @@ function checkVersion() {
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
   const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=561-enemy-monitor-punch"');
-  const enemyAlertUsesPunchSurface = enemyMonitorResponsiveCss.includes('html body:not(.light-mode) #enemyPage .enemy-alert,') &&
-    enemyMonitorResponsiveCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))!important;border-color:var(--tt-theme-page-line)!important;color:var(--tt-theme-page-text)!important;') &&
-    !enemyMonitorResponsiveCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-12283d),var(--tt-raw-color-0a1a2b))!important;border-color:var(--tt-raw-color-386b89)!important;color:var(--tt-raw-color-e5f4ff)!important;');
+  const enemySurfaceBlock = enemyMonitorResponsiveCss.split('html body:not(.light-mode) #enemyPage .enemy-card,')[1]?.split('html body:not(.light-mode) #trainingPage .train-stock-head')[0] || '';
+  const enemyAlertUsesPunchSurface = enemySurfaceBlock.includes('#enemyPage .enemy-alert') &&
+    enemySurfaceBlock.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))!important;border-color:var(--tt-theme-page-line)!important;color:var(--tt-theme-page-text)!important;') &&
+    !enemySurfaceBlock.includes('var(--tt-raw-color-12283d)');
   if (enemyMonitorPunchCacheBuster && enemyAlertUsesPunchSurface) pass('Enemy population monitor alert surfaces use Punch tokens and a refreshed CSS cache-buster');
   else fail('Enemy population monitor must not retain the legacy blue-gray alert surface');
   if (!html.includes('js/11-toolkit-core.js?v=562-six-common-units"></script>')) {
