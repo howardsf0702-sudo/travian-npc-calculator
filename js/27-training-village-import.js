@@ -187,11 +187,7 @@
       const label = byId('trainBuildingLevelVillageLabel');
       if (label) label.textContent = village
         ? '目前設定村莊：' + village + (coordinates ? '（' + coordinates + '）' : '') + '。請選擇各建築目前等級。'
-        : '尚未辨識目前村莊，請先確認下方村莊選擇。';
-      ['greatBarracks','greatStable','barracks','stable','workshop'].forEach(id => {
-        const select = byId('trainLevel_' + id);
-        if (select) select.disabled = !village;
-      });
+        : '尚未辨識村莊；建築等級會先載入上次選項，辨識村莊後再套用該村設定。';
     }
     const selector = byId('trainVillageSelectedVillage');
     if (selector) selector.addEventListener('change', () => {
