@@ -491,26 +491,46 @@
     const panel = byId('trainBuildingLevelPanel');
     const village = String(panel?.dataset?.village || lastSnapshot?.villageData?.village ||
       lastSnapshot?.activeQueue?.village || '').trim();
-    const coordinates = String(lastSnapshot?.villageData?.coordinates || '').trim();
+    const coordinates = String(panel?.dataset?.coordinates ||
+      (lastSnapshot?.activeQueue?.village === village ? lastSnapshot?.villageData?.coordinates : '') || '').trim();
     return village ? village + (coordinates ? ' @' + coordinates : '') : '';
   }
 
   function hydrateTrainingSettingsPanel() {
     const panel = byId('trainBuildingLevelPanel');
-    if (!panel || panel.dataset.ttHydrated === 'true') return;
+    if (!panel) return;
     const villageKey = getCurrentVillageKey();
     const speedSelect = byId('trainWorldSpeed');
-    let savedSpeed = '2';
-    try {
-      const storedSpeed = localStorage.getItem(WORLD_SPEED_STORAGE_KEY);
-      if (storedSpeed && WORLD_SPEEDS.has(Number(storedSpeed))) savedSpeed = storedSpeed;
-    } catch (error) {}
-    const villageStorageKey = villageKey ? villageKey + '|x' + savedSpeed : '';
+    if (speedSelect && panel.dataset.ttSpeedHydrated !== 'true') {
+      let savedSpeed = '2';
+      try {
+        const storedSpeed = localStorage.getItem(WORLD_SPEED_STORAGE_KEY);
+        if (storedSpeed && WORLD_SPEEDS.has(Number(storedSpeed))) savedSpeed = storedSpeed;
+      } catch (error) {}
+      speedSelect.value = savedSpeed;
+      panel.dataset.ttSpeedHydrated = 'true';
+    }
+    const label = byId('trainBuildingLevelVillageLabel');
+    const levelSelects = BUILDINGS.map(building => byId('trainLevel_' + building.id)).filter(Boolean);
+    if (!villageKey) {
+      levelSelects.forEach(select => { select.disabled = true; });
+      if (label) label.textContent = '先貼上訓練頁辨識目前村莊，之後即可設定各建築等級。';
+      panel.dataset.ttHydratedKey = '';
+      return;
+    }
+    levelSelects.forEach(select => { select.disabled = false; });
+    if (panel.dataset.ttHydratedKey === villageKey) return;
+
     let villageSettings = {};
     try {
       const saved = JSON.parse(localStorage.getItem(BUILDING_LEVELS_STORAGE_KEY) || '{}');
       if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-        villageSettings = saved[villageStorageKey] || {};
+        villageSettings = saved[villageKey] || {};
+        // Migrate V562's speed-suffixed key once; building levels do not depend on server speed.
+        if (!Object.keys(villageSettings).length) {
+          const legacyKey = Object.keys(saved).find(key => key.startsWith(villageKey + '|x'));
+          if (legacyKey) villageSettings = saved[legacyKey] || {};
+        }
       }
     } catch (error) {}
     BUILDINGS.forEach(building => {
@@ -520,8 +540,8 @@
       select.value = Number.isInteger(Number(savedLevel)) && savedLevel != null
         ? String(savedLevel) : '';
     });
-    if (speedSelect) speedSelect.value = savedSpeed;
-    panel.dataset.ttHydrated = 'true';
+    if (label) label.textContent = '目前設定村莊：' + villageKey + '。各建築等級已載入或可重新設定。';
+    panel.dataset.ttHydratedKey = villageKey;
   }
 
   function readTrainingSettings() {
@@ -542,7 +562,12 @@
       try {
         const saved = JSON.parse(localStorage.getItem(BUILDING_LEVELS_STORAGE_KEY) || '{}');
         const all = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-        const villageSettings = { ...(all[villageKey] || {}) };
+        let priorSettings = all[villageKey] || {};
+        if (!Object.keys(priorSettings).length) {
+          const legacyKey = Object.keys(all).find(key => key.startsWith(villageKey + '|x'));
+          if (legacyKey) priorSettings = all[legacyKey] || {};
+        }
+        const villageSettings = { ...priorSettings };
         BUILDINGS.forEach(building => {
           const raw = settings.buildingLevels[building.id];
           if (raw === '' || !Number.isInteger(Number(raw)) ||
@@ -552,8 +577,7 @@
             villageSettings[building.id] = Number(raw);
           }
         });
-        const speedKey = WORLD_SPEEDS.has(settings.worldSpeed) ? settings.worldSpeed : 2;
-        all[villageKey + '|x' + speedKey] = villageSettings;
+        all[villageKey] = villageSettings;
         localStorage.setItem(BUILDING_LEVELS_STORAGE_KEY, JSON.stringify(all));
       } catch (error) {}
     }

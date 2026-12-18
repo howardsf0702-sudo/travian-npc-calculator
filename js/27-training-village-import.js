@@ -123,18 +123,6 @@
       return '<tr class="' + (active ? 'is-active' : '') + '"><td>' + escapeHtml(row.village) + '</td>' +
         row.cells.map(value => '<td>' + escapeHtml(value === '-' ? '—' : value) + '</td>').join('') + '</tr>';
     }).join('');
-    const settingsVillage = data.village || activeQueue?.village || '';
-    const buildingLevelFields = [
-      ['greatBarracks', '大兵營'],
-      ['greatStable', '大馬場'],
-      ['barracks', '兵營'],
-      ['stable', '馬場'],
-      ['workshop', '工廠']
-    ].map(([id, name]) =>
-      '<label class="train-building-level-field"><span>' + name + '</span><select id="trainLevel_' + id + '" aria-label="' + name + '等級"><option value="">選擇等級</option><option value="0">0 級（未建造）</option>' +
-      Array.from({ length: 20 }, (_, index) => '<option value="' + (index + 1) + '">' + (index + 1) + ' 級</option>').join('') +
-      '</select></label>'
-    ).join('');
 
     return '<div class="train-village-import-preview-content">' +
       '<div class="train-village-import-meta">' + (meta || '已讀取 Travian 訓練總覽') + '</div>' +
@@ -145,17 +133,10 @@
       '<div class="train-village-import-table-wrap"><table class="train-village-import-table">' +
       '<thead><tr><th>村莊</th>' + queueColumnNames.map(name => '<th>' + name + '</th>').join('') + '</tr></thead>' +
       '<tbody>' + allRows + '</tbody></table></div></details>' +
-      '<section class="train-building-level-panel" id="trainBuildingLevelPanel" data-village="' + escapeHtml(settingsVillage) + '">' +
-      '<div class="train-building-level-head"><b>🏗️ 本村建築等級與世界速度</b><small>依本次村莊各建築實際等級計算每隻訓練秒數；各村莊設定會分別記憶。等級 0 代表未建造。</small></div>' +
-      '<div class="train-building-level-grid">' + buildingLevelFields +
-      '<label class="train-building-level-field train-world-speed-field"><span>世界速度</span><select id="trainWorldSpeed" aria-label="世界速度"><option value="1">x1</option><option value="2" selected>x2（目前預設）</option><option value="3">x3</option><option value="5">x5</option><option value="10">x10</option></select></label>' +
-      '</div>' +
-      '<div class="train-building-level-footnote">兵種列表的秒數是 x2／20 級基準；更改等級或世界速度後，五條生產線會立即重新計算。建築 0 級不會分配新訓練。</div>' +
+      '<section class="train-queue-optimizer" id="trainQueueOptimizer">' +
+      '<div class="train-queue-optimizer-head"><div><b>⚖️ 五條生產線最終訓練建議</b><small>先補齊既有排程時間，再將剩餘四種資源同步分配；表格直接顯示每條生產線最終應追加的兵數。</small></div><span class="train-queue-optimizer-badge" id="trainQueueOptimizerBadge">等待計算</span></div>' +
+      '<div id="trainQueueOptimizerContent" class="train-queue-optimizer-content">正在整理目前村莊的訓練佇列……</div>' +
       '</section>' +
-      '<section class="train-queue-optimizer" id="trainQueueOptimizer">'+
-      '<div class="train-queue-optimizer-head"><div><b>⚖️ 五條生產線最終訓練建議</b><small>先補齊既有排程時間，再將剩餘四種資源同步分配；表格直接顯示每條生產線最終應追加的兵數。</small></div><span class="train-queue-optimizer-badge" id="trainQueueOptimizerBadge">等待計算</span></div>'+
-      '<div id="trainQueueOptimizerContent" class="train-queue-optimizer-content">正在整理目前村莊的訓練佇列……</div>'+
-      '</section>'+
       '<div class="train-village-import-footnote">六欄依圖示由左至右對應：大兵營、大馬場、兵營、馬場、工廠、醫院。「—」表示沒有剩餘倒數；「•」為原頁面複製出的符號，因無法確定它代表的狀態，排程建議會先略過該欄。</div>' +
       '</div>';
   }
@@ -194,11 +175,31 @@
     preview.innerHTML = renderSnapshot(snapshot);
     preview.hidden = false;
     window.__ttLastTrainingVillageSnapshot = snapshot;
+    const levelPanel = byId('trainBuildingLevelPanel');
+    if (levelPanel) {
+      const village = String(snapshot.activeQueue?.village || snapshot.villageData.village || '').trim();
+      const coordinates = snapshot.activeQueue?.village === snapshot.villageData.village
+        ? String(snapshot.villageData.coordinates || '').trim() : '';
+      const panelData = levelPanel.dataset || (levelPanel.dataset = {});
+      panelData.village = village;
+      panelData.coordinates = coordinates;
+      panelData.ttHydratedKey = '';
+      const label = byId('trainBuildingLevelVillageLabel');
+      if (label) label.textContent = village
+        ? '目前設定村莊：' + village + (coordinates ? '（' + coordinates + '）' : '') + '。請選擇各建築目前等級。'
+        : '尚未辨識目前村莊，請先確認下方村莊選擇。';
+      ['greatBarracks','greatStable','barracks','stable','workshop'].forEach(id => {
+        const select = byId('trainLevel_' + id);
+        if (select) select.disabled = !village;
+      });
+    }
     const selector = byId('trainVillageSelectedVillage');
     if (selector) selector.addEventListener('change', () => {
       const selected = snapshot.queues.find(row => row.village === selector.value) || null;
+      const previousVillage = snapshot.villageData.village || '';
       snapshot.activeQueue = selected;
       snapshot.villageData.village = selected?.village || '';
+      if (snapshot.villageData.village !== previousVillage) snapshot.villageData.coordinates = '';
       showSnapshot(snapshot);
       if (typeof window.__ttUpdateTrainingQueuePlanner === 'function') window.__ttUpdateTrainingQueuePlanner(snapshot);
     });

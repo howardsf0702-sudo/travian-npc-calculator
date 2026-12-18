@@ -4801,3 +4801,76 @@ html body #trainingPage .train-queue-building-cell small {
     min-height:44px;
   }
 }
+
+
+/* V563 — simplified troop picker: hide resource-cost cells, expand the troop checklist. */
+html body #npcPage #trainingUnitSelector .npc-unit-scroll {
+  overflow-x:visible;
+  padding-bottom:0;
+}
+html body #npcPage #trainingUnitSelector .npc-unit-table {
+  width:100%;
+  min-width:0;
+}
+html body #npcPage #trainingUnitSelector .npc-unit-header,
+html body #npcPage #trainingUnitSelector .unitrow {
+  grid-template-columns:38px minmax(0,1fr) 100px;
+  gap:8px;
+}
+html body #npcPage #trainingUnitSelector .npc-unit-header {
+  text-align:center;
+}
+html body #npcPage #trainingUnitSelector .npc-unit-header span:nth-child(2) {
+  text-align:left;
+}
+html body #npcPage #trainingUnitSelector .unitrow .check {
+  width:24px;
+  height:24px;
+  justify-self:center;
+}
+html body #npcPage #trainingUnitSelector .unitrow .name {
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  font-size:14px;
+  font-weight:850;
+  text-align:left;
+}
+html body #npcPage #trainingUnitSelector .unitrow .t {
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  font-size:13px;
+  font-weight:800;
+}
+html body #npcPage #trainingUnitSelector .unitrow input[type="hidden"] {
+  display:none;
+}
+html body #npcPage #trainingUnitSelector .npc-unit-selected-rows,
+html body #npcPage #trainingUnitSelector .npc-unit-other-rows {
+  display:grid;
+  gap:5px;
+}
+html body #npcPage #trainingUnitSelector .npc-unit-other-details[open] {
+  display:grid;
+  gap:6px;
+}
+html body #npcPage #trainingUnitSelector .npc-unit-other-summary {
+  cursor:pointer;
+  user-select:none;
+}
+@media (max-width:600px) {
+  html body #npcPage #trainingUnitSelector .npc-unit-header,
+  html body #npcPage #trainingUnitSelector .unitrow {
+    grid-template-columns:36px minmax(0,1fr) 86px;
+    gap:6px;
+  }
+  html body #npcPage #trainingUnitSelector .unitrow .check {
+    width:25px;
+    height:25px;
+  }
+  html body #npcPage #trainingUnitSelector .unitrow .name,
+  html body #npcPage #trainingUnitSelector .unitrow .t {
+    min-height:44px;
+  }
+}

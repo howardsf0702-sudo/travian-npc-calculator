@@ -80,16 +80,16 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 562) fail(`Expected version.json version 562, found ${version.version}`);
+  if (version.version !== 563) fail(`Expected version.json version 563, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '562.0.0') fail(`Expected package.json version 562.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V562');
-  if (!String(version.build || '').includes('training-building-level-settings')) fail('version.json build should identify V562 training building level settings');
+  if (packageMeta && packageMeta.version !== '563.0.0') fail(`Expected package.json version 563.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V563');
+  if (!String(version.build || '').includes('training-picker-layout-and-static-building-levels')) fail('version.json build should identify V563 training picker and static building levels');
   const html = read('index.html');
-  if (!html.includes('content="562"') || !html.includes('V562')) fail('index.html version markers are not consistently set to V562');
-  if (!html.includes('60-punch-theme-system.css?v=562-training-building-levels')) fail('Main Punch theme CSS cache-buster is not set for the V562 training building level panel');
+  if (!html.includes('content="563"') || !html.includes('V563')) fail('index.html version markers are not consistently set to V563');
+  if (!html.includes('60-punch-theme-system.css?v=563-training-picker-layout')) fail('Main Punch theme CSS cache-buster is not set for the V563 training picker layout');
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
@@ -103,8 +103,8 @@ function checkVersion() {
     enemyAlertPunchRule[1].includes('var(--tt-theme-page-line)');
   if (enemyMonitorPunchCacheBuster && enemyStatusUsesPunch && enemyAlertUsesPunch) pass('Enemy population monitor status and blue alert surfaces use Punch tokens with a refreshed CSS cache-buster');
   else fail('Enemy population monitor status strips and blue alerts must use Punch warm surfaces');
-  if (!html.includes('js/11-toolkit-core.js?v=562-six-common-units"></script>')) {
-    fail('Training unit selector script reference must be a well-formed V562 script tag');
+  if (!html.includes('js/11-toolkit-core.js?v=563-clean-unit-list"></script>')) {
+    fail('Training unit selector script reference must be a well-formed V563 script tag');
   } else pass('Training unit selector script reference is well formed');
   const responsiveCss = read('css/40-latest-feature-overrides.css');
   const punchThemeCss = read('css/60-punch-theme-system.css');
@@ -117,10 +117,10 @@ function checkVersion() {
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
-  if (!html.includes('js/27-training-village-import.js?v=562-building-level-settings') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=562-building-level-settings')) {
-    fail('Training importer and queue optimizer script cache-busters must both match V562');
-  } else pass('Training importer and queue optimizer script cache-busters match V562');
+  if (!html.includes('js/27-training-village-import.js?v=563-static-level-panel') ||
+      !html.includes('js/28-training-queue-optimizer.js?v=563-village-settings-key')) {
+    fail('Training importer and queue optimizer script cache-busters must both match V563');
+  } else pass('Training importer and queue optimizer script cache-busters match V563');
   const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
   const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
@@ -128,11 +128,11 @@ function checkVersion() {
   if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
     pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
   } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
-  if (!html.includes('js/11-toolkit-core.js?v=562-six-common-units') ||
+  if (!html.includes('js/11-toolkit-core.js?v=563-clean-unit-list') ||
       !html.includes('js/13-training-calculator.js?v=560-unified-training-center')) {
-    fail('Unified training core cache-buster must match V562; calculator remains on V560');
-  } else pass('Unified training core cache-buster matches V562; training calculator cache remains valid');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V562)');
+    fail('Unified training core cache-buster must match V563; calculator remains on V560');
+  } else pass('Unified training core cache-buster matches V563; training calculator cache remains valid');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V563)');
 }
 
 function checkJavaScript() {
@@ -1031,23 +1031,27 @@ function checkTrainingImportPunchUx() {
   if (globalCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even) td') && oddPunchRows && evenPunchRows && hoverPunchRows) pass('Legacy global blue table overrides explicitly exclude the Punch training queue, preserving its warm row tokens');
   else fail('Training queue optimizer rows must force Punch warm tokens above legacy !important table skins');
 
-  const buildingLevelSettingsUi = importer.includes('id="trainBuildingLevelPanel"') &&
-    importer.includes("['greatBarracks', '大兵營']") &&
-    importer.includes("['greatStable', '大馬場']") &&
-    importer.includes("['barracks', '兵營']") &&
-    importer.includes("['stable', '馬場']") &&
-    importer.includes("['workshop', '工廠']") &&
-    importer.includes("trainLevel_' + id") &&
-    importer.includes('id="trainWorldSpeed"') &&
+  const buildingLevelSettingsUi = html.includes('id="trainBuildingLevelPanel"') &&
+    ['greatBarracks','greatStable','barracks','stable','workshop'].every(id => html.includes('id="trainLevel_' + id + '"')) &&
+    html.includes('id="trainWorldSpeed"') &&
+    html.indexOf('id="trainBuildingLevelPanel"') < html.indexOf('id="trainVillagePaste"') &&
+    importer.includes("panelData.village = village") &&
+    importer.includes("panelData.ttHydratedKey = ''") &&
     optimizer.includes('travian_training_building_levels_v1') &&
-    optimizer.includes('coordinates') &&
-    optimizer.includes('WORLD_SPEEDS.has(settings.worldSpeed)') &&
+    optimizer.includes('all[villageKey] = villageSettings') &&
     core.includes('x2／20級基準秒') &&
     theme.includes('.train-building-level-panel') &&
     theme.includes('var(--tt-theme-surface-raised)') &&
-    !theme.slice(theme.indexOf('/* V562 — per-village training building levels')).includes('!important');
-  if (buildingLevelSettingsUi) pass('Training settings expose all five building levels and world speed, remember village settings, and use scoped Punch tokens without !important');
-  else fail('Training settings must include five individual building levels, world speed, scoped village persistence and Punch token styling without new !important debt');
+    !theme.slice(theme.indexOf('/* V563 — simplified troop picker')).includes('!important');
+  const simplifiedTroopPicker = core.includes('type="hidden" value="${unit.w}"') &&
+    core.includes('type="hidden" value="${unit.c}"') &&
+    core.includes('type="hidden" value="${unit.i}"') &&
+    core.includes('<details class="npc-unit-other-details" open>') &&
+    core.includes('details.open=true') &&
+    theme.includes('grid-template-columns:38px minmax(0,1fr) 100px') &&
+    theme.includes('.unitrow input[type="hidden"]');
+  if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V563 keeps level controls visible before paste, displays a full-width troop checklist, hides only resource inputs and preserves internal costs');
+  else fail('V563 must keep level controls visible, show all troop checkboxes, hide visible resource inputs without removing their internal values, and retain Punch styling without !important debt');
 
   const oasisCalcButtonHidden = html.includes('<div class="oasis-top-actions" hidden>') &&
     html.includes('id="oasisCalcTop"') &&
@@ -1250,7 +1254,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V562 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V563 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
