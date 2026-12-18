@@ -1035,8 +1035,8 @@ function checkTrainingImportPunchUx() {
     ['greatBarracks','greatStable','barracks','stable','workshop'].every(id => html.includes('id="trainLevel_' + id + '"')) &&
     html.includes('id="trainWorldSpeed"') &&
     html.indexOf('id="trainBuildingLevelPanel"') < html.indexOf('id="trainVillagePaste"') &&
-    importer.includes("levelPanel.dataset.village = village") &&
-    importer.includes("levelPanel.dataset.ttHydratedKey = ''") &&
+    importer.includes("panelData.village = village") &&
+    importer.includes("panelData.ttHydratedKey = ''") &&
     optimizer.includes('travian_training_building_levels_v1') &&
     optimizer.includes('all[villageKey] = villageSettings') &&
     core.includes('x2／20級基準秒') &&
