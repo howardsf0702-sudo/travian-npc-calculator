@@ -4874,3 +4874,46 @@ html body #npcPage #trainingUnitSelector .npc-unit-other-summary {
     min-height:44px;
   }
 }
+
+
+/* V564 — force the training center and computed troop quantities onto the current Punch walnut/amber surfaces.
+   The token stylesheet receives a new cache key in index.html so stale forest-green values cannot survive. */
+html body #npcPage #trainingPage #trainBuildingLevelPanel {
+  border-color:var(--tt-theme-page-line-strong);
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
+  background-color:var(--tt-theme-page-panel);
+  color:var(--tt-theme-page-text);
+}
+html body #npcPage #trainingPage #trainBuildingLevelPanel .train-building-level-field select {
+  border-color:var(--tt-theme-page-line);
+  background:var(--tt-theme-page-inset);
+  color:var(--tt-theme-page-text);
+}
+html body #npcPage #trainingUnitSelector .unitrow:has(.check:checked) {
+  border-color:var(--tt-theme-page-selected-edge);
+  background:linear-gradient(105deg,var(--tt-theme-page-selected),var(--tt-theme-page-panel-raised));
+  background-color:var(--tt-theme-page-selected);
+  box-shadow:inset 4px 0 0 var(--tt-theme-punch-orange),0 0 10px var(--tt-theme-punch-glow);
+}
+html body #npcPage #trainingUnitSelector .unitrow:has(.check:checked) .name,
+html body #npcPage #trainingUnitSelector .unitrow:has(.check:checked) .t {
+  border-color:var(--tt-theme-page-line-strong);
+}
+html body #npcPage #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td {
+  background:var(--tt-theme-page-row-a);
+  background-color:var(--tt-theme-page-row-a);
+  color:var(--tt-theme-page-text);
+}
+html body #npcPage #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(even) > td {
+  background:var(--tt-theme-page-row-b);
+  background-color:var(--tt-theme-page-row-b);
+  color:var(--tt-theme-page-text);
+}
+html body #npcPage #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table td.train-queue-optimizer-qty {
+  background:var(--tt-theme-page-selected);
+  background-color:var(--tt-theme-page-selected);
+  border-left:1px solid var(--tt-theme-page-line);
+  border-right:1px solid var(--tt-theme-page-line);
+  color:var(--tt-theme-accent-bright);
+  font-weight:950;
+}
