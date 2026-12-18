@@ -1037,7 +1037,7 @@ function checkTrainingImportPunchUx() {
     importer.includes("['barracks', '兵營']") &&
     importer.includes("['stable', '馬場']") &&
     importer.includes("['workshop', '工廠']") &&
-    importer.includes("'trainLevel_' + id") &&
+    importer.includes("trainLevel_' + id") &&
     importer.includes('id="trainWorldSpeed"') &&
     optimizer.includes('travian_training_building_levels_v1') &&
     optimizer.includes('coordinates') &&
