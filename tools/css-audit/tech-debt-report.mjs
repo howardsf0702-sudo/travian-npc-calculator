@@ -109,7 +109,7 @@ for (const relative of cssFiles) {
     const latestByProperty = new Map();
     for (const node of (rule.nodes || [])) {
       if (node.type !== 'decl') continue;
-      const property = node.prop.toLowerCase();
+      const property = node.prop.startsWith('--') ? node.prop : node.prop.toLowerCase();
       increment(importantProperties, property, node.important ? 1 : 0);
       const previous = latestByProperty.get(property);
       if (previous && previous.value === node.value && previous.important === node.important) {

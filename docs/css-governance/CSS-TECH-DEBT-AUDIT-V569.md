@@ -7,7 +7,7 @@ Theme constraint: preserve the current Punchi visual baseline. No theme redesign
 
 ## Executive summary
 
-The existing QA baseline reports **6,626 !important declarations**, **2,795 scattered HEX literals** outside the central token stylesheet, and **364 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **281 transitional --tt-raw-color-* aliases**, referenced **1,452 times** by the six other CSS files.
+The existing QA baseline reports **6,595 !important declarations after cleanup**, down from 6,626; **2,775 scattered HEX literals after cleanup**, down from 2,795 outside the central token stylesheet, and **364 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **281 transitional --tt-raw-color-* aliases**, referenced **1,429 times after cleanup**, down from 1,452 by the six other CSS files.
 
 The largest !important concentrations are the responsive/surface layer, the latest feature overrides, and the Punch theme system. These files account for most of the remaining priority flags; cleanup must therefore be selector- and state-specific rather than a global search-and-replace.
 
@@ -32,15 +32,27 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 2. **HEX debt is concentrated in file 30.** It contains 1,126 literals. Classify each occurrence as a theme surface, semantic status, chart/flag, image overlay, or one-off decoration before mapping it. A color that looks similar is not automatically semantically interchangeable.
 3. **The raw-color aliases are transitional compatibility hooks.** Their 1,452 references mean the 281 aliases cannot be deleted as a block. Migrate by role and prove each alias has no remaining references before removal.
 4. **Repeated selector groups are review candidates, not automatic deletions.** Responsive breakpoints, source-order overrides, legacy feature palettes and Punch ownership can legitimately repeat the same selector with different values.
-5. **Exact duplicate declarations can be retired when the cascade identity is proven.** The first pass removed nine repeated aliases inside the same :root block. The second pass removes earlier declarations only when selector text, property, value, importance, and the complete at-rule/layer context are identical; CSS load order was checked against index.html. The final identical declaration is retained. Different values, different breakpoints, and different selector specificity are not deduplicated.
+5. **Exact duplicate declarations can be retired when the cascade identity is proven.** The first pass removed nine repeated aliases inside the same :root block. The second pass removed 127 earlier declarations across 117 exact duplicate groups, retaining the final declaration. Selector text, property, value, importance, and complete at-rule/layer context had to match; CSS load order was checked against index.html. The pass removed 31 !important flags and 20 scattered HEX literals according to the project QA counting rule. Different values, different breakpoints, and different selector specificity were not deduplicated.
 
 ## V570 first cleanup completed on the audit branch
 
 - Removed nine repeated alias declarations from css/50-theme-tokens.css.
-- Kept all unique aliases, including aliases whose later value intentionally changes to a Punch semantic token.
-- Added pnpm run css:debt, a PostCSS-based technical-debt report.
-- Added a strict gate that fails only on provably redundant same-rule declarations, while leaving cross-rule cascade candidates for review.
-- Added the gate to the GitHub Actions quality workflow.
+- Removed 127 earlier declarations across 117 exact duplicate selector/property/value/importance/at-rule groups, retaining the final declaration.
+- Reduced !important from 6,626 to 6,595 and scattered HEX from 2,795 to 2,775; raw-color references fell from 1,452 to 1,429. No color values or UI logic were changed.
+- Kept all non-identical declarations and all referenced raw-color aliases.
+- Added pnpm run css:debt, a PostCSS-based technical-debt report and CI regression gate.
+- Existing project QA (132 passed, 0 failures), CSS architecture audit, technical-debt gate, and Playwright browser preview regression all passed.
+
+## V570 measured results
+
+| Metric | V569 main baseline | V570 audit branch |
+|---|---:|---:|
+| CSS declarations | 13,201 | 13,074 |
+| !important | 6,626 | 6,595 |
+| Scattered HEX literals | 2,795 | 2,775 |
+| Central token HEX | 364 | 364 |
+| Raw-color token references | 1,452 | 1,429 |
+| Exact duplicate selector/context groups | 117 | 0 |
 
 ## Next cleanup batches
 
