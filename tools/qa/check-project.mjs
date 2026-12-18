@@ -128,7 +128,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=565-punch-panel-scope"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=568-training-queue-cell-exclusions"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -1062,10 +1062,16 @@ function checkTrainingImportPunchUx() {
     theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:hover > td') &&
     theme.includes('background-color:var(--tt-theme-page-selected)');
   const legacyGreenTableCss = read('css/10-theme-and-oasis.css');
-  if (legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') &&
+  const legacyCellSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
+  const legacyCellFillsExcluded = legacyCellSurfaceCss.includes('.tool-page table:not(.train-queue-optimizer-table) td') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table) td{background:var(--tt-raw-color-22211f)!important') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table) tr:nth-child(even) td') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table) tr:hover td');
+  if (legacyCellFillsExcluded &&
+      legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') &&
       legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even)') && queuePunchStyle) {
-    pass('Legacy green zebra rows in the shared theme CSS exclude the training queue; one direct owner applies opaque warm Punch odd/even cells and hover state');
-  } else fail('Training queue must be excluded from legacy green row backgrounds in css/10-theme-and-oasis.css and use its single opaque Punch row-style owner');
+    pass('Legacy green zebra rows and !important table-cell fills exclude the training queue; one direct owner applies opaque warm Punch odd/even cells and hover state');
+  } else fail('Training queue must be excluded from legacy green rows and legacy !important cell fills in css/10 and css/30, and use its single opaque Punch row-style owner');
 
   const buildingLevelSettingsUi = html.includes('id="trainBuildingLevelPanel"') &&
     !/id="trainLevel_(?:greatBarracks|greatStable|barracks|stable|workshop)"[^>]*disabled/.test(html) &&
