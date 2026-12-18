@@ -1053,17 +1053,18 @@ function checkTrainingImportPunchUx() {
   if (manualStockCalculate) pass('Mobile resource submit validates all four values, runs the existing queue optimizer and clears stock only after a troop plan is produced');
   else fail('Mobile manual stock calculate button must validate, calculate with the existing optimizer and safely clear successful submissions');
 
-  const oddPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
-    theme.includes('background:var(--tt-theme-page-row-a);') &&
-    theme.includes('background-color:var(--tt-theme-page-row-a);');
-  const evenPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:nth-child(even) > td') &&
-    theme.includes('background:var(--tt-theme-page-row-b);') &&
-    theme.includes('background-color:var(--tt-theme-page-row-b);');
-  const hoverPunchRows = theme.includes('html body #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table tbody tr:hover > td') &&
-    theme.includes('background:var(--tt-theme-page-selected);') &&
-    theme.includes('background-color:var(--tt-theme-page-selected);');
-  if (globalCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even) td') && oddPunchRows && evenPunchRows && hoverPunchRows) pass('Legacy global blue table overrides explicitly exclude the Punch training queue, preserving its warm row tokens');
-  else fail('Training queue optimizer rows must force Punch warm tokens above legacy !important table skins');
+  const queuePunchStyle = theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
+    theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
+    theme.includes('background-color:var(--tt-theme-page-panel-raised)') &&
+    theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') &&
+    theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel),var(--tt-theme-page-inset))') &&
+    theme.includes('background-color:var(--tt-theme-page-panel)') &&
+    theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:hover > td') &&
+    theme.includes('background-color:var(--tt-theme-page-selected)');
+  if (globalCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') &&
+      globalCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even)') && queuePunchStyle) {
+    pass('Legacy green zebra rows exclude the training queue; one direct owner applies opaque warm Punch odd/even cells and hover state');
+  } else fail('Training queue must be excluded from legacy green row backgrounds and use its single opaque Punch row-style owner');
 
   const buildingLevelSettingsUi = html.includes('id="trainBuildingLevelPanel"') &&
     !/id="trainLevel_(?:greatBarracks|greatStable|barracks|stable|workshop)"[^>]*disabled/.test(html) &&
@@ -1102,11 +1103,9 @@ function checkTrainingImportPunchUx() {
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
     theme.includes('#npcPage #trainingUnitSelector .unitrow:has(.check:checked)') &&
     theme.includes('background:linear-gradient(105deg,var(--tt-theme-page-selected),var(--tt-theme-page-panel-raised))') &&
-    theme.includes('#npcPage #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table td.train-queue-optimizer-qty') &&
-    theme.includes('background-color:var(--tt-theme-page-selected)') &&
     !theme.slice(theme.indexOf('/* V565 — the building-level panel')).includes('!important');
-  if (trainingWarmSurfaces) pass('V565 excludes the training panel from the legacy forest-green wildcard and applies the warm Punch surface directly by ID; selected troops and computed quantities remain warm');
-  else fail('The legacy forest-green wildcard must exclude the training panel; its direct ID style, selected troop rows and computed quantities must use warm Punch tokens');
+  if (trainingWarmSurfaces) pass('V565 excludes the building-level panel from the legacy forest-green wildcard and applies the warm Punch surface directly by ID; selected troop rows remain warm');
+  else fail('The legacy forest-green wildcard must exclude the building-level panel; its direct ID style and selected troop rows must use warm Punch tokens');
 
   const oasisCalcButtonHidden = html.includes('<div class="oasis-top-actions" hidden>') &&
     html.includes('id="oasisCalcTop"') &&
