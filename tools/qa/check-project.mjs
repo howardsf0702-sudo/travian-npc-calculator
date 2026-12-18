@@ -124,7 +124,7 @@ function checkVersion() {
     !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('/* V567 — compact row-level removal control')).includes('!important');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
-  if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
+  if (!html.includes('40-latest-feature-overrides.css?v=569-remove-training-import-note')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
