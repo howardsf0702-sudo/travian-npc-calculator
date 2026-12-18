@@ -489,19 +489,28 @@
   }
   function getCurrentVillageKey() {
     const panel = byId('trainBuildingLevelPanel');
-    return String(panel?.dataset?.village || lastSnapshot?.villageData?.village ||
+    const village = String(panel?.dataset?.village || lastSnapshot?.villageData?.village ||
       lastSnapshot?.activeQueue?.village || '').trim();
+    const coordinates = String(lastSnapshot?.villageData?.coordinates || '').trim();
+    return village ? village + (coordinates ? ' @' + coordinates : '') : '';
   }
 
   function hydrateTrainingSettingsPanel() {
     const panel = byId('trainBuildingLevelPanel');
     if (!panel || panel.dataset.ttHydrated === 'true') return;
     const villageKey = getCurrentVillageKey();
+    const speedSelect = byId('trainWorldSpeed');
+    let savedSpeed = '2';
+    try {
+      const storedSpeed = localStorage.getItem(WORLD_SPEED_STORAGE_KEY);
+      if (storedSpeed && WORLD_SPEEDS.has(Number(storedSpeed))) savedSpeed = storedSpeed;
+    } catch (error) {}
+    const villageStorageKey = villageKey ? villageKey + '|x' + savedSpeed : '';
     let villageSettings = {};
     try {
       const saved = JSON.parse(localStorage.getItem(BUILDING_LEVELS_STORAGE_KEY) || '{}');
       if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-        villageSettings = saved[villageKey] || {};
+        villageSettings = saved[villageStorageKey] || {};
       }
     } catch (error) {}
     BUILDINGS.forEach(building => {
@@ -511,12 +520,6 @@
       select.value = Number.isInteger(Number(savedLevel)) && savedLevel != null
         ? String(savedLevel) : '';
     });
-    const speedSelect = byId('trainWorldSpeed');
-    let savedSpeed = '2';
-    try {
-      const storedSpeed = localStorage.getItem(WORLD_SPEED_STORAGE_KEY);
-      if (storedSpeed && WORLD_SPEEDS.has(Number(storedSpeed))) savedSpeed = storedSpeed;
-    } catch (error) {}
     if (speedSelect) speedSelect.value = savedSpeed;
     panel.dataset.ttHydrated = 'true';
   }
@@ -549,7 +552,8 @@
             villageSettings[building.id] = Number(raw);
           }
         });
-        all[villageKey] = villageSettings;
+        const speedKey = WORLD_SPEEDS.has(settings.worldSpeed) ? settings.worldSpeed : 2;
+        all[villageKey + '|x' + speedKey] = villageSettings;
         localStorage.setItem(BUILDING_LEVELS_STORAGE_KEY, JSON.stringify(all));
       } catch (error) {}
     }
