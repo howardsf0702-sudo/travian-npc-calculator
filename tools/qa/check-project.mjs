@@ -1061,10 +1061,11 @@ function checkTrainingImportPunchUx() {
     theme.includes('background-color:var(--tt-theme-page-panel)') &&
     theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:hover > td') &&
     theme.includes('background-color:var(--tt-theme-page-selected)');
-  if (globalCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') &&
-      globalCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even)') && queuePunchStyle) {
-    pass('Legacy green zebra rows exclude the training queue; one direct owner applies opaque warm Punch odd/even cells and hover state');
-  } else fail('Training queue must be excluded from legacy green row backgrounds and use its single opaque Punch row-style owner');
+  const legacyGreenTableCss = read('css/10-theme-and-oasis.css');
+  if (legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') &&
+      legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even)') && queuePunchStyle) {
+    pass('Legacy green zebra rows in the shared theme CSS exclude the training queue; one direct owner applies opaque warm Punch odd/even cells and hover state');
+  } else fail('Training queue must be excluded from legacy green row backgrounds in css/10-theme-and-oasis.css and use its single opaque Punch row-style owner');
 
   const buildingLevelSettingsUi = html.includes('id="trainBuildingLevelPanel"') &&
     !/id="trainLevel_(?:greatBarracks|greatStable|barracks|stable|workshop)"[^>]*disabled/.test(html) &&
