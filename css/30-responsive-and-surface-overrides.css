@@ -1497,7 +1497,7 @@ body:not(.light-mode) .brand-emblem {
 body:not(.light-mode) .brand-title,
 body:not(.light-mode) .brand-title span {
   color:var(--tt-raw-color-f0e5df) !important;
-  background-image:linear-gradient(90deg,#f0e5df 0%,#d28d7e 100%) !important;
+  background-image:linear-gradient(90deg,var(--tt-raw-color-f0e5df) 0%,#d28d7e 100%) !important;
 }
 body:not(.light-mode) .brand-kicker,
 body:not(.light-mode) .brand-edition,
