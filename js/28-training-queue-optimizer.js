@@ -617,7 +617,16 @@
           const legacyKey = Object.keys(all).find(key => key.startsWith(villageKey + '|x'));
           if (legacyKey) priorSettings = all[legacyKey] || {};
         }
-        const villageSettings = { ...normaliseBuildingLevels(priorSettings), ...selectedLevels };
+        const villageSettings = { ...normaliseBuildingLevels(priorSettings) };
+        BUILDINGS.forEach(building => {
+          const raw = settings.buildingLevels[building.id];
+          if (raw == null || String(raw).trim() === '' ||
+              !Number.isInteger(Number(raw)) || Number(raw) < 0 || Number(raw) > 20) {
+            delete villageSettings[building.id];
+          } else {
+            villageSettings[building.id] = Number(raw);
+          }
+        });
         all[villageKey] = villageSettings;
         localStorage.setItem(BUILDING_LEVELS_STORAGE_KEY, JSON.stringify(all));
       } catch (error) {}
