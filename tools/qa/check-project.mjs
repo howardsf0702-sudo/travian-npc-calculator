@@ -95,7 +95,7 @@ function checkVersion() {
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
   const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=561-enemy-monitor-punch"');
-  const enemyPatchStart = enemyMonitorResponsiveCss.indexOf('/* Troop training, enemy watch, battle database, fake-wave and timer modules. */');
+  const enemyPatchStart = enemyMonitorResponsiveCss.indexOf('/* Troop training, enemy watchlist, battle database, fake-wave and timer modules. */');
   const enemySurfaceBlock = enemyPatchStart >= 0
     ? enemyMonitorResponsiveCss.slice(enemyPatchStart).split('html body:not(.light-mode) #trainingPage .train-stock-head')[0]
     : '';
