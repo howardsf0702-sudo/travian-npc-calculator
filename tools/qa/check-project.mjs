@@ -104,8 +104,8 @@ function checkVersion() {
     enemyAlertPunchRule[1].includes('var(--tt-theme-page-line)');
   if (enemyMonitorPunchCacheBuster && enemyStatusUsesPunch && enemyAlertUsesPunch) pass('Enemy population monitor status and blue alert surfaces use Punch tokens with a refreshed CSS cache-buster');
   else fail('Enemy population monitor status strips and blue alerts must use Punch warm surfaces');
-  if (!html.includes('js/11-toolkit-core.js?v=563-clean-unit-list"></script>')) {
-    fail('Training unit selector script reference must be a well-formed V563 script tag');
+  if (!html.includes('js/11-toolkit-core.js?v=565-collapse-unselected"></script>')) {
+    fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
   const responsiveCss = read('css/40-latest-feature-overrides.css');
   const punchThemeCss = read('css/60-punch-theme-system.css');
@@ -129,10 +129,10 @@ function checkVersion() {
   if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
     pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
   } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
-  if (!html.includes('js/11-toolkit-core.js?v=563-clean-unit-list') ||
+  if (!html.includes('js/11-toolkit-core.js?v=565-collapse-unselected') ||
       !html.includes('js/13-training-calculator.js?v=560-unified-training-center')) {
-    fail('Unified training core cache-buster must match V563; calculator remains on V560');
-  } else pass('Unified training core cache-buster matches V563; training calculator cache remains valid');
+    fail('Unified training core cache-buster must match V565; calculator remains on V560');
+  } else pass('Unified training core cache-buster matches V565; training calculator cache remains valid');
   if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V565)');
 }
 
