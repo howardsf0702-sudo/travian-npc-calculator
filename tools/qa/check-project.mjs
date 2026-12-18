@@ -118,7 +118,7 @@ function checkVersion() {
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
-  if (!html.includes('js/27-training-village-import.js?v=563-static-level-panel') ||
+  if (!html.includes('js/27-training-village-import.js?v=566-enabled-building-levels') ||
       !html.includes('js/28-training-queue-optimizer.js?v=566-remember-last-building-levels')) {
     fail('Training importer and queue optimizer script cache-busters must match the V563 importer and V566 remembered-level optimizer');
   } else pass('Training importer and remembered-level optimizer cache-busters match their versions');
@@ -1039,6 +1039,7 @@ function checkTrainingImportPunchUx() {
     html.indexOf('id="trainBuildingLevelPanel"') < html.indexOf('id="trainVillagePaste"') &&
     importer.includes("panelData.village = village") &&
     importer.includes("panelData.ttHydratedKey = ''") &&
+    !importer.includes('select.disabled = !village') &&
     optimizer.includes('travian_training_building_levels_v1') &&
     optimizer.includes('travian_training_building_levels_last_used_v1') &&
     optimizer.includes('readLastUsedBuildingLevels()') &&
