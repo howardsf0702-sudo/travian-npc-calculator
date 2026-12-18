@@ -76,6 +76,35 @@ test('opens the local site with local styles and blocks live services', async ({
   expect(await manifestResponse.json()).toMatchObject({ name: expect.any(String) });
   const arbitraryJsonResponse = await page.request.get('package.json');
   expect(arbitraryJsonResponse.status()).toBe(403);
+  await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
+  await expect(page.locator('#attackTimerPage')).toBeVisible();
+  await page.locator('#atkSourceCoord').fill('0/0');
+  await page.locator('#atkArrivalDate').fill('2026-12-18');
+
+  const manualTarget = page.locator('#atkTargetPaste');
+  await manualTarget.fill('not a valid target row');
+  await manualTarget.evaluate(el => el.dispatchEvent(new Event('paste', { bubbles: true })));
+  await expect(manualTarget).toHaveValue('not a valid target row');
+  await expect(page.locator('#atkStatus')).toContainText('找不到目標座標');
+
+  await manualTarget.fill('Target Alpha (-10|20)');
+  await manualTarget.evaluate(el => el.dispatchEvent(new Event('paste', { bubbles: true })));
+  await expect(manualTarget).toHaveValue('');
+  await expect(page.locator('#atkResultCard')).toBeVisible();
+  await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(1);
+
+  await manualTarget.fill('Target Beta (20|5)');
+  await manualTarget.evaluate(el => el.dispatchEvent(new Event('paste', { bubbles: true })));
+  await expect(manualTarget).toHaveValue('');
+  await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(2);
+
+  const alphaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Alpha' });
+  await alphaRow.locator('.attack-delete-row-btn').click();
+  await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(1);
+  await expect(page.locator('#atkResult')).not.toContainText('Target Alpha');
+  await expect(page.locator('#atkResult')).toContainText('Target Beta');
+  await expect(page.locator('#atkStatus')).toContainText('已刪除');
+
   const manifestChildResponse = await page.request.get('manifest.webmanifest/extra');
   expect(manifestChildResponse.status()).toBe(404);
 
