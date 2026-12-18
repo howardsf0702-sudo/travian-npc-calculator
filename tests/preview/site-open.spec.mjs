@@ -26,6 +26,16 @@ test('opens the local site with local styles and blocks live services', async ({
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('body')).toBeVisible();
   await expect(page).toHaveTitle(/Travian Toolkit/i);
+  await expect(page.locator('#trainBuildingLevelPanel')).toBeVisible();
+  for (const id of ['greatBarracks','greatStable','barracks','stable','workshop']) {
+    await expect(page.locator('#trainLevel_' + id)).toBeVisible();
+  }
+  await expect(page.locator('#trainWorldSpeed')).toBeVisible();
+  await expect(page.locator('.npc-unit-other-details')).toHaveAttribute('open', '');
+  for (const cost of ['w','c','i']) {
+    await expect(page.locator('#units .unitrow .' + cost).first()).toHaveAttribute('type', 'hidden');
+  }
+  await expect(page.locator('#units .unitrow .t').first()).toBeVisible();
   expect(cssResponses.length).toBe(7);
   expect(cssResponses.every((status) => status === 200)).toBe(true);
 
