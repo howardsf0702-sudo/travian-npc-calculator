@@ -42,11 +42,30 @@ test('opens the local site with local styles and blocks live services', async ({
   await expect(otherUnitsDetails).not.toHaveAttribute('open', '');
   await otherUnitsDetails.locator('summary').click();
   await expect(otherUnitsDetails).toHaveAttribute('open', '');
+  const rememberedLevels = {
+    greatBarracks: '12',
+    greatStable: '14',
+    barracks: '10',
+    stable: '8',
+    workshop: '6',
+  };
+  for (const [id, value] of Object.entries(rememberedLevels)) {
+    const select = page.locator('#trainLevel_' + id);
+    await expect(select).toBeEnabled();
+    await select.selectOption(value);
+  }
+  await page.locator('#trainWorldSpeed').selectOption('3');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  for (const [id, value] of Object.entries(rememberedLevels)) {
+    await expect(page.locator('#trainLevel_' + id)).toHaveValue(value);
+  }
+  await expect(page.locator('#trainWorldSpeed')).toHaveValue('3');
+  await expect(page.locator('.npc-unit-other-details')).not.toHaveAttribute('open', '');
   for (const cost of ['w','c','i']) {
     await expect(page.locator('#units .unitrow .' + cost).first()).toHaveAttribute('type', 'hidden');
   }
   await expect(page.locator('#units .unitrow .t').first()).toBeVisible();
-  expect(cssResponses.length).toBe(7);
+  expect(cssResponses.length).toBe(14);
   expect(cssResponses.every((status) => status === 200)).toBe(true);
 
   const versionResponse = await page.request.get('version.json');

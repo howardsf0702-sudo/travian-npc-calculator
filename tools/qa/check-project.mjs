@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 565) fail(`Expected version.json version 565, found ${version.version}`);
+  if (version.version !== 566) fail(`Expected version.json version 566, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '565.0.0') fail(`Expected package.json version 565.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V565');
-  if (!String(version.build || '').includes('training-panel-direct-punch-and-collapsed-unit-list')) fail('version.json build should identify V565 direct Punch panel and collapsed unit list');
+  if (packageMeta && packageMeta.version !== '566.0.0') fail(`Expected package.json version 566.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V566');
+  if (!String(version.build || '').includes('remember-last-training-building-levels')) fail('version.json build should identify V566 remembered training building levels');
   const html = read('index.html');
-  if (!html.includes('content="565"') || !html.includes('V565')) fail('index.html version markers are not consistently set to V565');
+  if (!html.includes('content="566"') || !html.includes('V566')) fail('index.html version markers are not consistently set to V566');
   if (!html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') ||
       !html.includes('60-punch-theme-system.css?v=565-direct-training-panel')) fail('Punch token and theme CSS cache-busters must both match V565');
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
@@ -118,10 +118,10 @@ function checkVersion() {
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
-  if (!html.includes('js/27-training-village-import.js?v=563-static-level-panel') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=563-village-settings-key')) {
-    fail('Training importer and queue optimizer script cache-busters must both match V563');
-  } else pass('Training importer and queue optimizer script cache-busters match V563');
+  if (!html.includes('js/27-training-village-import.js?v=566-enabled-building-levels') ||
+      !html.includes('js/28-training-queue-optimizer.js?v=566-remember-last-building-levels')) {
+    fail('Training importer and queue optimizer script cache-busters must match the V563 importer and V566 remembered-level optimizer');
+  } else pass('Training importer and remembered-level optimizer cache-busters match their versions');
   const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
   const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
@@ -1033,12 +1033,18 @@ function checkTrainingImportPunchUx() {
   else fail('Training queue optimizer rows must force Punch warm tokens above legacy !important table skins');
 
   const buildingLevelSettingsUi = html.includes('id="trainBuildingLevelPanel"') &&
+    !/id="trainLevel_(?:greatBarracks|greatStable|barracks|stable|workshop)"[^>]*disabled/.test(html) &&
     ['greatBarracks','greatStable','barracks','stable','workshop'].every(id => html.includes('id="trainLevel_' + id + '"')) &&
     html.includes('id="trainWorldSpeed"') &&
     html.indexOf('id="trainBuildingLevelPanel"') < html.indexOf('id="trainVillagePaste"') &&
     importer.includes("panelData.village = village") &&
     importer.includes("panelData.ttHydratedKey = ''") &&
+    !importer.includes('select.disabled = !village') &&
     optimizer.includes('travian_training_building_levels_v1') &&
+    optimizer.includes('travian_training_building_levels_last_used_v1') &&
+    optimizer.includes('readLastUsedBuildingLevels()') &&
+    optimizer.includes('localStorage.setItem(LAST_USED_BUILDING_LEVELS_STORAGE_KEY') &&
+    optimizer.includes("panel.dataset.ttHydratedKey = '__last-used__'") &&
     optimizer.includes('all[villageKey] = villageSettings') &&
     core.includes('x2／20級基準秒') &&
     theme.includes('.train-building-level-panel') &&

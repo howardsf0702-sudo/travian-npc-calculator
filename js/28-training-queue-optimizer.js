@@ -24,6 +24,7 @@
   const RESOURCE_KEYS = ['w','c','i','g'];
   const RESOURCE_LABELS = { w: '木材', c: '泥磚', i: '鐵', g: '糧食' };
   const BUILDING_LEVELS_STORAGE_KEY = 'travian_training_building_levels_v1';
+  const LAST_USED_BUILDING_LEVELS_STORAGE_KEY = 'travian_training_building_levels_last_used_v1';
   const WORLD_SPEED_STORAGE_KEY = 'travian_training_world_speed_v1';
   const WORLD_SPEEDS = new Set([1, 2, 3, 5, 10]);
 
@@ -496,6 +497,39 @@
     return village ? village + (coordinates ? ' @' + coordinates : '') : '';
   }
 
+  function normaliseBuildingLevels(source) {
+    const levels = {};
+    if (!source || typeof source !== 'object' || Array.isArray(source)) return levels;
+    BUILDINGS.forEach(building => {
+      const raw = source[building.id];
+      if (raw == null || String(raw).trim() === '') return;
+      const level = Number(raw);
+      if (Number.isInteger(level) && level >= 0 && level <= 20) levels[building.id] = level;
+    });
+    return levels;
+  }
+
+  function readLastUsedBuildingLevels() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(LAST_USED_BUILDING_LEVELS_STORAGE_KEY) || '{}');
+      const levels = normaliseBuildingLevels(stored);
+      if (Object.keys(levels).length) return levels;
+
+      // Migrate the most recently inserted V562/V563 village profile as the first default set.
+      const all = JSON.parse(localStorage.getItem(BUILDING_LEVELS_STORAGE_KEY) || '{}');
+      if (all && typeof all === 'object' && !Array.isArray(all)) {
+        const keys = Object.keys(all);
+        const lastKey = keys.length ? keys[keys.length - 1] : '';
+        const migrated = normaliseBuildingLevels(lastKey ? all[lastKey] : null);
+        if (Object.keys(migrated).length) {
+          localStorage.setItem(LAST_USED_BUILDING_LEVELS_STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+      }
+    } catch (error) {}
+    return {};
+  }
+
   function hydrateTrainingSettingsPanel() {
     const panel = byId('trainBuildingLevelPanel');
     if (!panel) return;
@@ -510,15 +544,24 @@
       speedSelect.value = savedSpeed;
       panel.dataset.ttSpeedHydrated = 'true';
     }
+
     const label = byId('trainBuildingLevelVillageLabel');
     const levelSelects = BUILDINGS.map(building => byId('trainLevel_' + building.id)).filter(Boolean);
+    levelSelects.forEach(select => { select.disabled = false; });
+    const lastUsedSettings = readLastUsedBuildingLevels();
+
     if (!villageKey) {
-      levelSelects.forEach(select => { select.disabled = true; });
-      if (label) label.textContent = '先貼上訓練頁辨識目前村莊，之後即可設定各建築等級。';
-      panel.dataset.ttHydratedKey = '';
+      if (panel.dataset.ttHydratedKey === '__last-used__') return;
+      BUILDINGS.forEach(building => {
+        const select = byId('trainLevel_' + building.id);
+        if (select) select.value = lastUsedSettings[building.id] == null ? '' : String(lastUsedSettings[building.id]);
+      });
+      if (label) label.textContent = Object.keys(lastUsedSettings).length
+        ? '尚未辨識村莊；已載入上次使用的建築等級，辨識村莊後會優先套用該村專屬設定。'
+        : '選擇的建築等級會自動記憶；辨識村莊後也會分別保存各村設定。';
+      panel.dataset.ttHydratedKey = '__last-used__';
       return;
     }
-    levelSelects.forEach(select => { select.disabled = false; });
     if (panel.dataset.ttHydratedKey === villageKey) return;
 
     let villageSettings = {};
@@ -533,14 +576,14 @@
         }
       }
     } catch (error) {}
+    const effectiveSettings = { ...lastUsedSettings, ...normaliseBuildingLevels(villageSettings) };
     BUILDINGS.forEach(building => {
       const select = byId('trainLevel_' + building.id);
       if (!select) return;
-      const savedLevel = villageSettings[building.id];
-      select.value = Number.isInteger(Number(savedLevel)) && savedLevel != null
-        ? String(savedLevel) : '';
+      const savedLevel = effectiveSettings[building.id];
+      select.value = savedLevel == null ? '' : String(savedLevel);
     });
-    if (label) label.textContent = '目前設定村莊：' + villageKey + '。各建築等級已載入或可重新設定。';
+    if (label) label.textContent = '目前設定村莊：' + villageKey + '。已優先載入本村設定，未設定項目沿用上次使用值。';
     panel.dataset.ttHydratedKey = villageKey;
   }
 
@@ -558,6 +601,13 @@
   function saveTrainingSettings() {
     const villageKey = getCurrentVillageKey();
     const settings = readTrainingSettings();
+    const selectedLevels = normaliseBuildingLevels(settings.buildingLevels);
+
+    // Always remember the most recently selected levels, even before a village is pasted.
+    try {
+      localStorage.setItem(LAST_USED_BUILDING_LEVELS_STORAGE_KEY, JSON.stringify(selectedLevels));
+    } catch (error) {}
+
     if (villageKey) {
       try {
         const saved = JSON.parse(localStorage.getItem(BUILDING_LEVELS_STORAGE_KEY) || '{}');
@@ -567,11 +617,11 @@
           const legacyKey = Object.keys(all).find(key => key.startsWith(villageKey + '|x'));
           if (legacyKey) priorSettings = all[legacyKey] || {};
         }
-        const villageSettings = { ...priorSettings };
+        const villageSettings = { ...normaliseBuildingLevels(priorSettings) };
         BUILDINGS.forEach(building => {
           const raw = settings.buildingLevels[building.id];
-          if (raw === '' || !Number.isInteger(Number(raw)) ||
-              Number(raw) < 0 || Number(raw) > 20) {
+          if (raw == null || String(raw).trim() === '' ||
+              !Number.isInteger(Number(raw)) || Number(raw) < 0 || Number(raw) > 20) {
             delete villageSettings[building.id];
           } else {
             villageSettings[building.id] = Number(raw);
@@ -727,4 +777,5 @@
       }
     });
   }
+  hydrateTrainingSettingsPanel();
 })();
