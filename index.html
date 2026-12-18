@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="562"/>
+<meta name="tt-build-version" content="563"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V562｜Punch Memorial Edition · Training Building Levels｜HowardSN</title>
+<title>Travian Toolkit V563｜Punch Memorial Edition · Training Picker Layout｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js?v=561-unit-fold-attack-punch"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css"/>
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=561-enemy-monitor-punch"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=561-attack-punch-mobile"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=562-training-building-levels"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=563-training-picker-layout"/>
 
 
 
@@ -384,6 +384,22 @@
     <select id="tribe"><option value="germanic">日耳曼人</option><option value="gaul">高盧人</option><option value="roman">羅馬人</option></select>
   </div>
   <div id="units"></div>
+
+  <section class="train-building-level-panel" id="trainBuildingLevelPanel" data-village="" data-coordinates="">
+    <div class="train-building-level-head">
+      <b>🏗️ 本村建築等級與世界速度</b>
+      <small id="trainBuildingLevelVillageLabel">先貼上訓練頁辨識目前村莊，再選擇這五座建築的實際等級。</small>
+    </div>
+    <div class="train-building-level-grid">
+      <label class="train-building-level-field"><span>大兵營</span><select id="trainLevel_greatBarracks" aria-label="大兵營等級" disabled><option value="">選擇等級</option><option value="0">0 級（未建造）</option><option value="1">1 級</option><option value="2">2 級</option><option value="3">3 級</option><option value="4">4 級</option><option value="5">5 級</option><option value="6">6 級</option><option value="7">7 級</option><option value="8">8 級</option><option value="9">9 級</option><option value="10">10 級</option><option value="11">11 級</option><option value="12">12 級</option><option value="13">13 級</option><option value="14">14 級</option><option value="15">15 級</option><option value="16">16 級</option><option value="17">17 級</option><option value="18">18 級</option><option value="19">19 級</option><option value="20">20 級</option></select></label>
+      <label class="train-building-level-field"><span>大馬場</span><select id="trainLevel_greatStable" aria-label="大馬場等級" disabled><option value="">選擇等級</option><option value="0">0 級（未建造）</option><option value="1">1 級</option><option value="2">2 級</option><option value="3">3 級</option><option value="4">4 級</option><option value="5">5 級</option><option value="6">6 級</option><option value="7">7 級</option><option value="8">8 級</option><option value="9">9 級</option><option value="10">10 級</option><option value="11">11 級</option><option value="12">12 級</option><option value="13">13 級</option><option value="14">14 級</option><option value="15">15 級</option><option value="16">16 級</option><option value="17">17 級</option><option value="18">18 級</option><option value="19">19 級</option><option value="20">20 級</option></select></label>
+      <label class="train-building-level-field"><span>兵營</span><select id="trainLevel_barracks" aria-label="兵營等級" disabled><option value="">選擇等級</option><option value="0">0 級（未建造）</option><option value="1">1 級</option><option value="2">2 級</option><option value="3">3 級</option><option value="4">4 級</option><option value="5">5 級</option><option value="6">6 級</option><option value="7">7 級</option><option value="8">8 級</option><option value="9">9 級</option><option value="10">10 級</option><option value="11">11 級</option><option value="12">12 級</option><option value="13">13 級</option><option value="14">14 級</option><option value="15">15 級</option><option value="16">16 級</option><option value="17">17 級</option><option value="18">18 級</option><option value="19">19 級</option><option value="20">20 級</option></select></label>
+      <label class="train-building-level-field"><span>馬場</span><select id="trainLevel_stable" aria-label="馬場等級" disabled><option value="">選擇等級</option><option value="0">0 級（未建造）</option><option value="1">1 級</option><option value="2">2 級</option><option value="3">3 級</option><option value="4">4 級</option><option value="5">5 級</option><option value="6">6 級</option><option value="7">7 級</option><option value="8">8 級</option><option value="9">9 級</option><option value="10">10 級</option><option value="11">11 級</option><option value="12">12 級</option><option value="13">13 級</option><option value="14">14 級</option><option value="15">15 級</option><option value="16">16 級</option><option value="17">17 級</option><option value="18">18 級</option><option value="19">19 級</option><option value="20">20 級</option></select></label>
+      <label class="train-building-level-field"><span>工廠</span><select id="trainLevel_workshop" aria-label="工廠等級" disabled><option value="">選擇等級</option><option value="0">0 級（未建造）</option><option value="1">1 級</option><option value="2">2 級</option><option value="3">3 級</option><option value="4">4 級</option><option value="5">5 級</option><option value="6">6 級</option><option value="7">7 級</option><option value="8">8 級</option><option value="9">9 級</option><option value="10">10 級</option><option value="11">11 級</option><option value="12">12 級</option><option value="13">13 級</option><option value="14">14 級</option><option value="15">15 級</option><option value="16">16 級</option><option value="17">17 級</option><option value="18">18 級</option><option value="19">19 級</option><option value="20">20 級</option></select></label>
+      <label class="train-building-level-field train-world-speed-field"><span>世界速度</span><select id="trainWorldSpeed" aria-label="世界速度"><option value="1">x1</option><option value="2" selected>x2</option><option value="3">x3</option><option value="5">x5</option><option value="10">x10</option></select></label>
+    </div>
+    <div class="train-building-level-footnote">等級 0 代表未建造；各村莊等級會分別記憶。兵種秒數以 x2／20 級為基準，變更等級或速度後會立即重新計算。</div>
+  </section>
 </div>
 
 <div class="train-stock-panel" id="trainStockPanel">
@@ -663,7 +679,7 @@
 <div class="obd-footnote">戰報以 IndexedDB 作為本機主資料庫；登入雲端後可由電腦上傳、手機下載。仍建議定期匯出 JSON 備份。</div>
 </section>
 </div>
-<script id="v561-training-unit-selector" src="./js/11-toolkit-core.js?v=562-six-common-units"></script>
+<script id="v563-training-unit-selector" src="./js/11-toolkit-core.js?v=563-clean-unit-list"></script>
 <script id="v549-oasis-tk-policy" src="./js/11b-oasis-engine.js?v=549"></script>
 <script id="v552-oasis-dispatch" src="./js/11c-oasis-dispatch.js?v=552"></script>
 <script id="v554-oasis-ui-policy" src="./js/11d-oasis-ui.js?v=554"></script>
@@ -852,8 +868,8 @@
 
 
 <script id="v545-npc-village-paste-parser" src="./js/26-travian-village-paste-parser.js?v=546"></script>
-<script id="v562-training-village-import" src="./js/27-training-village-import.js?v=562-building-level-settings"></script>
-<script id="v562-training-queue-optimizer" src="./js/28-training-queue-optimizer.js?v=562-building-level-settings"></script>
+<script id="v563-training-village-import" src="./js/27-training-village-import.js?v=563-static-level-panel"></script>
+<script id="v563-training-queue-optimizer" src="./js/28-training-queue-optimizer.js?v=563-village-settings-key"></script>
 
 </body>
 </html>
