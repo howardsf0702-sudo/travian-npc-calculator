@@ -55,8 +55,8 @@ test('opens the local site with local styles and blocks live services', async ({
     }))
   );
   expect(trainingQueueRowColors).toEqual([
-    { row: 'rgba(0, 0, 0, 0)', cell: 'rgba(76, 51, 36, 0.46)' },
-    { row: 'rgba(0, 0, 0, 0)', cell: 'rgba(40, 29, 22, 0.72)' },
+    { row: 'rgba(0, 0, 0, 0)', cell: 'rgb(59, 44, 34)' },
+    { row: 'rgba(0, 0, 0, 0)', cell: 'rgb(48, 37, 30)' },
   ]);
 
   const otherUnitsDetails = page.locator('.npc-unit-other-details');
