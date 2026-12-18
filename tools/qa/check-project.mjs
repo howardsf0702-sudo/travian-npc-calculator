@@ -1104,7 +1104,7 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=565-punch-panel-scope') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=568-training-queue-cell-exclusions') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
