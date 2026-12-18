@@ -160,7 +160,7 @@ function sortNpcUnitRows(){
   if(otherLabel)otherLabel.textContent=String(otherCount);
   if(emptyState)emptyState.hidden=selectedCount>0;
   if(otherCount===0){details.hidden=true;details.open=false;}
-  else{details.hidden=false;details.open=true;}
+  else{details.hidden=false;}
 }
 function read(){
   const tribe=$("#tribe")?.value||"germanic";
@@ -175,12 +175,13 @@ function refreshTrainingQueuePlan(){
 }
 function render(){
   const box=$("#units"),tribeSelect=$("#tribe");if(!box||!tribeSelect)return;
+  const previouslyExpanded=box.querySelector(".npc-unit-other-details")?.open===true;
   box.innerHTML=`<div class="npc-unit-scroll"><div class="npc-unit-table">
     <div class="npc-unit-header"><span></span><span>可勾選兵種</span><span>⏱ x2／20級基準秒</span></div>
     <div class="npc-unit-selected-label">已勾選常用兵種（<b class="npc-unit-selected-count">0</b>）</div>
     <div class="npc-unit-rows npc-unit-selected-rows"></div>
     <div class="npc-unit-selected-empty" hidden>目前沒有勾選兵種，請從下方清單直接勾選。</div>
-    <details class="npc-unit-other-details" open>
+    <details class="npc-unit-other-details"${previouslyExpanded ? " open" : ""}>
       <summary class="npc-unit-other-summary">
         <span class="npc-unit-other-title">其他可勾選兵種</span>
         <span class="npc-unit-other-count-wrap"><b class="npc-unit-other-count">0</b> 種未勾選</span>

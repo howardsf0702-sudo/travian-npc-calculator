@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "564.0.0",
-  "description": "Travian Toolkit V564: restore Punch warm surfaces for training settings and computed troop quantities",
+  "version": "565.0.0",
+  "description": "Travian Toolkit V565: directly bind Punch building panel surface and keep unselected troop list collapsed by default",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
