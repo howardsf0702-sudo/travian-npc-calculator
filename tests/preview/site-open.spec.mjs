@@ -39,10 +39,14 @@ test('opens the local site with local styles and blocks live services', async ({
   expect(levelPanelStyles.backgroundImage).toContain('rgb(48, 37, 30)');
   expect(levelPanelStyles.backgroundColor).toBe('rgb(48, 37, 30)');
 
-  await page.locator('#trainQueueOptimizerContent').evaluate(root => {
+  await page.locator('#trainingPage').evaluate(training => {
+    const root = document.createElement('div');
+    root.id = 'trainQueueOptimizerContent';
+    root.className = 'train-queue-optimizer-content';
     root.innerHTML = '<div class="train-queue-optimizer-table-wrap"><table class="train-queue-optimizer-table"><tbody>' +
       '<tr><td>Odd Punch row</td></tr><tr><td>Even Punch row</td></tr>' +
       '</tbody></table></div>';
+    training.append(root);
   });
   const trainingQueueRowColors = await page.locator('#trainQueueOptimizerContent .train-queue-optimizer-table tbody tr').evaluateAll(rows =>
     rows.map(row => ({
