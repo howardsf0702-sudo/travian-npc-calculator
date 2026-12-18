@@ -65,7 +65,7 @@ test('opens the local site with local styles and blocks live services', async ({
     await expect(page.locator('#units .unitrow .' + cost).first()).toHaveAttribute('type', 'hidden');
   }
   await expect(page.locator('#units .unitrow .t').first()).toBeVisible();
-  expect(cssResponses.length).toBe(7);
+  expect(cssResponses.length).toBe(14);
   expect(cssResponses.every((status) => status === 200)).toBe(true);
 
   const versionResponse = await page.request.get('version.json');
