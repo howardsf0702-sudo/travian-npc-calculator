@@ -93,6 +93,13 @@ function checkVersion() {
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
+  const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=561-enemy-monitor-punch"');
+  const enemyAlertUsesPunchSurface = enemyMonitorResponsiveCss.includes('html body:not(.light-mode) #enemyPage .enemy-alert,') &&
+    enemyMonitorResponsiveCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))!important;border-color:var(--tt-theme-page-line)!important;color:var(--tt-theme-page-text)!important;') &&
+    !enemyMonitorResponsiveCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-12283d),var(--tt-raw-color-0a1a2b))!important;border-color:var(--tt-raw-color-386b89)!important;color:var(--tt-raw-color-e5f4ff)!important;');
+  if (enemyMonitorPunchCacheBuster && enemyAlertUsesPunchSurface) pass('Enemy population monitor alert surfaces use Punch tokens and a refreshed CSS cache-buster');
+  else fail('Enemy population monitor must not retain the legacy blue-gray alert surface');
   if (!html.includes('js/11-toolkit-core.js?v=562-six-common-units"></script>')) {
     fail('Training unit selector script reference must be a well-formed V561 script tag');
   } else pass('Training unit selector script reference is well formed');
