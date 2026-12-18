@@ -735,7 +735,7 @@ html body:not(.light-mode) .enemy-down,
 html body:not(.light-mode) .status.error,
 html body:not(.light-mode) .danger { color: var(--tt-theme-danger) !important; }
 html body:not(.light-mode) #enemyPage .enemy-alert.blue {
-  color: var(--tt-theme-info) !important;
+  color: var(--tt-theme-info);
   background: var(--tt-theme-page-panel-soft);
   border-color: var(--tt-theme-page-line);
 }
