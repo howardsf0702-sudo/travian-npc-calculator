@@ -23,6 +23,21 @@
   const SIEGE_KEYS = new Set(['ram','catapult','firecatapult']);
   const RESOURCE_KEYS = ['w','c','i','g'];
   const RESOURCE_LABELS = { w: '木材', c: '泥磚', i: '鐵', g: '糧食' };
+  const BUILDING_LEVELS_STORAGE_KEY = 'travian_training_building_levels_v1';
+  const WORLD_SPEED_STORAGE_KEY = 'travian_training_world_speed_v1';
+  const WORLD_SPEEDS = new Set([1, 2, 3, 5, 10]);
+
+  // The troop table stores x2 / level-20 reference seconds. Each building
+  // level changes training time by 10% multiplicatively; world speed divides it.
+  function trainingTimeAtSettings(baseTime20X2, buildingLevel, worldSpeed = 2) {
+    const base = Number(baseTime20X2);
+    const level = Number(buildingLevel);
+    const speed = Number(worldSpeed);
+    if (!Number.isFinite(base) || base <= 0 ||
+        !Number.isInteger(level) || level < 1 || level > 20 ||
+        !WORLD_SPEEDS.has(speed)) return null;
+    return base * Math.pow(0.9, level - 20) * (2 / speed);
+  }
 
   const fmt = value => Math.round(Number(value) || 0).toLocaleString('zh-TW');
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -67,16 +82,21 @@
     return null;
   }
 
-  function groupCandidates(candidates) {
+  function groupCandidates(candidates, buildingLevels, worldSpeed) {
     const groups = Object.fromEntries(BUILDINGS.map(building => [building.id, []]));
     for (const original of Array.isArray(candidates) ? candidates : []) {
       const candidate = { ...original };
       const category = candidate.category || classifyCandidate(candidate);
       const building = BUILDINGS.find(item => item.category === category);
       if (!building) continue;
+      const buildingLevel = Number(buildingLevels?.[building.id]);
+      if (!Number.isInteger(buildingLevel) || buildingLevel < 1 || buildingLevel > 20) continue;
       candidate.key = String(candidate.key || candidate.k || '');
       candidate.name = String(candidate.name || candidate.n || candidate.key);
-      candidate.time = Number(candidate.time ?? candidate.t);
+      const baseTime20X2 = Number(candidate.time ?? candidate.t);
+      candidate.baseTime20X2 = baseTime20X2;
+      candidate.buildingLevel = buildingLevel;
+      candidate.time = trainingTimeAtSettings(baseTime20X2, buildingLevel, worldSpeed);
       candidate.costs = candidate.costs || {
         w: Number(candidate.w), c: Number(candidate.c),
         i: Number(candidate.i), g: Number(candidate.g)
@@ -91,10 +111,30 @@
     return groups;
   }
 
-  function buildPlan(snapshot, candidates) {
+  function buildPlan(snapshot, candidates, settings = {}) {
     const queue = snapshot?.activeQueue;
     if (!queue || !Array.isArray(queue.cells) || queue.cells.length < 6) {
       return { ok: false, reason: '目前村莊沒有可配對的六欄訓練資料。' };
+    }
+    const rawLevels = settings?.buildingLevels || {};
+    const missingBuildings = BUILDINGS.filter(building => {
+      const raw = rawLevels[building.id];
+      return raw == null || String(raw).trim() === '' ||
+        !Number.isInteger(Number(raw)) || Number(raw) < 0 || Number(raw) > 20;
+    });
+    if (missingBuildings.length) {
+      return {
+        ok: false,
+        reason: '請先設定五座生產建築的實際等級（0 代表未建造）：' +
+          missingBuildings.map(building => building.name).join('、') + '。'
+      };
+    }
+    const buildingLevels = Object.fromEntries(BUILDINGS.map(building =>
+      [building.id, Number(rawLevels[building.id])]
+    ));
+    const worldSpeed = Number(settings?.worldSpeed);
+    if (!WORLD_SPEEDS.has(worldSpeed)) {
+      return { ok: false, reason: '請選擇正確的世界速度：x1、x2、x3、x5 或 x10。' };
     }
     const villageData = snapshot.villageData || {};
     const village = String(villageData.village || queue.village || '目前村莊');
@@ -129,6 +169,7 @@
       const parsed = parseQueueCell(queue.cells[building.column]);
       return {
         ...building,
+        buildingLevel: buildingLevels[building.id],
         raw: parsed.raw,
         known: parsed.known,
         idle: parsed.idle,
@@ -145,7 +186,7 @@
     if (!knownLines.length) return { ok: false, reason: '五條生產線都沒有可辨識的倒數資料。', village };
 
     const referenceTime = Math.max(...knownLines.map(line => line.seconds));
-    const groups = groupCandidates(candidates);
+    const groups = groupCandidates(candidates, buildingLevels, worldSpeed);
     const zeroCosts = () => ({ w: 0, c: 0, i: 0, g: 0 });
     const addCosts = (a, b) => ({
       w: a.w + b.w, c: a.c + b.c, i: a.i + b.i, g: a.g + b.g
@@ -400,6 +441,7 @@
             : (second.phaseOneQuantity > 0 ? '已補齊原有排程' : '不需追加或資源不足')
         };
       }
+      if (line.buildingLevel === 0) return { ...line, reason: '建築物未建造（0 級），保留既有倒數、不追加訓練' };
       if (!line.known) return { ...line, reason: '原始標記「' + line.raw + '」無法判讀，略過' };
       if (groups[line.id]?.length) return { ...line, reason: '目前沒有可執行的追加兵量' };
       if (line.seconds === referenceTime && referenceTime > 0) return { ...line, reason: '目前最長排程基準' };
@@ -428,6 +470,8 @@
       ok: true,
       village,
       resources,
+      buildingLevels,
+      worldSpeed,
       referenceTime,
       targetTime: finalMinimum,
       finalSpread,
@@ -443,6 +487,77 @@
         : '目前沒有可用的已勾選兵種，或剩餘資源不足以追加一隻；原有訓練佇列不會被更動。'
     };
   }
+  function getCurrentVillageKey() {
+    const panel = byId('trainBuildingLevelPanel');
+    return String(panel?.dataset?.village || lastSnapshot?.villageData?.village ||
+      lastSnapshot?.activeQueue?.village || '').trim();
+  }
+
+  function hydrateTrainingSettingsPanel() {
+    const panel = byId('trainBuildingLevelPanel');
+    if (!panel || panel.dataset.ttHydrated === 'true') return;
+    const villageKey = getCurrentVillageKey();
+    let villageSettings = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(BUILDING_LEVELS_STORAGE_KEY) || '{}');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        villageSettings = saved[villageKey] || {};
+      }
+    } catch (error) {}
+    BUILDINGS.forEach(building => {
+      const select = byId('trainLevel_' + building.id);
+      if (!select) return;
+      const savedLevel = villageSettings[building.id];
+      select.value = Number.isInteger(Number(savedLevel)) && savedLevel != null
+        ? String(savedLevel) : '';
+    });
+    const speedSelect = byId('trainWorldSpeed');
+    let savedSpeed = '2';
+    try {
+      const storedSpeed = localStorage.getItem(WORLD_SPEED_STORAGE_KEY);
+      if (storedSpeed && WORLD_SPEEDS.has(Number(storedSpeed))) savedSpeed = storedSpeed;
+    } catch (error) {}
+    if (speedSelect) speedSelect.value = savedSpeed;
+    panel.dataset.ttHydrated = 'true';
+  }
+
+  function readTrainingSettings() {
+    const buildingLevels = {};
+    BUILDINGS.forEach(building => {
+      buildingLevels[building.id] = byId('trainLevel_' + building.id)?.value ?? '';
+    });
+    return {
+      buildingLevels,
+      worldSpeed: Number(byId('trainWorldSpeed')?.value)
+    };
+  }
+
+  function saveTrainingSettings() {
+    const villageKey = getCurrentVillageKey();
+    const settings = readTrainingSettings();
+    if (villageKey) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BUILDING_LEVELS_STORAGE_KEY) || '{}');
+        const all = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+        const villageSettings = { ...(all[villageKey] || {}) };
+        BUILDINGS.forEach(building => {
+          const raw = settings.buildingLevels[building.id];
+          if (raw === '' || !Number.isInteger(Number(raw)) ||
+              Number(raw) < 0 || Number(raw) > 20) {
+            delete villageSettings[building.id];
+          } else {
+            villageSettings[building.id] = Number(raw);
+          }
+        });
+        all[villageKey] = villageSettings;
+        localStorage.setItem(BUILDING_LEVELS_STORAGE_KEY, JSON.stringify(all));
+      } catch (error) {}
+    }
+    if (WORLD_SPEEDS.has(settings.worldSpeed)) {
+      try { localStorage.setItem(WORLD_SPEED_STORAGE_KEY, String(settings.worldSpeed)); } catch (error) {}
+    }
+  }
+
   function readSelectedTrainingCandidates() {
     if (typeof TRIBES === 'undefined') return [];
     const tribe = byId('tribe')?.value || 'germanic';
@@ -486,8 +601,10 @@
       const quantity = line.quantity ? fmt(line.quantity) : '—';
       const predicted = line.known ? formatDuration(line.finishSeconds) : '—';
       const status = line.reason || '';
+      const buildingMeta = 'Lv.' + line.buildingLevel +
+        (line.candidate ? ' · ' + formatDuration(line.candidate.time) + '／隻' : ' · 尚未選定兵種');
       return '<tr>' +
-        '<td><b>' + escapeHtml(line.name) + '</b></td>' +
+        '<td><div class="train-queue-building-cell"><b>' + escapeHtml(line.name) + '</b><small>' + escapeHtml(buildingMeta) + '</small></div></td>' +
         '<td>' + current + '</td>' +
         '<td>' + unit + '</td>' +
         '<td class="train-queue-optimizer-qty">' + quantity + '</td>' +
@@ -515,13 +632,15 @@
       '<button type="button" class="secondary" id="trainQueueRecalcBtn">重新讀取 NPC 勾選並計算</button>' +
       applyButton +
       '</div>' +
-      '<div class="train-queue-optimizer-footnote">表格只顯示最終應追加的總兵數：系統先補齊既有排程時間，再將剩餘資源同步分配。每座建築同一時間只安排一種兵種；醫院不參與計算，「•」等無法辨識的時間標記會略過。</div>';
+      '<div class="train-queue-optimizer-footnote">世界速度 x' + plan.worldSpeed +
+      '。每隻訓練秒數以兵種表的 x2／20 級基準換算：基準秒數 × 0.9^(建築等級−20) × 2／世界速度。建築 0 級不追加新兵；既有佇列倒數仍採用遊戲頁面讀取值。醫院不參與計算，「•」等無法辨識的時間標記會略過。</div>';
   }
 
   let lastPlan = null;
   let lastSnapshot = null;
   window.__ttBuildTrainingQueuePlan = buildPlan;
   window.__ttClassifyTrainingCandidate = classifyCandidate;
+  window.__ttTrainingTimeAtSettings = trainingTimeAtSettings;
 
   window.__ttUpdateTrainingQueuePlanner = function (snapshot) {
     if (snapshot) lastSnapshot = snapshot;
@@ -529,8 +648,9 @@
     const root = byId('trainQueueOptimizerContent');
     const badge = byId('trainQueueOptimizerBadge');
     if (!root) return null;
+    hydrateTrainingSettingsPanel();
     const candidates = readSelectedTrainingCandidates();
-    lastPlan = buildPlan(lastSnapshot, candidates);
+    lastPlan = buildPlan(lastSnapshot, candidates, readTrainingSettings());
     root.innerHTML = renderPlan(lastPlan);
     if (badge) {
       badge.textContent = lastPlan.ok
@@ -543,6 +663,12 @@
   };
 
   if (typeof document.addEventListener === 'function') {
+    document.addEventListener('change', event => {
+      if (event.target.closest('#trainBuildingLevelPanel select')) {
+        saveTrainingSettings();
+        window.__ttUpdateTrainingQueuePlanner(lastSnapshot);
+      }
+    });
     document.addEventListener('click', event => {
       if (event.target.closest('#trainQueueRecalcBtn')) {
         window.__ttUpdateTrainingQueuePlanner(lastSnapshot);
