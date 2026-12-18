@@ -1,0 +1,69 @@
+# V569 CSS Technical Debt Baseline and V570 First Cleanup
+
+Audit branch: audit/css-tech-debt-v570  
+Baseline commit: 1dd9092ad078eda119f394992b1d0d2ff85e8eb0  
+Scope: the seven CSS files registered by tools/css-audit/parse-css.mjs.  
+Theme constraint: preserve the current Punchi visual baseline. No theme redesign is included.
+
+## Executive summary
+
+The existing QA baseline reports **6,626 !important declarations**, **2,795 scattered HEX literals** outside the central token stylesheet, and **364 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **281 transitional --tt-raw-color-* aliases**, referenced **1,452 times** by the six other CSS files.
+
+The largest !important concentrations are the responsive/surface layer, the latest feature overrides, and the Punch theme system. These files account for most of the remaining priority flags; cleanup must therefore be selector- and state-specific rather than a global search-and-replace.
+
+## File-by-file baseline
+
+Counts below are from PostCSS-based parsing for !important and from the same literal HEX-counting rule used by the project QA gate. The audit command added in this branch produces the full machine-readable inventory.
+
+| CSS file | Lines | !important | HEX literals | Primary responsibility / risk |
+|---|---:|---:|---:|---|
+| 00-foundation.css | 2,385 | 905 | 520 | Early shared structure; global selectors can affect every page. |
+| 10-theme-and-oasis.css | 1,040 | 419 | 242 | Historic theme and Oasis layer; overlapping legacy rules need DOM ownership review. |
+| 20-feature-components.css | 546 | 46 | 293 | Feature components; lowest priority-flag count, but some literal status colors are intentional. |
+| 30-responsive-and-surface-overrides.css | 5,128 | 2,400 | 1,126 | Largest file and largest priority/color hotspot; many responsive and historical patches. |
+| 40-latest-feature-overrides.css | 3,178 | 1,336 | 473 | Late feature patches; inspect each selector against the final Punch owner before retiring it. |
+| 50-theme-tokens.css | 972 | 121 | 364 | Current token source plus 281 transitional raw-color aliases and legacy compatibility values. |
+| 60-punch-theme-system.css | 4,889 | 1,399 | 140 | Current Punch owner; section order and selector specificity are part of the live appearance contract. |
+| **Total** | **18,138** | **6,626** | **3,159** | Total HEX includes central tokens; scattered HEX total is 2,795. |
+
+## Findings and interpretation
+
+1. **Priority debt is concentrated, not evenly distributed.** Start with component-scoped !important clusters in files 30 and 40, then check whether the final Punch owner in file 60 already provides an equivalent declaration. Do not remove flags from global body, form, table, or overlay selectors without computed-style comparisons.
+2. **HEX debt is concentrated in file 30.** It contains 1,126 literals. Classify each occurrence as a theme surface, semantic status, chart/flag, image overlay, or one-off decoration before mapping it. A color that looks similar is not automatically semantically interchangeable.
+3. **The raw-color aliases are transitional compatibility hooks.** Their 1,452 references mean the 281 aliases cannot be deleted as a block. Migrate by role and prove each alias has no remaining references before removal.
+4. **Repeated selector groups are review candidates, not automatic deletions.** Responsive breakpoints, source-order overrides, legacy feature palettes and Punch ownership can legitimately repeat the same selector with different values.
+5. **The first low-risk cleanup is limited to exact duplicate declarations in the same :root block.** Nine repeated compatibility-alias declarations were identified where the same custom property/value was declared again without an intervening different value. Removing the later copies does not change the cascade result. The new css:debt -- --check gate prevents this exact same-rule pattern from returning.
+
+## V570 first cleanup completed on the audit branch
+
+- Removed nine repeated alias declarations from css/50-theme-tokens.css.
+- Kept all unique aliases, including aliases whose later value intentionally changes to a Punch semantic token.
+- Added pnpm run css:debt, a PostCSS-based technical-debt report.
+- Added a strict gate that fails only on provably redundant same-rule declarations, while leaving cross-rule cascade candidates for review.
+- Added the gate to the GitHub Actions quality workflow.
+
+## Next cleanup batches
+
+| Batch | Scope | Safe approach | Release gate |
+|---|---|---|---|
+| A | 30-responsive-and-surface-overrides.css | Map each selector to the final DOM owner and breakpoint before deduplicating. | CSS audit + desktop/mobile visual checks. |
+| B | 40-latest-feature-overrides.css | Retire only rules fully superseded by a later equivalent Punch selector/property/context. | Computed-style equivalence + Playwright. |
+| C | 00-foundation.css and 10-theme-and-oasis.css | Move legacy shared rules by component, retaining their fallback semantics. | Full-page regression; no global selector regressions. |
+| D | 60-punch-theme-system.css | Consolidate only within the documented section ownership; preserve order. | Screenshot baseline at desktop and mobile widths. |
+| E | 50-theme-tokens.css | Migrate raw aliases to semantic tokens after reference counts reach zero. | Token registry + no undefined variables + appearance check. |
+
+## Non-goals and safeguards
+
+- Do not remove all !important declarations as a numeric target.
+- Do not globally replace hex literals by approximate colors.
+- Do not delete selectors only because they are absent from static HTML; dynamic JS-generated content must be included.
+- Do not change HTML, JS logic, formulas, game rules, assets, storage schemas, or Supabase behavior during CSS-only batches unless a separate dependency is documented.
+- Keep all work on this audit branch until the new audit gate, existing QA, CSS architecture audit, and Playwright tests pass and the visual diff is reviewed.
+
+## How to reproduce
+
+    pnpm run css:audit
+    pnpm run css:debt
+    pnpm run css:debt -- --check
+    pnpm run qa
+    pnpm run test:preview

@@ -35,6 +35,8 @@ jobs:
         run: pnpm run qa
       - name: Run CSS architecture audit
         run: pnpm run css:audit
+      - name: Run CSS technical debt regression gate
+        run: pnpm run css:debt -- --check
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: Run browser preview regressions

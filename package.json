@@ -7,6 +7,7 @@
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
     "css:audit": "node ./tools/css-audit/parse-css.mjs",
+    "css:debt": "node ./tools/css-audit/tech-debt-report.mjs",
     "preview": "node ./tools/preview/server.mjs",
     "test:preview": "playwright test -c playwright.config.mjs"
   },

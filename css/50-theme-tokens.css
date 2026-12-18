@@ -284,8 +284,8 @@
   --elf-panel2: var(--tt-theme-surface-raised);
   --elf-line: var(--tt-theme-border-strong);
   --elf-line-soft: var(--tt-theme-border);
-  --elf-silver: var(--tt-theme-steel);
-  --elf-gold-hi: var(--tt-theme-accent-bright);
+
+
   --elf-emerald: var(--tt-theme-punch-moss);
   --elf-emerald-hi: var(--tt-theme-success);
   --riv-forest: var(--tt-theme-bg);
@@ -346,12 +346,12 @@
   --ui-red-hi: var(--tt-theme-crimson-bright);
   --tt-accent: var(--tt-theme-accent);
   --tt-accent-strong: var(--tt-theme-accent-deep);
-  --tt-gold: var(--tt-theme-accent);
-  --elf-green: var(--tt-theme-punch-moss);
-  --me-emerald: var(--tt-theme-punch-moss);
-  --elven-green: var(--tt-theme-punch-moss);
-  --elf-emerald: var(--tt-theme-punch-moss);
-  --riv-emerald: var(--tt-theme-punch-moss);
+
+
+
+
+
+
   --plan-accent: var(--tt-theme-punch-orange);
   --plan-button-a: var(--tt-theme-crimson-bright);
   --plan-button-b: var(--tt-theme-crimson-deep);
@@ -359,7 +359,7 @@
   --plan-label: var(--tt-theme-muted-strong);
   --plan-glow: var(--tt-theme-punch-glow);
   --plan-hover: var(--tt-theme-brand-inner-highlight);
-  --plan-accent-soft: var(--tt-theme-punch-blossom-glow);
+
   /* V538 repeated historical color literals — transitional centralized aliases. These preserve existing rendering; gradually replace them with semantic --tt-theme-* roles. Do not add new raw literals elsewhere. */
   --tt-raw-color-060d17: #060d17;
   --tt-raw-color-081827: #081827;
