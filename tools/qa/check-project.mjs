@@ -80,16 +80,16 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 561) fail(`Expected version.json version 561, found ${version.version}`);
+  if (version.version !== 562) fail(`Expected version.json version 562, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '561.0.0') fail(`Expected package.json version 561.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V561');
-  if (!String(version.build || '').includes('training-unit-fold-and-attack-punch')) fail('version.json build should identify V561 unit folding and mobile Punch attack rows');
+  if (packageMeta && packageMeta.version !== '562.0.0') fail(`Expected package.json version 562.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V562');
+  if (!String(version.build || '').includes('training-building-level-settings')) fail('version.json build should identify V562 training building level settings');
   const html = read('index.html');
-  if (!html.includes('content="561"') || !html.includes('V561')) fail('index.html version markers are not consistently set to V558');
-  if (!html.includes('60-punch-theme-system.css?v=20261218-mobile-stock-calculate')) fail('Main Punch theme CSS cache-buster is not set for the PUNCHI memorial banner');
+  if (!html.includes('content="562"') || !html.includes('V562')) fail('index.html version markers are not consistently set to V562');
+  if (!html.includes('60-punch-theme-system.css?v=562-training-building-levels')) fail('Main Punch theme CSS cache-buster is not set for the V562 training building level panel');
   if (!html.includes('40-latest-feature-overrides.css?v=561-attack-punch-mobile')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
@@ -104,7 +104,7 @@ function checkVersion() {
   if (enemyMonitorPunchCacheBuster && enemyStatusUsesPunch && enemyAlertUsesPunch) pass('Enemy population monitor status and blue alert surfaces use Punch tokens with a refreshed CSS cache-buster');
   else fail('Enemy population monitor status strips and blue alerts must use Punch warm surfaces');
   if (!html.includes('js/11-toolkit-core.js?v=562-six-common-units"></script>')) {
-    fail('Training unit selector script reference must be a well-formed V561 script tag');
+    fail('Training unit selector script reference must be a well-formed V562 script tag');
   } else pass('Training unit selector script reference is well formed');
   const responsiveCss = read('css/40-latest-feature-overrides.css');
   const punchThemeCss = read('css/60-punch-theme-system.css');
@@ -117,10 +117,10 @@ function checkVersion() {
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
-  if (!html.includes('js/27-training-village-import.js?v=560-unified-training-center') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=560-unified-training-center')) {
-    fail('Training importer and queue optimizer script cache-busters must both match V558');
-  } else pass('Training importer and queue optimizer script cache-busters match V558');
+  if (!html.includes('js/27-training-village-import.js?v=562-building-level-settings') ||
+      !html.includes('js/28-training-queue-optimizer.js?v=562-building-level-settings')) {
+    fail('Training importer and queue optimizer script cache-busters must both match V562');
+  } else pass('Training importer and queue optimizer script cache-busters match V562');
   const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
   const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
@@ -130,9 +130,9 @@ function checkVersion() {
   } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
   if (!html.includes('js/11-toolkit-core.js?v=562-six-common-units') ||
       !html.includes('js/13-training-calculator.js?v=560-unified-training-center')) {
-    fail('Unified training core cache-buster must match V561; calculator remains on V560');
-  } else pass('Unified training core cache-buster matches V561; training calculator cache remains valid');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V561)');
+    fail('Unified training core cache-buster must match V562; calculator remains on V560');
+  } else pass('Unified training core cache-buster matches V562; training calculator cache remains valid');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V562)');
 }
 
 function checkJavaScript() {
@@ -1094,7 +1094,11 @@ function checkTrainingQueueOptimizer() {
       { key: 'knight1', name: '條頓騎士', tribe: 'germanic', category: 'cavalry', time: 166, costs: {w:450,c:515,i:480,g:80} },
       { key: 'ram', name: '衝撞車', tribe: 'germanic', category: 'siege', time: 261, costs: {w:1000,c:300,i:350,g:70} }
     ];
-    const plan = build(sampleSnapshot, candidates);
+    const baselineSettings = {
+      buildingLevels: { greatBarracks:20, greatStable:20, barracks:20, stable:20, workshop:20 },
+      worldSpeed: 2
+    };
+    const plan = build(sampleSnapshot, candidates, baselineSettings);
     if (!plan.ok || plan.village !== 'Sivers') fail('Training queue optimizer should calculate a plan for the active village');
     else pass('Training queue optimizer calculates against the active village');
 
@@ -1114,11 +1118,58 @@ function checkTrainingQueueOptimizer() {
       field.value = String(value);
       field.dataset.ttManualOverride = 'true';
     });
-    const manualStockPlan = build(sampleSnapshot, candidates);
+    const manualStockPlan = build(sampleSnapshot, candidates, baselineSettings);
     if (!manualStockPlan.ok || Object.entries(manualStockValues).some(([key, value]) => manualStockPlan.resources[key] !== value)) {
       fail('Manually edited phone stock values should override the values parsed from the pasted page');
     } else pass('Manual phone stock values override parsed resources in the queue optimizer');
     Object.values(stockInputIds).forEach(id => { elements.get(id).dataset.ttManualOverride = 'false'; });
+
+    const timeAtSettings = context.__ttTrainingTimeAtSettings;
+    if (typeof timeAtSettings !== 'function') fail('Training optimizer should expose the deterministic building-level time conversion helper');
+    else {
+      const level19 = timeAtSettings(45, 19, 2);
+      const level20X3 = timeAtSettings(45, 20, 3);
+      const level1 = timeAtSettings(45, 1, 2);
+      if (Math.abs(level19 - 50) > 1e-9 || Math.abs(level20X3 - 30) > 1e-9 ||
+          Math.abs(level1 - 45 * Math.pow(0.9, -19)) > 1e-8) {
+        fail('Training time conversion must apply 0.9 per building level and divide by world speed');
+      } else pass('Training seconds correctly scale by building level (10% multiplicative) and world speed');
+    }
+
+    const nonuniformSettings = {
+      buildingLevels: { greatBarracks:19, greatStable:18, barracks:17, stable:16, workshop:15 },
+      worldSpeed: 3
+    };
+    const levelPlan = build(sampleSnapshot, candidates, nonuniformSettings);
+    const expectedLineTimes = {
+      greatBarracks: 45 * Math.pow(0.9, -1) * 2 / 3,
+      greatStable: 166 * Math.pow(0.9, -2) * 2 / 3,
+      barracks: 45 * Math.pow(0.9, -3) * 2 / 3,
+      stable: 166 * Math.pow(0.9, -4) * 2 / 3,
+      workshop: 261 * Math.pow(0.9, -5) * 2 / 3
+    };
+    const lineTimesCorrect = levelPlan.ok && Object.entries(expectedLineTimes).every(([id, expected]) => {
+      const line = levelPlan.lines.find(item => item.id === id);
+      return line?.candidate && Math.abs(line.candidate.time - expected) < 1e-8;
+    });
+    if (!lineTimesCorrect) fail('Each production line must use its own building level and the selected world speed');
+    else pass('Great Barracks, Great Stable, Barracks, Stable and Workshop use independent level-aware training times');
+
+    const missingSettingsPlan = build(sampleSnapshot, candidates);
+    if (missingSettingsPlan.ok || !missingSettingsPlan.reason.includes('請先設定五座生產建築')) {
+      fail('The optimizer must block calculations until actual building levels are selected');
+    } else pass('Optimizer blocks calculations when building levels are missing instead of silently assuming level 20');
+
+    const unbuiltSettings = {
+      buildingLevels: { greatBarracks:0, greatStable:20, barracks:20, stable:20, workshop:20 },
+      worldSpeed: 2
+    };
+    const unbuiltPlan = build(sampleSnapshot, candidates, unbuiltSettings);
+    const unbuiltLine = unbuiltPlan.lines.find(line => line.id === 'greatBarracks');
+    if (!unbuiltPlan.ok || unbuiltPlan.recommendations.some(item => item.buildingId === 'greatBarracks') ||
+        !unbuiltLine.reason.includes('0 級')) {
+      fail('Level-zero buildings must not receive new troop training recommendations');
+    } else pass('Level-zero buildings are excluded from new troop recommendations');
 
     const greatBarracks = plan.lines.find(line => line.id === 'greatBarracks');
     const greatStable = plan.lines.find(line => line.id === 'greatStable');
@@ -1151,7 +1202,7 @@ function checkTrainingQueueOptimizer() {
       villageData: { village: 'Sivers', stocks: { wood: 182, clay: 16783, iron: 27177, crop: 163420 } },
       activeQueue: sampleSnapshot.activeQueue
     };
-    const lowPlan = build(lowResourceSnapshot, candidates);
+    const lowPlan = build(lowResourceSnapshot, candidates, baselineSettings);
     if (!lowPlan.ok || ['w','c','i','g'].some(key => lowPlan.used[key] > lowResourceSnapshot.villageData.stocks[
       ({w:'wood',c:'clay',i:'iron',g:'crop'})[key]
     ])) fail('Actual Sivers resource stocks should never be overspent by the recommended queue plan');
@@ -1170,7 +1221,7 @@ function checkTrainingQueueOptimizer() {
       villageData: { village: 'Idle', stocks: { wood: 1000000, clay: 1000000, iron: 1000000, crop: 1000000 } },
       activeQueue: { village: 'Idle', cells: ['-','-','-','-','-','99:00:00'] }
     };
-    const idlePlan = build(allIdle, candidates);
+    const idlePlan = build(allIdle, candidates, baselineSettings);
     if (!idlePlan.ok || idlePlan.referenceTime !== 0 || idlePlan.recommendations.length !== 5 ||
         !idlePlan.lines.every(line => line.phaseTwoQuantity > 0) ||
         idlePlan.finalSpread > Math.max(...candidates.map(unit => unit.time))) {
@@ -1181,7 +1232,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V561 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V562 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
