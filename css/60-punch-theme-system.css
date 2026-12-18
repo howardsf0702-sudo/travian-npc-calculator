@@ -734,7 +734,11 @@ html body:not(.light-mode) .oasis-bad,
 html body:not(.light-mode) .enemy-down,
 html body:not(.light-mode) .status.error,
 html body:not(.light-mode) .danger { color: var(--tt-theme-danger) !important; }
-html body:not(.light-mode) .enemy-alert.blue,
+html body:not(.light-mode) #enemyPage .enemy-alert.blue {
+  color: var(--tt-theme-info) !important;
+  background: var(--tt-theme-page-panel-soft);
+  border-color: var(--tt-theme-page-line);
+}
 html body:not(.light-mode) .status.info,
 html body:not(.light-mode) .info { color: var(--tt-theme-info) !important; }
 
