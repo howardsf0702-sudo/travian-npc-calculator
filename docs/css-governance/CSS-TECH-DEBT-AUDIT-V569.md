@@ -3,7 +3,7 @@
 Audit branch: audit/css-tech-debt-v570  
 Baseline commit: 1dd9092ad078eda119f394992b1d0d2ff85e8eb0  
 Scope: the seven CSS files registered by tools/css-audit/parse-css.mjs.  
-Theme constraint: preserve the current Punchi visual baseline. No theme redesign is included.
+Theme constraint: preserve the current Punch visual baseline. No theme redesign is included.
 
 ## Executive summary
 
