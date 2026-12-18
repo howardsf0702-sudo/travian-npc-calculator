@@ -1,5 +1,5 @@
 {
-  "version": 568,
-  "build": "exclude-training-queue-from-legacy-green-zebra-rows",
+  "version": 569,
+  "build": "remove-redundant-training-queue-actions-and-import-bridge",
   "releasedAt": "2026-12-18"
 }

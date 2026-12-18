@@ -3026,7 +3026,6 @@ html body:not(.light-mode) #oasisPage #oasisTopResult .oasis-plan-option-3 .oasi
 #npcPage .npc-transfer-button{width:100%;margin-top:8px;min-height:44px;border:1px solid #61d8f1;border-radius:10px;background:linear-gradient(180deg,#197ca3,#105272);color:#f3fcff;font-weight:900;box-shadow:0 0 13px rgba(73,195,229,.12)}
 #npcPage .npc-transfer-button:active{transform:translateY(1px)}
 #npcPage .resource-training-panel{min-width:0}
-#npcPage .npc-import-note{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(82,201,190,.42);border-radius:10px;background:rgba(37,151,139,.10);color:#b9eee7;font-size:12px;line-height:1.6}
 @media(max-width:560px){
  #npcPage .resource-center-switch{gap:6px;padding:6px}
  #npcPage .resource-mode-btn{gap:7px;padding:9px 8px;min-height:60px}
@@ -3044,7 +3043,6 @@ body.light-mode #npcPage .npc-goal-field{color:#496a80}
 body.light-mode #npcPage .npc-goal-field select,body.light-mode #npcPage .npc-goal-field input{background:var(--tt-raw-color-fff);color:#18384e;border-color:#b9d3e2}
 body.light-mode #npcPage .npc-goal-hint{color:#4e7187;background:#e8f5fb}
 body.light-mode #npcPage .npc-goal-summary{color:#315a70;background:#eaf7fb}
-body.light-mode #npcPage .npc-import-note{color:#28665e;background:#e9f8f4}
 
 
 /* Preserved source style block 166 of 168. */

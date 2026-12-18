@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "568.0.0",
-  "description": "Travian Toolkit V568: exclude the Punch training queue table from legacy forest-green zebra row styling",
+  "version": "569.0.0",
+  "description": "Travian Toolkit V569: remove redundant training queue actions and the standalone import bridge",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

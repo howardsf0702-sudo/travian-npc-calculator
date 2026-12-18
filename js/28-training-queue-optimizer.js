@@ -692,10 +692,6 @@
     }).join('');
     const used = RESOURCE_KEYS.map(key => RESOURCE_LABELS[key] + ' ' + fmt(plan.used[key])).join('／');
     const remaining = RESOURCE_KEYS.map(key => RESOURCE_LABELS[key] + ' ' + fmt(plan.remaining[key])).join('／');
-    const recCount = plan.recommendations.length;
-    const applyButton = recCount
-      ? '<button type="button" class="train-queue-optimizer-apply primary" id="trainQueueApplyBtn">將建議帶入訓練計算器（' + recCount + ' 條）</button>'
-      : '<span class="train-queue-optimizer-no-apply">目前沒有可套用的追加兵量</span>';
     return '<div class="train-queue-optimizer-summary">' +
       '<div><span>原排程最長</span><b>' + formatDuration(plan.referenceTime) + '</b></div>' +
       '<div><span>最終同步目標</span><b>' + formatDuration(plan.targetTime) + '</b></div>' +
@@ -706,10 +702,6 @@
       '<tbody>' + timeRows + '</tbody></table></div>' +
       '<div class="train-queue-optimizer-resource"><b>預計總消耗：</b>' + used + '<br><b>最終剩餘：</b>' + remaining + '</div>' +
       '<div class="train-queue-optimizer-message">' + escapeHtml(plan.message) + '</div>' +
-      '<div class="train-queue-optimizer-actions">' +
-      '<button type="button" class="secondary" id="trainQueueRecalcBtn">重新讀取 NPC 勾選並計算</button>' +
-      applyButton +
-      '</div>' +
       '<div class="train-queue-optimizer-footnote">世界速度 x' + plan.worldSpeed +
       '。每隻訓練秒數以兵種表的 x2／20 級基準換算：基準秒數 × 0.9^(建築等級−20) × 2／世界速度。建築 0 級不追加新兵；既有佇列倒數仍採用遊戲頁面讀取值。醫院不參與計算，「•」等無法辨識的時間標記會略過。</div>';
   }
@@ -746,36 +738,6 @@
         saveTrainingSettings();
         window.__ttUpdateTrainingQueuePlanner(lastSnapshot);
       }
-    });
-    document.addEventListener('click', event => {
-      if (event.target.closest('#trainQueueRecalcBtn')) {
-        window.__ttUpdateTrainingQueuePlanner(lastSnapshot);
-      }
-      if (event.target.closest('#trainQueueApplyBtn')) {
-        if (!lastPlan?.ok || !lastPlan.recommendations.length) return;
-        if (typeof window.__travianImportTrainingPlan !== 'function') {
-          alert('訓練計算器尚未載入，請重新整理頁面後再試。');
-          return;
-        }
-        const tribe = lastPlan.recommendations[0].tribe || (byId('tribe')?.value || 'germanic');
-        const units = lastPlan.recommendations.map(item => ({
-          unit: item.key,
-          qty: item.quantity,
-          costs: { ...item.costs }
-        }));
-        window.__travianImportTrainingPlan({
-          tribe,
-          units,
-          available: {
-            w: lastPlan.resources.w,
-            c: lastPlan.resources.c,
-            i: lastPlan.resources.i,
-            g: lastPlan.resources.g
-          },
-          note: lastPlan.village + ' 的排程平衡建議已帶入。'
-        });
-      }
-    });
-  }
+    });  }
   hydrateTrainingSettingsPanel();
 })();

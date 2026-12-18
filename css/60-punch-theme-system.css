@@ -2388,7 +2388,7 @@ html body:not(.light-mode) #npcPage :is(.resource-field label, .npc-goal-field s
   color: var(--punch-gold) !important;
   background: transparent !important;
 }
-html body:not(.light-mode) #npcPage :is(.npc-goal-hint, .npc-import-note, .npc-goal-summary, .npc-transfer-note) {
+html body:not(.light-mode) #npcPage :is(.npc-goal-hint, .npc-goal-summary, .npc-transfer-note) {
   color: var(--punch-muted) !important;
   background: rgba(89, 59, 39, .42) !important;
   border-color: var(--punch-line) !important;
@@ -4319,48 +4319,12 @@ html body:not(.light-mode) #trainingPage .train-queue-optimizer-message {
 html body:not(.light-mode) #trainingPage .train-queue-optimizer-resource b {
   color:var(--tt-theme-text);
 }
-html body:not(.light-mode) #trainingPage .train-queue-optimizer-actions {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,250px));
-  align-items:stretch;
-  justify-content:start;
-  gap:10px;
-}
-html body:not(.light-mode) #trainingPage .train-queue-optimizer-actions button {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  min-width:0;
-  min-height:46px;
-  padding:10px 13px;
-  border-radius:10px;
-  font-size:12px;
-  line-height:1.35;
-  text-align:center;
-  white-space:normal;
-}
-html body:not(.light-mode) #trainingPage .train-queue-optimizer-apply {
-  border:1px solid var(--tt-theme-border-strong);
-  border-radius:9px;
-  background:linear-gradient(180deg,var(--tt-theme-accent-bright),var(--tt-theme-accent));
-  color:var(--tt-theme-accent-ink);
-  font-weight:950;
-  cursor:pointer;
-}
-html body:not(.light-mode) #trainingPage .train-queue-optimizer-no-apply {
-  color:var(--tt-theme-muted);
-  font-size:11px;
-}
 @media(max-width:560px) {
   html body:not(.light-mode) #trainingPage .train-queue-optimizer-summary {
     grid-template-columns:1fr;
   }
   html body:not(.light-mode) #trainingPage .train-queue-optimizer-summary b {
     font-size:16px;
-  }
-  html body:not(.light-mode) #trainingPage .train-queue-optimizer-actions {
-    grid-template-columns:minmax(0,1fr);
   }
 }
 

@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 568) fail(`Expected version.json version 568, found ${version.version}`);
+  if (version.version !== 569) fail(`Expected version.json version 569, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '568.0.0') fail(`Expected package.json version 568.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V568');
-  if (!String(version.build || '').includes('exclude-training-queue-from-legacy-green-zebra-rows')) fail('version.json build should identify V568 Punch training queue row-surface fix');
+  if (packageMeta && packageMeta.version !== '569.0.0') fail(`Expected package.json version 569.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V569');
+  if (!String(version.build || '').includes('remove-redundant-training-queue-actions-and-import-bridge')) fail('version.json build should identify V569 removal of redundant training queue actions');
   const html = read('index.html');
-  if (!html.includes('content="568"') || !html.includes('V568')) fail('index.html version markers are not consistently set to V568');
+  if (!html.includes('content="569"') || !html.includes('V568')) fail('index.html version markers are not consistently set to V569');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=568-training-queue-row-exclusion') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') ||
@@ -97,10 +97,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=568-training-queue-opaque-punch') ||
+  if (!html.includes('60-punch-theme-system.css?v=569-remove-obsolete-training-actions') ||
       !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=568-training-queue-opaque-punch')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=569-remove-obsolete-training-actions')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
       !trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') ||
@@ -152,7 +152,7 @@ function checkVersion() {
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
   if (!html.includes('js/27-training-village-import.js?v=566-enabled-building-levels') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=566-remember-last-building-levels')) {
+      !html.includes('js/28-training-queue-optimizer.js?v=569-automatic-queue-refresh')) {
     fail('Training importer and queue optimizer script cache-busters must match the V563 importer and V566 remembered-level optimizer');
   } else pass('Training importer and remembered-level optimizer cache-busters match their versions');
   const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
@@ -163,10 +163,10 @@ function checkVersion() {
     pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
   } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
   if (!html.includes('js/11-toolkit-core.js?v=565-collapse-unselected') ||
-      !html.includes('js/13-training-calculator.js?v=560-unified-training-center')) {
+      !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V565; calculator remains on V560');
-  } else pass('Unified training core cache-buster matches V565; training calculator cache remains valid');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V565)');
+  } else pass('Unified training core cache-buster matches V565; training calculator cache-buster matches V569');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V569)');
 }
 
 function checkJavaScript() {
@@ -1120,8 +1120,41 @@ function checkTrainingImportPunchUx() {
   if (oasisCalcButtonHidden) pass('Redundant visible Oasis calculate button is hidden while automatic calculation retains its internal trigger');
   else fail('Oasis calculate control should be hidden from the UI without breaking automatic calculation');
 
-  if (theme.includes('grid-template-columns:repeat(2,minmax(0,250px))') && theme.includes('grid-template-columns:minmax(0,1fr)') && theme.includes('min-height:46px')) pass('Training optimizer buttons have equal desktop sizing and a single-column mobile layout');
-  else fail('Training optimizer action buttons should have consistent dimensions and responsive stacking');
+  const responsiveFeatureCss = read('css/40-latest-feature-overrides.css');
+  const obsoleteTrainingActionsRemoved =
+    !html.includes('trainQueueRecalcBtn') &&
+    !html.includes('trainQueueApplyBtn') &&
+    !optimizer.includes('trainQueueRecalcBtn') &&
+    !optimizer.includes('trainQueueApplyBtn') &&
+    !optimizer.includes('重新讀取 NPC 勾選並計算') &&
+    !optimizer.includes('將建議帶入訓練計算器') &&
+    !optimizer.includes('__travianImportTrainingPlan') &&
+    !trainingCalc.includes('__travianImportTrainingPlan') &&
+    !trainingCalc.includes('npc-import-note') &&
+    !theme.includes('.train-queue-optimizer-actions') &&
+    !theme.includes('.train-queue-optimizer-apply') &&
+    !theme.includes('.train-queue-optimizer-no-apply') &&
+    !theme.includes('.npc-import-note') &&
+    !responsiveFeatureCss.includes('.npc-import-note');
+  if (obsoleteTrainingActionsRemoved) pass('V569 removes both redundant queue buttons, their handlers, the standalone import bridge and dedicated styles');
+  else fail('V569 must remove both queue action buttons and their exclusive import bridge/styles');
+
+  const queueAutoRefreshPreserved =
+    core.includes('row.querySelector(".check").addEventListener("change",()=>{') &&
+    core.includes('$("#npcSelectAll")?.addEventListener("click"') &&
+    core.includes('$("#npcClearAll")?.addEventListener("click"') &&
+    core.includes('refreshTrainingQueuePlan();') &&
+    optimizer.includes("if (event.target.closest('#trainBuildingLevelPanel select'))") &&
+    optimizer.includes('window.__ttUpdateTrainingQueuePlanner(lastSnapshot);');
+  if (queueAutoRefreshPreserved) pass('Unit checkbox, select-all, clear-all and building-level changes still refresh the five-lane plan automatically');
+  else fail('Automatic five-lane refresh must remain wired to troop selection and building-level changes');
+
+  const standaloneTrainingCalculatorPreserved =
+    trainingCalc.includes("addBtn.addEventListener('click',()=>addRow())") &&
+    trainingCalc.includes("calcBtn.addEventListener('click',calculate)") &&
+    trainingCalc.includes("$('trainStockCalculate')?.addEventListener('click'");
+  if (standaloneTrainingCalculatorPreserved) pass('Standalone troop training calculator and mobile manual-resource calculation remain available');
+  else fail('Standalone training calculator and mobile manual-resource calculation must remain available');
 }
 
 function checkTrainingQueueOptimizer() {

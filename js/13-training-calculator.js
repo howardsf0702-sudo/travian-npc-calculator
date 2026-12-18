@@ -470,33 +470,6 @@
     });
   }
 
-  // V559：接收五條生產線最終建議，直接建立兵力訓練計畫。
-  window.__travianImportTrainingPlan=function(payload){
-    if(!payload||!Array.isArray(payload.units)||!payload.units.length)return false;
-    const tribe=TRIBES[payload.tribe]?payload.tribe:'germanic';
-    const valid=payload.units.filter(x=>unitsFor(tribe).some(u=>u.k===x.unit)&&Number(x.qty)>0);
-    if(!valid.length){alert('排程建議中沒有可帶入的有效兵種。');return false;}
-    rowsEl.innerHTML='';
-    valid.forEach(x=>addRow({tribe,unit:x.unit,qty:Math.max(1,Math.floor(Number(x.qty)||0)),costs:x.costs}));
-
-    const nextStock=payload.available||{};
-    Object.entries(stockInputs).forEach(([k,el])=>{
-      // 只更新本次排程使用的四種資源；訓練糧食仍獨立保留。
-      if(!Object.prototype.hasOwnProperty.call(nextStock,k))return;
-      available[k]=Math.max(0,Math.floor(Number(nextStock[k])||0));
-      if(el){el.value=String(available[k]);if(el.dataset)el.dataset.ttManualOverride='false';}
-    });
-    try{localStorage.setItem(TRAIN_STOCK_KEY,JSON.stringify(available));}catch(e){}
-
-    calculate();
-    if(payload.note){
-      const note=document.createElement('div');
-      note.className='npc-import-note';
-      note.textContent=payload.note+' 已將本次村莊資源帶入訓練計算器，並計算四種資源需求。';
-      resultEl.insertBefore(note,resultEl.firstChild);
-    }
-    return true;
-  };
 
   addBtn.addEventListener('click',()=>addRow());
   calcBtn.addEventListener('click',calculate);
