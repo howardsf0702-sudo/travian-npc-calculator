@@ -38,6 +38,23 @@ test('opens the local site with local styles and blocks live services', async ({
   expect(levelPanelStyles.backgroundImage).toContain('rgb(59, 44, 34)');
   expect(levelPanelStyles.backgroundImage).toContain('rgb(48, 37, 30)');
   expect(levelPanelStyles.backgroundColor).toBe('rgb(48, 37, 30)');
+
+  await page.locator('#trainQueueOptimizerContent').evaluate(root => {
+    root.innerHTML = '<div class="train-queue-optimizer-table-wrap"><table class="train-queue-optimizer-table"><tbody>' +
+      '<tr><td>Odd Punch row</td></tr><tr><td>Even Punch row</td></tr>' +
+      '</tbody></table></div>';
+  });
+  const trainingQueueRowColors = await page.locator('#trainQueueOptimizerContent .train-queue-optimizer-table tbody tr').evaluateAll(rows =>
+    rows.map(row => ({
+      row: getComputedStyle(row).backgroundColor,
+      cell: getComputedStyle(row.cells[0]).backgroundColor,
+    }))
+  );
+  expect(trainingQueueRowColors).toEqual([
+    { row: 'rgba(0, 0, 0, 0)', cell: 'rgba(76, 51, 36, 0.46)' },
+    { row: 'rgba(0, 0, 0, 0)', cell: 'rgba(40, 29, 22, 0.72)' },
+  ]);
+
   const otherUnitsDetails = page.locator('.npc-unit-other-details');
   await expect(otherUnitsDetails).not.toHaveAttribute('open', '');
   await otherUnitsDetails.locator('summary').click();
