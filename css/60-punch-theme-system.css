@@ -4721,3 +4721,83 @@ html body #trainingPage .train-stock-calculate-status {
     display:none;
   }
 }
+
+
+/* V562 — per-village training building levels and server speed controls. */
+html body #trainingPage .train-building-level-panel {
+  display:grid;
+  gap:10px;
+  margin-top:12px;
+  padding:13px;
+  border:1px solid var(--tt-theme-border-strong);
+  border-radius:13px;
+  background:linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface));
+  color:var(--tt-theme-text);
+  box-shadow:var(--tt-theme-shadow-soft);
+}
+html body #trainingPage .train-building-level-head b {
+  display:block;
+  color:var(--tt-theme-accent-bright);
+  font-size:14px;
+  font-weight:950;
+}
+html body #trainingPage .train-building-level-head small {
+  display:block;
+  margin-top:4px;
+  color:var(--tt-theme-muted);
+  font-size:11px;
+  line-height:1.55;
+}
+html body #trainingPage .train-building-level-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+  gap:9px;
+}
+html body #trainingPage .train-building-level-field {
+  display:grid;
+  gap:5px;
+  min-width:0;
+  color:var(--tt-theme-muted);
+  font-size:11px;
+  font-weight:800;
+}
+html body #trainingPage .train-building-level-field select {
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  padding:8px 10px;
+  border:1px solid var(--tt-theme-border);
+  border-radius:9px;
+  background:var(--tt-theme-input);
+  color:var(--tt-theme-text);
+  font:inherit;
+  font-size:12px;
+}
+html body #trainingPage .train-building-level-field select:focus-visible {
+  outline:2px solid var(--tt-theme-focus);
+  outline-offset:2px;
+}
+html body #trainingPage .train-building-level-footnote {
+  color:var(--tt-theme-muted);
+  font-size:10px;
+  line-height:1.6;
+}
+html body #trainingPage .train-queue-building-cell {
+  display:grid;
+  justify-items:center;
+  gap:3px;
+}
+html body #trainingPage .train-queue-building-cell small {
+  color:var(--tt-theme-muted);
+  font-size:10px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+@media (max-width:560px) {
+  html body #trainingPage .train-building-level-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  html body #trainingPage .train-building-level-field select {
+    min-height:44px;
+  }
+}
