@@ -4932,3 +4932,21 @@ html body #trainBuildingLevelPanel.train-building-level-panel .train-building-le
   background-color:var(--tt-theme-page-inset);
   color:var(--tt-theme-page-text);
 }
+
+
+/* V567 — compact row-level removal control for attack tasks. */
+html body #atkResult .attack-delete-row-btn {
+  display:block;
+  width:100%;
+  min-height:26px;
+  margin-top:5px;
+  padding:4px 8px;
+  border-radius:7px;
+  font-size:10px;
+  font-weight:850;
+  line-height:1.2;
+}
+html body #atkResult .attack-delete-row-btn:hover {
+  border-color:var(--tt-theme-page-line-strong);
+  filter:brightness(1.08);
+}
