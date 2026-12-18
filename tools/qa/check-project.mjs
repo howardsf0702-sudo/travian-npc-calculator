@@ -80,15 +80,23 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 567) fail(`Expected version.json version 567, found ${version.version}`);
+  if (version.version !== 568) fail(`Expected version.json version 568, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '567.0.0') fail(`Expected package.json version 567.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V567');
-  if (!String(version.build || '').includes('attack-single-task-delete-and-auto-paste-parse')) fail('version.json build should identify V567 attack task management');
+  if (packageMeta && packageMeta.version !== '568.0.0') fail(`Expected package.json version 568.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V568');
+  if (!String(version.build || '').includes('exclude-training-queue-from-legacy-green-zebra-rows')) fail('version.json build should identify V568 Punch training queue row-surface fix');
   const html = read('index.html');
-  if (!html.includes('content="567"') || !html.includes('V567')) fail('index.html version markers are not consistently set to V567');
+  if (!html.includes('content="568"') || !html.includes('V568')) fail('index.html version markers are not consistently set to V568');
+  const legacyRowTheme = read('css/10-theme-and-oasis.css');
+  if (!html.includes('10-theme-and-oasis.css?v=568-training-queue-row-exclusion') ||
+      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') ||
+      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even)') ||
+      legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(odd)') ||
+      legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
+    fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
+  } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('60-punch-theme-system.css?v=567-attack-task-actions') ||
       !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') ||
