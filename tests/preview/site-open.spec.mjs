@@ -31,6 +31,9 @@ test('opens the local site with local styles and blocks live services', async ({
     await expect(page.locator('#trainLevel_' + id)).toBeVisible();
   }
   await expect(page.locator('#trainWorldSpeed')).toBeVisible();
+  const levelPanelBackground = await page.locator('#trainBuildingLevelPanel').evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(levelPanelBackground).toContain('rgb(59, 44, 34)');
+  expect(levelPanelBackground).toContain('rgb(48, 37, 30)');
   await expect(page.locator('.npc-unit-other-details')).toHaveAttribute('open', '');
   for (const cost of ['w','c','i']) {
     await expect(page.locator('#units .unitrow .' + cost).first()).toHaveAttribute('type', 'hidden');
