@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "565.0.0",
-  "description": "Travian Toolkit V565: directly bind Punch building panel surface and keep unselected troop list collapsed by default",
+  "version": "566.0.0",
+  "description": "Travian Toolkit V566: remember last selected training building levels globally and per village",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
