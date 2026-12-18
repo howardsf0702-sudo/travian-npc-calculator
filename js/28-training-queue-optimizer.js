@@ -562,7 +562,12 @@
       try {
         const saved = JSON.parse(localStorage.getItem(BUILDING_LEVELS_STORAGE_KEY) || '{}');
         const all = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-        const villageSettings = { ...(all[villageKey] || {}) };
+        let priorSettings = all[villageKey] || {};
+        if (!Object.keys(priorSettings).length) {
+          const legacyKey = Object.keys(all).find(key => key.startsWith(villageKey + '|x'));
+          if (legacyKey) priorSettings = all[legacyKey] || {};
+        }
+        const villageSettings = { ...priorSettings };
         BUILDINGS.forEach(building => {
           const raw = settings.buildingLevels[building.id];
           if (raw === '' || !Number.isInteger(Number(raw)) ||
