@@ -95,7 +95,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=561-enemy-monitor-punch"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=565-punch-panel-scope"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -1057,15 +1057,17 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=565-punch-panel-scope') &&
+    globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
-    theme.includes('background-image:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
+    theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
     theme.includes('#npcPage #trainingUnitSelector .unitrow:has(.check:checked)') &&
     theme.includes('background:linear-gradient(105deg,var(--tt-theme-page-selected),var(--tt-theme-page-panel-raised))') &&
     theme.includes('#npcPage #trainingPage #trainQueueOptimizerContent .train-queue-optimizer-table td.train-queue-optimizer-qty') &&
     theme.includes('background-color:var(--tt-theme-page-selected)') &&
     !theme.slice(theme.indexOf('/* V565 — the building-level panel')).includes('!important');
-  if (trainingWarmSurfaces) pass('V565 targets the building-level panel directly by ID and retains warm Punch styling for selected troops and computed quantities without new !important');
-  else fail('The building-level panel must receive its warm Punch surface through a direct ID selector; selected troop rows and result quantities must remain warm without new !important');
+  if (trainingWarmSurfaces) pass('V565 excludes the training panel from the legacy forest-green wildcard and applies the warm Punch surface directly by ID; selected troops and computed quantities remain warm');
+  else fail('The legacy forest-green wildcard must exclude the training panel; its direct ID style, selected troop rows and computed quantities must use warm Punch tokens');
 
   const oasisCalcButtonHidden = html.includes('<div class="oasis-top-actions" hidden>') &&
     html.includes('id="oasisCalcTop"') &&
