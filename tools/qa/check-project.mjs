@@ -1031,6 +1031,23 @@ function checkTrainingImportPunchUx() {
   if (globalCss.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(even) td') && oddPunchRows && evenPunchRows && hoverPunchRows) pass('Legacy global blue table overrides explicitly exclude the Punch training queue, preserving its warm row tokens');
   else fail('Training queue optimizer rows must force Punch warm tokens above legacy !important table skins');
 
+  const buildingLevelSettingsUi = importer.includes('id="trainBuildingLevelPanel"') &&
+    importer.includes('id="trainLevel_greatBarracks"') &&
+    importer.includes('id="trainLevel_greatStable"') &&
+    importer.includes('id="trainLevel_barracks"') &&
+    importer.includes('id="trainLevel_stable"') &&
+    importer.includes('id="trainLevel_workshop"') &&
+    importer.includes('id="trainWorldSpeed"') &&
+    optimizer.includes('travian_training_building_levels_v1') &&
+    optimizer.includes('coordinates') &&
+    optimizer.includes('WORLD_SPEEDS.has(settings.worldSpeed)') &&
+    core.includes('x2／20級基準秒') &&
+    theme.includes('.train-building-level-panel') &&
+    theme.includes('var(--tt-theme-surface-raised)') &&
+    !theme.slice(theme.indexOf('/* V562 — per-village training building levels')).includes('!important');
+  if (buildingLevelSettingsUi) pass('Training settings expose all five building levels and world speed, remember village settings, and use scoped Punch tokens without !important');
+  else fail('Training settings must include five individual building levels, world speed, scoped village persistence and Punch token styling without new !important debt');
+
   const oasisCalcButtonHidden = html.includes('<div class="oasis-top-actions" hidden>') &&
     html.includes('id="oasisCalcTop"') &&
     oasisUi.includes('getElementById("oasisCalcTop")?.click()');
