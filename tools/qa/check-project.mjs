@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 573) fail(`Expected version.json version 573, found ${version.version}`);
+  if (version.version !== 574) fail(`Expected version.json version 574, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '573.0.0') fail(`Expected package.json version 573.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V573');
+  if (packageMeta && packageMeta.version !== '574.0.0') fail(`Expected package.json version 574.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V574');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="573"') || !html.includes('V573')) fail('index.html version markers are not consistently set to V573');
+  if (!html.includes('content="574"') || !html.includes('V574')) fail('index.html version markers are not consistently set to V574');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=568-training-queue-row-exclusion') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') ||
@@ -97,10 +97,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=569-remove-obsolete-training-actions') ||
+  if (!html.includes('60-punch-theme-system.css?v=574-player-profile-first-enemy-monitor') ||
       !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=569-remove-obsolete-training-actions')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=574-player-profile-first-enemy-monitor')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
       !trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') ||
@@ -137,7 +137,7 @@ function checkVersion() {
     enemyAlertPunchRule[1].includes('var(--tt-theme-page-line)');
   if (enemyMonitorPunchCacheBuster && enemyStatusUsesPunch && enemyAlertUsesPunch) pass('Enemy population monitor status and blue alert surfaces use Punch tokens with a refreshed CSS cache-buster');
   else fail('Enemy population monitor status strips and blue alerts must use Punch warm surfaces');
-  if (!html.includes('js/12-enemy-population-monitor.js?v=573-filter-ui-headings-and-parse-row-coordinates') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=574-player-profile-first-monitor-layout') ||
       !html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -1282,6 +1282,85 @@ function checkTrainingImportPunchUx() {
   else fail('Standalone training calculator and mobile manual-resource calculation must remain available');
 }
 
+function checkEnemyPlayerProfileParser() {
+  const source = read('js/12-enemy-population-monitor.js');
+  const elements = new Map();
+  const fakeDocument = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        id, value: '', innerHTML: '', textContent: '', style: { display: 'none' },
+        dataset: {}, listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; },
+        querySelectorAll() { return []; }, querySelector() { return null; }
+      });
+      return elements.get(id);
+    }
+  };
+  const context = {
+    document: fakeDocument, localStorage: { getItem: () => null, setItem() {} },
+    console, JSON, Date, Math, Number, String, Array, Set, Map, Intl,
+    confirm: () => false
+  };
+  context.window = context;
+  context.setTimeout = () => 0;
+  try {
+    vm.runInNewContext(source, context, { filename: 'js/12-enemy-population-monitor.js' });
+    const parse = context.__ttParseEnemyPlayerProfile;
+    if (typeof parse !== 'function') {
+      fail('Enemy monitor should expose the player-profile parser for regression tests');
+      return;
+    }
+    const sample = [
+      'BETONS','詳細資料：','種族： 日耳曼人','公會： WarZ','村莊： 18',
+      '遊戲天數： 78','排名與等級','人口 64 12202 人口',
+      '攻擊者 39 69224 點數','防禦者 176 8154 點數','英雄等級 107 288973 經驗',
+      '村莊名字： 綠州 坐標',
+      '01. BETONS','1128 (26|21)',
+      '03. GalPo100','878 (12|24)',
+      '02. Fufobija','(主村)','836 (11|24)',
+      'Edited By NT','812 (−51|51)',
+      '11. PAKALIKAI','695 (9|24)',
+      '05. kyoku','668 (13|24)',
+      '04. Pajausk','650 (13|25)',
+      '08. Hunger','650 (11|25)',
+      '07. Jarek','637 (11|23)',
+      '10. Taduzas','635 (10|24)',
+      '12. Chiepa','627 (9|25)',
+      '09. Spakains','626 (10|24)',
+      '14. Moet&Chandon','612 (8|23)',
+      '16 PASTOGRAM','580 (7|21)',
+      '13. lietuva.ltu','579 (8|24)',
+      '06. RED','564 (20|17)',
+      '15. mantelio','391 (8|21)',
+      'Teemu Pukki','(大教頭的自創秘典) 317 (62|61)'
+    ].join('\n');
+    const result = parse(sample);
+    const rows = result?.villages || [];
+    const profile = result?.profile || {};
+    const correctRows =
+      rows.length === 18 &&
+      rows[0].village === 'BETONS' && rows[0].coords === '26|21' && rows[0].population === 1128 &&
+      rows[2].village === 'Fufobija' && rows[2].role === '主村' &&
+      rows[3].village === 'Edited By NT' && rows[3].coords === '-51|51' &&
+      rows[13].village === 'PASTOGRAM' &&
+      rows[17].village === 'Teemu Pukki' && rows[17].role === '大教頭的自創秘典' && rows[17].population === 317;
+    const correctProfile =
+      profile.player === 'BETONS' && profile.tribe === '日耳曼人' &&
+      profile.alliance === 'WarZ' && profile.villageCount === 18 &&
+      profile.totalPopulation === 12202 && profile.populationRank === 64 &&
+      profile.attackerRank === 39 && profile.attackerPoints === 69224 &&
+      profile.defenderRank === 176 && profile.defenderPoints === 8154 &&
+      profile.heroLevel === 107 && profile.heroExperience === 288973;
+    const correctAudit =
+      profile.parsedPopulation === 11885 && profile.populationDifference === 317 &&
+      profile.parsedVillageCount === 18 && profile.villageCountMismatch === false;
+    if (!correctRows || !correctProfile || !correctAudit) {
+      fail('BETONS player-profile paste must parse 18 villages, player/rank/hero metadata and the 317-population reconciliation difference');
+    } else pass('Player-profile import parses BETONS player metadata, 18 villages, main-village role, Unicode minus coordinates and the 317 population difference');
+  } catch (error) {
+    fail('Enemy player-profile parser regression test failed: ' + error.message);
+  }
+}
+
 function checkEnemyVillageParser() {
   const source = read('js/12-enemy-population-monitor.js');
   const elements = new Map();
@@ -1333,6 +1412,24 @@ function checkEnemyVillageParser() {
   } catch (error) {
     fail('Enemy village parser regression test failed: ' + error.message);
   }
+}
+
+function checkEnemyMonitorPlayerCentricUi() {
+  const html = read('index.html');
+  const theme = read('css/60-punch-theme-system.css');
+  const source = read('js/12-enemy-population-monitor.js');
+  const ok =
+    html.includes('id="enemySearch"') &&
+    html.includes('id="enemyOverview"') &&
+    html.includes('id="enemyList"') &&
+    !html.includes('id="enemyWatchlist"') &&
+    source.includes('function playerGroups()') &&
+    source.includes('profile.totalPopulation') &&
+    source.includes('enemy-profile-warning') &&
+    source.includes('data-delete-player') &&
+    theme.includes('V574 — player-profile-first enemy monitor');
+  if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
+  else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
 }
 
 function checkTrainingQueueOptimizer() {
@@ -1548,7 +1645,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V573 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V574 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
@@ -1561,6 +1658,8 @@ checkThemeAndVersionHooks();
 checkVisualRegressionHooks();
 checkVillagePasteParser();
 checkEnemyVillageParser();
+checkEnemyPlayerProfileParser();
+checkEnemyMonitorPlayerCentricUi();
 checkOasisTroopInventory();
 checkOasisLowHeroRewardTkPolicy();
 checkTrainingVillageImport();
