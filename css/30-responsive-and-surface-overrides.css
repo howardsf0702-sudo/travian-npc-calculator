@@ -4589,7 +4589,7 @@ html body:not(.light-mode) .useful-link-tag{border-color:#47758f!important;backg
 
 /* Tables and status strips: remove olive alternating rows and improve contrast. */
 html body:not(.light-mode) table:not(:where(#allianceOpsPage *)){color:var(--tt-raw-color-dcecf6)!important;border-color:#35536b!important}
-html body:not(.light-mode) th{background:#182d40!important;color:#a9d8ed!important;border-color:#35536b!important}
+html body:not(.light-mode) th:not(:where(#allianceOpsPage *)){background:#182d40!important;color:#a9d8ed!important;border-color:#35536b!important}
 html body:not(.light-mode) table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) td{background:rgba(10,26,42,.82)!important;color:var(--tt-raw-color-dcecf6)!important;border-color:rgba(74,117,145,.34)!important}
 html body:not(.light-mode) table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(even) td{background:rgba(19,43,63,.88)!important}
 html body:not(.light-mode) .status,html body:not(.light-mode) .obd-status,
