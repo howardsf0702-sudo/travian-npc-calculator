@@ -18,8 +18,8 @@ async function dispatchPaste(locator, value) {
 
 test('mobile village import pairs multiple villages and calculates a manual troop plan', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
-  await expect(page).toHaveTitle(/Travian Toolkit V582/i);
-  await expect(page.locator('#brandVersion')).toHaveText('V582');
+  await expect(page).toHaveTitle(/Travian Toolkit V583/i);
+  await expect(page.locator('#brandVersion')).toHaveText('V583');
   await page.locator('.tool-tab[data-page="npcPage"]').click();
 
   const resourcePaste = [
@@ -164,6 +164,11 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('BETONS');
   await expect(card.locator('.enemy-village-row')).toHaveCount(18);
+  const villageDetails = card.locator('.enemy-village-details');
+  await expect(villageDetails).not.toHaveAttribute('open', '');
+  await villageDetails.locator('summary').click();
+  await expect(villageDetails).toHaveAttribute('open', '');
+  await expect(villageDetails.locator('.enemy-village-table-wrap')).toBeVisible();
 
   const bounds = await page.locator('#ppRawPaste, #ppParseBtn, #enemyPaste, #enemyParse, #enemyList .enemy-player-card').evaluateAll(elements =>
     elements.filter(element => element.getClientRects().length).map(element => {
