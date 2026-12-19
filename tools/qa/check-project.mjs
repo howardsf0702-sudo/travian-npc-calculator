@@ -89,9 +89,9 @@ function checkVersion() {
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
   if (!html.includes('content="582"') || !html.includes('V582')) fail('index.html version markers are not consistently set to V582');
-  const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\\d+)"/)?.[1];
-  const titleVersion = html.match(/<title>Travian Toolkit V(\\d+)/)?.[1];
-  const brandVersion = html.match(/id="brandVersion">V(\\d+)<\\/span>/)?.[1];
+  const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
+  const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
+  const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
   if (htmlMetaVersion !== String(version.version) || titleVersion !== String(version.version) ||
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
@@ -100,10 +100,10 @@ function checkVersion() {
   const warmCanvasCss = read('css/60-punch-theme-system.css');
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=582-punch-warm-canvas-guard') &&
     warmCanvasCss.includes('/* V582 — warm Punch canvas guard beneath the translucent shell and Enemy Monitor cards. */') &&
-    warmCanvasCss.includes('html {\\n  background-color: var(--tt-theme-bg-deep) !important;') &&
-    warmCanvasCss.includes('html body:not(.light-mode) {\\n  background-color: var(--tt-theme-bg-deep) !important;') &&
-    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage {\\n  background: linear-gradient(145deg, #1b1511 0%, #100d0b 100%);') &&
-    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage .enemy-player-card {\\n  box-shadow: inset 0 1px 0 rgba(255,232,207,.055);');
+    warmCanvasCss.includes('html {\n  background-color: var(--tt-theme-bg-deep) !important;') &&
+    warmCanvasCss.includes('html body:not(.light-mode) {\n  background-color: var(--tt-theme-bg-deep) !important;') &&
+    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage {\n  background: linear-gradient(145deg, #1b1511 0%, #100d0b 100%);') &&
+    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage .enemy-player-card {\n  box-shadow: inset 0 1px 0 rgba(255,232,207,.055);');
   if (warmCanvasGuard) pass('V582 prevents the legacy cool canvas from bleeding through the translucent Punch shell and Enemy Monitor card gaps');
   else fail('V582 must own warm Punch root/page canvases and remove the player-card outer shadow');
 
@@ -159,7 +159,7 @@ function checkVersion() {
     read('css/00-foundation.css'),
     read('css/10-theme-and-oasis.css'),
     enemyMonitorResponsiveCss
-  ].join('\\n');
+  ].join('\n');
     const enemySecondaryRulesExcluded =
     enemyMonitorResponsiveCss.includes('body:not(.light-mode) button.secondary:not(.enemy-mini),') &&
     enemyMonitorResponsiveCss.includes('body:not(.light-mode) button[class*="secondary"]:not(.enemy-mini),');
@@ -170,7 +170,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
     html.includes('30-responsive-and-surface-overrides.css?v=580-enemy-mini-walnut-actions-r4') &&
     html.includes('60-punch-theme-system.css?v=582-punch-warm-canvas-guard');
-  const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\\n/).filter(line =>
+  const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
   );
