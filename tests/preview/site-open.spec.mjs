@@ -119,6 +119,13 @@ test('opens the local site with local styles and blocks live services', async ({
   await expect(manualTarget).toHaveValue('');
   await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(2);
 
+  const attackOddRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(0)
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(attackOddRowImage).toContain('rgb(38, 27, 20)');
+  expect(attackEvenRowImage).toContain('rgb(29, 21, 16)');
+
   const alphaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Alpha' });
   await alphaRow.locator('.attack-delete-row-btn').click();
   await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(1);
@@ -280,6 +287,24 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   expect(capitalBackground).toContain('linear-gradient(105deg');
   expect(capitalBackground).not.toBe(likelyOffBackground);
   expect(ordinaryVillageBackground).toBe('rgb(36, 26, 20)');
+  const enemyTableBase = await playerCard.locator('.enemy-village-table')
+    .evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(enemyTableBase).toBe('rgb(36, 26, 20)');
+  const tableTokenValues = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    return {
+      enemyBase: style.getPropertyValue('--tt-theme-enemy-table-base').trim(),
+      enemyOdd: style.getPropertyValue('--tt-theme-enemy-table-row-odd').trim(),
+      attackOdd: style.getPropertyValue('--tt-theme-attack-row-odd-deep').trim(),
+      attackEven: style.getPropertyValue('--tt-theme-attack-row-even-deep').trim()
+    };
+  });
+  expect(tableTokenValues).toEqual({
+    enemyBase: '#241a14',
+    enemyOdd: '#35251b',
+    attackOdd: '#261b14',
+    attackEven: '#1d1510'
+  });
   const actionButtons = [
     playerCard.locator('button[data-view="0"]'),
     playerCard.locator('button[data-delete="0"]'),
@@ -379,7 +404,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('587');
+  expect(buildVersion).toBe('588');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
