@@ -2163,23 +2163,23 @@ body:not(.light-mode) .tool-page .obd-footnote {
 }
 
 /* ── All form controls: recessed black glass, crimson focus ── */
-body:not(.light-mode) .tool-page:not(#allianceOpsPage) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-body:not(.light-mode) .tool-page:not(#allianceOpsPage) textarea,
-body:not(.light-mode) .tool-page:not(#allianceOpsPage) select {
+body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) textarea,
+body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) select {
   background:linear-gradient(145deg,#101214 0%,var(--tt-raw-color-191719) 100%) !important;
   border:1px solid #604247 !important;
   color:var(--tt-raw-color-f0e9e5) !important;
   color-scheme:dark;
   box-shadow:inset 0 2px 7px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,230,222,.025) !important;
 }
-body:not(.light-mode) .tool-page:not(#allianceOpsPage) input::placeholder,
-body:not(.light-mode) .tool-page:not(#allianceOpsPage) textarea::placeholder {
+body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) input::placeholder,
+body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) textarea::placeholder {
   color:#92837f !important;
   opacity:1 !important;
 }
-body:not(.light-mode) .tool-page:not(#allianceOpsPage) input:focus,
-body:not(.light-mode) .tool-page:not(#allianceOpsPage) textarea:focus,
-body:not(.light-mode) .tool-page:not(#allianceOpsPage) select:focus {
+body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) input:focus,
+body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) textarea:focus,
+body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) select:focus {
   outline:1px solid rgba(190,91,96,.72) !important;
   border-color:#a65359 !important;
   box-shadow:0 0 0 3px rgba(153,53,59,.14),inset 0 2px 7px rgba(0,0,0,.35) !important;
@@ -3632,13 +3632,13 @@ html body:not(.light-mode) .oasis-section-caption{color:#e4dfd6!important}
 :root{--elf-night:#0b1513;--elf-deep:#10211d;--elf-panel:#172923;--elf-panel2:#1d3029;--elf-line:rgba(166,190,174,.30);--elf-silver:#c7d4ce;--elf-muted:#a6b8ae;--elf-gold-hi:#f0dba5;--elf-green:#2d7658;--elf-green-hi:#4a9b73;}
 html body:not(.light-mode){background-color:var(--elf-night);background-image:linear-gradient(180deg,rgba(5,13,11,.88),rgba(7,16,14,.94) 42%,rgba(6,13,12,.97)),url("../assets/images/middle-earth-background.webp");background-position:center top!important;background-size:cover!important;color:var(--elf-text);}
 html body:not(.light-mode) .wrap{background:linear-gradient(145deg,rgba(19,35,29,.90),rgba(11,20,18,.94));border-color:rgba(194,169,112,.46);box-shadow:0 16px 48px rgba(0,0,0,.38),inset 0 1px 0 rgba(236,225,194,.07);}
-html body:not(.light-mode) .card:not(#allianceOpsPage *),html body:not(.light-mode) [class*="card"]:not(.enemy-player-card):not(.ops-village-card):not(#allianceOpsPage *),html body:not(.light-mode) [class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(.ops-panel):not(#allianceOpsPage *),html body:not(.light-mode) [class*="section"]:not(#allianceOpsPage *){background:linear-gradient(145deg,rgba(28,48,40,.96),rgba(17,31,26,.97))!important;color:var(--elf-text)!important;border-color:var(--elf-line)!important;box-shadow:inset 0 1px 0 rgba(232,242,231,.045),0 5px 16px rgba(0,0,0,.22)!important;}
+html body:not(.light-mode) .card:not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="card"]:not(.enemy-player-card):not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="section"]:not(:where(#allianceOpsPage *)){background:linear-gradient(145deg,rgba(28,48,40,.96),rgba(17,31,26,.97))!important;color:var(--elf-text)!important;border-color:var(--elf-line)!important;box-shadow:inset 0 1px 0 rgba(232,242,231,.045),0 5px 16px rgba(0,0,0,.22)!important;}
 html body:not(.light-mode) .title:not(#oasisTroopInventory .title),html body:not(.light-mode) h1,html body:not(.light-mode) h2,html body:not(.light-mode) h3,html body:not(.light-mode) .tt-command-title{color:#e8e4d7!important;text-shadow:0 1px 8px rgba(0,0,0,.28)!important;}
 html body:not(.light-mode) .sub,html body:not(.light-mode) .small:not(#oasisTroopInventory .small),html body:not(.light-mode) .tt-command-sub,html body:not(.light-mode) label{color:var(--elf-muted)!important;}
 /* Shared controls: mithril steel with restrained gold edging. */
 html body:not(.light-mode) button:not(.enemy-mini),html body:not(.light-mode) .tool-tab,html body:not(.light-mode) .tab-button,html body:not(.light-mode) .nav-button{background:linear-gradient(180deg,#34463f 0%,#24362f 55%,#192a24 100%)!important;color:var(--tt-raw-color-f0eadb)!important;border:1px solid rgba(178,195,183,.48)!important;box-shadow:inset 0 1px 0 rgba(245,248,235,.12),0 3px 0 #0a1712,0 5px 12px rgba(0,0,0,.25)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important;}
 html body:not(.light-mode) button:hover,html body:not(.light-mode) .tool-tab:hover{filter:brightness(1.12)!important;border-color:rgba(224,203,151,.72)!important;}
-html body:not(.light-mode) input:not(#allianceOpsPage *),html body:not(.light-mode) textarea:not(#oasisTroopInventoryPaste):not(#allianceOpsPage *),html body:not(.light-mode) select:not(#allianceOpsPage *){background:linear-gradient(180deg,#101d19,#0c1714)!important;color:var(--tt-raw-color-f0eadb)!important;border:1px solid rgba(166,190,174,.42)!important;box-shadow:inset 0 2px 7px rgba(0,0,0,.30)!important;}
+html body:not(.light-mode) input:not(:where(#allianceOpsPage *)),html body:not(.light-mode) textarea:not(#oasisTroopInventoryPaste):not(:where(#allianceOpsPage *)),html body:not(.light-mode) select:not(:where(#allianceOpsPage *)){background:linear-gradient(180deg,#101d19,#0c1714)!important;color:var(--tt-raw-color-f0eadb)!important;border:1px solid rgba(166,190,174,.42)!important;box-shadow:inset 0 2px 7px rgba(0,0,0,.30)!important;}
 html body:not(.light-mode) input:focus,html body:not(.light-mode) textarea:focus,html body:not(.light-mode) select:focus{outline:2px solid rgba(201,173,112,.38)!important;border-color:var(--elf-gold)!important;}
 html body:not(.light-mode) .resource-field,html body:not(.light-mode) .tribe-select,html body:not(.light-mode) .oasis-tribe-select,html body:not(.light-mode) .oasis-safety-control{background:linear-gradient(145deg,#1b3028,#12231d)!important;border-color:rgba(166,190,174,.34)!important;color:var(--elf-text)!important;}
 /* Main calculations: ancient gold, like an elven-forged artifact. */
@@ -3728,9 +3728,9 @@ button.primary,.btn-primary,.tool-tab.active,.npc-btn-primary,.obd-btn-primary,
  border:1px solid #f0dca7!important;color:#1d291f!important;
 }
 button.danger,.btn-danger,.delete-btn,.npc-history-clear,.obd-btn-danger{background:linear-gradient(180deg,#60423b,#402d29)!important;border-color:#8a6255!important;color:#f2e7dc!important}
-input:not(#allianceOpsPage *),select:not(#allianceOpsPage *),textarea:not(#allianceOpsPage *){background:#101a15!important;border-color:#63745d!important;color:var(--tt-raw-color-eee9dc)!important}
-input:not(#allianceOpsPage *)::placeholder,textarea:not(#allianceOpsPage *)::placeholder{color:#929d90!important}
-input:not(#allianceOpsPage *):focus,select:not(#allianceOpsPage *):focus,textarea:not(#allianceOpsPage *):focus{outline:2px solid rgba(201,170,104,.35)!important;border-color:#d0b778!important}
+input:not(:where(#allianceOpsPage *)),select:not(:where(#allianceOpsPage *)),textarea:not(:where(#allianceOpsPage *)){background:#101a15!important;border-color:#63745d!important;color:var(--tt-raw-color-eee9dc)!important}
+input:not(:where(#allianceOpsPage *))::placeholder,textarea:not(:where(#allianceOpsPage *))::placeholder{color:#929d90!important}
+input:not(:where(#allianceOpsPage *)):focus,select:not(:where(#allianceOpsPage *)):focus,textarea:not(:where(#allianceOpsPage *)):focus{outline:2px solid rgba(201,170,104,.35)!important;border-color:#d0b778!important}
 label,.small,.sub,.help-text{color:#b8beaf!important}
 .status,.ok{color:#9dc49a!important}
 /* Remove residual burgundy/red accents from neutral data panels; reserve red for warnings only */

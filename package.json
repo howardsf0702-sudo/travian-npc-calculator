@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "597.0.0",
-  "description": "Travian Toolkit V597: fully Punch-themed Alliance Operations surfaces and controls",
+  "version": "598.0.0",
+  "description": "Travian Toolkit V598: zero-specificity Alliance Operations theme exclusions",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
