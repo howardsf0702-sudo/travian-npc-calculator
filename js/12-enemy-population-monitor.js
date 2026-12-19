@@ -337,10 +337,20 @@
       const profileWarnings=[];
       if(populationMismatch)profileWarnings.push('玩家檔案總人口 '+fmt(officialPopulation)+'，村莊清單合計 '+fmt(total.population)+'，差額 '+fmt(Math.abs(officialPopulation-total.population)));
       if(countMismatch)profileWarnings.push('玩家檔案標示 '+fmt(officialVillageCount)+' 座村莊，目前監控 '+fmt(group.villages.length)+' 座');
+      const capitalPopulation=group.villages
+        .filter(({v})=>/主村/.test(String(v.role||'')))
+        .reduce((max,{v})=>Math.max(max,stats(v).cur),-Infinity);
+      const hasCapital=Number.isFinite(capitalPopulation);
       const villageRows=group.villages.map(({v,idx})=>{
         const s=stats(v),si=statusInfo(v);
-        return '<tr class="enemy-village-row" data-enemy-village-record="'+idx+'">'+
-          '<td><b>'+esc(v.village)+'</b>'+(v.role?'<small class="enemy-village-role">'+esc(v.role)+'</small>':'')+'</td>'+
+        const isCapital=/主村/.test(String(v.role||''));
+        const isLikelyOff=hasCapital&&!isCapital&&s.cur>capitalPopulation;
+        const rowClass=isCapital?' is-capital':isLikelyOff?' is-likely-off':'';
+        const villageTag=isCapital?'<span class="enemy-village-tag enemy-village-tag-capital">主村</span>':
+          isLikelyOff?'<span class="enemy-village-tag enemy-village-tag-likely-off">可能兵村</span>':'';
+        const roleLabel=v.role&&!isCapital?'<small class="enemy-village-role">'+esc(v.role)+'</small>':'';
+        return '<tr class="enemy-village-row'+rowClass+'" data-enemy-village-record="'+idx+'">'+
+          '<td><b>'+esc(v.village)+'</b>'+villageTag+roleLabel+'</td>'+
           '<td class="enemy-num">'+fmt(s.cur)+'</td>'+
           '<td class="enemy-coord">'+esc(v.coords||'—')+'</td>'+
           '<td class="enemy-num '+growthClass(s.d1)+'">'+growthValue(s.d1)+'</td>'+
@@ -366,8 +376,12 @@
           '<div><span>7 日</span><b class="'+growthClass(total.d7)+'">'+growthValue(total.d7)+'</b></div>'+
         '</div>'+
         (profileWarnings.length?'<div class="enemy-profile-warning"><b>⚠ 資料核對提醒</b>'+profileWarnings.map(w=>'<div>'+esc(w)+'</div>').join('')+'</div>':'')+
-        '<div class="enemy-player-table-heading"><b>旗下村莊</b><span>最後更新 '+esc(latest)+'</span></div>'+
-        '<div class="enemy-village-table-wrap"><table class="enemy-village-table"><thead><tr><th>村莊</th><th>人口</th><th>座標</th><th>24h</th><th>3日</th><th>7日</th><th>狀態</th><th>操作</th></tr></thead><tbody>'+villageRows+'</tbody></table></div>'+
+        '<details class="enemy-village-details">'+
+          '<summary><b>旗下村莊 · '+fmt(group.villages.length)+' 座</b>'+
+          '<span class="enemy-village-summary-meta">最後更新 '+esc(latest)+' · <i class="enemy-village-expand-label">展開明細</i><i class="enemy-village-collapse-label">收合明細</i></span></summary>'+
+          '<div class="enemy-village-legend"><span class="enemy-village-tag enemy-village-tag-capital">主村</span><span class="enemy-village-tag enemy-village-tag-likely-off">可能兵村</span><small>可能兵村僅依「人口高於主村」標示，供判斷參考。</small></div>'+
+          '<div class="enemy-village-table-wrap"><table class="enemy-village-table"><thead><tr><th>村莊</th><th>人口</th><th>座標</th><th>24h</th><th>3日</th><th>7日</th><th>狀態</th><th>操作</th></tr></thead><tbody>'+villageRows+'</tbody></table></div>'+
+        '</details>'+
       '</section>';
     }).join('');
     list.querySelectorAll('[data-dispatch-map]').forEach(btn=>btn.addEventListener('click',()=>{

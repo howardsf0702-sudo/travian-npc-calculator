@@ -200,6 +200,22 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   await expect(playerCard).toContainText('防禦 #176');
   await expect(playerCard).toContainText('英雄 Lv.107');
   await expect(playerCard.locator('.enemy-village-row')).toHaveCount(18);
+  const villageDetails = playerCard.locator('.enemy-village-details');
+  await expect(villageDetails).not.toHaveAttribute('open', '');
+  await expect(villageDetails.locator('summary')).toContainText('旗下村莊 · 18 座');
+  await expect(villageDetails.locator('.enemy-village-table-wrap')).not.toBeVisible();
+  await villageDetails.locator('summary').click();
+  await expect(villageDetails).toHaveAttribute('open', '');
+  await expect(villageDetails.locator('.enemy-village-table-wrap')).toBeVisible();
+  const capitalRow = playerCard.locator('.enemy-village-row.is-capital');
+  await expect(capitalRow).toHaveCount(1);
+  await expect(capitalRow).toContainText('Fufobija');
+  await expect(capitalRow.locator('.enemy-village-tag-capital')).toHaveText('主村');
+  const likelyOffRows = playerCard.locator('.enemy-village-row.is-likely-off');
+  await expect(likelyOffRows).toHaveCount(2);
+  await expect(likelyOffRows.nth(0)).toContainText('BETONS');
+  await expect(likelyOffRows.nth(1)).toContainText('GalPo100');
+  await expect(likelyOffRows.locator('.enemy-village-tag-likely-off')).toHaveCount(2);
   await expect(playerCard).toContainText('Fufobija');
   await expect(playerCard).toContainText('主村');
   await expect(playerCard).toContainText('Teemu Pukki');
@@ -209,11 +225,35 @@ test('imports a complete Travian player profile into the redesigned enemy monito
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(cardBackground).toContain('59, 44, 34');
   expect(metricBackground).toContain('45, 33, 25');
+
+  const warmCanvas = await page.evaluate(() => {
+    const htmlStyle = getComputedStyle(document.documentElement);
+    const bodyStyle = getComputedStyle(document.body);
+    const enemyPageStyle = getComputedStyle(document.querySelector('#enemyPage'));
+    const playerCardStyle = getComputedStyle(document.querySelector('#enemyList .enemy-player-card'));
+    return {
+      htmlBackground: htmlStyle.backgroundColor,
+      bodyBackground: bodyStyle.backgroundColor,
+      enemyPageImage: enemyPageStyle.backgroundImage,
+      playerCardShadow: playerCardStyle.boxShadow
+    };
+  });
+  expect(warmCanvas.htmlBackground).toBe('rgb(16, 13, 11)');
+  expect(warmCanvas.bodyBackground).toBe('rgb(16, 13, 11)');
+  expect(warmCanvas.enemyPageImage).toContain('linear-gradient(145deg');
+  expect(warmCanvas.enemyPageImage).not.toContain('rgb(6, 13, 23)');
+  expect(warmCanvas.playerCardShadow).toContain('inset');
+  expect(warmCanvas.playerCardShadow).not.toContain('0px 5px 16px');
+
   const villageRows = playerCard.locator('.enemy-village-table tbody tr.enemy-village-row');
-  const firstVillageBackground = await villageRows.nth(0).locator('td').first().evaluate(el => getComputedStyle(el).backgroundColor);
-  const secondVillageBackground = await villageRows.nth(1).locator('td').first().evaluate(el => getComputedStyle(el).backgroundColor);
-  expect(firstVillageBackground).toBe('rgb(53, 37, 27)');
-  expect(secondVillageBackground).toBe('rgb(36, 26, 20)');
+  const likelyOffBackground = await villageRows.nth(0).locator('td').first().evaluate(el => getComputedStyle(el).backgroundImage);
+  const capitalBackground = await capitalRow.locator('td').first().evaluate(el => getComputedStyle(el).backgroundImage);
+  const ordinaryVillageBackground = await villageRows.filter({ hasText: 'Edited By NT' }).locator('td').first()
+    .evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(likelyOffBackground).toContain('linear-gradient(105deg');
+  expect(capitalBackground).toContain('linear-gradient(105deg');
+  expect(capitalBackground).not.toBe(likelyOffBackground);
+  expect(ordinaryVillageBackground).toBe('rgb(36, 26, 20)');
   const actionButtons = [
     playerCard.locator('button[data-view="0"]'),
     playerCard.locator('button[data-delete="0"]'),
@@ -255,7 +295,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('581');
+  expect(buildVersion).toBe('583');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
@@ -293,6 +333,9 @@ test('uses the personal-profile name and repairs an exact old misidentified play
   await expect(cards.first()).toContainText('HowardSN');
   await expect(cards.first()).not.toContainText(oldPlayer);
   await expect(cards.first().locator('.enemy-village-row')).toHaveCount(2);
+  await expect(cards.first().locator('.enemy-village-details')).not.toHaveAttribute('open', '');
+  await cards.first().locator('.enemy-village-details summary').click();
+  await expect(cards.first().locator('.enemy-village-table-wrap')).toBeVisible();
   await expect(page.locator('#enemyStatus')).toContainText('已修正舊玩家名稱');
 
   await cards.first().locator('[data-view="0"]').click();
