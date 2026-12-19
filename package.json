@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "569.0.0",
-  "description": "Travian Toolkit V569: remove redundant training queue actions and the standalone import bridge",
+  "version": "570.0.0",
+  "description": "Travian Toolkit V570: unified smart paste auto-detects resource and training pages",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
