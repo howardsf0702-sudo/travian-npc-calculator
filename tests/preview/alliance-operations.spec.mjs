@@ -46,6 +46,10 @@ test('V598 preserves Punch colors on Oasis, training and attack planner pages', 
 
   await page.locator('.tool-tab[data-page="oasisPage"]').click();
   await expect(page.locator('#oasisPage')).toBeVisible();
+  const oasisCard = await page.locator('#oasisPage .oasis-card')
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(oasisCard).toContain('rgb(51, 40, 34)');
+  expect(oasisCard).not.toContain('rgb(28, 48, 40)');
   const oasisPaste = await page.locator('#oasisPage #oasisPaste')
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(oasisPaste).toContain('rgb(27, 20, 16)');
