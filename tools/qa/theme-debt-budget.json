@@ -9,7 +9,8 @@
     "Scattered color budget excludes css/50-theme-tokens.css; repeated literals are migrated to central tokens there.",
     "Semantic status colors, charts, flags and rare one-off colors remain eligible for deliberate staged migration.",
     "V587: 13 repeated Enemy Monitor color literals were migrated to exact existing Punch semantic tokens; resolved visual values are unchanged. The V587 maximum remains the prior V539 cap and is not raised.",
-    "V588: 15 repeated attack-result and Enemy Monitor table color literals were migrated to four semantic tokens; resolved visual values are unchanged. Both debt caps are unchanged."
+    "V588: 15 repeated attack-result and Enemy Monitor table color literals were migrated to four semantic tokens; resolved visual values are unchanged. Both debt caps are unchanged.",
+    "Final V588 measurement: 16 HEX literals removed (5 #241a14, 3 #35251b, 4 #261b14, 4 #1d1510); scattered HEX fell from 2,810 to 2,794."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -21,6 +22,6 @@
   },
   "measuredV588": {
     "importantDeclarations": 6626,
-    "scatteredHexColorLiterals": 2795
+    "scatteredHexColorLiterals": 2794
   }
 }
