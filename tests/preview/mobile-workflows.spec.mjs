@@ -18,8 +18,8 @@ async function dispatchPaste(locator, value) {
 
 test('mobile village import pairs multiple villages and calculates a manual troop plan', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
-  await expect(page).toHaveTitle(/Travian Toolkit V583/i);
-  await expect(page.locator('#brandVersion')).toHaveText('V583');
+  await expect(page).toHaveTitle(/Travian Toolkit V584/i);
+  await expect(page.locator('#brandVersion')).toHaveText('V584');
   await page.locator('.tool-tab[data-page="npcPage"]').click();
 
   const resourcePaste = [
@@ -169,6 +169,19 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
   await villageDetails.locator('summary').click();
   await expect(villageDetails).toHaveAttribute('open', '');
   await expect(villageDetails.locator('.enemy-village-table-wrap')).toBeVisible();
+
+  const topLevelCardStyles = await page.locator('#enemyPage > .card').evaluateAll(cards => cards.map(card => {
+    const style = getComputedStyle(card);
+    return { backgroundImage: style.backgroundImage, borderColor: style.borderTopColor, boxShadow: style.boxShadow };
+  }));
+  expect(topLevelCardStyles).toHaveLength(3);
+  for (const style of topLevelCardStyles) {
+    expect(style.backgroundImage).toContain('linear-gradient(145deg');
+    expect(style.backgroundImage).not.toContain('rgb(18, 40, 61)');
+    expect(style.backgroundImage).not.toContain('rgb(9, 26, 42)');
+    expect(style.borderColor).not.toBe('rgb(76, 164, 205)');
+    expect(style.boxShadow).not.toContain('187, 231, 255');
+  }
 
   const bounds = await page.locator('#ppRawPaste, #ppParseBtn, #enemyPaste, #enemyParse, #enemyList .enemy-player-card').evaluateAll(elements =>
     elements.filter(element => element.getClientRects().length).map(element => {

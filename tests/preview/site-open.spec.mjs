@@ -245,6 +245,23 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   expect(warmCanvas.playerCardShadow).toContain('inset');
   expect(warmCanvas.playerCardShadow).not.toContain('0px 5px 16px');
 
+  const topLevelCardStyles = await page.locator('#enemyPage > .card').evaluateAll(cards => cards.map(card => {
+    const style = getComputedStyle(card);
+    return {
+      backgroundImage: style.backgroundImage,
+      borderColor: style.borderTopColor,
+      boxShadow: style.boxShadow
+    };
+  }));
+  expect(topLevelCardStyles).toHaveLength(3);
+  for (const style of topLevelCardStyles) {
+    expect(style.backgroundImage).toContain('linear-gradient(145deg');
+    expect(style.backgroundImage).not.toContain('rgb(18, 40, 61)');
+    expect(style.backgroundImage).not.toContain('rgb(9, 26, 42)');
+    expect(style.borderColor).not.toBe('rgb(76, 164, 205)');
+    expect(style.boxShadow).not.toContain('187, 231, 255');
+  }
+
   const villageRows = playerCard.locator('.enemy-village-table tbody tr.enemy-village-row');
   const likelyOffBackground = await villageRows.nth(0).locator('td').first().evaluate(el => getComputedStyle(el).backgroundImage);
   const capitalBackground = await capitalRow.locator('td').first().evaluate(el => getComputedStyle(el).backgroundImage);
@@ -295,7 +312,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('583');
+  expect(buildVersion).toBe('584');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
