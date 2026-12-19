@@ -1,4 +1,4 @@
-/* V603 — owner-controlled deletion for complete Alliance Operations. */
+/* V604 — single-confirmation deletion for complete Alliance Operations. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -382,8 +382,7 @@ try{await rpc('revoke_travian_operation_participant',{p_participant_id:id});awai
 async function deleteOperation(id,name,button){
 if(busy)return;
 const label=String(name||'這場作戰');
-if(!confirm('確定要刪除整場「'+label+'」？\n\n這會永久刪除所有參與者、村莊與兵力回報、私人網址，以及全部任務／波次計畫。'))return;
-if(!confirm('第二次確認：確定永久刪除「'+label+'」？\n\n刪除後無法復原，所有專屬網址將立即失效。'))return;
+if(!confirm('確定要刪除整場「'+label+'」？\n\n這會永久刪除所有參與者、村莊與兵力回報、私人網址，以及全部任務／波次計畫。\n\n刪除後無法復原，所有專屬網址將立即失效。'))return;
 busy=true;
 if(button)button.disabled=true;
 status('正在刪除整場作戰…');
