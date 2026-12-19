@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "600.0.0",
-  "description": "Travian Toolkit V600: Oasis duplicate-dispatch warning extended to three hours",
+  "version": "601.0.0",
+  "description": "Travian Toolkit V601: alliance commander wave planning with estimated travel times and private member assignments",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
