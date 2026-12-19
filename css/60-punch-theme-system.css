@@ -5009,37 +5009,37 @@ html body:not(.light-mode) #enemyPage .enemy-import-preview {
 html body:not(.light-mode) #enemyPage .enemy-player-card,
 html body:not(.light-mode) #enemyPage .enemy-import-panel,
 html body:not(.light-mode) #enemyPage .enemy-import-preview {
-  color:#f4ece2 !important;
-  background:linear-gradient(145deg,#3b2c22 0%,#30251e 78%) !important;
-  background-color:#30251e !important;
-  border:1px solid rgba(211,164,126,.48) !important;
-  box-shadow:inset 0 1px 0 rgba(255,232,207,.055),0 5px 16px rgba(0,0,0,.22) !important;
+  color:#f4ece2;
+  background:linear-gradient(145deg,#3b2c22 0%,#30251e 78%);
+  background-color:#30251e;
+  border:1px solid rgba(211,164,126,.48);
+  box-shadow:inset 0 1px 0 rgba(255,232,207,.055),0 5px 16px rgba(0,0,0,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-dashboard-metric,
 html body:not(.light-mode) #enemyPage .enemy-player-metrics > div {
-  color:#f4ece2 !important;
-  background:linear-gradient(145deg,#2d2119 0%,#211811 100%) !important;
-  background-color:#211811 !important;
-  border:1px solid rgba(193,160,137,.30) !important;
+  color:#f4ece2;
+  background:linear-gradient(145deg,#2d2119 0%,#211811 100%);
+  background-color:#211811;
+  border:1px solid rgba(193,160,137,.30);
 }
 html body:not(.light-mode) #enemyPage .enemy-village-table tbody td,
 html body:not(.light-mode) #enemyPage .enemy-preview-table-wrap .enemy-village-table tbody td {
-  color:#f4ece2 !important;
-  background:rgba(47,34,26,.76) !important;
-  border-color:rgba(193,160,137,.22) !important;
+  color:#f4ece2;
+  background:rgba(47,34,26,.76);
+  border-color:rgba(193,160,137,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr:nth-child(even) td,
 html body:not(.light-mode) #enemyPage .enemy-preview-table-wrap .enemy-village-table tbody tr:nth-child(even) td {
-  background:rgba(34,25,19,.88) !important;
+  background:rgba(34,25,19,.88);
 }
 html body:not(.light-mode) #enemyPage .enemy-village-table thead th,
 html body:not(.light-mode) #enemyPage .enemy-preview-table-wrap .enemy-village-table thead th {
-  color:#fff0df !important;
-  background:linear-gradient(100deg,#503a2c,#3b2c22) !important;
-  border-color:rgba(211,164,126,.38) !important;
+  color:#fff0df;
+  background:linear-gradient(100deg,#503a2c,#3b2c22);
+  border-color:rgba(211,164,126,.38);
 }
 html body:not(.light-mode) #enemyPage .enemy-profile-warning {
-  color:#f4ece2 !important;
-  background:linear-gradient(145deg,rgba(117,78,39,.24),rgba(54,37,25,.86)) !important;
-  border-color:rgba(226,187,120,.62) !important;
+  color:#f4ece2;
+  background:linear-gradient(145deg,rgba(117,78,39,.24),rgba(54,37,25,.86));
+  border-color:rgba(226,187,120,.62);
 }
