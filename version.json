@@ -1,5 +1,5 @@
 {
-  "version": 569,
-  "build": "remove-redundant-training-queue-actions-and-import-bridge",
-  "releasedAt": "2026-12-18"
+  "version": 570,
+  "build": "unified-smart-paste-auto-detection-resource-and-training",
+  "releasedAt": "2026-12-19"
 }
