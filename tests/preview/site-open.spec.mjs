@@ -144,3 +144,65 @@ test('opens the local site with local styles and blocks live services', async ({
     console.warn(`[preview environment] ${[...new Set(environmentBlocks)].join('; ')}`);
   }
 });
+
+test('imports a complete Travian player profile into the redesigned enemy monitor', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.clear());
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="enemyPage"]').click();
+  await expect(page.locator('#enemyPage')).toBeVisible();
+
+  const profile = [
+    'BETONS','詳細資料：','種族： 日耳曼人','公會： WarZ','村莊： 18',
+    '遊戲天數： 78','排名與等級','人口 64 12202 人口',
+    '攻擊者 39 69224 點數','防禦者 176 8154 點數','英雄等級 107 288973 經驗',
+    '村莊名字： 綠州 坐標',
+    '01. BETONS','1128 (26|21)',
+    '03. GalPo100','878 (12|24)',
+    '02. Fufobija','(主村)','836 (11|24)',
+    'Edited By NT','812 (−51|51)',
+    '11. PAKALIKAI','695 (9|24)',
+    '05. kyoku','668 (13|24)',
+    '04. Pajausk','650 (13|25)',
+    '08. Hunger','650 (11|25)',
+    '07. Jarek','637 (11|23)',
+    '10. Taduzas','635 (10|24)',
+    '12. Chiepa','627 (9|25)',
+    '09. Spakains','626 (10|24)',
+    '14. Moet&Chandon','612 (8|23)',
+    '16 PASTOGRAM','580 (7|21)',
+    '13. lietuva.ltu','579 (8|24)',
+    '06. RED','564 (20|17)',
+    '15. mantelio','391 (8|21)',
+    'Teemu Pukki','(大教頭的自創秘典) 317 (62|61)'
+  ].join('\n');
+
+  await page.locator('#enemyPaste').fill(profile);
+  await page.locator('#enemyParse').click();
+
+  await expect(page.locator('#enemyPaste')).toHaveValue('');
+  await expect(page.locator('#enemyStatus')).toContainText('BETONS');
+  await expect(page.locator('#enemyParsedPreview')).toContainText('官方人口 12,202');
+  await expect(page.locator('#enemyParsedPreview')).toContainText('11,885');
+  await expect(page.locator('#enemyParsedPreview')).toContainText('317');
+
+  const playerCard = page.locator('#enemyList .enemy-player-card');
+  await expect(playerCard).toHaveCount(1);
+  await expect(playerCard).toContainText('BETONS');
+  await expect(playerCard).toContainText('WarZ');
+  await expect(playerCard).toContainText('日耳曼人');
+  await expect(playerCard).toContainText('人口排名 #64');
+  await expect(playerCard).toContainText('攻擊 #39');
+  await expect(playerCard).toContainText('防禦 #176');
+  await expect(playerCard).toContainText('英雄 Lv.107');
+  await expect(playerCard.locator('.enemy-village-row')).toHaveCount(18);
+  await expect(playerCard).toContainText('Fufobija');
+  await expect(playerCard).toContainText('主村');
+  await expect(playerCard).toContainText('Teemu Pukki');
+  await expect(playerCard).toContainText('資料核對提醒');
+});
+
