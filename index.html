@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="593"/>
+<meta name="tt-build-version" content="594"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V593｜Punch Memorial Edition · Attack Page Warm Shell｜HowardSN</title>
+<title>Travian Toolkit V594｜Punch Memorial Edition · Alliance Raid Room｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js?v=561-unit-fold-attack-punch"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion"/>
@@ -227,7 +227,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V593</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V594</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -764,6 +764,61 @@
 <div class="attack-formula">ℹ️ 可選擇伺服器抵達時間、台灣抵達時間或台灣發兵時間其中一種；台灣時間會自動換算成伺服器時間（UTC）後計算。台灣時間（UTC+8）會轉成伺服器時間（UTC）計算。最慢兵種請填「基礎速度」；例如投石車基礎 3、衝撞車基礎 4，x2 服會自動換算成投石車 6、衝撞車 8。高盧／羅馬攻城器速度同樣套用。競技場只對超過 20 格的距離加速。</div>
 </section>
 
+<section class="card raid-room-card" id="raidRoomPanel">
+  <div class="raid-room-heading">
+    <div>
+      <div class="title">🤝 聯盟共用突襲室</div>
+      <div class="small">指揮官建立一份共用任務表，盟友使用自己的帳號加入查看；不會共享個人戰報或其他雲端資料。</div>
+    </div>
+    <span class="raid-room-live-tag">ALLIANCE ROOM</span>
+  </div>
+  <div class="raid-room-auth-hint small" id="raidRoomAuthHint">
+    請先使用頁面上方「雲端同步」登入／註冊。每位盟友使用自己的帳號，不需要共用你的帳密。
+  </div>
+  <div class="raid-room-actions" id="raidRoomActions" hidden>
+    <div class="raid-room-create-grid">
+      <label class="raid-room-field">突襲室名稱
+        <input id="raidRoomName" type="text" maxlength="60" value="NT Asia21 突襲計畫" placeholder="例如：WW 聯攻／週末突襲"/>
+      </label>
+      <label class="raid-room-field">伺服器
+        <input id="raidRoomServer" type="text" maxlength="80" value="Asia 21 ×2" placeholder="例如：Asia 21 ×2"/>
+      </label>
+      <button id="raidRoomCreate" type="button">⚔️ 建立並發布目前任務</button>
+    </div>
+    <div class="raid-room-join-row">
+      <input id="raidRoomInvite" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="輸入指揮官提供的 12 位邀請碼"/>
+      <button class="secondary" id="raidRoomJoin" type="button">加入突襲室</button>
+    </div>
+  </div>
+  <div class="raid-room-current" id="raidRoomCurrent" hidden>
+    <div class="raid-room-current-head">
+      <div>
+        <strong id="raidRoomCurrentName"></strong>
+        <span class="raid-room-current-server" id="raidRoomCurrentServer"></span>
+      </div>
+      <span class="raid-room-role" id="raidRoomCurrentRole"></span>
+    </div>
+    <div class="raid-room-meta-row">
+      <span>👥 成員 <b id="raidRoomMemberCount">1</b></span>
+      <span>🔐 邀請碼 <b id="raidRoomInviteCode">—</b></span>
+      <span id="raidRoomInviteWrap">指揮官可複製邀請連結</span>
+    </div>
+    <div class="raid-room-current-actions">
+      <select id="raidRoomSelect" aria-label="選擇已加入的突襲室" hidden>
+        <option value="">選擇已加入的突襲室…</option>
+      </select>
+      <button id="raidRoomShowShared" type="button">查看共用計畫</button>
+      <button class="secondary" id="raidRoomShowPersonal" type="button" hidden>回到個人任務</button>
+      <button class="secondary" id="raidRoomCopyInvite" type="button">🔗 複製邀請連結</button>
+      <button class="secondary" id="raidRoomRefresh" type="button">↻ 立即同步</button>
+      <button class="secondary" id="raidRoomLeave" type="button" hidden>退出房間</button>
+      <button class="secondary" id="raidRoomClose" type="button" hidden>結束房間</button>
+    </div>
+    <div class="raid-room-view-state small" id="raidRoomViewState"></div>
+  </div>
+  <div class="raid-room-status small" id="raidRoomStatus" aria-live="polite">每位盟友登入自己的 Toolkit 帳號後，即可加入指揮官建立的房間。</div>
+</section>
+
 <section class="card getter-import-card" id="getterTaskImport">
   <div class="title">📋 GetterTools 任務匯入</div>
   <div class="small" style="margin:-4px 0 9px;color:var(--tt-theme-muted)">
@@ -791,7 +846,7 @@
   </div>
   <div id="getterTaskStatus" class="small" style="margin-top:8px"></div>
 </section>
-<section class="card">
+<section class="card" id="atkManualTargetPanel">
 <div class="title">🎯 貼上攻擊目標</div>
 <div class="small" style="margin:-4px 0 8px;color:var(--tt-theme-muted)">貼上攻擊目標後會自動解析並加入下方任務，成功後清空此框；清除或單筆刪除手動任務都不會影響 GetterTools 匯入任務。</div>
 <textarea class="attack-paste" id="atkTargetPaste" placeholder="把要攻擊的敵村資料整段貼在這裡…\n例如：\n敵村 A (-80|60)\n敵村 B (120|-35)"></textarea>
@@ -855,7 +910,8 @@
 <script id="v497-dark-only" src="./js/15-dark-mode-guard.js"></script>
 </div>
 <script src="./js/16-button-feedback.js"></script>
-<script id="v567-attack-timer-script" src="./js/17-attack-timer.js?v=567-single-delete-auto-paste"></script>
+<script id="v567-attack-timer-script" src="./js/17-attack-timer.js?v=594-alliance-raid-room-bridge"></script>
+<script id="v594-alliance-raid-room-script" src="./js/29-alliance-raid-room.js?v=594-alliance-raid-room-client"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
