@@ -2020,8 +2020,8 @@ body:not(.light-mode) input[type="reset"]:disabled {
 }
 
 /* Secondary / utility actions: graphite metal, quieter than primary actions. */
-body:not(.light-mode) button.secondary,
-body:not(.light-mode) button[class*="secondary"],
+body:not(.light-mode) button.secondary:not(.enemy-mini),
+body:not(.light-mode) button[class*="secondary"]:not(.enemy-mini),
 body:not(.light-mode) button.oasis-mini-btn,
 body:not(.light-mode) button.npc-select-action,
 body:not(.light-mode) button.npc-history-clear,
