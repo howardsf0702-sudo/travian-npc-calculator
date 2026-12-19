@@ -145,8 +145,22 @@
     const detailIndex=lines.findIndex(line=>/^詳細資料\s*[:：]?$/i.test(line));
     const villageHeaderIndex=lines.findIndex(line=>/^村莊名字\s*[:：]/.test(line));
     if(detailIndex<0||villageHeaderIndex<0||villageHeaderIndex<=detailIndex)return null;
-    const beforeDetails=lines.slice(0,detailIndex).filter(Boolean);
-    const player=beforeDetails.reverse().find(line=>!isProfileUiLabel(line))||'';
+    // Newer Travian profile copies contain navigation links before the
+    // actual identity block: "概要 → 個人資料 → HowardSN → 詳細資料".
+    // Prefer the account name directly under 個人資料, never a preceding link.
+    const personalProfileIndex=lines.findIndex((line,index)=>
+      index<detailIndex && /^(?:個人資料|個人资料)$/i.test(line)
+    );
+    let player='';
+    if(personalProfileIndex>=0){
+      player=lines.slice(personalProfileIndex+1,detailIndex)
+        .find(line=>line && !isProfileUiLabel(line))||'';
+    }
+    // Older Travian profile layouts put the account name directly above 詳細資料.
+    if(!player){
+      const beforeDetails=lines.slice(0,detailIndex).filter(Boolean);
+      player=beforeDetails.reverse().find(line=>!isProfileUiLabel(line))||'';
+    }
     if(!player)return null;
     const detailText=lines.slice(detailIndex+1,villageHeaderIndex).join('\n');
     const field=(label)=>{
@@ -215,7 +229,7 @@
     return {profile,villages};
   }
   function isProfileUiLabel(value){
-    return /^(privacy settings|privacy|settings|overview|account settings|切換為代管的頭像|英雄|聯盟旗幟|資訊板|連結列表)$/i.test(clean(value));
+    return /^(privacy settings|privacy|settings|overview|account settings|概要|個人資料|個人资料|身體|身体|切換為代管的頭像|英雄|聯盟旗幟|資訊板|連結列表|medal(?:\\s*medal)*)$/i.test(clean(value));
   }
 
   window.__ttParseEnemyVillagePaste=parseVillages;
@@ -410,6 +424,39 @@
       rows.map(row=>'<tr><td>'+esc(row.village)+(row.role?'（'+esc(row.role)+'）':'')+'</td><td>'+fmt(row.population)+'</td><td>'+esc(row.coords||'—')+'</td></tr>').join('')+
       '</tbody></table></div></div>';
   }
+  // Repair a previously misidentified player only when every village name
+  // and coordinate matches one existing player's complete village set exactly.
+  function reconcileExactPlayerRename(rows,profile){
+    if(!profile||profile.playerId||!rows.length)return '';
+    const desired=clean(profile.player).toLocaleLowerCase();
+    if(data.some(item=>clean(item.player).toLocaleLowerCase()===desired))return '';
+    const identity=(item)=>clean(item.village).toLocaleLowerCase()+'||'+
+      String(item.coords||'').replace(/[−﹣－–—]/g,'-').replace(/\\s/g,'');
+    if(rows.some(row=>!row.coords))return '';
+    const incoming=rows.map(identity).sort();
+    if(new Set(incoming).size!==incoming.length)return '';
+    const grouped=new Map();
+    data.forEach(item=>{
+      const name=clean(item.player);
+      if(!name||name.toLocaleLowerCase()===desired||item.playerId)return;
+      const key=name.toLocaleLowerCase();
+      if(!grouped.has(key))grouped.set(key,{player:name,items:[]});
+      grouped.get(key).items.push(item);
+    });
+    const candidates=[...grouped.values()].filter(group=>{
+      if(group.items.length!==rows.length)return false;
+      const existing=group.items.map(identity).sort();
+      return existing.length===incoming.length&&existing.every((value,index)=>value===incoming[index]);
+    });
+    if(candidates.length!==1)return '';
+    const previousName=candidates[0].player;
+    candidates[0].items.forEach(item=>{
+      item.player=profile.player;
+      item.key=keyOf(profile.player,item.village);
+    });
+    return previousName;
+  }
+
   parseBtn.addEventListener('click',()=>{
     const raw=paste.value;
     const parsedProfile=parsePlayerProfile(raw);
@@ -422,6 +469,7 @@
     }
     if(profile)rows.forEach(row=>{row.profile={...profile};});
     const previousData=JSON.parse(JSON.stringify(data));
+    const renamedFrom=profile?reconcileExactPlayerRename(rows,profile):'';
     const now=Date.now();
     let createdCount=0,updatedCount=0,unchangedPopulationCount=0,historyAddedCount=0;
     rows.forEach(row=>{
@@ -467,7 +515,9 @@
     paste.value='';
     previewParsed(rows,profile);
     status.textContent=profile
-      ?'✅ 玩家「'+profile.player+'」檔案已同步｜解析 '+rows.length+' 座村莊・新增 '+createdCount+'・更新 '+updatedCount+'・新增人口歷史 '+historyAddedCount+' 筆。歷史紀錄已保留。'
+      ?'✅ 玩家「'+profile.player+'」檔案已同步｜解析 '+rows.length+' 座村莊・新增 '+createdCount+'・更新 '+updatedCount+
+        (renamedFrom?'・已修正舊玩家名稱「'+renamedFrom+'」':'')+
+        '・新增人口歷史 '+historyAddedCount+' 筆。既有歷史紀錄已保留。'
       :'✅ 單村資料已同步｜新增 '+createdCount+' 座・更新 '+updatedCount+' 座・人口未變 '+unchangedPopulationCount+' 座・新增人口歷史 '+historyAddedCount+' 筆。';
     render();
   });
