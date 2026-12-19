@@ -1545,16 +1545,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('.enemy-village-row.is-likely-off > td');
   if (enemyVillageDisclosure) pass('V583 enemy village details default to a compact disclosure; capital and higher-population likely troop villages are highlighted');
   else fail('V583 enemy village disclosure and capital/likely troop-village role highlights must remain available');
-  const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&
-    source.includes('capitalPopulation') &&
-    source.includes('isCapital=/主村/') &&
-    source.includes('is-likely-off') &&
-    source.includes('可能兵村') &&
-    theme.includes('.enemy-village-details > summary') &&
-    theme.includes('.enemy-village-row.is-capital > td') &&
-    theme.includes('.enemy-village-row.is-likely-off > td');
-  if (enemyVillageDisclosure) pass('V583 enemy village details default to a compact disclosure; capital and higher-population likely troop villages are highlighted');
-  else fail('V583 enemy village disclosure and capital/likely troop-village role highlights must remain available');
+
 }
 
 function checkTrainingQueueOptimizer() {
