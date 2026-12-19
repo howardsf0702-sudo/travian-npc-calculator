@@ -1054,25 +1054,30 @@ const countryPresets=[
     }
 
     if(useSendTaiwan){
-      const serverSend=parsedTime-8*3600;
+      const serverSend=((parsedTime-8*3600)%86400+86400)%86400;
+      if(atkTaiwanAnchorLocked&&atkTaiwanAnchorArrivalEpoch===null&&atkTaiwanAnchorArrival!==null){
+        atkTaiwanAnchorArrivalEpoch=nextServerClockEpoch(atkTaiwanAnchorArrival);
+      }
+      const baseSendEpoch=atkTaiwanAnchorLocked?null:nextServerClockEpoch(serverSend);
 
       manualRows.forEach(r=>{
         r.distance=distance(src,r.coord,size);
         r.travel=travelSeconds(r.distance,slow,server,arena);
 
-        if(atkTaiwanAnchorLocked && atkTaiwanAnchorArrival!==null){
-          r.arrival=atkTaiwanAnchorArrival;
-          r.send=r.arrival-r.travel;
+        if(atkTaiwanAnchorLocked && atkTaiwanAnchorArrivalEpoch!==null){
+          r.arrivalEpoch=atkTaiwanAnchorArrivalEpoch;
+          r.sendEpoch=atkTaiwanAnchorArrivalEpoch-r.travel;
         }else{
-          r.send=serverSend;
-          r.arrival=serverSend+r.travel;
+          r.sendEpoch=baseSendEpoch;
+          r.arrivalEpoch=baseSendEpoch+r.travel;
         }
-        delete r.sendEpoch;
-        delete r.arrivalEpoch;
+        r.send=r.sendEpoch;
+        r.arrival=r.arrivalEpoch;
       });
 
-      if(!atkTaiwanAnchorLocked && allRows.length){
-        atkTaiwanAnchorArrival=allRows[0].arrival;
+      if(!atkTaiwanAnchorLocked && manualRows.length){
+        atkTaiwanAnchorArrival=manualRows[0].arrival;
+        atkTaiwanAnchorArrivalEpoch=manualRows[0].arrivalEpoch;
         atkTaiwanAnchorLocked=true;
       }
     }else{
@@ -1264,6 +1269,7 @@ const countryPresets=[
       // 國家時間模式每次貼上都使用同一個當地抵達時間，
       // 不套用「首波抵達鎖定」邏輯。
       atkTaiwanAnchorArrival=null;
+      atkTaiwanAnchorArrivalEpoch=null;
       atkTaiwanAnchorLocked=false;
 
       invalidateAttackWaveAllocation('已新增任務，請重新計算真假波兵力。');
@@ -1285,28 +1291,33 @@ const countryPresets=[
     );
 
     if(useSendTaiwan){
-      const serverSend=parsedTime-8*3600;
+      const serverSend=((parsedTime-8*3600)%86400+86400)%86400;
 
       if(!atkTaiwanAnchorLocked){
+        const baseSendEpoch=nextServerClockEpoch(serverSend);
         batch.forEach(r=>{
           r.distance=distance(src,r.coord,401);
           r.travel=travelSeconds(r.distance,slow,server,arena);
-          r.send=serverSend;
-          r.arrival=serverSend+r.travel;
-          delete r.sendEpoch;
-          delete r.arrivalEpoch;
+          r.sendEpoch=baseSendEpoch;
+          r.arrivalEpoch=baseSendEpoch+r.travel;
+          r.send=r.sendEpoch;
+          r.arrival=r.arrivalEpoch;
         });
 
         atkTaiwanAnchorArrival=batch[0].arrival;
+        atkTaiwanAnchorArrivalEpoch=batch[0].arrivalEpoch;
         atkTaiwanAnchorLocked=true;
       }else{
+        if(atkTaiwanAnchorArrivalEpoch===null){
+          atkTaiwanAnchorArrivalEpoch=nextServerClockEpoch(atkTaiwanAnchorArrival);
+        }
         batch.forEach(r=>{
           r.distance=distance(src,r.coord,401);
           r.travel=travelSeconds(r.distance,slow,server,arena);
-          r.arrival=atkTaiwanAnchorArrival;
-          r.send=atkTaiwanAnchorArrival-r.travel;
-          delete r.sendEpoch;
-          delete r.arrivalEpoch;
+          r.arrivalEpoch=atkTaiwanAnchorArrivalEpoch;
+          r.sendEpoch=atkTaiwanAnchorArrivalEpoch-r.travel;
+          r.arrival=r.arrivalEpoch;
+          r.send=r.sendEpoch;
         });
       }
     }else{
