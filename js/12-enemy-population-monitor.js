@@ -175,10 +175,10 @@
     const alliance=field('公會|聯盟');
     const villageCount=numeric(field('村莊'));
     const days=numeric(field('遊戲天數'));
-    const popMatch=detailText.match(/人口\s*(\d+)\s*([\d,]+)\s*人口/i);
-    const attackMatch=detailText.match(/攻擊者\s*(\d+)\s*([\d,]+)\s*點數/i);
-    const defenceMatch=detailText.match(/防禦者\s*(\d+)\s*([\d,]+)\s*點數/i);
-    const heroMatch=detailText.match(/英雄等級\s*(\d+)\s*([\d,]+)\s*經驗/i);
+    const popMatch=detailText.match(/人口\s*[:：]?\s*(\d+)\s*([\d,]+)\s*人口/i);
+    const attackMatch=detailText.match(/攻擊者\s*[:：]?\s*(\d+)\s*([\d,]+)\s*點數/i);
+    const defenceMatch=detailText.match(/防禦者\s*[:：]?\s*(\d+)\s*([\d,]+)\s*點數/i);
+    const heroMatch=detailText.match(/英雄等級\s*[:：]?\s*(\d+)\s*([\d,]+)\s*經驗/i);
     const playerIdMatch=source.match(/profile\/(\d+)/i);
     const profile={
       player,tribe,alliance,villageCount,days,
