@@ -98,11 +98,11 @@ function checkVersion() {
   } else pass('All five formal version markers match the same release number');
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=583-punch-warm-canvas-guard') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights') &&
     warmCanvasCss.includes('/* V583 — warm Punch canvas guard beneath the translucent shell and Enemy Monitor cards. */') &&
     warmCanvasCss.includes('html {\n  background-color: var(--tt-theme-bg-deep) !important;') &&
     warmCanvasCss.includes('html body:not(.light-mode) {\n  background-color: var(--tt-theme-bg-deep) !important;') &&
-    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage {\n  background: linear-gradient(145deg, #1b1511 0%, #100d0b 100%);') &&
+    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage {\n  background: linear-gradient(145deg, #1b1511 0%, #100d0b 100%) !important;') &&
     warmCanvasCss.includes('html body:not(.light-mode) #enemyPage .enemy-player-card {\n  box-shadow: inset 0 1px 0 rgba(255,232,207,.055);');
   if (warmCanvasGuard) pass('V583 prevents the legacy cool canvas from bleeding through the translucent Punch shell and Enemy Monitor card gaps');
   else fail('V583 must own warm Punch root/page canvases and remove the player-card outer shadow');
@@ -115,10 +115,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=583-punch-warm-canvas-guard') ||
+  if (!html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights') ||
       !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=583-punch-warm-canvas-guard')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
       !trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') ||
@@ -169,7 +169,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=580-enemy-mini-walnut-actions-r4') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
     html.includes('30-responsive-and-surface-overrides.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('60-punch-theme-system.css?v=583-punch-warm-canvas-guard');
+    html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -1515,12 +1515,13 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = html.includes('60-punch-theme-system.css?v=583-punch-warm-canvas-guard') &&
+  const enemyWarmSurfaces = html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,#3b2c22 0%,#30251e 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:#35251b;') &&
-    theme.includes('background:#241a14;');
+    theme.includes('background:#241a14;') &&
+    html.includes('js/12-enemy-population-monitor.js?v=583-collapsible-village-ledger-capital-and-likely-off-highlights');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
@@ -1534,6 +1535,16 @@ function checkEnemyMonitorPlayerCentricUi() {
     html.includes('30-responsive-and-surface-overrides.css?v=580-enemy-mini-walnut-actions-r4');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
+  const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&
+    source.includes('capitalPopulation') &&
+    source.includes('isCapital=/主村/') &&
+    source.includes('is-likely-off') &&
+    source.includes('可能兵村') &&
+    theme.includes('.enemy-village-details > summary') &&
+    theme.includes('.enemy-village-row.is-capital > td') &&
+    theme.includes('.enemy-village-row.is-likely-off > td');
+  if (enemyVillageDisclosure) pass('V583 enemy village details default to a compact disclosure; capital and higher-population likely troop villages are highlighted');
+  else fail('V583 enemy village disclosure and capital/likely troop-village role highlights must remain available');
   const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&
     source.includes('capitalPopulation') &&
     source.includes('isCapital=/主村/') &&
