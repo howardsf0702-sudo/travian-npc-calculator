@@ -229,7 +229,7 @@
     return {profile,villages};
   }
   function isProfileUiLabel(value){
-    return /^(privacy settings|privacy|settings|overview|account settings|概要|個人資料|個人资料|身體|身体|切換為代管的頭像|英雄|聯盟旗幟|資訊板|連結列表|medal(?:\\s*medal)*)$/i.test(clean(value));
+    return /^(privacy settings|privacy|settings|overview|account settings|概要|個人資料|個人资料|身體|身体|切換為代管的頭像|英雄|聯盟旗幟|資訊板|連結列表|medal(?:\s*medal)*)$/i.test(clean(value));
   }
 
   window.__ttParseEnemyVillagePaste=parseVillages;
@@ -431,7 +431,7 @@
     const desired=clean(profile.player).toLocaleLowerCase();
     if(data.some(item=>clean(item.player).toLocaleLowerCase()===desired))return '';
     const identity=(item)=>clean(item.village).toLocaleLowerCase()+'||'+
-      String(item.coords||'').replace(/[−﹣－–—]/g,'-').replace(/\\s/g,'');
+      String(item.coords||'').replace(/[−﹣－–—]/g,'-').replace(/\s/g,'');
     if(rows.some(row=>!row.coords))return '';
     const incoming=rows.map(identity).sort();
     if(new Set(incoming).size!==incoming.length)return '';
