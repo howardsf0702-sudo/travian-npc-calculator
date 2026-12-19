@@ -121,6 +121,9 @@ begin
     raise exception 'ROOM_NOT_FOUND_OR_CLOSED';
   end if;
 
+  -- Serialize joins per room so concurrent requests cannot exceed the member cap.
+  perform pg_advisory_xact_lock(hashtextextended(v_room.id::text, 0));
+
   select role into v_role
   from public.travian_raid_room_members
   where room_id = v_room.id and user_id = v_user_id;
