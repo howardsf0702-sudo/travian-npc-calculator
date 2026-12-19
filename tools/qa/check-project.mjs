@@ -199,7 +199,7 @@ function checkVersion() {
   if (operationsReportTablePunch) pass('V599 Alliance Operations report table rows and page gutters have dedicated Punch walnut surfaces');
   else fail('V599 must exclude the Alliance report table from legacy green rows and give it Punch surfaces');
   const attackTimerWarmShell = responsiveSurfaceCss.includes('html body:not(.light-mode) #attackTimerPage,') &&
-    responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage),') &&
+    responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
     responsiveSurfaceCss.includes('background:transparent!important;color:var(--dw-text)!important;');
   if (attackTimerWarmShell) pass('V599 excludes the attack timer shell from the legacy navy shared-panel fill so Punch body canvas shows through card gaps');
   else fail('V599 must leave the attack timer page shell transparent and exclude it from the legacy navy shared-panel fill');
