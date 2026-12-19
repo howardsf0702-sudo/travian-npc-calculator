@@ -182,6 +182,7 @@ function checkVersion() {
   else fail('V606 must display stored original participant URLs and verify pasted legacy links without rotating or invalidating the original token');
   const operationsParticipantPortalShell =
     html.includes('id="v607-early-private-portal-mode"') &&
+    html.includes("location.hash.toLowerCase().startsWith('#alliance/')") &&
     html.includes('document.documentElement.classList.add(\'alliance-participant-portal\')') &&
     operationsClient.includes("function setParticipantPortalShell(enabled)") &&
     operationsClient.includes("classList.toggle('alliance-participant-portal',!!enabled)") &&
