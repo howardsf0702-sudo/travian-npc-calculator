@@ -410,7 +410,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('606');
+  expect(buildVersion).toBe('607');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
