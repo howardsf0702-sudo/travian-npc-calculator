@@ -209,5 +209,10 @@ test('imports a complete Travian player profile into the redesigned enemy monito
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(cardBackground).toContain('59, 44, 34');
   expect(metricBackground).toContain('45, 33, 25');
+  const villageRows = playerCard.locator('.enemy-village-table tbody tr.enemy-village-row');
+  const firstVillageBackground = await villageRows.nth(0).locator('td').first().evaluate(el => getComputedStyle(el).backgroundColor);
+  const secondVillageBackground = await villageRows.nth(1).locator('td').first().evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(firstVillageBackground).toBe('rgb(53, 37, 27)');
+  expect(secondVillageBackground).toBe('rgb(36, 26, 20)');
 });
 
