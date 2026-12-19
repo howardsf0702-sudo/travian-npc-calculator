@@ -5049,7 +5049,7 @@ html body:not(.light-mode) #enemyPage table.enemy-village-table,
 html body:not(.light-mode) #enemyPage table.enemy-table {
   color:var(--tt-theme-text);
   border-color:rgba(193,160,137,.26);
-  background:#241a14;
+  background:var(--tt-theme-enemy-table-base);
 }
 html body:not(.light-mode) #enemyPage .enemy-village-table thead th,
 html body:not(.light-mode) #enemyPage .enemy-table thead th {
@@ -5060,23 +5060,23 @@ html body:not(.light-mode) #enemyPage .enemy-table thead th {
 html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+1) > td,
 html body:not(.light-mode) #enemyPage .enemy-preview-table-wrap .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+1) > td {
   color:var(--tt-theme-text);
-  background:#35251b;
+  background:var(--tt-theme-enemy-table-row-odd);
   border-color:rgba(193,160,137,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+3) > td,
 html body:not(.light-mode) #enemyPage .enemy-preview-table-wrap .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+3) > td {
   color:var(--tt-theme-text);
-  background:#241a14;
+  background:var(--tt-theme-enemy-table-base);
   border-color:rgba(193,160,137,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-table tbody tr:nth-child(odd) > td {
   color:var(--tt-theme-text);
-  background:#35251b;
+  background:var(--tt-theme-enemy-table-row-odd);
   border-color:rgba(193,160,137,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-table tbody tr:nth-child(even) > td {
   color:var(--tt-theme-text);
-  background:#241a14;
+  background:var(--tt-theme-enemy-table-base);
   border-color:rgba(193,160,137,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-village-row:hover > td,
