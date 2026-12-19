@@ -11,6 +11,8 @@
  const client = window.supabase && window.supabase.createClient
    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
    : null;
+ // V594：分享功能共用已登入的 Supabase session；不暴露或複製個人同步資料。
+ window.__travianSupabaseClient = client;
  let activeUser = null;
  let busy = false;
  const META_KEY = 'travian_cloud_sync_meta_v291';

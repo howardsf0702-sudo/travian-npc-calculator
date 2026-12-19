@@ -68,7 +68,8 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-raid-room.js',
+    'supabase/migrations/202612190001_travian_raid_rooms.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
     'data/oasis-battle-reports-v287.js', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
@@ -80,15 +81,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 593) fail(`Expected version.json version 593, found ${version.version}`);
+  if (version.version !== 594) fail(`Expected version.json version 594, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '593.0.0') fail(`Expected package.json version 593.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V593');
+  if (packageMeta && packageMeta.version !== '594.0.0') fail(`Expected package.json version 594.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V594');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="593"') || !html.includes('V593')) fail('index.html version markers are not consistently set to V593');
+  if (!html.includes('content="594"') || !html.includes('V594')) fail('index.html version markers are not consistently set to V594');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -97,12 +98,37 @@ function checkVersion() {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
 
+  const raidRoomClient = read('js/29-alliance-raid-room.js');
+  const raidRoomSql = read('supabase/migrations/202612190001_travian_raid_rooms.sql');
+  const cloudSync = read('js/10-cloud-sync.js');
+  const raidRoomSchema = [
+    'create table if not exists public.travian_raid_rooms',
+    'create table if not exists public.travian_raid_room_members',
+    'security definer',
+    'public.create_travian_raid_room',
+    'public.join_travian_raid_room',
+    'public.list_travian_raid_rooms',
+    'public.save_travian_raid_room_tasks',
+    'COMMANDER_PERMISSION_REQUIRED',
+    'revoke all on table public.travian_raid_rooms from public, anon, authenticated',
+    'grant execute on function public.save_travian_raid_room_tasks(uuid, jsonb) to authenticated'
+  ].every(fragment => raidRoomSql.toLowerCase().includes(fragment.toLowerCase()));
+  const raidRoomIsolation = html.includes('js/29-alliance-raid-room.js?v=594-alliance-raid-room-client') &&
+    cloudSync.includes('window.__travianSupabaseClient = client;') &&
+    raidRoomClient.includes("client.rpc('list_travian_raid_rooms'") &&
+    raidRoomClient.includes("client.rpc('save_travian_raid_room_tasks'") &&
+    raidRoomClient.includes("role==='commander'") &&
+    raidRoomClient.includes('setInterval(') &&
+    !raidRoomClient.includes('toolkit_sync_data');
+  if (raidRoomSchema && raidRoomIsolation) pass('V594 alliance raid rooms use isolated tables, authenticated RPCs, commander-only publishing and read-only member access');
+  else fail('V594 alliance raid room schema, RPC authorization and personal-sync isolation must all be present');
+
   const warmCanvasCss = read('css/60-punch-theme-system.css');
   const semanticTokensCss = read('css/50-theme-tokens.css');
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=594-alliance-raid-room') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
     html.includes('30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell') &&
@@ -167,10 +193,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview') ||
-      !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
+  if (!html.includes('60-punch-theme-system.css?v=594-alliance-raid-room') ||
+      !html.includes('js/17-attack-timer.js?v=594-alliance-raid-room-bridge')) fail('V594 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=594-alliance-raid-room')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
       !trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') ||
@@ -179,7 +205,7 @@ function checkVersion() {
       trainingQueuePunchCss.slice(trainingQueuePunchCss.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('Attack timer script cache-buster must match V567');
+  if (!html.includes('js/17-attack-timer.js?v=594-alliance-raid-room-bridge')) fail('Attack timer script cache-buster must match V594');
   const attackTimer = read('js/17-attack-timer.js');
   const attackTaskDelete = attackTimer.includes('class="secondary attack-delete-row-btn"') &&
     attackTimer.includes("data-attack-delete-id=\"'+r.id+'\"") &&
@@ -221,7 +247,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
     html.includes('30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell') &&
-    html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview');
+    html.includes('60-punch-theme-system.css?v=594-alliance-raid-room');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -276,14 +302,14 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (!html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data') ||
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
-  } else pass('V593 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V593</span>') &&
+  } else pass('V594 training core and calculator cache-busters match the current release');
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V594</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V593 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V593 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V594 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V594 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -297,7 +323,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V593)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V594)');
 }
 
 function checkJavaScript() {
@@ -1588,7 +1614,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=594-alliance-raid-room') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
