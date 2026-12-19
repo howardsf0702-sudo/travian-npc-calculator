@@ -135,7 +135,7 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
 
   await village.locator('input[data-village="coord"]').fill('-20|35');
   await village.locator('input[data-village="arena"]').fill('12');
-  await village.locator('select[data-village="artifactBoots"]').selectOption('yes');
+  await village.locator('select[data-village="artifactBoots"]').selectOption('large');
   await village.locator('select[data-village="tribe"]').selectOption('gaul');
   await expect(village.locator('[data-attack-unit="swordsman"]')).toBeVisible();
   await expect(village.locator('[data-attack-unit="theutates"]')).toBeVisible();
@@ -152,7 +152,7 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
     call.name === 'submit_travian_operation_participant_report'
   ));
   expect(submitted.args.p_profile.villages[0]).toMatchObject({
-    coord: '-20|35', x: -20, y: 35, arenaLevel: 12, hasArtifactBoots: true
+    coord: '-20|35', x: -20, y: 35, arenaLevel: 12, artifactBoots: 'large', hasArtifactBoots: true
   });
   expect(submitted.args.p_army.villages[0]).toMatchObject({
     tribe: 'gaul',
@@ -162,4 +162,98 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
   });
   expect(submitted.args.p_profile.villages[0]).not.toHaveProperty('villageName');
   expect(submitted.args.p_army).not.toHaveProperty('rawText');
+});
+
+
+test('Commander can assign village roles to waves and publish private estimated schedules without troop allocation math', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    const participant = {
+      participant_id: 'participant-1',
+      display_name: 'QA Player',
+      revoked: false,
+      profile_payload: { villages: [{
+        coord: '-20|35', arenaLevel: 20, artifactBoots: 'large'
+      }] },
+      army_payload: { villages: [{
+        coord: '-20|35', tribe: 'germanic',
+        attackTroops: { club1: 9000, knight1: 5000 }, rams: 300, catapults: 50
+      }] },
+      plan_payload: { tasks: [] }
+    };
+    const dashboard = {
+      operation: {
+        id: 'operation-1', operation_name: 'QA Wave Test', server_label: 'Asia 21',
+        world_speed: 2, map_size: 401, server_timezone: 'Asia/Taipei', status: 'collecting'
+      },
+      planning_payload: { schemaVersion: 1, tasks: [] },
+      participants: [participant]
+    };
+    const calls = [];
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: { id: 'commander-1' } }, error: null }),
+        getSession: async () => ({ data: { session: { user: { id: 'commander-1' } } }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        if (name === 'list_travian_operations') return { data: [{
+          id: 'operation-1', operation_name: 'QA Wave Test', server_label: 'Asia 21',
+          world_speed: 2, map_size: 401, server_timezone: 'Asia/Taipei', participant_count: 1
+        }], error: null };
+        if (name === 'get_travian_operation_dashboard') return { data: dashboard, error: null };
+        if (name === 'save_travian_operation_planning') {
+          window.__opsPlanningSave = args;
+          return { data: { saved: true, participants_updated: 1 }, error: null };
+        }
+        return { data: null, error: null };
+      }
+    };
+    window.__opsTestCalls = calls;
+    window.supabase = { createClient: () => fakeClient };
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await expect(page.locator('#opsOperationsList')).toContainText('QA Wave Test');
+  await page.locator('[data-open-operation="operation-1"]').click();
+  await expect(page.locator('#opsPlannerPanel')).toBeVisible();
+
+  await page.locator('#opsTaskLabel').fill('第一波破牆');
+  await page.locator('#opsTaskType').selectOption('破牆');
+  await page.locator('#opsTaskTarget').fill('85|105');
+  await page.locator('#opsTaskArrival').fill('2026-12-20T23:00');
+  await page.locator('#opsTaskForm button[type="submit"]').click();
+  await expect(page.locator('#opsTasksList .ops-task-card')).toHaveCount(1);
+
+  const source = page.locator('[data-add-source]');
+  await source.selectOption('participant-1::-20|35');
+  const unit = page.locator('[data-add-unit]');
+  await expect(unit.locator('option[value="rams"]')).toHaveCount(1);
+  await page.locator('[data-add-role]').selectOption('破牆');
+  await unit.selectOption('rams');
+  await page.locator('[data-add-assignment]').click();
+  await expect(page.locator('#opsTasksList')).toContainText('QA Player · -20|35');
+  await expect(page.locator('#opsTasksList')).toContainText('衝撞車');
+
+  await page.locator('#opsPublishPlanning').click();
+  await page.waitForFunction(() => Boolean(window.__opsPlanningSave));
+  const saved = await page.evaluate(() => window.__opsPlanningSave);
+  expect(saved.p_planning_payload.tasks).toHaveLength(1);
+  expect(saved.p_planning_payload.tasks[0].assignments[0]).toMatchObject({
+    participantId: 'participant-1', sourceCoord: '-20|35',
+    role: '破牆', slowestUnitKey: 'rams'
+  });
+  expect(saved.p_participant_plans).toHaveLength(1);
+  expect(saved.p_participant_plans[0].plan_payload.tasks[0]).toMatchObject({
+    role: '破牆', sourceCoord: '-20|35', targetCoord: '85|105',
+    slowestUnitLabel: '衝撞車', estimated: true
+  });
+  expect(JSON.stringify(saved)).not.toContain('remainingTroop');
+  expect(JSON.stringify(saved)).not.toContain('availableTroops');
 });
