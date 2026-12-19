@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "572.0.0",
-  "description": "Travian Toolkit V572: lower-allocation training queue search",
+  "version": "573.0.0",
+  "description": "Travian Toolkit V573: filter UI headings from enemy village imports",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
