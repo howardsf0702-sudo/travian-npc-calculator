@@ -5240,3 +5240,128 @@ html body.light-mode #trainingPage .train-village-import-preview-content > .trai
 html body.light-mode #trainingPage .train-village-import-preview-content > .train-village-import-footnote {
   display:none;
 }
+
+
+/* V594 — Alliance Raid Room: Punch walnut surface, owner/member states. */
+html body #attackTimerPage .raid-room-card {
+  display:grid;
+  gap:12px;
+  border-color:var(--tt-theme-page-line);
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
+  color:var(--tt-theme-page-text);
+}
+html body #attackTimerPage .raid-room-heading,
+html body #attackTimerPage .raid-room-current-head,
+html body #attackTimerPage .raid-room-meta-row,
+html body #attackTimerPage .raid-room-current-actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+  flex-wrap:wrap;
+}
+html body #attackTimerPage .raid-room-heading .title { margin:0 0 4px; }
+html body #attackTimerPage .raid-room-live-tag,
+html body #attackTimerPage .raid-room-role {
+  display:inline-flex;
+  align-items:center;
+  padding:5px 9px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:999px;
+  background:var(--tt-theme-page-inset);
+  color:var(--tt-theme-page-text);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.04em;
+}
+html body #attackTimerPage .raid-room-create-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(140px,.8fr) auto;
+  align-items:end;
+  gap:8px;
+}
+html body #attackTimerPage .raid-room-field {
+  display:grid;
+  gap:5px;
+  color:var(--tt-theme-page-muted);
+  font-size:11px;
+  font-weight:800;
+}
+html body #attackTimerPage .raid-room-field input,
+html body #attackTimerPage .raid-room-join-row input,
+html body #attackTimerPage #raidRoomSelect {
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  padding:9px 11px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:9px;
+  background:var(--tt-theme-page-inset);
+  color:var(--tt-theme-page-text);
+  font:inherit;
+}
+html body #attackTimerPage .raid-room-join-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px;
+}
+html body #attackTimerPage .raid-room-current {
+  display:grid;
+  gap:9px;
+  padding:12px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:11px;
+  background:var(--tt-theme-page-inset);
+}
+html body #attackTimerPage .raid-room-current-head strong {
+  display:block;
+  color:var(--tt-theme-page-text);
+  font-size:14px;
+}
+html body #attackTimerPage .raid-room-current-server,
+html body #attackTimerPage .raid-room-meta-row,
+html body #attackTimerPage .raid-room-view-state,
+html body #attackTimerPage .raid-room-auth-hint,
+html body #attackTimerPage .raid-room-status {
+  color:var(--tt-theme-page-muted);
+  font-size:11px;
+  line-height:1.6;
+}
+html body #attackTimerPage .raid-room-current-server { display:block; margin-top:2px; }
+html body #attackTimerPage .raid-room-meta-row b {
+  color:var(--tt-theme-page-text);
+  font-variant-numeric:tabular-nums;
+}
+html body #attackTimerPage .raid-room-status.is-success { color:var(--tt-theme-success); }
+html body #attackTimerPage .raid-room-status.is-error { color:var(--tt-theme-danger); }
+html body #attackTimerPage .raid-room-current-actions button,
+html body #attackTimerPage .raid-room-create-grid button,
+html body #attackTimerPage .raid-room-join-row button { min-height:38px; }
+html body #attackTimerPage .raid-room-readonly-note,
+html body #attackTimerPage .raid-room-member-note {
+  padding:8px 10px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:8px;
+  background:var(--tt-theme-page-inset);
+  color:var(--tt-theme-page-muted);
+  font-size:11px;
+  font-weight:750;
+  line-height:1.6;
+}
+html body #attackTimerPage.raid-room-readonly #getterTaskImport,
+html body #attackTimerPage.raid-room-readonly #atkManualTargetPanel {
+  display:none !important;
+}
+html body #attackTimerPage.raid-room-readonly .attack-type-btn {
+  cursor:not-allowed;
+  opacity:.82;
+}
+@media (max-width:700px) {
+  html body #attackTimerPage .raid-room-create-grid {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+  html body #attackTimerPage .raid-room-create-grid button { grid-column:1/-1; width:100%; }
+  html body #attackTimerPage .raid-room-join-row { grid-template-columns:1fr; }
+  html body #attackTimerPage .raid-room-current-actions button,
+  html body #attackTimerPage .raid-room-current-actions select { flex:1 1 145px; }
+}
