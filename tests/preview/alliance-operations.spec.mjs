@@ -59,7 +59,7 @@ test('V598 preserves Punch colors on Oasis, training and attack planner pages', 
   await expect(page.locator('#npcPage')).toBeVisible();
   const trainingPanel = await page.locator('#trainingPage #trainStockPanel')
     .evaluate(el => getComputedStyle(el).backgroundImage);
-  expect(trainingPanel).toContain('rgb(59, 42, 30)');
+  expect(trainingPanel).toContain('rgb(73, 52, 38)');
   expect(trainingPanel).not.toContain('rgb(28, 48, 40)');
 
   await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
