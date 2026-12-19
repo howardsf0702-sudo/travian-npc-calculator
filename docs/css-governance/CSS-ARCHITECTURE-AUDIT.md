@@ -1,6 +1,6 @@
 # CSS Architecture Audit
 
-盤點日期：2026-12-13（本地工作副本）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
+盤點日期：2026-12-19（V586 主線／V587 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
 
 ## 現行樣式載入順序
 
@@ -15,6 +15,13 @@
 7. `css/60-punch-theme-system.css?v=545` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
 
 CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 267,785；40 138,372；50 40,778；60 211,254；合計 868,012 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` 字串命中合計 6,582。這是文字掃描統計，不是 CSS AST／瀏覽器解析器輸出。
+
+### V587 債務量測更新
+
+- V586 基準（正式 QA）：6,626 個 !important AST 宣告；散落 HEX 2,823（不含 css/50-theme-tokens.css）。
+- V587 第一批精確 token 化後：!important 維持 6,626；散落 HEX 預期 2,810。
+- 本批次只把 Enemy Monitor 樣式中的 13 個重複色碼映射到既有且數值完全相同的 Punch 語意 token，沒有調整顏色、specificity、來源順序、media query 或 !important。
+- V587 正式量測仍以 CI 中的 PostCSS !important AST 計數及 QA 的 HEX literal 計數為準；若與預估不同，應以 CI 數據更新本文件。
 
 ## 目前 Punch 主題實作
 
