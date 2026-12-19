@@ -160,8 +160,10 @@ function checkVersion() {
     operationsClient.includes('data-delete-operation') &&
     operationsClient.includes('第二次確認：確定永久刪除') &&
     operationsClient.includes('所有專屬網址將立即失效');
-  const operationsDeletePunch = read('css/60-punch-theme-system.css').includes('.ops-delete-operation') &&
-    read('css/60-punch-theme-system.css').includes('color:var(--tt-theme-danger);');
+  const operationsDeleteStyle = read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '';
+  const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
+    operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
+    (operationsDeleteStyle.match(/!important/g)||[]).length === 3;
   const operationsNoInventoryMath = operationsClient.includes('不會扣除或鎖定任何回報兵力') &&
     !operationsClient.includes('remainingTroop') && !operationsClient.includes('availableTroops');
   const oldRoomRemoved = !exists('js/29-alliance-raid-room.js') &&
@@ -280,11 +282,12 @@ function checkVersion() {
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
       !html.includes('60-punch-theme-system.css?v=603-alliance-operation-delete')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
+  const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
       !trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') ||
       !trainingQueuePunchCss.includes('background-color:var(--tt-theme-page-panel-raised)') ||
       !trainingQueuePunchCss.includes('background-color:var(--tt-theme-page-panel);') ||
-      trainingQueuePunchCss.slice(trainingQueuePunchCss.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
+      cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
   if (!html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('Attack timer script cache-buster must match V567');
@@ -299,7 +302,7 @@ function checkVersion() {
     attackTimer.includes('function clearManualTargetPaste()') &&
     (attackTimer.match(/clearManualTargetPaste\(\);/g)||[]).length >= 2;
   const attackDeleteStyle = read('css/60-punch-theme-system.css').includes('#atkResult .attack-delete-row-btn') &&
-    !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('/* V567 — compact row-level removal control')).includes('!important');
+    !cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V567 — compact row-level removal control')).includes('!important');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
   if (!html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit')) {
@@ -1358,6 +1361,7 @@ function checkTrainingImportPunchUx() {
   const core = read('js/11-toolkit-core.js');
   const oasisUi = read('js/11d-oasis-ui.js');
   const theme = read('css/60-punch-theme-system.css');
+  const themeBeforeV603Delete = theme.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   const globalCss = read('css/30-responsive-and-surface-overrides.css');
 
   const sixGermanicDefaults = core.includes('germanic:["club1","knight1","ram","catapult","club2","knight2"]');
@@ -1470,7 +1474,7 @@ function checkTrainingImportPunchUx() {
     core.includes('x2／20級基準秒') &&
     theme.includes('.train-building-level-panel') &&
     theme.includes('var(--tt-theme-surface-raised)') &&
-    !theme.slice(theme.indexOf('/* V563 — simplified troop picker')).includes('!important');
+    !themeBeforeV603Delete.slice(themeBeforeV603Delete.indexOf('/* V563 — simplified troop picker')).includes('!important');
   const simplifiedTroopPicker = core.includes('type="hidden" value="${unit.w}"') &&
     core.includes('type="hidden" value="${unit.c}"') &&
     core.includes('type="hidden" value="${unit.i}"') &&
@@ -1490,7 +1494,7 @@ function checkTrainingImportPunchUx() {
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
     theme.includes('#npcPage #trainingUnitSelector .unitrow:has(.check:checked)') &&
     theme.includes('background:linear-gradient(105deg,var(--tt-theme-page-selected),var(--tt-theme-page-panel-raised))') &&
-    !theme.slice(theme.indexOf('/* V565 — the building-level panel')).includes('!important');
+    !themeBeforeV603Delete.slice(themeBeforeV603Delete.indexOf('/* V565 — the building-level panel')).includes('!important');
   if (trainingWarmSurfaces) pass('V565 excludes the building-level panel from the legacy forest-green wildcard and applies the warm Punch surface directly by ID; selected troop rows remain warm');
   else fail('The legacy forest-green wildcard must exclude the building-level panel; its direct ID style and selected troop rows must use warm Punch tokens');
 
