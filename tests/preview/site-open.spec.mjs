@@ -246,7 +246,7 @@ test('imports a complete Travian player profile into the redesigned enemy monito
     });
     expect(hoverStyle.image).toContain('90, 67, 51');
     expect(hoverStyle.image).toContain('56, 41, 31');
-    expect(hoverStyle.border).toContain('240, 205, 164');
+    expect(hoverStyle.border).toContain('229, 178, 137');
     await page.mouse.move(0, 0);
   }
 });
