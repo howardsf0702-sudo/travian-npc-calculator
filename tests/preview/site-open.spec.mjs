@@ -222,9 +222,17 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   for (const button of actionButtons) {
     const style = await button.evaluate(el => {
       const css = getComputedStyle(el);
-      return { image: css.backgroundImage, border: css.borderTopColor };
+      const selectors = {
+        target: el.matches('html body:not(.light-mode) #enemyPage button.enemy-mini'),
+        secondary: el.matches('body:not(.light-mode) button.secondary:not(.enemy-mini)'),
+        toolPage: el.matches('body:not(.light-mode) .tool-page button:not(.enemy-mini)'),
+        bodyClass: document.body.className,
+        disabled: el.disabled,
+        markup: el.outerHTML
+      };
+      return { image: css.backgroundImage, color: css.backgroundColor, border: css.borderTopColor, selectors };
     });
-    expect(style.image).toContain('74, 56, 45');
+    expect(style.image, JSON.stringify(style)).toContain('74, 56, 45');
     expect(style.image).toContain('43, 33, 27');
     expect(style.border).toContain('229, 178, 137');
     expect(style.image).not.toContain('56, 62, 67');
