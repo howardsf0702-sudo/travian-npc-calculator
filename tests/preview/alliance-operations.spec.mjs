@@ -281,3 +281,77 @@ test('Commander can assign village roles to waves and publish private estimated 
   expect(JSON.stringify(saved)).not.toContain('remainingTroop');
   expect(JSON.stringify(saved)).not.toContain('availableTroops');
 });
+
+
+test('Commander can permanently delete a whole operation only after two confirmations', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    let deleted = false;
+    const calls = [];
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: { id: 'commander-1' } }, error: null }),
+        getSession: async () => ({ data: { session: { user: { id: 'commander-1' } } }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        if (name === 'list_travian_operations') return { data: deleted ? [] : [{
+          id: 'operation-delete-1', operation_name: 'QA Delete Test',
+          server_label: 'Asia 21', world_speed: 2, participant_count: 3
+        }], error: null };
+        if (name === 'delete_travian_operation') {
+          deleted = true;
+          return { data: { deleted: true, operation_id: args.p_operation_id }, error: null };
+        }
+        return { data: null, error: null };
+      }
+    };
+    window.__opsDeleteCalls = calls;
+    window.supabase = { createClient: () => fakeClient };
+  });
+  const dialogs = [];
+  page.on('dialog', async dialog => {
+    dialogs.push(dialog.message());
+    await dialog.accept();
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await expect(page.locator('#opsOperationsList')).toContainText('QA Delete Test');
+  const deleteButton = page.locator('[data-delete-operation="operation-delete-1"]');
+  await expect(deleteButton).toContainText('刪除作戰');
+  const deleteAppearance = await deleteButton.evaluate(el => {
+    const style = getComputedStyle(el);
+    const matches = [];
+    const scan = rules => {
+      for (const rule of rules) {
+        if (rule.selectorText) {
+          try { if (el.matches(rule.selectorText)) matches.push({ selector: rule.selectorText, color: rule.style.color, background: rule.style.background, border: rule.style.border, important: ['color','background','border'].map(k => rule.style.getPropertyPriority(k)) }); } catch {}
+        } else if (rule.cssRules) scan(rule.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) { try { scan(sheet.cssRules); } catch {} }
+    return { bodyClass: document.body.className, className: el.className, inlineStyle: el.getAttribute('style'),
+      dangerToken: getComputedStyle(document.documentElement).getPropertyValue('--tt-theme-danger'),
+      color: style.color, backgroundColor: style.backgroundColor, backgroundImage: style.backgroundImage,
+      borderColor: style.borderColor, matches: matches.filter(x => x.color || x.background || x.border).slice(-35) };
+  });
+  expect(deleteAppearance.color, JSON.stringify(deleteAppearance)).toBe('rgb(225, 139, 121)');
+
+  await deleteButton.click();
+  await expect(page.locator('#opsOperationsList')).toContainText('尚未建立作戰計畫');
+  expect(dialogs).toHaveLength(2);
+  expect(dialogs[0]).toContain('QA Delete Test');
+  expect(dialogs[1]).toContain('第二次確認');
+  expect(dialogs[1]).toContain('無法復原');
+  const deletion = await page.evaluate(() => window.__opsDeleteCalls.find(call =>
+    call.name === 'delete_travian_operation'
+  ));
+  expect(deletion.args).toEqual({ p_operation_id: 'operation-delete-1' });
+  await expect(page.locator('#opsStatus')).toContainText('已永久刪除');
+});

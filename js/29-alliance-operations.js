@@ -1,4 +1,4 @@
-/* V595 — independent Alliance Operations page with private member portals. */
+/* V603 — owner-controlled deletion for complete Alliance Operations. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -345,7 +345,14 @@ try{renderDashboard(obj(await rpc('get_travian_operation_dashboard',{p_operation
 catch(e){status(e.message,true)}
 }
 async function refreshOps(){
-try{const rows=await rpc('list_travian_operations');$('opsOperationsList').innerHTML=(rows||[]).length?rows.map(o=>'<div class="ops-operation-row"><div><b>'+esc(o.operation_name)+'</b><small>'+esc(o.server_label||'未指定伺服器')+' · x'+esc(o.world_speed)+' · '+num(o.participant_count)+' 人</small></div><button type="button" data-open-operation="'+esc(o.id)+'">管理</button></div>').join(''):'<div class="ops-empty">尚未建立作戰計畫。</div>'}
+try{
+const rows=await rpc('list_travian_operations');
+$('opsOperationsList').innerHTML=(rows||[]).length?rows.map(o=>{
+const name=esc(o.operation_name),id=esc(o.id);
+return '<div class="ops-operation-row"><div><b>'+name+'</b><small>'+esc(o.server_label||'未指定伺服器')+' · x'+esc(o.world_speed)+' · '+num(o.participant_count)+' 人</small></div>'+
+'<div class="ops-operation-actions"><button type="button" data-open-operation="'+id+'">管理</button>'+
+'<button type="button" class="secondary ops-delete-operation" data-delete-operation="'+id+'" data-operation-name="'+name+'" aria-label="刪除整場作戰 '+name+'" title="永久刪除整場作戰">🗑 刪除作戰</button></div></div>';
+}).join(''):'<div class="ops-empty">尚未建立作戰計畫。</div>'}
 catch(e){$('opsOperationsList').innerHTML='<div class="ops-empty">無法取得作戰清單。</div>';status(e.message,true)}
 }
 async function createOperation(e){
@@ -372,6 +379,27 @@ async function revoke(id){
 if(!confirm('撤銷此參與者的專屬網址？撤銷後無法再讀取或提交。'))return;
 try{await rpc('revoke_travian_operation_participant',{p_participant_id:id});await dashboard(operationId);status('已撤銷專屬網址。')}catch(e){status(e.message,true)}
 }
+async function deleteOperation(id,name,button){
+if(busy)return;
+const label=String(name||'這場作戰');
+if(!confirm('確定要刪除整場「'+label+'」？\n\n這會永久刪除所有參與者、村莊與兵力回報、私人網址，以及全部任務／波次計畫。'))return;
+if(!confirm('第二次確認：確定永久刪除「'+label+'」？\n\n刪除後無法復原，所有專屬網址將立即失效。'))return;
+busy=true;
+if(button)button.disabled=true;
+status('正在刪除整場作戰…');
+try{
+await rpc('delete_travian_operation',{p_operation_id:id});
+if(operationId===id){
+operationId='';dashboardSnapshot=null;planningTasks=[];editingTaskId='';
+$('opsDashboardPanel').hidden=true;
+$('opsGeneratedLinks').innerHTML='';$('opsGeneratedLinksWrap').hidden=true;
+resetTaskForm();
+}
+await refreshOps();
+status('整場作戰「'+label+'」已永久刪除。');
+}catch(e){status(e.message,true)}
+finally{busy=false}
+}
 async function initCommander(){
 if(!client){mode('gate');$('opsGateMessage').textContent='雲端服務尚未載入，請重新整理頁面。';return}
 try{const u=await user();if(!u){mode('gate');$('opsGateMessage').textContent='請先使用頁面上方「雲端同步」登入。參與者不需要登入，使用個人專屬網址即可。';return}
@@ -393,7 +421,7 @@ const next=tribeSelect.value,host=card.querySelector('[data-attack-grid]');
 host.innerHTML=attackFields(next,saved[next]||{});
 card.dataset.tribeTroops=JSON.stringify(saved);card.dataset.currentTribe=next;
 });
-$('opsOperationsList')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
+$('opsOperationsList')?.addEventListener('click',e=>{const remove=e.target.closest('[data-delete-operation]');if(remove){deleteOperation(remove.dataset.deleteOperation,remove.dataset.operationName,remove);return}const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
 $('opsGeneratedLinks')?.addEventListener('click',e=>{const b=e.target.closest('[data-copy-link]');if(b)copy(b.dataset.copyLink)});
 $('opsParticipantsTable')?.addEventListener('click',e=>{const b=e.target.closest('[data-revoke]');if(b)revoke(b.dataset.revoke)});
 $('opsTaskForm')?.addEventListener('submit',e=>{
