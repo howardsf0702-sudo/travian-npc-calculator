@@ -151,7 +151,7 @@ function checkVersion() {
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
-  if (!html.includes('js/27-training-village-import.js?v=566-enabled-building-levels') ||
+  if (!html.includes('js/27-training-village-import.js?v=570-scroll-to-queue-recommendations') ||
       !html.includes('js/28-training-queue-optimizer.js?v=570-hide-queue-details')) {
     fail('Training importer and queue optimizer script cache-busters must match the current importer and optimizer UI revisions');
   } else pass('Training importer and queue optimizer UI cache-busters match their current revisions');
@@ -891,7 +891,8 @@ function checkTrainingVillageImport() {
         className: '', style: {}, dispatchCount: 0,
         addEventListener(name, fn) { this.listeners[name] = fn; },
         dispatchEvent() { this.dispatchCount += 1; },
-        scrollIntoView() {}, focus() {}, blur() {}
+        scrollIntoView(options) { this.scrollCount = (this.scrollCount || 0) + 1; this.scrollOptions = options; },
+        focus() {}, blur() {}
       });
       return elements.get(id);
     }
@@ -995,6 +996,14 @@ function checkTrainingVillageImport() {
       if (elements.get('trainVillageImportStatus').textContent.includes('貼上文字已自動清空')) pass('Training import status confirms automatic source clearing');
       else fail('Training import status should confirm automatic source clearing');
 
+      const optimizerTarget = elements.get('trainQueueOptimizer');
+      if (previewHtml.includes('id="trainQueueOptimizer"') &&
+          optimizerTarget?.scrollCount === 1 &&
+          optimizerTarget.scrollOptions?.behavior === 'smooth' &&
+          optimizerTarget.scrollOptions?.block === 'start') {
+        pass('Successful training paste smoothly scrolls to the final production-line troop quantity recommendations');
+      } else fail('Successful training paste should scroll to the production-line troop quantity recommendations after rendering');
+
       pasteInput.value = 'invalid training page';
       pasteInput.listeners.paste();
       if (pasteInput.value === 'invalid training page') pass('Failed training paste preserves source text for inspection');
@@ -1032,8 +1041,12 @@ function checkTrainingImportPunchUx() {
   if (html.includes('id="trainVillageImportBtn"') || html.includes('id="trainVillageClearBtn"')) fail('Training village paste panel should not show manual parse or clear buttons');
   else pass('Training village paste panel has no redundant manual parse/clear buttons');
 
-  if (importer.includes("input.addEventListener('paste', () => setTimeout(runImport, 0))") && importer.includes("input.value = '';") && importer.includes('貼上文字已自動清空')) pass('Training village importer auto-parses paste and clears source text only after success');
-  else fail('Training village importer must auto-parse native paste and clear source text after success');
+  if (importer.includes("input.addEventListener('paste', () => setTimeout(runImport, 0))") &&
+      importer.includes("input.value = '';") &&
+      importer.includes('貼上文字已自動清空') &&
+      importer.includes("target.scrollIntoView({ behavior: 'smooth', block: 'start' })") &&
+      importer.includes('scrollToTrainingRecommendations();')) pass('Training village importer auto-parses, clears source text and scrolls to final production recommendations after success');
+  else fail('Training village importer must auto-parse native paste, clear source text after success and scroll to the recommended troop quantity table');
 
   const mobileStockPanel = html.includes('手機版手動輸入資源') &&
     html.includes('桌機版自動採用貼上資料解析結果') &&
