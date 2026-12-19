@@ -241,7 +241,10 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   expect(warmCanvas.htmlBackground).toBe('rgb(16, 13, 11)');
   expect(warmCanvas.bodyBackground).toBe('rgb(16, 13, 11)');
   expect(warmCanvas.enemyPageImage).toContain('linear-gradient(145deg');
+  expect(warmCanvas.enemyPageImage).toContain('rgb(74, 53, 40)');
+  expect(warmCanvas.enemyPageImage).toContain('rgb(26, 20, 16)');
   expect(warmCanvas.enemyPageImage).not.toContain('rgb(6, 13, 23)');
+  expect(warmCanvas.enemyPageImage).not.toContain('rgb(13, 29, 44)');
   expect(warmCanvas.playerCardShadow).toContain('inset');
   expect(warmCanvas.playerCardShadow).not.toContain('0px 5px 16px');
 
@@ -312,7 +315,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('584');
+  expect(buildVersion).toBe('585');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
