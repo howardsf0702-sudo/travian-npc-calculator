@@ -132,7 +132,7 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
     'medalmedal','村莊名字： 綠州 坐標',
     'Lumentum','(老廚子的食譜 VII)','1136','(−58|82)',
     'Sivers','1099','(−59|83)','Nvidia','(主村)','997','(−59|82)'
-  ].join('\\n');
+  ].join('\n');
   await page.locator('#ppRawPaste').fill(playerProfile);
   await page.locator('#ppParseBtn').click();
   await expect(page.locator('#ppHeroName')).toHaveText('⚔️ HowardSN');
@@ -156,7 +156,7 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
     '13. lietuva.ltu','579 (8|24)','06. RED','564 (20|17)',
     '15. mantelio','391 (8|21)','Teemu Pukki',
     '(大教頭的自創秘典) 317 (62|61)'
-  ].join('\\n');
+  ].join('\n');
   await page.locator('#enemyPaste').fill(enemyProfile);
   await page.locator('#enemyParse').click();
   await expect(page.locator('#enemyPaste')).toHaveValue('');
