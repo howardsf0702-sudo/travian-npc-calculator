@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "570.0.0",
-  "description": "Travian Toolkit V570: unified smart paste auto-detects resource and training pages",
+  "version": "571.0.0",
+  "description": "Travian Toolkit V571: standard no-helmet cavalry training times",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
