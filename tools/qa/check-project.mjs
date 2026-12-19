@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 589) fail(`Expected version.json version 589, found ${version.version}`);
+  if (version.version !== 590) fail(`Expected version.json version 590, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '589.0.0') fail(`Expected package.json version 589.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V589');
+  if (packageMeta && packageMeta.version !== '590.0.0') fail(`Expected package.json version 590.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V590');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="589"') || !html.includes('V589')) fail('index.html version markers are not consistently set to V589');
+  if (!html.includes('content="590"') || !html.includes('V590')) fail('index.html version markers are not consistently set to V590');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -104,7 +104,7 @@ function checkVersion() {
   const foundationCss = read('css/00-foundation.css');
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
-    html.includes('40-latest-feature-overrides.css?v=588-attack-row-semantic-tokens') &&
+    html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
     html.includes('30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit') &&
     html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage),') &&
@@ -116,6 +116,15 @@ function checkVersion() {
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage > .card,') &&
     warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));') &&
     warmCanvasCss.includes('box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
+  const featureOverrideAuditSource = read('tools/css-audit/parse-css.mjs');
+  const v590CascadeCleanup = attackOverridesCss.includes('width:min(1180px,calc(100% - 48px)) !important;') &&
+    !attackOverridesCss.includes('width:min(1480px,calc(100% - 40px))') &&
+    attackOverridesCss.includes('#atkResult .attack-row-send-actions{gap:5px}') &&
+    !attackOverridesCss.includes('#atkResult .attack-row-send-actions{display:flex;gap:5px;margin-top:5px}') &&
+    featureOverrideAuditSource.includes('featureOverrideAudit') &&
+    featureOverrideAuditSource.includes('shadowedDeclarationCandidates');
+  if (v590CascadeCleanup) pass('V590 removes only fully shadowed latest-feature declarations and reports selector/color/shadowing candidates');
+  else fail('V590 must retain the latest 1180px desktop shell owner and report latest-feature CSS shadowing');
   const oasisHeadingRules = [...responsiveSurfaceCss.matchAll(/html body #oasisPage \.oasis-rec-heading\s*\{([^}]*)\}/g)];
   const oasisHeadingDedup = oasisHeadingRules.length >= 2 &&
     !/align-items\s*:\s*center/i.test(oasisHeadingRules[0][1]) &&
@@ -179,7 +188,7 @@ function checkVersion() {
     !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('/* V567 — compact row-level removal control')).includes('!important');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
-  if (!html.includes('40-latest-feature-overrides.css?v=588-attack-row-semantic-tokens')) {
+  if (!html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
@@ -262,13 +271,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V589</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V590</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V589 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V589 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V590 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V590 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -282,7 +291,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V589)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V590)');
 }
 
 function checkJavaScript() {
@@ -357,15 +366,15 @@ function checkCss() {
   info.push(`CSS files: ${cssFiles.length}; !important declarations: ${importantCount}; scattered HEX literals: ${scatteredHexCount}; central token HEX values: ${centralTokenHexCount}`);
 
   const debtBudget = JSON.parse(read('tools/qa/theme-debt-budget.json'));
-  if (importantCount > debtBudget.maxV589.importantDeclarations) {
-    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV589.importantDeclarations}`);
+  if (importantCount > debtBudget.maxV590.importantDeclarations) {
+    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV590.importantDeclarations}`);
   } else {
-    pass(`!important debt within V589 budget (${importantCount}/${debtBudget.maxV589.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
+    pass(`!important debt within V590 budget (${importantCount}/${debtBudget.maxV590.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
   }
-  if (scatteredHexCount > debtBudget.maxV589.scatteredHexColorLiterals) {
-    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV589.scatteredHexColorLiterals}`);
+  if (scatteredHexCount > debtBudget.maxV590.scatteredHexColorLiterals) {
+    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV590.scatteredHexColorLiterals}`);
   } else {
-    pass(`Scattered color literals within V589 budget (${scatteredHexCount}/${debtBudget.maxV589.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
+    pass(`Scattered color literals within V590 budget (${scatteredHexCount}/${debtBudget.maxV590.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
   }
 
   const tokenSource = read('css/50-theme-tokens.css');
