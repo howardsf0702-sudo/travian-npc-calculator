@@ -194,7 +194,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('60-punch-theme-system.css?v=594-alliance-raid-room') ||
-      !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=594-alliance-raid-room-bridge')) fail('V594 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
       !html.includes('60-punch-theme-system.css?v=594-alliance-raid-room')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -205,7 +205,7 @@ function checkVersion() {
       trainingQueuePunchCss.slice(trainingQueuePunchCss.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('Attack timer script cache-buster must match V567');
+  if (!html.includes('js/17-attack-timer.js?v=594-alliance-raid-room-bridge')) fail('Attack timer script cache-buster must match V594');
   const attackTimer = read('js/17-attack-timer.js');
   const attackTaskDelete = attackTimer.includes('class="secondary attack-delete-row-btn"') &&
     attackTimer.includes("data-attack-delete-id=\"'+r.id+'\"") &&
