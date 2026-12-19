@@ -90,7 +90,7 @@ function checkVersion() {
   const html = read('index.html');
   if (!html.includes('content="580"') || !html.includes('V580')) fail('index.html version markers are not consistently set to V580');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
-  if (!html.includes('10-theme-and-oasis.css?v=576-exclude-enemy-monitor-table-rows') ||
+  if (!html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(odd)') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(even)') ||
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(odd)') ||
@@ -147,10 +147,11 @@ function checkVersion() {
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions') &&
     html.includes('30-responsive-and-surface-overrides.css?v=580-enemy-mini-walnut-actions') &&
     html.includes('60-punch-theme-system.css?v=580-enemy-mini-walnut-actions');
-  const enemyActionsWarm = !legacyEnemyMiniStyles.includes('body:not(.light-mode) button.enemy-mini,') &&
-    !legacyEnemyMiniStyles.includes('body:not(.light-mode) .tool-page .enemy-mini') &&
-    !legacyEnemyMiniStyles.includes('linear-gradient(145deg,#11283d,var(--tt-raw-color-0a1a2a))!important;color:var(--tt-raw-color-e4f4ff)!important;') &&
-    !legacyEnemyMiniStyles.includes('linear-gradient(180deg,var(--tt-raw-color-29465e),#172c41)!important') &&
+  const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\\n/).filter(line =>
+    line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
+    (line.includes('body:not(.light-mode)') || line.includes(':is('))
+  );
+  const enemyActionsWarm = legacyEnemyMiniSelectors.length === 0 &&
     enemyActionPunchCss.includes('html body:not(.light-mode) #enemyPage button.enemy-mini') &&
     enemyActionPunchCss.includes('var(--tt-theme-ui-button-secondary)') &&
     enemyActionPunchCss.includes('var(--tt-theme-page-line-strong)') &&
@@ -1506,7 +1507,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     read('css/30-responsive-and-surface-overrides.css').includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td{background:rgba(77,112,80,.10)!important') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+1)') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+3)') &&
-    html.includes('10-theme-and-oasis.css?v=576-exclude-enemy-monitor-table-rows') &&
+    html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions') &&
     html.includes('30-responsive-and-surface-overrides.css?v=580-enemy-mini-walnut-actions');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
