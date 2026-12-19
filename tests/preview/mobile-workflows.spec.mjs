@@ -18,8 +18,8 @@ async function dispatchPaste(locator, value) {
 
 test('mobile village import pairs multiple villages and calculates a manual troop plan', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
-  await expect(page).toHaveTitle(/Travian Toolkit V584/i);
-  await expect(page.locator('#brandVersion')).toHaveText('V584');
+  await expect(page).toHaveTitle(/Travian Toolkit V585/i);
+  await expect(page.locator('#brandVersion')).toHaveText('V585');
   await page.locator('.tool-tab[data-page="npcPage"]').click();
 
   const resourcePaste = [
@@ -169,6 +169,12 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
   await villageDetails.locator('summary').click();
   await expect(villageDetails).toHaveAttribute('open', '');
   await expect(villageDetails.locator('.enemy-village-table-wrap')).toBeVisible();
+
+  const enemyPageCanvas = await page.locator('#enemyPage').evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(enemyPageCanvas).toContain('linear-gradient(145deg');
+  expect(enemyPageCanvas).toContain('rgb(74, 53, 40)');
+  expect(enemyPageCanvas).toContain('rgb(26, 20, 16)');
+  expect(enemyPageCanvas).not.toContain('rgb(13, 29, 44)');
 
   const topLevelCardStyles = await page.locator('#enemyPage > .card').evaluateAll(cards => cards.map(card => {
     const style = getComputedStyle(card);
