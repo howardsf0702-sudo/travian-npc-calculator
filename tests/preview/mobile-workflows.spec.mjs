@@ -18,8 +18,8 @@ async function dispatchPaste(locator, value) {
 
 test('mobile village import pairs multiple villages and calculates a manual troop plan', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
-  await expect(page).toHaveTitle(/Travian Toolkit V589/i);
-  await expect(page.locator('#brandVersion')).toHaveText('V589');
+  await expect(page).toHaveTitle(/Travian Toolkit V590/i);
+  await expect(page.locator('#brandVersion')).toHaveText('V590');
   await page.locator('.tool-tab[data-page="npcPage"]').click();
 
   const resourcePaste = [
@@ -251,4 +251,29 @@ test('V589 Oasis recommendation heading stays centered on desktop and mobile wid
     });
     expect(computed).toEqual({ display: 'flex', alignItems: 'center' });
   }
+});
+
+test('V590 desktop shell retains the balanced 1180px canvas after removing superseded width declarations', async ({ page, context }) => {
+  await openMobileToolkit(page, context, 1280);
+  const shell = page.locator('body > .wrap').first();
+  await expect(shell).toBeVisible();
+  const computed = await shell.evaluate(element => {
+    const style = getComputedStyle(element);
+    return {
+      width: style.width,
+      maxWidth: style.maxWidth,
+      paddingLeft: style.paddingLeft,
+      paddingRight: style.paddingRight,
+      marginLeft: style.marginLeft,
+      marginRight: style.marginRight
+    };
+  });
+  expect(computed).toEqual({
+    width: '1180px',
+    maxWidth: '1180px',
+    paddingLeft: '16px',
+    paddingRight: '16px',
+    marginLeft: 'auto',
+    marginRight: 'auto'
+  });
 });
