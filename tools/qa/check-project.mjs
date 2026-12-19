@@ -1324,7 +1324,7 @@ function checkEnemyVillageParser() {
       '# Privacy settings',
       '持有人: 另一名測試玩家',
       '人口: 1,192',
-    ].join('\\n');
+    ].join('\n');
     const rows = parse(pasted);
     if (rows.length !== 1 || rows[0].village !== '0' ||
         rows[0].coords !== '-141|109' || rows[0].role !== '主村') {
