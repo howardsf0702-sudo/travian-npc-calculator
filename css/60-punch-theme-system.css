@@ -4176,6 +4176,7 @@ html body:not(.light-mode) #trainingPage .train-village-import-footnote {
 
 /* V548 — five-lane troop queue balancer. Punch semantic tokens only. */
 html body:not(.light-mode) #trainingPage .train-queue-optimizer {
+  scroll-margin-top:16px;
   display:grid;
   gap:10px;
   margin-top:12px;
