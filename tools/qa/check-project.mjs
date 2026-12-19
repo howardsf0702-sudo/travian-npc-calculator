@@ -101,10 +101,12 @@ function checkVersion() {
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=584-enemy-page-card-punch-surface') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
+    responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage),') &&
+    !responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page,') &&
     warmCanvasCss.includes('/* V583 — warm Punch canvas guard beneath the translucent shell and Enemy Monitor cards. */') &&
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage,') &&
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage > .card,') &&
@@ -152,7 +154,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=584-enemy-page-card-punch-surface"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=585-enemy-page-transparent-canvas-exclusion"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
