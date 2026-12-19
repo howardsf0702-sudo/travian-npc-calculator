@@ -99,8 +99,8 @@ test('mobile attack planner accepts a pasted target and supports deleting one ta
     .evaluate(el => getComputedStyle(el).backgroundImage);
   const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
     .evaluate(el => getComputedStyle(el).backgroundImage);
-  expect(attackOddRowImage).toContain('rgb(38, 27, 20)');
-  expect(attackEvenRowImage).toContain('rgb(29, 21, 16)');
+  expect(attackOddRowImage).toContain('rgb(59, 44, 34)');
+  expect(attackEvenRowImage).toContain('rgb(48, 37, 30)');
 
   const alphaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Alpha' });
   await alphaRow.locator('.attack-delete-row-btn').click();
