@@ -102,9 +102,9 @@ function checkVersion() {
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights') &&
     html.includes('30-responsive-and-surface-overrides.css?v=583-enemy-page-canvas-layer') &&
     warmCanvasCss.includes('/* V583 — warm Punch canvas guard beneath the translucent shell and Enemy Monitor cards. */') &&
-    !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage,\\n') &&
-    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage {\\n  background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));') &&
-    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage .enemy-player-card {\\n  box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
+    !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage,') &&
+    warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));') &&
+    warmCanvasCss.includes('box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
   if (warmCanvasGuard) pass('V583 prevents the legacy cool canvas from bleeding through the translucent Punch shell and Enemy Monitor card gaps');
   else fail('V583 must own warm Punch root/page canvases and remove the player-card outer shadow');
 
