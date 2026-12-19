@@ -128,6 +128,8 @@ function checkVersion() {
     !warmCanvasCss.includes('#1d1510') &&
     !attackOverridesCss.includes('#261b14') &&
     !attackOverridesCss.includes('#1d1510') &&
+    attackOverridesCss.includes('var(--tt-theme-attack-row-odd-deep)') &&
+    attackOverridesCss.includes('var(--tt-theme-attack-row-even-deep)') &&
     warmCanvasCss.includes('background:var(--tt-theme-enemy-table-base);') &&
     warmCanvasCss.includes('background: linear-gradient(145deg, #3a2a20, var(--tt-theme-attack-country-panel-deep)) !important;') &&
     warmCanvasCss.includes('background:var(--tt-theme-enemy-table-row-odd);');
