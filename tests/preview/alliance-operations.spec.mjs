@@ -120,7 +120,20 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
   const token = 'a'.repeat(64);
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.evaluate(value => { location.hash = 'alliance/' + value; }, token);
+  await expect(page.locator('html')).toHaveClass(/alliance-participant-portal/);
   await expect(page.locator('#opsParticipantContent')).toBeVisible();
+  await expect(page.locator('.v494-feature-grid')).toBeHidden();
+  await expect(page.locator('#ttCommandCenter')).toBeHidden();
+  await expect(page.locator('#v288-cloud-bar')).toBeHidden();
+  await expect(page.locator('.tool-tabs')).toBeHidden();
+  await expect(page.locator('.tool-tabs-hint')).toBeHidden();
+  await expect(page.locator('.tool-tabs .tool-tab:visible')).toHaveCount(0);
+  await expect(page.locator('#npcPage')).toBeHidden();
+  await expect(page.locator('#attackTimerPage')).toBeHidden();
+  await expect(page.locator('#allianceOpsPage')).toBeVisible();
+  await expect(page.locator('#allianceOpsPage .ops-hero')).toBeHidden();
+  await expect(page.locator('#opsCommanderPanel')).toBeHidden();
+  await expect(page.locator('#opsParticipantPanel')).toBeVisible();
   await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(1);
 
   const village = page.locator('#opsVillageCards [data-village-card]').first();

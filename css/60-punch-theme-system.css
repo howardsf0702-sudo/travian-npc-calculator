@@ -5683,3 +5683,36 @@ html body #allianceOpsPage .ops-participant-link-detail code {
 html body #allianceOpsPage .ops-participant-link-detail > button {
   width:100%;
 }
+
+/* V607 — participant URLs open a focused reporting portal, not the Toolkit hub. */
+html.alliance-participant-portal body .v494-feature-grid,
+html.alliance-participant-portal body #ttCommandCenter,
+html.alliance-participant-portal body #v288-cloud-bar,
+html.alliance-participant-portal body .tool-tabs,
+html.alliance-participant-portal body .tool-tabs-hint,
+html.alliance-participant-portal body #v288-auth-modal,
+html.alliance-participant-portal body .tool-page:not(#allianceOpsPage) {
+  display:none;
+}
+html.alliance-participant-portal body #allianceOpsPage {
+  display:grid;
+  width:100%;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-hero {
+  display:none;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel {
+  display:block;
+  width:100%;
+  max-width:920px;
+  margin:0 auto;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel[hidden] {
+  display:none;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-status {
+  width:100%;
+  max-width:920px;
+  margin:0 auto;
+}
+
