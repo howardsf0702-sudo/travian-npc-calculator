@@ -88,9 +88,9 @@ $('opsDashboardTitle').textContent=op.operation_name||'作戰總覽';
 $('opsDashboardMeta').textContent=(op.server_label||'')+' · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+' · '+live.length+' 位參與者';
 $('opsMetricReported').textContent=done.length+' / '+live.length;
 $('opsMetricVillages').textContent=live.reduce((n,p)=>n+(p.profile_payload?.villages?.length||0),0);
-$('opsMetricClubmen').textContent=total.clubmen.toLocaleString();$('opsMetricTeutonic').textContent=total.teutonic.toLocaleString();
+$('opsMetricClubmen').textContent=total.clubmen.toLocaleString();$('opsMetricTeutonic').textContent=total.teutonic.toLocaleString();$('opsMetricRams').textContent=total.rams.toLocaleString();$('opsMetricCatapults').textContent=total.catapults.toLocaleString();
 $('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{const t=totals(p),raw=p.army_payload?.rawText||'';
-return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+(p.profile_payload?.villages?.length||0)+'</td><td>'+t.clubmen.toLocaleString()+'</td><td>'+t.teutonic.toLocaleString()+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td>'+(raw?'<details><summary>檢視原始資料</summary><pre>'+esc(raw)+'</pre></details>':'—')+'</td><td>'+(p.revoked?'—':'<button class="secondary" type="button" data-revoke="'+esc(p.participant_id)+'">撤銷網址</button>')+'</td></tr>'}).join(''):'<tr><td colspan="7">尚未新增參與者。</td></tr>';
+return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+(p.profile_payload?.villages?.length||0)+'</td><td>'+t.clubmen.toLocaleString()+'</td><td>'+t.teutonic.toLocaleString()+'</td><td>'+t.rams.toLocaleString()+'</td><td>'+t.catapults.toLocaleString()+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td>'+(raw?'<details><summary>檢視原始資料</summary><pre>'+esc(raw)+'</pre></details>':'—')+'</td><td>'+(p.revoked?'—':'<button class="secondary" type="button" data-revoke="'+esc(p.participant_id)+'">撤銷網址</button>')+'</td></tr>'}).join(''):'<tr><td colspan="9">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;
 }
 async function dashboard(id){
