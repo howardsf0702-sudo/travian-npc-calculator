@@ -172,7 +172,7 @@ function checkVersion() {
 const foundationButtonCss = read('css/00-foundation.css');
   const foundationGraphiteExcludesEnemyMini = foundationButtonCss.includes('button:not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send)');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
-  const enemyActionPunchCache = html.includes('00-foundation.css?v=580-enemy-mini-walnut-actions-r4') &&
+  const enemyActionPunchCache = html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
     html.includes('30-responsive-and-surface-overrides.css?v=584-enemy-page-card-punch-surface') &&
     html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights');
