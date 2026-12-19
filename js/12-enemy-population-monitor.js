@@ -150,7 +150,7 @@
     if(!player)return null;
     const detailText=lines.slice(detailIndex+1,villageHeaderIndex).join('\n');
     const field=(label)=>{
-      const m=detailText.match(new RegExp('(?:^|\\n)\\s*'+label+'\\s*[:：]\\s*([^\\n]+)','i'));
+      const m=detailText.match(new RegExp('(?:^|\\n)\\s*(?:'+label+')\\s*[:：]\\s*([^\\n]+)','i'));
       return m?clean(m[1]):'';
     };
     const numeric=(value)=>{
