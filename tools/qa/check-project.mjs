@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 569) fail(`Expected version.json version 569, found ${version.version}`);
+  if (version.version !== 570) fail(`Expected version.json version 570, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '569.0.0') fail(`Expected package.json version 569.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V569');
-  if (!String(version.build || '').includes('remove-redundant-training-queue-actions-and-import-bridge')) fail('version.json build should identify V569 removal of redundant training queue actions');
+  if (packageMeta && packageMeta.version !== '570.0.0') fail(`Expected package.json version 570.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V570');
+  if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should identify V570 unified smart paste auto-detection');
   const html = read('index.html');
-  if (!html.includes('content="569"') || !html.includes('V569')) fail('index.html version markers are not consistently set to V569');
+  if (!html.includes('content="570"') || !html.includes('V570')) fail('index.html version markers are not consistently set to V570');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=568-training-queue-row-exclusion') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') ||
@@ -151,10 +151,23 @@ function checkVersion() {
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
-  if (!html.includes('js/27-training-village-import.js?v=571-two-source-village-sync') ||
+  if (!html.includes('js/27-training-village-import.js?v=570-unified-smart-paste') ||
       !html.includes('js/28-training-queue-optimizer.js?v=570-hide-queue-details')) {
-    fail('Training importer and queue optimizer script cache-busters must match the current importer and optimizer UI revisions');
-  } else pass('Training importer and queue optimizer UI cache-busters match their current revisions');
+    fail('Training importer and queue optimizer script cache-busters must match the unified importer and optimizer UI revisions');
+  } else pass('Unified training importer and queue optimizer UI cache-busters match their current revisions');
+  const trainingImporter = read('js/27-training-village-import.js');
+  const hasSingleSmartPaste = (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
+    !html.includes('id="trainResourceOverviewPaste"') &&
+    !html.slice(html.indexOf('id="trainVillageImport"'), html.indexOf('<div id="trainRows">')).includes('<button');
+  const detectsBothPageTypes = trainingImporter.includes('parseTrainingResourceOverview(raw)') &&
+    trainingImporter.includes('parseSnapshot(raw)') &&
+    trainingImporter.includes('function runUniversalImport()');
+  const clearsOnlyOnSuccess = trainingImporter.includes("input.value = '';\n  }") &&
+    trainingImporter.includes('貼上文字已保留');
+  const mergesCurrentVillageStocks = trainingImporter.includes('mergeActiveVillageStockIntoOverview');
+  if (hasSingleSmartPaste && detectsBothPageTypes && clearsOnlyOnSuccess && mergesCurrentVillageStocks) {
+    pass('V570 uses one auto-detecting paste box for resource/training pages, merges parsed village data, clears success only and preserves failures');
+  } else fail('V570 unified smart paste must keep one no-button input, detect both page types, merge data and clear only successful imports');
   const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
   const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
@@ -166,7 +179,7 @@ function checkVersion() {
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V565; calculator remains on V560');
   } else pass('Unified training core cache-buster matches V565; training calculator cache-buster matches V569');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V569)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V570)');
 }
 
 function checkJavaScript() {
