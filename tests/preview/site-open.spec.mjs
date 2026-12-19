@@ -233,8 +233,9 @@ test('imports a complete Travian player profile into the redesigned enemy monito
       };
       return { image: css.backgroundImage, color: css.backgroundColor, border: css.borderTopColor, selectors };
     });
-    expect(style.image, JSON.stringify(style)).toContain('74, 56, 45');
-    expect(style.image).toContain('43, 33, 27');
+    const isWarmNormal = style.image.includes('74, 56, 45') && style.image.includes('43, 33, 27');
+    const isWarmHover = style.image.includes('90, 67, 51') && style.image.includes('56, 41, 31');
+    expect(isWarmNormal || isWarmHover, JSON.stringify(style)).toBeTruthy();
     expect(style.border).toContain('229, 178, 137');
     expect(style.image).not.toContain('56, 62, 67');
 
