@@ -143,13 +143,16 @@ const countryPresets=[
     return epoch;
   }
 
-  function buildAttackTasksPayload(){
+  function buildAttackTasksPayload({forSharing=false}={}){
     return {
       version:1,
       savedAt:new Date().toISOString(),
       rows:allRows.map(r=>{
-        const sendEpoch=Number.isFinite(r.sendEpoch)?Number(r.sendEpoch):nextServerClockEpoch(r.send);
-        const arrivalEpoch=Number.isFinite(r.arrivalEpoch)?Number(r.arrivalEpoch):sendEpoch+(Number(r.travel)||0);
+        const hasSendEpoch=Number.isFinite(r.sendEpoch);
+        const sendEpoch=hasSendEpoch?Number(r.sendEpoch):(forSharing?nextServerClockEpoch(r.send):null);
+        const hasArrivalEpoch=Number.isFinite(r.arrivalEpoch);
+        const arrivalEpoch=hasArrivalEpoch?Number(r.arrivalEpoch):
+          (forSharing&&Number.isFinite(sendEpoch)?sendEpoch+(Number(r.travel)||0):null);
         return {
           id:Number(r.id)||0,
           name:String(r.name||''),
@@ -182,8 +185,9 @@ const countryPresets=[
 
   function persistAttackTasks(){
     try{
-      const payload=buildAttackTasksPayload();
-      if(window.__travianRaidRoomIsActive?.()){
+      const isSharedRoom=window.__travianRaidRoomIsActive?.()===true;
+      const payload=buildAttackTasksPayload({forSharing:isSharedRoom});
+      if(isSharedRoom){
         if(!window.__travianRaidRoomIsReadOnly?.())window.__travianRaidRoomTasksChanged?.(payload);
         return true;
       }
@@ -258,7 +262,7 @@ const countryPresets=[
   }
 
   window.__travianRestoreAttackTasks=restoreAttackTasks;
-  window.__travianGetAttackTaskSnapshot=buildAttackTasksPayload;
+  window.__travianGetAttackTaskSnapshot=()=>buildAttackTasksPayload({forSharing:true});
   window.__travianApplyRaidRoomTasks=payload=>{
     loadAttackWaveSettings();
     return applyAttackTaskPayload(payload);
@@ -915,7 +919,7 @@ const countryPresets=[
     attackCountdownInterval=setInterval(updateAttackCountdowns,1000);
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateAttackCountdowns();},{passive:true});
 
-    $('atkSortSend').addEventListener('click',sortSend);
+    $('atkSortSend')?.addEventListener('click',sortSend);
 
     const waveClubInput=$('attackWaveClubAvailable');
     const waveCatInput=$('attackWaveCatapultAvailable');
@@ -962,7 +966,7 @@ const countryPresets=[
       });
     });
 
-    $('atkClearAllTasks').addEventListener('click',()=>{
+    $('atkClearAllTasks')?.addEventListener('click',()=>{
       if(!allRows.length)return;
       allRows=[];
       nextId=1;
