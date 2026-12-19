@@ -98,12 +98,13 @@ function checkVersion() {
   } else pass('All five formal version markers match the same release number');
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
+  const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=583-enemy-page-canvas-layer') &&
     warmCanvasCss.includes('/* V583 — warm Punch canvas guard beneath the translucent shell and Enemy Monitor cards. */') &&
-    warmCanvasCss.includes('html {\n  background-color: var(--tt-theme-bg-deep) !important;') &&
-    warmCanvasCss.includes('html body:not(.light-mode) {\n  background-color: var(--tt-theme-bg-deep) !important;') &&
-    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage {\n  background: linear-gradient(145deg, #1b1511 0%, #100d0b 100%) !important;') &&
-    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage .enemy-player-card {\n  box-shadow: inset 0 1px 0 rgba(255,232,207,.055);');
+    !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage,\\n') &&
+    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage {\\n  background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));') &&
+    warmCanvasCss.includes('html body:not(.light-mode) #enemyPage .enemy-player-card {\\n  box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
   if (warmCanvasGuard) pass('V583 prevents the legacy cool canvas from bleeding through the translucent Punch shell and Enemy Monitor card gaps');
   else fail('V583 must own warm Punch root/page canvases and remove the player-card outer shadow');
 
@@ -146,7 +147,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=580-enemy-mini-walnut-actions-r4"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=583-enemy-page-canvas-layer"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -168,7 +169,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=580-enemy-mini-walnut-actions-r4') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=580-enemy-mini-walnut-actions-r4') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=583-enemy-page-canvas-layer') &&
     html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
@@ -1284,7 +1285,7 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=580-enemy-mini-walnut-actions-r4') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=583-enemy-page-canvas-layer') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
@@ -1532,7 +1533,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('tr.enemy-village-row:nth-child(4n+1)') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+3)') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=580-enemy-mini-walnut-actions-r4');
+    html.includes('30-responsive-and-surface-overrides.css?v=583-enemy-page-canvas-layer');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
   const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&
