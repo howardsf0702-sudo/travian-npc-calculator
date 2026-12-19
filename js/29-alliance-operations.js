@@ -1,4 +1,4 @@
-/* V604 — single-confirmation deletion for complete Alliance Operations. */
+/* V605 — persistent private participant links with owner-only recovery. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -50,9 +50,10 @@ async function user(){if(!client?.auth?.getUser)return null;const {data,error}=a
 async function copy(v){try{await navigator.clipboard.writeText(v);status('已複製專屬網址。')}catch{const t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();status(ok?'已複製專屬網址。':'複製失敗，請手動選取網址。',!ok)}}
 function linkList(rows,persist=true){
  const valid=(rows||[]).filter(p=>p&&(p.participant_id||p.id)&&/^[0-9a-f]{64}$/i.test(String(p.token||'')));
- if(persist&&valid.length)rememberPrivateLinks(valid,operationId);
+ const stored=!persist||!valid.length||rememberPrivateLinks(valid,operationId);
  $('opsGeneratedLinks').innerHTML=valid.map(p=>{const u=makeUrl(p.token);return '<div class="ops-link-row"><div><b>'+esc(p.display_name)+'</b><small>'+esc(u)+'</small></div><button type="button" class="secondary" data-copy-link="'+esc(u)+'">複製網址</button></div>'}).join('');
  $('opsGeneratedLinksWrap').hidden=!valid.length;
+ return stored;
 }
 function restorePrivateLinks(participants){
  const rows=(participants||[]).filter(p=>!p.revoked).map(p=>({...p,token:savedPrivateToken(p.participant_id)})).filter(p=>p.token);
@@ -433,14 +434,14 @@ p_operation_name:$('opsOperationName').value.trim(),p_server_label:$('opsServerL
 p_world_speed:Number($('opsWorldSpeed').value)||2,p_map_size:Number($('opsMapSize').value)||401,
 p_server_timezone:$('opsServerTimezone').value,p_participants:names.map(display_name=>({display_name}))
 }));
-operationId=data.operation_id||'';linkList(data.participants||[]);await refreshOps();if(operationId)await dashboard(operationId);
-status('作戰建立完成。參與者私人網址已保存於這台裝置；請複製並發送給對應盟友。');
+operationId=data.operation_id||'';const linksStored=linkList(data.participants||[]);await refreshOps();if(operationId)await dashboard(operationId);
+status(linksStored?'作戰建立完成。參與者私人網址已保存於這台裝置；請複製並發送給對應盟友。':'作戰建立完成，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
 }catch(e2){status(e2.message,true)}finally{busy=false;$('opsCreateOperation').disabled=false}
 }
 async function addParticipant(){
 if(!operationId){status('請先開啟一場作戰。',true);return}
 const name=$('opsNewParticipantName').value.trim();if(!name){status('請輸入參與者名稱。',true);return}
-try{const p=obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));linkList([p]);$('opsNewParticipantName').value='';await dashboard(operationId);status('已新增參與者；私人網址已保存於這台裝置，請複製並發送給本人。')}
+try{const p=obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));const linksStored=linkList([p]);$('opsNewParticipantName').value='';await dashboard(operationId);status(linksStored?'已新增參與者；私人網址已保存於這台裝置，請複製並發送給本人。':'已新增參與者，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored)}
 catch(e){status(e.message,true)}
 }
 async function revoke(id){
