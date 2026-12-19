@@ -2251,7 +2251,7 @@ html body:not(.light-mode) h3,html body:not(.light-mode) .title,
 html body:not(.light-mode) .oasis-section-title,
 html body:not(.light-mode) .oasis-subtitle{color:var(--tt-raw-color-eeeae3)!important}
 /* Neutral controls: no competing bright blue/green/red fills */
-html body:not(.light-mode) button:not(#oasisCalcTop):not(.oasis-rec-send):not(.oasis-mini-btn.danger),
+html body:not(.light-mode) button:not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send):not(.oasis-mini-btn.danger),
 html body:not(.light-mode) .tool-tab,
 html body:not(.light-mode) .oasis-send-link:not(.oasis-rec-send),
 html body:not(.light-mode) .oasis-action{
