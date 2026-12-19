@@ -203,7 +203,7 @@
         const before=line.slice(0,coordMatch.index).trim();
         const nums=before.match(/\d[\d,]*/g);
         const population=nums?numeric(nums[nums.length-1]):pendingPopulation;
-        const inlineRole=before.match(/\(([^()]*)\)/);
+        const inlineRole=before.match(/[（(]\s*(主村|主城|capital(?: village)?)\s*[）)]/i);
         const role=(inlineRole?.[1]||pendingRole||'').trim();
         if(pendingName&&population!=null){
           villages.push({
@@ -215,8 +215,18 @@
         pendingName='';pendingRole='';pendingPopulation=null;
         continue;
       }
+      if(pendingName && /^(?:[（(][^（）()]*[）)]\s*)+$/.test(line)){
+        const roleMatch=line.match(/[（(]\s*(主村|主城|capital(?: village)?)\s*[）)]/i);
+        if(roleMatch)pendingRole=roleMatch[1].trim();
+        else if(!pendingRole)pendingRole=line.replace(/[（）()]/g,'').trim();
+        continue;
+      }
       if(/^\([^()]+\)$/.test(line)){pendingRole=line.slice(1,-1).trim();continue;}
-      if(/^\d[\d,]*$/.test(line)){pendingPopulation=numeric(line);continue;}
+      if(/^\d[\d,]*$/.test(line)){
+        if(pendingName)pendingPopulation=numeric(line);
+        else{pendingName=line;pendingRole='';pendingPopulation=null;}
+        continue;
+      }
       if(/^(?:村莊名字|綠州|坐標|座標|身體|排名與等級|medal|詳細資料)$/i.test(line))continue;
       pendingName=line.replace(/^\d{1,2}\.?\s+/,'').trim();
       pendingRole='';pendingPopulation=null;
