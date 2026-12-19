@@ -90,3 +90,10 @@ CSS 量級（目前 UTF-8 原始內容 byte 數）：00 123,528；10 52,854；20
 - Punch UI 新增隱藏訓練智慧貼上預覽的原始村莊摘要、資源卡、六欄訓練倒數、全部村莊表格與附註；不移除解析資料或狀態，並保留村莊選擇器與五條生產線實際計算建議。
 - V592 預估 CSS QA：`!important` AST 6,616（V590 6,618，減少 2 個）；散落 HEX 2,782（V590 2,789，減少 7 個）；中央 token HEX 維持 369。隱藏規則沿用既有 Punch selector specificity 與來源順序，不新增 `!important`。最終以 CI 為準。
 - 不更動 Punch 色票、既有 breakpoint、selector specificity 或資料計算；QA 與 Playwright 覆蓋隱藏區域與保留的排程功能。
+
+### V593 attack timer page shell canvas correction
+
+使用者截圖確認攻擊計時頁的卡片圓角與間距仍露出深藍底色。根因是 CSS30 的歷史共用 `.tool-page:not(#enemyPage)` 規則仍將整個頁面 shell 填成海軍藍；V592 已將卡片本身調回 Punch，但外層間距仍透出舊底板。
+只將 `.tool-page:not(#enemyPage)` 共用藍底規則排除 `#attackTimerPage`；讓較早已存在的頁面透明規則生效，顯示全站 Punch 深棕色 body canvas。卡片、GetterTools 面板、貼上目標及按鈕樣式均不改。
+新增 Playwright computed-style 回歸，確認攻擊計時頁 shell 的 `background-image:none`、`background-color:transparent`；QA 另確認共用藍底 selector 已排除該頁。
+本批僅修改一個 selector 條件，沒有新增 CSS 宣告、色碼或 `!important`；V592 債務量測維持 6,616／2,782／369。
