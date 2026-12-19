@@ -5620,7 +5620,7 @@ html body #allianceOpsPage .ops-planner-footer {
 html body #allianceOpsPage .ops-operation-actions {
   display:flex; align-items:center; justify-content:flex-end; gap:7px; flex:0 0 auto; flex-wrap:wrap;
 }
-html body #allianceOpsPage .ops-operation-actions button.ops-delete-operation {
+html body #allianceOpsPage #opsOperationsList .ops-operation-actions button.ops-delete-operation {
   border:1px solid var(--tt-theme-danger) !important;
   color:var(--tt-theme-danger) !important;
   background:linear-gradient(180deg,rgba(117,56,43,.38),rgba(55,31,26,.58)) !important;
