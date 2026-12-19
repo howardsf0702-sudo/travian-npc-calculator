@@ -49,6 +49,11 @@ const fileDebtBudgets = {
     important: 901,
     hexLiterals: 515,
     baseline: 'V570 foundation exact-shadow cleanup'
+  },
+  'css/10-theme-and-oasis.css': {
+    important: 362,
+    hexLiterals: 186,
+    baseline: 'V570 theme/oasis proven cascade cleanup'
   }
 };
 
