@@ -250,10 +250,10 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   const capitalBackground = await capitalRow.locator('td').first().evaluate(el => getComputedStyle(el).backgroundImage);
   const ordinaryVillageBackground = await villageRows.filter({ hasText: 'Edited By NT' }).locator('td').first()
     .evaluate(el => getComputedStyle(el).backgroundColor);
-  expect(likelyOffBackground).toContain('rgb(73, 51, 38)');
-  expect(likelyOffBackground).toContain('rgb(48, 33, 25)');
-  expect(capitalBackground).toContain('rgb(96, 71, 45)');
-  expect(capitalBackground).toContain('rgb(61, 42, 27)');
+  expect(likelyOffBackground).toContain('rgb(59, 44, 34)');
+  expect(likelyOffBackground).toContain('rgb(48, 37, 30)');
+  expect(capitalBackground).toContain('rgb(74, 53, 40)');
+  expect(capitalBackground).toContain('rgb(59, 44, 34)');
   expect(ordinaryVillageBackground).toBe('rgb(36, 26, 20)');
   const actionButtons = [
     playerCard.locator('button[data-view="0"]'),
