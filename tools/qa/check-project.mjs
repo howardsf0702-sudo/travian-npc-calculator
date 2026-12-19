@@ -1365,8 +1365,8 @@ function checkTrainingQueueOptimizer() {
     Object.values(stockInputIds).forEach(id => { elements.get(id).dataset.ttManualOverride = 'false'; });
 
     const unitCore = read('js/11-toolkit-core.js');
-    const standardKnight1 = unitCore.match(/\\{k:"knight1"[^}]*t:(\\d+)/);
-    const standardKnight2 = unitCore.match(/\\{k:"knight2"[^}]*t:(\\d+)/);
+    const standardKnight1 = unitCore.match(/\{k:"knight1"[^}]*t:(\d+)/);
+    const standardKnight2 = unitCore.match(/\{k:"knight2"[^}]*t:(\d+)/);
     if (Number(standardKnight1?.[1]) !== 184 || Number(standardKnight2?.[1]) !== 184) {
       fail('Germanic Knight and Great Knight must use the no-helmet level-20 x2 standard of 184 seconds (03:04)');
     } else pass('Germanic Knight and Great Knight use the no-helmet standard training time of 184 seconds (03:04)');
