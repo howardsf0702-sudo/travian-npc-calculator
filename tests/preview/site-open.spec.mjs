@@ -343,7 +343,7 @@ test('parses 15-village numeric-name profiles and preserves the main-village ann
     '12','192 (23|−12)',
     '13','158 (146|113)',
     '村莊群組','(4/20)'
-  ].join('\\n');
+  ].join('\n');
 
   await page.locator('#enemyPaste').fill(profile);
   await page.locator('#enemyParse').click();
