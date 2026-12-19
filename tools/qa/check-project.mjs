@@ -738,11 +738,13 @@ function checkVillagePasteParser() {
   const unitSelectionIntegrated = unitCore.includes('function currentUnits()') &&
     unitCore.includes('function saveTrainingUnitMemory()') &&
     optimizerSource.includes('readSelectedTrainingCandidates');
-  const unitFoldingIntegrated = unitCore.includes('npc-unit-selected-rows') &&
+  const unitFoldingIntegrated = unitCore.includes('npc-unit-primary-rows') &&
     unitCore.includes('npc-unit-other-details') &&
     unitCore.includes('npc-unit-other-rows') &&
     unitCore.includes('npc-unit-other-count') &&
-    unitCore.includes('selectedBox.querySelectorAll(".unitrow")');
+    unitCore.includes('units.slice(0,6)') &&
+    unitCore.includes('visibleKeys.has(row.dataset.k)?primaryBox:otherBox') &&
+    unitCore.includes('primaryBox.querySelectorAll(".unitrow")');
   const obsoleteNpcSyncRemoved = !cloudSource.includes("'travian_inputs'") &&
     !cloudSource.includes("'travian_npc_history'") &&
     !cloudSource.includes('__travarianRestoreNpcHistory') &&
@@ -1019,6 +1021,13 @@ function checkTrainingImportPunchUx() {
     core.includes('keys.push("catapult")') && core.includes('TRAINING_UNIT_GERMANIC_MIGRATION_KEY');
   if (sixGermanicDefaults && legacyDefaultMigration) pass('Germanic common training defaults include both ram and catapult, with one-time migration from the former five-unit setup');
   else fail('Germanic common training defaults must include six units (including ram and catapult) and migrate the former five-unit default');
+
+  const sixUnitsAlwaysVisible = core.includes('常用兵種（固定顯示 ') &&
+    core.includes('units.slice(0,6)') &&
+    core.includes('npc-unit-primary-rows') &&
+    core.includes('其他可勾選兵種');
+  if (sixUnitsAlwaysVisible) pass('Exactly six highest-priority troop choices remain visible regardless of checkbox state; remaining units stay in a collapsed disclosure');
+  else fail('The troop picker must keep six selectable unit rows visible and fold every additional unit variant');
 
   if (html.includes('id="trainVillageImportBtn"') || html.includes('id="trainVillageClearBtn"')) fail('Training village paste panel should not show manual parse or clear buttons');
   else pass('Training village paste panel has no redundant manual parse/clear buttons');
