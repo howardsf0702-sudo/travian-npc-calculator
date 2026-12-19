@@ -251,12 +251,21 @@ const countryPresets=[
     if(window.__travianRaidRoomIsActive?.())return true;
     try{
       const raw=localStorage.getItem(ATTACK_TASKS_STORAGE_KEY);
-      if(raw===null)return false;
-      const payload=JSON.parse(raw);
       loadAttackWaveSettings();
+      if(raw===null){
+        // 沒有私人任務時必須清空剛才的共用快照，不能殘留在個人畫面。
+        allRows=[];
+        nextId=1;
+        renderRows();
+        return true;
+      }
+      const payload=JSON.parse(raw);
       return applyAttackTaskPayload(payload);
     }catch(e){
       console.warn('出兵任務雲端還原失敗：',e);
+      allRows=[];
+      nextId=1;
+      renderRows();
       return false;
     }
   }
@@ -716,6 +725,10 @@ const countryPresets=[
   }
 
   function openAttackTaskSendPage(rowId){
+    if(window.__travianRaidRoomIsReadOnly?.()){
+      alert('目前是聯盟共用計畫唯讀模式；請由指揮官負責出兵。');
+      return;
+    }
     const row=allRows.find(r=>r.id===Number(rowId));
     if(!row||!row.wavePlan){
       alert('請先計算真假波兵力分配。');
