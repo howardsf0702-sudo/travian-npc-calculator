@@ -270,7 +270,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (!html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data') ||
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
-  } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
+  } else pass('V591 training core and calculator cache-busters match the current release');
   const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V591</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
@@ -1734,8 +1734,8 @@ function checkTrainingQueueOptimizer() {
     if (classify({ key: 'teutonicScout', type: 'inf' }) !== 'infantry' ||
         classify({ key: 'scout', type: 'cav' }) !== 'cavalry' ||
         classify({ key: 'scout2' }) !== 'greatCavalry') {
-      fail('Germanic Scout, Paladin and Great Paladin must map to their correct infantry / cavalry production lines');
-    } else pass('Germanic Scout maps to Barracks; Paladin and Great Paladin map to cavalry lines');
+      fail('Germanic Scout must retain infantry type; Paladin and Great Paladin must classify as cavalry');
+    } else pass('Germanic Scout retains infantry type but stays Academy-only; Paladin and Great Paladin classify as cavalry');
 
     const nonuniformSettings = {
       buildingLevels: { greatBarracks:19, greatStable:18, barracks:17, stable:16, workshop:15 },
