@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 595) fail(`Expected version.json version 595, found ${version.version}`);
+  if (version.version !== 596) fail(`Expected version.json version 596, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '595.0.0') fail(`Expected package.json version 595.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V595');
+  if (packageMeta && packageMeta.version !== '596.0.0') fail(`Expected package.json version 596.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V596');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="595"') || !html.includes('V595')) fail('index.html version markers are not consistently set to V595');
+  if (!html.includes('content="596"') || !html.includes('V596')) fail('index.html version markers are not consistently set to V595');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -142,7 +142,7 @@ function checkVersion() {
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=595-alliance-operations-page') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=596-alliance-ops-punch-colors') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
     html.includes('30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell') &&
