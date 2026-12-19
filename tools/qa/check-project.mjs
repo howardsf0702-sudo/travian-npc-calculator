@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=595-private-portals') &&
+    html.includes('js/29-alliance-operations.js?v=596-tribe-based-force-report') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -112,9 +112,21 @@ function checkVersion() {
     "rpc('get_travian_operation_dashboard'",
     'location.hash',
     'function renderPlan',
-    'heroBootsTier',
-    'titanBoots'
+    'const TRIBE_UNITS',
+    'hasArtifactBoots',
+    'attackTroops',
+    'function attackFields',
+    'function reportVillages'
   ].every(fragment => operationsClient.includes(fragment));
+  const operationsCompactReport = !html.includes('id="opsArmyRaw"') &&
+    !html.includes('data-village="name"') &&
+    operationsClient.includes('data-village="coord"') &&
+    operationsClient.includes('data-village="arena"') &&
+    operationsClient.includes('data-village="artifactBoots"') &&
+    operationsClient.includes('data-village="tribe"') &&
+    operationsClient.includes('data-village="rams"') &&
+    operationsClient.includes('data-village="catapults"') &&
+    operationsClient.includes('attackTroops');
   const operationsSecureSchema = [
     'create table if not exists public.travian_operations',
     'create table if not exists public.travian_operation_participants',
@@ -131,10 +143,10 @@ function checkVersion() {
     !exists('docs/ops/SUPABASE-RAID-ROOM-SETUP.md') &&
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
-  if (operationsSeparatePage && operationsPrivatePortal && operationsSecureSchema && oldRoomRemoved) {
-    pass('V596 Alliance Operations has private participant portals on a separate page; the retired shared raid room is removed');
+  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && oldRoomRemoved) {
+    pass('V596 Alliance Operations has private participant portals, a compact tribe-based report form and a separate page');
   } else {
-    fail('V596 requires a separate Alliance Operations page, private participant RPCs, RLS/token checks and complete removal of the old shared raid room');
+    fail('V596 requires compact tribe-based private reports, a separate page, private participant RPCs, RLS/token checks and removal of the old shared raid room');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
