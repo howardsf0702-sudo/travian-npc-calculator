@@ -182,7 +182,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (enemyActionsWarm) pass('V580 Enemy Monitor history/delete/remove actions use one warm walnut/bronze Punch owner; legacy cool button fills are removed');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
-  if (!html.includes('js/12-enemy-population-monitor.js?v=578-profile-identity-anchor-and-exact-rename') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=583-collapsible-village-ledger-capital-and-likely-off-highlights') ||
       !html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
