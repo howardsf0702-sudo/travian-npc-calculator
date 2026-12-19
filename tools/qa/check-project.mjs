@@ -128,7 +128,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=568-training-queue-cell-exclusions"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=575-exclude-enemy-monitor-from-green-global-rule"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -1217,7 +1217,7 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=568-training-queue-cell-exclusions') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=575-exclude-enemy-monitor-from-green-global-rule') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
@@ -1437,6 +1437,11 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:rgba(47,34,26,.76);');
   if (enemyWarmSurfaces) pass('V575 enemy monitor player cards, metric tiles and village rows own explicit Punch walnut backgrounds');
   else fail('V575 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
+  const enemyGreenRuleExcluded = read('css/30-responsive-and-surface-overrides.css').includes('[class*="card"]:not(.enemy-player-card)') &&
+    read('css/30-responsive-and-surface-overrides.css').includes(':not(.enemy-import-panel)') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=575-exclude-enemy-monitor-from-green-global-rule');
+  if (enemyGreenRuleExcluded) pass('V575 excludes the enemy player card/import panel from the legacy forest-green global surface rule');
+  else fail('V575 legacy global green card rule must exclude enemy-player-card and enemy-import-panel');
 }
 
 function checkTrainingQueueOptimizer() {
