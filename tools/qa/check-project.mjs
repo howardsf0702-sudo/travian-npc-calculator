@@ -157,7 +157,7 @@ function checkVersion() {
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=596-alliance-ops-punch-colors') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=596-alliance-ops-punch-surfaces') &&
     html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
@@ -250,7 +250,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=596-alliance-ops-punch-surfaces"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -272,7 +272,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=596-alliance-ops-punch-surfaces') &&
     html.includes('60-punch-theme-system.css?v=596-alliance-ops-punch-colors');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
@@ -1402,7 +1402,7 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=596-alliance-ops-punch-surfaces') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
@@ -1657,7 +1657,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('tr.enemy-village-row:nth-child(4n+1)') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+3)') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell');
+    html.includes('30-responsive-and-surface-overrides.css?v=596-alliance-ops-punch-surfaces');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
   const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&
