@@ -336,9 +336,10 @@ test('Commander can permanently delete a whole operation only after two confirma
       }
     };
     for (const sheet of document.styleSheets) { try { scan(sheet.cssRules); } catch {} }
-    return { bodyClass: document.body.className, className: el.className, color: style.color,
-      backgroundColor: style.backgroundColor, backgroundImage: style.backgroundImage,
-      borderColor: style.borderColor, matches: matches.filter(x => /allianceOpsPage|ops-delete-operation|secondary|button:not/.test(x.selector)).slice(-25) };
+    return { bodyClass: document.body.className, className: el.className, inlineStyle: el.getAttribute('style'),
+      dangerToken: getComputedStyle(document.documentElement).getPropertyValue('--tt-theme-danger'),
+      color: style.color, backgroundColor: style.backgroundColor, backgroundImage: style.backgroundImage,
+      borderColor: style.borderColor, matches: matches.filter(x => x.color || x.background || x.border).slice(-35) };
   });
   expect(deleteAppearance.color, JSON.stringify(deleteAppearance)).toBe('rgb(225, 139, 121)');
 
