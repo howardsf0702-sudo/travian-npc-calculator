@@ -16,7 +16,7 @@ function parse(raw){
  const result={}, found=[];
  function grab(k,re){const m=t.match(re);if(m){result[k]=Number(m[1].replace(/,/g,''));found.push(k);}}
  const overviewIndex=lines.findIndex(x=>/^概要$/.test(x));
- const detailIndex=lines.findIndex(x=>/^詳細資料\\s*[：:]?$/.test(x));
+ const detailIndex=lines.findIndex(x=>/^詳細資料\s*[：:]?$/.test(x));
  // In the current Travian copy format the last navigation link appears
  // immediately before 概要. The account name is inside:
  // 概要 → 個人資料 → HowardSN → 詳細資料.
