@@ -21,6 +21,9 @@ test('Alliance Operations is a separate page and does not alter the personal att
   const opsSurfaceBackground = await page.locator('#allianceOpsPage .ops-panel').first()
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(opsSurfaceBackground).toContain('rgb(59, 44, 34)');
+  const opsPageCanvas = await page.locator('#allianceOpsPage')
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(opsPageCanvas).toContain('rgb(41, 32, 25)');
   await expect(page.locator('#opsCreateForm')).toBeAttached();
   await expect(page.locator('#opsVillageCards')).toBeAttached();
   await expect(page.locator('#opsArmyRaw')).toHaveCount(0);
@@ -34,6 +37,20 @@ test('Alliance Operations is a separate page and does not alter the personal att
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(participantNamesBackground).toContain('rgb(23, 19, 16)');
   expect(participantNamesBackground).not.toContain('rgb(16, 29, 25)');
+
+  await page.evaluate(() => {
+    const dashboard = document.querySelector('#opsDashboardPanel');
+    dashboard.hidden = false;
+    document.querySelector('#opsParticipantsTable').innerHTML =
+      '<tr><td>QA Player</td><td>Village report</td><td>Never</td><td>Access</td></tr>';
+  });
+  const reportCell = page.locator('#opsParticipantsTable tr td').first();
+  const reportRowBackground = await reportCell.evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(reportRowBackground).toContain('rgb(59, 44, 34)');
+  expect(reportRowBackground).not.toContain('rgb(28, 48, 40)');
+  const reportHeaderBackground = await page.locator('#opsDashboardPanel .ops-table thead th').first()
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(reportHeaderBackground).toContain('rgb(80, 58, 44)');
 });
 
 test('V598 preserves Punch colors on Oasis, training and attack planner pages', async ({ page, context }) => {
