@@ -102,11 +102,19 @@ const countryPresets=[
 
   function persistAttackWaveLoadout(){
     try{
+      if(window.__travianRaidRoomIsActive?.()){
+        if(!window.__travianRaidRoomIsReadOnly?.())window.__travianRaidRoomTasksChanged?.(buildAttackTasksPayload({forSharing:true}));
+        return;
+      }
       localStorage.setItem(ATTACK_WAVE_LOADOUT_KEY,JSON.stringify(attackWaveLoadout));
     }catch(e){console.warn('作戰兵力保存失敗：',e);}
   }
   function persistAttackWaveSummary(){
     try{
+      if(window.__travianRaidRoomIsActive?.()){
+        if(!window.__travianRaidRoomIsReadOnly?.())window.__travianRaidRoomTasksChanged?.(buildAttackTasksPayload({forSharing:true}));
+        return;
+      }
       if(latestWaveAllocation)localStorage.setItem(ATTACK_WAVE_SUMMARY_KEY,JSON.stringify(latestWaveAllocation));
       else localStorage.removeItem(ATTACK_WAVE_SUMMARY_KEY);
     }catch(e){console.warn('真假波分配結果保存失敗：',e);}
@@ -144,7 +152,7 @@ const countryPresets=[
   }
 
   function buildAttackTasksPayload({forSharing=false}={}){
-    return {
+    const payload={
       version:1,
       savedAt:new Date().toISOString(),
       rows:allRows.map(r=>{
@@ -181,6 +189,18 @@ const countryPresets=[
         };
       })
     };
+    if(forSharing){
+      payload.raidWaveLoadout={
+        club:Math.max(0,Math.floor(Number(attackWaveLoadout.club)||0)),
+        catapult:Math.max(0,Math.floor(Number(attackWaveLoadout.catapult)||0)),
+        mainCatPerTarget:Math.max(0,Math.floor(Number(attackWaveLoadout.mainCatPerTarget)||0)),
+        wavesPerTarget:Math.max(1,Math.floor(Number(attackWaveLoadout.wavesPerTarget)||1))
+      };
+      payload.raidWaveSummary=latestWaveAllocation
+        ? JSON.parse(JSON.stringify(latestWaveAllocation))
+        : null;
+    }
+    return payload;
   }
 
   function persistAttackTasks(){
@@ -242,6 +262,22 @@ const countryPresets=[
       return row;
     }).filter(Boolean);
     nextId=allRows.reduce((max,r)=>Math.max(max,r.id),0)+1;
+    if(!Array.isArray(payload)&&payload.raidWaveLoadout&&typeof payload.raidWaveLoadout==='object'){
+      attackWaveLoadout={
+        club:Math.max(0,Math.floor(Number(payload.raidWaveLoadout.club)||0)),
+        catapult:Math.max(0,Math.floor(Number(payload.raidWaveLoadout.catapult)||0)),
+        mainCatPerTarget:Math.max(0,Math.floor(Number(payload.raidWaveLoadout.mainCatPerTarget)||0)),
+        wavesPerTarget:Math.max(1,Math.floor(Number(payload.raidWaveLoadout.wavesPerTarget)||1))
+      };
+      if(legacyClubAvailable)legacyClubAvailable.value=String(attackWaveLoadout.club);
+      if(legacyCatAvailable)legacyCatAvailable.value=String(attackWaveLoadout.catapult);
+      if(legacyFakeWavesPerTarget)legacyFakeWavesPerTarget.value=String(attackWaveLoadout.wavesPerTarget);
+      if(legacyRealWavesPerTarget)legacyRealWavesPerTarget.value=String(attackWaveLoadout.wavesPerTarget);
+    }
+    if(!Array.isArray(payload)&&Object.prototype.hasOwnProperty.call(payload,'raidWaveSummary')){
+      latestWaveAllocation=payload.raidWaveSummary&&typeof payload.raidWaveSummary==='object'
+        ? payload.raidWaveSummary : null;
+    }
     if(render)renderRows();
     return true;
   }
