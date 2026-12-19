@@ -28,6 +28,17 @@ async function installRaidRoomSupabaseMock(page, role) {
         wavePlan: null
       }]
     }));
+    localStorage.setItem('travian_attack_wave_loadout_v1', JSON.stringify({
+      club: 777, catapult: 123, mainCatPerTarget: 9, wavesPerTarget: 6
+    }));
+    localStorage.setItem('travian_attack_wave_summary_v1', JSON.stringify({
+      fakeTargets: 1, realTargets: 0, fakeWavesPerTarget: 6, realWavesPerTarget: 6,
+      followWavesPerTarget: 0, followClubPerWave: 0, followCatPerWave: 0,
+      availableClub: 777, availableCat: 123, totalFakeWaves: 6, fakeClub: 114,
+      fakeCat: 6, totalRealFollowWaves: 0, followClub: 0, followCat: 0,
+      mainClub: 0, mainCat: 0, mainCatPerTarget: 9, mainCatRequired: 0,
+      shortClub: 0, shortCat: 0, enough: true, calculatedAt: Date.now()
+    }));
 
     const sampleTasks = {
       version: 1,
@@ -56,7 +67,11 @@ async function installRaidRoomSupabaseMock(page, role) {
       server_label: 'Asia 21 ×2',
       invite_code: roomRole === 'commander' ? 'ABCDEF123456' : null,
       role: roomRole,
-      task_payload: roomRole === 'member' ? sampleTasks : { version: 1, rows: [] },
+      task_payload: roomRole === 'member' ? {
+        ...sampleTasks,
+        raidWaveLoadout: { club: 333, catapult: 44, mainCatPerTarget: 7, wavesPerTarget: 8 },
+        raidWaveSummary: null
+      } : { version: 1, rows: [] },
       updated_at: new Date().toISOString(),
       member_count: roomRole === 'commander' ? 1 : 2,
     });
@@ -148,6 +163,10 @@ test('commander creates an isolated shared raid room and publishes the current t
 
   const personalSnapshot = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_attack_tasks_v1')));
   expect(personalSnapshot.rows[0].isTrue).toBe(true);
+  const privateWaveLoadout = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_attack_wave_loadout_v1')));
+  expect(privateWaveLoadout).toEqual({ club: 777, catapult: 123, mainCatPerTarget: 9, wavesPerTarget: 6 });
+  const privateWaveSummary = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_attack_wave_summary_v1')));
+  expect(privateWaveSummary.fakeTargets).toBe(1);
 
   const calls = await page.evaluate(() => window.__raidRoomFakeState.calls.map(call => call.name));
   expect(calls).toContain('create_travian_raid_room');
@@ -185,4 +204,6 @@ test('alliance member joins by invite code and sees the same task table in read-
   await expect(page.locator('#atkResult')).toContainText('Member Private Target');
   await expect(page.locator('#atkResult')).not.toContainText('Shared Target Alpha');
   await expect(page.locator('#attackTimerPage')).not.toHaveClass(/raid-room-readonly/);
+  await expect(page.locator('#attackWaveClubAvailable')).toHaveValue('777');
+  await expect(page.locator('#attackWaveCatapultAvailable')).toHaveValue('123');
 });
