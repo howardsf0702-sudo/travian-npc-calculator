@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 570) fail(`Expected version.json version 570, found ${version.version}`);
+  if (version.version !== 571) fail(`Expected version.json version 571, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '570.0.0') fail(`Expected package.json version 570.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V570');
+  if (packageMeta && packageMeta.version !== '571.0.0') fail(`Expected package.json version 571.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V571');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should identify V570 unified smart paste auto-detection');
   const html = read('index.html');
-  if (!html.includes('content="570"') || !html.includes('V570')) fail('index.html version markers are not consistently set to V570');
+  if (!html.includes('content="571"') || !html.includes('V571')) fail('index.html version markers are not consistently set to V571');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=568-training-queue-row-exclusion') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') ||
@@ -152,7 +152,7 @@ function checkVersion() {
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
   if (!html.includes('js/27-training-village-import.js?v=570-unified-smart-paste') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=570-hide-queue-details')) {
+      !html.includes('js/28-training-queue-optimizer.js?v=571-standard-cavalry-times')) {
     fail('Training importer and queue optimizer script cache-busters must match the unified importer and optimizer UI revisions');
   } else pass('Unified training importer and queue optimizer UI cache-busters match their current revisions');
   const trainingImporter = read('js/27-training-village-import.js');
@@ -179,7 +179,7 @@ function checkVersion() {
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V565; calculator remains on V560');
   } else pass('Unified training core cache-buster matches V565; training calculator cache-buster matches V569');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V570)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V571)');
 }
 
 function checkJavaScript() {
@@ -1329,9 +1329,9 @@ function checkTrainingQueueOptimizer() {
     };
     const candidates = [
       { key: 'club2', name: '大棍棒兵', tribe: 'germanic', category: 'greatInfantry', time: 45, costs: {w:285,c:225,i:120,g:120} },
-      { key: 'knight2', name: '大條頓騎士', tribe: 'germanic', category: 'greatCavalry', time: 166, costs: {w:1350,c:1545,i:1440,g:240} },
+      { key: 'knight2', name: '大條頓騎士', tribe: 'germanic', category: 'greatCavalry', time: 184, costs: {w:1350,c:1545,i:1440,g:240} },
       { key: 'club1', name: '棍棒兵', tribe: 'germanic', category: 'infantry', time: 45, costs: {w:95,c:75,i:40,g:40} },
-      { key: 'knight1', name: '條頓騎士', tribe: 'germanic', category: 'cavalry', time: 166, costs: {w:450,c:515,i:480,g:80} },
+      { key: 'knight1', name: '條頓騎士', tribe: 'germanic', category: 'cavalry', time: 184, costs: {w:450,c:515,i:480,g:80} },
       { key: 'ram', name: '衝撞車', tribe: 'germanic', category: 'siege', time: 261, costs: {w:1000,c:300,i:350,g:70} }
     ];
     const baselineSettings = {
@@ -1364,16 +1364,27 @@ function checkTrainingQueueOptimizer() {
     } else pass('Manual phone stock values override parsed resources in the queue optimizer');
     Object.values(stockInputIds).forEach(id => { elements.get(id).dataset.ttManualOverride = 'false'; });
 
+    const unitCore = read('js/11-toolkit-core.js');
+    const standardKnight1 = unitCore.match(/\\{k:"knight1"[^}]*t:(\\d+)/);
+    const standardKnight2 = unitCore.match(/\\{k:"knight2"[^}]*t:(\\d+)/);
+    if (Number(standardKnight1?.[1]) !== 184 || Number(standardKnight2?.[1]) !== 184) {
+      fail('Germanic Knight and Great Knight must use the no-helmet level-20 x2 standard of 184 seconds (03:04)');
+    } else pass('Germanic Knight and Great Knight use the no-helmet standard training time of 184 seconds (03:04)');
+
     const timeAtSettings = context.__ttTrainingTimeAtSettings;
     if (typeof timeAtSettings !== 'function') fail('Training optimizer should expose the deterministic building-level time conversion helper');
     else {
       const level19 = timeAtSettings(45, 19, 2);
       const level20X3 = timeAtSettings(45, 20, 3);
       const level1 = timeAtSettings(45, 1, 2);
+      const standardCavalry20X2 = timeAtSettings(184, 20, 2);
+      const standardCavalry20X3 = timeAtSettings(184, 20, 3);
       if (Math.abs(level19 - 50) > 1e-9 || Math.abs(level20X3 - 30) > 1e-9 ||
-          Math.abs(level1 - 45 * Math.pow(0.9, -19)) > 1e-8) {
-        fail('Training time conversion must apply 0.9 per building level and divide by world speed');
-      } else pass('Training seconds correctly scale by building level (10% multiplicative) and world speed');
+          Math.abs(level1 - 45 * Math.pow(0.9, -19)) > 1e-8 ||
+          Math.abs(standardCavalry20X2 - 184) > 1e-9 ||
+          Math.abs(standardCavalry20X3 - (184 * 2 / 3)) > 1e-9) {
+        fail('Training times must retain the 184-second no-helmet level-20 x2 cavalry standard while scaling only by building level and world speed');
+      } else pass('Training times use the 184-second no-helmet cavalry standard; only building level and world speed affect estimates');
     }
 
     const nonuniformSettings = {
@@ -1383,9 +1394,9 @@ function checkTrainingQueueOptimizer() {
     const levelPlan = build(sampleSnapshot, candidates, nonuniformSettings);
     const expectedLineTimes = {
       greatBarracks: 45 * Math.pow(0.9, -1) * 2 / 3,
-      greatStable: 166 * Math.pow(0.9, -2) * 2 / 3,
+      greatStable: 184 * Math.pow(0.9, -2) * 2 / 3,
       barracks: 45 * Math.pow(0.9, -3) * 2 / 3,
-      stable: 166 * Math.pow(0.9, -4) * 2 / 3,
+      stable: 184 * Math.pow(0.9, -4) * 2 / 3,
       workshop: 261 * Math.pow(0.9, -5) * 2 / 3
     };
     const lineTimesCorrect = levelPlan.ok && Object.entries(expectedLineTimes).every(([id, expected]) => {
@@ -1413,7 +1424,7 @@ function checkTrainingQueueOptimizer() {
 
     const greatBarracks = plan.lines.find(line => line.id === 'greatBarracks');
     const greatStable = plan.lines.find(line => line.id === 'greatStable');
-    if (greatBarracks?.candidate?.time !== 45 || greatStable?.candidate?.time !== 166) {
+    if (greatBarracks?.candidate?.time !== 45 || greatStable?.candidate?.time !== 184) {
       fail('Great-building variants should use the NPC per-unit seconds directly, without multiplying them again');
     } else pass('Great Barracks and Great Stable use the NPC large-unit seconds without double multiplication');
 
@@ -1472,7 +1483,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V565 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V571 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
