@@ -225,6 +225,12 @@ test('imports a complete Travian player profile into the redesigned enemy monito
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(cardBackground).toContain('59, 44, 34');
   expect(metricBackground).toContain('45, 33, 25');
+  const semanticTextColors = await page.evaluate(() => ({
+    playerCard: getComputedStyle(document.querySelector('#enemyList .enemy-player-card')).color,
+    villageCell: getComputedStyle(document.querySelector('#enemyList .enemy-village-row td')).color
+  }));
+  expect(semanticTextColors.playerCard).toBe('rgb(244, 236, 226)');
+  expect(semanticTextColors.villageCell).toBe('rgb(244, 236, 226)');
 
   const warmCanvas = await page.evaluate(() => {
     const htmlStyle = getComputedStyle(document.documentElement);
