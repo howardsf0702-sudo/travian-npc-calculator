@@ -108,3 +108,95 @@ test('mobile attack planner accepts a pasted target and supports deleting one ta
   expect(targetBounds.left).toBeGreaterThanOrEqual(-1);
   expect(targetBounds.right).toBeLessThanOrEqual(391);
 });
+
+test('mobile Player Dossier and Enemy Monitor parse profile data without clipping their main panels', async ({ page, context }) => {
+  await openMobileToolkit(page, context, 390);
+
+  await page.locator('.tool-tab[data-page="playerProfilePage"]').click();
+  await expect(page.locator('#playerProfilePage')).toBeVisible();
+  const playerProfile = [
+    'Privacy settings','10','2,015','595','320,000','10,430','7,046','5,173',
+    '560,000','231,409','3,064','切換為代管的頭像','英雄',
+    '伺服器標準時間： 2:27:13 (UTC)','聯盟旗幟','Untouchable',
+    '連結列表','大地圖','文化點數','TROOP','TK Heaven','肥區','肥區2',
+    '肥區3','NT WW','WAR WW','BETONS 1','BETONS 2','BETONS 3',
+    'Samart','Giiselle','hello_welcOme','Achilles','TeddyKnight',
+    'Paulaner','Magnum Opus','Krit','otk','Smackdown','Boreas','lupin',
+    'Riskman21','Taduzas','Minny','LXG','beerlover','Leeladet','Artos',
+    '概要','個人資料','HowardSN','詳細資料：',
+    '種族： 日耳曼人','公會： NT','村莊： 22','性别： 無特定',
+    '遊戲天數： 78','排名與等級','人口 55 12607 人口',
+    '攻擊者 3 427748 點數','防禦者 307 920 點數',
+    '英雄等級 161 655676 經驗','個人資料','身體','Howard & Showting',
+    'One strikes from the shadows. The other stands when everyone else retreats.',
+    'medalmedal','村莊名字： 綠州 坐標',
+    'Lumentum','(老廚子的食譜 VII)','1136','(−58|82)',
+    'Sivers','1099','(−59|83)','Nvidia','(主村)','997','(−59|82)'
+  ].join('\\n');
+  await page.locator('#ppRawPaste').fill(playerProfile);
+  await page.locator('#ppParseBtn').click();
+  await expect(page.locator('#ppHeroName')).toHaveText('⚔️ HowardSN');
+  await expect(page.locator('#ppVillageRows')).toContainText('Lumentum');
+  await expect(page.locator('#ppVillageRows')).toContainText('Nvidia');
+
+  await page.locator('.tool-tab[data-page="enemyPage"]').click();
+  await expect(page.locator('#enemyPage')).toBeVisible();
+  const enemyProfile = [
+    'BETONS','詳細資料：','種族： 日耳曼人','公會： WarZ','村莊： 18',
+    '遊戲天數： 78','排名與等級','人口 64 12202 人口',
+    '攻擊者 39 69224 點數','防禦者 176 8154 點數','英雄等級 107 288973 經驗',
+    '村莊名字： 綠州 坐標',
+    '01. BETONS','1128 (26|21)','03. GalPo100','878 (12|24)',
+    '02. Fufobija','(主村)','836 (11|24)','Edited By NT','812 (−51|51)',
+    '11. PAKALIKAI','695 (9|24)','05. kyoku','668 (13|24)',
+    '04. Pajausk','650 (13|25)','08. Hunger','650 (11|25)',
+    '07. Jarek','637 (11|23)','10. Taduzas','635 (10|24)',
+    '12. Chiepa','627 (9|25)','09. Spakains','626 (10|24)',
+    '14. Moet&Chandon','612 (8|23)','16 PASTOGRAM','580 (7|21)',
+    '13. lietuva.ltu','579 (8|24)','06. RED','564 (20|17)',
+    '15. mantelio','391 (8|21)','Teemu Pukki',
+    '(大教頭的自創秘典) 317 (62|61)'
+  ].join('\\n');
+  await page.locator('#enemyPaste').fill(enemyProfile);
+  await page.locator('#enemyParse').click();
+  await expect(page.locator('#enemyPaste')).toHaveValue('');
+  const card = page.locator('#enemyList .enemy-player-card');
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('BETONS');
+  await expect(card.locator('.enemy-village-row')).toHaveCount(18);
+
+  const bounds = await page.locator('#ppRawPaste, #ppParseBtn, #enemyPaste, #enemyParse, #enemyList .enemy-player-card').evaluateAll(elements =>
+    elements.map(element => {
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, width: rect.width };
+    })
+  );
+  for (const rect of bounds) {
+    expect(rect.left).toBeGreaterThanOrEqual(-1);
+    expect(rect.right).toBeLessThanOrEqual(391);
+    expect(rect.width).toBeGreaterThan(0);
+  }
+});
+
+test('mobile critical input controls fit a compact 320px viewport', async ({ page, context }) => {
+  await openMobileToolkit(page, context, 320);
+  await page.locator('.tool-tab[data-page="npcPage"]').click();
+  const trainingBounds = await page.locator('#trainVillagePaste, #trainStockCalculate').evaluateAll(elements =>
+    elements.map(element => {
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left, right: rect.right };
+    })
+  );
+  for (const rect of trainingBounds) {
+    expect(rect.left).toBeGreaterThanOrEqual(-1);
+    expect(rect.right).toBeLessThanOrEqual(321);
+  }
+
+  await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
+  const targetBounds = await page.locator('#atkTargetPaste').evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { left: rect.left, right: rect.right };
+  });
+  expect(targetBounds.left).toBeGreaterThanOrEqual(-1);
+  expect(targetBounds.right).toBeLessThanOrEqual(321);
+});
