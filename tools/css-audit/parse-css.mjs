@@ -57,6 +57,11 @@ export async function parseProjectCss() {
   const responsiveSelectorOccurrences = new Map();
   const responsiveHexOccurrences = new Map();
   const responsiveExactDeclarationOccurrences = new Map();
+  const featureSelectorOccurrences = new Map();
+  const featureHexOccurrences = new Map();
+  const featureExactDeclarationOccurrences = new Map();
+  const featureDeclarationContexts = new Map();
+  let featureDeclarationOrder = 0;
   let sourceOrder = 0;
   let importantCount = 0;
   for (const [fileOrder, relativeFile] of cssFiles.entries()) {
@@ -70,6 +75,51 @@ export async function parseProjectCss() {
       continue;
     }
     importantCount += countImportantDeclarations(ast);
+    if (relativeFile === 'css/40-latest-feature-overrides.css') {
+      ast.walkRules((rule) => {
+        const selector = rule.selector.replace(/\\s+/g, ' ').replace(/\\s*,\\s*/g, ', ').trim();
+        const atRules = atRuleContextFor(rule);
+        const key = JSON.stringify([selector, atRules]);
+        if (!featureSelectorOccurrences.has(key)) featureSelectorOccurrences.set(key, []);
+        featureSelectorOccurrences.get(key).push({
+          file: relativeFile,
+          line: rule.source?.start?.line ?? null,
+          selector,
+          atRules,
+          properties: [...new Set((rule.nodes || []).filter((node) => node.type === 'decl').map((node) => node.prop))],
+        });
+      });
+      ast.walkDecls((decl) => {
+        const context = contextFor(decl);
+        const key = JSON.stringify([context.selector, context.atRules, context.layers]);
+        const occurrence = {
+          file: relativeFile,
+          line: decl.source?.start?.line ?? null,
+          selector: context.selector,
+          property: decl.prop,
+          value: decl.value,
+          important: decl.important,
+          atRules: context.atRules,
+          layers: context.layers,
+          sourceOrder: featureDeclarationOrder++,
+        };
+        if (!featureDeclarationContexts.has(key)) featureDeclarationContexts.set(key, []);
+        featureDeclarationContexts.get(key).push(occurrence);
+        const exactKey = JSON.stringify([context.selector, decl.prop, decl.value, decl.important, context.atRules, context.layers]);
+        if (!featureExactDeclarationOccurrences.has(exactKey)) featureExactDeclarationOccurrences.set(exactKey, []);
+        featureExactDeclarationOccurrences.get(exactKey).push(occurrence);
+        for (const match of decl.value.matchAll(/#[0-9a-fA-F]{3,8}\\b/g)) {
+          const color = match[0].toLowerCase();
+          if (!featureHexOccurrences.has(color)) featureHexOccurrences.set(color, []);
+          featureHexOccurrences.get(color).push({
+            file: relativeFile,
+            line: decl.source?.start?.line ?? null,
+            selector: context.selector,
+            property: decl.prop,
+          });
+        }
+      });
+    }
     if (relativeFile === 'css/30-responsive-and-surface-overrides.css') {
       ast.walkRules((rule) => {
         const selector = rule.selector.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ').trim();
@@ -139,12 +189,47 @@ export async function parseProjectCss() {
   const responsiveExactDuplicateDeclarationGroups = [...responsiveExactDeclarationOccurrences.entries()]
     .filter(([, occurrences]) => occurrences.length > 1)
     .map(([fingerprint, occurrences]) => ({ fingerprint: JSON.parse(fingerprint), occurrences }));
+  const featureSelectorRepeatGroups = [...featureSelectorOccurrences.entries()]
+    .filter(([, occurrences]) => occurrences.length > 1)
+    .map(([fingerprint, occurrences]) => ({ fingerprint: JSON.parse(fingerprint), occurrences }));
+  const featureExactDuplicateDeclarationGroups = [...featureExactDeclarationOccurrences.entries()]
+    .filter(([, occurrences]) => occurrences.length > 1)
+    .map(([fingerprint, occurrences]) => ({ fingerprint: JSON.parse(fingerprint), occurrences }));
+  const featureRepeatedHexColorGroups = [...featureHexOccurrences.entries()]
+    .filter(([, occurrences]) => occurrences.length > 1)
+    .map(([color, occurrences]) => ({ color, count: occurrences.length, occurrences }))
+    .sort((a, b) => b.count - a.count || a.color.localeCompare(b.color));
+  const featureShadowedDeclarationCandidates = [];
+  for (const [contextKey, occurrences] of featureDeclarationContexts.entries()) {
+    const ordered = [...occurrences].sort((a, b) => a.sourceOrder - b.sourceOrder);
+    for (let index = 0; index < ordered.length; index += 1) {
+      const earlier = ordered[index];
+      const later = ordered.slice(index + 1).find((candidate) =>
+        candidate.property === earlier.property && (candidate.important || !earlier.important));
+      if (later) {
+        featureShadowedDeclarationCandidates.push({
+          selector: earlier.selector,
+          atRules: earlier.atRules,
+          property: earlier.property,
+          earlier: { file: earlier.file, line: earlier.line, value: earlier.value, important: earlier.important },
+          later: { file: later.file, line: later.line, value: later.value, important: later.important },
+          sameValue: earlier.value === later.value,
+        });
+      }
+    }
+  }
   return {
     files,
     responsiveSurfaceAudit: {
       selectorRepeatGroups: responsiveSelectorRepeatGroups,
       exactDuplicateDeclarationGroups: responsiveExactDuplicateDeclarationGroups,
       repeatedHexColorGroups: responsiveRepeatedHexColorGroups,
+    },
+    featureOverrideAudit: {
+      selectorRepeatGroups: featureSelectorRepeatGroups,
+      exactDuplicateDeclarationGroups: featureExactDuplicateDeclarationGroups,
+      repeatedHexColorGroups: featureRepeatedHexColorGroups,
+      shadowedDeclarationCandidates: featureShadowedDeclarationCandidates,
     },
     declarationCount: declarations.length,
     importantCount,
@@ -165,6 +250,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`CSS 30 repeated selector groups (same selector + at-rule context): ${report.responsiveSurfaceAudit.selectorRepeatGroups.length}`);
     console.log(`CSS 30 repeated HEX color values (report only): ${report.responsiveSurfaceAudit.repeatedHexColorGroups.length}`);
     console.log(`CSS 30 exact duplicate declaration groups: ${report.responsiveSurfaceAudit.exactDuplicateDeclarationGroups.length}`);
+    console.log(`CSS 40 repeated selector groups (same selector + at-rule context): ${report.featureOverrideAudit.selectorRepeatGroups.length}`);
+    console.log(`CSS 40 repeated HEX color values (report only): ${report.featureOverrideAudit.repeatedHexColorGroups.length}`);
+    console.log(`CSS 40 exact duplicate declaration groups: ${report.featureOverrideAudit.exactDuplicateDeclarationGroups.length}`);
+    console.log(`CSS 40 shadowed declaration candidates (same selector/context, winning importance): ${report.featureOverrideAudit.shadowedDeclarationCandidates.length}`);
     if (report.syntaxErrors.length) {
       console.error(JSON.stringify(report.syntaxErrors, null, 2));
       process.exitCode = 1;
