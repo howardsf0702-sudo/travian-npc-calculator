@@ -1,6 +1,6 @@
 # CSS Architecture Audit
 
-盤點日期：2026-12-19（V589 主線／V590 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
+盤點日期：2026-12-19（V591 主線／V592 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
 
 ## 現行樣式載入順序
 
@@ -12,7 +12,7 @@
 4. `css/30-responsive-and-surface-overrides.css` — 多功能頁、響應式與表面覆寫。
 5. `css/40-latest-feature-overrides.css` — 後續特定回歸／元件覆寫。
 6. `css/50-theme-tokens.css` — Punch 語意色及舊變數相容映射。
-7. `css/60-punch-theme-system.css?v=588` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
+7. `css/60-punch-theme-system.css?v=592` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
 
 CSS 量級（目前 UTF-8 原始內容 byte 數）：00 123,528；10 52,854；20 33,869；30 269,339；40 135,602；50 41,974；60 269,581；合計 926,747 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` AST 計數合計 6,626；V590 正式 QA 的散落 HEX 命中為 2,789（不含 50-theme-tokens.css）；!important AST 計數為 6,619。
 
@@ -81,3 +81,12 @@ CSS 量級（目前 UTF-8 原始內容 byte 數）：00 123,528；10 52,854；20
 - 未做完整 HTML class/id 與 CSS selector 的解析器級交叉比對；文字搜尋不能證明某 selector 未使用。
 - 遠端或使用者環境注入的元素／樣式、Travian 實際頁面和瀏覽器原生下拉選單外觀未確認。
 - 任何疑似舊色、舊 class、孤立宣告或未找到靜態 DOM 的動態 selector，均須先由瀏覽器 DOM／使用情境確認，不列為可刪除項目。
+
+
+### V592 responsive cascade cleanup and training preview declutter
+
+- 範圍：`css/30-responsive-and-surface-overrides.css`；擴充 PostCSS audit，列出同一 selector／at-rule context 的後續遮蔽宣告候選，不把不同值或不同 media context 當成可刪項目。
+- 移除 35 個可證明後段仍以相同 selector、相同 at-rule context、相同 property/value 覆蓋的宣告；其中 2 個為 `!important`、7 個為 HEX literal。保留後段贏得 cascade 的宣告、其餘不同值的歷史樣式，以及所有斷點差異。
+- Punch UI 新增隱藏訓練智慧貼上預覽的原始村莊摘要、資源卡、六欄訓練倒數、全部村莊表格與附註；不移除解析資料或狀態，並保留村莊選擇器與五條生產線實際計算建議。
+- V592 預估 CSS QA：`!important` AST 6,617（V590 6,618，移除 2 個、隱藏規則新增 1 個）；散落 HEX 2,782（V590 2,789，減少 7 個）；中央 token HEX 維持 369。最終以 CI 為準。
+- 不更動 Punch 色票、既有 breakpoint、selector specificity 或資料計算；QA 與 Playwright 覆蓋隱藏區域與保留的排程功能。
