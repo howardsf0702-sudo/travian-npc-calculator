@@ -408,14 +408,14 @@ else planningTasks.push(item);
 resetTaskForm();renderPlanner();status(existing?'任務已更新。':'已新增任務／波次。');
 });
 $('opsCancelTaskEdit')?.addEventListener('click',resetTaskForm);
-$('opsTaskList')?.addEventListener('click',e=>{
+$('opsTasksList')?.addEventListener('click',e=>{
 const card=e.target.closest('[data-task-card]');if(!card)return;
 const edit=e.target.closest('[data-edit-task]');if(edit){editTask(edit.dataset.editTask);return}
 const removeTask=e.target.closest('[data-remove-task]');if(removeTask){if(!confirm('刪除此任務及其所有村莊安排？'))return;planningTasks=planningTasks.filter(t=>t.id!==removeTask.dataset.removeTask);renderPlanner();return}
 const add=e.target.closest('[data-add-assignment]');if(add){addTaskAssignment(add.dataset.addAssignment,card);return}
 const remove=e.target.closest('[data-remove-assignment]');if(remove){const t=planningTasks.find(x=>x.id===remove.dataset.taskId);if(t)t.assignments=(t.assignments||[]).filter(a=>a.id!==remove.dataset.removeAssignment);renderPlanner()}
 });
-$('opsTaskList')?.addEventListener('change',e=>{
+$('opsTasksList')?.addEventListener('change',e=>{
 const sourceSelect=e.target.closest('[data-add-source]');
 if(sourceSelect){
 const raw=sourceSelect.value,split=raw.indexOf('::');
