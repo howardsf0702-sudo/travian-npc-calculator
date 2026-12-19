@@ -1,6 +1,6 @@
 # CSS Architecture Audit
 
-盤點日期：2026-12-19（V588 主線／V589 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
+盤點日期：2026-12-19（V589 主線／V590 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
 
 ## 現行樣式載入順序
 
@@ -14,7 +14,7 @@
 6. `css/50-theme-tokens.css` — Punch 語意色及舊變數相容映射。
 7. `css/60-punch-theme-system.css?v=588` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
 
-CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 267,785；40 138,372；50 40,778；60 211,254；合計 868,012 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` AST 計數合計 6,626；V588 正式 QA 的散落 HEX 命中為 2,794（不含 50-theme-tokens.css）；!important AST 計數為 6,626。
+CSS 量級（目前 UTF-8 原始內容 byte 數）：00 123,528；10 52,854；20 33,869；30 269,339；40 135,602；50 41,974；60 269,581；合計 926,747 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` AST 計數合計 6,626；V590 正式 QA 的散落 HEX 命中為 2,789（不含 50-theme-tokens.css）；!important AST 計數為 6,619。
 
 ### V587 債務量測更新
 
@@ -38,6 +38,15 @@ CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 
 - 重複 selector 只列為盤點資料；舊主題、後載入覆寫、媒體查詢與高 specificity 規則不能只憑 selector 相同就合併。
 - 重複 HEX 亦只列候選；相同色值可能分別代表頁面底色、卡片層次、表格斑馬列或舊主題殘留。本批不建立新色彩 token、不改解析色值、不移動 selector、不改 specificity／media query／載入順序。
 - `!important` 與散落 HEX 基準維持 V588 的 6,626／2,794；預算上限仍為 6,627／2,833。
+
+
+### V590 latest-feature overrides audit
+
+- 範圍：`css/40-latest-feature-overrides.css`；PostCSS 稽核新增重複 selector、完全重複宣告、重複 HEX 與同 selector／at-rule context 中較早且被後續同等或更高 `!important` 優先級完整取代的宣告清單。
+- 清除 40 個可證明被後續同 selector、同 at-rule context 宣告取代的屬性，其中 8 個為 `!important`、5 個為 HEX literal；包含過期桌面 `.wrap` 寬度、綠洲比較卡前代樣式，以及攻擊波次動作列／假波次數量欄位的舊屬性。保留舊單位圖背景 URL 作為 fallback，不移除仍可能被超過三個方案項目使用的來源。
+- `40-latest-feature-overrides.css` 的 9 組重複 selector、45 組重複 HEX 仍作為盤點資料；完全重複宣告與符合保守條件的 shadowed declaration 候選均為 0。重複色值可能分屬不同元件或語意，不機械抽成共用 Token.
+- 本批不更動 selector、specificity、media query、載入順序或 Punch 顏色；移除的 8 個 `!important` 均屬已被後續宣告完整取代的舊覆寫；桌面 `.wrap` 最終仍由後載入的 1180px 規則擁有。QA 與 Playwright 會確認該計算樣式。
+- `!important` 降至 6,618（較 V589 減少 8 個）；散落 HEX 降至 2,789（減少 5 個已由舊覆寫淘汰的色碼 literal）；預算上限維持 6,627／2,833.
 
 ## 目前 Punch 主題實作
 
