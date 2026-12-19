@@ -25,6 +25,10 @@
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   })[ch]);
   const roomRows=payload=>Array.isArray(payload?.rows)?payload.rows:[];
+  const snapshotFingerprint=payload=>JSON.stringify({
+    version:Number(payload?.version)||1,
+    rows:roomRows(payload)
+  });
   const rpcObject=data=>Array.isArray(data)?(data[0]||{}):(data||{});
   const isCommander=()=>!!activeRoom&&activeRoom.role==='commander';
   const isReadOnly=()=>!!activeRoom&&isSharedView&&!isCommander();
@@ -141,7 +145,7 @@
     try{
       const ok=window.__travianApplyRaidRoomTasks(room.task_payload||{version:1,rows:[]});
       if(!ok)throw new Error('共用任務資料格式不正確。');
-      lastSnapshotJson=JSON.stringify(room.task_payload||{version:1,rows:[]});
+      lastSnapshotJson=snapshotFingerprint(room.task_payload||{version:1,rows:[]});
       pendingSave=false;
       setSharedViewClass();
       return true;
@@ -184,8 +188,8 @@
         persistRoomPreference();
         if(!quiet)setStatus('此帳號已不在原突襲室內，已切回個人任務。',true);
       }else if(activeRoom&&isSharedView){
-        const freshJson=JSON.stringify(fresh.task_payload||{version:1,rows:[]});
-        const oldJson=JSON.stringify(activeRoom.task_payload||{version:1,rows:[]});
+        const freshJson=snapshotFingerprint(fresh.task_payload||{version:1,rows:[]});
+        const oldJson=snapshotFingerprint(activeRoom.task_payload||{version:1,rows:[]});
         activeRoom=fresh;
         if(freshJson!==oldJson&&freshJson!==lastSnapshotJson&&!pendingSave){
           applyRoomSnapshot(fresh);
@@ -245,7 +249,7 @@
   async function saveRoomSnapshot(payload){
     if(!activeRoom||!isSharedView||!isCommander()||applyingRemote||!client)return;
     const roomId=activeRoom.id;
-    const json=JSON.stringify(payload||{version:1,rows:[]});
+    const json=snapshotFingerprint(payload||{version:1,rows:[]});
     if(json===lastSnapshotJson)return;
     pendingSave=true;
     clearTimeout(saveTimer);
@@ -307,7 +311,7 @@
       if(saveError)throw saveError;
       const saved=rpcObject(saveData);
       activeRoom.updated_at=String(saved.updated_at||new Date().toISOString());
-      lastSnapshotJson=JSON.stringify(snapshot);
+      lastSnapshotJson=snapshotFingerprint(snapshot);
       setStatus('✓ 已建立突襲室「'+room.room_name+'」，目前 '+roomRows(snapshot).length+' 筆任務已發布。邀請盟友使用 12 位代碼加入。');
       await fetchRooms({quiet:true});
     }catch(e){
