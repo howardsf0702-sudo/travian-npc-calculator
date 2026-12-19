@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "576.0.0",
-  "description": "Travian Toolkit V576: exclude enemy village tables from legacy green zebra rows",
+  "version": "577.0.0",
+  "description": "Travian Toolkit V577: synchronize homepage version badge with build metadata",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
