@@ -68,7 +68,7 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
     'data/oasis-battle-reports-v287.js', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
@@ -131,8 +131,9 @@ function checkVersion() {
     operationsClient.includes('data-village="rams"') &&
     operationsClient.includes('data-village="catapults"') &&
     operationsClient.includes('attackTroops') &&
-    operationsClient.includes("['none','large','small_unique','unspecified']") === false &&
-    operationsClient.includes("['none','large','small_unique"]);
+    operationsClient.includes("['none','無神器靴']") &&
+    operationsClient.includes("['large','大型神器靴 ×1.5']") &&
+    operationsClient.includes("['small_unique','小型／唯一神器靴 ×2']");
   const operationsSecureSchema = [
     'create table if not exists public.travian_operations',
     'create table if not exists public.travian_operation_participants',
