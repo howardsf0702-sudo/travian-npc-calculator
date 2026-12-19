@@ -242,10 +242,14 @@ test('Commander can assign village roles to waves and publish private estimated 
   await expect(page.locator('#opsTasksList')).toContainText('衝撞車');
 
   await page.locator('#opsPublishPlanning').click();
-  await expect.poll(async () => page.evaluate(() => ({
+  await page.waitForTimeout(250);
+  const saveDiagnostics = await page.evaluate(() => ({
     saved: Boolean(window.__opsPlanningSave),
-    status: document.querySelector('#opsStatus')?.textContent || ''
-  })), { timeout: 8000 }).toMatchObject({ saved: true });
+    status: document.querySelector('#opsStatus')?.textContent || '',
+    buttonDisabled: Boolean(document.querySelector('#opsPublishPlanning')?.disabled),
+    taskCount: document.querySelectorAll('#opsTasksList .ops-task-card').length
+  }));
+  expect(saveDiagnostics.saved, JSON.stringify(saveDiagnostics)).toBe(true);
   const saved = await page.evaluate(() => window.__opsPlanningSave);
   expect(saved.p_planning_payload.tasks).toHaveLength(1);
   expect(saved.p_planning_payload.tasks[0].assignments[0]).toMatchObject({
