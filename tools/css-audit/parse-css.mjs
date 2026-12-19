@@ -17,6 +17,14 @@ export const cssFiles = [
   'css/60-punch-theme-system.css',
 ];
 
+function atRuleContextFor(node) {
+  const atRules = [];
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (parent.type === 'atrule') atRules.unshift({ name: parent.name, params: parent.params });
+  }
+  return atRules;
+}
+
 function contextFor(node) {
   const atRules = [];
   for (let parent = node.parent; parent; parent = parent.parent) {
@@ -46,6 +54,8 @@ export async function parseProjectCss() {
   const declarations = [];
   const files = [];
   const syntaxErrors = [];
+  const responsiveSelectorOccurrences = new Map();
+  const responsiveHexOccurrences = new Map();
   let sourceOrder = 0;
   let importantCount = 0;
   for (const [fileOrder, relativeFile] of cssFiles.entries()) {
@@ -59,6 +69,34 @@ export async function parseProjectCss() {
       continue;
     }
     importantCount += countImportantDeclarations(ast);
+    if (relativeFile === 'css/30-responsive-and-surface-overrides.css') {
+      ast.walkRules((rule) => {
+        const selector = rule.selector.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ').trim();
+        const atRules = atRuleContextFor(rule);
+        const key = JSON.stringify([selector, atRules]);
+        if (!responsiveSelectorOccurrences.has(key)) responsiveSelectorOccurrences.set(key, []);
+        responsiveSelectorOccurrences.get(key).push({
+          file: relativeFile,
+          line: rule.source?.start?.line ?? null,
+          selector,
+          atRules,
+          properties: [...new Set((rule.nodes || []).filter((node) => node.type === 'decl').map((node) => node.prop))],
+        });
+      });
+      ast.walkDecls((decl) => {
+        const context = contextFor(decl);
+        for (const match of decl.value.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
+          const color = match[0].toLowerCase();
+          if (!responsiveHexOccurrences.has(color)) responsiveHexOccurrences.set(color, []);
+          responsiveHexOccurrences.get(color).push({
+            file: relativeFile,
+            line: decl.source?.start?.line ?? null,
+            selector: context.selector,
+            property: decl.prop,
+          });
+        }
+      });
+    }
     let fileDeclarationCount = 0;
     ast.walkDecls((decl) => {
       sourceOrder += 1;
@@ -90,8 +128,22 @@ export async function parseProjectCss() {
   const duplicateGroups = [...duplicateMap.entries()]
     .filter(([, occurrences]) => occurrences.length > 1)
     .map(([fingerprint, occurrences]) => ({ fingerprint: JSON.parse(fingerprint), occurrences }));
+  const responsiveSelectorRepeatGroups = [...responsiveSelectorOccurrences.entries()]
+    .filter(([, occurrences]) => occurrences.length > 1)
+    .map(([fingerprint, occurrences]) => ({ fingerprint: JSON.parse(fingerprint), occurrences }));
+  const responsiveRepeatedHexColorGroups = [...responsiveHexOccurrences.entries()]
+    .filter(([, occurrences]) => occurrences.length > 1)
+    .map(([color, occurrences]) => ({ color, count: occurrences.length, occurrences }))
+    .sort((a, b) => b.count - a.count || a.color.localeCompare(b.color));
+  const responsiveExactDuplicateDeclarationGroups = duplicateGroups.filter((group) =>
+    group.occurrences.length > 1 && group.occurrences.every((occurrence) => occurrence.file === 'css/30-responsive-and-surface-overrides.css'));
   return {
     files,
+    responsiveSurfaceAudit: {
+      selectorRepeatGroups: responsiveSelectorRepeatGroups,
+      exactDuplicateDeclarationGroups: responsiveExactDuplicateDeclarationGroups,
+      repeatedHexColorGroups: responsiveRepeatedHexColorGroups,
+    },
     declarationCount: declarations.length,
     importantCount,
     duplicateGroups,
@@ -108,6 +160,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`Parsed ${report.files.length}/${cssFiles.length} CSS files`);
     console.log(`Declarations: ${report.declarationCount}; !important: ${report.importantCount}`);
     console.log(`Exact duplicate declaration groups (report only): ${report.duplicateGroups.length}`);
+    console.log(`CSS 30 repeated selector groups (same selector + at-rule context): ${report.responsiveSurfaceAudit.selectorRepeatGroups.length}`);
+    console.log(`CSS 30 repeated HEX color values (report only): ${report.responsiveSurfaceAudit.repeatedHexColorGroups.length}`);
+    console.log(`CSS 30 exact duplicate declaration groups: ${report.responsiveSurfaceAudit.exactDuplicateDeclarationGroups.length}`);
     if (report.syntaxErrors.length) {
       console.error(JSON.stringify(report.syntaxErrors, null, 2));
       process.exitCode = 1;
