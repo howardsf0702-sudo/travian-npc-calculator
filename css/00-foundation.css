@@ -2214,7 +2214,7 @@ html body:not(.light-mode){
   background:var(--tt-raw-color-17191c)!important;color:var(--ui-text)!important;
 }
 html body:not(.light-mode) .wrap,
-html body:not(.light-mode) .tool-page:not(#enemyPage),
+html body:not(.light-mode) .tool-page:not(#enemyPage):not(:where(#allianceOpsPage)),
 html body:not(.light-mode) #oasisPage{background:transparent!important;color:var(--ui-text)!important}
 html body:not(.light-mode) .card,
 html body:not(.light-mode) .oasis-card,
