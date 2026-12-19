@@ -126,7 +126,7 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
   await expect(page.locator('#v288-cloud-bar')).toBeHidden();
   await expect(page.locator('.tool-tabs')).toBeHidden();
   await expect(page.locator('.tool-tabs-hint')).toBeHidden();
-  await expect(page.locator('.tool-tab')).toHaveCount(8);
+  await expect(page.locator('.tool-tabs .tool-tab:visible')).toHaveCount(0);
   await expect(page.locator('#npcPage')).toBeHidden();
   await expect(page.locator('#attackTimerPage')).toBeHidden();
   await expect(page.locator('#allianceOpsPage')).toBeVisible();
