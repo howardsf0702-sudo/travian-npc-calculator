@@ -11,12 +11,12 @@
     { id: 'workshop', name: '工廠', column: 4, category: 'siege' }
   ];
   const LARGE_INFANTRY = new Set([
-    'club2','spear2','scout2','axeman2',
+    'club2','spear2','axeman2',
     'phalanx2','swordsman2',
     'imperian2','legionnaire2','praetorian2'
   ]);
   const LARGE_CAVALRY = new Set([
-    'knight2',
+    'knight2','scout2',
     'theutates2','druid2','haeduan2',
     'imperatoris2','caesaris2'
   ]);
