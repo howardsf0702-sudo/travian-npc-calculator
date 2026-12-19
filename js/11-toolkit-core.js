@@ -144,21 +144,22 @@ function applyTrainingUnitMemory(){
 }
 function sortNpcUnitRows(){
   const root=$("#units");
-  const selectedBox=root?.querySelector(".npc-unit-selected-rows");
+  const primaryBox=root?.querySelector(".npc-unit-primary-rows");
   const otherBox=root?.querySelector(".npc-unit-other-rows");
   const details=root?.querySelector(".npc-unit-other-details");
-  if(!root||!selectedBox||!otherBox||!details)return;
-  const order=new Map(currentUnits().map((unit,index)=>[unit.k,index]));
+  if(!root||!primaryBox||!otherBox||!details)return;
+  const units=currentUnits();
+  const visibleUnits=units.slice(0,6);
+  const visibleKeys=new Set(visibleUnits.map(unit=>unit.k));
+  const order=new Map(units.map((unit,index)=>[unit.k,index]));
   const rows=[...root.querySelectorAll(".unitrow")].sort((a,b)=>(order.get(a.dataset.k)??999)-(order.get(b.dataset.k)??999));
-  rows.forEach(row=>(row.querySelector(".check")?.checked?selectedBox:otherBox).appendChild(row));
-  const selectedCount=selectedBox.querySelectorAll(".unitrow").length;
+  rows.forEach(row=>(visibleKeys.has(row.dataset.k)?primaryBox:otherBox).appendChild(row));
+  const primaryCount=primaryBox.querySelectorAll(".unitrow").length;
   const otherCount=otherBox.querySelectorAll(".unitrow").length;
-  const selectedLabel=selectedBox.parentElement?.querySelector(".npc-unit-selected-count");
+  const primaryLabel=primaryBox.parentElement?.querySelector(".npc-unit-primary-count");
   const otherLabel=details.querySelector(".npc-unit-other-count");
-  const emptyState=selectedBox.parentElement?.querySelector(".npc-unit-selected-empty");
-  if(selectedLabel)selectedLabel.textContent=String(selectedCount);
+  if(primaryLabel)primaryLabel.textContent=String(primaryCount);
   if(otherLabel)otherLabel.textContent=String(otherCount);
-  if(emptyState)emptyState.hidden=selectedCount>0;
   if(otherCount===0){details.hidden=true;details.open=false;}
   else{details.hidden=false;}
 }
@@ -178,18 +179,17 @@ function render(){
   const previouslyExpanded=box.querySelector(".npc-unit-other-details")?.open===true;
   box.innerHTML=`<div class="npc-unit-scroll"><div class="npc-unit-table">
     <div class="npc-unit-header"><span></span><span>可勾選兵種</span><span>⏱ x2／20級基準秒</span></div>
-    <div class="npc-unit-selected-label">已勾選常用兵種（<b class="npc-unit-selected-count">0</b>）</div>
-    <div class="npc-unit-rows npc-unit-selected-rows"></div>
-    <div class="npc-unit-selected-empty" hidden>目前沒有勾選兵種，請從下方清單直接勾選。</div>
+    <div class="npc-unit-primary-label">常用兵種（固定顯示 <b class="npc-unit-primary-count">6</b> 種）</div>
+    <div class="npc-unit-rows npc-unit-primary-rows"></div>
     <details class="npc-unit-other-details"${previouslyExpanded ? " open" : ""}>
       <summary class="npc-unit-other-summary">
         <span class="npc-unit-other-title">其他可勾選兵種</span>
-        <span class="npc-unit-other-count-wrap"><b class="npc-unit-other-count">0</b> 種未勾選</span>
+        <span class="npc-unit-other-count-wrap"><b class="npc-unit-other-count">0</b> 種可選</span>
       </summary>
       <div class="npc-unit-rows npc-unit-other-rows"></div>
     </details>
   </div></div>`;
-  const rowsBox=box.querySelector(".npc-unit-selected-rows");
+  const rowsBox=box.querySelector(".npc-unit-primary-rows");
   currentUnits().forEach(unit=>{
     const row=document.createElement("div");row.className="unitrow"+(unit.f?" fixed":"");row.dataset.k=unit.k;
     row.innerHTML=`<input class="check" type="checkbox" aria-label="將${escHtml(unit.n)}納入排程">
