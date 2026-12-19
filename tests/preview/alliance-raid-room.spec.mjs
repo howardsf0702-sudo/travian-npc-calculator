@@ -157,6 +157,9 @@ test('commander creates an isolated shared raid room and publishes the current t
   expect(initialSnapshot.rows).toHaveLength(1);
   expect(initialSnapshot.rows[0].sendEpoch).toEqual(expect.any(Number));
   expect(initialSnapshot.rows[0].arrivalEpoch).toEqual(expect.any(Number));
+  expect(initialSnapshot.raidWaveLoadout).toEqual({
+    club: 777, catapult: 123, mainCatPerTarget: 9, wavesPerTarget: 6
+  });
 
   await page.locator('.attack-type-btn').click();
   await expect.poll(() => page.evaluate(() => window.__raidRoomFakeState.room.task_payload.rows[0].isTrue)).toBe(false);
