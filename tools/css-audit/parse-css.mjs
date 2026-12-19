@@ -77,7 +77,7 @@ export async function parseProjectCss() {
     importantCount += countImportantDeclarations(ast);
     if (relativeFile === 'css/40-latest-feature-overrides.css') {
       ast.walkRules((rule) => {
-        const selector = rule.selector.replace(/\\s+/g, ' ').replace(/\\s*,\\s*/g, ', ').trim();
+        const selector = rule.selector.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ').trim();
         const atRules = atRuleContextFor(rule);
         const key = JSON.stringify([selector, atRules]);
         if (!featureSelectorOccurrences.has(key)) featureSelectorOccurrences.set(key, []);
@@ -108,7 +108,7 @@ export async function parseProjectCss() {
         const exactKey = JSON.stringify([context.selector, decl.prop, decl.value, decl.important, context.atRules, context.layers]);
         if (!featureExactDeclarationOccurrences.has(exactKey)) featureExactDeclarationOccurrences.set(exactKey, []);
         featureExactDeclarationOccurrences.get(exactKey).push(occurrence);
-        for (const match of decl.value.matchAll(/#[0-9a-fA-F]{3,8}\\b/g)) {
+        for (const match of decl.value.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
           const color = match[0].toLowerCase();
           if (!featureHexOccurrences.has(color)) featureHexOccurrences.set(color, []);
           featureHexOccurrences.get(color).push({
