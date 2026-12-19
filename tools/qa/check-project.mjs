@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 577) fail(`Expected version.json version 577, found ${version.version}`);
+  if (version.version !== 578) fail(`Expected version.json version 578, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '577.0.0') fail(`Expected package.json version 577.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V577');
+  if (packageMeta && packageMeta.version !== '578.0.0') fail(`Expected package.json version 578.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V578');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="577"') || !html.includes('V577')) fail('index.html version markers are not consistently set to V577');
+  if (!html.includes('content="578"') || !html.includes('V578')) fail('index.html version markers are not consistently set to V578');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=576-exclude-enemy-monitor-table-rows') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(odd)') ||
@@ -137,7 +137,7 @@ function checkVersion() {
     enemyAlertPunchRule[1].includes('var(--tt-theme-page-line)');
   if (enemyMonitorPunchCacheBuster && enemyStatusUsesPunch && enemyAlertUsesPunch) pass('Enemy population monitor status and blue alert surfaces use Punch tokens with a refreshed CSS cache-buster');
   else fail('Enemy population monitor status strips and blue alerts must use Punch warm surfaces');
-  if (!html.includes('js/12-enemy-population-monitor.js?v=575-enemy-monitor-walnut-surfaces') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=578-profile-identity-anchor-and-exact-rename') ||
       !html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -180,14 +180,19 @@ function checkVersion() {
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V577</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V578</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V577 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V577 homepage edition badge must derive its displayed version from tt-build-version metadata');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V577)');
+  if (versionBadgeSync) pass('V578 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V578 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  const exactRenameGuard = read('js/12-enemy-population-monitor.js').includes('function reconcileExactPlayerRename(rows,profile)') &&
+    read('js/12-enemy-population-monitor.js').includes('if(group.items.length!==rows.length)return false;') &&
+    read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
+  if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
+  else fail('V578 player-name repair must require one exact, unique full village-set match');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V578)');
 }
 
 function checkJavaScript() {
@@ -1365,6 +1370,24 @@ function checkEnemyPlayerProfileParser() {
     if (!correctRows || !correctProfile || !correctAudit) {
       fail('BETONS player-profile paste must parse 18 villages, player/rank/hero metadata and the 317-population reconciliation difference');
     } else pass('Player-profile import parses BETONS player metadata, 18 villages, main-village role, Unicode minus coordinates and the 317 population difference');
+    const identitySample = [
+      'Privacy settings','ท ลมฟ้าอากาศ','TROOP','TK Heaven','Giiselle','Artos',
+      '概要','個人資料','HowardSN','詳細資料：',
+      '種族： 日耳曼人','公會： NT','村莊： 22','遊戲天數： 78',
+      '人口 55 12607 人口','攻擊者 3 427748 點數',
+      '防禦者 307 920 點數','英雄等級 161 655676 經驗',
+      '村莊名字： 綠州 坐標',
+      'Lumentum','(老廚子的食譜 VII)','1136 (−58|82)',
+      'Sivers','1099 (−59|83)'
+    ].join('\n');
+    const identityResult = parse(identitySample);
+    const identityProfile = identityResult?.profile || {};
+    const identityRows = identityResult?.villages || [];
+    if (identityProfile.player !== 'HowardSN' || identityRows.length !== 2 ||
+        identityRows[0].village !== 'Lumentum' || identityRows[0].role !== '老廚子的食譜 VII' ||
+        identityRows[1].village !== 'Sivers' || identityProfile.alliance !== 'NT') {
+      fail('New Travian profile format must take HowardSN from the 個人資料 section, not a preceding Thai navigation link');
+    } else pass('New profile layout anchors HowardSN under 個人資料 and ignores preceding Thai/navigation links');
   } catch (error) {
     fail('Enemy player-profile parser regression test failed: ' + error.message);
   }
