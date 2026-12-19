@@ -36,6 +36,36 @@ test('Alliance Operations is a separate page and does not alter the personal att
   expect(participantNamesBackground).not.toContain('rgb(16, 29, 25)');
 });
 
+test('V598 preserves Punch colors on Oasis, training and attack planner pages', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+  await expect(page.locator('#oasisPage')).toBeVisible();
+  const oasisPaste = await page.locator('#oasisPage #oasisPaste')
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(oasisPaste).toContain('rgb(27, 20, 16)');
+  expect(oasisPaste).not.toContain('rgb(16, 29, 25)');
+
+  await page.locator('.tool-tab[data-page="npcPage"]').click();
+  await expect(page.locator('#npcPage')).toBeVisible();
+  const trainingPanel = await page.locator('#trainingPage #trainStockPanel')
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(trainingPanel).toContain('rgb(59, 42, 30)');
+  expect(trainingPanel).not.toContain('rgb(28, 48, 40)');
+
+  await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
+  await expect(page.locator('#attackTimerPage')).toBeVisible();
+  const attackTimeCard = await page.locator('#attackTimerPage .attack-time-card').first()
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(attackTimeCard).toContain('rgb(59, 44, 34)');
+  expect(attackTimeCard).not.toContain('rgb(28, 48, 40)');
+});
+
 test('Private member portal collects only coordinates, arena, artifact boots, tribe-specific attack troops and siege units', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
