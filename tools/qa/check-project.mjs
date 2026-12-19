@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 600) fail(`Expected version.json version 600, found ${version.version}`);
+  if (version.version !== 601) fail(`Expected version.json version 601, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '600.0.0') fail(`Expected package.json version 600.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V600');
+  if (packageMeta && packageMeta.version !== '601.0.0') fail(`Expected package.json version 601.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V601');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="600"') || !html.includes('V600')) fail('index.html version markers are not consistently set to V600');
+  if (!html.includes('content="601"') || !html.includes('V601')) fail('index.html version markers are not consistently set to V601');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=596-tribe-based-force-report') &&
+    html.includes('js/29-alliance-operations.js?v=601-alliance-wave-planning') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -116,7 +116,11 @@ function checkVersion() {
     'hasArtifactBoots',
     'attackTroops',
     'function attackFields',
-    'function reportVillages'
+    'function reportVillages',
+    "rpc('save_travian_operation_planning'",
+    'function renderPlanner',
+    'function calculateAssignment',
+    'planning_payload'
   ].every(fragment => operationsClient.includes(fragment));
   const operationsCompactReport = !html.includes('id="opsArmyRaw"') &&
     !html.includes('data-village="name"') &&
@@ -126,7 +130,9 @@ function checkVersion() {
     operationsClient.includes('data-village="tribe"') &&
     operationsClient.includes('data-village="rams"') &&
     operationsClient.includes('data-village="catapults"') &&
-    operationsClient.includes('attackTroops');
+    operationsClient.includes('attackTroops') &&
+    operationsClient.includes("['none','large','small_unique','unspecified']") === false &&
+    operationsClient.includes("['none','large','small_unique"]);
   const operationsSecureSchema = [
     'create table if not exists public.travian_operations',
     'create table if not exists public.travian_operation_participants',
@@ -138,15 +144,22 @@ function checkVersion() {
     'revoke all on table public.travian_operation_participants from public,anon,authenticated',
     'grant execute on function public.get_travian_operation_participant(text) to anon,authenticated'
   ].every(fragment => operationsSql.toLowerCase().includes(fragment.toLowerCase()));
+  const planningSql = read('supabase/migrations/202612200001_travian_operation_planning.sql');
+  const operationsPlanning = planningSql.includes('planning_payload jsonb') &&
+    planningSql.includes('save_travian_operation_planning') &&
+    planningSql.includes('owner_user_id=v_user') &&
+    planningSql.includes('grant execute on function public.save_travian_operation_planning(uuid,jsonb,jsonb) to authenticated');
+  const operationsNoInventoryMath = operationsClient.includes('不會扣除或鎖定任何回報兵力') &&
+    !operationsClient.includes('remainingTroop') && !operationsClient.includes('availableTroops');
   const oldRoomRemoved = !exists('js/29-alliance-raid-room.js') &&
     !exists('supabase/migrations/202612190001_travian_raid_rooms.sql') &&
     !exists('docs/ops/SUPABASE-RAID-ROOM-SETUP.md') &&
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
-  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && oldRoomRemoved) {
-    pass('V600 Alliance Operations has private participant portals, a compact tribe-based report form and a separate page');
+  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsNoInventoryMath && oldRoomRemoved) {
+    pass('V601 Alliance Operations has private portals, artifact boot tiers, role-based wave planning and estimated travel times without troop inventory accounting');
   } else {
-    fail('V600 requires compact tribe-based private reports, a separate page, private participant RPCs, RLS/token checks and removal of the old shared raid room');
+    fail('V601 requires private participant reports, artifact boot tiers, owner-protected wave planning storage and no troop inventory accounting');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
@@ -155,7 +168,7 @@ function checkVersion() {
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=599-alliance-page-canvas-table-row-theme') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=601-alliance-wave-planning') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
