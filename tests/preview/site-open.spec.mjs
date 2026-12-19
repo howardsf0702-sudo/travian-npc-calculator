@@ -216,3 +216,10 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   expect(secondVillageBackground).toBe('rgb(36, 26, 20)');
 });
 
+test('homepage edition badge always matches the current build version metadata', async ({ page }) => {
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
+  await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
+  expect(buildVersion).toBe('577');
+});
+
