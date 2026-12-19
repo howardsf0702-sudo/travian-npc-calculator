@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 572) fail(`Expected version.json version 572, found ${version.version}`);
+  if (version.version !== 573) fail(`Expected version.json version 573, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '572.0.0') fail(`Expected package.json version 572.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V572');
-  if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should identify V570 unified smart paste auto-detection');
+  if (packageMeta && packageMeta.version !== '573.0.0') fail(`Expected package.json version 573.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V573');
+  if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="572"') || !html.includes('V572')) fail('index.html version markers are not consistently set to V572');
+  if (!html.includes('content="573"') || !html.includes('V573')) fail('index.html version markers are not consistently set to V573');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=568-training-queue-row-exclusion') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') ||
@@ -137,7 +137,8 @@ function checkVersion() {
     enemyAlertPunchRule[1].includes('var(--tt-theme-page-line)');
   if (enemyMonitorPunchCacheBuster && enemyStatusUsesPunch && enemyAlertUsesPunch) pass('Enemy population monitor status and blue alert surfaces use Punch tokens with a refreshed CSS cache-buster');
   else fail('Enemy population monitor status strips and blue alerts must use Punch warm surfaces');
-  if (!html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
+  if (!html.includes('js/12-enemy-population-monitor.js?v=573-filter-ui-headings-and-parse-row-coordinates') ||
+      !html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
   const responsiveCss = read('css/40-latest-feature-overrides.css');
@@ -1281,6 +1282,59 @@ function checkTrainingImportPunchUx() {
   else fail('Standalone training calculator and mobile manual-resource calculation must remain available');
 }
 
+function checkEnemyVillageParser() {
+  const source = read('js/12-enemy-population-monitor.js');
+  const elements = new Map();
+  const fakeDocument = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        id, value: '', innerHTML: '', textContent: '', style: { display: 'none' },
+        dataset: {}, listeners: {},
+        addEventListener(name, fn) { this.listeners[name] = fn; },
+        querySelectorAll() { return []; },
+        querySelector() { return null; }
+      });
+      return elements.get(id);
+    }
+  };
+  const context = {
+    document: fakeDocument,
+    localStorage: { getItem: () => null, setItem() {} },
+    console, JSON, Date, Math, Number, String, Array, Set, Map, Intl,
+    confirm: () => false,
+  };
+  context.window = context;
+  context.setTimeout = () => 0;
+  try {
+    vm.runInNewContext(source, context, { filename: 'js/12-enemy-population-monitor.js' });
+    const parse = context.__ttParseEnemyVillagePaste;
+    if (typeof parse !== 'function') {
+      fail('Enemy monitor parser should expose its parsing function for regression checks');
+      return;
+    }
+    const pasted = [
+      '# Privacy settings',
+      '持有人: 霧港測試者',
+      '人口: 1,024',
+      '種族: 日耳曼人',
+      '# 0 (主村) | -141|109',
+      '持有人: 霧港測試者',
+      '人口: 1,186',
+      '種族: 日耳曼人',
+      '# Privacy settings',
+      '持有人: 另一名測試玩家',
+      '人口: 1,192',
+    ].join('\\n');
+    const rows = parse(pasted);
+    if (rows.length !== 1 || rows[0].village !== '0' ||
+        rows[0].coords !== '-141|109' || rows[0].role !== '主村') {
+      fail('Enemy monitor import must ignore Privacy settings headings and parse village names/coordinates from the copied "name | x|y" format');
+    } else pass('Enemy monitor ignores Privacy settings UI headings and parses village name, role and coordinates from copied rows');
+  } catch (error) {
+    fail('Enemy village parser regression test failed: ' + error.message);
+  }
+}
+
 function checkTrainingQueueOptimizer() {
   const source = read('js/28-training-queue-optimizer.js');
   const stageTwoStart = source.indexOf('function evaluateSecond(counts, best)');
@@ -1494,7 +1548,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V572 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V573 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
@@ -1506,6 +1560,7 @@ checkBattleReportBundle();
 checkThemeAndVersionHooks();
 checkVisualRegressionHooks();
 checkVillagePasteParser();
+checkEnemyVillageParser();
 checkOasisTroopInventory();
 checkOasisLowHeroRewardTkPolicy();
 checkTrainingVillageImport();
