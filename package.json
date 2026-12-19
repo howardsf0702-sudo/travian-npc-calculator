@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "603.0.0",
-  "description": "Travian Toolkit V603: owner-confirmed deletion for complete alliance operations",
+  "version": "604.0.0",
+  "description": "Travian Toolkit V604: single-confirmation deletion for complete alliance operations",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
