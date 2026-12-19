@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 603) fail(`Expected version.json version 603, found ${version.version}`);
+  if (version.version !== 604) fail(`Expected version.json version 604, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '603.0.0') fail(`Expected package.json version 603.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '604.0.0') fail(`Expected package.json version 604.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V601');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="603"') || !html.includes('V603')) fail('index.html version markers are not consistently set to V601');
+  if (!html.includes('content="604"') || !html.includes('V604')) fail('index.html version markers are not consistently set to V604');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=603-alliance-operation-delete') &&
+    html.includes('js/29-alliance-operations.js?v=604-single-confirm-delete') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -158,7 +158,8 @@ function checkVersion() {
     operationsSql.includes('references public.travian_operations(id) on delete cascade');
   const operationsDeleteConfirmation = operationsClient.includes("rpc('delete_travian_operation'") &&
     operationsClient.includes('data-delete-operation') &&
-    operationsClient.includes('第二次確認：確定永久刪除') &&
+    operationsClient.includes("if(!confirm('確定要刪除整場") &&
+    !operationsClient.includes('第二次確認') &&
     operationsClient.includes('所有專屬網址將立即失效');
   const operationsDeleteStyle = read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
@@ -172,9 +173,9 @@ function checkVersion() {
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
   if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
-    pass('V603 Alliance Operations provides owner-only, two-confirmation full-operation deletion with cascading participant cleanup');
+    pass('V604 Alliance Operations provides owner-only, one-confirmation full-operation deletion with cascading participant cleanup');
   } else {
-    fail('V603 requires owner-only two-step deletion, Punch danger styling and cascading participant cleanup');
+    fail('V604 requires owner-only one-step confirmation, Punch danger styling and cascading participant cleanup');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
@@ -388,7 +389,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V603</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V604</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&

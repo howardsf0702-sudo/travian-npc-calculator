@@ -283,7 +283,7 @@ test('Commander can assign village roles to waves and publish private estimated 
 });
 
 
-test('Commander can permanently delete a whole operation only after two confirmations', async ({ page, context }) => {
+test('Commander can permanently delete a whole operation after one confirmation', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -345,10 +345,10 @@ test('Commander can permanently delete a whole operation only after two confirma
 
   await deleteButton.click();
   await expect(page.locator('#opsOperationsList')).toContainText('尚未建立作戰計畫');
-  expect(dialogs).toHaveLength(2);
+  expect(dialogs).toHaveLength(1);
   expect(dialogs[0]).toContain('QA Delete Test');
-  expect(dialogs[1]).toContain('第二次確認');
-  expect(dialogs[1]).toContain('無法復原');
+  expect(dialogs[0]).toContain('無法復原');
+  expect(dialogs[0]).toContain('專屬網址將立即失效');
   const deletion = await page.evaluate(() => window.__opsDeleteCalls.find(call =>
     call.name === 'delete_travian_operation'
   ));
