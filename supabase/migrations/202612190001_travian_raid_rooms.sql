@@ -216,7 +216,7 @@ begin
   end if;
   if p_task_payload is null
      or jsonb_typeof(p_task_payload) <> 'object'
-     or jsonb_typeof(p_task_payload -> 'rows') <> 'array' then
+     or coalesce(jsonb_typeof(p_task_payload -> 'rows'), 'null') <> 'array' then
     raise exception 'TASK_PAYLOAD_INVALID';
   end if;
 
