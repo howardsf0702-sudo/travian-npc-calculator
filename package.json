@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "598.0.0",
-  "description": "Travian Toolkit V598: zero-specificity Alliance Operations theme exclusions",
+  "version": "599.0.0",
+  "description": "Travian Toolkit V599: Punch Alliance Operations table and canvas surfaces",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
