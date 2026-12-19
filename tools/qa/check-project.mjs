@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 585) fail(`Expected version.json version 585, found ${version.version}`);
+  if (version.version !== 586) fail(`Expected version.json version 586, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '585.0.0') fail(`Expected package.json version 585.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V585');
+  if (packageMeta && packageMeta.version !== '586.0.0') fail(`Expected package.json version 586.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V586');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="585"') || !html.includes('V585')) fail('index.html version markers are not consistently set to V585');
+  if (!html.includes('content="586"') || !html.includes('V586')) fail('index.html version markers are not consistently set to V586');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -190,7 +190,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (enemyActionsWarm) pass('V580 Enemy Monitor history/delete/remove actions use one warm walnut/bronze Punch owner; legacy cool button fills are removed');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
-  if (!html.includes('js/12-enemy-population-monitor.js?v=583-collapsible-village-ledger-capital-and-likely-off-highlights') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=586-numeric-village-label-profile-parser') ||
       !html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -233,13 +233,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V585</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V586</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V585 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V585 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V586 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V586 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -253,7 +253,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V585)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V586)');
 }
 
 function checkJavaScript() {
@@ -1359,6 +1359,13 @@ function checkTrainingImportPunchUx() {
 
 function checkEnemyPlayerProfileParser() {
   const source = read('js/12-enemy-population-monitor.js');
+  const numericVillageLabelParser =
+    source.includes("else{pendingName=line;pendingRole='';pendingPopulation=null;}") &&
+    source.includes('if(pendingName && /^(?:[（(]') &&
+    source.includes('const inlineRole=before.match(/[（(]') &&
+    source.includes('const roleMatch=line.match(/[（(]');
+  if (numericVillageLabelParser) pass('V586 parses numeric-only village labels and extracts main-village role annotations');
+  else fail('V586 must support numeric-only village names and standalone main-village annotations');
   const elements = new Map();
   const fakeDocument = {
     getElementById(id) {
@@ -1529,7 +1536,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:#35251b;') &&
     theme.includes('background:#241a14;') &&
-    html.includes('js/12-enemy-population-monitor.js?v=583-collapsible-village-ledger-capital-and-likely-off-highlights');
+    html.includes('js/12-enemy-population-monitor.js?v=586-numeric-village-label-profile-parser');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =

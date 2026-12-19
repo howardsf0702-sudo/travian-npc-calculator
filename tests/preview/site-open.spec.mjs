@@ -311,11 +311,69 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   }
 });
 
+test('parses 15-village numeric-name profiles and preserves the main-village annotation', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.clear());
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="enemyPage"]').click();
+
+  const profile = [
+    'Privacy settings','連結列表','Samart','詳細資料：',
+    '種族： 日耳曼人','公會： War','村莊： 15','遊戲天數： 78',
+    '人口： 112 9,057 人口','攻擊者： 57 30,501 點數',
+    '防禦者： 165 9,662 點數','英雄等級： 89 201,230 經驗',
+    '村莊名字： 綠州 坐標',
+    '00','(老工匠的神奇鎚子 IV) (主村)','1131 (16|−2)',
+    '05','1042 (20|−11)',
+    'Samart','788 (32|28)',
+    '07','686 (35|−11)',
+    '10','675 (26|−19)',
+    '04','660 (23|−6)',
+    '06','649 (15|1)',
+    '03','649 (139|86)',
+    '11','569 (30|−15)',
+    '02','552 (151|91)',
+    '01','532 (17|1)',
+    '08','455 (159|115)',
+    '09','319 (148|133)',
+    '12','192 (23|−12)',
+    '13','158 (146|113)',
+    '村莊群組','(4/20)'
+  ].join('\n');
+
+  await page.locator('#enemyPaste').fill(profile);
+  await page.locator('#enemyParse').click();
+
+  const playerCard = page.locator('#enemyList .enemy-player-card').first();
+  await expect(page.locator('#enemyList .enemy-player-card')).toHaveCount(1);
+  await expect(playerCard).toContainText('Samart');
+  await expect(playerCard.locator('.enemy-village-row')).toHaveCount(15);
+  await expect(playerCard.locator('.enemy-player-metrics')).toContainText('15');
+  await expect(playerCard).toContainText('9,057');
+
+  const capitalRow = playerCard.locator('.enemy-village-row.is-capital');
+  await expect(capitalRow).toHaveCount(1);
+  await expect(capitalRow).toContainText('00');
+  await expect(capitalRow).toContainText('1,131');
+  await expect(capitalRow.locator('.enemy-village-tag-capital')).toHaveText('主村');
+
+  const villageNames = await playerCard.locator('.enemy-village-row td:first-child b').allTextContents();
+  expect(villageNames).toEqual([
+    '00','05','Samart','07','10','04','06','03','11','02','01','08','09','12','13'
+  ]);
+  await expect(page.locator('#enemyStatus')).toContainText('解析 15 座');
+  await expect(page.locator('#enemyStatus')).not.toContainText('差額');
+});
+
 test('homepage edition badge always matches the current build version metadata', async ({ page }) => {
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('585');
+  expect(buildVersion).toBe('586');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {

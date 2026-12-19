@@ -175,10 +175,10 @@
     const alliance=field('公會|聯盟');
     const villageCount=numeric(field('村莊'));
     const days=numeric(field('遊戲天數'));
-    const popMatch=detailText.match(/人口\s*(\d+)\s*([\d,]+)\s*人口/i);
-    const attackMatch=detailText.match(/攻擊者\s*(\d+)\s*([\d,]+)\s*點數/i);
-    const defenceMatch=detailText.match(/防禦者\s*(\d+)\s*([\d,]+)\s*點數/i);
-    const heroMatch=detailText.match(/英雄等級\s*(\d+)\s*([\d,]+)\s*經驗/i);
+    const popMatch=detailText.match(/人口\s*[:：]?\s*(\d+)\s*([\d,]+)\s*人口/i);
+    const attackMatch=detailText.match(/攻擊者\s*[:：]?\s*(\d+)\s*([\d,]+)\s*點數/i);
+    const defenceMatch=detailText.match(/防禦者\s*[:：]?\s*(\d+)\s*([\d,]+)\s*點數/i);
+    const heroMatch=detailText.match(/英雄等級\s*[:：]?\s*(\d+)\s*([\d,]+)\s*經驗/i);
     const playerIdMatch=source.match(/profile\/(\d+)/i);
     const profile={
       player,tribe,alliance,villageCount,days,
@@ -203,7 +203,8 @@
         const before=line.slice(0,coordMatch.index).trim();
         const nums=before.match(/\d[\d,]*/g);
         const population=nums?numeric(nums[nums.length-1]):pendingPopulation;
-        const inlineRole=before.match(/\(([^()]*)\)/);
+        const inlineRole=before.match(/[（(]\s*(主村|主城|capital(?: village)?)\s*[）)]/i) ||
+          before.match(/[（(]([^（）()]*)[）)]/);
         const role=(inlineRole?.[1]||pendingRole||'').trim();
         if(pendingName&&population!=null){
           villages.push({
@@ -215,8 +216,18 @@
         pendingName='';pendingRole='';pendingPopulation=null;
         continue;
       }
+      if(pendingName && /^(?:[（(][^（）()]*[）)]\s*)+$/.test(line)){
+        const roleMatch=line.match(/[（(]\s*(主村|主城|capital(?: village)?)\s*[）)]/i);
+        if(roleMatch)pendingRole=roleMatch[1].trim();
+        else if(!pendingRole)pendingRole=line.replace(/[（）()]/g,'').trim();
+        continue;
+      }
       if(/^\([^()]+\)$/.test(line)){pendingRole=line.slice(1,-1).trim();continue;}
-      if(/^\d[\d,]*$/.test(line)){pendingPopulation=numeric(line);continue;}
+      if(/^\d[\d,]*$/.test(line)){
+        if(pendingName)pendingPopulation=numeric(line);
+        else{pendingName=line;pendingRole='';pendingPopulation=null;}
+        continue;
+      }
       if(/^(?:村莊名字|綠州|坐標|座標|身體|排名與等級|medal|詳細資料)$/i.test(line))continue;
       pendingName=line.replace(/^\d{1,2}\.?\s+/,'').trim();
       pendingRole='';pendingPopulation=null;
