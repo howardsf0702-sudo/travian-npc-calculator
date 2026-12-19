@@ -1721,11 +1721,15 @@ function checkTrainingQueueOptimizer() {
     const teutonicScout = unitCore.match(/\{k:"teutonicScout"[^}]*\}/)?.[0] || '';
     const scoutBaseSeconds = Number(teutonicScout.match(/t:([\d.]+)/)?.[1]);
     const scoutLevelOneX2 = timeAtSettings(scoutBaseSeconds, 1, 2);
+    const directTrainingCalculator = read('js/13-training-calculator.js');
     if (!/n:"偵察兵",w:160,c:100,i:50,g:50/.test(teutonicScout) ||
-        !/a:0,type:"inf",carry:0,defI:10,defC:5,upkeep:1/.test(teutonicScout) ||
-        Math.abs(scoutLevelOneX2 - 560) > 1e-8) {
-      fail('Germanic Scout must retain the official 160/100/50/50 infantry profile and 09:20 x2 level-1 training time');
-    } else pass('Germanic Scout uses the official resource/defence profile and converts 09:20 x2 level-1 time to the toolkit level-20 baseline');
+        !/a:0,type:"inf",carry:0,defI:10,defC:5,upkeep:1,queueEligible:false/.test(teutonicScout) ||
+        !unitCore.includes('filter(unit=>unit.queueEligible!==false)') ||
+        !directTrainingCalculator.includes('return unitsFor(tribe).map')) {
+      fail('Germanic Scout must appear in the all-unit resource calculator but stay out of the unsupported five-building queue selector');
+    } else if (Math.abs(scoutLevelOneX2 - 560) > 1e-8) {
+      fail('Germanic Scout level-20 baseline must convert back to 09:20 at x2 / level 1');
+    } else pass('Germanic Scout appears in the troop-cost dropdown, keeps its official profile and stays out of the five-building queue selector');
 
     if (classify({ key: 'teutonicScout', type: 'inf' }) !== 'infantry' ||
         classify({ key: 'scout', type: 'cav' }) !== 'cavalry' ||
