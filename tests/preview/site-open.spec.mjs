@@ -219,6 +219,7 @@ test('imports a complete Travian player profile into the redesigned enemy monito
     playerCard.locator('button[data-delete="0"]'),
     playerCard.locator('button[data-delete-player="0"]')
   ];
+  await page.mouse.move(0, 0);
   for (const button of actionButtons) {
     const style = await button.evaluate(el => {
       const css = getComputedStyle(el);
@@ -236,6 +237,16 @@ test('imports a complete Travian player profile into the redesigned enemy monito
     expect(style.image).toContain('43, 33, 27');
     expect(style.border).toContain('229, 178, 137');
     expect(style.image).not.toContain('56, 62, 67');
+
+    await button.hover();
+    const hoverStyle = await button.evaluate(el => {
+      const css = getComputedStyle(el);
+      return { image: css.backgroundImage, border: css.borderTopColor };
+    });
+    expect(hoverStyle.image).toContain('90, 67, 51');
+    expect(hoverStyle.image).toContain('56, 41, 31');
+    expect(hoverStyle.border).toContain('240, 205, 164');
+    await page.mouse.move(0, 0);
   }
 });
 
