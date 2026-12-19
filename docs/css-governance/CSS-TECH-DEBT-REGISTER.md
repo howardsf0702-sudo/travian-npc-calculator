@@ -1,8 +1,8 @@
 # CSS Technical Debt Register
 
-盤點日期：2026-12-19（V588 正式基準；V587／V588 變更已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
+盤點日期：2026-12-19（V589 候選基準；V587／V588／V589 變更已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
 
-本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V588 `!important` 基數目前為 **6,626 個 AST 宣告**，以下作為一項分批治理問題記錄，並非逐條列出所有宣告；逐條行號請以 `rg -n '!important' css` 取得。每項都列定位、影響與修改風險。沒有一項建議直接移除仍有用途的規則。
+本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V589 `!important` 基數目前仍為 **6,626 個 AST 宣告**，以下作為一項分批治理問題記錄，並非逐條列出所有宣告；逐條行號請以 `rg -n '!important' css` 取得。每項都列定位、影響與修改風險。沒有一項建議直接移除仍有用途的規則。
 
 | ID | 檔案／行號 | 類型與影響 | 嚴重度 | 建議處理 | 修改風險 | 影響 Punch |
 |---|---|---|---|---|---|---|
@@ -32,6 +32,15 @@
 - V588 把攻擊結果表奇／偶列及 Enemy Monitor 表格的 16 個重複 HEX 整理為 5 個語意 token（4 種精確色值）：#261b14 → --tt-theme-attack-row-odd-deep（4 處）、#1d1510 → --tt-theme-attack-row-even-deep（4 處）、#241a14 → --tt-theme-attack-country-panel-deep（1 處）及 --tt-theme-enemy-table-base（4 處）、#35251b → --tt-theme-enemy-table-row-odd（3 處）。解析出的實際色值不變。
 - V588 官方量測：!important 維持 6,626；散落 HEX 降至 2,794。相較 V587 減少 16；預算上限仍維持 6,627／2,833。
 - 本批次未移動 selector、未變更 specificity、cascade 順序、media query 或任何 !important。
+
+
+## V589 更新（2026-12-19）
+
+- V588 基準：6,626 個 `!important` AST 宣告；散落 HEX 2,794（不含 css/50-theme-tokens.css）。
+- `css/30-responsive-and-surface-overrides.css` 的重複 selector、完全相同宣告與重複 HEX 改由 PostCSS audit 輸出位置清單；重複 selector 不等於可合併，須保留歷史覆寫的 cascade 次序。
+- 僅移除 `.oasis-rec-heading` 較早規則中可由後續同 selector 規則完全取代的 `align-items:center`；後續規則保留 `display:flex; align-items:center`。另加入 1280px 與 390px computed-style 回歸。
+- 本批不抽取任何新色彩 token，因為重複 HEX 值在不同元件／舊主題中不一定具有相同語意角色；Punch 解析色值維持不變。
+- V589 預計維持 6,626 個 `!important`、2,794 個散落 HEX；上限仍為 6,627／2,833，最終數字以 CI 為準。
 
 ## 量測註記
 

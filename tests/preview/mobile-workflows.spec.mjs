@@ -18,8 +18,8 @@ async function dispatchPaste(locator, value) {
 
 test('mobile village import pairs multiple villages and calculates a manual troop plan', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
-  await expect(page).toHaveTitle(/Travian Toolkit V588/i);
-  await expect(page.locator('#brandVersion')).toHaveText('V588');
+  await expect(page).toHaveTitle(/Travian Toolkit V589/i);
+  await expect(page.locator('#brandVersion')).toHaveText('V589');
   await page.locator('.tool-tab[data-page="npcPage"]').click();
 
   const resourcePaste = [
@@ -230,4 +230,25 @@ test('mobile critical input controls fit a compact 320px viewport', async ({ pag
   });
   expect(targetBounds.left).toBeGreaterThanOrEqual(-1);
   expect(targetBounds.right).toBeLessThanOrEqual(321);
+});
+
+test('V589 Oasis recommendation heading stays centered on desktop and mobile widths', async ({ page, context }) => {
+  await openMobileToolkit(page, context, 1280);
+  await page.locator('#oasisPage').evaluate(root => {
+    const fixture = document.createElement('div');
+    fixture.className = 'oasis-rec-heading';
+    fixture.dataset.v589LayoutFixture = 'true';
+    fixture.innerHTML = '<span>推薦方案</span><span>測試資訊</span>';
+    root.append(fixture);
+  });
+
+  const heading = page.locator('#oasisPage [data-v589-layout-fixture="true"]');
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const computed = await heading.evaluate(element => {
+      const style = getComputedStyle(element);
+      return { display: style.display, alignItems: style.alignItems };
+    });
+    expect(computed).toEqual({ display: 'flex', alignItems: 'center' });
+  }
 });

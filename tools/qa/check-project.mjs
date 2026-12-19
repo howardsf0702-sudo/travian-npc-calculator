@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 588) fail(`Expected version.json version 588, found ${version.version}`);
+  if (version.version !== 589) fail(`Expected version.json version 589, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '588.0.0') fail(`Expected package.json version 588.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V588');
+  if (packageMeta && packageMeta.version !== '589.0.0') fail(`Expected package.json version 589.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V589');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="588"') || !html.includes('V588')) fail('index.html version markers are not consistently set to V588');
+  if (!html.includes('content="589"') || !html.includes('V589')) fail('index.html version markers are not consistently set to V589');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -105,7 +105,7 @@ function checkVersion() {
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=588-attack-row-semantic-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=585-enemy-page-transparent-canvas-exclusion') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit') &&
     html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
@@ -116,6 +116,12 @@ function checkVersion() {
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage > .card,') &&
     warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));') &&
     warmCanvasCss.includes('box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
+  const oasisHeadingRules = [...responsiveSurfaceCss.matchAll(/html body #oasisPage \.oasis-rec-heading\s*\{([^}]*)\}/g)];
+  const oasisHeadingDedup = oasisHeadingRules.length >= 2 &&
+    !/align-items\s*:\s*center/i.test(oasisHeadingRules[0][1]) &&
+    oasisHeadingRules.slice(1).some(([, body]) => /align-items\s*:\s*center/i.test(body));
+  if (oasisHeadingDedup) pass('V589 removes the redundant Oasis recommendation heading alignment while a later rule retains centering');
+  else fail('V589 must remove only the earlier duplicate heading alignment and retain the later centered layout');
   const semanticTableTokens = [
     '--tt-theme-attack-country-panel-deep: #241a14;',
     '--tt-theme-enemy-table-base: #241a14;',
@@ -177,7 +183,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=585-enemy-page-transparent-canvas-exclusion"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -199,7 +205,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=585-enemy-page-transparent-canvas-exclusion') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit') &&
     html.includes('60-punch-theme-system.css?v=588-attack-enemy-table-semantic-tokens');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
@@ -256,13 +262,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V588</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V589</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V588 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V588 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V589 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V589 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -276,7 +282,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V588)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V589)');
 }
 
 function checkJavaScript() {
@@ -351,15 +357,15 @@ function checkCss() {
   info.push(`CSS files: ${cssFiles.length}; !important declarations: ${importantCount}; scattered HEX literals: ${scatteredHexCount}; central token HEX values: ${centralTokenHexCount}`);
 
   const debtBudget = JSON.parse(read('tools/qa/theme-debt-budget.json'));
-  if (importantCount > debtBudget.maxV588.importantDeclarations) {
-    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV588.importantDeclarations}`);
+  if (importantCount > debtBudget.maxV589.importantDeclarations) {
+    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV589.importantDeclarations}`);
   } else {
-    pass(`!important debt within V588 budget (${importantCount}/${debtBudget.maxV588.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
+    pass(`!important debt within V589 budget (${importantCount}/${debtBudget.maxV589.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
   }
-  if (scatteredHexCount > debtBudget.maxV588.scatteredHexColorLiterals) {
-    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV588.scatteredHexColorLiterals}`);
+  if (scatteredHexCount > debtBudget.maxV589.scatteredHexColorLiterals) {
+    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV589.scatteredHexColorLiterals}`);
   } else {
-    pass(`Scattered color literals within V588 budget (${scatteredHexCount}/${debtBudget.maxV588.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
+    pass(`Scattered color literals within V589 budget (${scatteredHexCount}/${debtBudget.maxV589.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
   }
 
   const tokenSource = read('css/50-theme-tokens.css');
@@ -1315,7 +1321,7 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=585-enemy-page-transparent-canvas-exclusion') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
@@ -1570,7 +1576,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('tr.enemy-village-row:nth-child(4n+1)') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+3)') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=585-enemy-page-transparent-canvas-exclusion');
+    html.includes('30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
   const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&
