@@ -49,8 +49,8 @@ test('Alliance Operations is a separate page and does not alter the personal att
   expect(reportRowBackground).toContain('rgb(59, 44, 34)');
   expect(reportRowBackground).not.toContain('rgb(28, 48, 40)');
   const reportHeaderBackground = await page.locator('#opsDashboardPanel .ops-table thead th').first()
-    .evaluate(el => getComputedStyle(el).backgroundImage);
-  expect(reportHeaderBackground).toContain('rgb(74, 53, 40)');
+    .evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(reportHeaderBackground).toBe('rgb(80, 58, 44)');
 });
 
 test('V599 preserves Punch colors on Oasis, training and attack planner pages', async ({ page, context }) => {
