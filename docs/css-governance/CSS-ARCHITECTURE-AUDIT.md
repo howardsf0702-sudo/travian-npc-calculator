@@ -1,6 +1,6 @@
 # CSS Architecture Audit
 
-盤點日期：2026-12-19（V586 主線／V587 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
+盤點日期：2026-12-19（V587 主線／V588 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
 
 ## 現行樣式載入順序
 
@@ -12,7 +12,7 @@
 4. `css/30-responsive-and-surface-overrides.css` — 多功能頁、響應式與表面覆寫。
 5. `css/40-latest-feature-overrides.css` — 後續特定回歸／元件覆寫。
 6. `css/50-theme-tokens.css` — Punch 語意色及舊變數相容映射。
-7. `css/60-punch-theme-system.css?v=587` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
+7. `css/60-punch-theme-system.css?v=588` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
 
 CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 267,785；40 138,372；50 40,778；60 211,254；合計 868,012 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` AST 計數合計 6,626；V586 QA 的散落 HEX 命中為 2,823（不含 50-theme-tokens.css）。V587 將重複色碼 token 化後，散落 HEX 目標為 2,810。
 
@@ -29,6 +29,13 @@ CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 
 - V588：!important 仍為 6,626；散落 HEX 為 2,794，減少 16。
 - 新增 5 個具明確角色的語意 token（涵蓋 4 種精確色值），集中管理攻擊結果表奇／偶列與 Enemy Monitor 表格底色；computed-style 測試會核對四個 token 的實際 HEX 及表格顯示色。
 - 本批次不動 selector、specificity、載入順序、media query、版面或 !important，避免以減債為名改變 cascade。
+
+### V588 CSS 債務更新
+
+- V587 基準：6,626 個 !important AST 宣告；散落 HEX 2,810。
+- V588：!important 維持 6,626；散落 HEX 降至 2,794。
+- 16 個重複顏色引用改由五個語意 token 管理，涵蓋攻擊結果表、攻擊國家選項卡與 Enemy Monitor 表格；色值與 computed-style 維持不變。
+- !important 與 HEX 預算上限皆未提高。
 
 ## 目前 Punch 主題實作
 
