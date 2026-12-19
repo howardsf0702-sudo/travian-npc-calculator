@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 571) fail(`Expected version.json version 571, found ${version.version}`);
+  if (version.version !== 572) fail(`Expected version.json version 572, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '571.0.0') fail(`Expected package.json version 571.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V571');
+  if (packageMeta && packageMeta.version !== '572.0.0') fail(`Expected package.json version 572.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V572');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should identify V570 unified smart paste auto-detection');
   const html = read('index.html');
-  if (!html.includes('content="571"') || !html.includes('V571')) fail('index.html version markers are not consistently set to V571');
+  if (!html.includes('content="572"') || !html.includes('V572')) fail('index.html version markers are not consistently set to V572');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=568-training-queue-row-exclusion') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table) tbody tr:nth-child(odd)') ||
@@ -152,7 +152,7 @@ function checkVersion() {
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
   if (!html.includes('js/27-training-village-import.js?v=570-unified-smart-paste') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=571-standard-cavalry-times')) {
+      !html.includes('js/28-training-queue-optimizer.js?v=572-allocation-light-search')) {
     fail('Training importer and queue optimizer script cache-busters must match the unified importer and optimizer UI revisions');
   } else pass('Unified training importer and queue optimizer UI cache-busters match their current revisions');
   const trainingImporter = read('js/27-training-village-import.js');
@@ -179,7 +179,7 @@ function checkVersion() {
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V571)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V572)');
 }
 
 function checkJavaScript() {
@@ -1283,6 +1283,14 @@ function checkTrainingImportPunchUx() {
 
 function checkTrainingQueueOptimizer() {
   const source = read('js/28-training-queue-optimizer.js');
+  const stageTwoAllocationOptimized =
+    source.includes('function evaluateSecond(counts, best)') &&
+    source.includes('function visitNear(index, target)') &&
+    source.includes('const baseRowIndexById = new Map(baseRows.map') &&
+    !source.includes('const options = baseRows.map((row, i)') &&
+    !source.includes('const selectedById = new Map(selectedLines.map');
+  if (stageTwoAllocationOptimized) pass('V572 Stage 2 uses scalar scoring and reuses target-count buffers to reduce temporary allocations');
+  else fail('V572 Stage 2 should avoid per-target option arrays and materialize result objects only for improved candidates');
   const elements = new Map();
   const fakeDocument = {
     getElementById(id) {
@@ -1483,7 +1491,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V571 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V572 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
