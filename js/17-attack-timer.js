@@ -134,12 +134,23 @@ const countryPresets=[
     if(status)status.textContent=message;
   }
 
-  function persistAttackTasks(){
-    try{
-      const payload={
-        version:1,
-        savedAt:new Date().toISOString(),
-        rows:allRows.map(r=>({
+  function nextServerClockEpoch(seconds){
+    const clock=((Math.floor(Number(seconds)||0)%86400)+86400)%86400;
+    const now=new Date();
+    let epoch=Math.floor(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())/1000)+clock;
+    const nowEpoch=Math.floor(Date.now()/1000);
+    if(epoch<nowEpoch-15)epoch+=86400;
+    return epoch;
+  }
+
+  function buildAttackTasksPayload(){
+    return {
+      version:1,
+      savedAt:new Date().toISOString(),
+      rows:allRows.map(r=>{
+        const sendEpoch=Number.isFinite(r.sendEpoch)?Number(r.sendEpoch):nextServerClockEpoch(r.send);
+        const arrivalEpoch=Number.isFinite(r.arrivalEpoch)?Number(r.arrivalEpoch):sendEpoch+(Number(r.travel)||0);
+        return {
           id:Number(r.id)||0,
           name:String(r.name||''),
           coord:{x:Number(r.coord?.x),y:Number(r.coord?.y)},
@@ -148,8 +159,8 @@ const countryPresets=[
           travel:Number(r.travel)||0,
           send:Number(r.send)||0,
           arrival:Number(r.arrival)||0,
-          sendEpoch:Number.isFinite(r.sendEpoch)?Number(r.sendEpoch):null,
-          arrivalEpoch:Number.isFinite(r.arrivalEpoch)?Number(r.arrivalEpoch):null,
+          sendEpoch,
+          arrivalEpoch,
           source:r.source==='gettertools'?'gettertools':'manual',
           player:r.player?String(r.player):'',
           population:r.population??null,
@@ -164,9 +175,19 @@ const countryPresets=[
             followWavesPerTarget:Number(r.wavePlan.followWavesPerTarget)||0,
             ready:r.wavePlan.ready===true
           }:null
-        }))
-      };
-      // 雲端同步程式已監聽 travian* LocalStorage key；電腦會自動推送，手機維持唯讀。
+        };
+      })
+    };
+  }
+
+  function persistAttackTasks(){
+    try{
+      const payload=buildAttackTasksPayload();
+      if(window.__travianRaidRoomIsActive?.()){
+        if(!window.__travianRaidRoomIsReadOnly?.())window.__travianRaidRoomTasksChanged?.(payload);
+        return true;
+      }
+      // 私人任務只寫入原本的個人 LocalStorage key；共用房間走獨立 RPC。
       localStorage.setItem(ATTACK_TASKS_STORAGE_KEY,JSON.stringify(payload));
       return true;
     }catch(e){
@@ -175,73 +196,84 @@ const countryPresets=[
     }
   }
 
+  function applyAttackTaskPayload(payload,{render=true}={}){
+    const rows=Array.isArray(payload)?payload:payload?.rows;
+    if(!Array.isArray(rows)||rows.length>500)return false;
+    const usedIds=new Set();
+    allRows=rows.map((r,index)=>{
+      const x=Number(r?.coord?.x),y=Number(r?.coord?.y);
+      if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+      let id=Number(r.id);
+      if(!Number.isSafeInteger(id)||id<=0||usedIds.has(id))id=index+1;
+      while(usedIds.has(id))id++;
+      usedIds.add(id);
+      const row={
+        id,
+        name:String(r.name||'目標村莊'),
+        coord:{x,y},
+        isTrue:r.isTrue!==false,
+        distance:Number.isFinite(Number(r.distance))?Number(r.distance):0,
+        travel:Number.isFinite(Number(r.travel))?Number(r.travel):0,
+        send:Number.isFinite(Number(r.send))?Number(r.send):0,
+        arrival:Number.isFinite(Number(r.arrival))?Number(r.arrival):0,
+        source:r.source==='gettertools'?'gettertools':'manual'
+      };
+      if(Number.isFinite(Number(r.sendEpoch))&&r.sendEpoch!==null)row.sendEpoch=Number(r.sendEpoch);
+      if(Number.isFinite(Number(r.arrivalEpoch))&&r.arrivalEpoch!==null)row.arrivalEpoch=Number(r.arrivalEpoch);
+      if(r.player)row.player=String(r.player);
+      if(r.population!==undefined&&r.population!==null)row.population=r.population;
+      if(r.wavePlan&&typeof r.wavePlan==='object'){
+        row.wavePlan={
+          kind:r.wavePlan.kind==='fake'?'fake':'real',
+          club:Math.max(0,Math.floor(Number(r.wavePlan.club)||0)),
+          catapult:Math.max(0,Math.floor(Number(r.wavePlan.catapult)||0)),
+          followClub:Math.max(0,Math.floor(Number(r.wavePlan.followClub)||0)),
+          followCatapult:Math.max(0,Math.floor(Number(r.wavePlan.followCatapult)||0)),
+          fakeWavesPerTarget:Math.max(0,Math.floor(Number(r.wavePlan.fakeWavesPerTarget)||0)),
+          realWavesPerTarget:Math.max(1,Math.floor(Number(r.wavePlan.realWavesPerTarget)||1)),
+          followWavesPerTarget:Math.max(0,Math.floor(Number(r.wavePlan.followWavesPerTarget)||0)),
+          ready:r.wavePlan.ready===true
+        };
+      }
+      return row;
+    }).filter(Boolean);
+    nextId=allRows.reduce((max,r)=>Math.max(max,r.id),0)+1;
+    if(render)renderRows();
+    return true;
+  }
+
   function restoreAttackTasks(){
+    // 個人雲端同步完成時，不可覆蓋目前正在查看的聯盟共用任務。
+    if(window.__travianRaidRoomIsActive?.())return true;
     try{
       const raw=localStorage.getItem(ATTACK_TASKS_STORAGE_KEY);
       if(raw===null)return false;
       const payload=JSON.parse(raw);
-      const rows=Array.isArray(payload)?payload:payload?.rows;
-      if(!Array.isArray(rows))return false;
-
-      const usedIds=new Set();
-      allRows=rows.map((r,index)=>{
-        const x=Number(r?.coord?.x),y=Number(r?.coord?.y);
-        if(!Number.isFinite(x)||!Number.isFinite(y))return null;
-        let id=Number(r.id);
-        if(!Number.isSafeInteger(id)||id<=0||usedIds.has(id))id=index+1;
-        while(usedIds.has(id))id++;
-        usedIds.add(id);
-        const row={
-          id,
-          name:String(r.name||'目標村莊'),
-          coord:{x,y},
-          isTrue:r.isTrue!==false,
-          distance:Number.isFinite(Number(r.distance))?Number(r.distance):0,
-          travel:Number.isFinite(Number(r.travel))?Number(r.travel):0,
-          send:Number.isFinite(Number(r.send))?Number(r.send):0,
-          arrival:Number.isFinite(Number(r.arrival))?Number(r.arrival):0,
-          source:r.source==='gettertools'?'gettertools':'manual'
-        };
-        if(Number.isFinite(Number(r.sendEpoch))&&r.sendEpoch!==null)row.sendEpoch=Number(r.sendEpoch);
-        if(Number.isFinite(Number(r.arrivalEpoch))&&r.arrivalEpoch!==null)row.arrivalEpoch=Number(r.arrivalEpoch);
-        if(r.player)row.player=String(r.player);
-        if(r.population!==undefined&&r.population!==null)row.population=r.population;
-        if(r.wavePlan&&typeof r.wavePlan==='object'){
-          row.wavePlan={
-            kind:r.wavePlan.kind==='fake'?'fake':'real',
-            club:Math.max(0,Math.floor(Number(r.wavePlan.club)||0)),
-            catapult:Math.max(0,Math.floor(Number(r.wavePlan.catapult)||0)),
-            followClub:Math.max(0,Math.floor(Number(r.wavePlan.followClub)||0)),
-            followCatapult:Math.max(0,Math.floor(Number(r.wavePlan.followCatapult)||0)),
-            fakeWavesPerTarget:Math.max(0,Math.floor(Number(r.wavePlan.fakeWavesPerTarget)||0)),
-            realWavesPerTarget:Math.max(1,Math.floor(Number(r.wavePlan.realWavesPerTarget)||1)),
-            followWavesPerTarget:Math.max(0,Math.floor(Number(r.wavePlan.followWavesPerTarget)||0)),
-            ready:r.wavePlan.ready===true
-          };
-        }
-        return row;
-      }).filter(Boolean);
-
-      nextId=allRows.reduce((max,r)=>Math.max(max,r.id),0)+1;
       loadAttackWaveSettings();
-      renderRows();
-      return true;
+      return applyAttackTaskPayload(payload);
     }catch(e){
       console.warn('出兵任務雲端還原失敗：',e);
       return false;
     }
   }
 
-  // 供雲端同步程式在手機下載或雲端資料套用後，還原出兵任務。
   window.__travianRestoreAttackTasks=restoreAttackTasks;
+  window.__travianGetAttackTaskSnapshot=buildAttackTasksPayload;
+  window.__travianApplyRaidRoomTasks=payload=>{
+    loadAttackWaveSettings();
+    return applyAttackTaskPayload(payload);
+  };
+  window.__travianExitRaidRoomView=()=>restoreAttackTasks();
 
   // 台灣時間模式的「首波抵達基準」
   let atkTaiwanAnchorLocked=false;
   let atkTaiwanAnchorArrival=null;
+  let atkTaiwanAnchorArrivalEpoch=null;
 
   function resetTaiwanAnchor(){
     atkTaiwanAnchorLocked=false;
     atkTaiwanAnchorArrival=null;
+    atkTaiwanAnchorArrivalEpoch=null;
   }
 
   const fmtTime=sec=>{
@@ -554,6 +586,9 @@ const countryPresets=[
   }
 
   function renderAttackWaveControl(){
+    if(window.__travianRaidRoomIsReadOnly?.()){
+      return '<div class="raid-room-readonly-note">兵力配置由指揮官管理；此頁僅共享每筆任務已發布的真假波及波次兵力資訊。</div>';
+    }
     const clubValue=attackWaveLoadout.club;
     const catValue=attackWaveLoadout.catapult;
     const mainCatValue=attackWaveLoadout.mainCatPerTarget||0;
@@ -716,10 +751,12 @@ const countryPresets=[
 
   function renderRows(){
     const card=$('atkResultCard'),result=$('atkResult');
+    const sharedReadOnly=window.__travianRaidRoomIsReadOnly?.()===true;
     if(!allRows.length){
       card.style.display='none';
       result.innerHTML='';
       if(attackCountdownInterval){clearInterval(attackCountdownInterval);attackCountdownInterval=null;}
+      window.__travianRaidRoomOnRowsRendered?.();
       return;
     }
 
@@ -780,11 +817,13 @@ const countryPresets=[
     }
 
     result.innerHTML=
-      renderAttackWaveControl()+
-      '<div class="attack-result-actions">'+
-        '<button id="atkSortSend" type="button" class="secondary attack-sort-btn">⏱️ 按出兵時間排序（早 → 晚）</button>'+
-        '<button id="atkClearAllTasks" type="button" class="secondary attack-clear-tasks-btn">🗑️ 清除全部任務</button>'+
-      '</div>'+
+      (sharedReadOnly
+        ? '<div class="raid-room-readonly-note">👁️ 聯盟共用計畫（唯讀）· 指揮官負責更新任務與兵力配置；盟友可查看所有目標、出兵時間及倒數。</div>'
+        : renderAttackWaveControl()+
+          '<div class="attack-result-actions">'+
+            '<button id="atkSortSend" type="button" class="secondary attack-sort-btn">⏱️ 按出兵時間排序（早 → 晚）</button>'+
+            '<button id="atkClearAllTasks" type="button" class="secondary attack-clear-tasks-btn">🗑️ 清除全部任務</button>'+
+          '</div>')+
       '<div class="small attack-mode-note" style="margin:-2px 0 4px;color:var(--tt-theme-muted)">目前方案：'+modeText+'</div>'+
       '<div class="small attack-time-note" style="margin:0 0 8px;color:var(--tt-theme-muted)">時間同步顯示：<b>伺服器時間</b>＋<b>台灣時間（UTC+8）</b>'+
         (useCountry?'＋<b>目標國家當地時間</b>':'')+
@@ -803,7 +842,7 @@ const countryPresets=[
 
         return '<tr>'+
           '<td class="attack-row-number" data-label="#">'+(i+1)+'</td>'+
-          '<td class="attack-type-cell" data-label="波次類型"><button type="button" class="attack-type-btn '+(r.isTrue?'true':'false')+'" data-id="'+r.id+'" style="'+(r.isTrue
+          '<td class="attack-type-cell" data-label="波次類型"><button type="button" class="attack-type-btn '+(r.isTrue?'true':'false')+'" data-id="'+r.id+'" '+(sharedReadOnly?'disabled aria-disabled="true"':'')+' style="'+(r.isTrue
             ? 'background:var(--tt-theme-wave-true-bg) !important;background-image:linear-gradient(180deg,var(--tt-theme-wave-true-top) 0%,var(--tt-theme-wave-true-mid) 52%,var(--tt-theme-wave-true-bottom) 100%) !important;color:var(--tt-theme-wave-true-text) !important;border:2px solid var(--tt-theme-wave-true-border) !important;box-shadow:inset 0 1px 0 rgba(255,240,220,.22),0 0 12px var(--tt-theme-wave-true-glow) !important;text-shadow:0 1px 2px rgba(35,5,3,.55) !important;'
             : 'background:var(--tt-theme-wave-fake-bg) !important;background-image:linear-gradient(180deg,var(--tt-theme-wave-fake-top) 0%,var(--tt-theme-wave-fake-mid) 52%,var(--tt-theme-wave-fake-bottom) 100%) !important;color:var(--tt-theme-wave-fake-text) !important;border:2px solid var(--tt-theme-wave-fake-border) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px var(--tt-theme-wave-fake-glow) !important;text-shadow:0 1px 2px rgba(0,0,0,.55) !important;'
           )+'">'+(r.isTrue?'🔥 真波':'❄ 假波')+'</button></td>'+
@@ -830,13 +869,15 @@ const countryPresets=[
                       '<small>後續 '+fmtAttackCount(r.wavePlan.followWavesPerTarget)+' 波：每波 '+fmtAttackCount(r.wavePlan.followClub)+' 棍棒＋'+fmtAttackCount(r.wavePlan.followCatapult)+' 投石（與主力相同）</small>')+
                 '</div>'
               : '<div class="attack-row-wave-plan pending">尚未計算兵力</div>')+
-            '<div class="attack-row-send-actions">'+
-              '<button type="button" class="attack-send-row-btn" data-attack-send-id="'+r.id+'" '+(r.wavePlan&&r.wavePlan.ready&&r.wavePlan.club>0?'':'disabled')+'>🚀 出兵</button>'+
-            '</div>'+
-            '<button type="button" class="secondary attack-delete-row-btn" data-attack-delete-id="'+r.id+'" aria-label="刪除任務：'+esc(r.name)+'" title="單獨刪除此任務">🗑 刪除此任務</button>'+
-            (r.wavePlan
-              ? '<div class="attack-row-send-hint">只預填本波棍棒兵；其他兵種進入遊戲後自行填寫</div>'
-              : '')+
+            (sharedReadOnly
+              ? '<div class="raid-room-member-note">指揮官管理出兵</div>'
+              : '<div class="attack-row-send-actions">'+
+                  '<button type="button" class="attack-send-row-btn" data-attack-send-id="'+r.id+'" '+(r.wavePlan&&r.wavePlan.ready&&r.wavePlan.club>0?'':'disabled')+'>🚀 出兵</button>'+
+                '</div>'+
+                '<button type="button" class="secondary attack-delete-row-btn" data-attack-delete-id="'+r.id+'" aria-label="刪除任務：'+esc(r.name)+'" title="單獨刪除此任務">🗑 刪除此任務</button>'+
+                (r.wavePlan
+                  ? '<div class="attack-row-send-hint">只預填本波棍棒兵；其他兵種進入遊戲後自行填寫</div>'
+                  : ''))+
           '</td>'+
         '</tr>';
       }).join('')+
@@ -946,6 +987,7 @@ const countryPresets=[
         renderRows();
       });
     });
+    window.__travianRaidRoomOnRowsRendered?.();
   }
 
   function recalcAll(){
@@ -1105,6 +1147,10 @@ const countryPresets=[
   setAttackTimeMode('arrival');
 
   function calculate(){
+    if(window.__travianRaidRoomIsReadOnly?.()){
+      $('atkStatus').textContent='目前正在查看指揮官的共用突襲計畫；只有指揮官可以新增或修改任務。';
+      return;
+    }
     const src=coordFrom($('atkSourceCoord').value);
     const slow=Number($('atkSlowSpeed').value);
     const server=Number($('atkServerSpeed').value);
@@ -1447,6 +1493,10 @@ const countryPresets=[
 
   if(getterImportBtn&&getterPaste&&getterStatus){
     getterImportBtn.addEventListener('click',()=>{
+      if(window.__travianRaidRoomIsReadOnly?.()){
+        getterStatus.textContent='目前是共用突襲室唯讀模式；請由指揮官匯入 GetterTools 任務。';
+        return;
+      }
       // 在事件作用域取得所選時區，供解析與匯入完成訊息共同使用。
       const utcOffsetHours=getGetterToolsUtcOffset();
       const tasks=parseGetterTaskTable(getterPaste.value);
@@ -1532,6 +1582,7 @@ const countryPresets=[
   });
 
   $('atkClear').addEventListener('click',()=>{
+    if(window.__travianRaidRoomIsReadOnly?.())return;
     // 下方「貼上攻擊目標」清除鍵只清除手動任務，不影響 GetterTools 匯入任務。
     const getterRows=allRows.filter(r=>r.source==='gettertools');
     allRows=getterRows;
