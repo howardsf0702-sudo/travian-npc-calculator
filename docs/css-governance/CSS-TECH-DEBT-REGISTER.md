@@ -65,3 +65,9 @@
 - 增加 CSS30 shadowed-declaration 報告，作為人工審查清單；不同值的後載入覆蓋、media query 差異及 specificity 差異不會自動刪除。
 - 訓練智慧貼上預覽隱藏玩家／村莊 meta、資源卡、六欄倒數與全村表格，但保留解析資料、村莊選擇、智慧貼上狀態與五條生產線計算。此為顯示層整理，不改變數據來源或演算法。
 - V592 QA 預估：`!important` 6,616、散落 HEX 2,782；隱藏規則沿用既有 Punch selector specificity／來源順序，不新增 `!important`；預算上限維持 6,627／2,833。正式值以 GitHub CI 為準。
+
+## V593 更新（2026-12-19）
+
+修正攻擊計時頁卡片間隙仍露出海軍藍的底層原因：CSS30 舊共用 `.tool-page:not(#enemyPage)` 藍底規則將 `#attackTimerPage` 外層 shell 一併染藍。
+僅將攻擊計時頁排除於該舊共用底色 selector；保留原有透明頁面 shell 規則，讓 Punch 深棕色全站背景透出。頁面卡片與工具元件不改色。
+加入 computed-style 瀏覽器回歸，驗證攻擊計時頁外層背景透明。未新增宣告、HEX 或 `!important`，CSS 債務量保持 V592 數值。

@@ -98,7 +98,14 @@ test('opens the local site with local styles and blocks live services', async ({
   const arbitraryJsonResponse = await page.request.get('package.json');
   expect(arbitraryJsonResponse.status()).toBe(403);
   await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
-  await expect(page.locator('#attackTimerPage')).toBeVisible();
+  const attackPage = page.locator('#attackTimerPage');
+  await expect(attackPage).toBeVisible();
+  const attackPageShell = await attackPage.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { backgroundImage: style.backgroundImage, backgroundColor: style.backgroundColor };
+  });
+  expect(attackPageShell.backgroundImage).toBe('none');
+  expect(attackPageShell.backgroundColor).toBe('rgba(0, 0, 0, 0)');
   await page.locator('#atkSourceCoord').fill('0/0');
   await page.locator('#atkArrivalDate').fill('2026-12-18');
 
@@ -403,7 +410,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('592');
+  expect(buildVersion).toBe('593');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
