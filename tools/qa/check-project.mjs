@@ -169,12 +169,14 @@ function checkVersion() {
     warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));') &&
     warmCanvasCss.includes('box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
   const operationsPunchIsolation =
-    responsiveSurfaceCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(.ops-panel):not(:where(#allianceOpsPage *))') &&
+    responsiveSurfaceCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('[class*="section"]:not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('input:not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('textarea:not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('.tool-page:not(:where(#allianceOpsPage)) textarea');
   const operationsExclusionZeroSpecificity =
+    !responsiveSurfaceCss.includes(':not(.ops-panel):not(:where(#allianceOpsPage *))') &&
+    !responsiveSurfaceCss.includes(':not(.ops-village-card):not(:where(#allianceOpsPage *))') &&
     !responsiveSurfaceCss.includes(':not(#allianceOpsPage *)') &&
     !responsiveSurfaceCss.includes('.tool-page:not(#allianceOpsPage)') &&
     responsiveSurfaceCss.includes(':not(:where(#allianceOpsPage *))') &&
