@@ -170,6 +170,19 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
   await expect(villageDetails).toHaveAttribute('open', '');
   await expect(villageDetails.locator('.enemy-village-table-wrap')).toBeVisible();
 
+  const topLevelCardStyles = await page.locator('#enemyPage > .card').evaluateAll(cards => cards.map(card => {
+    const style = getComputedStyle(card);
+    return { backgroundImage: style.backgroundImage, borderColor: style.borderTopColor, boxShadow: style.boxShadow };
+  }));
+  expect(topLevelCardStyles).toHaveLength(3);
+  for (const style of topLevelCardStyles) {
+    expect(style.backgroundImage).toContain('linear-gradient(145deg');
+    expect(style.backgroundImage).not.toContain('rgb(18, 40, 61)');
+    expect(style.backgroundImage).not.toContain('rgb(9, 26, 42)');
+    expect(style.borderColor).not.toBe('rgb(76, 164, 205)');
+    expect(style.boxShadow).not.toContain('187, 231, 255');
+  }
+
   const bounds = await page.locator('#ppRawPaste, #ppParseBtn, #enemyPaste, #enemyParse, #enemyList .enemy-player-card').evaluateAll(elements =>
     elements.filter(element => element.getClientRects().length).map(element => {
       const rect = element.getBoundingClientRect();
