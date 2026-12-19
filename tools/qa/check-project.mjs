@@ -162,7 +162,7 @@ function checkVersion() {
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(:where(#allianceOpsPage)),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
-    responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage),') &&
+    responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
     !responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page,') &&
     warmCanvasCss.includes('/* V583 — warm Punch canvas guard beneath the translucent shell and Enemy Monitor cards. */') &&
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage,') &&
