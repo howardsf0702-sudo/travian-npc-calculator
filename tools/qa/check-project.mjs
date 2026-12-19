@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 576) fail(`Expected version.json version 576, found ${version.version}`);
+  if (version.version !== 577) fail(`Expected version.json version 577, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '576.0.0') fail(`Expected package.json version 576.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V576');
+  if (packageMeta && packageMeta.version !== '577.0.0') fail(`Expected package.json version 577.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V577');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="576"') || !html.includes('V576')) fail('index.html version markers are not consistently set to V576');
+  if (!html.includes('content="577"') || !html.includes('V577')) fail('index.html version markers are not consistently set to V577');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=576-exclude-enemy-monitor-table-rows') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(odd)') ||
@@ -180,7 +180,14 @@ function checkVersion() {
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V572)');
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V577</span>') &&
+    html.includes('id="build-version-badge-sync"') &&
+    html.includes('const buildVersionMeta = document.querySelector') &&
+    html.includes('badge.textContent = `V${version}`;') &&
+    !html.includes('<span class="brand-version">V572</span>');
+  if (versionBadgeSync) pass('V577 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V577 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V577)');
 }
 
 function checkJavaScript() {
