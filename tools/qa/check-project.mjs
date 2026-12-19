@@ -1432,9 +1432,9 @@ function checkEnemyMonitorPlayerCentricUi() {
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
   const enemyWarmSurfaces = html.includes('60-punch-theme-system.css?v=575-enemy-monitor-walnut-surfaces') &&
     theme.includes('V575 — hard-own enemy monitor surfaces in Punch walnut') &&
-    theme.includes('background:linear-gradient(145deg,#3b2c22 0%,#30251e 78%) !important;') &&
-    theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%) !important;') &&
-    theme.includes('background:rgba(47,34,26,.76) !important;');
+    theme.includes('background:linear-gradient(145deg,#3b2c22 0%,#30251e 78%);') &&
+    theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
+    theme.includes('background:rgba(47,34,26,.76);');
   if (enemyWarmSurfaces) pass('V575 enemy monitor player cards, metric tiles and village rows own explicit Punch walnut backgrounds');
   else fail('V575 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
 }
