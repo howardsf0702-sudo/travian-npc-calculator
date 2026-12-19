@@ -2609,7 +2609,7 @@ html body:not(.light-mode) #attackTimerPage :is(.attack-time-zone, .attack-count
 }
 html body:not(.light-mode) #attackTimerPage :is(.attack-country-group, .attack-country-item, .getter-timezone-option) {
   color: var(--punch-text) !important;
-  background: linear-gradient(145deg, #3a2a20, var(--tt-theme-enemy-table-base)) !important;
+  background: linear-gradient(145deg, #3a2a20, var(--tt-theme-attack-country-panel-deep)) !important;
   background-color: #2d2119 !important;
   border: 1px solid var(--punch-line) !important;
   box-shadow: inset 0 1px 0 rgba(255,235,213,.025) !important;
