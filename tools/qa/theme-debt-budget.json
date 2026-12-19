@@ -14,7 +14,7 @@
     "V588 semantic-role check: the shared #241a14 value has separate attack-country-panel and Enemy-table tokens so distinct component roles do not alias each other.",
     "V589: audited css/30-responsive-and-surface-overrides.css; removed one provably redundant declaration while retaining the later identical computed alignment. Selector and color inventories are report-only; no HEX or !important budget change.",
     "V590: audited css/40-latest-feature-overrides.css with selector, repeated HEX and fully shadowed declaration reporting; removed 40 declarations, including eight !important flags and five HEX literals, all superseded by later same-selector/same-context declarations. No computed values or Punch colors changed.",
-    "V592: css/30-responsive-and-surface-overrides.css removed 35 exact same-selector/same-context declarations whose property/value remained identical in a later winning declaration (2 !important flags and 7 HEX literals). Punch theme adds one deliberate display:none !important declaration to hide raw import diagnostics while preserving the queue planner."
+    "V592: css/30-responsive-and-surface-overrides.css removed 35 exact same-selector/same-context declarations whose property/value remained identical in a later winning declaration (2 !important flags and 7 HEX literals). Punch theme adds a mode-independent display:none rule with matching Punch selector specificity to hide raw import diagnostics while preserving the queue planner."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -45,7 +45,7 @@
     "scatteredHexColorLiterals": 2833
   },
   "measuredV592": {
-    "importantDeclarations": 6617,
+    "importantDeclarations": 6616,
     "scatteredHexColorLiterals": 2782
   },
   "maxV592": {
