@@ -118,7 +118,6 @@ function checkVersion() {
     warmCanvasCss.includes('box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
   const attackTimerWarmShell = responsiveSurfaceCss.includes('html body:not(.light-mode) #attackTimerPage,') &&
     responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage),') &&
-    responsiveSurfaceCss.includes('html body:not(.light-mode) #attackTimerPage,') &&
     responsiveSurfaceCss.includes('background:transparent!important;color:var(--dw-text)!important;');
   if (attackTimerWarmShell) pass('V593 excludes the attack timer shell from the legacy navy shared-panel fill so Punch body canvas shows through card gaps');
   else fail('V593 must leave the attack timer page shell transparent and exclude it from the legacy navy shared-panel fill');
