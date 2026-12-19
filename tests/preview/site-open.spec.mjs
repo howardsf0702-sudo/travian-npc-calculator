@@ -200,6 +200,22 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   await expect(playerCard).toContainText('防禦 #176');
   await expect(playerCard).toContainText('英雄 Lv.107');
   await expect(playerCard.locator('.enemy-village-row')).toHaveCount(18);
+  const villageDetails = playerCard.locator('.enemy-village-details');
+  await expect(villageDetails).not.toHaveAttribute('open', '');
+  await expect(villageDetails.locator('summary')).toContainText('旗下村莊 · 18 座');
+  await expect(villageDetails.locator('.enemy-village-table-wrap')).not.toBeVisible();
+  await villageDetails.locator('summary').click();
+  await expect(villageDetails).toHaveAttribute('open', '');
+  await expect(villageDetails.locator('.enemy-village-table-wrap')).toBeVisible();
+  const capitalRow = playerCard.locator('.enemy-village-row.is-capital');
+  await expect(capitalRow).toHaveCount(1);
+  await expect(capitalRow).toContainText('Fufobija');
+  await expect(capitalRow.locator('.enemy-village-tag-capital')).toHaveText('主村');
+  const likelyOffRows = playerCard.locator('.enemy-village-row.is-likely-off');
+  await expect(likelyOffRows).toHaveCount(2);
+  await expect(likelyOffRows.nth(0)).toContainText('BETONS');
+  await expect(likelyOffRows.nth(1)).toContainText('GalPo100');
+  await expect(likelyOffRows.locator('.enemy-village-tag-likely-off')).toHaveCount(2);
   await expect(playerCard).toContainText('Fufobija');
   await expect(playerCard).toContainText('主村');
   await expect(playerCard).toContainText('Teemu Pukki');
@@ -275,7 +291,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('582');
+  expect(buildVersion).toBe('583');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
@@ -313,6 +329,9 @@ test('uses the personal-profile name and repairs an exact old misidentified play
   await expect(cards.first()).toContainText('HowardSN');
   await expect(cards.first()).not.toContainText(oldPlayer);
   await expect(cards.first().locator('.enemy-village-row')).toHaveCount(2);
+  await expect(cards.first().locator('.enemy-village-details')).not.toHaveAttribute('open', '');
+  await cards.first().locator('.enemy-village-details summary').click();
+  await expect(cards.first().locator('.enemy-village-table-wrap')).toBeVisible();
   await expect(page.locator('#enemyStatus')).toContainText('已修正舊玩家名稱');
 
   await cards.first().locator('[data-view="0"]').click();
