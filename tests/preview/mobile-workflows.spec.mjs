@@ -268,12 +268,11 @@ test('V590 desktop shell retains the balanced 1180px canvas after removing super
       marginRight: style.marginRight
     };
   });
-  expect(computed).toEqual({
+  expect(computed).toMatchObject({
     width: '1180px',
     maxWidth: '1180px',
     paddingLeft: '16px',
-    paddingRight: '16px',
-    marginLeft: 'auto',
-    marginRight: 'auto'
+    paddingRight: '16px'
   });
+  expect(Number.parseFloat(computed.marginLeft)).toBeCloseTo(Number.parseFloat(computed.marginRight), 1);
 });
