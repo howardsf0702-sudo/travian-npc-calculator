@@ -137,7 +137,7 @@ function checkVersion() {
     enemyAlertPunchRule[1].includes('var(--tt-theme-page-line)');
   if (enemyMonitorPunchCacheBuster && enemyStatusUsesPunch && enemyAlertUsesPunch) pass('Enemy population monitor status and blue alert surfaces use Punch tokens with a refreshed CSS cache-buster');
   else fail('Enemy population monitor status strips and blue alerts must use Punch warm surfaces');
-  if (!html.includes('js/11-toolkit-core.js?v=565-collapse-unselected"></script>')) {
+  if (!html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
   const responsiveCss = read('css/40-latest-feature-overrides.css');
@@ -175,10 +175,10 @@ function checkVersion() {
   if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
     pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
   } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
-  if (!html.includes('js/11-toolkit-core.js?v=565-collapse-unselected') ||
+  if (!html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times') ||
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
-    fail('Unified training core cache-buster must match V565; calculator remains on V560');
-  } else pass('Unified training core cache-buster matches V565; training calculator cache-buster matches V569');
+    fail('Unified training core cache-buster must match V571; calculator remains on V569');
+  } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
   if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V571)');
 }
 
@@ -1473,6 +1473,12 @@ function checkTrainingQueueOptimizer() {
       activeQueue: { village: 'Idle', cells: ['-','-','-','-','-','99:00:00'] }
     };
     const idlePlan = build(allIdle, candidates, baselineSettings);
+    if (idlePlan.ok) console.log('DEBUG idlePlan', JSON.stringify({
+      recommendations: idlePlan.recommendations.length,
+      phaseTwo: idlePlan.lines.map(line => ({ id: line.id, phaseTwoQuantity: line.phaseTwoQuantity, quantity: line.quantity, finishSeconds: line.finishSeconds, time: line.candidate?.time })),
+      finalSpread: idlePlan.finalSpread,
+      maxCandidateTime: Math.max(...candidates.map(unit => unit.time))
+    }));
     if (!idlePlan.ok || idlePlan.referenceTime !== 0 || idlePlan.recommendations.length !== 5 ||
         !idlePlan.lines.every(line => line.phaseTwoQuantity > 0) ||
         idlePlan.finalSpread > Math.max(...candidates.map(unit => unit.time))) {
