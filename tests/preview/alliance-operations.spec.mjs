@@ -66,7 +66,7 @@ test('V598 preserves Punch colors on Oasis, training and attack planner pages', 
   await expect(page.locator('#attackTimerPage')).toBeVisible();
   const attackTimeCard = await page.locator('#attackTimerPage .attack-time-card').first()
     .evaluate(el => getComputedStyle(el).backgroundImage);
-  expect(attackTimeCard).toContain('rgb(59, 44, 34)');
+  expect(attackTimeCard).toContain('rgb(59, 42, 30)');
   expect(attackTimeCard).not.toContain('rgb(28, 48, 40)');
 });
 
