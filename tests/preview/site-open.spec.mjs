@@ -220,7 +220,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('577');
+  expect(buildVersion).toBe('578');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
@@ -262,6 +262,7 @@ test('uses the personal-profile name and repairs an exact old misidentified play
 
   await cards.first().locator('[data-view="0"]').click();
   await expect(page.locator('#enemyHist_0')).toContainText('1,000');
+  await cards.first().locator('[data-view="1"]').click();
   await expect(page.locator('#enemyHist_1')).toContainText('950');
 });
 
