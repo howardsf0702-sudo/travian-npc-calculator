@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "581.0.0",
-  "description": "Travian Toolkit V581: mobile workflow regression coverage",
+  "version": "582.0.0",
+  "description": "Travian Toolkit V582: Punch Enemy Monitor warm canvas guard",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
