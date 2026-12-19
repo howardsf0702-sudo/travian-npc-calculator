@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 578) fail(`Expected version.json version 578, found ${version.version}`);
+  if (version.version !== 579) fail(`Expected version.json version 579, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '578.0.0') fail(`Expected package.json version 578.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V578');
+  if (packageMeta && packageMeta.version !== '579.0.0') fail(`Expected package.json version 579.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V579');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="578"') || !html.includes('V578')) fail('index.html version markers are not consistently set to V578');
+  if (!html.includes('content="579"') || !html.includes('V579')) fail('index.html version markers are not consistently set to V579');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=576-exclude-enemy-monitor-table-rows') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(odd)') ||
@@ -180,19 +180,27 @@ function checkVersion() {
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V578</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V579</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V578 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V578 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V579 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V579 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  const playerDossierParser = read('js/21-player-profile.js');
+  const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
+    playerDossierParser.includes('const personalIndex=lines.findIndex') &&
+    playerDossierParser.includes('i>overviewIndex && i<detailIndex') &&
+    playerDossierParser.includes('lines.slice(personalIndex+1,detailIndex)') &&
+    !playerDossierParser.includes('const nameCandidate=overviewIndex>0?lines[overviewIndex-1]:');
+  if (playerDossierIdentity) pass('V579 Player Dossier reads the account name under 個人資料, ahead of navigation links before 概要');
+  else fail('V579 Player Dossier must anchor account name to the 個人資料 section, not the last navigation link');
   const exactRenameGuard = read('js/12-enemy-population-monitor.js').includes('function reconcileExactPlayerRename(rows,profile)') &&
     read('js/12-enemy-population-monitor.js').includes('if(group.items.length!==rows.length)return false;') &&
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V578)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V579)');
 }
 
 function checkJavaScript() {
