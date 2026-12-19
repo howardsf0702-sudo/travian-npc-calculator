@@ -3141,8 +3141,6 @@ body:not(.light-mode) select{
 body:not(.light-mode) input:focus,
 body:not(.light-mode) textarea:focus,
 body:not(.light-mode) select:focus{border-color:#D8B979 !important;box-shadow:0 0 0 2px rgba(201,166,107,.16) !important}
-body:not(.light-mode) input[type=checkbox],
-body:not(.light-mode) input[type=radio]{
 body:not(.light-mode) .tool-tab.active,
 body:not(.light-mode) .tab.active,
 body:not(.light-mode) .active-tab{
