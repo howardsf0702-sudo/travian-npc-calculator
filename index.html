@@ -14,7 +14,7 @@
 <title>Travian Toolkit V607｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
-  if (/^#alliance\/[0-9a-f]{64}$/i.test(location.hash)) {
+  if (location.hash.toLowerCase().startsWith('#alliance/')) {
     document.documentElement.classList.add('alliance-participant-portal');
   }
 })();
