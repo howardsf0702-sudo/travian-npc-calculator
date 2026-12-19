@@ -293,6 +293,7 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   const tableTokenValues = await page.evaluate(() => {
     const style = getComputedStyle(document.documentElement);
     return {
+      attackCountryDeep: style.getPropertyValue('--tt-theme-attack-country-panel-deep').trim(),
       enemyBase: style.getPropertyValue('--tt-theme-enemy-table-base').trim(),
       enemyOdd: style.getPropertyValue('--tt-theme-enemy-table-row-odd').trim(),
       attackOdd: style.getPropertyValue('--tt-theme-attack-row-odd-deep').trim(),
@@ -300,6 +301,7 @@ test('imports a complete Travian player profile into the redesigned enemy monito
     };
   });
   expect(tableTokenValues).toEqual({
+    attackCountryDeep: '#241a14',
     enemyBase: '#241a14',
     enemyOdd: '#35251b',
     attackOdd: '#261b14',
