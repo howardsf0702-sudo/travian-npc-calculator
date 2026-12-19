@@ -27,7 +27,9 @@
   const roomRows=payload=>Array.isArray(payload?.rows)?payload.rows:[];
   const snapshotFingerprint=payload=>JSON.stringify({
     version:Number(payload?.version)||1,
-    rows:roomRows(payload)
+    rows:roomRows(payload),
+    raidWaveLoadout:payload?.raidWaveLoadout||null,
+    raidWaveSummary:payload?.raidWaveSummary||null
   });
   const rpcObject=data=>Array.isArray(data)?(data[0]||{}):(data||{});
   const isCommander=()=>!!activeRoom&&activeRoom.role==='commander';
