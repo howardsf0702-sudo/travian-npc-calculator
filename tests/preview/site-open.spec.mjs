@@ -240,8 +240,8 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   });
   expect(warmCanvas.htmlBackground).toBe('rgb(16, 13, 11)');
   expect(warmCanvas.bodyBackground).toBe('rgb(16, 13, 11)');
-  expect(warmCanvas.enemyPageImage).toContain('rgb(27, 21, 17)');
-  expect(warmCanvas.enemyPageImage).toContain('rgb(16, 13, 11)');
+  expect(warmCanvas.enemyPageImage).toContain('rgb(74, 53, 40)');
+  expect(warmCanvas.enemyPageImage).toContain('rgb(26, 20, 16)');
   expect(warmCanvas.playerCardShadow).toContain('inset');
   expect(warmCanvas.playerCardShadow).not.toContain('0px 5px 16px');
 
