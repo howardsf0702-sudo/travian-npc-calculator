@@ -10,6 +10,24 @@ async function installRaidRoomSupabaseMock(page, role) {
       room: null,
     };
     window.__raidRoomFakeState = state;
+    const privateTargetName = requestedRole === 'commander'
+      ? 'Commander Private Target'
+      : 'Member Private Target';
+    localStorage.setItem('travian_attack_tasks_v1', JSON.stringify({
+      version: 1,
+      rows: [{
+        id: 77,
+        name: privateTargetName,
+        coord: { x: 12, y: -34 },
+        isTrue: true,
+        distance: 20,
+        travel: 1200,
+        send: 36000,
+        arrival: 37200,
+        source: 'manual',
+        wavePlan: null
+      }]
+    }));
 
     const sampleTasks = {
       version: 1,
@@ -118,6 +136,18 @@ test('commander creates an isolated shared raid room and publishes the current t
   await expect(page.locator('#raidRoomCurrentRole')).toContainText('指揮官');
   await expect(page.locator('#raidRoomInviteCode')).toHaveText('ABCDEF123456');
   await expect(page.locator('#raidRoomCopyInvite')).toBeVisible();
+  await expect(page.locator('#atkResult')).toContainText('Commander Private Target');
+
+  const initialSnapshot = await page.evaluate(() => window.__raidRoomFakeState.room.task_payload);
+  expect(initialSnapshot.rows).toHaveLength(1);
+  expect(initialSnapshot.rows[0].sendEpoch).toEqual(expect.any(Number));
+  expect(initialSnapshot.rows[0].arrivalEpoch).toEqual(expect.any(Number));
+
+  await page.locator('.attack-type-btn').click();
+  await expect.poll(() => page.evaluate(() => window.__raidRoomFakeState.room.task_payload.rows[0].isTrue)).toBe(false);
+
+  const personalSnapshot = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_attack_tasks_v1')));
+  expect(personalSnapshot.rows[0].isTrue).toBe(true);
 
   const calls = await page.evaluate(() => window.__raidRoomFakeState.calls.map(call => call.name));
   expect(calls).toContain('create_travian_raid_room');
@@ -134,9 +164,12 @@ test('alliance member joins by invite code and sees the same task table in read-
   await expect(page.locator('#raidRoomCurrentRole')).toContainText('盟友');
   await expect(page.locator('#atkResultCard')).toBeVisible();
   await expect(page.locator('#atkResult')).toContainText('Shared Target Alpha');
+  await expect(page.locator('#atkResult')).not.toContainText('Member Private Target');
   await expect(page.locator('#attackTimerPage')).toHaveClass(/raid-room-readonly/);
   await expect(page.locator('#getterTaskImport')).toBeHidden();
   await expect(page.locator('#atkManualTargetPanel')).toBeHidden();
+  await expect(page.locator('#attackTimerPage .attack-settings-grid')).toBeHidden();
+  await expect(page.locator('#attackTimerPage .attack-country-panel')).toBeHidden();
   await expect(page.locator('.attack-type-btn')).toBeDisabled();
   await expect(page.locator('.attack-row-send-btn')).toHaveCount(0);
   await expect(page.locator('.attack-delete-row-btn')).toHaveCount(0);
@@ -145,4 +178,11 @@ test('alliance member joins by invite code and sees the same task table in read-
   const rpcCalls = await page.evaluate(() => window.__raidRoomFakeState.calls.map(call => call.name));
   expect(rpcCalls).toContain('join_travian_raid_room');
   expect(rpcCalls).not.toContain('save_travian_raid_room_tasks');
+
+  const privateBeforeExit = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_attack_tasks_v1')));
+  expect(privateBeforeExit.rows[0].name).toBe('Member Private Target');
+  await page.locator('#raidRoomShowPersonal').click();
+  await expect(page.locator('#atkResult')).toContainText('Member Private Target');
+  await expect(page.locator('#atkResult')).not.toContainText('Shared Target Alpha');
+  await expect(page.locator('#attackTimerPage')).not.toHaveClass(/raid-room-readonly/);
 });
