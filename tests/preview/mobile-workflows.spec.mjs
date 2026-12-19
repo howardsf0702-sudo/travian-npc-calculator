@@ -18,8 +18,8 @@ async function dispatchPaste(locator, value) {
 
 test('mobile village import pairs multiple villages and calculates a manual troop plan', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
-  await expect(page).toHaveTitle(/Travian Toolkit V587/i);
-  await expect(page.locator('#brandVersion')).toHaveText('V587');
+  await expect(page).toHaveTitle(/Travian Toolkit V588/i);
+  await expect(page.locator('#brandVersion')).toHaveText('V588');
   await page.locator('.tool-tab[data-page="npcPage"]').click();
 
   const resourcePaste = [
@@ -94,6 +94,13 @@ test('mobile attack planner accepts a pasted target and supports deleting one ta
   await dispatchPaste(targetPaste, 'Target Beta (20|5)');
   await expect(targetPaste).toHaveValue('');
   await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(2);
+
+  const attackOddRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(0)
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(attackOddRowImage).toContain('rgb(59, 44, 34)');
+  expect(attackEvenRowImage).toContain('rgb(48, 37, 30)');
 
   const alphaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Alpha' });
   await alphaRow.locator('.attack-delete-row-btn').click();

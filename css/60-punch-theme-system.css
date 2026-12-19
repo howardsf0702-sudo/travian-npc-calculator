@@ -2609,7 +2609,7 @@ html body:not(.light-mode) #attackTimerPage :is(.attack-time-zone, .attack-count
 }
 html body:not(.light-mode) #attackTimerPage :is(.attack-country-group, .attack-country-item, .getter-timezone-option) {
   color: var(--punch-text) !important;
-  background: linear-gradient(145deg, #3a2a20, #241a14) !important;
+  background: linear-gradient(145deg, #3a2a20, var(--tt-theme-attack-country-panel-deep)) !important;
   background-color: #2d2119 !important;
   border: 1px solid var(--punch-line) !important;
   box-shadow: inset 0 1px 0 rgba(255,235,213,.025) !important;
@@ -2685,13 +2685,13 @@ html body:not(.light-mode) #atkResultCard .attack-table thead th {
 html body:not(.light-mode) #atkResult .attack-table tbody tr:nth-child(odd),
 html body:not(.light-mode) #atkResultCard .attack-table tbody tr:nth-child(odd) {
   color: var(--punch-text) !important;
-  background: linear-gradient(100deg, var(--tt-raw-color-3a291f), #261b14) !important;
+  background: linear-gradient(100deg, var(--tt-raw-color-3a291f), var(--tt-theme-attack-row-odd-deep)) !important;
   border-color: var(--punch-line) !important;
 }
 html body:not(.light-mode) #atkResult .attack-table tbody tr:nth-child(even),
 html body:not(.light-mode) #atkResultCard .attack-table tbody tr:nth-child(even) {
   color: var(--punch-text) !important;
-  background: linear-gradient(100deg, var(--tt-raw-color-2c2018), #1d1510) !important;
+  background: linear-gradient(100deg, var(--tt-raw-color-2c2018), var(--tt-theme-attack-row-even-deep)) !important;
   border-color: var(--punch-line) !important;
 }
 html body:not(.light-mode) #atkResult .attack-table tbody tr td,
@@ -4518,8 +4518,8 @@ html body:not(.light-mode) #npcPage .npc-unit-other-rows {
   html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:nth-child(odd),
   html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:nth-child(odd) {
     color:var(--punch-text);
-    background:linear-gradient(145deg,var(--tt-raw-color-3a291f) 0%,#261b14 100%);
-    background-color:#261b14;
+    background:linear-gradient(145deg,var(--tt-raw-color-3a291f) 0%,var(--tt-theme-attack-row-odd-deep) 100%);
+    background-color:var(--tt-theme-attack-row-odd-deep);
     border-color:var(--punch-line);
     border-left-color:var(--punch-orange);
   }
@@ -4527,8 +4527,8 @@ html body:not(.light-mode) #npcPage .npc-unit-other-rows {
   html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:nth-child(even),
   html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:nth-child(even) {
     color:var(--punch-text);
-    background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);
-    background-color:#1d1510;
+    background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,var(--tt-theme-attack-row-even-deep) 100%);
+    background-color:var(--tt-theme-attack-row-even-deep);
     border-color:var(--punch-line);
     border-left-color:var(--punch-orange);
   }
@@ -4971,8 +4971,8 @@ html body:not(.light-mode) #enemyPage .enemy-import-preview {
   padding:8px; border-bottom:1px solid var(--tt-theme-page-line-soft);
   background:rgba(47,34,26,.42); vertical-align:middle;
 }
-#enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+1) > td { background:#35251b; }
-#enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+3) > td { background:#241a14; }
+#enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+1) > td { background:var(--tt-theme-enemy-table-row-odd); }
+#enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+3) > td { background:var(--tt-theme-enemy-table-base); }
 #enemyPage .enemy-village-table tr:last-child td { border-bottom:0; }
 #enemyPage .enemy-village-role { display:block; margin-top:2px; color:var(--tt-theme-page-muted); font-size:10px; }
 #enemyPage .enemy-village-table .enemy-num { white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -5049,7 +5049,7 @@ html body:not(.light-mode) #enemyPage table.enemy-village-table,
 html body:not(.light-mode) #enemyPage table.enemy-table {
   color:var(--tt-theme-text);
   border-color:rgba(193,160,137,.26);
-  background:#241a14;
+  background:var(--tt-theme-enemy-table-base);
 }
 html body:not(.light-mode) #enemyPage .enemy-village-table thead th,
 html body:not(.light-mode) #enemyPage .enemy-table thead th {
@@ -5060,23 +5060,23 @@ html body:not(.light-mode) #enemyPage .enemy-table thead th {
 html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+1) > td,
 html body:not(.light-mode) #enemyPage .enemy-preview-table-wrap .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+1) > td {
   color:var(--tt-theme-text);
-  background:#35251b;
+  background:var(--tt-theme-enemy-table-row-odd);
   border-color:rgba(193,160,137,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+3) > td,
 html body:not(.light-mode) #enemyPage .enemy-preview-table-wrap .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+3) > td {
   color:var(--tt-theme-text);
-  background:#241a14;
+  background:var(--tt-theme-enemy-table-base);
   border-color:rgba(193,160,137,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-table tbody tr:nth-child(odd) > td {
   color:var(--tt-theme-text);
-  background:#35251b;
+  background:var(--tt-theme-enemy-table-row-odd);
   border-color:rgba(193,160,137,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-table tbody tr:nth-child(even) > td {
   color:var(--tt-theme-text);
-  background:#241a14;
+  background:var(--tt-theme-enemy-table-base);
   border-color:rgba(193,160,137,.22);
 }
 html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-village-row:hover > td,

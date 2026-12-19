@@ -1,5 +1,5 @@
 {
-  "version": 587,
+  "version": 588,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -8,14 +8,21 @@
     "The !important budget only decreases; a later matching declaration with the same selector/property/at-rule ancestry made earlier flags redundant.",
     "Scattered color budget excludes css/50-theme-tokens.css; repeated literals are migrated to central tokens there.",
     "Semantic status colors, charts, flags and rare one-off colors remain eligible for deliberate staged migration.",
-    "V587: 13 repeated Enemy Monitor color literals were migrated to exact existing Punch semantic tokens; resolved visual values are unchanged. The V587 maximum remains the prior V539 cap and is not raised."
+    "V587: 13 repeated Enemy Monitor color literals were migrated to exact existing Punch semantic tokens; resolved visual values are unchanged. The V587 maximum remains the prior V539 cap and is not raised.",
+    "V588: 16 repeated attack-result and Enemy Monitor table color literals were migrated to five semantic tokens across four exact colors; resolved visual values are unchanged. Both debt caps are unchanged.",
+    "Final V588 measurement: 16 HEX literals removed (5 #241a14, 3 #35251b, 4 #261b14, 4 #1d1510); scattered HEX fell from 2,810 to 2,794.",
+    "V588 semantic-role check: the shared #241a14 value has separate attack-country-panel and Enemy-table tokens so distinct component roles do not alias each other."
   ],
-  "maxV587": {
-    "importantDeclarations": 6627,
-    "scatteredHexColorLiterals": 2833
-  },
   "measuredV587": {
     "importantDeclarations": 6626,
     "scatteredHexColorLiterals": 2810
+  },
+  "maxV588": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV588": {
+    "importantDeclarations": 6626,
+    "scatteredHexColorLiterals": 2794
   }
 }
