@@ -777,8 +777,8 @@ const countryPresets=[
       return;
     }
 
-    const displayTaiwan=$('useAtkSendTaiwan').checked;
-    const useCountry=$('useAtkCountry')?.checked;
+    const displayTaiwan=sharedReadOnly?false:$('useAtkSendTaiwan').checked;
+    const useCountry=sharedReadOnly?false:$('useAtkCountry')?.checked;
     const serverTime=sec=>fmtTime(sec);
     const taiwanTime=sec=>fmtTime(sec+8*3600);
     const formatTaiwanDate=epochSeconds=>{
@@ -820,7 +820,9 @@ const countryPresets=[
     const localTz=countries.length?countries[0].tz:null;
     const localTime=sec=>localTz?fmtDateTime(sec*1000,localTz):'';
 
-    if(useCountry){
+    if(sharedReadOnly){
+      modeText='指揮官已發布的出兵／抵達時間（伺服器 UTC＋台灣 UTC+8）';
+    }else if(useCountry){
       const localName=countries.map(c=>c.zh).join('、');
       modeText='國家當地抵達時間（'+localName+'）→ 轉換時區 → 反推台灣發兵時間';
       sendHeader='出兵時間<br><span class="attack-time-sub">當地｜伺服器｜台灣</span>';
