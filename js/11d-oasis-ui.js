@@ -214,7 +214,7 @@ function parsePastedOasisInfo(){
     if(status){
       status.innerHTML = '<span class="ocr-ok">🌿 已匯入並自動解析，正在計算最佳派兵方案…</span>';
     }
-    if(parsed) setTimeout(()=>document.getElementById('oasisCalcTop')?.click(),180);
+    if(parsed) setTimeout(runOasisCalculation,180);
 
     // 清掉 query，避免重新整理時重複匯入。
     history.replaceState(null,'',location.pathname+location.hash);
@@ -241,8 +241,7 @@ function parsePastedOasisInfo(){
     autoCalcQueued=true;
     setTimeout(()=>{
       autoCalcQueued=false;
-      const calcButton=document.getElementById("oasisCalcTop");
-      if(calcButton && !calcButton.disabled) calcButton.click();
+      runOasisCalculation();
     },180);
   };
   const scheduleParse=(delay=220)=>{
@@ -292,7 +291,7 @@ document.getElementById("oasisClipboardPaste").addEventListener("click", async (
     const ok=parsePastedOasisInfo();
     if(ok){
       status.textContent="✅ 已貼上並解析完成，正在自動計算最佳派兵方案…";
-      setTimeout(()=>document.getElementById("oasisCalcTop")?.click(),180);
+      setTimeout(runOasisCalculation,180);
     }
   }catch(err){
     const msg=String(err && err.name || "");
@@ -321,14 +320,18 @@ document.getElementById("clearBeastsBtn").onclick=()=>{
   $("#oasisTopResult").innerHTML="";
 };
 
-document.getElementById("oasisCalcTop").onclick=function(){
-  const btn=this; const result=$("#oasisTopResult");
-  btn.disabled=true; btn.textContent="計算中…";
+let oasisCalculationInProgress = false;
+function runOasisCalculation(){
+  if(oasisCalculationInProgress) return;
+  const result=$("#oasisTopResult");
+  if(!result) return;
+
+  oasisCalculationInProgress=true;
   result.innerHTML='<div class="oasis-result-card"><div class="oasis-badge">⏳ 正在自動比較兵種與最低派兵量…</div></div>';
   setTimeout(()=>{
     try{
       calcOasis();
-      // V389：將推薦派兵按鈕置於視窗中央偏下，並聚焦按鈕方便直接操作。
+      // 計算完成後將推薦派兵按鈕置於視窗中央偏下，方便直接操作。
       setTimeout(()=>{
         const recommendedSend=result.querySelector('.oasis-rec-send');
         if(recommendedSend){
@@ -339,12 +342,17 @@ document.getElementById("oasisCalcTop").onclick=function(){
         }else{
           result.scrollIntoView({behavior:'smooth',block:'start',inline:'nearest'});
         }
-      }, 120);
+      },120);
     }
-    catch(err){console.error(err);result.innerHTML=`<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ 計算發生錯誤：${escHtml(String(err.message||err))}</div></div>`;}
-    finally{btn.disabled=false;btn.textContent="⚔️ 計算最佳派兵";}
+    catch(err){
+      console.error(err);
+      result.innerHTML='<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ 計算發生錯誤：'+escHtml(String(err.message||err))+'</div></div>';
+    }
+    finally{
+      oasisCalculationInProgress=false;
+    }
   },30);
-};
+}
 
 $("#tribe").addEventListener("change",()=>{
   render();
