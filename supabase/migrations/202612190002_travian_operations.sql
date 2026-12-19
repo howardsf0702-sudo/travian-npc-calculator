@@ -74,7 +74,7 @@ begin
  for v_item in select value from jsonb_array_elements(coalesce(p_participants,'[]'::jsonb)) loop
   v_name:=left(trim(coalesce(v_item->>'display_name',v_item->>'name','')),80);
   if v_name='' then continue; end if;
-  v_token:=replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','');
+  v_token:=encode(extensions.gen_random_bytes(32),'hex');
   insert into public.travian_operation_participants(operation_id,display_name,token_hash)
   values(v_op.id,v_name,public.travian_ops_token_hash(v_token)) returning * into v_participant;
   v_rows:=v_rows||jsonb_build_array(jsonb_build_object('participant_id',v_participant.id,'display_name',v_name,'token',v_token));
@@ -90,7 +90,7 @@ begin
  if v_user is null then raise exception 'AUTHENTICATION_REQUIRED' using errcode='42501'; end if;
  if char_length(trim(coalesce(p_display_name,''))) not between 1 and 80 then raise exception 'INVALID_PARTICIPANT_NAME' using errcode='22023'; end if;
  if not exists(select 1 from public.travian_operations where id=p_operation_id and owner_user_id=v_user and status<>'closed') then raise exception 'OPERATION_NOT_FOUND_OR_FORBIDDEN' using errcode='42501'; end if;
- v_token:=replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','');
+ v_token:=encode(extensions.gen_random_bytes(32),'hex');
  insert into public.travian_operation_participants(operation_id,display_name,token_hash)
  values(p_operation_id,trim(p_display_name),public.travian_ops_token_hash(v_token)) returning * into v_part;
  update public.travian_operations set updated_at=now() where id=p_operation_id;
