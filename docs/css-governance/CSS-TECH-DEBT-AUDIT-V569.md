@@ -7,7 +7,7 @@ Theme constraint: preserve the current Punch visual baseline. No theme redesign 
 
 ## Executive summary
 
-The V570 audit branch now reports **6,526 !important declarations**, down from the V569 baseline of 6,626; **2,722 scattered HEX literals**, down from 2,795 outside the central token stylesheet, and **364 HEX literals** in css/50-theme-tokens.css. The central stylesheet defines **281 transitional --tt-raw-color-* aliases**, referenced **1,395 times**, down from 1,452 by the six other CSS files.
+The V570 audit branch now reports **6,526 !important declarations**, down from the V569 baseline of 6,626; **2,721 scattered HEX literals**, down from 2,795 outside the central token stylesheet, and **364 HEX literals** in css/50-theme-tokens.css. It contains **12,886 CSS declarations** overall. The central stylesheet defines **281 transitional --tt-raw-color-* aliases**, referenced **1,394 times**, down from 1,452 by the six other CSS files.
 
 The largest !important concentrations are the responsive/surface layer, the latest feature overrides, and the Punch theme system. These files account for most of the remaining priority flags; cleanup must therefore be selector- and state-specific rather than a global search-and-replace.
 
@@ -60,15 +60,24 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 - Added a CI no-regression budget for file 40: at most **1,266 `!important` declarations** and **421 scattered HEX literals**. The technical-debt gate now protects both file 30 and file 40.
 - Updated project totals: **12,939 CSS declarations**, **6,526 `!important` declarations**, **2,722 scattered HEX literals**, **364 central-token HEX literals**, and **1,395 raw-color token references**. All remaining raw-color aliases are referenced; no undefined aliases remain.
 
+## V570 fourth foundation-layer pass
+
+- Removed **53 exact-value duplicate declarations** from `css/00-foundation.css`. Each removed declaration had a later declaration with the same complete selector, identical at-rule context, same property and exactly the same value, while the later declaration had `!important`. The removed declarations could not change the computed value.
+- Removed **12 empty rules** left after the declarations were removed. Rules containing comments were retained.
+- The foundation file now contains **2,990 declarations**, **901 `!important` declarations** and **515 HEX literals**, down from 3,043 declarations and 516 HEX literals. This batch did not remove any `!important` flags.
+- One reference to `--tt-raw-color-fff` was removed; all **281** alias definitions remain in place and all remaining aliases are still referenced.
+- Added a CI no-regression budget for file 00: at most **901 `!important` declarations** and **515 scattered HEX literals**. The technical-debt gate now protects files 00, 30 and 40.
+- Updated project totals: **12,886 CSS declarations**, **6,526 `!important` declarations**, **2,721 scattered HEX literals**, **364 central-token HEX literals**, and **1,394 raw-color token references**.
+
 ## V570 measured results
 
 | Metric | V569 main baseline | V570 audit branch |
 |---|---:|---:|
-| CSS declarations | 13,210 | 12,939 |
+| CSS declarations | 13,210 | 12,886 |
 | !important | 6,626 | 6,526 |
-| Scattered HEX literals | 2,795 | 2,722 |
+| Scattered HEX literals | 2,795 | 2,721 |
 | Central token HEX | 364 | 364 |
-| Raw-color token references | 1,452 | 1,395 |
+| Raw-color token references | 1,452 | 1,394 |
 | Exact duplicate selector/context groups | 117 | 0 |
 
 ## Next cleanup batches
@@ -77,7 +86,7 @@ Counts below are from PostCSS-based parsing for !important and from the same lit
 |---|---|---|---|
 | A | 30-responsive-and-surface-overrides.css | First safe pass complete: exact declaration dedupe, one exact HEX-to-token mapping, and a per-file no-regression budget. Further removals require DOM/computed-style evidence. | CSS audit + desktop/mobile visual checks. |
 | B | 40-latest-feature-overrides.css | First safe pass complete: removed 135 superseded declarations and 25 empty rules; added a per-file no-regression budget. | CSS audit + Playwright. |
-| C | 00-foundation.css and 10-theme-and-oasis.css | Move legacy shared rules by component, retaining their fallback semantics. | Full-page regression; no global selector regressions. |
+| C | 00-foundation.css and 10-theme-and-oasis.css | File 00 first safe pass complete: 53 exact-value duplicates and 12 empty rules removed; file 10 remains for separate cascade/DOM review. | Full-page regression; no global selector regressions. |
 | D | 60-punch-theme-system.css | Consolidate only within the documented section ownership; preserve order. | Screenshot baseline at desktop and mobile widths. |
 | E | 50-theme-tokens.css | Migrate raw aliases to semantic tokens after reference counts reach zero. | Token registry + no undefined variables + appearance check. |
 
