@@ -18,6 +18,9 @@ test('Alliance Operations is a separate page and does not alter the personal att
   await expect(page.locator('#allianceOpsPage')).toBeHidden();
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
   await expect(page.locator('#allianceOpsPage')).toBeVisible();
+  const opsSurfaceBackground = await page.locator('#allianceOpsPage .ops-panel').first()
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(opsSurfaceBackground).toContain('rgb(59, 44, 34)');
   await expect(page.locator('#opsCreateForm')).toBeAttached();
   await expect(page.locator('#opsVillageCards')).toBeAttached();
   await expect(page.locator('#opsArmyRaw')).toBeAttached();
