@@ -4291,7 +4291,7 @@ html body #oasisPage .oasis-rec-emblem.oasis-rec-info small{
   --cy-cyan:var(--tt-raw-color-65e7ff);--cy-blue:#268bd0;--cy-gold:var(--tt-raw-color-d8bd79);
   --cy-text:var(--tt-raw-color-e7f3fc);--cy-muted:#9bb3c6;--cy-green:#65dfbd;--cy-red:#ff7888;
 }
-html{background:var(--tt-raw-color-060d17)!important;color-scheme:dark!important}
+html{background:var(--tt-theme-bg-deep)!important;color-scheme:dark!important}
 html body:not(.light-mode){
   color:var(--cy-text)!important;
   background-color:var(--cy-bg)!important;
