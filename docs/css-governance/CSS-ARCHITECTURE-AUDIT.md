@@ -12,9 +12,9 @@
 4. `css/30-responsive-and-surface-overrides.css` — 多功能頁、響應式與表面覆寫。
 5. `css/40-latest-feature-overrides.css` — 後續特定回歸／元件覆寫。
 6. `css/50-theme-tokens.css` — Punch 語意色及舊變數相容映射。
-7. `css/60-punch-theme-system.css?v=545` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
+7. `css/60-punch-theme-system.css?v=587` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
 
-CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 267,785；40 138,372；50 40,778；60 211,254；合計 868,012 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` 字串命中合計 6,582。這是文字掃描統計，不是 CSS AST／瀏覽器解析器輸出。
+CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 267,785；40 138,372；50 40,778；60 211,254；合計 868,012 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` AST 計數合計 6,626；V586 QA 的散落 HEX 命中為 2,823（不含 50-theme-tokens.css）。V587 將重複色碼 token 化後，散落 HEX 目標為 2,810。
 
 ### V587 債務量測更新
 
@@ -37,7 +37,7 @@ CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 
 - `50` 的 token 定義放在載入序列倒數第二，雖然 CSS custom property 在計算時會解析後續定義，但載入契約不直觀；`60` 可直接引用它們。這種安排應由 QA 明確固定，而不是假定檔名次序足夠。
 - CSS selectors 混用舊版 class、版本化前綴、功能頁 ID 與高 specificity 長 selector；存在逐步演進的痕跡。
 - 未見 CSS preprocessor、CSS module、postcss、utility framework 或打包設定。CSS 直接由 HTML 引用。
-- 註解文件的數據基準有版本差異：`THEME-DEBT-REDUCTION-V538.md` 記載 V538 為 6,624 個 `!important`；目前逐檔文字掃描為 6,582。`theme-debt-budget.json` 仍寫 version 539、上限 6,627。兩者需要治理基線更新，但不應藉更新基線掩蓋問題。
+- 註解文件的數據基準有版本差異：`THEME-DEBT-REDUCTION-V538.md` 記載 V538 為 6,624 個 `!important`；V586 正式 QA AST 計數為 6,626；V587 的 theme-debt-budget.json 已更新版次，並保留 6,627 的 !important 上限，不藉更新基線放寬門檻。
 
 ## DOM 與樣式來源
 
