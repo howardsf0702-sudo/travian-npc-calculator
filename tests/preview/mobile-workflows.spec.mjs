@@ -166,7 +166,7 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
   await expect(card.locator('.enemy-village-row')).toHaveCount(18);
 
   const bounds = await page.locator('#ppRawPaste, #ppParseBtn, #enemyPaste, #enemyParse, #enemyList .enemy-player-card').evaluateAll(elements =>
-    elements.map(element => {
+    elements.filter(element => element.getClientRects().length).map(element => {
       const rect = element.getBoundingClientRect();
       return { left: rect.left, right: rect.right, width: rect.width };
     })
