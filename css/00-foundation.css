@@ -2028,7 +2028,6 @@ body:not(.light-mode) button.npc-history-clear,
 body:not(.light-mode) button.npc-history-restore,
 body:not(.light-mode) button.train-qty-preset,
 body:not(.light-mode) button.train-remove,
-body:not(.light-mode) button.enemy-mini,
 body:not(.light-mode) button.tool-tab,
 body:not(.light-mode) #darkModeToggle,
 body:not(.light-mode) #v288-auth-close {
