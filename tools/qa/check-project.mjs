@@ -1060,20 +1060,21 @@ function checkTrainingVillageImport() {
       if (pasteInput.value === 'invalid training page') pass('Failed training paste preserves source text for inspection');
       else fail('Failed training paste should preserve the original text');
 
-      const resourcePaste = elements.get('trainResourceOverviewPaste');
+      // V570: paste the resource overview into the same textarea used for the training page.
+      const resourcePaste = pasteInput;
       resourcePaste.value = resourceSample;
       if (typeof resourcePaste.listeners.paste !== 'function') {
-        fail('All-village resource overview textarea should register a native paste listener');
+        fail('Unified training paste textarea should register one native auto-detection listener');
       } else {
         resourcePaste.listeners.paste();
         const picker = elements.get('trainDataVillagePicker');
         const villageSelect = elements.get('trainDataVillageSelect');
-        if (resourcePaste.value === '' && elements.get('trainResourceOverviewStatus').textContent.includes('21 個村莊')) {
-          pass('Pasting the all-village resource overview parses all 21 rows and clears its textarea');
-        } else fail('Successful resource overview paste should parse all village rows and clear the source textarea');
+        if (resourcePaste.value === '' && elements.get('trainVillageImportStatus').textContent.includes('21 個村莊')) {
+          pass('Pasting the all-village resource overview into the same textarea parses all 21 rows and clears it');
+        } else fail('Successful resource overview paste in the shared textarea should parse all village rows and clear the source text');
         if (!picker.hidden && villageSelect.innerHTML.includes('Sivers') && villageSelect.innerHTML.includes('Axti')) {
-          pass('Shared village selector lists only village names that exist in both pasted data sources');
-        } else fail('Shared village selector should list the matching villages from resources and training queues');
+          pass('Single-paste village selector lists only villages present in both parsed data sources');
+        } else fail('Single-paste village selector should list exact-name matches from resources and training queues');
         villageSelect.value = 'Sivers';
         if (typeof villageSelect.listeners.change === 'function') villageSelect.listeners.change();
         const selectedSnapshot = context.__ttLastTrainingVillageSnapshot;
@@ -1088,7 +1089,7 @@ function checkTrainingVillageImport() {
             elements.get('trainStockIron').value !== '6598' ||
             elements.get('trainStockCrop').value !== '200215') {
           fail('Selecting Sivers should apply Sivers resources and Sivers training queue together');
-        } else pass('Selecting Sivers applies its four resource values and its matching six-column training queue');
+        } else pass('Selecting Sivers applies its four resource values and matching six-column training queue from the single paste area');
       }
     }
   } catch (error) {
@@ -1123,27 +1124,29 @@ function checkTrainingImportPunchUx() {
   if (html.includes('id="trainVillageImportBtn"') || html.includes('id="trainVillageClearBtn"')) fail('Training village paste panel should not show manual parse or clear buttons');
   else pass('Training village paste panel has no redundant manual parse/clear buttons');
 
-  if (importer.includes("input.addEventListener('paste', () => setTimeout(runImport, 0))") &&
-      importer.includes("resourceInput?.addEventListener('paste', () => setTimeout(runResourceImport, 0))") &&
+  if (importer.includes("input.addEventListener('paste', () => setTimeout(() => {") &&
+      importer.includes('runUniversalImport();') &&
       importer.includes("input.value = '';") &&
       importer.includes('貼上文字已自動清空') &&
-      importer.includes('parseTrainingResourceOverview') &&
+      importer.includes('parseTrainingResourceOverview(raw)') &&
+      importer.includes('parseSnapshot(raw)') &&
       importer.includes('matchTrainingVillageResources') &&
       importer.includes('applySelectedVillage(villageSelector.value)') &&
       importer.includes("target.scrollIntoView({ behavior: 'smooth', block: 'start' })") &&
-      importer.includes('scrollToTrainingRecommendations();')) pass('Training importer auto-parses both village resources and training times, pairs by village and scrolls to final recommendations after selection');
-  else fail('Training importer must parse both paste sources, pair exact village names and scroll to the result after village selection');
+      importer.includes('scrollToTrainingRecommendations();')) pass('V570 single smart-paste input auto-detects resource and training pages, merges parsed data, pairs exact village names and scrolls to final recommendations');
+  else fail('V570 training importer must use one auto-detecting paste input, parse both page types, pair exact village names and scroll to the result');
 
   const mobileStockPanel = html.includes('手機版手動輸入資源') &&
     html.includes('桌機版自動採用貼上資料解析結果') &&
-    html.includes('trainResourceOverviewPaste') &&
+    !html.includes('trainResourceOverviewPaste') &&
+    (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
     html.indexOf('id="trainStockPanel"') < html.indexOf('id="trainVillageImport"') &&
     html.indexOf('id="trainVillageImport"') < html.indexOf('id="trainVillagePaste"') &&
     theme.includes(`html body #trainingPage #trainStockPanel {\n  display:none;\n}`) &&
     theme.includes('@media (max-width:680px)') &&
     theme.includes(`html body #trainingPage #trainStockPanel {\n    display:block;\n  }`);
-  if (mobileStockPanel) pass('Manual training stock inputs are shown only on mobile while desktop stays parser-driven');
-  else fail('Manual training stock panel must be mobile-only and preserve desktop automatic parsing');
+  if (mobileStockPanel) pass('Manual training stock inputs are shown only on mobile; desktop and mobile share one auto-detecting paste field');
+  else fail('Manual training stock panel must stay mobile-only and must not reintroduce a second parser input');
 
   const manualStockPriority = trainingCalc.includes("el.dataset.ttManualOverride='true'") &&
     importer.includes("field.dataset.ttManualOverride = 'false'") &&
