@@ -47,8 +47,8 @@
 
 - V589 基準：6,626 個 `!important` AST 宣告；散落 HEX 2,794（不含 css/50-theme-tokens.css）。
 - `css/40-latest-feature-overrides.css` 的 PostCSS 稽核現在分別輸出重複 selector、完全重複宣告、重複 HEX，以及同 selector／at-rule context 中被後續同等或更高優先級宣告取代的候選清單。
-- 本批移除 50 個可證明完全被後續宣告遮蔽的屬性；保留仍可能作為單位圖 fallback 的 background-image URL，以及所有不在相同 selector／at-rule context 下的歷史樣式。
-- 稽核後保留 9 組重複 selector、45 組重複 HEX 作為報告資料；完全重複宣告與同 selector shadowed declaration 候選應為 0。相同 HEX 不等於相同語意，故不新增 Token。
+- 本批移除 40 個可證明完全被後續宣告遮蔽的屬性，其中 8 個為 `!important`、5 個為 HEX 色碼；保留仍可能作為單位圖 fallback 的 background-image URL，以及所有不在相同 selector／at-rule context 下的歷史樣式。
+- 稽核後保留 9 組重複 selector、45 組重複 HEX 作為報告資料；完全重複宣告與同 selector shadowed declaration 候選均為 0。相同 HEX 不等於相同語意，故不新增 Token.
 - 目標是零視覺改變：不改色值、selector specificity、media query、來源順序或 `!important`。V590 `!important` 維持 6,626，散落 HEX 降至 2,789（減少 5 個舊覆寫色碼）；上限仍為 6,627／2,833，最終以 CI 為準。
 
 ## 量測註記
