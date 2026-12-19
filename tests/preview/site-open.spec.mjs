@@ -223,3 +223,45 @@ test('homepage edition badge always matches the current build version metadata',
   expect(buildVersion).toBe('577');
 });
 
+test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
+  const oldPlayer = 'ท ลมฟ้าอากาศ';
+  const ts = Date.now() - 24 * 60 * 60 * 1000;
+  const oldRows = [
+    { key: oldPlayer.toLowerCase() + '||lumentum', player: oldPlayer, village: 'Lumentum', coords: '-58|82', history: [{ ts, pop: 1000 }] },
+    { key: oldPlayer.toLowerCase() + '||sivers', player: oldPlayer, village: 'Sivers', coords: '-59|83', history: [{ ts, pop: 950 }] }
+  ];
+  await page.addInitScript((rows) => {
+    localStorage.setItem('travianEnemyPopulationV99', JSON.stringify(rows));
+  }, oldRows);
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="enemyPage"]').click();
+  const profile = [
+    'Privacy settings','ท ลมฟ้าอากาศ','TROOP','TK Heaven','Giiselle','Artos',
+    '概要','個人資料','HowardSN','詳細資料：',
+    '種族： 日耳曼人','公會： NT','村莊： 22','遊戲天數： 78',
+    '人口 55 12607 人口','攻擊者 3 427748 點數',
+    '防禦者 307 920 點數','英雄等級 161 655676 經驗',
+    '村莊名字： 綠州 坐標',
+    'Lumentum','(老廚子的食譜 VII)','1136 (−58|82)',
+    'Sivers','1099 (−59|83)'
+  ].join('\n');
+  await page.locator('#enemyPaste').fill(profile);
+  await page.locator('#enemyParse').click();
+
+  const cards = page.locator('#enemyList .enemy-player-card');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('HowardSN');
+  await expect(cards.first()).not.toContainText(oldPlayer);
+  await expect(cards.first().locator('.enemy-village-row')).toHaveCount(2);
+  await expect(page.locator('#enemyStatus')).toContainText('已修正舊玩家名稱');
+
+  await cards.first().locator('[data-view="0"]').click();
+  await expect(page.locator('#enemyHist_0')).toContainText('1,000');
+  await expect(page.locator('#enemyHist_1')).toContainText('950');
+});
+
