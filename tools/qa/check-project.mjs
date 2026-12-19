@@ -1394,8 +1394,8 @@ function checkTrainingImportPunchUx() {
     legacyCellSurfaceCss.includes('table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td') &&
     legacyCellSurfaceCss.includes('table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:hover td');
   const enemyTablesExcludedFromLegacyRows =
-    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(odd)') &&
-    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(even)') &&
+    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(odd)') &&
+    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(even)') &&
     legacyCellSurfaceCss.includes('table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td{background:rgba(77,112,80,.10)!important');
   if (legacyCellFillsExcluded && enemyTablesExcludedFromLegacyRows && queuePunchStyle) {
     pass('Legacy green zebra rows and !important cell fills exclude training queue and enemy tables; dedicated Punch styles own both tables');
@@ -1682,8 +1682,8 @@ function checkEnemyMonitorPlayerCentricUi() {
   const enemyGreenRuleExcluded =
     read('css/30-responsive-and-surface-overrides.css').includes('[class*="card"]:not(.enemy-player-card)') &&
     read('css/30-responsive-and-surface-overrides.css').includes(':not(.enemy-import-panel)') &&
-    read('css/10-theme-and-oasis.css').includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(odd)') &&
-    read('css/30-responsive-and-surface-overrides.css').includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td{background:rgba(77,112,80,.10)!important') &&
+    read('css/10-theme-and-oasis.css').includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(odd)') &&
+    read('css/30-responsive-and-surface-overrides.css').includes('table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td{background:rgba(77,112,80,.10)!important') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+1)') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+3)') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
