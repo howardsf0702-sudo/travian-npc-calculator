@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
 if(!page)return;
 const client=window.__travianSupabaseClient||null;
-let operationId='',busy=false,dashboardSnapshot=null,planningTasks=[],editingTaskId='',commanderUserId='',linkRotationBusy=false;
+let operationId='',busy=false,dashboardSnapshot=null,planningTasks=[],editingTaskId='',commanderUserId='',linkActionBusy=false;
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -84,7 +84,7 @@ async function copyOriginalParticipantLink(id){
  await copy(url);
 }
 async function registerOriginalParticipantLink(id,name,button){
- if(linkRotationBusy)return;
+ if(linkActionBusy)return;
  const label=String(name||'這位參與者');
  const input=window.prompt('請貼上當初傳給「'+label+'」的完整私人網址。\n\n系統會驗證這是否為該參與者原本的網址；不會產生新網址，也不會讓舊網址失效。');
  if(!input)return;
@@ -93,7 +93,7 @@ async function registerOriginalParticipantLink(id,name,button){
  try{parsed=new URL(url)}catch{status('網址格式不正確，請貼上完整的私人網址。',true);return}
  const match=parsed.hash.match(/^#alliance\/([0-9a-f]{64})$/i);
  if(!match){status('這不是有效的聯盟作戰私人網址。',true);return}
- linkRotationBusy=true;if(button)button.disabled=true;
+ linkActionBusy=true;if(button)button.disabled=true;
  try{
   await rpc('verify_travian_operation_participant_token',{p_participant_id:id,p_token:match[1].toLowerCase()});
   const stored=rememberPrivateLinks([{participant_id:id,display_name:label,token:match[1].toLowerCase(),url}],operationId);
@@ -101,7 +101,7 @@ async function registerOriginalParticipantLink(id,name,button){
   if(stored)status('已驗證並保存「'+label+'」當初的原始私人網址；網址本身沒有變更。');
   else status('網址驗證成功，但瀏覽器不允許保存。請複製並另行保存原始網址。',true);
  }catch(e){status(e.message||'網址驗證失敗。請確認貼上的網址確實屬於這位參與者。',true)}
- finally{linkRotationBusy=false;if(button)button.disabled=false}
+ finally{linkActionBusy=false;if(button)button.disabled=false}
 }
 const TRIBE_UNITS={
 germanic:{label:'日耳曼',units:[{key:'club1',label:'棍棒兵'},{key:'knight1',label:'條頓騎士'}]},
