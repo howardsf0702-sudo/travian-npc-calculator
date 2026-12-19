@@ -214,6 +214,21 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   const secondVillageBackground = await villageRows.nth(1).locator('td').first().evaluate(el => getComputedStyle(el).backgroundColor);
   expect(firstVillageBackground).toBe('rgb(53, 37, 27)');
   expect(secondVillageBackground).toBe('rgb(36, 26, 20)');
+  const actionButtons = [
+    playerCard.locator('button[data-view="0"]'),
+    playerCard.locator('button[data-delete="0"]'),
+    playerCard.locator('button[data-delete-player="0"]')
+  ];
+  for (const button of actionButtons) {
+    const style = await button.evaluate(el => {
+      const css = getComputedStyle(el);
+      return { image: css.backgroundImage, border: css.borderTopColor };
+    });
+    expect(style.image).toContain('74, 56, 45');
+    expect(style.image).toContain('43, 33, 27');
+    expect(style.border).toContain('229, 178, 137');
+    expect(style.image).not.toContain('56, 62, 67');
+  }
 });
 
 test('homepage edition badge always matches the current build version metadata', async ({ page }) => {
