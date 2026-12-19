@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "584.0.0",
-  "description": "Travian Toolkit V584: remove Cybernetic blue page-card surfaces from Enemy Monitor",
+  "version": "585.0.0",
+  "description": "Travian Toolkit V585: prevent transparent legacy tool-page rule from exposing blue Enemy Monitor canvas",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
