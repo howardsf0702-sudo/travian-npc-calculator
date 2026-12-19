@@ -134,17 +134,20 @@
       setStatus('突襲計畫模組尚未就緒，請重新整理頁面。',true);
       return false;
     }
+    // 先切換權限狀態，再 render；否則盟友第一次載入會短暫取得指揮官操作按鈕。
+    activeRoom=room;
+    isSharedView=true;
     applyingRemote=true;
     try{
       const ok=window.__travianApplyRaidRoomTasks(room.task_payload||{version:1,rows:[]});
       if(!ok)throw new Error('共用任務資料格式不正確。');
-      activeRoom=room;
-      isSharedView=true;
       lastSnapshotJson=JSON.stringify(room.task_payload||{version:1,rows:[]});
       pendingSave=false;
       setSharedViewClass();
       return true;
     }catch(e){
+      isSharedView=false;
+      activeRoom=room;
       setStatus('載入共用任務失敗：'+(e.message||e),true);
       return false;
     }finally{
