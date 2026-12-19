@@ -432,8 +432,8 @@
       status.textContent = matched.length
         ? '✓ 已完成智慧辨識：' + resourceOverview.villages.length + ' 個村莊的資源與 ' +
           trainingSnapshot.queues.length + ' 個村莊的六欄訓練時間已合併；成功配對 ' +
-          matched.length + ' 個村莊。請選擇本次計算村莊。貼上框已自動清空。'
-        : '⚠️ 資源與訓練頁面都已解析，但沒有找到同名村莊可配對；請確認資料來自同一帳號與伺服器。貼上框已自動清空。';
+          matched.length + ' 個村莊。請選擇本次計算村莊。貼上文字已自動清空。'
+        : '⚠️ 資源與訓練頁面都已解析，但沒有找到同名村莊可配對；請確認資料來自同一帳號與伺服器。貼上文字已自動清空。';
       if (matched.length) scrollToVillagePicker();
     } else if (trainingSnapshot) {
       const applied = applySnapshot(trainingSnapshot);
@@ -453,7 +453,7 @@
         : '但這份頁面沒有可辨識的目前村莊資源，既有資源欄位不變';
       status.className = 'train-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
       status.textContent = '✓ 已解析 ' + trainingSnapshot.queues.length + ' 個村莊；' +
-        activeNote + '；' + stockNote + '。若要選擇其他村莊並自動帶入資源，再貼上「村莊總覽 → 資源」即可。貼上框已自動清空。';
+        activeNote + '；' + stockNote + '。若要選擇其他村莊並自動帶入資源，再貼上「村莊總覽 → 資源」即可。貼上文字已自動清空。';
       if (plan && !plan.ok) status.textContent += ' ' + plan.reason;
       scrollToTrainingRecommendations();
     } else if (resourceOverview) {
