@@ -1,4 +1,4 @@
-// ==================== V167 敵村人口監控：同一玩家集中管理多村 ====================
+// ==================== V573 敵村人口監控：防止介面標題誤判村名 ====================
 (function(){
   const KEY='travianEnemyPopulationV99';
   const $=id=>document.getElementById(id);
@@ -67,24 +67,48 @@
       const re=new RegExp('(?:^|\\n)\\s*'+label+'\\s*[:：]\\s*([^\\n]+)','im');
       const m=block.match(re); return m?cleanField(m[1]):'';
     };
+    // Travian page sections can be copied as markdown headings. These are UI
+    // labels, not village names, and must never become monitoring records.
+    const nonVillageHeadings=new Set([
+      'privacy settings','privacy','account settings','settings','overview',
+      'village overview','player profile','profile','statistics','alliance',
+      'resources','troops','map','messages','reports','buildings',
+      '隱私設定','隱私设置','帳號設定','账号设置','設定','设置',
+      '總覽','总览','村莊總覽','村庄总览','玩家檔案','玩家档案'
+    ]);
+    const isNonVillageHeading=value=>nonVillageHeadings.has(
+      cleanField(value).replace(/^#+\\s*/,'').replace(/[：:]$/,'').replace(/\\s+/g,' ').toLocaleLowerCase()
+    );
     const out=[];
 
     for(const block0 of blocks){
       const block=normalizeBlock(block0);
       let heading=(block.match(/^#\s*(.+)$/m)||[])[1]||'';
       heading=cleanField(heading).replace(/[−﹣－–—]/g,'-');
+      if(heading && isNonVillageHeading(heading)) continue;
 
       // 若標題被 Travian 複製流程吃掉，從整段文字第一個有效行補抓村名。
       if(!heading){
-        const first=block.split('\n').map(x=>clean(x).trim()).find(x=>x && !/^(派遣部隊|派遣商人|加入掠奪清單|資源分配|種族|公會|持有人|人口|距離)/.test(x));
+        const first=block.split('\\n').map(x=>clean(x).trim()).find(x=>
+          x && !/^(派遣部隊|派遣商人|加入掠奪清單|資源分配|種族|公會|持有人|人口|距離)/.test(x) &&
+          !isNonVillageHeading(x)
+        );
         if(first && !/^(中心地圖|顯示村莊報告)$/.test(first)) heading=first;
       }
 
       let village=heading, coords='';
-      const cm=heading.match(/\(\s*(-?\d+)\s*[|｜]\s*(-?\d+)\s*\)\s*$/);
+      let cm=heading.match(/\\(\\s*(-?\\d+)\\s*[|｜]\\s*(-?\\d+)\\s*\\)\\s*$/);
       if(cm){ coords=`${cm[1]}|${cm[2]}`; village=heading.slice(0,cm.index).trim(); }
-      const roleMatch=village.match(/\(([^()]*)\)\s*$/);
+      else {
+        // Some copied overview rows put coordinates outside parentheses:
+        // "0 (主村) | -141|109".
+        cm=heading.match(/^(.*?)\\s*[|｜]\\s*(-?\\d+)\\s*[|｜]\\s*(-?\\d+)\\s*$/);
+        if(cm){ coords=`${cm[2]}|${cm[3]}`; village=cm[1].trim(); }
+      }
+      if(isNonVillageHeading(village)) continue;
+      const roleMatch=village.match(/\\(([^()]*)\\)\\s*$/);
       const role=(roleMatch?.[1]||'').trim();
+      if(roleMatch) village=village.slice(0,roleMatch.index).trim();
       if(roleMatch) village=village.slice(0,roleMatch.index).trim();
 
       const tribe=get(block,'種族');
@@ -116,6 +140,7 @@
     }
     return out;
   }
+  window.__ttParseEnemyVillagePaste=parseVillages;
   function stats(v){
     const h=v.history||[];if(!h.length)return{cur:0,d1:0,d3:0,d7:0};
     const cur=h[h.length-1].pop;
