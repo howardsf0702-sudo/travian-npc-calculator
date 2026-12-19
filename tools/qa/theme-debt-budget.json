@@ -1,5 +1,5 @@
 {
-  "version": 539,
+  "version": 587,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -7,10 +7,15 @@
   "notes": [
     "The !important budget only decreases; a later matching declaration with the same selector/property/at-rule ancestry made earlier flags redundant.",
     "Scattered color budget excludes css/50-theme-tokens.css; repeated literals are migrated to central tokens there.",
-    "Semantic status colors, charts, flags and rare one-off colors remain eligible for deliberate staged migration."
+    "Semantic status colors, charts, flags and rare one-off colors remain eligible for deliberate staged migration.",
+    "V587: 13 repeated Enemy Monitor color literals were migrated to exact existing Punch semantic tokens; resolved visual values are unchanged. The V587 maximum remains the prior V539 cap and is not raised."
   ],
-  "maxV539": {
+  "maxV587": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
+  },
+  "measuredV587": {
+    "importantDeclarations": 6626,
+    "scatteredHexColorLiterals": 2810
   }
 }
