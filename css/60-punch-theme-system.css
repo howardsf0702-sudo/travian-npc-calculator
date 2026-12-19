@@ -5349,8 +5349,12 @@ html body #attackTimerPage .raid-room-member-note {
   line-height:1.6;
 }
 html body #attackTimerPage.raid-room-readonly #getterTaskImport,
-html body #attackTimerPage.raid-room-readonly #atkManualTargetPanel {
-  display:none !important;
+html body #attackTimerPage.raid-room-readonly #atkManualTargetPanel,
+html body #attackTimerPage #raidRoomActions[hidden],
+html body #attackTimerPage #raidRoomCurrent[hidden],
+html body #attackTimerPage #raidRoomAuthHint[hidden],
+html body #attackTimerPage #raidRoomSelect[hidden] {
+  display:none;
 }
 html body #attackTimerPage.raid-room-readonly .attack-type-btn {
   cursor:not-allowed;
