@@ -4972,8 +4972,8 @@ html body:not(.light-mode) #enemyPage .enemy-import-preview {
   padding:8px; border-bottom:1px solid var(--tt-theme-page-line-soft);
   background:rgba(47,34,26,.42); vertical-align:middle;
 }
-#enemyPage .enemy-village-table tbody tr:nth-child(4n+1) td,
-#enemyPage .enemy-village-table tbody tr:nth-child(4n+2) td { background:rgba(28,21,16,.46); }
+#enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+1) > td { background:#35251b; }
+#enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+3) > td { background:#241a14; }
 #enemyPage .enemy-village-table tr:last-child td { border-bottom:0; }
 #enemyPage .enemy-village-role { display:block; margin-top:2px; color:var(--tt-theme-page-muted); font-size:10px; }
 #enemyPage .enemy-village-table .enemy-num { white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -5005,7 +5005,7 @@ html body:not(.light-mode) #enemyPage .enemy-import-preview {
 }
 
 
-/* V575 — hard-own enemy monitor surfaces in Punch walnut; preserve green only for status semantics. */
+/* V576 — hard-own enemy monitor tables and surfaces in Punch walnut; preserve green only for status semantics. */
 html body:not(.light-mode) #enemyPage .enemy-player-card,
 html body:not(.light-mode) #enemyPage .enemy-import-panel,
 html body:not(.light-mode) #enemyPage .enemy-import-preview {
@@ -5042,4 +5042,45 @@ html body:not(.light-mode) #enemyPage .enemy-profile-warning {
   color:#f4ece2;
   background:linear-gradient(145deg,rgba(117,78,39,.24),rgba(54,37,25,.86));
   border-color:rgba(226,187,120,.62);
+}
+
+
+/* V576 — own all enemy monitor table surfaces; never inherit legacy green zebra rows. */
+html body:not(.light-mode) #enemyPage table.enemy-village-table,
+html body:not(.light-mode) #enemyPage table.enemy-table {
+  color:#f4ece2;
+  border-color:rgba(193,160,137,.26);
+  background:#241a14;
+}
+html body:not(.light-mode) #enemyPage .enemy-village-table thead th,
+html body:not(.light-mode) #enemyPage .enemy-table thead th {
+  color:#fff0df;
+  background:#503a2c;
+  border-color:rgba(211,164,126,.38);
+}
+html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+1) > td,
+html body:not(.light-mode) #enemyPage .enemy-preview-table-wrap .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+1) > td {
+  color:#f4ece2;
+  background:#35251b;
+  border-color:rgba(193,160,137,.22);
+}
+html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+3) > td,
+html body:not(.light-mode) #enemyPage .enemy-preview-table-wrap .enemy-village-table tbody tr.enemy-village-row:nth-child(4n+3) > td {
+  color:#f4ece2;
+  background:#241a14;
+  border-color:rgba(193,160,137,.22);
+}
+html body:not(.light-mode) #enemyPage .enemy-table tbody tr:nth-child(odd) > td {
+  color:#f4ece2;
+  background:#35251b;
+  border-color:rgba(193,160,137,.22);
+}
+html body:not(.light-mode) #enemyPage .enemy-table tbody tr:nth-child(even) > td {
+  color:#f4ece2;
+  background:#241a14;
+  border-color:rgba(193,160,137,.22);
+}
+html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-village-row:hover > td,
+html body:not(.light-mode) #enemyPage .enemy-table tbody tr:hover > td {
+  background:#443022;
 }
