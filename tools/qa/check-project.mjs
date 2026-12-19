@@ -196,10 +196,10 @@ function checkVersion() {
     !responsiveSurfaceCss.includes('.tool-page:not(#allianceOpsPage)') &&
     responsiveSurfaceCss.includes(':not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('.tool-page:not(:where(#allianceOpsPage))');
-  if (operationsExclusionZeroSpecificity) pass('V600 Alliance Operations exclusions use :where() and add zero specificity to global theme rules');
-  else fail('V600 Alliance Operations exclusions must not increase global CSS selector specificity');
-  if (operationsPunchIsolation) pass('V600 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
-  else fail('V600 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
+  if (operationsExclusionZeroSpecificity) pass('V601 Alliance Operations exclusions use :where() and add zero specificity to global theme rules');
+  else fail('V601 Alliance Operations exclusions must not increase global CSS selector specificity');
+  if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
+  else fail('V601 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
   const operationsReportTablePunch =
     responsiveSurfaceCss.includes('th:not(:where(#allianceOpsPage *))') &&
     foundationCss.includes('th:not(:where(#allianceOpsPage *))') &&
@@ -210,13 +210,13 @@ function checkVersion() {
     warmCanvasCss.includes('html body #allianceOpsPage .ops-table tbody td') &&
     warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
     warmCanvasCss.includes('background:linear-gradient(180deg,var(--tt-theme-brand-bg-soft),var(--tt-theme-bg))');
-  if (operationsReportTablePunch) pass('V600 Alliance Operations report table rows and page gutters have dedicated Punch walnut surfaces');
-  else fail('V600 must exclude the Alliance report table from legacy green rows and give it Punch surfaces');
+  if (operationsReportTablePunch) pass('V601 Alliance Operations report table rows and page gutters have dedicated Punch walnut surfaces');
+  else fail('V601 must exclude the Alliance report table from legacy green rows and give it Punch surfaces');
   const attackTimerWarmShell = responsiveSurfaceCss.includes('html body:not(.light-mode) #attackTimerPage,') &&
     responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
     responsiveSurfaceCss.includes('background:transparent!important;color:var(--dw-text)!important;');
-  if (attackTimerWarmShell) pass('V600 excludes the attack timer shell from the legacy navy shared-panel fill so Punch body canvas shows through card gaps');
-  else fail('V600 must leave the attack timer page shell transparent and exclude it from the legacy navy shared-panel fill');
+  if (attackTimerWarmShell) pass('V601 excludes the attack timer shell from the legacy navy shared-panel fill so Punch body canvas shows through card gaps');
+  else fail('V601 must leave the attack timer page shell transparent and exclude it from the legacy navy shared-panel fill');
 
   const featureOverrideAuditSource = read('tools/css-audit/parse-css.mjs');
   const v590CascadeCleanup = attackOverridesCss.includes('width:min(1180px,calc(100% - 48px)) !important;') &&
@@ -263,10 +263,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=599-alliance-page-canvas-table-row-theme') ||
+  if (!html.includes('60-punch-theme-system.css?v=601-alliance-wave-planning') ||
       !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=599-alliance-page-canvas-table-row-theme')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=601-alliance-wave-planning')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
       !trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') ||
@@ -317,7 +317,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
-    html.includes('60-punch-theme-system.css?v=599-alliance-page-canvas-table-row-theme');
+    html.includes('60-punch-theme-system.css?v=601-alliance-wave-planning');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -372,14 +372,14 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (!html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data') ||
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
-  } else pass('V600 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V600</span>') &&
+  } else pass('V601 training core and calculator cache-busters match the current release');
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V601</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V600 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V600 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V601 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V601 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -393,7 +393,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V600)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V601)');
 }
 
 function checkJavaScript() {
@@ -1710,7 +1710,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=599-alliance-page-canvas-table-row-theme') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=601-alliance-wave-planning') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
