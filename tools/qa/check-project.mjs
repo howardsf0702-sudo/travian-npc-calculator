@@ -117,6 +117,7 @@ function checkVersion() {
     warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));') &&
     warmCanvasCss.includes('box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
   const semanticTableTokens = [
+    '--tt-theme-attack-country-panel-deep: #241a14;',
     '--tt-theme-enemy-table-base: #241a14;',
     '--tt-theme-enemy-table-row-odd: #35251b;',
     '--tt-theme-attack-row-odd-deep: #261b14;',
@@ -128,6 +129,7 @@ function checkVersion() {
     !attackOverridesCss.includes('#261b14') &&
     !attackOverridesCss.includes('#1d1510') &&
     warmCanvasCss.includes('background:var(--tt-theme-enemy-table-base);') &&
+    warmCanvasCss.includes('background: linear-gradient(145deg, #3a2a20, var(--tt-theme-attack-country-panel-deep)) !important;') &&
     warmCanvasCss.includes('background:var(--tt-theme-enemy-table-row-odd);');
   if (semanticTableTokens) pass('V588 attack and Enemy Monitor table surfaces use centralized semantic Punch tokens');
   else fail('V588 repeated attack and Enemy Monitor table colors must use their semantic theme tokens');
