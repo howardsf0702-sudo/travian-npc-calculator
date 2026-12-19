@@ -692,7 +692,6 @@ html body:not(.light-mode) div#oasisPage div#oasisTopResult
 
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-plan-net {
-  background:linear-gradient(145deg,var(--plan-stat-a),var(--plan-stat-b));
   border-color:var(--plan-stat-border) !important;
 }
 
@@ -1341,7 +1340,6 @@ html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) 
 }
 html body #atkResultCard .attack-countdown-cell {
   min-width:92px;
-  text-align:center;
   white-space:nowrap;
 }
 html body #atkResultCard .attack-send-countdown {
