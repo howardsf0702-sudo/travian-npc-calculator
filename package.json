@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "585.0.0",
-  "description": "Travian Toolkit V585: prevent transparent legacy tool-page rule from exposing blue Enemy Monitor canvas",
+  "version": "586.0.0",
+  "description": "Travian Toolkit V586: parse numeric village labels and main-village annotations in Enemy Monitor",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
@@ -16,4 +16,4 @@
     "postcss": "8.5.35",
     "postcss-selector-parser": "7.2.1"
   }
-}
+}\n
