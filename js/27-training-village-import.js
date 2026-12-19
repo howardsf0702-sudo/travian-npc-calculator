@@ -1,4 +1,4 @@
-/* Travian Toolkit V547 — import active-village resources and six-column training overview. */
+/* Travian Toolkit V570 — unified smart paste for resource overview and training queues. */
 (function () {
   'use strict';
 
@@ -222,9 +222,6 @@
   const status = byId('trainVillageImportStatus');
   const preview = byId('trainVillageImportPreview');
   const badge = byId('trainVillageImportBadge');
-  const resourceInput = byId('trainResourceOverviewPaste');
-  const resourceStatus = byId('trainResourceOverviewStatus');
-  const resourceBadge = byId('trainResourceOverviewBadge');
   const villagePicker = byId('trainDataVillagePicker');
   const villageSelector = byId('trainDataVillageSelect');
   const villagePickerStatus = byId('trainDataVillageStatus');
@@ -375,88 +372,113 @@
     return selectedSnapshot;
   }
 
-  function runResourceImport() {
-    if (!resourceInput || !resourceStatus) return;
-    try {
-      const parsed = parseTrainingResourceOverview(resourceInput.value);
-      resourceOverview = parsed;
-      window.__ttTrainingResourceOverview = parsed;
-      resourceInput.value = '';
-      if (resourceBadge) {
-        resourceBadge.textContent = '已解析 ' + parsed.villages.length + ' 個村莊';
-        resourceBadge.className = 'train-village-import-badge is-ready';
-      }
-      resourceStatus.textContent = '✓ 已讀取 ' + parsed.villages.length +
-        ' 個村莊的木材、泥磚、鐵與糧食；商人數量不會納入資源計算。';
-      resourceStatus.className = 'train-village-import-status is-success';
-      const matched = refreshVillagePicker();
-      if (!trainingSnapshot) {
-        resourceStatus.textContent += ' 請再貼上訓練時間資訊，即可選擇計算村莊。';
-      } else if (matched.length) {
-        scrollToVillagePicker();
-      }
-    } catch (error) {
-      if (resourceBadge) {
-        resourceBadge.textContent = '解析未完成';
-        resourceBadge.className = 'train-village-import-badge is-warning';
-      }
-      resourceStatus.textContent = '⚠️ ' + error.message + '；先前已解析的資源資料不變。';
-      resourceStatus.className = 'train-village-import-status is-warning';
+  function mergeActiveVillageStockIntoOverview(snapshot) {
+    if (!resourceOverview || !snapshot?.villageData?.village) return;
+    const village = String(snapshot.villageData.village).trim();
+    const incoming = snapshot.villageData.stocks || {};
+    const available = {};
+    for (const key of ['wood', 'clay', 'iron', 'crop']) {
+      const value = incoming[key];
+      if (Number.isSafeInteger(value) && value >= 0) available[key] = value;
     }
+    if (!Object.keys(available).length) return;
+    let row = resourceOverview.villages.find(item => normaliseVillage(item.village) === normaliseVillage(village));
+    if (!row) {
+      row = { village, stocks: { wood: null, clay: null, iron: null, crop: null }, merchants: null };
+      resourceOverview.villages.push(row);
+    }
+    row.stocks = { ...(row.stocks || {}), ...available };
+    resourceOverview.count = resourceOverview.villages.length;
+    window.__ttTrainingResourceOverview = resourceOverview;
   }
 
-  function runImport() {
-    try {
-      const snapshot = parseSnapshot(input.value);
-      trainingSnapshot = snapshot;
-      const pairedMode = !!resourceOverview;
-      const applied = pairedMode ? [] : applySnapshot(snapshot);
-      showSnapshot(snapshot);
-      if (pairedMode) {
-        const matched = refreshVillagePicker();
-        if (badge) {
-          badge.textContent = '訓練時間已解析';
-          badge.className = 'train-village-import-badge is-ready';
-        }
-        status.className = 'train-village-import-status is-success';
-        status.textContent = '✓ 已解析 ' + snapshot.queues.length +
-          ' 個村莊的六欄訓練倒數；全村資源總覽已載入，請在下方選擇本次要計算的村莊。貼上文字已自動清空。';
-        input.value = '';
-        if (matched.length) scrollToVillagePicker();
-      } else {
-        if (badge) {
-          badge.textContent = applied.length ? '已解析／已同步' : '訓練時間已解析';
-          badge.className = 'train-village-import-badge ' + (applied.length ? 'is-ready' : 'is-warning');
-        }
-        if (typeof window.__ttUpdateTrainingQueuePlanner === 'function') {
-          window.__ttUpdateTrainingQueuePlanner(snapshot);
-        }
-        const village = snapshot.villageData.village || '尚未選擇村莊';
-        const activeNote = snapshot.activeQueue
-          ? '；已定位 ' + village + ' 的六欄倒數'
-          : '；請從下方選擇本次要計算的村莊';
-        const stockNote = applied.length
-          ? '已更新訓練區的' + applied.join('、') + '庫存'
-          : '保留目前手動輸入的四種資源，不覆蓋原庫存';
-        status.className = 'train-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
-        status.textContent = '✓ 已解析 ' + snapshot.queues.length + ' 個村莊' + activeNote + '；' + stockNote +
-          '。貼上文字已自動清空；解析結果與資源同步紀錄保留在下方。';
-        input.value = '';
-        scrollToTrainingRecommendations();
+  function runUniversalImport() {
+    const raw = String(input.value || '');
+    if (!raw.trim()) return;
+    let parsedResources = null;
+    let parsedTraining = null;
+    let resourceError = null;
+    let trainingError = null;
+    try { parsedResources = parseTrainingResourceOverview(raw); }
+    catch (error) { resourceError = error; }
+    try { parsedTraining = parseSnapshot(raw); }
+    catch (error) { trainingError = error; }
+
+    if (!parsedResources && !parsedTraining) {
+      const detail = [
+        resourceError?.message ? '資源頁：' + resourceError.message : '',
+        trainingError?.message ? '訓練頁：' + trainingError.message : ''
+      ].filter(Boolean).join('；');
+      throw new Error('無法辨識這份 Travian 內容。請貼上「村莊總覽 → 資源」或「訓練」頁面的完整文字。' + (detail ? '（' + detail + '）' : ''));
+    }
+
+    if (parsedResources) {
+      resourceOverview = parsedResources;
+      window.__ttTrainingResourceOverview = parsedResources;
+    }
+    if (parsedTraining) {
+      trainingSnapshot = parsedTraining;
+      if (resourceOverview) mergeActiveVillageStockIntoOverview(parsedTraining);
+    }
+
+    if (trainingSnapshot && resourceOverview) {
+      showSnapshot(trainingSnapshot);
+      const matched = refreshVillagePicker();
+      if (badge) {
+        badge.textContent = '資源／訓練已同步';
+        badge.className = 'train-village-import-badge is-ready';
       }
+      status.className = 'train-village-import-status ' + (matched.length ? 'is-success' : 'is-warning');
+      status.textContent = matched.length
+        ? '✓ 已完成智慧辨識：' + resourceOverview.villages.length + ' 個村莊的資源與 ' +
+          trainingSnapshot.queues.length + ' 個村莊的六欄訓練時間已合併；成功配對 ' +
+          matched.length + ' 個村莊。請選擇本次計算村莊。貼上框已自動清空。'
+        : '⚠️ 資源與訓練頁面都已解析，但沒有找到同名村莊可配對；請確認資料來自同一帳號與伺服器。貼上框已自動清空。';
+      if (matched.length) scrollToVillagePicker();
+    } else if (trainingSnapshot) {
+      const applied = applySnapshot(trainingSnapshot);
+      showSnapshot(trainingSnapshot);
+      if (badge) {
+        badge.textContent = applied.length ? '訓練／目前資源已解析' : '訓練時間已解析';
+        badge.className = 'train-village-import-badge ' + (applied.length ? 'is-ready' : 'is-warning');
+      }
+      const plan = typeof window.__ttUpdateTrainingQueuePlanner === 'function'
+        ? window.__ttUpdateTrainingQueuePlanner(trainingSnapshot) : null;
+      const village = trainingSnapshot.villageData.village || '目前村莊尚未辨識';
+      const activeNote = trainingSnapshot.activeQueue
+        ? '已定位 ' + village + ' 的六欄訓練倒數'
+        : '尚未定位目前村莊，請依解析結果選擇村莊';
+      const stockNote = applied.length
+        ? '並同步目前村莊的' + applied.join('、') + '庫存'
+        : '但這份頁面沒有可辨識的目前村莊資源，既有資源欄位不變';
+      status.className = 'train-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
+      status.textContent = '✓ 已解析 ' + trainingSnapshot.queues.length + ' 個村莊；' +
+        activeNote + '；' + stockNote + '。若要選擇其他村莊並自動帶入資源，再貼上「村莊總覽 → 資源」即可。貼上框已自動清空。';
+      if (plan && !plan.ok) status.textContent += ' ' + plan.reason;
+      scrollToTrainingRecommendations();
+    } else if (resourceOverview) {
+      if (badge) {
+        badge.textContent = '已解析 ' + resourceOverview.villages.length + ' 個村莊資源';
+        badge.className = 'train-village-import-badge is-ready';
+      }
+      status.className = 'train-village-import-status is-success';
+      status.textContent = '✓ 已讀取 ' + resourceOverview.villages.length +
+        ' 個村莊的木材、泥磚、鐵與糧食；商人數量不會納入計算。請再貼上「訓練」頁面，系統會在同一個框內自動辨識並合併。';
+    }
+    input.value = '';
+  }
+
+  input.addEventListener('paste', () => setTimeout(() => {
+    try {
+      runUniversalImport();
     } catch (error) {
       if (badge) {
         badge.textContent = '解析未完成';
         badge.className = 'train-village-import-badge is-warning';
       }
       status.className = 'train-village-import-status is-warning';
-      status.textContent = '⚠️ ' + error.message + '；現有訓練庫存未變更。';
-      preview.hidden = true;
-      preview.innerHTML = '';
+      status.textContent = '⚠️ ' + error.message + '；原有解析結果未變更，貼上文字已保留，請檢查後再試。';
     }
-  }
-
-  resourceInput?.addEventListener('paste', () => setTimeout(runResourceImport, 0));
-  input.addEventListener('paste', () => setTimeout(runImport, 0));
+  }, 0));
   villageSelector?.addEventListener('change', () => applySelectedVillage(villageSelector.value));
 })();
