@@ -135,6 +135,7 @@ $('opsCreateForm')?.addEventListener('submit',createOperation);
 $('opsAddParticipant')?.addEventListener('click',addParticipant);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
 $('opsRefreshOperations')?.addEventListener('click',refreshOps);
+$('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId)});
 $('opsAddVillage')?.addEventListener('click',()=>{$('opsVillageCards').insertAdjacentHTML('beforeend',villageCard({},$('opsVillageCards').querySelectorAll('[data-village-card]').length))});
 $('opsVillageCards')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-village]');if(!b)return;const cards=$('opsVillageCards').querySelectorAll('[data-village-card]');if(cards.length<2){status('至少保留一個村莊欄位。',true);return}b.closest('[data-village-card]').remove()});
 $('opsOperationsList')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
