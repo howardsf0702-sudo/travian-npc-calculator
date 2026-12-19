@@ -4426,7 +4426,7 @@ html body #npcPage .resource-mode-btn {
 
 
 /* V561 — Selected troop units stay visible; unchecked unit variants live in a compact details disclosure. */
-html body:not(.light-mode) #npcPage .npc-unit-selected-label {
+html body:not(.light-mode) #npcPage .npc-unit-primary-label {
   display:flex;
   align-items:center;
   gap:6px;
@@ -4435,18 +4435,9 @@ html body:not(.light-mode) #npcPage .npc-unit-selected-label {
   font-size:11px;
   font-weight:900;
 }
-html body:not(.light-mode) #npcPage .npc-unit-selected-count {
+html body:not(.light-mode) #npcPage .npc-unit-primary-count {
   color:var(--tt-theme-brand-text);
   font-variant-numeric:tabular-nums;
-}
-html body:not(.light-mode) #npcPage .npc-unit-selected-empty {
-  margin:8px 0;
-  padding:10px 12px;
-  color:var(--tt-theme-muted);
-  background:var(--tt-theme-inset);
-  border:1px dashed var(--tt-theme-border);
-  border-radius:9px;
-  font-size:11px;
 }
 html body:not(.light-mode) #npcPage .npc-unit-other-details {
   margin-top:8px;
@@ -4773,7 +4764,7 @@ html body #npcPage #trainingUnitSelector .unitrow .t {
 html body #npcPage #trainingUnitSelector .unitrow input[type="hidden"] {
   display:none;
 }
-html body #npcPage #trainingUnitSelector .npc-unit-selected-rows,
+html body #npcPage #trainingUnitSelector .npc-unit-primary-rows,
 html body #npcPage #trainingUnitSelector .npc-unit-other-rows {
   display:grid;
   gap:5px;
