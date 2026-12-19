@@ -1718,8 +1718,8 @@ function checkTrainingQueueOptimizer() {
       } else pass('Training times use the 184-second no-helmet cavalry standard; only building level and world speed affect estimates');
     }
 
-    const teutonicScout = unitCore.match(/\\{k:"teutonicScout"[^}]*\\}/)?.[0] || '';
-    const scoutBaseSeconds = Number(teutonicScout.match(/t:([\\d.]+)/)?.[1]);
+    const teutonicScout = unitCore.match(/\{k:"teutonicScout"[^}]*\}/)?.[0] || '';
+    const scoutBaseSeconds = Number(teutonicScout.match(/t:([\d.]+)/)?.[1]);
     const scoutLevelOneX2 = timeAtSettings(scoutBaseSeconds, 1, 2);
     if (!/n:"偵察兵",w:160,c:100,i:50,g:50/.test(teutonicScout) ||
         !/a:0,type:"inf",carry:0,defI:10,defC:5,upkeep:1/.test(teutonicScout) ||
