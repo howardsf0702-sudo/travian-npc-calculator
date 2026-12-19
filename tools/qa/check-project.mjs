@@ -1058,7 +1058,7 @@ function checkTrainingVillageImport() {
         if (resourcePaste.value === '' && elements.get('trainResourceOverviewStatus').textContent.includes('21 個村莊')) {
           pass('Pasting the all-village resource overview parses all 21 rows and clears its textarea');
         } else fail('Successful resource overview paste should parse all village rows and clear the source textarea');
-        if (!picker.hidden && villageSelect.innerHTML.includes('Sivers') && villageSelect.innerHTML.includes('AXTI')) {
+        if (!picker.hidden && villageSelect.innerHTML.includes('Sivers') && villageSelect.innerHTML.includes('Axti')) {
           pass('Shared village selector lists only village names that exist in both pasted data sources');
         } else fail('Shared village selector should list the matching villages from resources and training queues');
         villageSelect.value = 'Sivers';
