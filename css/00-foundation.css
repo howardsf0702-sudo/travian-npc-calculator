@@ -2291,8 +2291,8 @@ html body:not(.light-mode) .oasis-plan-stat .v{color:#f2eee7!important}
 html body:not(.light-mode) .oasis-good{background:#343b3a!important;color:#c6d6cd!important;border:1px solid #56645c!important}
 html body:not(.light-mode) .oasis-warn{background:#42392b!important;color:#e5c98e!important}
 html body:not(.light-mode) .oasis-bad{background:#432e30!important;color:#e9b8b8!important}
-html body:not(.light-mode) th{background:#30353a!important;color:#d1ccc2!important}
-html body:not(.light-mode) td{border-top-color:#3b4147!important;color:#e5e1d9!important}
+html body:not(.light-mode) th:not(:where(#allianceOpsPage *)){background:#30353a!important;color:#d1ccc2!important}
+html body:not(.light-mode) td:not(:where(#allianceOpsPage *)){border-top-color:#3b4147!important;color:#e5e1d9!important}
 html body:not(.light-mode) hr{border-color:#41464b!important}
 
 
