@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="594"/>
+<meta name="tt-build-version" content="595"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V594｜Punch Memorial Edition · Alliance Raid Room｜HowardSN</title>
+<title>Travian Toolkit V595｜Punch Memorial Edition · Alliance Operations｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js?v=561-unit-fold-attack-punch"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion"/>
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=594-alliance-raid-room"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=595-alliance-operations-page"/>
 
 
 
@@ -227,7 +227,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V594</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V595</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -313,6 +313,7 @@
 <button class="tool-tab" data-page="enemyPage" type="button">🎯 敵村人口監控</button>
 
 <button class="tool-tab" data-page="attackTimerPage" type="button">⚔️ 突襲計畫</button>
+<button class="tool-tab" data-page="allianceOpsPage" type="button">🛡️ 聯盟作戰</button>
 <button class="tool-tab" data-page="usefulLinksPage" type="button">🌐 實用網站</button>
 <button class="tool-tab" data-page="oasisDatabasePage" type="button">📊 野怪戰報資料庫</button>
 <button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
@@ -689,6 +690,77 @@
 <script id="v552-oasis-dispatch" src="./js/11c-oasis-dispatch.js?v=552"></script>
 <script id="v554-oasis-ui-policy" src="./js/11d-oasis-ui.js?v=570-no-oasis-calc-button"></script>
 <script id="v553-oasis-troop-inventory" src="./js/11e-oasis-troop-inventory.js?v=562-oasis-paste-flow"></script>
+
+<div class="tool-page" id="allianceOpsPage">
+  <section class="ops-hero">
+    <div class="ops-kicker">ALLIANCE OPERATIONS · PRIVATE MEMBER PORTALS</div>
+    <h2>🛡️ 聯盟作戰指揮中心</h2>
+    <p>獨立於個人「突襲計畫」的新頁面。盟友透過各自的私人網址回報村莊、競技場、英雄裝備與兵力；指揮官集中檢視全盟資料。</p>
+  </section>
+  <section class="ops-panel" id="opsGate">
+    <div class="ops-panel-head"><h3>雲端登入／連線</h3></div>
+    <div class="ops-muted" id="opsGateMessage">正在確認雲端服務與登入狀態…</div>
+  </section>
+  <section class="ops-panel" id="opsCommanderPanel" hidden>
+    <div class="ops-panel-head">
+      <div><h3>建立作戰</h3><div class="ops-muted">指揮官使用 Toolkit 帳號登入。每位參與者會取得各自獨立的專屬網址。</div></div>
+    </div>
+    <form id="opsCreateForm">
+      <div class="ops-form-grid">
+        <label>作戰名稱<input id="opsOperationName" maxlength="100" required value="NT 聯盟作戰" placeholder="例如：WW 聯合進攻"/></label>
+        <label>伺服器<input id="opsServerLabel" maxlength="80" value="Asia 21 ×2"/></label>
+        <label>世界倍速<select id="opsWorldSpeed"><option value="1">x1</option><option selected value="2">x2</option><option value="3">x3</option><option value="5">x5</option><option value="10">x10</option></select></label>
+        <label>地圖尺寸<select id="opsMapSize"><option selected value="401">401 × 401</option><option value="801">801 × 801</option></select></label>
+        <label>伺服器時區<select id="opsServerTimezone"><option value="UTC" selected>UTC</option><option value="Europe/Berlin">Europe/Berlin</option><option value="Europe/Paris">Europe/Paris</option><option value="Asia/Riyadh">Asia/Riyadh</option><option value="Asia/Bangkok">Asia/Bangkok</option><option value="Asia/Taipei">Asia/Taipei</option></select></label>
+      </div>
+      <label>參與者名稱（每行一位，可先留空後續新增）<textarea id="opsParticipantNames" rows="4" placeholder="阿勇&#10;Howard&#10;盟友 C"></textarea></label>
+      <div class="ops-form-actions"><button id="opsCreateOperation" type="submit">建立作戰並產生私人網址</button></div>
+    </form>
+    <div id="opsGeneratedLinksWrap" hidden>
+      <div class="ops-panel-head"><h3>參與者專屬網址</h3><span class="ops-muted">網址憑證只會顯示一次，請立即複製。</span></div>
+      <div class="ops-link-list" id="opsGeneratedLinks"></div>
+    </div>
+    <div class="ops-panel-head"><h3>我的作戰</h3><button class="secondary" id="opsRefreshOperations" type="button">↻ 重新整理</button></div>
+    <div class="ops-operation-list" id="opsOperationsList"><div class="ops-empty">讀取作戰清單中…</div></div>
+    <section class="ops-panel" id="opsDashboardPanel" hidden>
+      <div class="ops-panel-head"><div><h3 id="opsDashboardTitle">作戰總覽</h3><div class="ops-muted" id="opsDashboardMeta"></div></div><button class="secondary" id="opsRefreshDashboard" type="button">↻ 更新回報</button></div>
+      <div class="ops-metrics">
+        <div class="ops-metric"><small>已回報玩家</small><b id="opsMetricReported">—</b></div>
+        <div class="ops-metric"><small>出兵村莊</small><b id="opsMetricVillages">—</b></div>
+        <div class="ops-metric"><small>棍棒兵總數</small><b id="opsMetricClubmen">—</b></div>
+        <div class="ops-metric"><small>條頓騎士總數</small><b id="opsMetricTeutonic">—</b></div>
+        <div class="ops-metric"><small>衝撞車總數</small><b id="opsMetricRams">—</b></div>
+        <div class="ops-metric"><small>投石車總數</small><b id="opsMetricCatapults">—</b></div>
+      </div>
+      <div class="ops-inline-actions">
+        <input id="opsNewParticipantName" maxlength="80" placeholder="新增參與者名稱" aria-label="新增參與者名稱"/>
+        <button id="opsAddParticipant" type="button">新增並產生專屬網址</button>
+      </div>
+      <div class="ops-table-wrap">
+        <table class="ops-table">
+          <thead><tr><th>參與者</th><th>村莊</th><th>棍棒兵</th><th>條頓騎士</th><th>衝撞車</th><th>投石車</th><th>最近回報</th><th>原始兵力資料</th><th>權限</th></tr></thead>
+          <tbody id="opsParticipantsTable"><tr><td colspan="9">選擇作戰以載入資料。</td></tr></tbody>
+        </table>
+      </div>
+      <div class="ops-empty">此版本先完成私人回報及兵力總覽；進攻分配、攻擊波次與發兵時間排程會在下一階段接入。</div>
+    </section>
+  </section>
+  <section class="ops-panel" id="opsParticipantPanel" hidden>
+    <div class="ops-panel-head"><div><h3 id="opsParticipantTitle">你的作戰頁面</h3><div class="ops-muted" id="opsParticipantMeta"></div></div></div>
+    <div class="ops-muted" id="opsParticipantLoading">正在讀取你的專屬資料…</div>
+    <div id="opsParticipantContent" hidden>
+      <div class="ops-panel-head"><div><h3>回報出兵村莊與速度條件</h3><div class="ops-muted">每個村莊獨立填寫競技場、英雄裝備與可用兵力。</div></div><span class="ops-muted" id="opsParticipantReportTime">尚未回報</span></div>
+      <div id="opsVillageCards"></div>
+      <div class="ops-form-actions"><button type="button" class="secondary" id="opsAddVillage">＋ 新增出兵村莊</button></div>
+      <label>貼上 Travian 軍隊資料（保留原文供指揮官核對）<textarea id="opsArmyRaw" rows="7" placeholder="將軍隊總覽／村莊軍隊資訊貼在這裡…"></textarea></label>
+      <div class="ops-form-actions"><button type="button" id="opsSubmitReport">提交村莊與兵力資料</button></div>
+      <div class="ops-panel-head"><h3>你的個人作戰計畫</h3></div>
+      <div id="opsParticipantPlan"><div class="ops-empty">指揮官尚未發布你的個人作戰計畫。</div></div>
+    </div>
+  </section>
+  <div class="ops-status" id="opsStatus" role="status" aria-live="polite"></div>
+</div>
+
 <div class="tool-page" id="attackTimerPage">
 <section class="card attack-timer-card">
 <div class="title">⚔️ 突襲計畫</div>
@@ -764,61 +836,6 @@
 <div class="attack-formula">ℹ️ 可選擇伺服器抵達時間、台灣抵達時間或台灣發兵時間其中一種；台灣時間會自動換算成伺服器時間（UTC）後計算。台灣時間（UTC+8）會轉成伺服器時間（UTC）計算。最慢兵種請填「基礎速度」；例如投石車基礎 3、衝撞車基礎 4，x2 服會自動換算成投石車 6、衝撞車 8。高盧／羅馬攻城器速度同樣套用。競技場只對超過 20 格的距離加速。</div>
 </section>
 
-<section class="card raid-room-card" id="raidRoomPanel">
-  <div class="raid-room-heading">
-    <div>
-      <div class="title">🤝 聯盟共用突襲室</div>
-      <div class="small">指揮官建立一份共用任務表，盟友使用自己的帳號加入查看；不會共享個人戰報或其他雲端資料。</div>
-    </div>
-    <span class="raid-room-live-tag">ALLIANCE ROOM</span>
-  </div>
-  <div class="raid-room-auth-hint small" id="raidRoomAuthHint">
-    請先使用頁面上方「雲端同步」登入／註冊。每位盟友使用自己的帳號，不需要共用你的帳密。
-  </div>
-  <div class="raid-room-actions" id="raidRoomActions" hidden>
-    <div class="raid-room-create-grid">
-      <label class="raid-room-field">突襲室名稱
-        <input id="raidRoomName" type="text" maxlength="60" value="NT Asia21 突襲計畫" placeholder="例如：WW 聯攻／週末突襲"/>
-      </label>
-      <label class="raid-room-field">伺服器
-        <input id="raidRoomServer" type="text" maxlength="80" value="Asia 21 ×2" placeholder="例如：Asia 21 ×2"/>
-      </label>
-      <button id="raidRoomCreate" type="button">⚔️ 建立並發布目前任務</button>
-    </div>
-    <div class="raid-room-join-row">
-      <input id="raidRoomInvite" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="輸入指揮官提供的 12 位邀請碼"/>
-      <button class="secondary" id="raidRoomJoin" type="button">加入突襲室</button>
-    </div>
-  </div>
-  <div class="raid-room-current" id="raidRoomCurrent" hidden>
-    <div class="raid-room-current-head">
-      <div>
-        <strong id="raidRoomCurrentName"></strong>
-        <span class="raid-room-current-server" id="raidRoomCurrentServer"></span>
-      </div>
-      <span class="raid-room-role" id="raidRoomCurrentRole"></span>
-    </div>
-    <div class="raid-room-meta-row">
-      <span>👥 成員 <b id="raidRoomMemberCount">1</b></span>
-      <span>🔐 邀請碼 <b id="raidRoomInviteCode">—</b></span>
-      <span id="raidRoomInviteWrap">指揮官可複製邀請連結</span>
-    </div>
-    <div class="raid-room-current-actions">
-      <select id="raidRoomSelect" aria-label="選擇已加入的突襲室" hidden>
-        <option value="">選擇已加入的突襲室…</option>
-      </select>
-      <button id="raidRoomShowShared" type="button">查看共用計畫</button>
-      <button class="secondary" id="raidRoomShowPersonal" type="button" hidden>回到個人任務</button>
-      <button class="secondary" id="raidRoomCopyInvite" type="button">🔗 複製邀請連結</button>
-      <button class="secondary" id="raidRoomRefresh" type="button">↻ 立即同步</button>
-      <button class="secondary" id="raidRoomLeave" type="button" hidden>退出房間</button>
-      <button class="secondary" id="raidRoomClose" type="button" hidden>結束房間</button>
-    </div>
-    <div class="raid-room-view-state small" id="raidRoomViewState"></div>
-  </div>
-  <div class="raid-room-status small" id="raidRoomStatus" aria-live="polite">每位盟友登入自己的 Toolkit 帳號後，即可加入指揮官建立的房間。</div>
-</section>
-
 <section class="card getter-import-card" id="getterTaskImport">
   <div class="title">📋 GetterTools 任務匯入</div>
   <div class="small" style="margin:-4px 0 9px;color:var(--tt-theme-muted)">
@@ -846,7 +863,7 @@
   </div>
   <div id="getterTaskStatus" class="small" style="margin-top:8px"></div>
 </section>
-<section class="card" id="atkManualTargetPanel">
+<section class="card">
 <div class="title">🎯 貼上攻擊目標</div>
 <div class="small" style="margin:-4px 0 8px;color:var(--tt-theme-muted)">貼上攻擊目標後會自動解析並加入下方任務，成功後清空此框；清除或單筆刪除手動任務都不會影響 GetterTools 匯入任務。</div>
 <textarea class="attack-paste" id="atkTargetPaste" placeholder="把要攻擊的敵村資料整段貼在這裡…\n例如：\n敵村 A (-80|60)\n敵村 B (120|-35)"></textarea>
@@ -910,8 +927,8 @@
 <script id="v497-dark-only" src="./js/15-dark-mode-guard.js"></script>
 </div>
 <script src="./js/16-button-feedback.js"></script>
-<script id="v567-attack-timer-script" src="./js/17-attack-timer.js?v=594-alliance-raid-room-bridge"></script>
-<script id="v594-alliance-raid-room-script" src="./js/29-alliance-raid-room.js?v=594-alliance-raid-room-client"></script>
+<script id="v567-attack-timer-script" src="./js/17-attack-timer.js?v=567-single-delete-auto-paste"></script>
+<script id="v595-alliance-operations-script" src="./js/29-alliance-operations.js?v=595-private-portals"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
