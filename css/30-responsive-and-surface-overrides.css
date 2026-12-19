@@ -148,7 +148,6 @@ body:not(.light-mode) button.npc-history-clear,
 body:not(.light-mode) button.npc-history-restore,
 body:not(.light-mode) button.train-qty-preset,
 body:not(.light-mode) button.train-remove,
-body:not(.light-mode) button.enemy-mini,
 body:not(.light-mode) #darkModeToggle {
   background:linear-gradient(180deg,var(--tt-raw-color-51483a) 0%,var(--tt-raw-color-35312a) 52%,var(--tt-raw-color-242321) 100%) !important;
   border:1px solid rgba(177,153,109,.62) !important;
@@ -2199,8 +2198,7 @@ body:not(.light-mode) .tool-page .obd-btn-secondary,
 body:not(.light-mode) .tool-page .npc-select-action,
 body:not(.light-mode) .tool-page .memoir-actions button,
 body:not(.light-mode) .tool-page .pp-actions button,
-body:not(.light-mode) .tool-page .oasis-mini-btn,
-body:not(.light-mode) .tool-page .enemy-mini {
+body:not(.light-mode) .tool-page .oasis-mini-btn, {
   background:linear-gradient(180deg,#34282a 0%,#261f21 58%,#1b191b 100%) !important;
   border:1px solid var(--tt-raw-color-75464b) !important;
   color:#e9ded9 !important;
@@ -2436,7 +2434,6 @@ body:not(.light-mode) .fake-wave-rule {
 }
 
 /* ── Enemy village monitor ── */
-body:not(.light-mode) .enemy-mini,
 body:not(.light-mode) .enemy-metric,
 body:not(.light-mode) .enemy-empty,
 body:not(.light-mode) .enemy-summary-wrap,
@@ -3278,7 +3275,7 @@ html body:not(.light-mode) #usefulLinksPage .useful-link-card{
 html body:not(.light-mode) #npcPage button,
 html body:not(.light-mode) #oasisPage button:not(#oasisTroopInventorySyncBtn):not(#oasisTroopInventoryClearBtn):not(#oasisTroopInventoryUndoBtn),
 html body:not(.light-mode) #trainingPage button,
-html body:not(.light-mode) #enemyPage button,
+html body:not(.light-mode) #enemyPage button:not(.enemy-mini),
 html body:not(.light-mode) #fakeWavePage button,
 html body:not(.light-mode) #attackTimerPage button,
 html body:not(.light-mode) #oasisDatabasePage button,
@@ -4890,13 +4887,13 @@ html body:not(.light-mode) #enemyPage .enemy-table td,
 html body:not(.light-mode) #enemyPage .enemy-summary-table td{background:#0d1d2e!important;color:var(--tt-raw-color-dcecf6)!important;border-color:#31536b!important}
 
 /* Shared legacy surfaces: only named feature components, not arbitrary divs. */
-html body:not(.light-mode) :is(.npc-production-heading,.npc-unit-memory,.train-stock-panel,.train-template-panel,.attack-settings-grid,.attack-field,.attack-time-pair,.attack-country-panel,.fake-wave-section,.fake-wave-field,.memoir-section-head,.memoir-export-actions,.pp-section-head,.obd-db-head,.enemy-mini){
+html body:not(.light-mode) :is(.npc-production-heading,.npc-unit-memory,.train-stock-panel,.train-template-panel,.attack-settings-grid,.attack-field,.attack-time-pair,.attack-country-panel,.fake-wave-section,.fake-wave-field,.memoir-section-head,.memoir-export-actions,.pp-section-head,.obd-db-head){
   border-color:rgba(76,164,205,.54)!important;
 }
-html body:not(.light-mode) :is(.npc-production-heading,.npc-unit-memory,.train-stock-panel,.train-template-panel,.attack-settings-grid,.attack-field,.attack-time-pair,.attack-country-panel,.fake-wave-section,.fake-wave-field,.memoir-section-head,.memoir-export-actions,.pp-section-head,.obd-db-head,.enemy-mini){
+html body:not(.light-mode) :is(.npc-production-heading,.npc-unit-memory,.train-stock-panel,.train-template-panel,.attack-settings-grid,.attack-field,.attack-time-pair,.attack-country-panel,.fake-wave-section,.fake-wave-field,.memoir-section-head,.memoir-export-actions,.pp-section-head,.obd-db-head){
   background:linear-gradient(145deg,#11283d,var(--tt-raw-color-0a1a2a))!important;color:var(--tt-raw-color-e4f4ff)!important;
 }
-html body:not(.light-mode) :is(.npc-history-clear,.npc-select-action,.train-stock-clear,.train-template-save,.obd-btn-secondary,.enemy-mini,.memoir-card-buttons button,.memoir-actions button){
+html body:not(.light-mode) :is(.npc-history-clear,.npc-select-action,.train-stock-clear,.train-template-save,.obd-btn-secondary,.memoir-card-buttons button,.memoir-actions button){
   background:linear-gradient(180deg,var(--tt-raw-color-29465e),#172c41)!important;border:1px solid #527b96!important;color:var(--tt-raw-color-e4f5ff)!important;
 }
 
