@@ -325,8 +325,22 @@ test('Commander can permanently delete a whole operation only after two confirma
   await expect(page.locator('#opsOperationsList')).toContainText('QA Delete Test');
   const deleteButton = page.locator('[data-delete-operation="operation-delete-1"]');
   await expect(deleteButton).toContainText('刪除作戰');
-  const deleteColor = await deleteButton.evaluate(el => getComputedStyle(el).color);
-  expect(deleteColor).toBe('rgb(225, 139, 121)');
+  const deleteAppearance = await deleteButton.evaluate(el => {
+    const style = getComputedStyle(el);
+    const matches = [];
+    const scan = rules => {
+      for (const rule of rules) {
+        if (rule.selectorText) {
+          try { if (el.matches(rule.selectorText)) matches.push({ selector: rule.selectorText, color: rule.style.color, background: rule.style.background, border: rule.style.border, important: ['color','background','border'].map(k => rule.style.getPropertyPriority(k)) }); } catch {}
+        } else if (rule.cssRules) scan(rule.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) { try { scan(sheet.cssRules); } catch {} }
+    return { bodyClass: document.body.className, className: el.className, color: style.color,
+      backgroundColor: style.backgroundColor, backgroundImage: style.backgroundImage,
+      borderColor: style.borderColor, matches: matches.filter(x => /allianceOpsPage|ops-delete-operation|secondary|button:not/.test(x.selector)).slice(-25) };
+  });
+  expect(deleteAppearance.color, JSON.stringify(deleteAppearance)).toBe('rgb(225, 139, 121)');
 
   await deleteButton.click();
   await expect(page.locator('#opsOperationsList')).toContainText('尚未建立作戰計畫');
