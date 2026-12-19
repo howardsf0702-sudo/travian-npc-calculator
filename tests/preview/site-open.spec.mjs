@@ -246,10 +246,15 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   expect(warmCanvas.playerCardShadow).not.toContain('0px 5px 16px');
 
   const villageRows = playerCard.locator('.enemy-village-table tbody tr.enemy-village-row');
-  const firstVillageBackground = await villageRows.nth(0).locator('td').first().evaluate(el => getComputedStyle(el).backgroundColor);
-  const secondVillageBackground = await villageRows.nth(1).locator('td').first().evaluate(el => getComputedStyle(el).backgroundColor);
-  expect(firstVillageBackground).toBe('rgb(53, 37, 27)');
-  expect(secondVillageBackground).toBe('rgb(36, 26, 20)');
+  const likelyOffBackground = await villageRows.nth(0).locator('td').first().evaluate(el => getComputedStyle(el).backgroundImage);
+  const capitalBackground = await capitalRow.locator('td').first().evaluate(el => getComputedStyle(el).backgroundImage);
+  const ordinaryVillageBackground = await villageRows.filter({ hasText: 'Edited By NT' }).locator('td').first()
+    .evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(likelyOffBackground).toContain('rgb(73, 51, 38)');
+  expect(likelyOffBackground).toContain('rgb(48, 33, 25)');
+  expect(capitalBackground).toContain('rgb(96, 71, 45)');
+  expect(capitalBackground).toContain('rgb(61, 42, 27)');
+  expect(ordinaryVillageBackground).toBe('rgb(36, 26, 20)');
   const actionButtons = [
     playerCard.locator('button[data-view="0"]'),
     playerCard.locator('button[data-delete="0"]'),
