@@ -204,5 +204,10 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   await expect(playerCard).toContainText('主村');
   await expect(playerCard).toContainText('Teemu Pukki');
   await expect(playerCard).toContainText('資料核對提醒');
+  const cardBackground = await playerCard.evaluate(el => getComputedStyle(el).backgroundImage);
+  const metricBackground = await playerCard.locator('.enemy-player-metrics > div').first()
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(cardBackground).toContain('59, 44, 34');
+  expect(metricBackground).toContain('45, 33, 25');
 });
 
