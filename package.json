@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "605.0.0",
-  "description": "Travian Toolkit V605: persistent private links with owner-only recovery",
+  "version": "606.0.0",
+  "description": "Travian Toolkit V606: view original private links without token rotation",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
