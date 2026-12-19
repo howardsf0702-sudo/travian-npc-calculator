@@ -423,13 +423,34 @@
 <div class="train-village-import" id="trainVillageImport">
   <div class="train-village-import-head">
     <div>
-      <b>📥 貼上村莊資源與訓練時間</b>
-      <small>複製 Travian「訓練」頁面全文，會同步目前村莊的四種資源，並整理所有村莊的訓練倒數。</small>
+      <b>📥 全村資源與訓練時間同步</b>
+      <small>先貼上「村莊總覽 → 資源」，再貼上「訓練」頁面全文；最後選擇計算村莊，自動配對四項資源與六欄訓練倒數。</small>
     </div>
-    <span class="train-village-import-badge" id="trainVillageImportBadge">尚未解析</span>
   </div>
-  <textarea id="trainVillagePaste" rows="4" spellcheck="false" aria-label="貼上 Travian 訓練頁面全文" placeholder="在這裡貼上 Travian 訓練頁面全文，貼上後會自動解析；成功後自動清空文字框……"></textarea>
-  <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">直接貼上 Travian「訓練」頁面全文即可自動解析；成功後會清空文字框，解析結果與資源同步紀錄保留在下方。NPC 米不會被更動。</div>
+  <div class="train-village-source-block">
+    <div class="train-village-import-head">
+      <div><b>① 全村資源總覽</b><small>複製 Travian「村莊總覽 → 資源」全文，一次讀取所有村莊的木材、泥磚、鐵與糧食。</small></div>
+      <span class="train-village-import-badge" id="trainResourceOverviewBadge">尚未解析</span>
+    </div>
+    <textarea id="trainResourceOverviewPaste" rows="4" spellcheck="false" aria-label="貼上 Travian 全村資源總覽" placeholder="在這裡貼上 Travian「村莊總覽 → 資源」全文，貼上後會自動解析並清空……"></textarea>
+    <div class="train-village-import-status" id="trainResourceOverviewStatus" role="status" aria-live="polite">尚未載入全村資源；資源總覽中的四項數值會依村莊名稱配對，商人數量不會納入計算。</div>
+  </div>
+  <div class="train-village-source-divider"></div>
+  <div class="train-village-source-block">
+    <div class="train-village-import-head">
+      <div><b>② 訓練時間資訊</b><small>複製 Travian「訓練」頁面全文，整理所有村莊的六欄訓練倒數。</small></div>
+      <span class="train-village-import-badge" id="trainVillageImportBadge">尚未解析</span>
+    </div>
+    <textarea id="trainVillagePaste" rows="4" spellcheck="false" aria-label="貼上 Travian 訓練頁面全文" placeholder="在這裡貼上 Travian 訓練頁面全文，貼上後會自動解析；成功後自動清空文字框……"></textarea>
+    <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">貼上訓練時間資訊後，會依村莊名稱與全村資源配對；兩份資料都完成後即可選擇本次計算村莊。</div>
+  </div>
+  <div class="train-village-data-picker" id="trainDataVillagePicker" hidden>
+    <label class="train-village-select-label" for="trainDataVillageSelect">③ 選擇本次計算村莊</label>
+    <select id="trainDataVillageSelect" class="train-village-select">
+      <option value="">請先貼上兩份資料</option>
+    </select>
+    <div class="train-village-import-status" id="trainDataVillageStatus" role="status" aria-live="polite">資源與訓練資訊尚未完成配對。</div>
+  </div>
   <div class="train-village-import-preview" id="trainVillageImportPreview" hidden></div>
 </div>
 <div id="trainRows"></div>
@@ -545,9 +566,7 @@
 <button class="oasis-mini-btn danger" id="oasisClearPaste" type="button">清除</button>
 </div>
 </div>
-<div class="oasis-top-actions" hidden>
-<button id="oasisCalcTop" type="button">⚔️ 計算最佳派兵</button>
-</div>
+
 <div class="small" id="oasisParseStatus" style="margin-top:5px"></div>
 <div class="oasis-top-result" id="oasisTopResult"></div>
 </div>
@@ -682,7 +701,7 @@
 <script id="v565-training-unit-selector" src="./js/11-toolkit-core.js?v=565-collapse-unselected"></script>
 <script id="v549-oasis-tk-policy" src="./js/11b-oasis-engine.js?v=549"></script>
 <script id="v552-oasis-dispatch" src="./js/11c-oasis-dispatch.js?v=552"></script>
-<script id="v554-oasis-ui-policy" src="./js/11d-oasis-ui.js?v=554"></script>
+<script id="v554-oasis-ui-policy" src="./js/11d-oasis-ui.js?v=570-no-oasis-calc-button"></script>
 <script id="v553-oasis-troop-inventory" src="./js/11e-oasis-troop-inventory.js?v=562-oasis-paste-flow"></script>
 <div class="tool-page" id="attackTimerPage">
 <section class="card attack-timer-card">
@@ -868,8 +887,8 @@
 
 
 <script id="v545-npc-village-paste-parser" src="./js/26-travian-village-paste-parser.js?v=546"></script>
-<script id="v566-training-village-import" src="./js/27-training-village-import.js?v=566-enabled-building-levels"></script>
-<script id="v569-training-queue-optimizer" src="./js/28-training-queue-optimizer.js?v=569-automatic-queue-refresh"></script>
+<script id="v566-training-village-import" src="./js/27-training-village-import.js?v=571-two-source-village-sync"></script>
+<script id="v569-training-queue-optimizer" src="./js/28-training-queue-optimizer.js?v=570-hide-queue-details"></script>
 
 </body>
 </html>

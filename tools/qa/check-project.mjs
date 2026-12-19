@@ -151,10 +151,10 @@ function checkVersion() {
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
-  if (!html.includes('js/27-training-village-import.js?v=566-enabled-building-levels') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=569-automatic-queue-refresh')) {
-    fail('Training importer and queue optimizer script cache-busters must match the V563 importer and V566 remembered-level optimizer');
-  } else pass('Training importer and remembered-level optimizer cache-busters match their versions');
+  if (!html.includes('js/27-training-village-import.js?v=571-two-source-village-sync') ||
+      !html.includes('js/28-training-queue-optimizer.js?v=570-hide-queue-details')) {
+    fail('Training importer and queue optimizer script cache-busters must match the current importer and optimizer UI revisions');
+  } else pass('Training importer and queue optimizer UI cache-busters match their current revisions');
   const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
   const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
@@ -738,11 +738,13 @@ function checkVillagePasteParser() {
   const unitSelectionIntegrated = unitCore.includes('function currentUnits()') &&
     unitCore.includes('function saveTrainingUnitMemory()') &&
     optimizerSource.includes('readSelectedTrainingCandidates');
-  const unitFoldingIntegrated = unitCore.includes('npc-unit-selected-rows') &&
+  const unitFoldingIntegrated = unitCore.includes('npc-unit-primary-rows') &&
     unitCore.includes('npc-unit-other-details') &&
     unitCore.includes('npc-unit-other-rows') &&
     unitCore.includes('npc-unit-other-count') &&
-    unitCore.includes('selectedBox.querySelectorAll(".unitrow")');
+    unitCore.includes('units.slice(0,6)') &&
+    unitCore.includes('visibleKeys.has(row.dataset.k)?primaryBox:otherBox') &&
+    unitCore.includes('primaryBox.querySelectorAll(".unitrow")');
   const obsoleteNpcSyncRemoved = !cloudSource.includes("'travian_inputs'") &&
     !cloudSource.includes("'travian_npc_history'") &&
     !cloudSource.includes('__travarianRestoreNpcHistory') &&
@@ -889,7 +891,8 @@ function checkTrainingVillageImport() {
         className: '', style: {}, dispatchCount: 0,
         addEventListener(name, fn) { this.listeners[name] = fn; },
         dispatchEvent() { this.dispatchCount += 1; },
-        scrollIntoView() {}, focus() {}, blur() {}
+        scrollIntoView(options) { this.scrollCount = (this.scrollCount || 0) + 1; this.scrollOptions = options; },
+        focus() {}, blur() {}
       });
       return elements.get(id);
     }
@@ -926,6 +929,44 @@ function checkTrainingVillageImport() {
     ].join('\n');
 
     const parsed = context.__ttParseTrainingVillageSnapshot(sample);
+    const resourceSample = [
+      '村莊 商人',
+      'Nvidia 866 866 1,298 544,713 20/20',
+      'Lumentum 2,949 7,013 1,007 313,074 20/20',
+      'Sivers 569 5,745 6,598 200,215 20/20',
+      'SpaceX 1,378 2,869 2,295 559,787 20/20',
+      'OpenAI 372 563 451 3,812 6/10',
+      'TSMC 180 931 44 3,445 7/10',
+      'Micron 2 2 2 597 9/10',
+      'AXTI 2,370 1,975 1,974 3,180 9/20',
+      'AMD 3,914 1,957 3,131 406 19/20',
+      'Broadcom 4,914 2,106 2,808 807 18/20',
+      'Marvell 2,845 4,978 2,134 972 17/18',
+      'Intel 3,143 3,143 1,964 961 18/20',
+      'Microsoft 2,962 2,116 2,116 1,266 18/20',
+      'Eli Lilly 191 192 191 11,135 14/20',
+      'Meta 88 110 88 8,925 14/20',
+      'Coherent 537 537 537 1,948 16/20',
+      'Tesla 186 186 186 8,738 14/20',
+      'Anthropic 1,091 1,455 2,037 7,167 14/20',
+      'Google 2,717 2,038 2,716 910 9/20',
+      'Apple 2,096 2,515 2,096 2,065 17/20',
+      'Amazon 932 931 699 5,923 13/20',
+      '總和 34,302 42,228 34,372 1,680,046 312/388'
+    ].join('\n');
+    const resourceOverview = context.__ttParseTrainingResourceOverview(resourceSample);
+    const siversResource = resourceOverview.villages.find(row => row.village === 'Sivers');
+    const pairedAxti = context.__ttMatchTrainingVillageResources(resourceOverview, parsed.queues, 'aXtI');
+    if (resourceOverview.villages.length !== 21 || !siversResource ||
+        siversResource.stocks.wood !== 569 || siversResource.stocks.clay !== 5745 ||
+        siversResource.stocks.iron !== 6598 || siversResource.stocks.crop !== 200215) {
+      fail('All-village resource overview should parse 21 villages and the four exact Sivers stocks');
+    } else pass('All-village resource overview parses 21 villages and maps all four Sivers stocks');
+    if (!pairedAxti || pairedAxti.resource.village !== 'AXTI' || pairedAxti.queue.village !== 'Axti' ||
+        context.__ttMatchTrainingVillageResources(resourceOverview, parsed.queues, 'NotARealVillage') !== null) {
+      fail('Resource and training rows should pair by case-insensitive exact village name and reject unmatched villages');
+    } else pass('Resource stocks and training queues pair by normalized village name without fuzzy matching');
+
     if (parsed.villageData.stocks.wood !== 182 || parsed.villageData.stocks.clay !== 16783 ||
         parsed.villageData.stocks.iron !== 27177 || parsed.villageData.stocks.crop !== 163420) {
       fail('Training import should map active-village wood/clay/iron/crop values from the copied top bar');
@@ -993,10 +1034,49 @@ function checkTrainingVillageImport() {
       if (elements.get('trainVillageImportStatus').textContent.includes('貼上文字已自動清空')) pass('Training import status confirms automatic source clearing');
       else fail('Training import status should confirm automatic source clearing');
 
+      const optimizerTarget = elements.get('trainQueueOptimizer');
+      if (previewHtml.includes('id="trainQueueOptimizer"') &&
+          optimizerTarget?.scrollCount === 1 &&
+          optimizerTarget.scrollOptions?.behavior === 'smooth' &&
+          optimizerTarget.scrollOptions?.block === 'start') {
+        pass('Successful training paste smoothly scrolls to the final production-line troop quantity recommendations');
+      } else fail('Successful training paste should scroll to the production-line troop quantity recommendations after rendering');
+
       pasteInput.value = 'invalid training page';
       pasteInput.listeners.paste();
       if (pasteInput.value === 'invalid training page') pass('Failed training paste preserves source text for inspection');
       else fail('Failed training paste should preserve the original text');
+
+      const resourcePaste = elements.get('trainResourceOverviewPaste');
+      resourcePaste.value = resourceSample;
+      if (typeof resourcePaste.listeners.paste !== 'function') {
+        fail('All-village resource overview textarea should register a native paste listener');
+      } else {
+        resourcePaste.listeners.paste();
+        const picker = elements.get('trainDataVillagePicker');
+        const villageSelect = elements.get('trainDataVillageSelect');
+        if (resourcePaste.value === '' && elements.get('trainResourceOverviewStatus').textContent.includes('21 個村莊')) {
+          pass('Pasting the all-village resource overview parses all 21 rows and clears its textarea');
+        } else fail('Successful resource overview paste should parse all village rows and clear the source textarea');
+        if (!picker.hidden && villageSelect.innerHTML.includes('Sivers') && villageSelect.innerHTML.includes('Axti')) {
+          pass('Shared village selector lists only village names that exist in both pasted data sources');
+        } else fail('Shared village selector should list the matching villages from resources and training queues');
+        villageSelect.value = 'Sivers';
+        if (typeof villageSelect.listeners.change === 'function') villageSelect.listeners.change();
+        const selectedSnapshot = context.__ttLastTrainingVillageSnapshot;
+        if (!selectedSnapshot || selectedSnapshot.villageData.village !== 'Sivers' ||
+            selectedSnapshot.activeQueue?.village !== 'Sivers' ||
+            selectedSnapshot.villageData.stocks.wood !== 569 ||
+            selectedSnapshot.villageData.stocks.clay !== 5745 ||
+            selectedSnapshot.villageData.stocks.iron !== 6598 ||
+            selectedSnapshot.villageData.stocks.crop !== 200215 ||
+            elements.get('trainStockWood').value !== '569' ||
+            elements.get('trainStockClay').value !== '5745' ||
+            elements.get('trainStockIron').value !== '6598' ||
+            elements.get('trainStockCrop').value !== '200215') {
+          fail('Selecting Sivers should apply Sivers resources and Sivers training queue together');
+        } else pass('Selecting Sivers applies its four resource values and its matching six-column training queue');
+      }
     }
   } catch (error) {
     fail('Training village import regression test failed: ' + error.message);
@@ -1020,14 +1100,30 @@ function checkTrainingImportPunchUx() {
   if (sixGermanicDefaults && legacyDefaultMigration) pass('Germanic common training defaults include both ram and catapult, with one-time migration from the former five-unit setup');
   else fail('Germanic common training defaults must include six units (including ram and catapult) and migrate the former five-unit default');
 
+  const sixUnitsAlwaysVisible = core.includes('常用兵種（固定顯示 ') &&
+    core.includes('units.slice(0,6)') &&
+    core.includes('npc-unit-primary-rows') &&
+    core.includes('其他可勾選兵種');
+  if (sixUnitsAlwaysVisible) pass('Exactly six highest-priority troop choices remain visible regardless of checkbox state; remaining units stay in a collapsed disclosure');
+  else fail('The troop picker must keep six selectable unit rows visible and fold every additional unit variant');
+
   if (html.includes('id="trainVillageImportBtn"') || html.includes('id="trainVillageClearBtn"')) fail('Training village paste panel should not show manual parse or clear buttons');
   else pass('Training village paste panel has no redundant manual parse/clear buttons');
 
-  if (importer.includes("input.addEventListener('paste', () => setTimeout(runImport, 0))") && importer.includes("input.value = '';") && importer.includes('貼上文字已自動清空')) pass('Training village importer auto-parses paste and clears source text only after success');
-  else fail('Training village importer must auto-parse native paste and clear source text after success');
+  if (importer.includes("input.addEventListener('paste', () => setTimeout(runImport, 0))") &&
+      importer.includes("resourceInput?.addEventListener('paste', () => setTimeout(runResourceImport, 0))") &&
+      importer.includes("input.value = '';") &&
+      importer.includes('貼上文字已自動清空') &&
+      importer.includes('parseTrainingResourceOverview') &&
+      importer.includes('matchTrainingVillageResources') &&
+      importer.includes('applySelectedVillage(villageSelector.value)') &&
+      importer.includes("target.scrollIntoView({ behavior: 'smooth', block: 'start' })") &&
+      importer.includes('scrollToTrainingRecommendations();')) pass('Training importer auto-parses both village resources and training times, pairs by village and scrolls to final recommendations after selection');
+  else fail('Training importer must parse both paste sources, pair exact village names and scroll to the result after village selection');
 
   const mobileStockPanel = html.includes('手機版手動輸入資源') &&
     html.includes('桌機版自動採用貼上資料解析結果') &&
+    html.includes('trainResourceOverviewPaste') &&
     html.indexOf('id="trainStockPanel"') < html.indexOf('id="trainVillageImport"') &&
     html.indexOf('id="trainVillageImport"') < html.indexOf('id="trainVillagePaste"') &&
     theme.includes(`html body #trainingPage #trainStockPanel {\n  display:none;\n}`) &&
@@ -1114,11 +1210,23 @@ function checkTrainingImportPunchUx() {
   if (trainingWarmSurfaces) pass('V565 excludes the building-level panel from the legacy forest-green wildcard and applies the warm Punch surface directly by ID; selected troop rows remain warm');
   else fail('The legacy forest-green wildcard must exclude the building-level panel; its direct ID style and selected troop rows must use warm Punch tokens');
 
-  const oasisCalcButtonHidden = html.includes('<div class="oasis-top-actions" hidden>') &&
-    html.includes('id="oasisCalcTop"') &&
-    oasisUi.includes('getElementById("oasisCalcTop")?.click()');
-  if (oasisCalcButtonHidden) pass('Redundant visible Oasis calculate button is hidden while automatic calculation retains its internal trigger');
-  else fail('Oasis calculate control should be hidden from the UI without breaking automatic calculation');
+  const oasisCalcButtonRemoved = !html.includes('id="oasisCalcTop"') &&
+    !html.includes('class="oasis-top-actions"') &&
+    !oasisUi.includes('oasisCalcTop') &&
+    oasisUi.includes('function runOasisCalculation()') &&
+    oasisUi.includes('setTimeout(runOasisCalculation,180)') &&
+    oasisUi.includes('runOasisCalculation();');
+  if (oasisCalcButtonRemoved) pass('Redundant Oasis calculate button is removed and paste/import paths call automatic calculation directly');
+  else fail('Oasis calculate button must be removed while automatic paste/import calculation remains available');
+
+  const optimizerInfoHidden =
+    !optimizer.includes('train-queue-optimizer-resource') &&
+    !optimizer.includes('train-queue-optimizer-message') &&
+    !optimizer.includes('train-queue-optimizer-footnote') &&
+    optimizer.includes('train-queue-optimizer-table-wrap') &&
+    optimizer.includes('train-queue-optimizer-summary');
+  if (optimizerInfoHidden) pass('Training queue optimizer hides resource totals and explanatory notes while retaining its timeline and production-line table');
+  else fail('Training queue optimizer should hide lower resource/footnote information without hiding the result table');
 
   const responsiveFeatureCss = read('css/40-latest-feature-overrides.css');
   const obsoleteTrainingActionsRemoved =

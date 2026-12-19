@@ -690,8 +690,6 @@
         '<td class="train-queue-optimizer-note">' + escapeHtml(status) + '</td>' +
         '</tr>';
     }).join('');
-    const used = RESOURCE_KEYS.map(key => RESOURCE_LABELS[key] + ' ' + fmt(plan.used[key])).join('／');
-    const remaining = RESOURCE_KEYS.map(key => RESOURCE_LABELS[key] + ' ' + fmt(plan.remaining[key])).join('／');
     return '<div class="train-queue-optimizer-summary">' +
       '<div><span>原排程最長</span><b>' + formatDuration(plan.referenceTime) + '</b></div>' +
       '<div><span>最終同步目標</span><b>' + formatDuration(plan.targetTime) + '</b></div>' +
@@ -699,11 +697,7 @@
       '</div>' +
       '<div class="train-queue-optimizer-table-wrap"><table class="train-queue-optimizer-table">' +
       '<thead><tr><th>生產線</th><th>原有倒數</th><th>最終訓練兵種</th><th>最終追加兵數</th><th>預估完成</th><th>說明</th></tr></thead>' +
-      '<tbody>' + timeRows + '</tbody></table></div>' +
-      '<div class="train-queue-optimizer-resource"><b>預計總消耗：</b>' + used + '<br><b>最終剩餘：</b>' + remaining + '</div>' +
-      '<div class="train-queue-optimizer-message">' + escapeHtml(plan.message) + '</div>' +
-      '<div class="train-queue-optimizer-footnote">世界速度 x' + plan.worldSpeed +
-      '。每隻訓練秒數以兵種表的 x2／20 級基準換算：基準秒數 × 0.9^(建築等級−20) × 2／世界速度。建築 0 級不追加新兵；既有佇列倒數仍採用遊戲頁面讀取值。醫院不參與計算，「•」等無法辨識的時間標記會略過。</div>';
+      '<tbody>' + timeRows + '</tbody></table></div>';
   }
 
   let lastPlan = null;

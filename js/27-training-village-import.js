@@ -71,6 +71,59 @@
     return { villageData, queues, activeQueue, serverTime };
   }
 
+  const normaliseVillage = value => clean(value).toLocaleLowerCase();
+
+  function parseTrainingResourceOverview(raw) {
+    const lines = String(raw ?? '').replace(/\r/g, '').split('\n').map(clean).filter(Boolean);
+    const headerIndex = lines.findIndex(line => /^(?:村莊|Village)(?:\s+商人)?$/i.test(line));
+    if (headerIndex < 0) {
+      throw new Error('找不到「村莊」資源表頭；請貼上「村莊總覽 → 資源」頁面的完整文字。');
+    }
+    const villages = [];
+    const seen = new Set();
+    for (const line of lines.slice(headerIndex + 1)) {
+      if (/^總和(?:\s|$)/.test(line)) break;
+      const parts = line.split(/\s+/);
+      if (parts.length < 6) continue;
+      const merchantMatch = parts[parts.length - 1].match(/^(\d[\d,]*)\/(\d[\d,]*)$/);
+      const resourceTokens = parts.slice(-5, -1);
+      if (!merchantMatch || resourceTokens.length !== 4 ||
+          !resourceTokens.every(token => /^\d[\d,]*$/.test(token))) continue;
+      const village = parts.slice(0, -5).join(' ').trim();
+      if (!village || /^總和$/.test(village)) continue;
+      const key = normaliseVillage(village);
+      if (seen.has(key)) throw new Error('資源總覽出現重複村莊名稱：' + village + '。請確認複製內容完整。');
+      seen.add(key);
+      const values = resourceTokens.map(token => Number(token.replace(/,/g, '')));
+      if (!values.every(value => Number.isSafeInteger(value) && value >= 0)) {
+        throw new Error('村莊「' + village + '」的資源數字無法安全辨識。');
+      }
+      villages.push({
+        village,
+        stocks: { wood: values[0], clay: values[1], iron: values[2], crop: values[3] },
+        merchants: {
+          available: Number(merchantMatch[1].replace(/,/g, '')),
+          total: Number(merchantMatch[2].replace(/,/g, ''))
+        }
+      });
+    }
+    if (!villages.length) {
+      throw new Error('找到了資源表頭，但沒有辨識到村莊資源列。請確認每列包含村莊名稱、四種資源及商人數量。');
+    }
+    return { villages, count: villages.length };
+  }
+
+  function matchTrainingVillageResources(resourceOverview, queues, villageName) {
+    const key = normaliseVillage(villageName);
+    if (!key || !resourceOverview || !Array.isArray(resourceOverview.villages) || !Array.isArray(queues)) return null;
+    const resource = resourceOverview.villages.find(row => normaliseVillage(row.village) === key);
+    const queue = queues.find(row => normaliseVillage(row.village) === key);
+    return resource && queue ? { resource, queue } : null;
+  }
+
+  window.__ttParseTrainingResourceOverview = parseTrainingResourceOverview;
+  window.__ttMatchTrainingVillageResources = matchTrainingVillageResources;
+
   function queueCellClass(value) {
     if (/^[-\u2013\u2014\u2212]$/.test(value)) return 'is-idle';
     if (/^[\u2022\u00b7\u25cf]$/.test(value)) return 'is-marker';
@@ -103,7 +156,7 @@
     const meta = metaParts.join(' · ');
 
     const activeQueue = snapshot.activeQueue;
-    const villageSelectHtml = !data.village
+    const villageSelectHtml = !data.village && !window.__ttTrainingResourceOverview
       ? '<label class="train-village-select-label" for="trainVillageSelectedVillage">選擇本次計算村莊</label>' +
         '<select id="trainVillageSelectedVillage" class="train-village-select"><option value="">請選擇村莊</option>' +
         snapshot.queues.map(row => '<option value="' + escapeHtml(row.village) + '">' + escapeHtml(row.village) + '</option>').join('') +
@@ -169,6 +222,14 @@
   const status = byId('trainVillageImportStatus');
   const preview = byId('trainVillageImportPreview');
   const badge = byId('trainVillageImportBadge');
+  const resourceInput = byId('trainResourceOverviewPaste');
+  const resourceStatus = byId('trainResourceOverviewStatus');
+  const resourceBadge = byId('trainResourceOverviewBadge');
+  const villagePicker = byId('trainDataVillagePicker');
+  const villageSelector = byId('trainDataVillageSelect');
+  const villagePickerStatus = byId('trainDataVillageStatus');
+  let resourceOverview = null;
+  let trainingSnapshot = null;
   if (!input || !status || !preview) return;
 
   function showSnapshot(snapshot) {
@@ -201,27 +262,188 @@
     });
   }
 
+  function scrollToTrainingRecommendations() {
+    const target = byId('trainQueueOptimizer');
+    if (!target || typeof target.scrollIntoView !== 'function') return;
+    setTimeout(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  }
+
+  function scrollToVillagePicker() {
+    const target = byId('trainDataVillagePicker');
+    if (!target || typeof target.scrollIntoView !== 'function') return;
+    setTimeout(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  }
+
+  function clearSelectedResourceFields() {
+    ['trainStockWood','trainStockClay','trainStockIron','trainStockCrop'].forEach(id => {
+      const field = byId(id);
+      if (!field) return;
+      field.value = '';
+      if (field.dataset) field.dataset.ttManualOverride = 'false';
+    });
+  }
+
+  function renderWaitingForVillage(message) {
+    window.__ttLastTrainingVillageSnapshot = null;
+    const content = byId('trainQueueOptimizerContent');
+    const plannerBadge = byId('trainQueueOptimizerBadge');
+    if (content) content.innerHTML = '<div class="train-queue-optimizer-empty">' + escapeHtml(message) + '</div>';
+    if (plannerBadge) {
+      plannerBadge.textContent = '等待選村';
+      plannerBadge.className = 'train-queue-optimizer-badge is-warning';
+    }
+  }
+
+  function refreshVillagePicker() {
+    if (!villagePicker || !villageSelector) return [];
+    if (!resourceOverview || !trainingSnapshot) {
+      villagePicker.hidden = true;
+      return [];
+    }
+    const matched = trainingSnapshot.queues
+      .map(queue => matchTrainingVillageResources(resourceOverview, trainingSnapshot.queues, queue.village))
+      .filter(Boolean);
+    villageSelector.innerHTML = '<option value="">請選擇本次計算村莊</option>' +
+      matched.map(pair => '<option value="' + escapeHtml(pair.queue.village) + '">' +
+        escapeHtml(pair.queue.village) + '</option>').join('');
+    villageSelector.value = '';
+    villageSelector.disabled = matched.length === 0;
+    villagePicker.hidden = false;
+    clearSelectedResourceFields();
+    renderWaitingForVillage(
+      matched.length
+        ? '資源與訓練資料已完成配對，請先選擇本次要計算的村莊。'
+        : '兩份資料已讀取，但找不到名稱相同的村莊；請確認兩份資料來自同一帳號與伺服器。'
+    );
+    if (villagePickerStatus) {
+      villagePickerStatus.textContent = matched.length
+        ? '已成功配對 ' + matched.length + ' 個村莊；選擇後會自動帶入四項資源並更新五條生產線建議。'
+        : '目前沒有同名村莊可供配對，請確認兩份貼上資料。';
+      villagePickerStatus.className = 'train-village-import-status ' + (matched.length ? 'is-success' : 'is-warning');
+    }
+    return matched;
+  }
+
+  function applySelectedVillage(villageName) {
+    const pair = matchTrainingVillageResources(resourceOverview, trainingSnapshot?.queues, villageName);
+    if (!pair || !trainingSnapshot) {
+      if (villagePickerStatus) {
+        villagePickerStatus.textContent = '找不到同名村莊的資源與訓練倒數，請重新選擇。';
+        villagePickerStatus.className = 'train-village-import-status is-warning';
+      }
+      return null;
+    }
+    const sameAsSourceVillage = normaliseVillage(trainingSnapshot.villageData?.village) === normaliseVillage(pair.queue.village);
+    const selectedSnapshot = {
+      ...trainingSnapshot,
+      villageData: {
+        ...(trainingSnapshot.villageData || {}),
+        village: pair.queue.village,
+        coordinates: sameAsSourceVillage ? (trainingSnapshot.villageData.coordinates || '') : '',
+        stocks: { ...pair.resource.stocks }
+      },
+      activeQueue: pair.queue
+    };
+    const fields = {
+      wood: byId('trainStockWood'), clay: byId('trainStockClay'),
+      iron: byId('trainStockIron'), crop: byId('trainStockCrop')
+    };
+    Object.entries(fields).forEach(([key, field]) => {
+      if (!field) return;
+      field.value = String(pair.resource.stocks[key]);
+      if (field.dataset) field.dataset.ttManualOverride = 'false';
+    });
+    showSnapshot(selectedSnapshot);
+    if (villagePickerStatus) {
+      villagePickerStatus.textContent = '✓ 已選擇 ' + pair.queue.village +
+        '；四項資源與六欄訓練倒數已依村莊名稱配對，正在更新產兵建議。';
+      villagePickerStatus.className = 'train-village-import-status is-success';
+    }
+    const stockStatus = byId('trainStockCalculateStatus');
+    if (stockStatus) stockStatus.textContent = '已套用 ' + pair.queue.village + ' 的全村資源總覽；五條生產線建議會自動更新。';
+    const plan = typeof window.__ttUpdateTrainingQueuePlanner === 'function'
+      ? window.__ttUpdateTrainingQueuePlanner(selectedSnapshot) : null;
+    if (plan && !plan.ok && villagePickerStatus) {
+      villagePickerStatus.textContent += ' ' + plan.reason;
+      villagePickerStatus.className = 'train-village-import-status is-warning';
+    }
+    scrollToTrainingRecommendations();
+    return selectedSnapshot;
+  }
+
+  function runResourceImport() {
+    if (!resourceInput || !resourceStatus) return;
+    try {
+      const parsed = parseTrainingResourceOverview(resourceInput.value);
+      resourceOverview = parsed;
+      window.__ttTrainingResourceOverview = parsed;
+      resourceInput.value = '';
+      if (resourceBadge) {
+        resourceBadge.textContent = '已解析 ' + parsed.villages.length + ' 個村莊';
+        resourceBadge.className = 'train-village-import-badge is-ready';
+      }
+      resourceStatus.textContent = '✓ 已讀取 ' + parsed.villages.length +
+        ' 個村莊的木材、泥磚、鐵與糧食；商人數量不會納入資源計算。';
+      resourceStatus.className = 'train-village-import-status is-success';
+      const matched = refreshVillagePicker();
+      if (!trainingSnapshot) {
+        resourceStatus.textContent += ' 請再貼上訓練時間資訊，即可選擇計算村莊。';
+      } else if (matched.length) {
+        scrollToVillagePicker();
+      }
+    } catch (error) {
+      if (resourceBadge) {
+        resourceBadge.textContent = '解析未完成';
+        resourceBadge.className = 'train-village-import-badge is-warning';
+      }
+      resourceStatus.textContent = '⚠️ ' + error.message + '；先前已解析的資源資料不變。';
+      resourceStatus.className = 'train-village-import-status is-warning';
+    }
+  }
+
   function runImport() {
     try {
       const snapshot = parseSnapshot(input.value);
-      const applied = applySnapshot(snapshot);
+      trainingSnapshot = snapshot;
+      const pairedMode = !!resourceOverview;
+      const applied = pairedMode ? [] : applySnapshot(snapshot);
       showSnapshot(snapshot);
-      if (typeof window.__ttUpdateTrainingQueuePlanner === 'function') window.__ttUpdateTrainingQueuePlanner(snapshot);
-      if (badge) {
-        badge.textContent = applied.length ? '已解析／已同步' : '訓練時間已解析';
-        badge.className = 'train-village-import-badge ' + (applied.length ? 'is-ready' : 'is-warning');
+      if (pairedMode) {
+        const matched = refreshVillagePicker();
+        if (badge) {
+          badge.textContent = '訓練時間已解析';
+          badge.className = 'train-village-import-badge is-ready';
+        }
+        status.className = 'train-village-import-status is-success';
+        status.textContent = '✓ 已解析 ' + snapshot.queues.length +
+          ' 個村莊的六欄訓練倒數；全村資源總覽已載入，請在下方選擇本次要計算的村莊。貼上文字已自動清空。';
+        input.value = '';
+        if (matched.length) scrollToVillagePicker();
+      } else {
+        if (badge) {
+          badge.textContent = applied.length ? '已解析／已同步' : '訓練時間已解析';
+          badge.className = 'train-village-import-badge ' + (applied.length ? 'is-ready' : 'is-warning');
+        }
+        if (typeof window.__ttUpdateTrainingQueuePlanner === 'function') {
+          window.__ttUpdateTrainingQueuePlanner(snapshot);
+        }
+        const village = snapshot.villageData.village || '尚未選擇村莊';
+        const activeNote = snapshot.activeQueue
+          ? '；已定位 ' + village + ' 的六欄倒數'
+          : '；請從下方選擇本次要計算的村莊';
+        const stockNote = applied.length
+          ? '已更新訓練區的' + applied.join('、') + '庫存'
+          : '保留目前手動輸入的四種資源，不覆蓋原庫存';
+        status.className = 'train-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
+        status.textContent = '✓ 已解析 ' + snapshot.queues.length + ' 個村莊' + activeNote + '；' + stockNote +
+          '。貼上文字已自動清空；解析結果與資源同步紀錄保留在下方。';
+        input.value = '';
+        scrollToTrainingRecommendations();
       }
-      const village = snapshot.villageData.village || '尚未選擇村莊';
-      const activeNote = snapshot.activeQueue
-        ? '；已定位 ' + village + ' 的六欄倒數'
-        : '；請從下方選擇本次要計算的村莊';
-      const stockNote = applied.length
-        ? '已更新訓練區的' + applied.join('、') + '庫存'
-        : '保留目前手動輸入的四種資源，不覆蓋原庫存';
-      status.className = 'train-village-import-status ' + (applied.length ? 'is-success' : 'is-warning');
-      status.textContent = '✓ 已解析 ' + snapshot.queues.length + ' 個村莊' + activeNote + '；' + stockNote +
-        '。貼上文字已自動清空；解析結果與資源同步紀錄保留在下方。';
-      input.value = '';
     } catch (error) {
       if (badge) {
         badge.textContent = '解析未完成';
@@ -234,5 +456,7 @@
     }
   }
 
+  resourceInput?.addEventListener('paste', () => setTimeout(runResourceImport, 0));
   input.addEventListener('paste', () => setTimeout(runImport, 0));
+  villageSelector?.addEventListener('change', () => applySelectedVillage(villageSelector.value));
 })();
