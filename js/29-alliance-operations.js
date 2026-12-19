@@ -1,4 +1,4 @@
-/* V605 — persistent private participant links with owner-only recovery. */
+/* V606 — view and register original participant private links. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -19,7 +19,7 @@ function rememberPrivateLinks(rows,opId=operationId){
  const store=readPrivateLinkStore();
  (rows||[]).forEach(p=>{
   const id=p.participant_id||p.id,token=String(p.token||'').trim();
-  if(id&&/^[0-9a-f]{64}$/i.test(token))store[id]={operation_id:opId,display_name:p.display_name||'',token,saved_at:new Date().toISOString()};
+  if(id&&/^[0-9a-f]{64}$/i.test(token))store[id]={operation_id:opId,display_name:p.display_name||'',token,url:p.url||makeUrl(token),saved_at:new Date().toISOString()};
  });
  return savePrivateLinkStore(store);
 }
@@ -59,31 +59,48 @@ function restorePrivateLinks(participants){
  const rows=(participants||[]).filter(p=>!p.revoked).map(p=>({...p,token:savedPrivateToken(p.participant_id)})).filter(p=>p.token);
  linkList(rows,false);
 }
+function savedPrivateUrl(participantId,opId=operationId){
+ const entry=readPrivateLinkStore()[participantId];
+ if(!entry||entry.operation_id!==opId||!/^[0-9a-f]{64}$/i.test(String(entry.token||'')))return '';
+ return String(entry.url||makeUrl(entry.token));
+}
 function participantAccessHtml(p){
  if(p.revoked)return '—';
- const id=esc(p.participant_id),name=esc(p.display_name),hasSaved=!!savedPrivateToken(p.participant_id);
- const linkButton=hasSaved
-  ?'<button class="secondary" type="button" data-copy-participant-link="'+id+'">複製私人網址</button><small>已保存在這台裝置</small>'
-  :'<button class="secondary" type="button" data-regenerate-participant-link="'+id+'" data-participant-name="'+name+'">重新產生網址</button><small>這台裝置沒有保存原始網址</small>';
- return '<div class="ops-participant-access">'+linkButton+'<button class="secondary" type="button" data-revoke="'+id+'">撤銷網址</button></div>';
+ const id=esc(p.participant_id),url=savedPrivateUrl(p.participant_id);
+ const linkControl=url
+  ?'<button class="secondary" type="button" data-view-participant-link="'+id+'">查看原始網址</button><div class="ops-participant-link-detail" data-private-link-detail hidden><code>'+esc(url)+'</code><button class="secondary" type="button" data-copy-original-link="'+id+'">複製網址</button></div><small>原始網址已保存在這台裝置</small>'
+  :'<button class="secondary" type="button" data-register-original-link="'+id+'" data-participant-name="'+esc(p.display_name)+'">登錄原始網址</button><small>貼上當初傳給盟友的網址；不會更換或撤銷舊網址</small>';
+ return '<div class="ops-participant-access">'+linkControl+'<button class="secondary" type="button" data-revoke="'+id+'">撤銷網址</button></div>';
 }
-async function copyParticipantLink(id){
- const value=savedPrivateToken(id);
- if(!value){status('這台裝置沒有保存此網址，請重新產生私人網址。',true);return}
- await copy(makeUrl(value));
+function toggleOriginalLink(id,button){
+ const detail=button.closest('.ops-participant-access')?.querySelector('[data-private-link-detail]');
+ if(!detail)return;
+ detail.hidden=!detail.hidden;
+ button.textContent=detail.hidden?'查看原始網址':'收起網址';
 }
-async function regenerateParticipantLink(id,name,button){
+async function copyOriginalParticipantLink(id){
+ const url=savedPrivateUrl(id);
+ if(!url){status('這台裝置尚未保存該參與者的原始網址。',true);return}
+ await copy(url);
+}
+async function registerOriginalParticipantLink(id,name,button){
  if(linkRotationBusy)return;
  const label=String(name||'這位參與者');
- if(!confirm('目前這台裝置沒有保存「'+label+'」的私人網址。\n\n重新產生後，原本的私人網址會立即失效，請把新網址重新發給本人。\n\n確定重新產生？'))return;
+ const input=window.prompt('請貼上當初傳給「'+label+'」的完整私人網址。\n\n系統會驗證這是否為該參與者原本的網址；不會產生新網址，也不會讓舊網址失效。');
+ if(!input)return;
+ const url=String(input).trim();
+ let parsed;
+ try{parsed=new URL(url)}catch{status('網址格式不正確，請貼上完整的私人網址。',true);return}
+ const match=parsed.hash.match(/^#alliance\/([0-9a-f]{64})$/i);
+ if(!match){status('這不是有效的聯盟作戰私人網址。',true);return}
  linkRotationBusy=true;if(button)button.disabled=true;
  try{
-  const result=obj(await rpc('rotate_travian_operation_participant_token',{p_participant_id:id}));
-  const stored=rememberPrivateLinks([result],operationId);
+  await rpc('verify_travian_operation_participant_token',{p_participant_id:id,p_token:match[1].toLowerCase()});
+  const stored=rememberPrivateLinks([{participant_id:id,display_name:label,token:match[1].toLowerCase(),url}],operationId);
   await dashboard(operationId);
-  if(!stored)linkList([result],false);
-  status(stored?'已重新產生「'+label+'」的私人網址，並保存於這台裝置。':'已重新產生「'+label+'」的私人網址；瀏覽器未允許保存，請立即複製。',!stored);
- }catch(e){status(e.message,true)}
+  if(stored)status('已驗證並保存「'+label+'」當初的原始私人網址；網址本身沒有變更。');
+  else status('網址驗證成功，但瀏覽器不允許保存。請複製並另行保存原始網址。',true);
+ }catch(e){status(e.message||'網址驗證失敗。請確認貼上的網址確實屬於這位參與者。',true)}
  finally{linkRotationBusy=false;if(button)button.disabled=false}
 }
 const TRIBE_UNITS={
@@ -493,10 +510,12 @@ card.dataset.tribeTroops=JSON.stringify(saved);card.dataset.currentTribe=next;
 $('opsOperationsList')?.addEventListener('click',e=>{const remove=e.target.closest('[data-delete-operation]');if(remove){deleteOperation(remove.dataset.deleteOperation,remove.dataset.operationName,remove);return}const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
 $('opsGeneratedLinks')?.addEventListener('click',e=>{const b=e.target.closest('[data-copy-link]');if(b)copy(b.dataset.copyLink)});
 $('opsParticipantsTable')?.addEventListener('click',e=>{
- const copyButton=e.target.closest('[data-copy-participant-link]');
- if(copyButton){copyParticipantLink(copyButton.dataset.copyParticipantLink);return}
- const regenerate=e.target.closest('[data-regenerate-participant-link]');
- if(regenerate){regenerateParticipantLink(regenerate.dataset.regenerateParticipantLink,regenerate.dataset.participantName,regenerate);return}
+ const view=e.target.closest('[data-view-participant-link]');
+ if(view){toggleOriginalLink(view.dataset.viewParticipantLink,view);return}
+ const copyButton=e.target.closest('[data-copy-original-link]');
+ if(copyButton){copyOriginalParticipantLink(copyButton.dataset.copyOriginalLink);return}
+ const register=e.target.closest('[data-register-original-link]');
+ if(register){registerOriginalParticipantLink(register.dataset.registerOriginalLink,register.dataset.participantName,register);return}
  const b=e.target.closest('[data-revoke]');if(b)revoke(b.dataset.revoke);
 });
 $('opsTaskForm')?.addEventListener('submit',e=>{
