@@ -57,6 +57,8 @@ export async function parseProjectCss() {
   const responsiveSelectorOccurrences = new Map();
   const responsiveHexOccurrences = new Map();
   const responsiveExactDeclarationOccurrences = new Map();
+  const responsiveDeclarationContexts = new Map();
+  let responsiveDeclarationOrder = 0;
   const featureSelectorOccurrences = new Map();
   const featureHexOccurrences = new Map();
   const featureExactDeclarationOccurrences = new Map();
@@ -136,6 +138,23 @@ export async function parseProjectCss() {
       });
       ast.walkDecls((decl) => {
         const context = contextFor(decl);
+        const key = JSON.stringify([context.selector, context.atRules, context.layers]);
+        const occurrence = {
+          file: relativeFile,
+          line: decl.source?.start?.line ?? null,
+          selector: context.selector,
+          property: decl.prop,
+          value: decl.value,
+          important: decl.important,
+          atRules: context.atRules,
+          layers: context.layers,
+          sourceOrder: responsiveDeclarationOrder++,
+        };
+        if (!responsiveDeclarationContexts.has(key)) responsiveDeclarationContexts.set(key, []);
+        responsiveDeclarationContexts.get(key).push(occurrence);
+        const exactKey = JSON.stringify([context.selector, decl.prop, decl.value, decl.important, context.atRules, context.layers]);
+        if (!responsiveExactDeclarationOccurrences.has(exactKey)) responsiveExactDeclarationOccurrences.set(exactKey, []);
+        responsiveExactDeclarationOccurrences.get(exactKey).push(occurrence);
         for (const match of decl.value.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
           const color = match[0].toLowerCase();
           if (!responsiveHexOccurrences.has(color)) responsiveHexOccurrences.set(color, []);
@@ -189,6 +208,25 @@ export async function parseProjectCss() {
   const responsiveExactDuplicateDeclarationGroups = [...responsiveExactDeclarationOccurrences.entries()]
     .filter(([, occurrences]) => occurrences.length > 1)
     .map(([fingerprint, occurrences]) => ({ fingerprint: JSON.parse(fingerprint), occurrences }));
+  const responsiveShadowedDeclarationCandidates = [];
+  for (const [contextKey, occurrences] of responsiveDeclarationContexts.entries()) {
+    const ordered = [...occurrences].sort((a, b) => a.sourceOrder - b.sourceOrder);
+    for (let index = 0; index < ordered.length; index += 1) {
+      const earlier = ordered[index];
+      const later = ordered.slice(index + 1).find((candidate) =>
+        candidate.property === earlier.property && (candidate.important || !earlier.important));
+      if (later) {
+        responsiveShadowedDeclarationCandidates.push({
+          selector: earlier.selector,
+          atRules: earlier.atRules,
+          property: earlier.property,
+          earlier: { file: earlier.file, line: earlier.line, value: earlier.value, important: earlier.important },
+          later: { file: later.file, line: later.line, value: later.value, important: later.important },
+          sameValue: earlier.value === later.value,
+        });
+      }
+    }
+  }
   const featureSelectorRepeatGroups = [...featureSelectorOccurrences.entries()]
     .filter(([, occurrences]) => occurrences.length > 1)
     .map(([fingerprint, occurrences]) => ({ fingerprint: JSON.parse(fingerprint), occurrences }));
@@ -224,6 +262,7 @@ export async function parseProjectCss() {
       selectorRepeatGroups: responsiveSelectorRepeatGroups,
       exactDuplicateDeclarationGroups: responsiveExactDuplicateDeclarationGroups,
       repeatedHexColorGroups: responsiveRepeatedHexColorGroups,
+      shadowedDeclarationCandidates: responsiveShadowedDeclarationCandidates,
     },
     featureOverrideAudit: {
       selectorRepeatGroups: featureSelectorRepeatGroups,
@@ -250,6 +289,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`CSS 30 repeated selector groups (same selector + at-rule context): ${report.responsiveSurfaceAudit.selectorRepeatGroups.length}`);
     console.log(`CSS 30 repeated HEX color values (report only): ${report.responsiveSurfaceAudit.repeatedHexColorGroups.length}`);
     console.log(`CSS 30 exact duplicate declaration groups: ${report.responsiveSurfaceAudit.exactDuplicateDeclarationGroups.length}`);
+    console.log(`CSS 30 shadowed declaration candidates (same selector/context, winning importance): ${report.responsiveSurfaceAudit.shadowedDeclarationCandidates.length}`);
     console.log(`CSS 40 repeated selector groups (same selector + at-rule context): ${report.featureOverrideAudit.selectorRepeatGroups.length}`);
     console.log(`CSS 40 repeated HEX color values (report only): ${report.featureOverrideAudit.repeatedHexColorGroups.length}`);
     console.log(`CSS 40 exact duplicate declaration groups: ${report.featureOverrideAudit.exactDuplicateDeclarationGroups.length}`);

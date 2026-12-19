@@ -5222,3 +5222,21 @@ html body:not(.light-mode) #enemyPage .enemy-village-table tbody tr.enemy-villag
     text-align:left;
   }
 }
+
+
+/* V592 — hide raw village/resource/queue diagnostics beneath the smart paste panel.
+   Match the established Punch selector specificity; keep village selection and queue results visible. */
+html body:not(.light-mode) #trainingPage .train-village-import-preview-content > .train-village-import-meta,
+html body:not(.light-mode) #trainingPage .train-village-import-preview-content > .train-village-import-stock-grid,
+html body:not(.light-mode) #trainingPage .train-village-import-preview-content > .train-village-import-queue-head,
+html body:not(.light-mode) #trainingPage .train-village-import-preview-content > .train-village-import-queue-grid,
+html body:not(.light-mode) #trainingPage .train-village-import-preview-content > .train-village-import-all,
+html body:not(.light-mode) #trainingPage .train-village-import-preview-content > .train-village-import-footnote,
+html body.light-mode #trainingPage .train-village-import-preview-content > .train-village-import-meta,
+html body.light-mode #trainingPage .train-village-import-preview-content > .train-village-import-stock-grid,
+html body.light-mode #trainingPage .train-village-import-preview-content > .train-village-import-queue-head,
+html body.light-mode #trainingPage .train-village-import-preview-content > .train-village-import-queue-grid,
+html body.light-mode #trainingPage .train-village-import-preview-content > .train-village-import-all,
+html body.light-mode #trainingPage .train-village-import-preview-content > .train-village-import-footnote {
+  display:none;
+}

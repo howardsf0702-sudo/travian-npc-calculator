@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 591) fail(`Expected version.json version 591, found ${version.version}`);
+  if (version.version !== 592) fail(`Expected version.json version 592, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '591.0.0') fail(`Expected package.json version 591.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V591');
+  if (packageMeta && packageMeta.version !== '592.0.0') fail(`Expected package.json version 592.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V592');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="591"') || !html.includes('V591')) fail('index.html version markers are not consistently set to V591');
+  if (!html.includes('content="592"') || !html.includes('V592')) fail('index.html version markers are not consistently set to V592');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,10 +102,10 @@ function checkVersion() {
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=588-attack-enemy-table-semantic-tokens') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=592-responsive-duplicate-cleanup') &&
     html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
@@ -161,10 +161,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=588-attack-enemy-table-semantic-tokens') ||
+  if (!html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview') ||
       !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=588-attack-enemy-table-semantic-tokens')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
       !trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') ||
@@ -192,7 +192,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=592-responsive-duplicate-cleanup"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -214,8 +214,8 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit') &&
-    html.includes('60-punch-theme-system.css?v=588-attack-enemy-table-semantic-tokens');
+    html.includes('30-responsive-and-surface-overrides.css?v=592-responsive-duplicate-cleanup') &&
+    html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -270,14 +270,14 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (!html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data') ||
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
-  } else pass('V591 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V591</span>') &&
+  } else pass('V592 training core and calculator cache-busters match the current release');
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V592</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V591 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V591 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V592 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V592 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -291,7 +291,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V591)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V592)');
 }
 
 function checkJavaScript() {
@@ -366,15 +366,15 @@ function checkCss() {
   info.push(`CSS files: ${cssFiles.length}; !important declarations: ${importantCount}; scattered HEX literals: ${scatteredHexCount}; central token HEX values: ${centralTokenHexCount}`);
 
   const debtBudget = JSON.parse(read('tools/qa/theme-debt-budget.json'));
-  if (importantCount > debtBudget.maxV590.importantDeclarations) {
-    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV590.importantDeclarations}`);
+  if (importantCount > debtBudget.maxV592.importantDeclarations) {
+    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV592.importantDeclarations}`);
   } else {
-    pass(`!important debt within V590 budget (${importantCount}/${debtBudget.maxV590.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
+    pass(`!important debt within V592 budget (${importantCount}/${debtBudget.maxV592.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
   }
-  if (scatteredHexCount > debtBudget.maxV590.scatteredHexColorLiterals) {
-    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV590.scatteredHexColorLiterals}`);
+  if (scatteredHexCount > debtBudget.maxV592.scatteredHexColorLiterals) {
+    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV592.scatteredHexColorLiterals}`);
   } else {
-    pass(`Scattered color literals within V590 budget (${scatteredHexCount}/${debtBudget.maxV590.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
+    pass(`Scattered color literals within V592 budget (${scatteredHexCount}/${debtBudget.maxV592.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
   }
 
   const tokenSource = read('css/50-theme-tokens.css');
@@ -1260,6 +1260,20 @@ function checkTrainingImportPunchUx() {
   if (mobileStockPanel) pass('Manual training stock inputs are shown only on mobile; desktop and mobile share one auto-detecting paste field');
   else fail('Manual training stock panel must stay mobile-only and must not reintroduce a second parser input');
 
+  const importPreviewDiagnosticsHidden = [
+    'train-village-import-preview-content > .train-village-import-meta',
+    'train-village-import-preview-content > .train-village-import-stock-grid',
+    'train-village-import-preview-content > .train-village-import-queue-head',
+    'train-village-import-preview-content > .train-village-import-queue-grid',
+    'train-village-import-preview-content > .train-village-import-all',
+    'train-village-import-preview-content > .train-village-import-footnote'
+  ].every(selector => theme.includes('html body:not(.light-mode) #trainingPage .' + selector)) &&
+    theme.includes('display:none;') &&
+    !theme.slice(theme.lastIndexOf('V592 — hide raw village/resource/queue diagnostics')).includes('train-queue-optimizer') &&
+    !theme.slice(theme.lastIndexOf('V592 — hide raw village/resource/queue diagnostics')).includes('train-village-data-picker');
+  if (importPreviewDiagnosticsHidden) pass('V592 hides village identity, stock tiles and raw queue diagnostics while preserving village selection and the actionable queue planner');
+  else fail('V592 must hide only import preview diagnostics; village selection and queue planner must remain available');
+
   const manualStockPriority = trainingCalc.includes("el.dataset.ttManualOverride='true'") &&
     importer.includes("field.dataset.ttManualOverride = 'false'") &&
     optimizer.includes("stockFields[key]?.dataset?.ttManualOverride === 'true'");
@@ -1330,7 +1344,7 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=592-responsive-duplicate-cleanup') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
@@ -1568,7 +1582,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=588-attack-enemy-table-semantic-tokens') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=592-hide-training-import-preview') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
@@ -1585,7 +1599,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('tr.enemy-village-row:nth-child(4n+1)') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+3)') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=589-responsive-surface-audit');
+    html.includes('30-responsive-and-surface-overrides.css?v=592-responsive-duplicate-cleanup');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
   const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&

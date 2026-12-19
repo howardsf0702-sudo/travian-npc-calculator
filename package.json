@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "591.0.0",
-  "description": "Travian Toolkit V591: add Germanic Scout data and correct infantry/cavalry training-line classification",
+  "version": "592.0.0",
+  "description": "Travian Toolkit V592: hide raw village diagnostics and remove exact duplicate responsive CSS declarations",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
