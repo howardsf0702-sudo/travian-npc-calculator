@@ -64,4 +64,4 @@
 - CSS30 移除 35 個在相同 selector 與 at-rule context 下、其 property/value 已由後段同值宣告接手的冗餘宣告；包括 2 個舊 `!important` 與 7 個 HEX literal。CSS cascade 中最後有效宣告保留不動。
 - 增加 CSS30 shadowed-declaration 報告，作為人工審查清單；不同值的後載入覆蓋、media query 差異及 specificity 差異不會自動刪除。
 - 訓練智慧貼上預覽隱藏玩家／村莊 meta、資源卡、六欄倒數與全村表格，但保留解析資料、村莊選擇、智慧貼上狀態與五條生產線計算。此為顯示層整理，不改變數據來源或演算法。
-- V592 QA 預估：`!important` 6,617、散落 HEX 2,782；預算上限維持 6,627／2,833。正式值以 GitHub CI 為準。
+- V592 QA 預估：`!important` 6,616、散落 HEX 2,782；隱藏規則沿用既有 Punch selector specificity／來源順序，不新增 `!important`；預算上限維持 6,627／2,833。正式值以 GitHub CI 為準。
