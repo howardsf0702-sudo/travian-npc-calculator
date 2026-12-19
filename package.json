@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "575.0.0",
-  "description": "Travian Toolkit V575: restore Punch walnut surfaces on enemy monitor",
+  "version": "576.0.0",
+  "description": "Travian Toolkit V576: exclude enemy village tables from legacy green zebra rows",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
