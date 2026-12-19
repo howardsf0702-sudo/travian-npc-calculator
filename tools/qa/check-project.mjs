@@ -122,7 +122,7 @@ function checkVersion() {
     !html.includes('data-village="name"') &&
     operationsClient.includes('data-village="coord"') &&
     operationsClient.includes('data-village="arena"') &&
-    operationsClient.includes('data-village="artifactBoots"') &&
+    operationsClient.includes("select('artifactBoots'") &&
     operationsClient.includes('data-village="tribe"') &&
     operationsClient.includes('data-village="rams"') &&
     operationsClient.includes('data-village="catapults"') &&
