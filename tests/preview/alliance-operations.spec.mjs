@@ -24,6 +24,16 @@ test('Alliance Operations is a separate page and does not alter the personal att
   await expect(page.locator('#opsCreateForm')).toBeAttached();
   await expect(page.locator('#opsVillageCards')).toBeAttached();
   await expect(page.locator('#opsArmyRaw')).toHaveCount(0);
+
+  const createHeading = await page.locator('#opsCommanderPanel .ops-panel-head').first()
+    .evaluate(el => getComputedStyle(el));
+  expect(createHeading.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  expect(createHeading.backgroundImage).toBe('none');
+
+  const participantNamesBackground = await page.locator('#opsParticipantNames')
+    .evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(participantNamesBackground).toContain('rgb(23, 19, 16)');
+  expect(participantNamesBackground).not.toContain('rgb(16, 29, 25)');
 });
 
 test('Private member portal collects only coordinates, arena, artifact boots, tribe-specific attack troops and siege units', async ({ page, context }) => {
