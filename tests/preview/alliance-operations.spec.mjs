@@ -53,7 +53,7 @@ test('Alliance Operations is a separate page and does not alter the personal att
   expect(reportHeaderBackground).toContain('rgb(80, 58, 44)');
 });
 
-test('V598 preserves Punch colors on Oasis, training and attack planner pages', async ({ page, context }) => {
+test('V599 preserves Punch colors on Oasis, training and attack planner pages', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
