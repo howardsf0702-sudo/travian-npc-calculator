@@ -1,4 +1,4 @@
-/* Travian Toolkit V558 — two-stage queue balancing and final troop quantities. */
+/* Travian Toolkit V572 — allocation-light two-stage queue balancing. */
 (function () {
   'use strict';
 
@@ -306,6 +306,9 @@
         return false;
       }
 
+      const baseRowIndexById = new Map(baseRows.map((row, rowIndex) => [row.line.id, rowIndex]));
+      const minTarget = Math.min(...baseRows.map(row => row.baseFinish));
+
       function searchSecondCandidates(index, chosen) {
         if (index < baseRows.length) {
           for (const option of baseRows[index].options) {
@@ -315,8 +318,8 @@
           return;
         }
 
-        const minTarget = Math.min(...baseRows.map(row => row.baseFinish));
-        const maxTarget = Math.min(...baseRows.map((row, i) => {
+        let maxTarget = Infinity;
+        for (let i = 0; i < baseRows.length; i++) {
           const unit = chosen[i];
           let maxCount = 1000000;
           let hasResourceCost = false;
@@ -328,72 +331,107 @@
             }
           }
           if (!hasResourceCost) maxCount = 100000;
-          return row.baseFinish + Math.max(0, maxCount) * unit.time;
-        }));
+          maxTarget = Math.min(maxTarget, baseRows[i].baseFinish + Math.max(0, maxCount) * unit.time);
+        }
         let combinationBest = null;
 
-        function evaluateSecond(counts) {
-          const used = zeroCosts();
+        // Evaluate with scalar accumulators first. Materialize result objects only
+        // when a candidate improves the current best, reducing GC during target scans.
+        function evaluateSecond(counts, best) {
+          let usedW = 0;
+          let usedC = 0;
+          let usedI = 0;
+          let usedG = 0;
+          let totalTime = 0;
+
+          for (let i = 0; i < baseRows.length; i++) {
+            const unit = chosen[i];
+            const quantity = counts[i];
+            usedW += quantity * Number(unit.costs.w);
+            usedC += quantity * Number(unit.costs.c);
+            usedI += quantity * Number(unit.costs.i);
+            usedG += quantity * Number(unit.costs.g);
+            totalTime += quantity * unit.time;
+          }
+
+          if (usedW > remainingAfterFirst.w || usedC > remainingAfterFirst.c ||
+              usedI > remainingAfterFirst.i || usedG > remainingAfterFirst.g) return null;
+
+          const leftover =
+            remainingAfterFirst.w - usedW +
+            remainingAfterFirst.c - usedC +
+            remainingAfterFirst.i - usedI +
+            remainingAfterFirst.g - usedG;
+          let minFinish = Infinity;
+          let maxFinish = -Infinity;
+          for (const line of knownLines) {
+            const rowIndex = baseRowIndexById.get(line.id);
+            const finish = rowIndex == null
+              ? line.seconds
+              : baseRows[rowIndex].baseFinish + counts[rowIndex] * chosen[rowIndex].time;
+            if (finish < minFinish) minFinish = finish;
+            if (finish > maxFinish) maxFinish = finish;
+          }
+          const spread = maxFinish - minFinish;
+          const better = !best ||
+            leftover < best.leftover ||
+            (leftover === best.leftover && spread < best.spread) ||
+            (leftover === best.leftover && spread === best.spread && totalTime > best.totalTime);
+          if (!better) return null;
+
           const selectedLines = [];
           for (let i = 0; i < baseRows.length; i++) {
             const row = baseRows[i];
             const unit = chosen[i];
             const quantity = counts[i];
-            const lineCosts = zeroCosts();
-            for (const key of RESOURCE_KEYS) {
-              lineCosts[key] = quantity * Number(unit.costs[key]);
-              used[key] += lineCosts[key];
-            }
+            const lineCosts = {
+              w: quantity * Number(unit.costs.w),
+              c: quantity * Number(unit.costs.c),
+              i: quantity * Number(unit.costs.i),
+              g: quantity * Number(unit.costs.g)
+            };
+            const phaseOneCosts = row.first?.costs || zeroCosts();
             selectedLines.push({
               id: row.line.id,
               candidate: unit,
               phaseOneQuantity: row.first?.quantity || 0,
               phaseTwoQuantity: quantity,
               quantity: (row.first?.quantity || 0) + quantity,
-              phaseOneCosts: row.first?.costs || zeroCosts(),
+              phaseOneCosts,
               phaseTwoCosts: lineCosts,
-              costs: addCosts(row.first?.costs || zeroCosts(), lineCosts),
+              costs: addCosts(phaseOneCosts, lineCosts),
               finishSeconds: row.baseFinish + quantity * unit.time
             });
           }
-          if (!fitsBudget(used, remainingAfterFirst)) return null;
-
-          const selectedById = new Map(selectedLines.map(item => [item.id, item]));
-          const finalTimes = knownLines.map(line =>
-            selectedById.get(line.id)?.finishSeconds ?? line.seconds
-          );
-          const leftover = RESOURCE_KEYS.reduce((sum, key) =>
-            sum + remainingAfterFirst[key] - used[key], 0);
-          const spread = Math.max(...finalTimes) - Math.min(...finalTimes);
-          const totalTime = selectedLines.reduce((sum, item) =>
-            sum + item.phaseTwoQuantity * item.candidate.time, 0);
-          return { used, selectedLines, leftover, spread, totalTime };
+          return {
+            used: { w: usedW, c: usedC, i: usedI, g: usedG },
+            selectedLines,
+            leftover,
+            spread,
+            totalTime
+          };
         }
 
-        function near(target) {
-          const options = baseRows.map((row, i) => {
-            const raw = (target - row.baseFinish) / chosen[i].time;
-            const floorCount = Math.max(0, Math.floor(raw));
-            const ceilCount = Math.max(0, Math.ceil(raw));
-            return [...new Set([
-              Math.min(1000000, floorCount),
-              Math.min(1000000, ceilCount)
-            ])];
-          });
-          function visit(index, counts) {
-            if (index === options.length) {
-              const candidate = evaluateSecond(counts);
-              if (candidate && isBetterSecond(candidate, combinationBest)) {
-                combinationBest = candidate;
-              }
-              return;
-            }
-            for (const quantity of options[index]) {
-              counts[index] = quantity;
-              visit(index + 1, counts);
-            }
+        const counts = new Array(baseRows.length);
+        function visitNear(index, target) {
+          if (index === baseRows.length) {
+            const candidate = evaluateSecond(counts, combinationBest);
+            if (candidate) combinationBest = candidate;
+            return;
           }
-          visit(0, new Array(baseRows.length));
+          const row = baseRows[index];
+          const raw = (target - row.baseFinish) / chosen[index].time;
+          const floorCount = Math.min(1000000, Math.max(0, Math.floor(raw)));
+          const ceilCount = Math.min(1000000, Math.max(0, Math.ceil(raw)));
+          counts[index] = floorCount;
+          visitNear(index + 1, target);
+          if (ceilCount !== floorCount) {
+            counts[index] = ceilCount;
+            visitNear(index + 1, target);
+          }
+        }
+        function near(target) {
+          visitNear(0, target);
         }
 
         // NPC-style coarse scan, followed by a one-second refinement around the
