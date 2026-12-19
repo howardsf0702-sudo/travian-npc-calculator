@@ -84,7 +84,7 @@ function checkVersion() {
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '599.0.0') fail(`Expected package.json version 598.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '599.0.0') fail(`Expected package.json version 599.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V599');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
@@ -187,6 +187,7 @@ function checkVersion() {
   if (operationsPunchIsolation) pass('V599 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
   else fail('V599 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
   const operationsReportTablePunch =
+    responsiveSurfaceCss.includes('th:not(:where(#allianceOpsPage *))') &&
     foundationCss.includes('th:not(:where(#allianceOpsPage *))') &&
     foundationCss.includes('td:not(:where(#allianceOpsPage *))') &&
     themeAndOasisCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(odd)') &&
