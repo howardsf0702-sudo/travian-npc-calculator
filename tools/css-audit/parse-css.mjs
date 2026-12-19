@@ -165,7 +165,7 @@ export async function parseProjectCss() {
             property: decl.prop,
           });
         }
-      }););
+      });
     }
     let fileDeclarationCount = 0;
     ast.walkDecls((decl) => {
