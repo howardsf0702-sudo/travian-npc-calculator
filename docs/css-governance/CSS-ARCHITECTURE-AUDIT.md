@@ -27,7 +27,7 @@ CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 
 
 - V587 基準：6,626 個 !important AST 宣告；散落 HEX 2,810（不含 css/50-theme-tokens.css）。
 - V588：!important 仍為 6,626；散落 HEX 為 2,794，減少 16。
-- 新增 4 個具明確角色的語意 token，集中管理攻擊結果表奇／偶列與 Enemy Monitor 表格底色；computed-style 測試會核對四個 token 的實際 HEX 及表格顯示色。
+- 新增 5 個具明確角色的語意 token（涵蓋 4 種精確色值），集中管理攻擊結果表奇／偶列與 Enemy Monitor 表格底色；computed-style 測試會核對四個 token 的實際 HEX 及表格顯示色。
 - 本批次不動 selector、specificity、載入順序、media query、版面或 !important，避免以減債為名改變 cascade。
 
 ## 目前 Punch 主題實作
