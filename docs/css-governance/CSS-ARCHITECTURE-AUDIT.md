@@ -1,6 +1,6 @@
 # CSS Architecture Audit
 
-盤點日期：2026-12-19（V587 主線／V588 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
+盤點日期：2026-12-19（V588 主線／V589 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
 
 ## 現行樣式載入順序
 
@@ -29,6 +29,15 @@ CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 
 - V588：!important 仍為 6,626；散落 HEX 為 2,794，減少 16。
 - 新增 5 個具明確角色的語意 token（涵蓋 4 種精確色值），集中管理攻擊結果表奇／偶列與 Enemy Monitor 表格底色；computed-style 測試會核對四個 token 的實際 HEX 及表格顯示色。
 - 本批次不動 selector、specificity、載入順序、media query、版面或 !important，避免以減債為名改變 cascade。
+
+
+### V589 responsive/surface overrides audit
+
+- 範圍：`css/30-responsive-and-surface-overrides.css`；加入 PostCSS 報告欄位，列出同一 selector／at-rule context 的重複 selector、完全相同的重複宣告，以及重複 HEX 值及其來源位置。
+- 本批只移除 `.oasis-rec-heading` 較早規則中的 `align-items:center`；後段同一 selector 仍明確設定 `display:flex; align-items:center`，桌面與手機 computed-style 回歸會確認最終對齊行為。
+- 重複 selector 只列為盤點資料；舊主題、後載入覆寫、媒體查詢與高 specificity 規則不能只憑 selector 相同就合併。
+- 重複 HEX 亦只列候選；相同色值可能分別代表頁面底色、卡片層次、表格斑馬列或舊主題殘留。本批不建立新色彩 token、不改解析色值、不移動 selector、不改 specificity／media query／載入順序。
+- `!important` 與散落 HEX 基準維持 V588 的 6,626／2,794；預算上限仍為 6,627／2,833。
 
 ## 目前 Punch 主題實作
 
