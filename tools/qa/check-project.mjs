@@ -151,7 +151,7 @@ function checkVersion() {
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
-  if (!html.includes('js/27-training-village-import.js?v=570-scroll-to-queue-recommendations') ||
+  if (!html.includes('js/27-training-village-import.js?v=571-two-source-village-sync') ||
       !html.includes('js/28-training-queue-optimizer.js?v=570-hide-queue-details')) {
     fail('Training importer and queue optimizer script cache-busters must match the current importer and optimizer UI revisions');
   } else pass('Training importer and queue optimizer UI cache-busters match their current revisions');
@@ -929,6 +929,44 @@ function checkTrainingVillageImport() {
     ].join('\n');
 
     const parsed = context.__ttParseTrainingVillageSnapshot(sample);
+    const resourceSample = [
+      '村莊 商人',
+      'Nvidia 866 866 1,298 544,713 20/20',
+      'Lumentum 2,949 7,013 1,007 313,074 20/20',
+      'Sivers 569 5,745 6,598 200,215 20/20',
+      'SpaceX 1,378 2,869 2,295 559,787 20/20',
+      'OpenAI 372 563 451 3,812 6/10',
+      'TSMC 180 931 44 3,445 7/10',
+      'Micron 2 2 2 597 9/10',
+      'AXTI 2,370 1,975 1,974 3,180 9/20',
+      'AMD 3,914 1,957 3,131 406 19/20',
+      'Broadcom 4,914 2,106 2,808 807 18/20',
+      'Marvell 2,845 4,978 2,134 972 17/18',
+      'Intel 3,143 3,143 1,964 961 18/20',
+      'Microsoft 2,962 2,116 2,116 1,266 18/20',
+      'Eli Lilly 191 192 191 11,135 14/20',
+      'Meta 88 110 88 8,925 14/20',
+      'Coherent 537 537 537 1,948 16/20',
+      'Tesla 186 186 186 8,738 14/20',
+      'Anthropic 1,091 1,455 2,037 7,167 14/20',
+      'Google 2,717 2,038 2,716 910 9/20',
+      'Apple 2,096 2,515 2,096 2,065 17/20',
+      'Amazon 932 931 699 5,923 13/20',
+      '總和 34,302 42,228 34,372 1,680,046 312/388'
+    ].join('\\n');
+    const resourceOverview = context.__ttParseTrainingResourceOverview(resourceSample);
+    const siversResource = resourceOverview.villages.find(row => row.village === 'Sivers');
+    const pairedAxti = context.__ttMatchTrainingVillageResources(resourceOverview, parsed.queues, 'aXtI');
+    if (resourceOverview.villages.length !== 21 || !siversResource ||
+        siversResource.stocks.wood !== 569 || siversResource.stocks.clay !== 5745 ||
+        siversResource.stocks.iron !== 6598 || siversResource.stocks.crop !== 200215) {
+      fail('All-village resource overview should parse 21 villages and the four exact Sivers stocks');
+    } else pass('All-village resource overview parses 21 villages and maps all four Sivers stocks');
+    if (!pairedAxti || pairedAxti.resource.village !== 'AXTI' || pairedAxti.queue.village !== 'Axti' ||
+        context.__ttMatchTrainingVillageResources(resourceOverview, parsed.queues, 'NotARealVillage') !== null) {
+      fail('Resource and training rows should pair by case-insensitive exact village name and reject unmatched villages');
+    } else pass('Resource stocks and training queues pair by normalized village name without fuzzy matching');
+
     if (parsed.villageData.stocks.wood !== 182 || parsed.villageData.stocks.clay !== 16783 ||
         parsed.villageData.stocks.iron !== 27177 || parsed.villageData.stocks.crop !== 163420) {
       fail('Training import should map active-village wood/clay/iron/crop values from the copied top bar');
@@ -1008,6 +1046,37 @@ function checkTrainingVillageImport() {
       pasteInput.listeners.paste();
       if (pasteInput.value === 'invalid training page') pass('Failed training paste preserves source text for inspection');
       else fail('Failed training paste should preserve the original text');
+
+      const resourcePaste = elements.get('trainResourceOverviewPaste');
+      resourcePaste.value = resourceSample;
+      if (typeof resourcePaste.listeners.paste !== 'function') {
+        fail('All-village resource overview textarea should register a native paste listener');
+      } else {
+        resourcePaste.listeners.paste();
+        const picker = elements.get('trainDataVillagePicker');
+        const villageSelect = elements.get('trainDataVillageSelect');
+        if (resourcePaste.value === '' && elements.get('trainResourceOverviewStatus').textContent.includes('21 個村莊')) {
+          pass('Pasting the all-village resource overview parses all 21 rows and clears its textarea');
+        } else fail('Successful resource overview paste should parse all village rows and clear the source textarea');
+        if (!picker.hidden && villageSelect.innerHTML.includes('Sivers') && villageSelect.innerHTML.includes('AXTI')) {
+          pass('Shared village selector lists only village names that exist in both pasted data sources');
+        } else fail('Shared village selector should list the matching villages from resources and training queues');
+        villageSelect.value = 'Sivers';
+        if (typeof villageSelect.listeners.change === 'function') villageSelect.listeners.change();
+        const selectedSnapshot = context.__ttLastTrainingVillageSnapshot;
+        if (!selectedSnapshot || selectedSnapshot.villageData.village !== 'Sivers' ||
+            selectedSnapshot.activeQueue?.village !== 'Sivers' ||
+            selectedSnapshot.villageData.stocks.wood !== 569 ||
+            selectedSnapshot.villageData.stocks.clay !== 5745 ||
+            selectedSnapshot.villageData.stocks.iron !== 6598 ||
+            selectedSnapshot.villageData.stocks.crop !== 200215 ||
+            elements.get('trainStockWood').value !== '569' ||
+            elements.get('trainStockClay').value !== '5745' ||
+            elements.get('trainStockIron').value !== '6598' ||
+            elements.get('trainStockCrop').value !== '200215') {
+          fail('Selecting Sivers should apply Sivers resources and Sivers training queue together');
+        } else pass('Selecting Sivers applies its four resource values and its matching six-column training queue');
+      }
     }
   } catch (error) {
     fail('Training village import regression test failed: ' + error.message);
@@ -1042,14 +1111,19 @@ function checkTrainingImportPunchUx() {
   else pass('Training village paste panel has no redundant manual parse/clear buttons');
 
   if (importer.includes("input.addEventListener('paste', () => setTimeout(runImport, 0))") &&
+      importer.includes("resourceInput?.addEventListener('paste', () => setTimeout(runResourceImport, 0))") &&
       importer.includes("input.value = '';") &&
       importer.includes('貼上文字已自動清空') &&
+      importer.includes('parseTrainingResourceOverview') &&
+      importer.includes('matchTrainingVillageResources') &&
+      importer.includes('applySelectedVillage(villageSelector.value)') &&
       importer.includes("target.scrollIntoView({ behavior: 'smooth', block: 'start' })") &&
-      importer.includes('scrollToTrainingRecommendations();')) pass('Training village importer auto-parses, clears source text and scrolls to final production recommendations after success');
-  else fail('Training village importer must auto-parse native paste, clear source text after success and scroll to the recommended troop quantity table');
+      importer.includes('scrollToTrainingRecommendations();')) pass('Training importer auto-parses both village resources and training times, pairs by village and scrolls to final recommendations after selection');
+  else fail('Training importer must parse both paste sources, pair exact village names and scroll to the result after village selection');
 
   const mobileStockPanel = html.includes('手機版手動輸入資源') &&
     html.includes('桌機版自動採用貼上資料解析結果') &&
+    html.includes('trainResourceOverviewPaste') &&
     html.indexOf('id="trainStockPanel"') < html.indexOf('id="trainVillageImport"') &&
     html.indexOf('id="trainVillageImport"') < html.indexOf('id="trainVillagePaste"') &&
     theme.includes(`html body #trainingPage #trainStockPanel {\n  display:none;\n}`) &&
