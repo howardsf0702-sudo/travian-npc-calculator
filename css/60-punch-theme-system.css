@@ -4905,3 +4905,101 @@ html body #npcPage .train-queue-optimizer-table td.train-queue-optimizer-qty {
   color:var(--tt-theme-accent-bright);
   font-weight:950;
 }
+
+
+/* V574 — player-profile-first enemy monitor: one player card, nested village ledger. */
+html body:not(.light-mode) #enemyPage .enemy-import-panel,
+html body:not(.light-mode) #enemyPage .enemy-player-card,
+html body:not(.light-mode) #enemyPage .enemy-import-preview {
+  color:var(--tt-theme-page-text);
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel) 78%);
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:14px;
+}
+#enemyPage .enemy-import-help { margin:-4px 0 10px; color:var(--tt-theme-page-muted); }
+#enemyPage .enemy-import-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:9px; }
+#enemyPage .enemy-import-actions button:first-child { flex:1 1 240px; }
+#enemyPage .enemy-import-actions button:last-child { flex:0 0 auto; }
+#enemyPage .enemy-dashboard-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+#enemyPage .enemy-dashboard-metric,
+#enemyPage .enemy-player-metrics > div {
+  min-width:0; padding:12px; border:1px solid var(--tt-theme-page-line);
+  border-radius:12px; background:rgba(31,22,17,.42);
+}
+#enemyPage .enemy-dashboard-metric span,
+#enemyPage .enemy-player-metrics span { display:block; color:var(--tt-theme-page-muted); font-size:12px; }
+#enemyPage .enemy-dashboard-metric b { display:block; margin-top:4px; font-size:23px; font-variant-numeric:tabular-nums; }
+#enemyPage .enemy-dashboard-metric.has-alert b { color:var(--tt-theme-warning); }
+#enemyPage .enemy-list-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#enemyPage .enemy-search {
+  width:100%; margin:10px 0 14px; padding:11px 13px; min-height:42px;
+  border:1px solid var(--tt-theme-page-line); border-radius:10px;
+  color:var(--tt-theme-page-text); background:var(--tt-theme-input);
+}
+#enemyPage .enemy-player-card { margin:0 0 14px; padding:14px; overflow:hidden; }
+#enemyPage .enemy-player-header { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+#enemyPage .enemy-player-name { font-size:19px; font-weight:850; color:var(--tt-theme-brand-text); }
+#enemyPage .enemy-player-meta { margin-top:4px; color:var(--tt-theme-page-muted); font-size:12px; }
+#enemyPage .enemy-player-ranks { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+#enemyPage .enemy-player-ranks span {
+  padding:4px 8px; border:1px solid var(--tt-theme-page-line); border-radius:999px;
+  color:var(--tt-theme-page-text); background:rgba(24,18,14,.48); font-size:11px;
+}
+#enemyPage .enemy-player-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+#enemyPage .enemy-player-live { font-size:12px; font-weight:800; color:var(--tt-theme-success); }
+#enemyPage .enemy-player-metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:14px; }
+#enemyPage .enemy-player-metrics b { display:block; margin-top:4px; font-size:18px; font-variant-numeric:tabular-nums; }
+#enemyPage .enemy-player-metrics small { display:block; margin-top:3px; color:var(--tt-theme-page-muted); font-size:10px; }
+#enemyPage .enemy-profile-warning {
+  display:grid; gap:4px; margin-top:10px; padding:10px 12px;
+  border:1px solid var(--tt-theme-warning); border-radius:10px;
+  color:var(--tt-theme-page-text); background:rgba(145,98,37,.13); font-size:12px;
+}
+#enemyPage .enemy-player-table-heading { display:flex; justify-content:space-between; gap:10px; align-items:center; margin:14px 0 7px; }
+#enemyPage .enemy-player-table-heading span { color:var(--tt-theme-page-muted); font-size:11px; }
+#enemyPage .enemy-village-table-wrap,
+#enemyPage .enemy-preview-table-wrap { overflow-x:auto; border:1px solid var(--tt-theme-page-line); border-radius:10px; }
+#enemyPage .enemy-village-table {
+  width:100%; min-width:760px; border-collapse:separate; border-spacing:0;
+  color:var(--tt-theme-page-text); font-size:12px;
+}
+#enemyPage .enemy-village-table th {
+  padding:9px 8px; text-align:left; white-space:nowrap;
+  color:var(--tt-theme-brand-text); background:var(--tt-theme-page-panel-raised);
+  border-bottom:1px solid var(--tt-theme-page-line);
+}
+#enemyPage .enemy-village-table td {
+  padding:8px; border-bottom:1px solid var(--tt-theme-page-line-soft);
+  background:rgba(47,34,26,.42); vertical-align:middle;
+}
+#enemyPage .enemy-village-table tbody tr:nth-child(4n+1) td,
+#enemyPage .enemy-village-table tbody tr:nth-child(4n+2) td { background:rgba(28,21,16,.46); }
+#enemyPage .enemy-village-table tr:last-child td { border-bottom:0; }
+#enemyPage .enemy-village-role { display:block; margin-top:2px; color:var(--tt-theme-page-muted); font-size:10px; }
+#enemyPage .enemy-village-table .enemy-num { white-space:nowrap; font-variant-numeric:tabular-nums; }
+#enemyPage .enemy-village-table .enemy-coord { white-space:nowrap; color:var(--tt-theme-page-muted); font-variant-numeric:tabular-nums; }
+#enemyPage .enemy-status-pill {
+  display:inline-block; padding:4px 7px; white-space:nowrap; border-radius:999px;
+  color:var(--tt-theme-page-text); background:rgba(100,100,100,.18); font-size:10px;
+}
+#enemyPage .enemy-status-pill.red { color:var(--tt-theme-danger); background:rgba(155,48,39,.16); }
+#enemyPage .enemy-status-pill.yellow { color:var(--tt-theme-warning); background:rgba(145,98,37,.16); }
+#enemyPage .enemy-status-pill.blue { color:var(--tt-theme-info); background:rgba(65,105,150,.16); }
+#enemyPage .enemy-row-actions { display:flex; gap:4px; }
+#enemyPage .enemy-row-actions .enemy-mini { min-height:27px; padding:4px 7px; font-size:10px; }
+#enemyPage .enemy-history-table-row td { padding:0; background:rgba(22,16,12,.5); }
+#enemyPage .enemy-history-slot { padding:8px; }
+#enemyPage .enemy-import-preview { padding:12px; }
+#enemyPage .enemy-preview-meta { margin-top:5px; color:var(--tt-theme-page-muted); font-size:12px; }
+#enemyPage .enemy-preview-table-wrap { margin-top:10px; max-height:260px; }
+#enemyPage .enemy-preview-table-wrap .enemy-village-table { min-width:420px; }
+@media(max-width:760px) {
+  #enemyPage .enemy-dashboard-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #enemyPage .enemy-dashboard-metric b { font-size:20px; }
+  #enemyPage .enemy-player-card { padding:10px; }
+  #enemyPage .enemy-player-header { flex-direction:column; }
+  #enemyPage .enemy-player-actions { justify-content:flex-start; }
+  #enemyPage .enemy-player-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #enemyPage .enemy-player-metrics > div:first-child { grid-column:span 2; }
+  #enemyPage .enemy-list-heading { align-items:flex-start; }
+}
