@@ -77,7 +77,7 @@
       '總覽','总览','村莊總覽','村庄总览','玩家檔案','玩家档案'
     ]);
     const isNonVillageHeading=value=>nonVillageHeadings.has(
-      cleanField(value).replace(/^#+\\s*/,'').replace(/[：:]$/,'').replace(/\\s+/g,' ').toLocaleLowerCase()
+      cleanField(value).replace(/^#+\s*/,'').replace(/[：:]$/,'').replace(/\s+/g,' ').toLocaleLowerCase()
     );
     const out=[];
 
@@ -89,7 +89,7 @@
 
       // 若標題被 Travian 複製流程吃掉，從整段文字第一個有效行補抓村名。
       if(!heading){
-        const first=block.split('\\n').map(x=>clean(x).trim()).find(x=>
+        const first=block.split('\n').map(x=>clean(x).trim()).find(x=>
           x && !/^(派遣部隊|派遣商人|加入掠奪清單|資源分配|種族|公會|持有人|人口|距離)/.test(x) &&
           !isNonVillageHeading(x)
         );
@@ -97,18 +97,17 @@
       }
 
       let village=heading, coords='';
-      let cm=heading.match(/\\(\\s*(-?\\d+)\\s*[|｜]\\s*(-?\\d+)\\s*\\)\\s*$/);
+      let cm=heading.match(/\(\s*(-?\d+)\s*[|｜]\s*(-?\d+)\s*\)\s*$/);
       if(cm){ coords=`${cm[1]}|${cm[2]}`; village=heading.slice(0,cm.index).trim(); }
       else {
         // Some copied overview rows put coordinates outside parentheses:
         // "0 (主村) | -141|109".
-        cm=heading.match(/^(.*?)\\s*[|｜]\\s*(-?\\d+)\\s*[|｜]\\s*(-?\\d+)\\s*$/);
+        cm=heading.match(/^(.*?)\s*[|｜]\s*(-?\d+)\s*[|｜]\s*(-?\d+)\s*$/);
         if(cm){ coords=`${cm[2]}|${cm[3]}`; village=cm[1].trim(); }
       }
       if(isNonVillageHeading(village)) continue;
-      const roleMatch=village.match(/\\(([^()]*)\\)\\s*$/);
+      const roleMatch=village.match(/\(([^()]*)\)\s*$/);
       const role=(roleMatch?.[1]||'').trim();
-      if(roleMatch) village=village.slice(0,roleMatch.index).trim();
       if(roleMatch) village=village.slice(0,roleMatch.index).trim();
 
       const tribe=get(block,'種族');
