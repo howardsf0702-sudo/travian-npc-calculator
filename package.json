@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "582.0.0",
-  "description": "Travian Toolkit V582: Punch Enemy Monitor warm canvas guard",
+  "version": "583.0.0",
+  "description": "Travian Toolkit V583: collapsible enemy village ledger and Punch highlights",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
