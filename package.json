@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "578.0.0",
-  "description": "Travian Toolkit V578: anchor player name to personal profile and repair exact old identity matches",
+  "version": "579.0.0",
+  "description": "Travian Toolkit V579: read player dossier account name from personal profile section",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
