@@ -201,6 +201,14 @@
     });
   }
 
+  function scrollToTrainingRecommendations() {
+    const target = byId('trainQueueOptimizer');
+    if (!target || typeof target.scrollIntoView !== 'function') return;
+    setTimeout(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  }
+
   function runImport() {
     try {
       const snapshot = parseSnapshot(input.value);
@@ -222,6 +230,7 @@
       status.textContent = '✓ 已解析 ' + snapshot.queues.length + ' 個村莊' + activeNote + '；' + stockNote +
         '。貼上文字已自動清空；解析結果與資源同步紀錄保留在下方。';
       input.value = '';
+      scrollToTrainingRecommendations();
     } catch (error) {
       if (badge) {
         badge.textContent = '解析未完成';
