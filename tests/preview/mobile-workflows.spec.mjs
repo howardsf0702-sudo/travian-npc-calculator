@@ -83,7 +83,7 @@ test('mobile attack planner accepts a pasted target and supports deleting one ta
   await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
   await expect(page.locator('#attackTimerPage')).toBeVisible();
   await page.locator('#atkSourceCoord').fill('0/0');
-  await page.locator('#atkArrivalDate').fill('2026-12-20');
+  await page.locator('#atkArrivalDate').fill('2026-12-18');
 
   const targetPaste = page.locator('#atkTargetPaste');
   await dispatchPaste(targetPaste, 'Target Alpha (-10|20)');
