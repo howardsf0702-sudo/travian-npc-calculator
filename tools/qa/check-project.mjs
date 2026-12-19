@@ -1,3 +1,1445 @@
+#!/usr/bin/env node
+/**
+ * Travian Toolkit static QA / regression guardrails.
+ * Uses the project's existing PostCSS dependency. Run: pnpm run qa
+ * This checks repository integrity and critical source invariants; it is not a
+ * substitute for real-browser visual testing or authenticated Supabase tests.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import postcss from 'postcss';
+import { countImportantDeclarations } from '../css-audit/important-count.mjs';
+import { cssFiles as cssAuditFiles } from '../css-audit/parse-css.mjs';
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(SCRIPT_DIR, '../..');
+const errors = [];
+const warnings = [];
+const passed = [];
+const info = [];
+
+const fail = (message) => errors.push(message);
+const pass = (message) => passed.push(message);
+const warn = (message) => warnings.push(message);
+const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const exists = (relative) => fs.existsSync(path.join(ROOT, relative));
+const filesUnder = (relative, ext) => {
+  const base = path.join(ROOT, relative);
+  if (!fs.existsSync(base)) return [];
+  const out = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (!ext || entry.name.toLowerCase().endsWith(ext)) out.push(path.relative(ROOT, full));
+    }
+  };
+  walk(base);
+  return out.sort();
+};
+const normaliseRef = (value) => value.replaceAll('\\', '/').split(/[?#]/, 1)[0].trim();
+const isExternal = (value) => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value.trim());
+
+function checkCssFileRegistry() {
+  const actual = filesUnder('css', '.css').map(normaliseRef).sort();
+  const registered = cssAuditFiles.map(normaliseRef);
+  const registeredSet = new Set(registered);
+  const actualSet = new Set(actual);
+  const unregistered = actual.filter((file) => !registeredSet.has(file));
+  const missing = registered.filter((file) => !actualSet.has(file));
+  const duplicates = registered.filter((file, index) => registered.indexOf(file) !== index);
+
+  if (unregistered.length || missing.length || duplicates.length) {
+    const details = [
+      unregistered.length ? `unregistered CSS files: ${unregistered.join(', ')}` : '',
+      missing.length ? `registered files missing from css/: ${missing.join(', ')}` : '',
+      duplicates.length ? `duplicate registry entries: ${duplicates.join(', ')}` : '',
+    ].filter(Boolean).join('; ');
+    fail(`CSS file registry mismatch: ${details}`);
+  } else {
+    pass(`CSS file registry matches css/ (${registered.length} files)`);
+  }
+}
+
+function checkRequiredFiles() {
+  const required = [
+    'index.html', 'version.json', 'package.json',
+    'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
+    'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
+    'data/oasis-battle-reports-v287.js', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
+    '.github/workflows/quality-check.yml'
+  ];
+  for (const file of required) if (!exists(file)) fail(`Missing required file: ${file}`);
+  if (!errors.length) pass(`Required project files present (${required.length} checked)`);
+}
+
+function checkVersion() {
+  let version;
+  try { version = JSON.parse(read('version.json')); }
+  catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
+  if (version.version !== 576) fail(`Expected version.json version 576, found ${version.version}`);
+  let packageMeta;
+  try { packageMeta = JSON.parse(read('package.json')); }
+  catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
+  if (packageMeta && packageMeta.version !== '576.0.0') fail(`Expected package.json version 576.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V576');
+  if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
+  const html = read('index.html');
+  if (!html.includes('content="576"') || !html.includes('V576')) fail('index.html version markers are not consistently set to V576');
+  const legacyRowTheme = read('css/10-theme-and-oasis.css');
+  if (!html.includes('10-theme-and-oasis.css?v=576-exclude-enemy-monitor-table-rows') ||
+      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(odd)') ||
+      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(even)') ||
+      legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(odd)') ||
+      legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
+    fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
+  } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
+  if (!html.includes('60-punch-theme-system.css?v=576-enemy-monitor-walnut-zebra') ||
+      !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
+  if (!html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') ||
+      !html.includes('60-punch-theme-system.css?v=576-enemy-monitor-walnut-zebra')) fail('Punch token and theme CSS cache-busters must match their current versions');
+  const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
+  if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
+      !trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') ||
+      !trainingQueuePunchCss.includes('background-color:var(--tt-theme-page-panel-raised)') ||
+      !trainingQueuePunchCss.includes('background-color:var(--tt-theme-page-panel);') ||
+      trainingQueuePunchCss.slice(trainingQueuePunchCss.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
+    fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
+  } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
+  if (!html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('Attack timer script cache-buster must match V567');
+  const attackTimer = read('js/17-attack-timer.js');
+  const attackTaskDelete = attackTimer.includes('class="secondary attack-delete-row-btn"') &&
+    attackTimer.includes("data-attack-delete-id=\"'+r.id+'\"") &&
+    attackTimer.includes("allRows=allRows.filter(row=>row.id!==rowId)") &&
+    attackTimer.includes("invalidateAttackWaveAllocation('已刪除單筆任務");
+  const manualTargetAutoPaste = attackTimer.includes("manualTargetPaste.addEventListener('paste'") &&
+    attackTimer.includes('setTimeout(()=>') &&
+    attackTimer.includes('if(String(manualTargetPaste.value||\'\').trim())calculate();') &&
+    attackTimer.includes('function clearManualTargetPaste()') &&
+    (attackTimer.match(/clearManualTargetPaste\(\);/g)||[]).length >= 2;
+  const attackDeleteStyle = read('css/60-punch-theme-system.css').includes('#atkResult .attack-delete-row-btn') &&
+    !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('/* V567 — compact row-level removal control')).includes('!important');
+  if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
+  else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
+  if (!html.includes('40-latest-feature-overrides.css?v=569-remove-training-import-note')) {
+    fail('Responsive attack table CSS cache-buster must match V561');
+  } else pass('Responsive attack table CSS cache-buster matches V561');
+  const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=576-exclude-enemy-monitor-table-rows"');
+  const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
+  const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
+  const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
+    enemyStatusPunchRule[1].includes('var(--tt-theme-page-text)');
+  const enemyAlertUsesPunch = enemyAlertPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
+    enemyAlertPunchRule[1].includes('var(--tt-theme-page-line)');
+  if (enemyMonitorPunchCacheBuster && enemyStatusUsesPunch && enemyAlertUsesPunch) pass('Enemy population monitor status and blue alert surfaces use Punch tokens with a refreshed CSS cache-buster');
+  else fail('Enemy population monitor status strips and blue alerts must use Punch warm surfaces');
+  if (!html.includes('js/12-enemy-population-monitor.js?v=575-enemy-monitor-walnut-surfaces') ||
+      !html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
+    fail('Training unit selector script reference must be a well-formed V565 script tag');
+  } else pass('Training unit selector script reference is well formed');
+  const responsiveCss = read('css/40-latest-feature-overrides.css');
+  const punchThemeCss = read('css/60-punch-theme-system.css');
+  const mobileRowsWarm = responsiveCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-3a291f) 0%,#261b14 100%) !important;') &&
+    responsiveCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%) !important;') &&
+    !responsiveCss.includes('background:linear-gradient(145deg,#122c42 0%,var(--tt-raw-color-0b1d2e) 100%) !important;');
+  const mobileCellsWarm = responsiveCss.includes('background:rgba(27,19,14,.56) !important;') &&
+    !responsiveCss.includes('background:rgba(6,19,31,.48) !important;');
+  const finalPunchGuard = punchThemeCss.includes('#atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(even)') &&
+    punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,#1d1510 100%);');
+  if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
+  else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
+  if (!html.includes('js/27-training-village-import.js?v=570-unified-smart-paste') ||
+      !html.includes('js/28-training-queue-optimizer.js?v=572-allocation-light-search')) {
+    fail('Training importer and queue optimizer script cache-busters must match the unified importer and optimizer UI revisions');
+  } else pass('Unified training importer and queue optimizer UI cache-busters match their current revisions');
+  const trainingImporter = read('js/27-training-village-import.js');
+  const hasSingleSmartPaste = (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
+    !html.includes('id="trainResourceOverviewPaste"') &&
+    !html.slice(html.indexOf('id="trainVillageImport"'), html.indexOf('<div id="trainRows">')).includes('<button');
+  const detectsBothPageTypes = trainingImporter.includes('parseTrainingResourceOverview(raw)') &&
+    trainingImporter.includes('parseSnapshot(raw)') &&
+    trainingImporter.includes('function runUniversalImport()');
+  const clearsOnlyOnSuccess = trainingImporter.includes("input.value = '';\n  }") &&
+    trainingImporter.includes('貼上文字已保留');
+  const mergesCurrentVillageStocks = trainingImporter.includes('mergeActiveVillageStockIntoOverview');
+  if (hasSingleSmartPaste && detectsBothPageTypes && clearsOnlyOnSuccess && mergesCurrentVillageStocks) {
+    pass('V570 uses one auto-detecting paste box for resource/training pages, merges parsed village data, clears success only and preserves failures');
+  } else fail('V570 unified smart paste must keep one no-button input, detect both page types, merge data and clear only successful imports');
+  const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
+  const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
+  const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
+  const oasisTopFlowPos = html.indexOf('class="oasis-topflow"', oasisDetailsEnd);
+  if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
+    pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
+  } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
+  if (!html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times') ||
+      !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
+    fail('Unified training core cache-buster must match V571; calculator remains on V569');
+  } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata and HTML build markers agree (V572)');
+}
+
+function checkJavaScript() {
+  const jsFiles = filesUnder('js', '.js');
+  const inline = [];
+  const html = read('index.html');
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+  let match;
+  let index = 0;
+  while ((match = scriptRe.exec(html))) {
+    const attrs = match[1];
+    if (/\bsrc\s*=/.test(attrs)) continue;
+    const type = (attrs.match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+    if (type && !/(?:text|application)\/(?:java|ecma)script|module/i.test(type)) continue;
+    const code = match[2].trim();
+    if (code) inline.push({ name: `index.html inline script #${++index}`, code });
+  }
+  for (const relative of jsFiles) {
+    try { new vm.Script(read(relative), { filename: relative }); }
+    catch (error) { fail(`JavaScript syntax error in ${relative}: ${error.message}`); }
+  }
+  for (const item of inline) {
+    try { new vm.Script(item.code, { filename: item.name }); }
+    catch (error) { fail(`JavaScript syntax error in ${item.name}: ${error.message}`); }
+  }
+  if (!errors.some((e) => e.includes('JavaScript syntax'))) pass(`JavaScript syntax valid (${jsFiles.length} files + ${inline.length} inline scripts)`);
+  info.push(`JavaScript modules: ${jsFiles.length}; inline scripts: ${inline.length}`);
+}
+
+function stripCssCommentsAndStrings(source) {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
+}
+
+function checkCss() {
+  checkCssFileRegistry();
+  const cssFiles = cssAuditFiles;
+  let importantCount = 0;
+  let scatteredHexCount = 0;
+  let centralTokenHexCount = 0;
+  for (const file of cssFiles) {
+    const source = read(file);
+    const clean = stripCssCommentsAndStrings(source);
+    const stack = [];
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if (ch === '{' || ch === '(' || ch === '[') stack.push({ ch, i });
+      else if (ch === '}' || ch === ')' || ch === ']') {
+        const expected = ch === '}' ? '{' : ch === ')' ? '(' : '[';
+        const top = stack.pop();
+        if (!top || top.ch !== expected) {
+          fail(`CSS delimiter mismatch in ${file} at character ${i}`);
+          break;
+        }
+      }
+    }
+    if (stack.length) fail(`CSS has unclosed ${stack.at(-1).ch} in ${file}`);
+    const hexCount = (source.match(/#[0-9a-f]{3,8}\b/gi) || []).length;
+    if (file === 'css/50-theme-tokens.css') centralTokenHexCount += hexCount;
+    else scatteredHexCount += hexCount;
+  }
+  for (const file of cssAuditFiles) {
+    try {
+      const ast = postcss.parse(read(file), { from: file });
+      importantCount += countImportantDeclarations(ast);
+    } catch (error) {
+      fail(`CSS parse error while counting !important in ${file}: ${error.message}`);
+    }
+  }
+  if (!errors.some((e) => e.startsWith('CSS '))) pass(`CSS delimiter/structure checks passed (${cssFiles.length} files)`);
+  info.push(`CSS files: ${cssFiles.length}; !important declarations: ${importantCount}; scattered HEX literals: ${scatteredHexCount}; central token HEX values: ${centralTokenHexCount}`);
+
+  const debtBudget = JSON.parse(read('tools/qa/theme-debt-budget.json'));
+  if (importantCount > debtBudget.maxV539.importantDeclarations) {
+    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV539.importantDeclarations}`);
+  } else {
+    pass(`!important debt within V539 budget (${importantCount}/${debtBudget.maxV539.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
+  }
+  if (scatteredHexCount > debtBudget.maxV539.scatteredHexColorLiterals) {
+    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV539.scatteredHexColorLiterals}`);
+  } else {
+    pass(`Scattered color literals within V539 budget (${scatteredHexCount}/${debtBudget.maxV539.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
+  }
+
+  const tokenSource = read('css/50-theme-tokens.css');
+  const rawTokenDefinitions = [...tokenSource.matchAll(/(--tt-raw-color-[a-f0-9]+)\s*:/g)].map((m) => m[1].replace(/[?#].*$/, ''));
+  const rawTokenRefs = cssFiles
+    .filter((file) => file !== 'css/50-theme-tokens.css')
+    .flatMap((file) => [...read(file).matchAll(/var\(\s*(--tt-raw-color-[a-f0-9]+)\s*\)/g)].map((m) => m[1]));
+  const unused = rawTokenDefinitions.filter((name) => !rawTokenRefs.includes(name));
+  const undefinedRaw = [...new Set(rawTokenRefs)].filter((name) => !rawTokenDefinitions.includes(name));
+  if (rawTokenDefinitions.length > 281 || unused.length || undefinedRaw.length) {
+    fail(`Central raw-color token registry invalid: ${rawTokenDefinitions.length} definitions (maximum 281), ${unused.length} unused, ${undefinedRaw.length} undefined`);
+  } else {
+    pass(`Central color registry valid (${rawTokenDefinitions.length}/281 transitional aliases; ${rawTokenRefs.length} references)`);
+  }
+  if (importantCount > 5000) warn(`Remaining !important technical debt: ${importantCount}; continue reducing only when cascade-safe.`);
+  if (scatteredHexCount > 1000) warn(`Remaining rare/one-off hard-coded colors: ${scatteredHexCount}; migrate by semantic role in later passes.`);
+}
+
+function checkHtmlIdsAndReferences() {
+  const html = read('index.html');
+  const withoutScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '<script></script>');
+  const ids = new Map();
+  const idRe = /\bid\s*=\s*(["'])(.*?)\1/gi;
+  let match;
+  while ((match = idRe.exec(withoutScripts))) {
+    const id = match[2];
+    if (ids.has(id)) fail(`Duplicate static HTML id "${id}" (occurrences at ${ids.get(id)} and ${match.index})`);
+    else ids.set(id, match.index);
+  }
+  if (!errors.some((e) => e.startsWith('Duplicate static HTML'))) pass(`No duplicate static HTML IDs (${ids.size} unique IDs)`);
+
+  const attrRe = /<(?:script|link|img|source|video|audio|iframe|object)\b[^>]*>/gi;
+  const localRefs = [];
+  while ((match = attrRe.exec(withoutScripts))) {
+    const tag = match[0];
+    for (const attr of ['src', 'href', 'poster']) {
+      const a = tag.match(new RegExp(`\\b${attr}\\s*=\\s*(["'])(.*?)\\1`, 'i'));
+      if (a && a[2] && !isExternal(a[2])) localRefs.push({ from: 'index.html', ref: a[2] });
+    }
+  }
+  for (const { from, ref } of localRefs) {
+    const cleaned = normaliseRef(ref);
+    if (!cleaned) continue;
+    const target = path.resolve(ROOT, cleaned.startsWith('/') ? `.${cleaned}` : cleaned);
+    if (!target.startsWith(ROOT + path.sep) && target !== ROOT) { fail(`Unsafe/out-of-root HTML reference: ${ref}`); continue; }
+    if (!fs.existsSync(target)) {
+      if (cleaned === 'manifest.webmanifest') warn('manifest.webmanifest is intentionally preserved from the existing repository and is not included in the deployment bundle.');
+      else fail(`Missing local HTML asset: ${ref}`);
+    }
+  }
+  if (!errors.some((e) => e.startsWith('Missing local HTML asset') || e.startsWith('Unsafe/out-of-root'))) pass(`HTML local references resolve (${localRefs.length} checked)`);
+  info.push(`Static HTML IDs: ${ids.size}; local HTML references: ${localRefs.length}`);
+}
+
+function checkCssAssetsAndThemeTokens() {
+  const cssFiles = cssAuditFiles;
+  const definitions = new Set();
+  const references = [];
+  let checkedUrls = 0;
+  for (const relative of cssFiles) {
+    const source = read(relative);
+    for (const m of source.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)) definitions.add(m[1]);
+    for (const m of source.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,\s*([^)]*))?\)/g)) {
+      references.push({ name: m[1], hasFallback: Boolean(m[2] && m[2].trim()), file: relative });
+    }
+    for (const m of source.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/gi)) {
+      const ref = m[2].trim();
+      if (!ref || isExternal(ref) || /^data:/i.test(ref) || ref.startsWith('blob:')) continue;
+      checkedUrls++;
+      const cleaned = normaliseRef(ref);
+      const target = path.resolve(ROOT, cleaned.startsWith('/') ? `.${cleaned}` : path.join(path.dirname(relative), cleaned));
+      if (!target.startsWith(ROOT + path.sep) && target !== ROOT) { fail(`Unsafe/out-of-root CSS asset in ${relative}: ${ref}`); continue; }
+      if (!fs.existsSync(target)) fail(`Missing CSS asset in ${relative}: ${ref}`);
+    }
+  }
+  const missing = references.filter((r) => !definitions.has(r.name) && !r.hasFallback);
+  for (const item of missing) fail(`Undefined CSS variable without fallback: ${item.name} in ${item.file}`);
+  if (!errors.some((e) => e.startsWith('Missing CSS asset') || e.startsWith('Undefined CSS variable') || e.startsWith('Unsafe/out-of-root CSS'))) {
+    pass(`CSS assets resolve (${checkedUrls} URLs); CSS variables defined or have fallbacks (${references.length} references)`);
+  }
+  info.push(`Defined CSS variables: ${definitions.size}; variable references: ${references.length}; CSS URLs: ${checkedUrls}`);
+}
+
+function checkScriptOrderAndRegressionInvariants() {
+  const html = read('index.html');
+  const srcs = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map((m) => m[1].split(/[?#]/, 1)[0]);
+  const requiredOrder = [
+    './js/11-toolkit-core.js', './js/11b-oasis-engine.js', './js/11c-oasis-dispatch.js',
+    './js/11d-oasis-ui.js', './js/11e-oasis-troop-inventory.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js', './js/26-travian-village-paste-parser.js', './js/27-training-village-import.js', './js/28-training-queue-optimizer.js'
+  ];
+  const positions = requiredOrder.map((src) => srcs.indexOf(src));
+  if (positions.some((p) => p < 0) || positions.some((p, i) => i > 0 && p <= positions[i - 1])) {
+    fail(`Critical JavaScript load order is incorrect: ${requiredOrder.join(' → ')}`);
+  } else pass('Critical JavaScript module load order preserved');
+
+  const engine = read('js/11b-oasis-engine.js');
+  const dispatch = read('js/11c-oasis-dispatch.js');
+  const inventory = read('js/11e-oasis-troop-inventory.js');
+  const oasisUi = read('js/11d-oasis-ui.js');
+  const enemy = read('js/12-enemy-population-monitor.js');
+  const battleDb = read('js/18-oasis-battle-database.js');
+  const cloud = read('js/10-cloud-sync.js');
+  const invariants = [
+    [engine.includes('40*Math.max(0,clubswingers)') && engine.includes('150*Math.max(0,teutonicKnights)'), 'Oasis mixed-unit weight coefficients (40 / 150)'],
+    [engine.includes('options.requireZeroTKDeaths===true') && engine.includes('e.knightDeaths===0') && engine.includes('requireZeroDeaths:true') && !engine.includes('TK_LOW_REWARD_CAP') && !engine.includes('maxTK'), 'Low-hero-reward TK zero-death safety retained without a troop-count cap'],
+    [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 90 * 60 * 1000'), 'Oasis repeat-dispatch window (90 minutes)'],
+    [dispatch.includes('attempt.reason==="insufficient"') && dispatch.includes('selectedPlan=candidate') && dispatch.includes('window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability'), 'Oasis dispatch auto-selects a complete available fallback plan'],
+    [dispatch.includes('button.disabled=false') && dispatch.includes('⚠️ 點擊查看不足原因') && dispatch.includes('alert(reservation.message)'), 'Oasis no-troop actions remain clickable and alert with the exact shortage details'],
+    [inventory.includes('reason: "insufficient"') && oasisUi.includes('dispatchPlanOrder') && oasisUi.includes('openTravianSendPage(p,dispatchPlanOrder)'), 'Oasis UI passes ranked complete candidates to the dispatch guard'],
+    [oasisUi.includes('本次沒有符合完整安全條件的方案，無法安全派兵') && oasisUi.includes('無法提供安全派兵方案'), 'Oasis UI visibly explains when no safe troop plan can be generated'],
+    [enemy.includes("const KEY='travianEnemyPopulationV99'") && enemy.includes('localStorage.setItem(KEY,serialized)'), 'Enemy village monitor storage key/save path'],
+    [battleDb.includes('TravianOasisBattleDB') && battleDb.includes("createObjectStore('reports'"), 'IndexedDB battle-report database/store'],
+    [cloud.includes('toolkit_sync_data') && cloud.includes('SYNCABLE_KEYS'), 'Supabase sync table and explicit sync allowlist']
+  ];
+  invariants.push([
+    oasisUi.includes('const attackPower=Number(p.e?.attack)||0;') &&
+    oasisUi.includes('candidates.sort((a,b)=>b.s.total-a.s.total)') &&
+    !/tkPriorityBeastKeys|isTKPriorityOasis|tkPriorityApplied|白名單命中|TK 優先/.test(oasisUi),
+    'Oasis safe plans rank by modeled attack efficiency without beast-specific priority'
+  ]);
+  for (const [ok, label] of invariants) if (!ok) fail(`Regression invariant missing: ${label}`); else pass(`Regression invariant: ${label}`);
+}
+
+function checkOasisLowHeroRewardTkPolicy() {
+  const core = read('js/11-toolkit-core.js');
+  const engine = read('js/11b-oasis-engine.js');
+  const ui = read('js/11d-oasis-ui.js');
+  const tribesMatch = core.match(/const TRIBES=(\{[\s\S]*?\n\});/);
+  if (!tribesMatch) { fail('Could not extract canonical tribe unit data for the oasis TK policy test'); return; }
+
+  const values = new Map([['#oasisTribe', 'germanic'], ['#beast-bat', '20']]);
+  const context = {
+    console,
+    Math,
+    Number,
+    String,
+    Object,
+    Array,
+    Set,
+    Map,
+    $: (selector) => ({ value: values.get(selector) ?? '0' }),
+    fmt: (value) => String(Math.round(Number(value) || 0)),
+    getOasisTravelInfo: () => null
+  };
+
+  try {
+    vm.runInNewContext('TRIBES = ' + tribesMatch[1] + ';', context, { filename: 'Travian tribe data fixture' });
+    vm.runInNewContext(engine, context, { filename: 'js/11b-oasis-engine.js' });
+
+    const beasts = context.oasisReadBeastData();
+    const knight = context.TRIBES.germanic.units.find((unit) => unit.k === 'knight1');
+    const at250 = context.evaluateSingleOasisUnit(beasts, knight, 250);
+    const at300 = context.evaluateSingleOasisUnit(beasts, knight, 300);
+    const plan = context.findBestOasisPlan();
+    const pureTk = plan?.allPlans?.[1];
+    const mixed = plan?.allPlans?.[2];
+
+    if (!plan?.tkRule?.lowHeroReward || plan.tkRule.heroRewardPerResource !== 800 || plan.tkRule.tkUnitCost !== 1525) {
+      fail('20 bats should enter the low-hero-reward rule (800 reward per resource versus 1,525 TK cost)');
+    } else pass('Oasis TK regression fixture activates the low-hero-reward condition');
+
+    if (at250?.deathCount !== 1 || at300?.deathCount !== 0) {
+      fail('Regression fixture should require more than 250 TK: 250 predicts one death, 300 predicts zero');
+    } else pass('Oasis battle formula confirms zero TK deaths are first reached above 250 in the regression fixture');
+
+    if (!pureTk || pureTk.n !== 300 || pureTk.e?.deathCount !== 0 || pureTk.e?.deathCost > pureTk.e?.maxLoss) {
+      fail('Low-reward pure TK plan should select 300 units only after meeting zero-death and 1/4 loss-cost safety rules');
+    } else pass('Pure TK plan can exceed 250 while preserving zero TK deaths and the original loss-cost ceiling');
+
+    if (!mixed || !mixed.safe || mixed.e?.knightDeaths !== 0 || mixed.e?.deathCost > mixed.e?.maxLoss) {
+      fail('Low-reward mixed plan must retain zero TK deaths and total troop-loss cost <= hero reward / 4');
+    } else pass('Low-reward mixed plan retains zero TK deaths and the total 1/4 hero-reward loss ceiling');
+
+    if (/TK_LOW_REWARD_CAP|maxTK/.test(engine) || /TK 250|TK ≤ 250|250 隻內/.test(ui)) {
+      fail('Legacy 250-TK cap or UI wording remains in the oasis calculation files');
+    } else pass('Legacy 250-TK cap and related UI wording are fully removed');
+  } catch (error) {
+    fail('Low-hero-reward oasis TK policy regression test failed: ' + error.message);
+  }
+
+  // A second low-reward fixture checks that removing the quantity cap does not bypass the old fallback gate.
+  const highDefenseValues = new Map([['#oasisTribe', 'germanic'], ['#beast-elephant', '7']]);
+  const fallbackContext = {
+    console, Math, Number, String, Object, Array, Set, Map,
+    $: (selector) => ({ value: highDefenseValues.get(selector) ?? '0' }),
+    fmt: (value) => String(Math.round(Number(value) || 0)),
+    getOasisTravelInfo: () => null
+  };
+  try {
+    vm.runInNewContext('TRIBES = ' + tribesMatch[1] + ';', fallbackContext, { filename: 'Travian tribe data fixture (fallback)' });
+    vm.runInNewContext(engine, fallbackContext, { filename: 'js/11b-oasis-engine.js (fallback)' });
+    const fallback = fallbackContext.findBestOasisPlan();
+    if (!fallback?.tkRule?.lowHeroReward || !fallback.tkRule.fallbackToClub ||
+        fallback.allPlans?.[1] !== null || fallback.allPlans?.[2] !== null ||
+        !fallback.allPlans?.[0]?.safe) {
+      fail('When zero-death TK cannot pass the original safety rule, mixed TK must stay disabled and safe Clubmen fallback retained');
+    } else pass('Low-reward fallback still disables TK/mixed recommendations when pure TK cannot pass zero-death safety');
+  } catch (error) {
+    fail('Low-hero-reward fallback regression test failed: ' + error.message);
+  }
+}
+
+function checkBattleReportBundle() {
+  const source = read('data/oasis-battle-reports-v287.js');
+  const match = source.match(/window\.__TT_BUNDLED_OASIS_DATA_V287\s*=\s*({[\s\S]*})\s*;?\s*$/);
+  if (!match) { fail('Oasis battle report bundle wrapper not recognised'); return; }
+  let bundle;
+  try { bundle = JSON.parse(match[1]); }
+  catch (error) { fail(`Oasis battle report bundle JSON invalid: ${error.message}`); return; }
+  if (bundle.schemaVersion !== 1 || bundle.bundleVersion !== 287) fail('Oasis battle report bundle schema/version mismatch');
+  if (bundle.recordCount !== 543 || !Array.isArray(bundle.records) || bundle.records.length !== 543) {
+    fail(`Expected 543 bundled oasis battle reports; found ${bundle.records?.length ?? 'invalid'}`);
+  } else pass('Oasis battle report bundle valid (543 records)');
+  const ids = new Set();
+  for (const record of (bundle.records || [])) {
+    if (!record?.id) fail('Bundled battle report has a missing ID');
+    else if (ids.has(String(record.id))) fail(`Duplicate bundled battle report ID: ${record.id}`);
+    else ids.add(String(record.id));
+  }
+  if (bundle.records?.length === 543 && ids.size === 543) pass('Battle report IDs are present and unique');
+}
+
+
+function checkVisualRegressionHooks() {
+  const theme = read('css/60-punch-theme-system.css');
+  const checks = [
+    [
+      theme.includes('div#npcPage.tool-page #result .scroll table tbody tr:nth-child(odd) td') &&
+      theme.includes('div#npcPage.tool-page #result .scroll table tbody tr:nth-child(even) td'),
+      'NPC result tables: both odd/even TD cells have page-specific warm-theme rules'
+    ],
+    [
+      theme.includes('div#npcHistory.npc-history-card > div.npc-history-list > div.npc-history-item > div.npc-history-item-head') &&
+      theme.includes('div#npcHistory.npc-history-card > div.npc-history-list > div.npc-history-item > div.npc-history-detail'),
+      'NPC recent history: item header and detail selectors follow the real nested DOM path'
+    ],
+    [
+      theme.includes('NPC 計算結果表格與最近計算紀錄內層底色（V538 回歸驗收）'),
+      'V538 baseline visual regression section remains present in the central theme system'
+    ],
+    [
+      theme.includes('NPC 父層背景與間距區域（V539）') &&
+      theme.includes('div#npcPage.tool-page') &&
+      theme.includes('var(--tt-theme-bg)') &&
+      theme.includes('var(--tt-theme-bg-deep)'),
+      'NPC page parent shell and exposed spacing areas use warm page background tokens'
+    ],
+    [
+      theme.includes('NPC 歷史紀錄實際 DOM 層級修正（V540）') &&
+      theme.includes('> div.npc-history-list > div.npc-history-item') &&
+      theme.includes('> div.npc-history-list {') &&
+      theme.includes('border: 1px solid var(--tt-theme-border) !important;'),
+      'NPC history list and nested record borders override legacy blue styles on the actual DOM path'
+    ],
+    [
+      theme.includes('V541 — NPC village-page paste parser') &&
+      theme.includes('#npcPage .npc-village-import') &&
+      theme.includes('#npcPage #npcVillagePaste'),
+      'NPC village paste panel has responsive warm-theme styling'
+    ]
+  ];
+  for (const [ok, label] of checks) {
+    if (ok) pass(`Visual regression guard: ${label}`);
+    else fail(`Visual regression guard missing: ${label}`);
+  }
+}
+
+function checkThemeAndVersionHooks() {
+  const html = read('index.html');
+  const cssRefs = [...html.matchAll(/<link\b[^>]*rel\s*=\s*["']stylesheet["'][^>]*href\s*=\s*["']([^"']+)["'][^>]*>/gi)].map((m) => m[1]);
+  const themeIdx = cssRefs.findIndex((ref) => ref.includes('60-punch-theme-system.css'));
+  if (themeIdx < 0) fail('Central Punch theme system stylesheet not linked');
+  else pass('Central Punch theme system stylesheet linked');
+  const tokensIdx = cssRefs.findIndex((ref) => ref.includes('50-theme-tokens.css'));
+  if (tokensIdx < 0 || tokensIdx > themeIdx) fail('Central theme tokens must load before the Punch theme system');
+  else pass('Central theme tokens load before component theme rules');
+  if (!exists('assets/images/punchi-memorial-banner.webp')) fail('Punchi memorial banner image missing');
+  else pass('Punchi memorial banner asset present');
+  const memorialHtml = read('index.html');
+  if (memorialHtml.includes('./assets/images/punchi-memorial-banner.webp') &&
+      memorialHtml.includes('aria-label="Punchi 紀念"') &&
+      memorialHtml.includes('alt="Punchi — Always Remembered')) {
+    pass('Homepage uses the accessible PUNCHI memorial banner');
+  } else fail('Homepage must use the accessible PUNCHI memorial banner');
+  const theme = read('css/60-punch-theme-system.css');
+  if (theme.includes('html body #oasisPage #oasisTroopInventoryHistory') &&
+      /#oasisTroopInventoryHistory\s*\{\s*display:\s*none\s*!important;\s*\}/.test(theme)) {
+    pass('Oasis per-trip dispatch history is hidden while its underlying inventory state remains intact');
+  } else fail('Oasis per-trip dispatch history should remain visually hidden without removing its state logic');
+}
+
+
+
+function checkOasisTroopInventory() {
+  const source = read('js/11e-oasis-troop-inventory.js');
+  const html = read('index.html');
+  if (html.includes('<details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>')) pass('Oasis manual troop entry and army paste area is expanded by default');
+  else fail('Oasis manual troop entry and army paste area must remain expanded by default');
+  const dispatch = read('js/11c-oasis-dispatch.js');
+  if (!dispatch.includes('__ttOasisLastDispatchAttemptAt') || !dispatch.includes('1200')) fail('Oasis dispatch should guard against rapid duplicate clicks');
+  else pass('Oasis dispatch blocks rapid duplicate clicks');
+  const parser = read('js/26-travian-village-paste-parser.js');
+  const elements = new Map();
+  const fakeDocument = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        listeners: {}, value: '', textContent: '', innerHTML: '', hidden: false,
+        className: '', disabled: false, open: false,
+        addEventListener(name, fn) { this.listeners[name] = fn; },
+        dispatchEvent() {}, scrollIntoView() { this.scrolledIntoView = true; }
+      });
+      return elements.get(id);
+    }
+  };
+  const storage = new Map();
+  const fakeStorage = {
+    getItem(key) { return storage.has(key) ? storage.get(key) : null; },
+    setItem(key, value) { storage.set(key, String(value)); },
+    removeItem(key) { storage.delete(key); }
+  };
+  const context = {
+    document: fakeDocument,
+    localStorage: fakeStorage,
+    navigator: {},
+    Event: function(){},
+    setTimeout: fn => fn(),
+    requestAnimationFrame: fn => fn(),
+    confirm: () => true,
+    alert: () => {},
+    console,
+    Date,
+    Math,
+    URLSearchParams
+  };
+  context.window = context;
+  try {
+    vm.runInNewContext(parser, context, { filename: 'js/26-travian-village-paste-parser.js' });
+    vm.runInNewContext(source, context, { filename: 'js/11e-oasis-troop-inventory.js' });
+    const sample = [
+      'Privacy settings', '11', '2,087', '165', '320,000', '19,633', '4,538', '11,311',
+      '560,000', '208,891', '3,064', '切換為代管的頭像', '英雄',
+      '伺服器標準時間： 13:31:58 (UTC)', '來村部隊:', '22 援軍在 0:00:31 小時',
+      '離村部隊:', '67 攻擊在 0:00:16 小時', '每小時的產量：',
+      '木材: 5750', '磚塊: 5050', '鋼鐵: 5750', '穀物: -128979', '軍隊：',
+      '英雄 1 英雄', '棍棒兵 4 棍棒兵', '矛兵 12480 矛兵', '偵察兵 803 偵察兵',
+      '條頓騎士 83 條頓騎士', '破城槌 2275 破城槌', '禁衛兵 13957 禁衛兵',
+      'HowardSN', 'CW Laser', '人口： 1136', '村莊群組', 'CW Laser', '(-58|82)'
+    ].join('\n');
+
+    const parsed = context.OasisTroopInventory.parseVillageArmy(sample);
+    if (parsed.initial.club1 !== 4 || parsed.initial.knight1 !== 83) fail('Oasis inventory parser should read 4 Clubmen and 83 Teutonic Knights from the Travian sample');
+    else pass('Oasis inventory parser reads the supplied Clubmen / Teutonic Knight counts');
+
+    const noTrackedRows = sample.replace('棍棒兵 4 棍棒兵', '劍士 4 劍士').replace('條頓騎士 83 條頓騎士', '破城槌 83 破城槌');
+    let missingTrackedRejected = false;
+    try { context.OasisTroopInventory.parseVillageArmy(noTrackedRows); } catch (error) { missingTrackedRejected = String(error.message).includes('沒有辨識到棍棒兵或條頓騎士'); }
+    if (!missingTrackedRejected) fail('Incomplete or irrelevant army list must not be synced as zero Clubmen / TK');
+    else pass('Army sync rejects pasted lists with no verifiable Clubmen / TK rows');
+
+    const synced = context.OasisTroopInventory.syncFromText(sample);
+    if (!synced.ok || synced.source.village !== 'CW Laser') fail('Oasis inventory sync should bind the ledger to the source village');
+    else pass('Oasis inventory sync records player, source village and coordinates');
+
+    const tooMany = context.OasisTroopInventory.validatePlan({ mixed: true, clubswingers: 5, teutonicKnights: 84 }, 'germanic');
+    if (tooMany.ok || tooMany.reason !== 'insufficient' || !String(tooMany.message).includes('超出')) fail('Oasis inventory should identify an insufficient complete plan without changing the calculation plan');
+    else pass('Oasis inventory blocks over-limit plans at dispatch validation');
+
+    const reservation = context.OasisTroopInventory.reservePlan({ mixed: true, clubswingers: 4, teutonicKnights: 30 }, { x: -10, y: 20 }, 'germanic');
+    let snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!reservation.ok || snapshot.remaining.club1 !== 0 || snapshot.remaining.knight1 !== 53) fail('A valid mixed dispatch reservation should deduct each troop type from the remaining inventory');
+    else pass('Successful dispatch reservation deducts the correct Clubmen and TK counts');
+
+    context.OasisTroopInventory.markOpened(reservation.recordId);
+    const blockedSecond = context.OasisTroopInventory.reservePlan({ u: { k: 'club1' }, n: 1 }, { x: -11, y: 20 }, 'germanic');
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (blockedSecond.ok || snapshot.remaining.club1 !== 0 || snapshot.remaining.knight1 !== 53) fail('A second over-limit dispatch must be blocked and must not alter the ledger');
+    else pass('Over-limit second dispatch is blocked without partial deduction');
+
+    const undo = context.OasisTroopInventory.undoLast();
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!undo.ok || snapshot.remaining.club1 !== 4 || snapshot.remaining.knight1 !== 83) fail('Undo should restore the last opened dispatch counts');
+    else pass('Undo restores the latest dispatch deduction when the game did not send it');
+
+    const rollbackReservation = context.OasisTroopInventory.reservePlan({ u: { k: 'knight1' }, n: 10 }, { x: -12, y: 20 }, 'germanic');
+    context.OasisTroopInventory.rollbackReservation(rollbackReservation.recordId);
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (snapshot.remaining.club1 !== 4 || snapshot.remaining.knight1 !== 83) fail('A blocked popup rollback should restore the reservation');
+    else pass('Popup-blocked dispatch rollback restores the reserved troops');
+
+    const nextSample = sample.replace('棍棒兵 4 棍棒兵', '棍棒兵 6 棍棒兵').replace('條頓騎士 83 條頓騎士', '條頓騎士 90 條頓騎士');
+    const resync = context.OasisTroopInventory.syncFromText(nextSample);
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!resync.ok || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90 ||
+        snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 1) {
+      fail('Resync should reset the new source counts and archive the previous session');
+    } else pass('Resync resets the new inventory baseline and archives the previous session');
+
+    const manualEmpty = context.OasisTroopInventory.syncFromManual('', '9');
+    const manualDecimal = context.OasisTroopInventory.syncFromManual('12.5', '9');
+    const manualZero = context.OasisTroopInventory.syncFromManual('0', '0');
+    if (manualEmpty.ok || manualDecimal.ok || manualZero.ok) fail('Manual inventory should reject missing, decimal, and all-zero inputs');
+    else pass('Manual inventory rejects missing values, decimals, and two zero troop counts');
+
+    const manual = context.OasisTroopInventory.syncFromManual('37,914', '9,280');
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!manual.ok || snapshot.initial.club1 !== 37914 || snapshot.initial.knight1 !== 9280 ||
+        snapshot.remaining.club1 !== 37914 || snapshot.remaining.knight1 !== 9280 ||
+        snapshot.source.mode !== 'manual' || snapshot.source.village !== undefined) {
+      fail('Manual inventory should establish the two entered troop counts without a village identity');
+    } else pass('Manual inventory creates a village-independent baseline with the exact troop counts');
+
+    const manualReservation = context.OasisTroopInventory.reservePlan(
+      { mixed: true, clubswingers: 100, teutonicKnights: 20 }, { x: -10, y: 20 }, 'germanic'
+    );
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!manualReservation.ok || snapshot.remaining.club1 !== 37814 || snapshot.remaining.knight1 !== 9260) {
+      fail('Manual inventory should use the normal dispatch deduction ledger');
+    } else pass('Manual inventory uses the normal dispatch deduction ledger');
+
+    context.OasisTroopInventory.markOpened(manualReservation.recordId);
+    const manualUndo = context.OasisTroopInventory.undoLast();
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!manualUndo.ok || snapshot.remaining.club1 !== 37914 || snapshot.remaining.knight1 !== 9280) {
+      fail('Manual inventory should restore the latest dispatch using the existing undo action');
+    } else pass('Manual inventory supports the existing undo-last-dispatch action');
+
+    const manualResync = context.OasisTroopInventory.syncFromManual('35000', '9000');
+    snapshot = context.OasisTroopInventory.getSnapshot();
+    if (!manualResync.ok || snapshot.initial.club1 !== 35000 || snapshot.initial.knight1 !== 9000 ||
+        snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 3) {
+      fail('Manual resync should reset both troop counts and archive the prior session');
+
+    } else pass('Manual resync resets counts and archives the prior inventory session');
+
+    const pasteField = fakeDocument.getElementById('oasisTroopInventoryPaste');
+    const oasisPasteField = fakeDocument.getElementById('oasisPaste');
+    pasteField.value = nextSample;
+    if (typeof pasteField.listeners.paste !== 'function') {
+      fail('Pasting an army page should automatically trigger parsing');
+    } else {
+      pasteField.listeners.paste();
+      snapshot = context.OasisTroopInventory.getSnapshot();
+      if (pasteField.value !== '' || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90) {
+        fail('Successful army paste should parse the troop counts and clear the pasted text');
+      } else pass('Pasting a complete army page automatically parses and synchronizes troop counts');
+      if (!oasisPasteField.scrolledIntoView) fail('Successful army paste should scroll to the Oasis data paste area');
+      else pass('Successful army paste scrolls to the Oasis data paste area');
+    }
+
+    const manualClubField = fakeDocument.getElementById('oasisTroopInventoryManualClub');
+    const manualKnightField = fakeDocument.getElementById('oasisTroopInventoryManualKnight');
+    const manualSyncButton = fakeDocument.getElementById('oasisTroopInventoryManualSyncBtn');
+    oasisPasteField.scrolledIntoView = false;
+    manualClubField.value = '120';
+    manualKnightField.value = '30';
+    if (typeof manualSyncButton.listeners.click === 'function') manualSyncButton.listeners.click();
+    if (!oasisPasteField.scrolledIntoView) fail('Successful manual troop setup should scroll to the Oasis data paste area');
+    else pass('Setting the current troop inventory scrolls to the Oasis data paste area');
+  } catch (error) {
+    fail('Oasis troop inventory regression test failed: ' + error.message);
+  }
+}
+
+function checkVillagePasteParser() {
+  const html = read('index.html');
+  const hasUnifiedTraining = html.includes('id="trainingUnitSelector"') &&
+    html.includes('id="trainingPage"') && html.includes('id="tribe"') &&
+    html.includes('id="units"') && html.includes('id="rememberNpcUnits"');
+  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=546');
+  const oldNpcUiRemoved = !html.includes('id="npcVillagePaste"') &&
+    !html.includes('id="npcVillageClearBtn"') && !html.includes('id="npcGoalCard"') &&
+    !html.includes('id="npcHistory"') && !html.includes('id="grain"') &&
+    !html.includes('id="npcVillageParseStatus"');
+  const oldModeSwitcherRemoved = !html.includes('25-resource-army-center-integration.js') &&
+    !html.includes('resource-center-switch') &&
+    !html.includes('NPC 資源最佳化') &&
+    !html.includes('兵力訓練規劃');
+  const retiredScript = read('js/25-resource-army-center-integration.js');
+  const staleShellFallback = retiredScript.includes('V560-') &&
+    retiredScript.includes('window.location.replace');
+
+  const unitCore = read('js/11-toolkit-core.js');
+  const cloudSource = read('js/10-cloud-sync.js');
+  const optimizerSource = read('js/28-training-queue-optimizer.js');
+  const legacySolverRemoved = !/function solve\(\)|NPC_HISTORY_KEY|saveNpcHistory/.test(unitCore);
+  const unitSelectionIntegrated = unitCore.includes('function currentUnits()') &&
+    unitCore.includes('function saveTrainingUnitMemory()') &&
+    optimizerSource.includes('readSelectedTrainingCandidates');
+  const unitFoldingIntegrated = unitCore.includes('npc-unit-primary-rows') &&
+    unitCore.includes('npc-unit-other-details') &&
+    unitCore.includes('npc-unit-other-rows') &&
+    unitCore.includes('npc-unit-other-count') &&
+    unitCore.includes('units.slice(0,6)') &&
+    unitCore.includes('visibleKeys.has(row.dataset.k)?primaryBox:otherBox') &&
+    unitCore.includes('primaryBox.querySelectorAll(".unitrow")');
+  const obsoleteNpcSyncRemoved = !cloudSource.includes("'travian_inputs'") &&
+    !cloudSource.includes("'travian_npc_history'") &&
+    !cloudSource.includes('__travarianRestoreNpcHistory') &&
+    !cloudSource.includes('__travianRestoreNpcHistory');
+  if (hasUnifiedTraining && hasParserScript && oldNpcUiRemoved && oldModeSwitcherRemoved &&
+      staleShellFallback && legacySolverRemoved && unitSelectionIntegrated && unitFoldingIntegrated && obsoleteNpcSyncRemoved) {
+    pass('Unified training center displays checked troop units and folds unchecked variants while retaining planner data');
+  } else fail('Unified troop training center must own unit selection/planning, fold unchecked variants, remove the NPC solver/cloud history, and keep the Oasis parser loaded');
+  const source = read('js/26-travian-village-paste-parser.js');
+  const elements = new Map();
+  const fakeDocument = { getElementById(id) {
+    if (!elements.has(id)) elements.set(id, { listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }, value: '', dispatchEvent() { this.dispatchCount = (this.dispatchCount || 0) + 1; }, focus() {}, scrollIntoView(options) { this.scrollCount = (this.scrollCount || 0) + 1; this.scrollOptions = options; } });
+    return elements.get(id);
+  }};
+  const context = { document: fakeDocument, window: {}, navigator: {}, Event: function(){}, setTimeout: fn => fn(), requestAnimationFrame: fn => fn(), console };
+  context.window = context;
+  try {
+    vm.runInNewContext(source, context, { filename: 'js/26-travian-village-paste-parser.js' });
+    const sample = `Privacy settings
+3
+2,131
+14
+240,000
+4,500
+3,422
+13,223
+245,000
+129,974
+4,794
+切換為代管的頭像
+英雄
+伺服器標準時間： 3:34:20 (UTC)
+建築物：
+取消穀倉 等級 60:00:18 小時 完成時間於 03:34
+來村部隊:
+37 援軍在 0:00:15 小時
+離村部隊:
+50 攻擊在 0:04:14 小時
+1 援軍在 0:02:43 小時
+每小時的產量：
+木材: 2100
+磚塊: 4375
+鋼鐵: 4200
+穀物: -40590
+軍隊：
+棍棒兵 4087 棍棒兵
+偵察兵 100 偵察兵
+條頓騎士 1636 條頓騎士
+弩炮 1 弩炮
+HowardSN
+Silicon Photonics
+人口： 1083
+忠誠度: 100%
+村莊群組
+Silicon Photonics
+(-59|83)`;
+    const parsed = context.__ttParseTravianVillageText(sample);
+    if (parsed.production.wood !== 2100 || parsed.production.clay !== 4375 || parsed.production.iron !== 4200 || parsed.production.crop !== -40590) fail('Village parser should extract all four hourly production values');
+    else pass('Village parser extracts four hourly production values');
+    if (parsed.troops.length !== 4 || parsed.troops[0]?.count !== 4087 || parsed.troops[2]?.count !== 1636) fail('Village parser should extract the supplied army counts');
+    else pass('Village parser extracts army counts from the supplied page text');
+    if (parsed.player !== 'HowardSN' || parsed.village !== 'Silicon Photonics' || parsed.population !== 1083 || parsed.coordinates !== '-59|83') fail('Village parser should identify player, active village, population and coordinates');
+    else pass('Village parser identifies player, village, population and coordinates');
+    if (parsed.stocks.wood !== 4500 || parsed.stocks.clay !== 3422 || parsed.stocks.iron !== 13223 || parsed.stocks.crop !== 129974) fail('Village parser should map icon-only resource values to wood, clay, iron and crop stock');
+    else pass('Village parser maps icon-only top-bar values while retaining crop for preview');
+    if (parsed.topBar?.warehouseCapacity !== 240000 || parsed.topBar?.granaryCapacity !== 245000 || parsed.topBar?.cropBarExtra !== 4794) fail('Village parser should keep capacities and extra crop icon separate from stock');
+    else pass('Village parser separates storage capacities and extra crop icon value from stock');
+    const nineValueHeader = `Privacy settings
+2,128
+14
+240,000
+129,670
+131,715
+70,138
+249,600
+121,035
+4,790
+切換為代管的頭像
+英雄
+每小時的產量：
+木材: 2100
+磚塊: 4375
+鋼鐵: 4200
+穀物: -41033
+軍隊：
+棍棒兵 127 棍棒兵
+HowardSN
+Silicon
+人口： 1087
+村莊群組
+Silicon
+(-59|83)`;
+    const nineValueParsed = context.__ttParseTravianVillageText(nineValueHeader);
+    if (nineValueParsed.stocks.wood !== 129670 || nineValueParsed.stocks.clay !== 131715 || nineValueParsed.stocks.iron !== 70138 || nineValueParsed.stocks.crop !== 121035) fail('Nine-value Travian top-bar header should map resource icon values correctly');
+    else pass('Village parser maps wood, clay, iron and crop from the normal 9-value top-bar header');
+    if (nineValueParsed.topBar?.warehouseCapacity !== 240000 || nineValueParsed.topBar?.granaryCapacity !== 249600 || nineValueParsed.topBar?.cropBarExtra !== 4790) fail('Nine-value top-bar header should keep warehouse, granary and extra crop value separate');
+    else pass('Nine-value top-bar parser keeps capacities and extra crop icon separate');
+    const labelled = context.__ttParseTravianVillageText('木材: 42,514\n泥磚: 43,463\n鐵: 42,716\n穀物: 99,000\n每小時的產量：\n木材: 2100\n軍隊：\n棍棒兵 1 棍棒兵');
+    if (labelled.stocks.wood !== 42514 || labelled.stocks.clay !== 43463 || labelled.stocks.iron !== 42716 || labelled.stocks.crop !== 99000) fail('Village parser should identify explicitly labelled current stocks');
+    else pass('Village parser continues to prioritize explicitly labelled stocks');
+
+    // Simulate a native paste: values are inserted first, then the paste event fires.
+    const pasteInput = elements.get('npcVillagePaste');
+    pasteInput.value = nineValueHeader;
+    ['wood', 'clay', 'iron', 'grain'].forEach(id => fakeDocument.getElementById(id));
+    elements.get('wood').value = '0';
+    elements.get('clay').value = '0';
+    elements.get('iron').value = '0';
+    elements.get('grain').value = '777';
+    if (typeof pasteInput.listeners.paste !== 'function') fail('Village paste input should register a native paste listener');
+    else {
+      pasteInput.listeners.paste();
+      if (elements.get('wood').value !== '129670' || elements.get('clay').value !== '131715' || elements.get('iron').value !== '70138') fail('Native paste should automatically populate wood, clay and iron from the 9-value header');
+      else pass('Native paste automatically fills wood, clay and iron from the 9-value header without a parse button');
+      if (pasteInput.value === '') pass('Successful village paste automatically clears the textarea');
+      else fail('Successful village paste should clear the textarea');
+      if (elements.get('npcProductionSection').scrollCount === 1 && elements.get('npcProductionSection').scrollOptions?.behavior === 'smooth') pass('Successful village paste smoothly scrolls to production-line selection');
+      else fail('Successful village paste should smoothly scroll to production-line selection');
+      if (elements.get('grain').value !== '777') fail('Village crop stock must never overwrite the manually entered NPC grain value');
+      else pass('NPC 米 remains unchanged and requires manual entry');
+      if (elements.get('npcVillageParseStatus').textContent.includes('NPC 米請自行輸入')) pass('Paste status clearly tells the user to enter NPC 米 manually');
+      else fail('Paste status should explicitly explain that NPC 米 is manual');
+      if (elements.get('npcVillageParsePreview').innerHTML.includes('穀物 121,035')) pass('Village crop stock remains visible in the parse preview');
+      else fail('Village crop stock from the 9-value header should remain visible in the parse preview');
+    }
+    if (parsed.incoming[0]?.count !== 37 || parsed.outgoing[0]?.count !== 50) fail('Village parser should extract incoming and outgoing troop movements');
+    else pass('Village parser extracts incoming and outgoing troop movements');
+    const invalidInput = elements.get('npcVillagePaste');
+    invalidInput.value = '這不是完整的 Travian 村莊資料';
+    invalidInput.listeners.paste();
+    if (invalidInput.value) pass('Failed paste parsing preserves the pasted source text for inspection');
+    else fail('Failed paste parsing must preserve pasted source text');
+  } catch (error) { fail(`Village parser regression test failed: ${error.message}`); }
+}
+
+function checkTrainingVillageImport() {
+  const source = read('js/27-training-village-import.js');
+  const villageParser = read('js/26-travian-village-paste-parser.js');
+  const elements = new Map();
+  const fakeDocument = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        id, listeners: {}, value: '', textContent: '', innerHTML: '', hidden: false,
+        className: '', style: {}, dispatchCount: 0,
+        addEventListener(name, fn) { this.listeners[name] = fn; },
+        dispatchEvent() { this.dispatchCount += 1; },
+        scrollIntoView(options) { this.scrollCount = (this.scrollCount || 0) + 1; this.scrollOptions = options; },
+        focus() {}, blur() {}
+      });
+      return elements.get(id);
+    }
+  };
+  const context = {
+    document: fakeDocument,
+    Event: function(){},
+    setTimeout: fn => fn(),
+    console,
+    Date,
+    Math,
+    Intl
+  };
+  context.window = context;
+  try {
+    vm.runInNewContext(villageParser, context, { filename: 'js/26-travian-village-paste-parser.js' });
+    vm.runInNewContext(source, context, { filename: 'js/27-training-village-import.js' });
+
+    const sample = [
+      'Privacy settings','1','2,057','667','240,000','182','16,783','27,177','320,000','163,420','4,772',
+      '切換為代管的頭像','英雄','伺服器標準時間： 14:24:34 (UTC)','聯盟旗幟','Untouchable',
+      '村莊總覽','概要','資源','文化點數','軍隊','您的軍隊','村莊內的軍隊','盔甲廠','醫院','訓練',
+      '村莊',
+      'Nvidia - - - - - -',
+      'Lumentum 10:31:18 9:55:07 10:28:50 10:36:49 11:17:39 190:19:46',
+      'Sivers 5:19:24 2:31:26 11:03:47 10:18:39 9:48:59 0:01:19',
+      'SpaceX - - - - - -',
+      'Anthropic - - • - - -','OpenAI - - • - - -','TSMC - - • - - -','Micron - - • - - -',
+      'Axti - - - • - -','AMD - - • - - -','Broadcom - - • - - -','Marvell - - • - - -',
+      'Intel - - • - - -','Microsoft - - • - - -','Amazon - - • - - -','Apple - - • - - -',
+      'Eli Lilly - - • - - -','Meta - - • - - -','Coherent - - • - - -','Tesla - - • - - -','Google - - - - - -',
+      'HowardSN','Sivers','人口：: 1108','忠誠度: 100%','村莊群組',
+      'Nvidia','(-59|82)','Lumentum','(-58|82)','Sivers','(-59|83)'
+    ].join('\n');
+
+    const parsed = context.__ttParseTrainingVillageSnapshot(sample);
+    const resourceSample = [
+      '村莊 商人',
+      'Nvidia 866 866 1,298 544,713 20/20',
+      'Lumentum 2,949 7,013 1,007 313,074 20/20',
+      'Sivers 569 5,745 6,598 200,215 20/20',
+      'SpaceX 1,378 2,869 2,295 559,787 20/20',
+      'OpenAI 372 563 451 3,812 6/10',
+      'TSMC 180 931 44 3,445 7/10',
+      'Micron 2 2 2 597 9/10',
+      'AXTI 2,370 1,975 1,974 3,180 9/20',
+      'AMD 3,914 1,957 3,131 406 19/20',
+      'Broadcom 4,914 2,106 2,808 807 18/20',
+      'Marvell 2,845 4,978 2,134 972 17/18',
+      'Intel 3,143 3,143 1,964 961 18/20',
+      'Microsoft 2,962 2,116 2,116 1,266 18/20',
+      'Eli Lilly 191 192 191 11,135 14/20',
+      'Meta 88 110 88 8,925 14/20',
+      'Coherent 537 537 537 1,948 16/20',
+      'Tesla 186 186 186 8,738 14/20',
+      'Anthropic 1,091 1,455 2,037 7,167 14/20',
+      'Google 2,717 2,038 2,716 910 9/20',
+      'Apple 2,096 2,515 2,096 2,065 17/20',
+      'Amazon 932 931 699 5,923 13/20',
+      '總和 34,302 42,228 34,372 1,680,046 312/388'
+    ].join('\n');
+    const resourceOverview = context.__ttParseTrainingResourceOverview(resourceSample);
+    const siversResource = resourceOverview.villages.find(row => row.village === 'Sivers');
+    const pairedAxti = context.__ttMatchTrainingVillageResources(resourceOverview, parsed.queues, 'aXtI');
+    if (resourceOverview.villages.length !== 21 || !siversResource ||
+        siversResource.stocks.wood !== 569 || siversResource.stocks.clay !== 5745 ||
+        siversResource.stocks.iron !== 6598 || siversResource.stocks.crop !== 200215) {
+      fail('All-village resource overview should parse 21 villages and the four exact Sivers stocks');
+    } else pass('All-village resource overview parses 21 villages and maps all four Sivers stocks');
+    if (!pairedAxti || pairedAxti.resource.village !== 'AXTI' || pairedAxti.queue.village !== 'Axti' ||
+        context.__ttMatchTrainingVillageResources(resourceOverview, parsed.queues, 'NotARealVillage') !== null) {
+      fail('Resource and training rows should pair by case-insensitive exact village name and reject unmatched villages');
+    } else pass('Resource stocks and training queues pair by normalized village name without fuzzy matching');
+
+    if (parsed.villageData.stocks.wood !== 182 || parsed.villageData.stocks.clay !== 16783 ||
+        parsed.villageData.stocks.iron !== 27177 || parsed.villageData.stocks.crop !== 163420) {
+      fail('Training import should map active-village wood/clay/iron/crop values from the copied top bar');
+    } else pass('Training importer maps all four active-village resource stocks');
+
+    if (parsed.villageData.village !== 'Sivers' || parsed.villageData.player !== 'HowardSN' ||
+        parsed.villageData.population !== 1108 || parsed.villageData.coordinates !== '-59|83') {
+      fail('Training import should identify the active village and coordinates');
+    } else pass('Training importer identifies the active village and coordinates');
+
+    if (parsed.queues.length !== 21) fail('Training import should parse all 21 village rows; found ' + parsed.queues.length);
+    else pass('Training importer parses all 21 village rows and six countdown columns');
+
+    const sivers = parsed.activeQueue;
+    if (!sivers || sivers.village !== 'Sivers' ||
+        sivers.cells.join('|') !== '5:19:24|2:31:26|11:03:47|10:18:39|9:48:59|0:01:19') {
+      fail('Training import should preserve the active Sivers six queue countdowns in source order');
+    } else pass('Training importer highlights and preserves the active Sivers six countdowns');
+
+    const longQueue = parsed.queues.find(row => row.village === 'Lumentum');
+    if (!longQueue || longQueue.cells[5] !== '190:19:46') fail('Training import should preserve queue durations longer than 24 hours');
+    else pass('Training importer preserves long training countdowns over 24 hours');
+
+    const markerRow = parsed.queues.find(row => row.village === 'Anthropic');
+    if (!markerRow || markerRow.cells[2] !== '•') fail('Training import should preserve the source bullet marker rather than infer a unit/building');
+    else pass('Training importer preserves copied bullet markers without guessing their meaning');
+
+    if (!parsed.serverTime || parsed.serverTime.time !== '14:24:34' || parsed.serverTime.zone !== 'UTC') {
+      fail('Training import should retain the server time context');
+    } else pass('Training importer retains the source server time');
+
+    ['wood', 'clay', 'iron', 'grain'].forEach(id => fakeDocument.getElementById(id));
+    const pasteInput = elements.get('trainVillagePaste');
+    elements.get('wood').value = '777';
+    elements.get('clay').value = '777';
+    elements.get('iron').value = '777';
+    elements.get('grain').value = '777';
+    pasteInput.value = sample;
+    if (typeof pasteInput.listeners.paste !== 'function') fail('Training paste input should register a native paste listener');
+    else {
+      pasteInput.listeners.paste();
+      if (elements.get('trainStockWood').value !== '182' ||
+          elements.get('trainStockClay').value !== '16783' ||
+          elements.get('trainStockIron').value !== '27177' ||
+          elements.get('trainStockCrop').value !== '163420') {
+        fail('Pasting the training report should fill only the four training-stock inputs');
+      } else pass('Pasting the report synchronizes all four training resource input fields');
+
+      if (elements.get('wood').value !== '777' || elements.get('clay').value !== '777' ||
+          elements.get('iron').value !== '777' || elements.get('grain').value !== '777') {
+        fail('Training import must not write into NPC resource or manual grain fields');
+      } else pass('Training import does not touch NPC resource fields or manual NPC 米');
+
+      const previewHtml = elements.get('trainVillageImportPreview').innerHTML;
+      if (!['大兵營','大馬場','兵營','馬場','工廠','醫院'].every(name => previewHtml.includes(name))) fail('Village training overview should display the six building names in icon order');
+      else pass('Village training overview labels all six building icons in the confirmed order');
+
+      if (!elements.get('trainVillageImportPreview').innerHTML.includes('查看全部 21 個村莊') ||
+          !elements.get('trainVillageImportPreview').innerHTML.includes('Sivers')) {
+        fail('Training import preview should expose the parsed village table and active village');
+      } else pass('Training importer renders all village queues and the matched active village');
+
+      if (pasteInput.value === '') pass('Successful training paste automatically clears the source textarea');
+      else fail('Successful training paste should clear the source textarea after parsing');
+      if (elements.get('trainVillageImportStatus').textContent.includes('貼上文字已自動清空')) pass('Training import status confirms automatic source clearing');
+      else fail('Training import status should confirm automatic source clearing');
+
+      const optimizerTarget = elements.get('trainQueueOptimizer');
+      if (previewHtml.includes('id="trainQueueOptimizer"') &&
+          optimizerTarget?.scrollCount === 1 &&
+          optimizerTarget.scrollOptions?.behavior === 'smooth' &&
+          optimizerTarget.scrollOptions?.block === 'start') {
+        pass('Successful training paste smoothly scrolls to the final production-line troop quantity recommendations');
+      } else fail('Successful training paste should scroll to the production-line troop quantity recommendations after rendering');
+
+      pasteInput.value = 'invalid training page';
+      pasteInput.listeners.paste();
+      if (pasteInput.value === 'invalid training page') pass('Failed training paste preserves source text for inspection');
+      else fail('Failed training paste should preserve the original text');
+
+      // V570: paste the resource overview into the same textarea used for the training page.
+      const resourcePaste = pasteInput;
+      resourcePaste.value = resourceSample;
+      if (typeof resourcePaste.listeners.paste !== 'function') {
+        fail('Unified training paste textarea should register one native auto-detection listener');
+      } else {
+        resourcePaste.listeners.paste();
+        const picker = elements.get('trainDataVillagePicker');
+        const villageSelect = elements.get('trainDataVillageSelect');
+        if (resourcePaste.value === '' && elements.get('trainVillageImportStatus').textContent.includes('21 個村莊')) {
+          pass('Pasting the all-village resource overview into the same textarea parses all 21 rows and clears it');
+        } else fail('Successful resource overview paste in the shared textarea should parse all village rows and clear the source text');
+        if (!picker.hidden && villageSelect.innerHTML.includes('Sivers') && villageSelect.innerHTML.includes('Axti')) {
+          pass('Single-paste village selector lists only villages present in both parsed data sources');
+        } else fail('Single-paste village selector should list exact-name matches from resources and training queues');
+        villageSelect.value = 'Sivers';
+        if (typeof villageSelect.listeners.change === 'function') villageSelect.listeners.change();
+        const selectedSnapshot = context.__ttLastTrainingVillageSnapshot;
+        if (!selectedSnapshot || selectedSnapshot.villageData.village !== 'Sivers' ||
+            selectedSnapshot.activeQueue?.village !== 'Sivers' ||
+            selectedSnapshot.villageData.stocks.wood !== 569 ||
+            selectedSnapshot.villageData.stocks.clay !== 5745 ||
+            selectedSnapshot.villageData.stocks.iron !== 6598 ||
+            selectedSnapshot.villageData.stocks.crop !== 200215 ||
+            elements.get('trainStockWood').value !== '569' ||
+            elements.get('trainStockClay').value !== '5745' ||
+            elements.get('trainStockIron').value !== '6598' ||
+            elements.get('trainStockCrop').value !== '200215') {
+          fail('Selecting Sivers should apply Sivers resources and Sivers training queue together');
+        } else pass('Selecting Sivers applies its four resource values and matching six-column training queue from the single paste area');
+      }
+    }
+  } catch (error) {
+    fail('Training village import regression test failed: ' + error.message);
+  }
+}
+
+
+function checkTrainingImportPunchUx() {
+  const html = read('index.html');
+  const importer = read('js/27-training-village-import.js');
+  const trainingCalc = read('js/13-training-calculator.js');
+  const optimizer = read('js/28-training-queue-optimizer.js');
+  const core = read('js/11-toolkit-core.js');
+  const oasisUi = read('js/11d-oasis-ui.js');
+  const theme = read('css/60-punch-theme-system.css');
+  const globalCss = read('css/30-responsive-and-surface-overrides.css');
+
+  const sixGermanicDefaults = core.includes('germanic:["club1","knight1","ram","catapult","club2","knight2"]');
+  const legacyDefaultMigration = core.includes('previousDefaults=["club1","knight1","ram","club2","knight2"]') &&
+    core.includes('keys.push("catapult")') && core.includes('TRAINING_UNIT_GERMANIC_MIGRATION_KEY');
+  if (sixGermanicDefaults && legacyDefaultMigration) pass('Germanic common training defaults include both ram and catapult, with one-time migration from the former five-unit setup');
+  else fail('Germanic common training defaults must include six units (including ram and catapult) and migrate the former five-unit default');
+
+  const sixUnitsAlwaysVisible = core.includes('常用兵種（固定顯示 ') &&
+    core.includes('units.slice(0,6)') &&
+    core.includes('npc-unit-primary-rows') &&
+    core.includes('其他可勾選兵種');
+  if (sixUnitsAlwaysVisible) pass('Exactly six highest-priority troop choices remain visible regardless of checkbox state; remaining units stay in a collapsed disclosure');
+  else fail('The troop picker must keep six selectable unit rows visible and fold every additional unit variant');
+
+  if (html.includes('id="trainVillageImportBtn"') || html.includes('id="trainVillageClearBtn"')) fail('Training village paste panel should not show manual parse or clear buttons');
+  else pass('Training village paste panel has no redundant manual parse/clear buttons');
+
+  if (importer.includes("input.addEventListener('paste', () => setTimeout(() => {") &&
+      importer.includes('runUniversalImport();') &&
+      importer.includes("input.value = '';") &&
+      importer.includes('貼上文字已自動清空') &&
+      importer.includes('parseTrainingResourceOverview(raw)') &&
+      importer.includes('parseSnapshot(raw)') &&
+      importer.includes('matchTrainingVillageResources') &&
+      importer.includes('applySelectedVillage(villageSelector.value)') &&
+      importer.includes("target.scrollIntoView({ behavior: 'smooth', block: 'start' })") &&
+      importer.includes('scrollToTrainingRecommendations();')) pass('V570 single smart-paste input auto-detects resource and training pages, merges parsed data, pairs exact village names and scrolls to final recommendations');
+  else fail('V570 training importer must use one auto-detecting paste input, parse both page types, pair exact village names and scroll to the result');
+
+  const mobileStockPanel = html.includes('手機版手動輸入資源') &&
+    html.includes('桌機版自動採用貼上資料解析結果') &&
+    !html.includes('trainResourceOverviewPaste') &&
+    (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
+    html.indexOf('id="trainStockPanel"') < html.indexOf('id="trainVillageImport"') &&
+    html.indexOf('id="trainVillageImport"') < html.indexOf('id="trainVillagePaste"') &&
+    theme.includes(`html body #trainingPage #trainStockPanel {\n  display:none;\n}`) &&
+    theme.includes('@media (max-width:680px)') &&
+    theme.includes(`html body #trainingPage #trainStockPanel {\n    display:block;\n  }`);
+  if (mobileStockPanel) pass('Manual training stock inputs are shown only on mobile; desktop and mobile share one auto-detecting paste field');
+  else fail('Manual training stock panel must stay mobile-only and must not reintroduce a second parser input');
+
+  const manualStockPriority = trainingCalc.includes("el.dataset.ttManualOverride='true'") &&
+    importer.includes("field.dataset.ttManualOverride = 'false'") &&
+    optimizer.includes("stockFields[key]?.dataset?.ttManualOverride === 'true'");
+  if (manualStockPriority) pass('Manually edited training stock overrides parsed stock; parser updates clear the override flag');
+  else fail('Training stock source priority must recognize manual mobile edits and reset on parser sync');
+
+  const manualStockCalculate = html.includes('id="trainStockCalculate"') &&
+    html.includes('id="trainStockCalculateStatus"') &&
+    trainingCalc.includes("$('trainStockCalculate')?.addEventListener('click'") &&
+    trainingCalc.includes('window.__ttUpdateTrainingQueuePlanner(snapshot)') &&
+    trainingCalc.includes("raw===''||!Number.isSafeInteger(value)||value<0") &&
+    trainingCalc.includes("localStorage.removeItem(TRAIN_STOCK_KEY)") &&
+    theme.includes('.train-stock-calculate-wrap') &&
+    theme.includes('.train-stock-calculate-status');
+  if (manualStockCalculate) pass('Mobile resource submit validates all four values, runs the existing queue optimizer and clears stock only after a troop plan is produced');
+  else fail('Mobile manual stock calculate button must validate, calculate with the existing optimizer and safely clear successful submissions');
+
+  const queuePunchStyle = theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
+    theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
+    theme.includes('background-color:var(--tt-theme-page-panel-raised)') &&
+    theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(even) > td') &&
+    theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel),var(--tt-theme-page-inset))') &&
+    theme.includes('background-color:var(--tt-theme-page-panel)') &&
+    theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:hover > td') &&
+    theme.includes('background-color:var(--tt-theme-page-selected)');
+  const legacyGreenTableCss = read('css/10-theme-and-oasis.css');
+  const legacyCellSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
+  const legacyCellFillsExcluded = legacyCellSurfaceCss.includes('.tool-page table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) td') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) td{background:var(--tt-raw-color-22211f)!important') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:hover td');
+  const enemyTablesExcludedFromLegacyRows =
+    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(odd)') &&
+    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(even)') &&
+    legacyCellSurfaceCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td{background:rgba(77,112,80,.10)!important');
+  if (legacyCellFillsExcluded && enemyTablesExcludedFromLegacyRows && queuePunchStyle) {
+    pass('Legacy green zebra rows and !important cell fills exclude training queue and enemy tables; dedicated Punch styles own both tables');
+  } else fail('Training queue and enemy village/history tables must be excluded from legacy green rows and cell fills, with dedicated Punch style owners');
+
+  const buildingLevelSettingsUi = html.includes('id="trainBuildingLevelPanel"') &&
+    !/id="trainLevel_(?:greatBarracks|greatStable|barracks|stable|workshop)"[^>]*disabled/.test(html) &&
+    ['greatBarracks','greatStable','barracks','stable','workshop'].every(id => html.includes('id="trainLevel_' + id + '"')) &&
+    html.includes('id="trainWorldSpeed"') &&
+    html.indexOf('id="trainBuildingLevelPanel"') < html.indexOf('id="trainVillagePaste"') &&
+    importer.includes("panelData.village = village") &&
+    importer.includes("panelData.ttHydratedKey = ''") &&
+    !importer.includes('select.disabled = !village') &&
+    optimizer.includes('travian_training_building_levels_v1') &&
+    optimizer.includes('travian_training_building_levels_last_used_v1') &&
+    optimizer.includes('readLastUsedBuildingLevels()') &&
+    optimizer.includes('localStorage.setItem(LAST_USED_BUILDING_LEVELS_STORAGE_KEY') &&
+    optimizer.includes("panel.dataset.ttHydratedKey = '__last-used__'") &&
+    optimizer.includes('all[villageKey] = villageSettings') &&
+    core.includes('x2／20級基準秒') &&
+    theme.includes('.train-building-level-panel') &&
+    theme.includes('var(--tt-theme-surface-raised)') &&
+    !theme.slice(theme.indexOf('/* V563 — simplified troop picker')).includes('!important');
+  const simplifiedTroopPicker = core.includes('type="hidden" value="${unit.w}"') &&
+    core.includes('type="hidden" value="${unit.c}"') &&
+    core.includes('type="hidden" value="${unit.i}"') &&
+    core.includes('<details class="npc-unit-other-details"${previouslyExpanded ? " open" : ""}>') &&
+    !core.includes('<details class="npc-unit-other-details" open>') &&
+    !core.includes('details.open=true') &&
+    core.includes('previouslyExpanded=box.querySelector(".npc-unit-other-details")?.open===true') &&
+    theme.includes('grid-template-columns:38px minmax(0,1fr) 100px') &&
+    theme.includes('.unitrow input[type="hidden"]');
+  if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
+  else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
+
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=576-exclude-enemy-monitor-table-rows') &&
+    globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
+    theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
+    theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
+    theme.includes('#npcPage #trainingUnitSelector .unitrow:has(.check:checked)') &&
+    theme.includes('background:linear-gradient(105deg,var(--tt-theme-page-selected),var(--tt-theme-page-panel-raised))') &&
+    !theme.slice(theme.indexOf('/* V565 — the building-level panel')).includes('!important');
+  if (trainingWarmSurfaces) pass('V565 excludes the building-level panel from the legacy forest-green wildcard and applies the warm Punch surface directly by ID; selected troop rows remain warm');
+  else fail('The legacy forest-green wildcard must exclude the building-level panel; its direct ID style and selected troop rows must use warm Punch tokens');
+
+  const oasisCalcButtonRemoved = !html.includes('id="oasisCalcTop"') &&
+    !html.includes('class="oasis-top-actions"') &&
+    !oasisUi.includes('oasisCalcTop') &&
+    oasisUi.includes('function runOasisCalculation()') &&
+    oasisUi.includes('setTimeout(runOasisCalculation,180)') &&
+    oasisUi.includes('runOasisCalculation();');
+  if (oasisCalcButtonRemoved) pass('Redundant Oasis calculate button is removed and paste/import paths call automatic calculation directly');
+  else fail('Oasis calculate button must be removed while automatic paste/import calculation remains available');
+
+  const optimizerInfoHidden =
+    !optimizer.includes('train-queue-optimizer-resource') &&
+    !optimizer.includes('train-queue-optimizer-message') &&
+    !optimizer.includes('train-queue-optimizer-footnote') &&
+    optimizer.includes('train-queue-optimizer-table-wrap') &&
+    optimizer.includes('train-queue-optimizer-summary');
+  if (optimizerInfoHidden) pass('Training queue optimizer hides resource totals and explanatory notes while retaining its timeline and production-line table');
+  else fail('Training queue optimizer should hide lower resource/footnote information without hiding the result table');
+
+  const responsiveFeatureCss = read('css/40-latest-feature-overrides.css');
+  const obsoleteTrainingActionsRemoved =
+    !html.includes('trainQueueRecalcBtn') &&
+    !html.includes('trainQueueApplyBtn') &&
+    !optimizer.includes('trainQueueRecalcBtn') &&
+    !optimizer.includes('trainQueueApplyBtn') &&
+    !optimizer.includes('重新讀取 NPC 勾選並計算') &&
+    !optimizer.includes('將建議帶入訓練計算器') &&
+    !optimizer.includes('__travianImportTrainingPlan') &&
+    !trainingCalc.includes('__travianImportTrainingPlan') &&
+    !trainingCalc.includes('npc-import-note') &&
+    !theme.includes('.train-queue-optimizer-actions') &&
+    !theme.includes('.train-queue-optimizer-apply') &&
+    !theme.includes('.train-queue-optimizer-no-apply') &&
+    !theme.includes('.npc-import-note') &&
+    !responsiveFeatureCss.includes('.npc-import-note');
+  if (obsoleteTrainingActionsRemoved) pass('V569 removes both redundant queue buttons, their handlers, the standalone import bridge and dedicated styles');
+  else fail('V569 must remove both queue action buttons and their exclusive import bridge/styles');
+
+  const queueAutoRefreshPreserved =
+    core.includes('row.querySelector(".check").addEventListener("change",()=>{') &&
+    core.includes('$("#npcSelectAll")?.addEventListener("click"') &&
+    core.includes('$("#npcClearAll")?.addEventListener("click"') &&
+    core.includes('refreshTrainingQueuePlan();') &&
+    optimizer.includes("if (event.target.closest('#trainBuildingLevelPanel select'))") &&
+    optimizer.includes('window.__ttUpdateTrainingQueuePlanner(lastSnapshot);');
+  if (queueAutoRefreshPreserved) pass('Unit checkbox, select-all, clear-all and building-level changes still refresh the five-lane plan automatically');
+  else fail('Automatic five-lane refresh must remain wired to troop selection and building-level changes');
+
+  const standaloneTrainingCalculatorPreserved =
+    trainingCalc.includes("addBtn.addEventListener('click',()=>addRow())") &&
+    trainingCalc.includes("calcBtn.addEventListener('click',calculate)") &&
+    trainingCalc.includes("$('trainStockCalculate')?.addEventListener('click'");
+  if (standaloneTrainingCalculatorPreserved) pass('Standalone troop training calculator and mobile manual-resource calculation remain available');
+  else fail('Standalone training calculator and mobile manual-resource calculation must remain available');
+}
+
+function checkEnemyPlayerProfileParser() {
+  const source = read('js/12-enemy-population-monitor.js');
+  const elements = new Map();
+  const fakeDocument = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        id, value: '', innerHTML: '', textContent: '', style: { display: 'none' },
+        dataset: {}, listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; },
+        querySelectorAll() { return []; }, querySelector() { return null; }
+      });
+      return elements.get(id);
+    }
+  };
+  const context = {
+    document: fakeDocument, localStorage: { getItem: () => null, setItem() {} },
+    console, JSON, Date, Math, Number, String, Array, Set, Map, Intl,
+    confirm: () => false
+  };
+  context.window = context;
+  context.setTimeout = () => 0;
+  try {
+    vm.runInNewContext(source, context, { filename: 'js/12-enemy-population-monitor.js' });
+    const parse = context.__ttParseEnemyPlayerProfile;
+    if (typeof parse !== 'function') {
+      fail('Enemy monitor should expose the player-profile parser for regression tests');
+      return;
+    }
+    const sample = [
+      'BETONS','詳細資料：','種族： 日耳曼人','公會： WarZ','村莊： 18',
+      '遊戲天數： 78','排名與等級','人口 64 12202 人口',
+      '攻擊者 39 69224 點數','防禦者 176 8154 點數','英雄等級 107 288973 經驗',
+      '村莊名字： 綠州 坐標',
+      '01. BETONS','1128 (26|21)',
+      '03. GalPo100','878 (12|24)',
+      '02. Fufobija','(主村)','836 (11|24)',
+      'Edited By NT','812 (−51|51)',
+      '11. PAKALIKAI','695 (9|24)',
+      '05. kyoku','668 (13|24)',
+      '04. Pajausk','650 (13|25)',
+      '08. Hunger','650 (11|25)',
+      '07. Jarek','637 (11|23)',
+      '10. Taduzas','635 (10|24)',
+      '12. Chiepa','627 (9|25)',
+      '09. Spakains','626 (10|24)',
+      '14. Moet&Chandon','612 (8|23)',
+      '16 PASTOGRAM','580 (7|21)',
+      '13. lietuva.ltu','579 (8|24)',
+      '06. RED','564 (20|17)',
+      '15. mantelio','391 (8|21)',
+      'Teemu Pukki','(大教頭的自創秘典) 317 (62|61)'
+    ].join('\n');
+    const result = parse(sample);
+    const rows = result?.villages || [];
+    const profile = result?.profile || {};
+    const correctRows =
+      rows.length === 18 &&
+      rows[0].village === 'BETONS' && rows[0].coords === '26|21' && rows[0].population === 1128 &&
+      rows[2].village === 'Fufobija' && rows[2].role === '主村' &&
+      rows[3].village === 'Edited By NT' && rows[3].coords === '-51|51' &&
+      rows[13].village === 'PASTOGRAM' &&
+      rows[17].village === 'Teemu Pukki' && rows[17].role === '大教頭的自創秘典' && rows[17].population === 317;
+    const correctProfile =
+      profile.player === 'BETONS' && profile.tribe === '日耳曼人' &&
+      profile.alliance === 'WarZ' && profile.villageCount === 18 &&
+      profile.totalPopulation === 12202 && profile.populationRank === 64 &&
+      profile.attackerRank === 39 && profile.attackerPoints === 69224 &&
+      profile.defenderRank === 176 && profile.defenderPoints === 8154 &&
+      profile.heroLevel === 107 && profile.heroExperience === 288973;
+    const correctAudit =
+      profile.parsedPopulation === 11885 && profile.populationDifference === 317 &&
+      profile.parsedVillageCount === 18 && profile.villageCountMismatch === false;
+    if (!correctRows || !correctProfile || !correctAudit) {
+      fail('BETONS player-profile paste must parse 18 villages, player/rank/hero metadata and the 317-population reconciliation difference');
+    } else pass('Player-profile import parses BETONS player metadata, 18 villages, main-village role, Unicode minus coordinates and the 317 population difference');
+  } catch (error) {
+    fail('Enemy player-profile parser regression test failed: ' + error.message);
+  }
+}
+
+function checkEnemyVillageParser() {
+  const source = read('js/12-enemy-population-monitor.js');
+  const elements = new Map();
+  const fakeDocument = {
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, {
+        id, value: '', innerHTML: '', textContent: '', style: { display: 'none' },
+        dataset: {}, listeners: {},
+        addEventListener(name, fn) { this.listeners[name] = fn; },
+        querySelectorAll() { return []; },
+        querySelector() { return null; }
+      });
+      return elements.get(id);
+    }
+  };
+  const context = {
+    document: fakeDocument,
+    localStorage: { getItem: () => null, setItem() {} },
+    console, JSON, Date, Math, Number, String, Array, Set, Map, Intl,
+    confirm: () => false,
+  };
+  context.window = context;
+  context.setTimeout = () => 0;
+  try {
+    vm.runInNewContext(source, context, { filename: 'js/12-enemy-population-monitor.js' });
+    const parse = context.__ttParseEnemyVillagePaste;
+    if (typeof parse !== 'function') {
+      fail('Enemy monitor parser should expose its parsing function for regression checks');
+      return;
+    }
+    const pasted = [
+      '# Privacy settings',
+      '持有人: 霧港測試者',
+      '人口: 1,024',
+      '種族: 日耳曼人',
+      '# 0 (主村) | -141|109',
+      '持有人: 霧港測試者',
+      '人口: 1,186',
+      '種族: 日耳曼人',
+      '# Privacy settings',
+      '持有人: 另一名測試玩家',
+      '人口: 1,192',
+    ].join('\n');
+    const rows = parse(pasted);
+    if (rows.length !== 1 || rows[0].village !== '0' ||
+        rows[0].coords !== '-141|109' || rows[0].role !== '主村') {
+      fail('Enemy monitor import must ignore Privacy settings headings and parse village names/coordinates from the copied "name | x|y" format');
+    } else pass('Enemy monitor ignores Privacy settings UI headings and parses village name, role and coordinates from copied rows');
+  } catch (error) {
+    fail('Enemy village parser regression test failed: ' + error.message);
+  }
+}
+
+function checkEnemyMonitorPlayerCentricUi() {
+  const html = read('index.html');
+  const theme = read('css/60-punch-theme-system.css');
+  const source = read('js/12-enemy-population-monitor.js');
+  const ok =
+    html.includes('id="enemySearch"') &&
+    html.includes('id="enemyOverview"') &&
+    html.includes('id="enemyList"') &&
+    !html.includes('id="enemyWatchlist"') &&
+    source.includes('function playerGroups()') &&
+    source.includes('profile.totalPopulation') &&
+    source.includes('enemy-profile-warning') &&
+    source.includes('data-delete-player') &&
+    theme.includes('V574 — player-profile-first enemy monitor');
+  if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
+  else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
+  const enemyWarmSurfaces = html.includes('60-punch-theme-system.css?v=576-enemy-monitor-walnut-zebra') &&
+    theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
+    theme.includes('background:linear-gradient(145deg,#3b2c22 0%,#30251e 78%);') &&
+    theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
+    theme.includes('background:#35251b;') &&
+    theme.includes('background:#241a14;');
+  if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
+  else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
     read('css/30-responsive-and-surface-overrides.css').includes('[class*="card"]:not(.enemy-player-card)') &&
     read('css/30-responsive-and-surface-overrides.css').includes(':not(.enemy-import-panel)') &&
@@ -9,7 +1451,6 @@
     html.includes('30-responsive-and-surface-overrides.css?v=576-exclude-enemy-monitor-table-rows');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
-
 }
 
 function checkTrainingQueueOptimizer() {
