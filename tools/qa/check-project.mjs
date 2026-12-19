@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 580) fail(`Expected version.json version 580, found ${version.version}`);
+  if (version.version !== 581) fail(`Expected version.json version 581, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '580.0.0') fail(`Expected package.json version 580.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V580');
+  if (packageMeta && packageMeta.version !== '581.0.0') fail(`Expected package.json version 581.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V581');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="580"') || !html.includes('V580')) fail('index.html version markers are not consistently set to V580');
+  if (!html.includes('content="581"') || !html.includes('V581')) fail('index.html version markers are not consistently set to V581');
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
   if (!html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') ||
       !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tbody tr:nth-child(odd)') ||
@@ -207,13 +207,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V580</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V581</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V580 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V580 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V581 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V581 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -227,7 +227,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V580)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V581)');
 }
 
 function checkJavaScript() {

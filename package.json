@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "580.0.0",
-  "description": "Travian Toolkit V580: unify enemy monitor action buttons in Punch walnut and bronze",
+  "version": "581.0.0",
+  "description": "Travian Toolkit V581: mobile workflow regression coverage",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
