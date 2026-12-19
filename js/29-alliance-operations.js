@@ -140,7 +140,7 @@ $('opsVillageCards')?.addEventListener('click',e=>{const b=e.target.closest('[da
 $('opsOperationsList')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
 $('opsGeneratedLinks')?.addEventListener('click',e=>{const b=e.target.closest('[data-copy-link]');if(b)copy(b.dataset.copyLink)});
 $('opsParticipantsTable')?.addEventListener('click',e=>{const b=e.target.closest('[data-revoke]');if(b)revoke(b.dataset.revoke)});
-function boot(){activate();const t=token();if(t)loadPortal(t);else initCommander()}
-window.addEventListener('hashchange',()=>{const t=token();if(t)loadPortal(t);else initCommander()});
+function boot(){const t=token();if(t){activate();loadPortal(t)}else initCommander()}
+window.addEventListener('hashchange',()=>{const t=token();if(t){activate();loadPortal(t)}else initCommander()});
 boot();
 })();
