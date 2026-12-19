@@ -113,15 +113,6 @@ const armyRows=Array.isArray(p.army_payload?.villages)?p.army_payload.villages:[
 const rows=profileRows.length?profileRows:armyRows;
 return rows.map((v,i)=>normaliseVillage({...v,...(armyRows[i]||{})}));
 }
-function totals(p){
-return reportVillages(p).reduce((a,v)=>{
-Object.entries(v.attackTroops||{}).forEach(([key,value])=>a.attackTroops[key]=(a.attackTroops[key]||0)+num(value));
-a.attackUnits+=Object.values(v.attackTroops||{}).reduce((n,value)=>n+num(value),0);
-a.rams+=num(v.rams);a.catapults+=num(v.catapults);
-return a;
-},{attackTroops:{},attackUnits:0,rams:0,catapults:0});
-}
-
 const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','假攻','攻城','支援'];
 const UNIT_SPEEDS={
 club1:{label:'棍棒兵',speed:7,tribe:'germanic'},knight1:{label:'條頓騎士',speed:9,tribe:'germanic'},
@@ -298,9 +289,11 @@ if(!operationId||!dashboardSnapshot){status('請先開啟一場作戰。',true);
 if(!planningTasks.length){status('請至少建立一個任務／波次。',true);return}
 for(const t of planningTasks){
 if(!coordOf(t.targetCoord)||!t.desiredArrivalAt){status('任務 '+(t.taskLabel||'未命名')+' 缺少正確目標座標或抵達時間。',true);return}
+if(!(t.assignments||[]).length){status('任務 '+t.taskLabel+' 尚未安排任何出兵村莊。',true);return}
 for(const a of t.assignments||[]){
+const participant=(dashboardSnapshot.participants||[]).find(p=>p.participant_id===a.participantId);
 const source=sourceVillageFor(a.participantId,a.sourceCoord);
-if(!source){status('任務 '+t.taskLabel+' 有來源村莊資料不存在，請重新選擇。',true);return}
+if(!participant||participant.revoked||!source){status('任務 '+t.taskLabel+' 有來源村莊不存在或私人網址已撤銷，請重新選擇。',true);return}
 if(source.artifactBoots==='unspecified'){status('玩家 '+a.participantName+' 的 '+a.sourceCoord+' 尚未確認神器靴種類，請先完成回報。',true);return}
 if(!UNIT_SPEEDS[a.slowestUnitKey]){status('請為每個波次選擇最慢兵種。',true);return}
 }
@@ -323,15 +316,16 @@ dashboardSnapshot=data||{};
 planningTasks=Array.isArray(data.planning_payload?.tasks)?data.planning_payload.tasks:[];
 const op=data.operation||{},ps=Array.isArray(data.participants)?data.participants:[];
 const live=ps.filter(p=>!p.revoked),done=live.filter(p=>p.report_updated_at);
-const total=live.reduce((a,p)=>{const t=totals(p);a.attackUnits+=t.attackUnits;a.rams+=t.rams;a.catapults+=t.catapults;return a},{attackUnits:0,rams:0,catapults:0});
 const villageCount=live.reduce((n,p)=>n+reportVillages(p).length,0);
+const assignedCount=planningTasks.reduce((n,t)=>n+(Array.isArray(t.assignments)?t.assignments.length:0),0);
 $('opsDashboardTitle').textContent=op.operation_name||'作戰總覽';
 $('opsDashboardMeta').textContent=(op.server_label||'')+' · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+' · '+live.length+' 位參與者';
 $('opsMetricReported').textContent=done.length+' / '+live.length;
 $('opsMetricVillages').textContent=villageCount.toLocaleString();
-$('opsMetricAttackUnits').textContent=total.attackUnits.toLocaleString();
-$('opsMetricRams').textContent=total.rams.toLocaleString();
-$('opsMetricCatapults').textContent=total.catapults.toLocaleString();
+$('opsMetricTasks').textContent=planningTasks.length.toLocaleString();
+$('opsMetricAssignments').textContent=assignedCount.toLocaleString();
+$('opsMetricPending').textContent=Math.max(0,live.length-done.length).toLocaleString();
+$('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
 const tribeName=v=>TRIBE_UNITS[v.tribe]?.label||'日耳曼';
 const unitSummary=v=>TRIBE_UNITS[v.tribe].units.map(u=>u.label+' '+num(v.attackTroops?.[u.key]).toLocaleString()).join(' · ');
 $('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{
