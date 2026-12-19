@@ -362,8 +362,8 @@ test('Commander can recover a missing private link and keep it available after r
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
     return route.abort('blockedbyclient');
   });
-  await page.addInitScript(() => {
-    const token = 'b'.repeat(64);
+  const recoveryToken = 'b'.repeat(64);
+  await page.addInitScript((token) => {
     const participant = {
       participant_id: 'participant-legacy-1',
       display_name: '阿勇',
@@ -412,7 +412,7 @@ test('Commander can recover a missing private link and keep it available after r
     };
     window.__privateLinkRecoveryCalls = calls;
     window.supabase = { createClient: () => fakeClient };
-  });
+  }, recoveryToken);
 
   const dialogs = [];
   page.on('dialog', async dialog => {
@@ -431,7 +431,7 @@ test('Commander can recover a missing private link and keep it available after r
 
   await expect(memberRow.locator('[data-copy-participant-link="participant-legacy-1"]')).toBeVisible();
   await expect(page.locator('#opsGeneratedLinksWrap')).toBeVisible();
-  await expect(page.locator('#opsGeneratedLinks')).toContainText(token);
+  await expect(page.locator('#opsGeneratedLinks')).toContainText(recoveryToken);
   expect(dialogs).toHaveLength(1);
   expect(dialogs[0]).toContain('原本的私人網址會立即失效');
 
@@ -441,7 +441,7 @@ test('Commander can recover a missing private link and keep it available after r
   });
   expect(stored['participant-legacy-1']).toMatchObject({
     operation_id: 'operation-links-1',
-    token
+    token: recoveryToken
   });
 
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -451,6 +451,6 @@ test('Commander can recover a missing private link and keep it available after r
   await expect(restoredRow.locator('[data-copy-participant-link="participant-legacy-1"]')).toBeVisible();
   await expect(restoredRow.locator('[data-regenerate-participant-link]')).toHaveCount(0);
   await expect(page.locator('#opsGeneratedLinksWrap')).toBeVisible();
-  await expect(page.locator('#opsGeneratedLinks')).toContainText(token);
+  await expect(page.locator('#opsGeneratedLinks')).toContainText(recoveryToken);
 });
 
