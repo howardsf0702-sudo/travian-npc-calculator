@@ -953,7 +953,7 @@ function checkTrainingVillageImport() {
       'Apple 2,096 2,515 2,096 2,065 17/20',
       'Amazon 932 931 699 5,923 13/20',
       '總和 34,302 42,228 34,372 1,680,046 312/388'
-    ].join('\\n');
+    ].join('\n');
     const resourceOverview = context.__ttParseTrainingResourceOverview(resourceSample);
     const siversResource = resourceOverview.villages.find(row => row.village === 'Sivers');
     const pairedAxti = context.__ttMatchTrainingVillageResources(resourceOverview, parsed.queues, 'aXtI');
