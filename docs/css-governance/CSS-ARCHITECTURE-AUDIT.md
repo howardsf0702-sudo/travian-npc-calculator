@@ -23,6 +23,13 @@ CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 
 - 本批次只把 Enemy Monitor 樣式中的 13 個重複色碼映射到既有且數值完全相同的 Punch 語意 token，沒有調整顏色、specificity、來源順序、media query 或 !important。
 - V587 正式量測仍以 CI 中的 PostCSS !important AST 計數及 QA 的 HEX literal 計數為準；若與預估不同，應以 CI 數據更新本文件。
 
+### V588 CSS 債務更新
+
+- V587 基準：6,626 個 !important AST 宣告；散落 HEX 2,810（不含 css/50-theme-tokens.css）。
+- V588：!important 仍為 6,626；散落 HEX 為 2,794，減少 16。
+- 新增 4 個具明確角色的語意 token，集中管理攻擊結果表奇／偶列與 Enemy Monitor 表格底色；computed-style 測試會核對四個 token 的實際 HEX 及表格顯示色。
+- 本批次不動 selector、specificity、載入順序、media query、版面或 !important，避免以減債為名改變 cascade。
+
 ## 目前 Punch 主題實作
 
 - `50-theme-tokens.css:1-34` 定義 `:root` 暗色配色、背景／面板／文字／邊框／強調色、語意狀態與焦點色；另有 Punch 品牌、紀念視覺、表格、波次色等細項。
