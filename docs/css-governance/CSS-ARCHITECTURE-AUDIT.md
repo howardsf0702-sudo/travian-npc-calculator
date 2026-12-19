@@ -1,6 +1,6 @@
 # CSS Architecture Audit
 
-盤點日期：2026-12-19（V588 主線／V589 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
+盤點日期：2026-12-19（V589 主線／V590 CSS 維護分支）。範圍：7 份 CSS、`index.html`、`js/` 動態 DOM／樣式寫入、QA 與主題治理文件。此文件為靜態原始碼盤點；未開啟瀏覽器做計算樣式或視覺比對。正式外觀基準依現有 Punch 主題檔，不提出介面改版。
 
 ## 現行樣式載入順序
 
@@ -38,6 +38,15 @@ CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 
 - 重複 selector 只列為盤點資料；舊主題、後載入覆寫、媒體查詢與高 specificity 規則不能只憑 selector 相同就合併。
 - 重複 HEX 亦只列候選；相同色值可能分別代表頁面底色、卡片層次、表格斑馬列或舊主題殘留。本批不建立新色彩 token、不改解析色值、不移動 selector、不改 specificity／media query／載入順序。
 - `!important` 與散落 HEX 基準維持 V588 的 6,626／2,794；預算上限仍為 6,627／2,833。
+
+
+### V590 latest-feature overrides audit
+
+- 範圍：`css/40-latest-feature-overrides.css`；PostCSS 稽核新增重複 selector、完全重複宣告、重複 HEX 與同 selector／at-rule context 中較早且被後續同等或更高 `!important` 優先級完整取代的宣告清單。
+- 清除 50 個可證明被後續同 selector、同 at-rule context 宣告取代的屬性；包含過期桌面 `.wrap` 寬度、綠洲比較卡前代樣式，以及攻擊波次動作列／假波次數量欄位的舊屬性。保留舊單位圖背景 URL 作為 fallback，不移除仍可能被超過三個方案項目使用的來源。
+- `40-latest-feature-overrides.css` 的 9 組重複 selector、45 組重複 HEX 仍作為盤點資料；完全重複宣告與符合保守條件的 shadowed declaration 候選均應為 0。重複色值可能分屬不同元件或語意，不機械抽成共用 Token。
+- 本批不更動 selector、specificity、media query、載入順序、顏色或任何 `!important`；桌面 `.wrap` 最終仍由後載入的 1180px 規則擁有。QA 與 Playwright 會確認該計算樣式。
+- `!important` 維持 6,626；散落 HEX 維持 2,794；預算上限維持 6,627／2,833。
 
 ## 目前 Punch 主題實作
 
