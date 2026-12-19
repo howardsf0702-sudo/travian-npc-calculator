@@ -7,7 +7,7 @@
 | ID | 檔案／行號 | 類型與影響 | 嚴重度 | 建議處理 | 修改風險 | 影響 Punch |
 |---|---|---|---|---|---|---|
 | CSS-TD-01 | `css/00-foundation.css:6-9`；`css/60-punch-theme-system.css:1-30` | 基礎層保留淺色/舊色宣告，Punch 靠最後主題層覆蓋；新增規則插入位置錯誤會局部復舊色。 | 高 | 建 cascade layer／責任分區；把 Punch 作為唯一預設定義，逐段驗證後才移動宣告。 | 極高；容易改變全站背景、文字和元件對比。 | 是 |
-| CSS-TD-02 | 七份 CSS；`00:43`、`10:8`、`20:10`、`30:43`、`40:9`、`60:27` 為例 | `!important` 疊加；6,582 次字串命中。重要性與 specificity 互相交錯，難以預測覆蓋。 | 高 | 逐條建因果記錄（被覆蓋規則、目的、替代方案），先以 computed-style 驗證後改。只移除可證明冗餘者。 | 極高；可能破壞 Punch、狀態色、手機版或舊元件。 | 是 |
+| CSS-TD-02 | 七份 CSS；`00:43`、`10:8`、`20:10`、`30:43`、`40:9`、`60:27` 為例 | `!important` 疊加；V586 正式 QA 計數為 6,626 個 AST 宣告。重要性與 specificity 互相交錯，難以預測覆蓋。 | 高 | 逐條建因果記錄（被覆蓋規則、目的、替代方案），先以 computed-style 驗證後改。只移除可證明冗餘者。 | 極高；可能破壞 Punch、狀態色、手機版或舊元件。 | 是 |
 | CSS-TD-03 | `css/50-theme-tokens.css:1-34,134-350`；`352` 起 | Token alias 數量龐大、跨年代命名及原始色混在同一 `:root`，同一角色可能有多個名稱。 | 高 | 建語意 token 字典和 alias owner；以搜尋引用逐批遷移，alias 保留至無引用且視覺驗證通過。 | 高；引用未盤清會令元件變透明/錯色。 | 是 |
 | CSS-TD-04 | `css/50-theme-tokens.css:352-632`（raw 色表範圍）；`css/40-latest-feature-overrides.css:9-10` | 原始/歷史 HEX 與現行 Punch token 並存；部分最新覆寫仍硬編碼顏色。散落顏色在切換主題時可能遺漏。 | 高 | 保留圖表、旗幟及語意狀態等刻意例外；其餘逐一判定角色後映射語意 token。 | 高；有些顏色屬狀態或品牌，不宜機械替換。 | 是 |
 | CSS-TD-05 | `css/30-responsive-and-surface-overrides.css:1-5119`；`css/40-latest-feature-overrides.css:1-3173`；`css/60-punch-theme-system.css:1-3654` | 多檔同時承擔全站覆寫；相同/相近選擇器可能透過次序、specificity、media 分歧。 | 高 | 建 selector ownership 與分層規範；先產出重複 selector/屬性差異報告，按頁面小批整理。 | 高；cascade 順序是現行 Punch 的一部分。 | 是 |
@@ -28,6 +28,6 @@
 
 ## 量測註記
 
-- 6,582 次 `!important` 是對七個 CSS 檔案的 literal match 總和，逐檔：00 905、10 419、20 46、30 2,397、40 1,337、50 121、60 1,357。
-- 舊 V538 文件記 6,624；目前 budget 設定的 maxV539 為 6,627。不同版本間差異需先核對實際變更，不把舊數字當作現況。
+- V586 PostCSS AST `!important` 計數為 6,626，逐檔：00 905、10 419、20 46、30 2,400、40 1,336、50 121、60 1,399。
+- 舊 V538 文件記 6,624；V586 正式 QA 為 6,626；V587 預算上限保留 6,627。基線更新不提高上限。
 - 行數與 literal 命中不是唯一 selector/declaration 數；CSS parser 才能準確區分註解、字串、巢狀 at-rule 與規則。
