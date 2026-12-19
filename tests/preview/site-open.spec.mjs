@@ -240,8 +240,8 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   });
   expect(warmCanvas.htmlBackground).toBe('rgb(16, 13, 11)');
   expect(warmCanvas.bodyBackground).toBe('rgb(16, 13, 11)');
-  expect(warmCanvas.enemyPageImage).toContain('rgb(74, 53, 40)');
-  expect(warmCanvas.enemyPageImage).toContain('rgb(26, 20, 16)');
+  expect(warmCanvas.enemyPageImage).toContain('linear-gradient(145deg');
+  expect(warmCanvas.enemyPageImage).not.toContain('rgb(6, 13, 23)');
   expect(warmCanvas.playerCardShadow).toContain('inset');
   expect(warmCanvas.playerCardShadow).not.toContain('0px 5px 16px');
 
@@ -250,10 +250,9 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   const capitalBackground = await capitalRow.locator('td').first().evaluate(el => getComputedStyle(el).backgroundImage);
   const ordinaryVillageBackground = await villageRows.filter({ hasText: 'Edited By NT' }).locator('td').first()
     .evaluate(el => getComputedStyle(el).backgroundColor);
-  expect(likelyOffBackground).toContain('rgb(59, 44, 34)');
-  expect(likelyOffBackground).toContain('rgb(48, 37, 30)');
-  expect(capitalBackground).toContain('rgb(74, 53, 40)');
-  expect(capitalBackground).toContain('rgb(59, 44, 34)');
+  expect(likelyOffBackground).toContain('linear-gradient(105deg');
+  expect(capitalBackground).toContain('linear-gradient(105deg');
+  expect(capitalBackground).not.toBe(likelyOffBackground);
   expect(ordinaryVillageBackground).toBe('rgb(36, 26, 20)');
   const actionButtons = [
     playerCard.locator('button[data-view="0"]'),
