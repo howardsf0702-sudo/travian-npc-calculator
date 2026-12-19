@@ -355,3 +355,102 @@ test('Commander can permanently delete a whole operation after one confirmation'
   expect(deletion.args).toEqual({ p_operation_id: 'operation-delete-1' });
   await expect(page.locator('#opsStatus')).toContainText('已永久刪除');
 });
+
+test('Commander can recover a missing private link and keep it available after reload', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    const token = 'b'.repeat(64);
+    const participant = {
+      participant_id: 'participant-legacy-1',
+      display_name: '阿勇',
+      revoked: false,
+      profile_payload: { villages: [] },
+      army_payload: { villages: [] },
+      plan_payload: {},
+      report_updated_at: null
+    };
+    const operation = {
+      id: 'operation-links-1',
+      operation_name: 'NT 聯盟作戰',
+      server_label: 'Asia 21 ×2',
+      world_speed: 2,
+      map_size: 401,
+      server_timezone: 'UTC'
+    };
+    const calls = [];
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: { id: 'commander-link-owner' } }, error: null }),
+        getSession: async () => ({ data: { session: { user: { id: 'commander-link-owner' } } }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        if (name === 'list_travian_operations') return { data: [{
+          id: operation.id,
+          operation_name: operation.operation_name,
+          server_label: operation.server_label,
+          world_speed: 2,
+          participant_count: 1
+        }], error: null };
+        if (name === 'get_travian_operation_dashboard') return { data: {
+          operation,
+          participants: [participant],
+          planning_payload: { tasks: [] }
+        }, error: null };
+        if (name === 'rotate_travian_operation_participant_token') return { data: {
+          participant_id: participant.participant_id,
+          display_name: participant.display_name,
+          token
+        }, error: null };
+        return { data: null, error: null };
+      }
+    };
+    window.__privateLinkRecoveryCalls = calls;
+    window.supabase = { createClient: () => fakeClient };
+  });
+
+  const dialogs = [];
+  page.on('dialog', async dialog => {
+    dialogs.push(dialog.message());
+    await dialog.accept();
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await page.locator('[data-open-operation="operation-links-1"]').click();
+
+  const memberRow = page.locator('#opsParticipantsTable tr').filter({ hasText: '阿勇' });
+  const regenerate = memberRow.locator('[data-regenerate-participant-link="participant-legacy-1"]');
+  await expect(regenerate).toBeVisible();
+  await regenerate.click();
+
+  await expect(memberRow.locator('[data-copy-participant-link="participant-legacy-1"]')).toBeVisible();
+  await expect(page.locator('#opsGeneratedLinksWrap')).toBeVisible();
+  await expect(page.locator('#opsGeneratedLinks')).toContainText(token);
+  expect(dialogs).toHaveLength(1);
+  expect(dialogs[0]).toContain('原本的私人網址會立即失效');
+
+  const stored = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(k => k.startsWith('ttAllianceOpsPrivateLinks:'));
+    return key ? JSON.parse(localStorage.getItem(key) || '{}') : {};
+  });
+  expect(stored['participant-legacy-1']).toMatchObject({
+    operation_id: 'operation-links-1',
+    token
+  });
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await page.locator('[data-open-operation="operation-links-1"]').click();
+  const restoredRow = page.locator('#opsParticipantsTable tr').filter({ hasText: '阿勇' });
+  await expect(restoredRow.locator('[data-copy-participant-link="participant-legacy-1"]')).toBeVisible();
+  await expect(restoredRow.locator('[data-regenerate-participant-link]')).toHaveCount(0);
+  await expect(page.locator('#opsGeneratedLinksWrap')).toBeVisible();
+  await expect(page.locator('#opsGeneratedLinks')).toContainText(token);
+});
+
