@@ -7,6 +7,8 @@ test('Alliance Operations is a separate page and does not alter the personal att
     return route.abort('blockedbyclient');
   });
   await page.goto('', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#npcPage')).toBeVisible();
+  await expect(page.locator('#allianceOpsPage')).toBeHidden();
   await expect(page.locator('.tool-tab[data-page="attackTimerPage"]')).toBeVisible();
   await expect(page.locator('.tool-tab[data-page="allianceOpsPage"]')).toBeVisible();
   await expect(page.locator('#attackTimerPage #raidRoomPanel')).toHaveCount(0);
