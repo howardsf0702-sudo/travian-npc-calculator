@@ -431,7 +431,8 @@
         const nextId=nextUser?.id||'';
         currentUser=nextUser;
         if(previousId!==nextId){
-          if(!nextUser&&activeRoom&&isSharedView)restorePersonalTasks();
+          // 任何帳號切換都先還原本機私人任務，避免上一個帳號的共用資料殘留。
+          if(activeRoom&&isSharedView)restorePersonalTasks();
           activeRoom=null;rooms=[];persistRoomPreference();
           refreshRooms({quiet:false});
         }
