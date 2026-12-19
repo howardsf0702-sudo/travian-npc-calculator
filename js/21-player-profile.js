@@ -7,15 +7,25 @@ let data={};
 try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));}
 function parse(raw){
- // V513：Travian 完整頁面複製會先包含「Privacy settings」等網站導覽文字，
- // 真正玩家名稱位於「概要」標題正上方；不可再直接把第一行當玩家名稱。
- // 同時將 Travian 常見的 Unicode 負號／全形分隔符正規化，避免座標遺漏。
+ // V579：完整玩家頁會把最後一個導覽連結放在「概要」之前；
+ // 真正帳號名稱位於「概要 → 個人資料 → 帳號名稱 → 詳細資料」。
+ // 優先讀取個人資料區塊，僅對舊版格式保留原本的概要前名稱回退。
+ // 同時正規化 Unicode 負號／全形分隔符，避免座標遺漏。
  const t=clean(raw).replace(/[\u2212\uFE63\uFF0D]/g,'-').replace(/[\uFF5C]/g,'|');
  const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
  const result={}, found=[];
  function grab(k,re){const m=t.match(re);if(m){result[k]=Number(m[1].replace(/,/g,''));found.push(k);}}
  const overviewIndex=lines.findIndex(x=>/^概要$/.test(x));
- const nameCandidate=overviewIndex>0?lines[overviewIndex-1]:'';
+ const detailIndex=lines.findIndex(x=>/^詳細資料\\s*[：:]?$/.test(x));
+ // In the current Travian copy format the last navigation link appears
+ // immediately before 概要. The account name is inside:
+ // 概要 → 個人資料 → HowardSN → 詳細資料.
+ const personalIndex=lines.findIndex((x,i)=>
+  i>overviewIndex && i<detailIndex && /^(個人資料|個人资料)$/.test(x)
+ );
+ const nameCandidate=personalIndex>=0
+  ? lines.slice(personalIndex+1,detailIndex).find(x=>x && !/^(privacy settings|概要|個人資料|詳細資料)$/i.test(x))||''
+  : (overviewIndex>0?lines[overviewIndex-1]:'');
  const isValidPlayerName=name=>{
   const value=clean(name);
   if(!value || value.length>50 || /^[\d,\s]+$/.test(value))return false;
