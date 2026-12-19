@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 584) fail(`Expected version.json version 584, found ${version.version}`);
+  if (version.version !== 585) fail(`Expected version.json version 585, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '584.0.0') fail(`Expected package.json version 584.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V584');
+  if (packageMeta && packageMeta.version !== '585.0.0') fail(`Expected package.json version 585.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V585');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="584"') || !html.includes('V584')) fail('index.html version markers are not consistently set to V584');
+  if (!html.includes('content="585"') || !html.includes('V585')) fail('index.html version markers are not consistently set to V585');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -99,8 +99,12 @@ function checkVersion() {
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
+  const foundationCss = read('css/00-foundation.css');
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=584-enemy-page-card-punch-surface') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=585-enemy-page-card-punch-surface') &&
+    html.includes('00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion') &&
+    foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage),') &&
+    !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
     warmCanvasCss.includes('/* V583 — warm Punch canvas guard beneath the translucent shell and Enemy Monitor cards. */') &&
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage,') &&
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage > .card,') &&
@@ -148,7 +152,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=584-enemy-page-card-punch-surface"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=585-enemy-page-card-punch-surface"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -170,7 +174,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=580-enemy-mini-walnut-actions-r4') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=584-enemy-page-card-punch-surface') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=585-enemy-page-card-punch-surface') &&
     html.includes('60-punch-theme-system.css?v=583-enemy-village-disclosure-role-highlights');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
@@ -227,13 +231,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V584</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V585</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V584 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V584 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V585 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V585 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -247,7 +251,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V584)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V585)');
 }
 
 function checkJavaScript() {
@@ -1286,7 +1290,7 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=565-punch-warm-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=584-enemy-page-card-punch-surface') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=585-enemy-page-card-punch-surface') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
@@ -1534,7 +1538,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('tr.enemy-village-row:nth-child(4n+1)') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+3)') &&
     html.includes('10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=584-enemy-page-card-punch-surface');
+    html.includes('30-responsive-and-surface-overrides.css?v=585-enemy-page-card-punch-surface');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
   const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&
