@@ -190,7 +190,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (enemyActionsWarm) pass('V580 Enemy Monitor history/delete/remove actions use one warm walnut/bronze Punch owner; legacy cool button fills are removed');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
-  if (!html.includes('js/12-enemy-population-monitor.js?v=583-collapsible-village-ledger-capital-and-likely-off-highlights') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=586-numeric-village-label-profile-parser') ||
       !html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -1359,6 +1359,13 @@ function checkTrainingImportPunchUx() {
 
 function checkEnemyPlayerProfileParser() {
   const source = read('js/12-enemy-population-monitor.js');
+  const numericVillageLabelParser =
+    source.includes("else{pendingName=line;pendingRole='';pendingPopulation=null;}") &&
+    source.includes('if(pendingName && /^(?:[（(]') &&
+    source.includes('const inlineRole=before.match(/[（(]') &&
+    source.includes('const roleMatch=line.match(/[（(]');
+  if (numericVillageLabelParser) pass('V586 parses numeric-only village labels and extracts main-village role annotations');
+  else fail('V586 must support numeric-only village names and standalone main-village annotations');
   const elements = new Map();
   const fakeDocument = {
     getElementById(id) {
@@ -1529,7 +1536,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:#35251b;') &&
     theme.includes('background:#241a14;') &&
-    html.includes('js/12-enemy-population-monitor.js?v=583-collapsible-village-ledger-capital-and-likely-off-highlights');
+    html.includes('js/12-enemy-population-monitor.js?v=586-numeric-village-label-profile-parser');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
