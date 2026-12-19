@@ -140,8 +140,8 @@ body:not(.light-mode) #calc {
     0 0 20px rgba(210,170,91,.25) !important;
 }
 body:not(.light-mode) #reset,
-body:not(.light-mode) button.secondary,
-body:not(.light-mode) button[class*="secondary"],
+body:not(.light-mode) button.secondary:not(.enemy-mini),
+body:not(.light-mode) button[class*="secondary"]:not(.enemy-mini),
 body:not(.light-mode) button.oasis-mini-btn,
 body:not(.light-mode) button.npc-select-action,
 body:not(.light-mode) button.npc-history-clear,
