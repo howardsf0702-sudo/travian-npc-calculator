@@ -44,6 +44,11 @@ const fileDebtBudgets = {
     important: 1266,
     hexLiterals: 421,
     baseline: 'V570 latest-feature override cleanup'
+  },
+  'css/00-foundation.css': {
+    important: 901,
+    hexLiterals: 515,
+    baseline: 'V570 foundation exact-shadow cleanup'
   }
 };
 
