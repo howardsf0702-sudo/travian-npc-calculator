@@ -186,11 +186,11 @@ function checkVersion() {
     operationsClient.includes("function setParticipantPortalShell(enabled)") &&
     operationsClient.includes("classList.toggle('alliance-participant-portal',!!enabled)") &&
     !operationsClient.includes("function boot(){const t=token();if(t){activate();loadPortal(t)}else initCommander()}") &&
-    warmCanvasCss.includes('html.alliance-participant-portal body .v494-feature-grid') &&
-    warmCanvasCss.includes('html.alliance-participant-portal body #ttCommandCenter') &&
-    warmCanvasCss.includes('html.alliance-participant-portal body #v288-cloud-bar') &&
-    warmCanvasCss.includes('html.alliance-participant-portal body .tool-tabs') &&
-    warmCanvasCss.includes('html.alliance-participant-portal body .tool-page:not(#allianceOpsPage)');
+    read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .v494-feature-grid') &&
+    read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body #ttCommandCenter') &&
+    read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body #v288-cloud-bar') &&
+    read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .tool-tabs') &&
+    read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .tool-page:not(#allianceOpsPage)');
   const participantPortalRegression = read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#ttCommandCenter')).toBeHidden()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('.tool-tabs .tool-tab:visible')).toHaveCount(0)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsParticipantPanel')).toBeVisible()");
