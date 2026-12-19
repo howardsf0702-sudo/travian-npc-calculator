@@ -5394,7 +5394,7 @@ html body #allianceOpsPage .ops-table thead th {
   color:var(--tt-theme-page-accent-bright);
   font-weight:850;
   white-space:nowrap;
-  background:linear-gradient(180deg,var(--tt-theme-page-table-head),var(--tt-theme-page-panel));
+  background:linear-gradient(180deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-panel));
 }
 html body #allianceOpsPage .ops-table tbody tr { background:transparent; }
 html body #allianceOpsPage .ops-table tbody td {
