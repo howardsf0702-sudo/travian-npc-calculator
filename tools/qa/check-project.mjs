@@ -88,7 +88,7 @@ function checkVersion() {
   else if (packageMeta) pass('package.json version metadata matches V600');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="600"') || !html.includes('V599')) fail('index.html version markers are not consistently set to V599');
+  if (!html.includes('content="600"') || !html.includes('V600')) fail('index.html version markers are not consistently set to V600');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -144,9 +144,9 @@ function checkVersion() {
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
   if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && oldRoomRemoved) {
-    pass('V599 Alliance Operations has private participant portals, a compact tribe-based report form and a separate page');
+    pass('V600 Alliance Operations has private participant portals, a compact tribe-based report form and a separate page');
   } else {
-    fail('V599 requires compact tribe-based private reports, a separate page, private participant RPCs, RLS/token checks and removal of the old shared raid room');
+    fail('V600 requires compact tribe-based private reports, a separate page, private participant RPCs, RLS/token checks and removal of the old shared raid room');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
@@ -182,10 +182,10 @@ function checkVersion() {
     !responsiveSurfaceCss.includes('.tool-page:not(#allianceOpsPage)') &&
     responsiveSurfaceCss.includes(':not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('.tool-page:not(:where(#allianceOpsPage))');
-  if (operationsExclusionZeroSpecificity) pass('V599 Alliance Operations exclusions use :where() and add zero specificity to global theme rules');
-  else fail('V599 Alliance Operations exclusions must not increase global CSS selector specificity');
-  if (operationsPunchIsolation) pass('V599 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
-  else fail('V599 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
+  if (operationsExclusionZeroSpecificity) pass('V600 Alliance Operations exclusions use :where() and add zero specificity to global theme rules');
+  else fail('V600 Alliance Operations exclusions must not increase global CSS selector specificity');
+  if (operationsPunchIsolation) pass('V600 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
+  else fail('V600 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
   const operationsReportTablePunch =
     responsiveSurfaceCss.includes('th:not(:where(#allianceOpsPage *))') &&
     foundationCss.includes('th:not(:where(#allianceOpsPage *))') &&
@@ -196,13 +196,13 @@ function checkVersion() {
     warmCanvasCss.includes('html body #allianceOpsPage .ops-table tbody td') &&
     warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
     warmCanvasCss.includes('background:linear-gradient(180deg,var(--tt-theme-brand-bg-soft),var(--tt-theme-bg))');
-  if (operationsReportTablePunch) pass('V599 Alliance Operations report table rows and page gutters have dedicated Punch walnut surfaces');
-  else fail('V599 must exclude the Alliance report table from legacy green rows and give it Punch surfaces');
+  if (operationsReportTablePunch) pass('V600 Alliance Operations report table rows and page gutters have dedicated Punch walnut surfaces');
+  else fail('V600 must exclude the Alliance report table from legacy green rows and give it Punch surfaces');
   const attackTimerWarmShell = responsiveSurfaceCss.includes('html body:not(.light-mode) #attackTimerPage,') &&
     responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
     responsiveSurfaceCss.includes('background:transparent!important;color:var(--dw-text)!important;');
-  if (attackTimerWarmShell) pass('V599 excludes the attack timer shell from the legacy navy shared-panel fill so Punch body canvas shows through card gaps');
-  else fail('V599 must leave the attack timer page shell transparent and exclude it from the legacy navy shared-panel fill');
+  if (attackTimerWarmShell) pass('V600 excludes the attack timer shell from the legacy navy shared-panel fill so Punch body canvas shows through card gaps');
+  else fail('V600 must leave the attack timer page shell transparent and exclude it from the legacy navy shared-panel fill');
 
   const featureOverrideAuditSource = read('tools/css-audit/parse-css.mjs');
   const v590CascadeCleanup = attackOverridesCss.includes('width:min(1180px,calc(100% - 48px)) !important;') &&
@@ -358,14 +358,14 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (!html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data') ||
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
-  } else pass('V599 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V599</span>') &&
+  } else pass('V600 training core and calculator cache-busters match the current release');
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V600</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V599 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V599 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V600 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V600 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -379,7 +379,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V599)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V600)');
 }
 
 function checkJavaScript() {
