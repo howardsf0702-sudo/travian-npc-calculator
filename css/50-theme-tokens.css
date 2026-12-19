@@ -125,6 +125,12 @@
   --tt-theme-page-accent: var(--tt-theme-accent);
   --tt-theme-page-accent-bright: var(--tt-theme-accent-bright);
 
+  /* V588 table-row surfaces: exact Punch colors centralized by feature role. */
+  --tt-theme-enemy-table-base: #241a14;
+  --tt-theme-enemy-table-row-odd: #35251b;
+  --tt-theme-attack-row-odd-deep: #261b14;
+  --tt-theme-attack-row-even-deep: #1d1510;
+
   /* True/fake wave identities remain distinct but follow the same theme. */
   --tt-theme-wave-true-bg: #8f4939;
   --tt-theme-wave-true-top: #c46b50;
