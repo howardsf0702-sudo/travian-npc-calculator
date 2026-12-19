@@ -5356,7 +5356,7 @@ html body #allianceOpsPage .ops-link-row small {
   font-size:10px;
 }
 html body #allianceOpsPage .ops-link-row small { display:block; max-width:720px; }
-html body #allianceOpsPage .ops-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+html body #allianceOpsPage .ops-metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
 html body #allianceOpsPage .ops-metric {
   display:grid;
   gap:4px;
