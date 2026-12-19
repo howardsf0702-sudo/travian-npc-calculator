@@ -203,7 +203,8 @@
         const before=line.slice(0,coordMatch.index).trim();
         const nums=before.match(/\d[\d,]*/g);
         const population=nums?numeric(nums[nums.length-1]):pendingPopulation;
-        const inlineRole=before.match(/[（(]\s*(主村|主城|capital(?: village)?)\s*[）)]/i);
+        const inlineRole=before.match(/[（(]\s*(主村|主城|capital(?: village)?)\s*[）)]/i) ||
+          before.match(/[（(]([^（）()]*)[）)]/);
         const role=(inlineRole?.[1]||pendingRole||'').trim();
         if(pendingName&&population!=null){
           villages.push({
