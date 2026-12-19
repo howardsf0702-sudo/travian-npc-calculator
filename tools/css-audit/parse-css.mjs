@@ -56,6 +56,7 @@ export async function parseProjectCss() {
   const syntaxErrors = [];
   const responsiveSelectorOccurrences = new Map();
   const responsiveHexOccurrences = new Map();
+  const responsiveExactDeclarationOccurrences = new Map();
   let sourceOrder = 0;
   let importantCount = 0;
   for (const [fileOrder, relativeFile] of cssFiles.entries()) {
@@ -135,8 +136,9 @@ export async function parseProjectCss() {
     .filter(([, occurrences]) => occurrences.length > 1)
     .map(([color, occurrences]) => ({ color, count: occurrences.length, occurrences }))
     .sort((a, b) => b.count - a.count || a.color.localeCompare(b.color));
-  const responsiveExactDuplicateDeclarationGroups = duplicateGroups.filter((group) =>
-    group.occurrences.length > 1 && group.occurrences.every((occurrence) => occurrence.file === 'css/30-responsive-and-surface-overrides.css'));
+  const responsiveExactDuplicateDeclarationGroups = [...responsiveExactDeclarationOccurrences.entries()]
+    .filter(([, occurrences]) => occurrences.length > 1)
+    .map(([fingerprint, occurrences]) => ({ fingerprint: JSON.parse(fingerprint), occurrences }));
   return {
     files,
     responsiveSurfaceAudit: {
