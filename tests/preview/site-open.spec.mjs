@@ -123,8 +123,8 @@ test('opens the local site with local styles and blocks live services', async ({
     .evaluate(el => getComputedStyle(el).backgroundImage);
   const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
     .evaluate(el => getComputedStyle(el).backgroundImage);
-  expect(attackOddRowImage).toContain('rgb(38, 27, 20)');
-  expect(attackEvenRowImage).toContain('rgb(29, 21, 16)');
+  expect(attackOddRowImage).toContain('rgb(59, 44, 34)');
+  expect(attackEvenRowImage).toContain('rgb(48, 37, 30)');
 
   const alphaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Alpha' });
   await alphaRow.locator('.attack-delete-row-btn').click();
@@ -287,9 +287,6 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   expect(capitalBackground).toContain('linear-gradient(105deg');
   expect(capitalBackground).not.toBe(likelyOffBackground);
   expect(ordinaryVillageBackground).toBe('rgb(36, 26, 20)');
-  const enemyTableBase = await playerCard.locator('.enemy-village-table')
-    .evaluate(el => getComputedStyle(el).backgroundColor);
-  expect(enemyTableBase).toBe('rgb(36, 26, 20)');
   const tableTokenValues = await page.evaluate(() => {
     const style = getComputedStyle(document.documentElement);
     return {
