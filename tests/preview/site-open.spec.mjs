@@ -266,3 +266,53 @@ test('uses the personal-profile name and repairs an exact old misidentified play
   await expect(page.locator('#enemyHist_1')).toContainText('950');
 });
 
+test('Player Dossier takes HowardSN from 個人資料 instead of the Thai navigation link before 概要', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.removeItem('travian_player_profile_v1'));
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="playerProfilePage"]').click();
+  await expect(page.locator('#playerProfilePage')).toBeVisible();
+
+  const profile = [
+    'Privacy settings','10','2,015','595','320,000','10,430','7,046','5,173',
+    '560,000','231,409','3,064','切換為代管的頭像','英雄',
+    '伺服器標準時間： 2:27:13 (UTC)','聯盟旗幟','Untouchable',
+    '2 日前, 12:42 NotAgainPls 已離開公會。',
+    '連結列表','大地圖','文化點數','TROOP','TK Heaven','肥區','肥區2',
+    '肥區3','NT WW','WAR WW','BETONS 1','BETONS 2','BETONS 3',
+    'Samart','อายเฮียหนู','Giiselle','hello_welcOme','Achilles',
+    'TeddyKnight','Paulaner','Magnum Opus','Krit','otk','Smackdown',
+    'Boreas','lupin','Riskman21','Taduzas','Minny','ฟหกด่าสว',
+    'LXG','beerlover','Leeladet','Artos','ที ลมฟ้าอากาศ',
+    '概要','個人資料','HowardSN','詳細資料：',
+    '種族： 日耳曼人','公會： NT','村莊： 22','性别： 無特定',
+    '遊戲天數： 78','排名與等級','人口 55 12607 人口',
+    '攻擊者 3 427748 點數','防禦者 307 920 點數',
+    '英雄等級 161 655676 經驗','個人資料','身體','Howard & Showting',
+    'One strikes from the shadows. The other stands when everyone else retreats.',
+    'medalmedal','村莊名字： 綠州 坐標',
+    'Lumentum','(老廚子的食譜 VII)','1136','(−58|82)',
+    'Sivers','1099','(−59|83)',
+    'Nvidia','(主村)','997','(−59|82)'
+  ].join('\n');
+
+  await page.locator('#ppRawPaste').fill(profile);
+  await page.locator('#ppParseBtn').click();
+
+  await expect(page.locator('#ppHeroName')).toHaveText('⚔️ HowardSN');
+  await expect(page.locator('#ppStatus')).toContainText('已解析玩家：HowardSN');
+  await expect(page.locator('#ppStatus')).not.toContainText('ที ลมฟ้าอากาศ');
+  await expect(page.locator('#ppHeroMeta')).toContainText('日耳曼人');
+  await expect(page.locator('#ppHeroMeta')).toContainText('NT');
+  await expect(page.locator('#ppHeroMeta')).toContainText('22 座村莊');
+  await expect(page.locator('#ppVillageRows')).toContainText('Lumentum');
+  await expect(page.locator('#ppVillageRows')).toContainText('Nvidia');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_player_profile_v1') || '{}'));
+  expect(saved.name).toBe('HowardSN');
+  expect(saved.villages).toHaveLength(3);
+});
+
