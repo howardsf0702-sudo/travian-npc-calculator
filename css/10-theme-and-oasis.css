@@ -158,7 +158,7 @@ html body:not(.light-mode) :is(.badge,.tag,.pill){border-color:rgba(200,170,112,
 
 /* Preserved source style block 032 of 168. */
 
-html body:not(.light-mode) :is(.pp-stat,.pp-village-wrap,.pp-history,.pp-status,.npc-history-card,.npc-unit-memory,.npc-production-heading,.npc-production-actions,.oasis-paste-box,.oasis-direct-paste-box,.memoir-intro,.memoir-input-card,.memoir-preview,.memoir-metrics,.memoir-list,.useful-links-intro,.useful-link-card,.attack-settings-grid,.attack-field,.attack-time-card,.attack-country-panel,.attack-formula,.fake-wave-section,.fake-wave-field,.fake-wave-rule,.fake-wave-results,.enemy-mini,.train-template-panel,.train-template-save,.train-template-list,.attack-label-row,.attack-time-pair){
+html body:not(.light-mode) :is(.pp-stat,.pp-village-wrap,.pp-history,.pp-status,.npc-history-card,.npc-unit-memory,.npc-production-heading,.npc-production-actions,.oasis-paste-box,.oasis-direct-paste-box,.memoir-intro,.memoir-input-card,.memoir-preview,.memoir-metrics,.memoir-list,.useful-links-intro,.useful-link-card,.attack-settings-grid,.attack-field,.attack-time-card,.attack-country-panel,.attack-formula,.fake-wave-section,.fake-wave-field,.fake-wave-rule,.fake-wave-results,.train-template-panel,.train-template-save,.train-template-list,.attack-label-row,.attack-time-pair){
  background:linear-gradient(145deg,rgba(31,49,40,.97),rgba(19,32,26,.98))!important;
  border-color:rgba(200,170,112,.42)!important;
  color:var(--tt-raw-color-eee9dc)!important;
@@ -166,7 +166,7 @@ html body:not(.light-mode) :is(.pp-stat,.pp-village-wrap,.pp-history,.pp-status,
 html body:not(.light-mode) :is(.pp-village-table,.pp-village-table th,.pp-village-table td){border-color:rgba(158,170,165,.3)!important;}
 html body:not(.light-mode) :is(.pp-village-table thead,.pp-village-table th){background:linear-gradient(180deg,#31483b,#20352b)!important;color:#ead7a8!important;}
 html body:not(.light-mode) :is(.npc-history-card,.memoir-list,.obd-record-list) :is(.record,.item,.entry,.history-item){background:rgba(20,34,28,.92)!important;border-color:rgba(158,170,165,.32)!important;}
-html body:not(.light-mode) :is(.npc-select-action,.oasis-mini-btn,.useful-link-arrow,.enemy-mini,.obd-btn-secondary){border-color:rgba(158,170,165,.55)!important;}
+html body:not(.light-mode) :is(.npc-select-action,.oasis-mini-btn,.useful-link-arrow,.obd-btn-secondary){border-color:rgba(158,170,165,.55)!important;}
 html body:not(.light-mode) :is(.remember-npc-grain,.npc-unit-memory,.inline-memory){accent-color:var(--tt-raw-color-72b895)!important;}
 html body:not(.light-mode) input[type="checkbox"],html body:not(.light-mode) input[type="radio"]{accent-color:var(--tt-raw-color-72b895)!important;}
 html body:not(.light-mode) .oasis-rec-emblem{filter:drop-shadow(0 0 8px rgba(200,170,112,.35))!important;}
