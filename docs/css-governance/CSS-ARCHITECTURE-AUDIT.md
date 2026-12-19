@@ -14,7 +14,7 @@
 6. `css/50-theme-tokens.css` — Punch 語意色及舊變數相容映射。
 7. `css/60-punch-theme-system.css?v=588` — 最後載入的 Punch 全站主題選擇器層；以高 specificity、部分 `!important` 強制統一頁面外觀。
 
-CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 267,785；40 138,372；50 40,778；60 211,254；合計 868,012 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` AST 計數合計 6,626；V588 正式 QA 的散落 HEX 命中為 2,794（不含 50-theme-tokens.css）；!important AST 計數為 6,626。
+CSS 量級（目前 UTF-8 原始內容 byte 數）：00 123,528；10 52,854；20 33,869；30 269,339；40 135,560；50 41,974；60 269,581；合計 926,705 bytes。CSS 中有 122 個 `@media` 字串命中、309 個互動狀態選擇器命中（同一行多個狀態算一行）、`!important` AST 計數合計 6,626；V588 正式 QA 的散落 HEX 命中為 2,794（不含 50-theme-tokens.css）；!important AST 計數為 6,626。
 
 ### V587 債務量測更新
 
@@ -46,7 +46,7 @@ CSS 量級（讀取檔案 byte 數）：00 123,409；10 52,545；20 33,869；30 
 - 清除 50 個可證明被後續同 selector、同 at-rule context 宣告取代的屬性；包含過期桌面 `.wrap` 寬度、綠洲比較卡前代樣式，以及攻擊波次動作列／假波次數量欄位的舊屬性。保留舊單位圖背景 URL 作為 fallback，不移除仍可能被超過三個方案項目使用的來源。
 - `40-latest-feature-overrides.css` 的 9 組重複 selector、45 組重複 HEX 仍作為盤點資料；完全重複宣告與符合保守條件的 shadowed declaration 候選均應為 0。重複色值可能分屬不同元件或語意，不機械抽成共用 Token。
 - 本批不更動 selector、specificity、media query、載入順序、顏色或任何 `!important`；桌面 `.wrap` 最終仍由後載入的 1180px 規則擁有。QA 與 Playwright 會確認該計算樣式。
-- `!important` 維持 6,626；散落 HEX 維持 2,794；預算上限維持 6,627／2,833。
+- `!important` 維持 6,626；散落 HEX 降至 2,789（減少 5 個已由舊覆寫淘汰的色碼 literal）；預算上限維持 6,627／2,833。
 
 ## 目前 Punch 主題實作
 
