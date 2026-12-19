@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "574.0.0",
-  "description": "Travian Toolkit V574: player-profile-first enemy population monitor",
+  "version": "575.0.0",
+  "description": "Travian Toolkit V575: restore Punch walnut surfaces on enemy monitor",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
