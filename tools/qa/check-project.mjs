@@ -152,9 +152,9 @@ function checkVersion() {
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
   if (!html.includes('js/27-training-village-import.js?v=566-enabled-building-levels') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=569-automatic-queue-refresh')) {
-    fail('Training importer and queue optimizer script cache-busters must match the V563 importer and V566 remembered-level optimizer');
-  } else pass('Training importer and remembered-level optimizer cache-busters match their versions');
+      !html.includes('js/28-training-queue-optimizer.js?v=570-hide-queue-details')) {
+    fail('Training importer and queue optimizer script cache-busters must match the current importer and optimizer UI revisions');
+  } else pass('Training importer and queue optimizer UI cache-busters match their current revisions');
   const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
   const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
@@ -1114,11 +1114,23 @@ function checkTrainingImportPunchUx() {
   if (trainingWarmSurfaces) pass('V565 excludes the building-level panel from the legacy forest-green wildcard and applies the warm Punch surface directly by ID; selected troop rows remain warm');
   else fail('The legacy forest-green wildcard must exclude the building-level panel; its direct ID style and selected troop rows must use warm Punch tokens');
 
-  const oasisCalcButtonHidden = html.includes('<div class="oasis-top-actions" hidden>') &&
-    html.includes('id="oasisCalcTop"') &&
-    oasisUi.includes('getElementById("oasisCalcTop")?.click()');
-  if (oasisCalcButtonHidden) pass('Redundant visible Oasis calculate button is hidden while automatic calculation retains its internal trigger');
-  else fail('Oasis calculate control should be hidden from the UI without breaking automatic calculation');
+  const oasisCalcButtonRemoved = !html.includes('id="oasisCalcTop"') &&
+    !html.includes('class="oasis-top-actions"') &&
+    !oasisUi.includes('oasisCalcTop') &&
+    oasisUi.includes('function runOasisCalculation()') &&
+    oasisUi.includes('setTimeout(runOasisCalculation,180)') &&
+    oasisUi.includes('runOasisCalculation();');
+  if (oasisCalcButtonRemoved) pass('Redundant Oasis calculate button is removed and paste/import paths call automatic calculation directly');
+  else fail('Oasis calculate button must be removed while automatic paste/import calculation remains available');
+
+  const optimizerInfoHidden =
+    !optimizer.includes('train-queue-optimizer-resource') &&
+    !optimizer.includes('train-queue-optimizer-message') &&
+    !optimizer.includes('train-queue-optimizer-footnote') &&
+    optimizer.includes('train-queue-optimizer-table-wrap') &&
+    optimizer.includes('train-queue-optimizer-summary');
+  if (optimizerInfoHidden) pass('Training queue optimizer hides resource totals and explanatory notes while retaining its timeline and production-line table');
+  else fail('Training queue optimizer should hide lower resource/footnote information without hiding the result table');
 
   const responsiveFeatureCss = read('css/40-latest-feature-overrides.css');
   const obsoleteTrainingActionsRemoved =
