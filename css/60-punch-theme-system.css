@@ -5350,10 +5350,10 @@ html body #attackTimerPage .raid-room-member-note {
 }
 html body #attackTimerPage.raid-room-readonly #getterTaskImport,
 html body #attackTimerPage.raid-room-readonly #atkManualTargetPanel,
-html body #attackTimerPage #raidRoomActions[hidden],
-html body #attackTimerPage #raidRoomCurrent[hidden],
-html body #attackTimerPage #raidRoomAuthHint[hidden],
-html body #attackTimerPage #raidRoomSelect[hidden] {
+html body #attackTimerPage.raid-room-readonly .attack-timer-card > .attack-settings-grid,
+html body #attackTimerPage.raid-room-readonly .attack-timer-card > .attack-formula,
+html body #attackTimerPage.raid-room-readonly .attack-timer-card > .attack-country-panel,
+html body #attackTimerPage #raidRoomPanel [hidden] {
   display:none;
 }
 html body #attackTimerPage.raid-room-readonly .attack-type-btn {
