@@ -9,18 +9,18 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="595"/>
+<meta name="tt-build-version" content="596"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V595｜Punch Memorial Edition · Alliance Operations｜HowardSN</title>
+<title>Travian Toolkit V596｜Punch Memorial Edition · Alliance Operations｜HowardSN</title>
 <script id="v299-pwa-auto-update" src="./js/00-pwa-auto-update.js?v=561-unit-fold-attack-punch"></script>
 
 <link rel="stylesheet" href="./css/00-foundation.css?v=585-enemy-page-transparent-canvas-exclusion"/>
 <link rel="stylesheet" href="./css/10-theme-and-oasis.css?v=580-enemy-mini-walnut-actions-r4"/>
 <link rel="stylesheet" href="./css/20-feature-components.css"/>
-<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=593-attack-page-warm-shell"/>
+<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=596-alliance-ops-punch-surfaces"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=595-alliance-operations-page"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=596-alliance-ops-punch-colors"/>
 
 
 
@@ -227,7 +227,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V595</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V596</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -727,8 +727,7 @@
       <div class="ops-metrics">
         <div class="ops-metric"><small>已回報玩家</small><b id="opsMetricReported">—</b></div>
         <div class="ops-metric"><small>出兵村莊</small><b id="opsMetricVillages">—</b></div>
-        <div class="ops-metric"><small>棍棒兵總數</small><b id="opsMetricClubmen">—</b></div>
-        <div class="ops-metric"><small>條頓騎士總數</small><b id="opsMetricTeutonic">—</b></div>
+        <div class="ops-metric"><small>攻擊兵種總數</small><b id="opsMetricAttackUnits">—</b></div>
         <div class="ops-metric"><small>衝撞車總數</small><b id="opsMetricRams">—</b></div>
         <div class="ops-metric"><small>投石車總數</small><b id="opsMetricCatapults">—</b></div>
       </div>
@@ -738,8 +737,8 @@
       </div>
       <div class="ops-table-wrap">
         <table class="ops-table">
-          <thead><tr><th>參與者</th><th>村莊</th><th>棍棒兵</th><th>條頓騎士</th><th>衝撞車</th><th>投石車</th><th>最近回報</th><th>原始兵力資料</th><th>權限</th></tr></thead>
-          <tbody id="opsParticipantsTable"><tr><td colspan="9">選擇作戰以載入資料。</td></tr></tbody>
+          <thead><tr><th>參與者</th><th>出兵村莊回報</th><th>最近回報</th><th>權限</th></tr></thead>
+          <tbody id="opsParticipantsTable"><tr><td colspan="4">選擇作戰以載入資料。</td></tr></tbody>
         </table>
       </div>
       <div class="ops-empty">此版本先完成私人回報及兵力總覽；進攻分配、攻擊波次與發兵時間排程會在下一階段接入。</div>
@@ -749,10 +748,9 @@
     <div class="ops-panel-head"><div><h3 id="opsParticipantTitle">你的作戰頁面</h3><div class="ops-muted" id="opsParticipantMeta"></div></div></div>
     <div class="ops-muted" id="opsParticipantLoading">正在讀取你的專屬資料…</div>
     <div id="opsParticipantContent" hidden>
-      <div class="ops-panel-head"><div><h3>回報出兵村莊與速度條件</h3><div class="ops-muted">每個村莊獨立填寫競技場、英雄裝備與可用兵力。</div></div><span class="ops-muted" id="opsParticipantReportTime">尚未回報</span></div>
+      <div class="ops-panel-head"><div><h3>回報出兵村莊與兵力</h3><div class="ops-muted">只需填寫座標、競技場、神器靴、種族與攻擊兵力。</div></div><span class="ops-muted" id="opsParticipantReportTime">尚未回報</span></div>
       <div id="opsVillageCards"></div>
       <div class="ops-form-actions"><button type="button" class="secondary" id="opsAddVillage">＋ 新增出兵村莊</button></div>
-      <label>貼上 Travian 軍隊資料（保留原文供指揮官核對）<textarea id="opsArmyRaw" rows="7" placeholder="將軍隊總覽／村莊軍隊資訊貼在這裡…"></textarea></label>
       <div class="ops-form-actions"><button type="button" id="opsSubmitReport">提交村莊與兵力資料</button></div>
       <div class="ops-panel-head"><h3>你的個人作戰計畫</h3></div>
       <div id="opsParticipantPlan"><div class="ops-empty">指揮官尚未發布你的個人作戰計畫。</div></div>
@@ -928,7 +926,7 @@
 </div>
 <script src="./js/16-button-feedback.js"></script>
 <script id="v567-attack-timer-script" src="./js/17-attack-timer.js?v=567-single-delete-auto-paste"></script>
-<script id="v595-alliance-operations-script" src="./js/29-alliance-operations.js?v=595-private-portals"></script>
+<script id="v596-alliance-operations-script" src="./js/29-alliance-operations.js?v=596-tribe-based-force-report"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
