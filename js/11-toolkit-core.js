@@ -4,15 +4,16 @@ const TRIBES={
     units:[
       {k:"club1",n:"棍棒兵",w:95,c:75,i:40,g:40,t:45,f:1,a:40,type:"inf",minOasis:250},
       {k:"spear",n:"矛兵",w:145,c:70,i:85,g:40,t:70,f:1,a:10,type:"inf"},
-      {k:"scout",n:"遊俠",w:370,c:270,i:290,g:75,t:150,f:1,a:0,type:"inf"},
       {k:"axeman",n:"斧頭兵",w:130,c:120,i:170,g:70,t:81,f:1,a:60,type:"inf"},
+      {k:"teutonicScout",n:"偵察兵",w:160,c:100,i:50,g:50,t:75.6476961897,f:1,a:0,type:"inf",carry:0,defI:10,defC:5,upkeep:1,queueEligible:false}, // 09:20 at x2 / level 1; converted to the toolkit's x2 / level-20 reference
+      {k:"scout",n:"遊俠",w:370,c:270,i:290,g:75,t:150,f:1,a:0,type:"cav"},
       {k:"knight1",n:"條頓騎士",w:450,c:515,i:480,g:80,t:184,f:1,a:150,type:"cav",minOasis:100}, // 標準時間：20級馬廄／x2／未戴騎士盔 03:04
       {k:"ram",n:"衝撞車",w:1000,c:300,i:350,g:70,t:261,f:0},
       {k:"catapult",n:"投石車",w:900,c:1200,i:600,g:60,t:560,f:0},
       {k:"settler",n:"開拓者",w:5800,c:4400,i:4600,g:5200,t:15500,f:1,a:10,type:"inf",carry:3000,defI:80,defC:80,upkeep:1},
       {k:"club2",n:"大棍棒兵",w:285,c:225,i:120,g:120,t:45,f:1,a:120,type:"inf"},
       {k:"spear2",n:"大矛兵",w:435,c:210,i:255,g:120,t:70,f:1},
-      {k:"scout2",n:"大遊俠",w:1110,c:810,i:870,g:225,t:150,f:1},
+      {k:"scout2",n:"大遊俠",w:1110,c:810,i:870,g:225,t:150,f:1,type:"cav"},
       {k:"axeman2",n:"大斧頭兵",w:390,c:360,i:510,g:210,t:81,f:1},
       {k:"knight2",n:"大條頓騎士",w:1350,c:1545,i:1440,g:240,t:184,f:1,a:450,type:"cav"} // 標準時間：20級大馬廄／x2／未戴騎士盔 03:04
     ]
@@ -73,7 +74,7 @@ const TRAINING_UNIT_DEFAULTS={
 };
 function currentUnits(){
   const tribe=$("#tribe")?.value||"germanic";
-  const units=TRIBES[tribe]?.units||TRIBES.germanic.units;
+  const units=(TRIBES[tribe]?.units||TRIBES.germanic.units).filter(unit=>unit.queueEligible!==false);
   const normal=units.filter(u=>!u.k.endsWith("2")&&u.k!=="ram"&&u.k!=="catapult"&&u.k!=="firecatapult");
   const siege=units.filter(u=>u.k==="ram"||u.k==="catapult"||u.k==="firecatapult");
   const large=units.filter(u=>u.k.endsWith("2"));
