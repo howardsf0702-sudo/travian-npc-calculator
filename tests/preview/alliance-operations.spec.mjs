@@ -57,7 +57,8 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
     window.supabase = { createClient: () => fakeClient };
   });
   const token = 'a'.repeat(64);
-  await page.goto('/#alliance/' + token, { waitUntil: 'domcontentloaded' });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(value => { location.hash = 'alliance/' + value; }, token);
   await expect(page.locator('#opsParticipantContent')).toBeVisible();
   await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(1);
 
