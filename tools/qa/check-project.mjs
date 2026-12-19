@@ -1718,6 +1718,21 @@ function checkTrainingQueueOptimizer() {
       } else pass('Training times use the 184-second no-helmet cavalry standard; only building level and world speed affect estimates');
     }
 
+    const teutonicScout = unitCore.match(/\\{k:"teutonicScout"[^}]*\\}/)?.[0] || '';
+    const scoutBaseSeconds = Number(teutonicScout.match(/t:([\\d.]+)/)?.[1]);
+    const scoutLevelOneX2 = timeAtSettings(scoutBaseSeconds, 1, 2);
+    if (!/n:"偵察兵",w:160,c:100,i:50,g:50/.test(teutonicScout) ||
+        !/a:0,type:"inf",carry:0,defI:10,defC:5,upkeep:1/.test(teutonicScout) ||
+        Math.abs(scoutLevelOneX2 - 560) > 1e-8) {
+      fail('Germanic Scout must retain the official 160/100/50/50 infantry profile and 09:20 x2 level-1 training time');
+    } else pass('Germanic Scout uses the official resource/defence profile and converts 09:20 x2 level-1 time to the toolkit level-20 baseline');
+
+    if (classify({ key: 'teutonicScout', type: 'inf' }) !== 'infantry' ||
+        classify({ key: 'scout', type: 'cav' }) !== 'cavalry' ||
+        classify({ key: 'scout2' }) !== 'greatCavalry') {
+      fail('Germanic Scout, Paladin and Great Paladin must map to their correct infantry / cavalry production lines');
+    } else pass('Germanic Scout maps to Barracks; Paladin and Great Paladin map to cavalry lines');
+
     const nonuniformSettings = {
       buildingLevels: { greatBarracks:19, greatStable:18, barracks:17, stable:16, workshop:15 },
       worldSpeed: 3
