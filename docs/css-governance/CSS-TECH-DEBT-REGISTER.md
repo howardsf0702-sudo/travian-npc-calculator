@@ -29,7 +29,7 @@
 ## V588 更新（2026-12-19）
 
 - V587 基準：6,626 個 !important AST 宣告；散落 HEX 2,810（不含 css/50-theme-tokens.css）。
-- V588 把攻擊結果表奇／偶列及 Enemy Monitor 表格的 16 個重複 HEX 整理為 4 個語意 token：#261b14 → --tt-theme-attack-row-odd-deep（4 處）、#1d1510 → --tt-theme-attack-row-even-deep（4 處）、#241a14 → --tt-theme-enemy-table-base（5 處）、#35251b → --tt-theme-enemy-table-row-odd（3 處）。解析出的實際色值不變。
+- V588 把攻擊結果表奇／偶列及 Enemy Monitor 表格的 16 個重複 HEX 整理為 5 個語意 token（4 種精確色值）：#261b14 → --tt-theme-attack-row-odd-deep（4 處）、#1d1510 → --tt-theme-attack-row-even-deep（4 處）、#241a14 → --tt-theme-attack-country-panel-deep（1 處）及 --tt-theme-enemy-table-base（4 處）、#35251b → --tt-theme-enemy-table-row-odd（3 處）。解析出的實際色值不變。
 - V588 官方量測：!important 維持 6,626；散落 HEX 降至 2,794。相較 V587 減少 16；預算上限仍維持 6,627／2,833。
 - 本批次未移動 selector、未變更 specificity、cascade 順序、media query 或任何 !important。
 
