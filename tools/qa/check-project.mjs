@@ -1267,8 +1267,8 @@ function checkTrainingImportPunchUx() {
     'train-village-import-preview-content > .train-village-import-queue-grid',
     'train-village-import-preview-content > .train-village-import-all',
     'train-village-import-preview-content > .train-village-import-footnote'
-  ].every(selector => theme.includes('html body #trainingPage .' + selector)) &&
-    theme.includes('display:none !important;') &&
+  ].every(selector => theme.includes('html body:not(.light-mode) #trainingPage .' + selector)) &&
+    theme.includes('display:none;') &&
     !theme.slice(theme.lastIndexOf('V592 — hide raw village/resource/queue diagnostics')).includes('train-queue-optimizer') &&
     !theme.slice(theme.lastIndexOf('V592 — hide raw village/resource/queue diagnostics')).includes('train-village-data-picker');
   if (importPreviewDiagnosticsHidden) pass('V592 hides village identity, stock tiles and raw queue diagnostics while preserving village selection and the actionable queue planner');
