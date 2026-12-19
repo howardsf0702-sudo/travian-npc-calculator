@@ -209,6 +209,26 @@ test('imports a complete Travian player profile into the redesigned enemy monito
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(cardBackground).toContain('59, 44, 34');
   expect(metricBackground).toContain('45, 33, 25');
+
+  const warmCanvas = await page.evaluate(() => {
+    const htmlStyle = getComputedStyle(document.documentElement);
+    const bodyStyle = getComputedStyle(document.body);
+    const enemyPageStyle = getComputedStyle(document.querySelector('#enemyPage'));
+    const playerCardStyle = getComputedStyle(document.querySelector('#enemyList .enemy-player-card'));
+    return {
+      htmlBackground: htmlStyle.backgroundColor,
+      bodyBackground: bodyStyle.backgroundColor,
+      enemyPageImage: enemyPageStyle.backgroundImage,
+      playerCardShadow: playerCardStyle.boxShadow
+    };
+  });
+  expect(warmCanvas.htmlBackground).toBe('rgb(16, 13, 11)');
+  expect(warmCanvas.bodyBackground).toBe('rgb(16, 13, 11)');
+  expect(warmCanvas.enemyPageImage).toContain('rgb(27, 21, 17)');
+  expect(warmCanvas.enemyPageImage).toContain('rgb(16, 13, 11)');
+  expect(warmCanvas.playerCardShadow).toContain('inset');
+  expect(warmCanvas.playerCardShadow).not.toContain('0px 5px 16px');
+
   const villageRows = playerCard.locator('.enemy-village-table tbody tr.enemy-village-row');
   const firstVillageBackground = await villageRows.nth(0).locator('td').first().evaluate(el => getComputedStyle(el).backgroundColor);
   const secondVillageBackground = await villageRows.nth(1).locator('td').first().evaluate(el => getComputedStyle(el).backgroundColor);
@@ -255,7 +275,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('581');
+  expect(buildVersion).toBe('582');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
