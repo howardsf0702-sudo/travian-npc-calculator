@@ -3240,7 +3240,6 @@ html body:not(.light-mode){background:var(--tt-raw-color-171717);color:var(--dw-
 html body:not(.light-mode) #npcPage,
 html body:not(.light-mode) #oasisPage,
 html body:not(.light-mode) #trainingPage,
-html body:not(.light-mode) #enemyPage,
 html body:not(.light-mode) #fakeWavePage,
 html body:not(.light-mode) #attackTimerPage,
 html body:not(.light-mode) #oasisDatabasePage,
