@@ -5641,3 +5641,24 @@ html body #allianceOpsPage .ops-operation-actions .ops-delete-operation:focus-vi
     box-sizing:border-box; width:100%; min-width:0;
   }
 }
+
+/* V605 — persistent, owner-only participant private-link recovery controls. */
+html body #allianceOpsPage .ops-participant-access {
+  display:grid;
+  gap:6px;
+  min-width:128px;
+  align-items:start;
+}
+html body #allianceOpsPage .ops-participant-access > button {
+  width:100%;
+  min-width:0;
+  padding:7px 9px;
+  font-size:10px;
+}
+html body #allianceOpsPage .ops-participant-access > small {
+  color:var(--tt-theme-page-muted);
+  font-size:9px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+

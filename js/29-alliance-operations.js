@@ -1,10 +1,41 @@
-/* V604 — single-confirmation deletion for complete Alliance Operations. */
+/* V605 — persistent private participant links with owner-only recovery. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
 if(!page)return;
 const client=window.__travianSupabaseClient||null;
-let operationId='',busy=false,dashboardSnapshot=null,planningTasks=[],editingTaskId='';
+let operationId='',busy=false,dashboardSnapshot=null,planningTasks=[],editingTaskId='',commanderUserId='',linkRotationBusy=false;
+const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
+const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
+function readPrivateLinkStore(){
+ try{const key=linkStoreKey();if(!key)return {};const value=JSON.parse(localStorage.getItem(key)||'{}');return value&&typeof value==='object'?value:{}}
+ catch{return {}}
+}
+function savePrivateLinkStore(store){
+ try{const key=linkStoreKey();if(!key)return false;localStorage.setItem(key,JSON.stringify(store));return true}
+ catch{return false}
+}
+function rememberPrivateLinks(rows,opId=operationId){
+ const store=readPrivateLinkStore();
+ (rows||[]).forEach(p=>{
+  const id=p.participant_id||p.id,token=String(p.token||'').trim();
+  if(id&&/^[0-9a-f]{64}$/i.test(token))store[id]={operation_id:opId,display_name:p.display_name||'',token,saved_at:new Date().toISOString()};
+ });
+ return savePrivateLinkStore(store);
+}
+function savedPrivateToken(participantId,opId=operationId){
+ const entry=readPrivateLinkStore()[participantId];
+ if(!entry||entry.operation_id!==opId||!/^[0-9a-f]{64}$/i.test(String(entry.token||'')))return '';
+ return entry.token;
+}
+function forgetPrivateLink(participantId){
+ const store=readPrivateLinkStore();delete store[participantId];savePrivateLinkStore(store);
+}
+function forgetPrivateLinksForOperation(opId){
+ const store=readPrivateLinkStore();
+ Object.keys(store).forEach(id=>{if(store[id]?.operation_id===opId)delete store[id]});
+ savePrivateLinkStore(store);
+}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Math.max(0,Math.floor(Number(v)||0));
 const coordOf=v=>{const m=String(v||'').trim().match(/^(-?\d+)\s*[|,/]\s*(-?\d+)$/);return m?{x:+m[1],y:+m[2]}:null};
@@ -17,7 +48,44 @@ function activate(){document.querySelector('.tool-tab[data-page="allianceOpsPage
 async function rpc(name,args={}){if(!client)throw Error('雲端服務尚未載入。');const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'資料庫錯誤');return data}
 async function user(){if(!client?.auth?.getUser)return null;const {data,error}=await client.auth.getUser();if(error)throw Error(error.message);return data?.user||null}
 async function copy(v){try{await navigator.clipboard.writeText(v);status('已複製專屬網址。')}catch{const t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();status(ok?'已複製專屬網址。':'複製失敗，請手動選取網址。',!ok)}}
-function linkList(rows){$('opsGeneratedLinks').innerHTML=(rows||[]).map(p=>{const u=makeUrl(p.token);return '<div class="ops-link-row"><div><b>'+esc(p.display_name)+'</b><small>'+esc(u)+'</small></div><button type="button" class="secondary" data-copy-link="'+esc(u)+'">複製網址</button></div>'}).join('');$('opsGeneratedLinksWrap').hidden=!(rows||[]).length}
+function linkList(rows,persist=true){
+ const valid=(rows||[]).filter(p=>p&&(p.participant_id||p.id)&&/^[0-9a-f]{64}$/i.test(String(p.token||'')));
+ const stored=!persist||!valid.length||rememberPrivateLinks(valid,operationId);
+ $('opsGeneratedLinks').innerHTML=valid.map(p=>{const u=makeUrl(p.token);return '<div class="ops-link-row"><div><b>'+esc(p.display_name)+'</b><small>'+esc(u)+'</small></div><button type="button" class="secondary" data-copy-link="'+esc(u)+'">複製網址</button></div>'}).join('');
+ $('opsGeneratedLinksWrap').hidden=!valid.length;
+ return stored;
+}
+function restorePrivateLinks(participants){
+ const rows=(participants||[]).filter(p=>!p.revoked).map(p=>({...p,token:savedPrivateToken(p.participant_id)})).filter(p=>p.token);
+ linkList(rows,false);
+}
+function participantAccessHtml(p){
+ if(p.revoked)return '—';
+ const id=esc(p.participant_id),name=esc(p.display_name),hasSaved=!!savedPrivateToken(p.participant_id);
+ const linkButton=hasSaved
+  ?'<button class="secondary" type="button" data-copy-participant-link="'+id+'">複製私人網址</button><small>已保存在這台裝置</small>'
+  :'<button class="secondary" type="button" data-regenerate-participant-link="'+id+'" data-participant-name="'+name+'">重新產生網址</button><small>這台裝置沒有保存原始網址</small>';
+ return '<div class="ops-participant-access">'+linkButton+'<button class="secondary" type="button" data-revoke="'+id+'">撤銷網址</button></div>';
+}
+async function copyParticipantLink(id){
+ const value=savedPrivateToken(id);
+ if(!value){status('這台裝置沒有保存此網址，請重新產生私人網址。',true);return}
+ await copy(makeUrl(value));
+}
+async function regenerateParticipantLink(id,name,button){
+ if(linkRotationBusy)return;
+ const label=String(name||'這位參與者');
+ if(!confirm('目前這台裝置沒有保存「'+label+'」的私人網址。\n\n重新產生後，原本的私人網址會立即失效，請把新網址重新發給本人。\n\n確定重新產生？'))return;
+ linkRotationBusy=true;if(button)button.disabled=true;
+ try{
+  const result=obj(await rpc('rotate_travian_operation_participant_token',{p_participant_id:id}));
+  const stored=rememberPrivateLinks([result],operationId);
+  await dashboard(operationId);
+  if(!stored)linkList([result],false);
+  status(stored?'已重新產生「'+label+'」的私人網址，並保存於這台裝置。':'已重新產生「'+label+'」的私人網址；瀏覽器未允許保存，請立即複製。',!stored);
+ }catch(e){status(e.message,true)}
+ finally{linkRotationBusy=false;if(button)button.disabled=false}
+}
 const TRIBE_UNITS={
 germanic:{label:'日耳曼',units:[{key:'club1',label:'棍棒兵'},{key:'knight1',label:'條頓騎士'}]},
 gaul:{label:'高盧',units:[{key:'swordsman',label:'劍士'},{key:'theutates',label:'雷法師'},{key:'haeduan',label:'海頓聖騎'}]},
@@ -334,9 +402,10 @@ const unitSummary=v=>TRIBE_UNITS[v.tribe].units.map(u=>u.label+' '+num(v.attackT
 $('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{
 const rows=reportVillages(p);
 const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village"><b>'+esc(v.coord||'座標未填')+'</b><small>競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(tribeName(v))+'</small><small>'+esc(unitSummary(v))+' · 衝撞車 '+num(v.rams).toLocaleString()+' · 投石車 '+num(v.catapults).toLocaleString()+'</small></div>').join(''):'—';
-return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td>'+(p.revoked?'—':'<button class="secondary" type="button" data-revoke="'+esc(p.participant_id)+'">撤銷網址</button>')+'</td></tr>';
+return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td>'+participantAccessHtml(p)+'</td></tr>';
 }).join(''):'<tr><td colspan="4">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;
+restorePrivateLinks(ps);
 renderPlanner(data);
 }
 async function dashboard(id){
@@ -365,19 +434,19 @@ p_operation_name:$('opsOperationName').value.trim(),p_server_label:$('opsServerL
 p_world_speed:Number($('opsWorldSpeed').value)||2,p_map_size:Number($('opsMapSize').value)||401,
 p_server_timezone:$('opsServerTimezone').value,p_participants:names.map(display_name=>({display_name}))
 }));
-operationId=data.operation_id||'';linkList(data.participants||[]);await refreshOps();if(operationId)await dashboard(operationId);
-status('作戰建立完成。請先複製並保存所有參與者網址；原始憑證不會再次顯示。');
+operationId=data.operation_id||'';const linksStored=linkList(data.participants||[]);await refreshOps();if(operationId)await dashboard(operationId);
+status(linksStored?'作戰建立完成。參與者私人網址已保存於這台裝置；請複製並發送給對應盟友。':'作戰建立完成，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
 }catch(e2){status(e2.message,true)}finally{busy=false;$('opsCreateOperation').disabled=false}
 }
 async function addParticipant(){
 if(!operationId){status('請先開啟一場作戰。',true);return}
 const name=$('opsNewParticipantName').value.trim();if(!name){status('請輸入參與者名稱。',true);return}
-try{const p=obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));linkList([p]);$('opsNewParticipantName').value='';await dashboard(operationId);status('已新增參與者，請立即複製專屬網址。')}
+try{const p=obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));const linksStored=linkList([p]);$('opsNewParticipantName').value='';await dashboard(operationId);status(linksStored?'已新增參與者；私人網址已保存於這台裝置，請複製並發送給本人。':'已新增參與者，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored)}
 catch(e){status(e.message,true)}
 }
 async function revoke(id){
 if(!confirm('撤銷此參與者的專屬網址？撤銷後無法再讀取或提交。'))return;
-try{await rpc('revoke_travian_operation_participant',{p_participant_id:id});await dashboard(operationId);status('已撤銷專屬網址。')}catch(e){status(e.message,true)}
+try{await rpc('revoke_travian_operation_participant',{p_participant_id:id});forgetPrivateLink(id);await dashboard(operationId);status('已撤銷專屬網址。')}catch(e){status(e.message,true)}
 }
 async function deleteOperation(id,name,button){
 if(busy)return;
@@ -388,6 +457,7 @@ if(button)button.disabled=true;
 status('正在刪除整場作戰…');
 try{
 await rpc('delete_travian_operation',{p_operation_id:id});
+forgetPrivateLinksForOperation(id);
 if(operationId===id){
 operationId='';dashboardSnapshot=null;planningTasks=[];editingTaskId='';
 $('opsDashboardPanel').hidden=true;
@@ -402,7 +472,7 @@ finally{busy=false}
 async function initCommander(){
 if(!client){mode('gate');$('opsGateMessage').textContent='雲端服務尚未載入，請重新整理頁面。';return}
 try{const u=await user();if(!u){mode('gate');$('opsGateMessage').textContent='請先使用頁面上方「雲端同步」登入。參與者不需要登入，使用個人專屬網址即可。';return}
-mode('commander');await refreshOps()}catch(e){mode('gate');$('opsGateMessage').textContent=e.message}
+commanderUserId=u.id||'';mode('commander');await refreshOps()}catch(e){mode('gate');$('opsGateMessage').textContent=e.message}
 }
 $('opsCreateForm')?.addEventListener('submit',createOperation);
 $('opsAddParticipant')?.addEventListener('click',addParticipant);
@@ -422,7 +492,13 @@ card.dataset.tribeTroops=JSON.stringify(saved);card.dataset.currentTribe=next;
 });
 $('opsOperationsList')?.addEventListener('click',e=>{const remove=e.target.closest('[data-delete-operation]');if(remove){deleteOperation(remove.dataset.deleteOperation,remove.dataset.operationName,remove);return}const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
 $('opsGeneratedLinks')?.addEventListener('click',e=>{const b=e.target.closest('[data-copy-link]');if(b)copy(b.dataset.copyLink)});
-$('opsParticipantsTable')?.addEventListener('click',e=>{const b=e.target.closest('[data-revoke]');if(b)revoke(b.dataset.revoke)});
+$('opsParticipantsTable')?.addEventListener('click',e=>{
+ const copyButton=e.target.closest('[data-copy-participant-link]');
+ if(copyButton){copyParticipantLink(copyButton.dataset.copyParticipantLink);return}
+ const regenerate=e.target.closest('[data-regenerate-participant-link]');
+ if(regenerate){regenerateParticipantLink(regenerate.dataset.regenerateParticipantLink,regenerate.dataset.participantName,regenerate);return}
+ const b=e.target.closest('[data-revoke]');if(b)revoke(b.dataset.revoke);
+});
 $('opsTaskForm')?.addEventListener('submit',e=>{
 e.preventDefault();
 const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
