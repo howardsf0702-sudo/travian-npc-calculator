@@ -186,6 +186,8 @@ function checkVersion() {
     html.includes('document.documentElement.classList.add(\'alliance-participant-portal\')') &&
     operationsClient.includes("function setParticipantPortalShell(enabled)") &&
     operationsClient.includes("classList.toggle('alliance-participant-portal',!!enabled)") &&
+    operationsClient.includes("node.style.setProperty('display','none','important')") &&
+    operationsClient.includes("node.style.removeProperty('display')") &&
     !operationsClient.includes("function boot(){const t=token();if(t){activate();loadPortal(t)}else initCommander()}") &&
     read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .v494-feature-grid') &&
     read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body #ttCommandCenter') &&
