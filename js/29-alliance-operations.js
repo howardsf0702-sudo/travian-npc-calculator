@@ -553,6 +553,11 @@ saveAssignmentField(e);
 $('opsPublishPlanning')?.addEventListener('click',savePlanning);
 function setParticipantPortalShell(enabled){
  document.documentElement.classList.toggle('alliance-participant-portal',!!enabled);
+ const shellSelectors=['.v494-feature-grid','#ttCommandCenter','#v288-cloud-bar','.tool-tabs','.tool-tabs-hint','#v288-auth-modal','.tool-page:not(#allianceOpsPage)'];
+ shellSelectors.forEach(selector=>document.querySelectorAll(selector).forEach(node=>{
+  if(enabled)node.style.setProperty('display','none','important');
+  else node.style.removeProperty('display');
+ }));
 }
 function boot(){const t=token();setParticipantPortalShell(!!t);if(t){activate();loadPortal(t)}else initCommander()}
 window.addEventListener('hashchange',()=>{const t=token();setParticipantPortalShell(!!t);if(t){activate();loadPortal(t)}else initCommander()});
