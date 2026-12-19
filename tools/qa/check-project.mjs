@@ -168,6 +168,14 @@ function checkVersion() {
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage > .card,') &&
     warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));') &&
     warmCanvasCss.includes('box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
+  const operationsPunchIsolation =
+    responsiveSurfaceCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(.ops-panel):not(#allianceOpsPage *)') &&
+    responsiveSurfaceCss.includes('[class*="section"]:not(#allianceOpsPage *)') &&
+    responsiveSurfaceCss.includes('input:not(#allianceOpsPage *)') &&
+    responsiveSurfaceCss.includes('textarea:not(#allianceOpsPage *)') &&
+    responsiveSurfaceCss.includes('.tool-page:not(#allianceOpsPage) textarea');
+  if (operationsPunchIsolation) pass('V597 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
+  else fail('V597 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
   const attackTimerWarmShell = responsiveSurfaceCss.includes('html body:not(.light-mode) #attackTimerPage,') &&
     responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage),') &&
     responsiveSurfaceCss.includes('background:transparent!important;color:var(--dw-text)!important;');
