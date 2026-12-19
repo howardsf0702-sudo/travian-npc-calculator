@@ -1,4 +1,4 @@
-/* V606 — view and register original participant private links. */
+/* V607 — isolate participant links in a focused private reporting shell. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -551,7 +551,10 @@ return;
 saveAssignmentField(e);
 });
 $('opsPublishPlanning')?.addEventListener('click',savePlanning);
-function boot(){const t=token();if(t){activate();loadPortal(t)}else initCommander()}
-window.addEventListener('hashchange',()=>{const t=token();if(t){activate();loadPortal(t)}else initCommander()});
+function setParticipantPortalShell(enabled){
+ document.documentElement.classList.toggle('alliance-participant-portal',!!enabled);
+}
+function boot(){const t=token();setParticipantPortalShell(!!t);if(t){activate();loadPortal(t)}else initCommander()}
+window.addEventListener('hashchange',()=>{const t=token();setParticipantPortalShell(!!t);if(t){activate();loadPortal(t)}else initCommander()});
 boot();
 })();
