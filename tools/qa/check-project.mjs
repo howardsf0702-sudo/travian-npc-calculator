@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 590) fail(`Expected version.json version 590, found ${version.version}`);
+  if (version.version !== 591) fail(`Expected version.json version 591, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '590.0.0') fail(`Expected package.json version 590.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V590');
+  if (packageMeta && packageMeta.version !== '591.0.0') fail(`Expected package.json version 591.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V591');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="590"') || !html.includes('V590')) fail('index.html version markers are not consistently set to V590');
+  if (!html.includes('content="591"') || !html.includes('V591')) fail('index.html version markers are not consistently set to V591');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -229,7 +229,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
   if (!html.includes('js/12-enemy-population-monitor.js?v=586-numeric-village-label-profile-parser') ||
-      !html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times"></script>')) {
+      !html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
   const responsiveCss = read('css/40-latest-feature-overrides.css');
@@ -244,7 +244,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
   if (!html.includes('js/27-training-village-import.js?v=570-unified-smart-paste') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=572-allocation-light-search')) {
+      !html.includes('js/28-training-queue-optimizer.js?v=591-germanic-scout-category')) {
     fail('Training importer and queue optimizer script cache-busters must match the unified importer and optimizer UI revisions');
   } else pass('Unified training importer and queue optimizer UI cache-busters match their current revisions');
   const trainingImporter = read('js/27-training-village-import.js');
@@ -267,17 +267,17 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
     pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
   } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
-  if (!html.includes('js/11-toolkit-core.js?v=571-standard-cavalry-times') ||
-      !html.includes('js/13-training-calculator.js?v=569-remove-import-bridge')) {
+  if (!html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data') ||
+      !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('Unified training core cache-buster matches V571; training calculator cache-buster matches V569');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V590</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V591</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V590 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V590 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V591 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V591 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -291,7 +291,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
   if (exactRenameGuard) pass('V578 only repairs an old player label when one existing group exactly matches the complete village-name/coordinate set');
   else fail('V578 player-name repair must require one exact, unique full village-set match');
-  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V590)');
+  if (!errors.some((e) => e.includes('version.json') || e.includes('index.html'))) pass('Version metadata, page title and brand badge agree (V591)');
 }
 
 function checkJavaScript() {
