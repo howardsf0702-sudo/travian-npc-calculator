@@ -2,7 +2,7 @@
   "name": "travian-toolkit",
   "private": true,
   "version": "596.0.0",
-  "description": "Travian Toolkit V596: Alliance Operations Punch color correction",
+  "description": "Travian Toolkit V596: Punch-themed Alliance Operations with compact tribe-based private reports",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
