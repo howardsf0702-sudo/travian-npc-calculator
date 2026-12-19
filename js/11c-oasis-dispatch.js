@@ -1,5 +1,5 @@
 /* Travian Toolkit V522 — Oasis Dispatch Operations
- * Responsibilities: coordinate parsing, Travian troop URL mapping, 90-minute duplicate warning, and dispatch page opening.
+ * Responsibilities: coordinate parsing, Travian troop URL mapping, 3-hour duplicate warning, and dispatch page opening.
  * Dependencies loaded earlier: oasis calculation engine and shared toolkit core.
  */
 
@@ -21,10 +21,10 @@ function troopUrlKey(tribe,key){
   return (map[tribe]||{})[key]||null;
 }
 
-// V518：90 分鐘綠洲防重複攻擊。
+// V600：3 小時綠洲防重複攻擊提醒。
 // 使用同網域 localStorage，兩個村莊／多個工具分頁共用同一份座標紀錄。
 const OASIS_DISPATCH_LOG_KEY = "travianOasisDispatchLogV1";
-const OASIS_DISPATCH_BLOCK_MS = 90 * 60 * 1000;
+const OASIS_DISPATCH_BLOCK_MS = 3 * 60 * 60 * 1000;
 
 function getRecentOasisDispatches(){
   const now=Date.now();
@@ -141,7 +141,7 @@ function openTravianSendPage(plan,candidatePlans=[]){
   const coord=parseOasisCoord();
   if(!coord){alert("請先輸入綠洲 X、Y 座標。");return;}
 
-  // 同座標在最近 90 分鐘內已開啟過派兵頁：只提醒，不鎖定。
+  // 同座標在最近 3 小時內已開啟過派兵頁：只提醒，不鎖定。
   const previous=findRecentOasisDispatch(coord);
   if(previous){
     const elapsed=Math.max(0,Date.now()-Number(previous.ts));
@@ -241,7 +241,7 @@ function openTravianSendPage(plan,candidatePlans=[]){
   try{sendTab=window.open(url,"_blank");}catch(error){sendTab=null;}
   if(!sendTab){
     if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
-    const message="瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有扣除兵力，也沒有寫入 90 分鐘紀錄。";
+    const message="瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有扣除兵力，也沒有寫入 3 小時紀錄。";
     if(inventory)inventory.setStatus(message);
     if(feedback){
       feedback.dataset.fallbackActive="";
