@@ -356,13 +356,14 @@ test('Commander can permanently delete a whole operation after one confirmation'
   await expect(page.locator('#opsStatus')).toContainText('已永久刪除');
 });
 
-test('Commander can recover a missing private link and keep it available after reload', async ({ page, context }) => {
+test('Commander can view the exact original private link and keep it available after reload without rotating it', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
     return route.abort('blockedbyclient');
   });
-  const recoveryToken = 'b'.repeat(64);
+  const originalToken = 'b'.repeat(64);
+  const originalUrl = 'http://127.0.0.1:4173/#alliance/' + originalToken;
   await page.addInitScript((token) => {
     const participant = {
       participant_id: 'participant-legacy-1',
@@ -402,22 +403,23 @@ test('Commander can recover a missing private link and keep it available after r
           participants: [participant],
           planning_payload: { tasks: [] }
         }, error: null };
-        if (name === 'rotate_travian_operation_participant_token') return { data: {
-          participant_id: participant.participant_id,
-          display_name: participant.display_name,
-          token
-        }, error: null };
+        if (name === 'verify_travian_operation_participant_token') {
+          return args.p_participant_id === participant.participant_id && args.p_token === token
+            ? { data: { verified: true, participant_id: participant.participant_id, display_name: participant.display_name }, error: null }
+            : { data: null, error: { message: 'ORIGINAL_LINK_DOES_NOT_MATCH_PARTICIPANT' } };
+        }
         return { data: null, error: null };
       }
     };
     window.__privateLinkRecoveryCalls = calls;
     window.supabase = { createClient: () => fakeClient };
-  }, recoveryToken);
+  }, originalToken);
 
   const dialogs = [];
   page.on('dialog', async dialog => {
-    dialogs.push(dialog.message());
-    await dialog.accept();
+    dialogs.push({ type: dialog.type(), message: dialog.message() });
+    if (dialog.type() === 'prompt') await dialog.accept(originalUrl);
+    else await dialog.accept();
   });
 
   await page.goto('', { waitUntil: 'domcontentloaded' });
@@ -425,15 +427,27 @@ test('Commander can recover a missing private link and keep it available after r
   await page.locator('[data-open-operation="operation-links-1"]').click();
 
   const memberRow = page.locator('#opsParticipantsTable tr').filter({ hasText: '阿勇' });
-  const regenerate = memberRow.locator('[data-regenerate-participant-link="participant-legacy-1"]');
-  await expect(regenerate).toBeVisible();
-  await regenerate.click();
+  await expect(memberRow.locator('[data-register-original-link="participant-legacy-1"]')).toBeVisible();
+  await expect(memberRow.locator('[data-regenerate-participant-link]')).toHaveCount(0);
+  await memberRow.locator('[data-register-original-link="participant-legacy-1"]').click();
 
-  await expect(memberRow.locator('[data-copy-participant-link="participant-legacy-1"]')).toBeVisible();
-  await expect(page.locator('#opsGeneratedLinksWrap')).toBeVisible();
-  await expect(page.locator('#opsGeneratedLinks')).toContainText(recoveryToken);
+  await expect(memberRow.locator('[data-view-participant-link="participant-legacy-1"]')).toBeVisible();
+  const verifyCall = await page.evaluate(() => window.__privateLinkRecoveryCalls.find(call =>
+    call.name === 'verify_travian_operation_participant_token'
+  ));
+  expect(verifyCall.args).toEqual({
+    p_participant_id: 'participant-legacy-1',
+    p_token: originalToken
+  });
   expect(dialogs).toHaveLength(1);
-  expect(dialogs[0]).toContain('原本的私人網址會立即失效');
+  expect(dialogs[0].type).toBe('prompt');
+  expect(dialogs[0].message).toContain('不會產生新網址');
+
+  await memberRow.locator('[data-view-participant-link="participant-legacy-1"]').click();
+  const visibleOriginalUrl = memberRow.locator('[data-private-link-detail]');
+  await expect(visibleOriginalUrl).toBeVisible();
+  await expect(visibleOriginalUrl).toContainText(originalUrl);
+  await expect(visibleOriginalUrl.locator('[data-copy-original-link="participant-legacy-1"]')).toBeVisible();
 
   const stored = await page.evaluate(() => {
     const key = Object.keys(localStorage).find(k => k.startsWith('ttAllianceOpsPrivateLinks:'));
@@ -441,16 +455,22 @@ test('Commander can recover a missing private link and keep it available after r
   });
   expect(stored['participant-legacy-1']).toMatchObject({
     operation_id: 'operation-links-1',
-    token: recoveryToken
+    token: originalToken,
+    url: originalUrl
   });
+
+  const rotationCalls = await page.evaluate(() => window.__privateLinkRecoveryCalls.filter(call =>
+    call.name.includes('rotate_travian_operation_participant_token')
+  ));
+  expect(rotationCalls).toHaveLength(0);
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
   await page.locator('[data-open-operation="operation-links-1"]').click();
   const restoredRow = page.locator('#opsParticipantsTable tr').filter({ hasText: '阿勇' });
-  await expect(restoredRow.locator('[data-copy-participant-link="participant-legacy-1"]')).toBeVisible();
-  await expect(restoredRow.locator('[data-regenerate-participant-link]')).toHaveCount(0);
-  await expect(page.locator('#opsGeneratedLinksWrap')).toBeVisible();
-  await expect(page.locator('#opsGeneratedLinks')).toContainText(recoveryToken);
+  await expect(restoredRow.locator('[data-view-participant-link="participant-legacy-1"]')).toBeVisible();
+  await expect(restoredRow.locator('[data-register-original-link]')).toHaveCount(0);
+  await restoredRow.locator('[data-view-participant-link="participant-legacy-1"]').click();
+  await expect(restoredRow.locator('[data-private-link-detail]')).toContainText(originalUrl);
 });
 
