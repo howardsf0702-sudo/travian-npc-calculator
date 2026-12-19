@@ -162,7 +162,7 @@ const p=(data?.participants||[]).find(x=>x.participant_id===participantId);
 return p?reportVillages(p).find(v=>v.coord===coord):null;
 }
 function sourceOptions(data){
-return (data?.participants||[]).filter(p=>!p.revoked).flatMap(p=>reportVillages(p).filter(v=>coordOf(v.coord)).map(v=>'<option value="'+esc(p.participant_id+'::'+v.coord)+'">'+esc(p.display_name+' · '+v.coord+' · '+(TRIBE_UNITS[v.tribe]?.label||TRIBE_UNITS[v.tribe]?.label||'來源村莊'))+'</option>')).join('');
+return (data?.participants||[]).filter(p=>!p.revoked).flatMap(p=>reportVillages(p).filter(v=>coordOf(v.coord)).map(v=>'<option value="'+esc(p.participant_id+'::'+v.coord)+'">'+esc(p.display_name+' · '+v.coord+' · '+(TRIBE_UNITS[v.tribe]?.label||'來源村莊'))+'</option>')).join('');
 }
 function defaultSlowestUnit(v){
 const choices=[];
@@ -176,8 +176,11 @@ const op=dashboardSnapshot?.operation||{};
 const source=sourceVillageFor(assignment.participantId,assignment.sourceCoord);
 const src=coordOf(assignment.sourceCoord),dst=coordOf(task.targetCoord),unit=UNIT_SPEEDS[assignment.slowestUnitKey];
 if(!source||!src||!dst||!unit)return {error:'來源或目標資料不完整'};
+if(unit.tribe!=='siege'&&unit.tribe!==source.tribe)return {error:'所選兵種與來源村莊種族不符'};
 if(source.artifactBoots==='unspecified')return {error:'盟友尚未確認神器靴種類'};
 const mapSize=Number(op.map_size)||401;
+const coordinateLimit=(mapSize-1)/2;
+if(Math.abs(src.x)>coordinateLimit||Math.abs(src.y)>coordinateLimit||Math.abs(dst.x)>coordinateLimit||Math.abs(dst.y)>coordinateLimit)return {error:'座標超出目前地圖範圍'};
 const dx0=Math.abs(src.x-dst.x),dy0=Math.abs(src.y-dst.y);
 const dx=Math.min(dx0,Math.max(0,mapSize-dx0)),dy=Math.min(dy0,Math.max(0,mapSize-dy0));
 const distance=Math.hypot(dx,dy);
