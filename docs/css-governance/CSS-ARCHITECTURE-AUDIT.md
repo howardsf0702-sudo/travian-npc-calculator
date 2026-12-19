@@ -88,5 +88,5 @@ CSS 量級（目前 UTF-8 原始內容 byte 數）：00 123,528；10 52,854；20
 - 範圍：`css/30-responsive-and-surface-overrides.css`；擴充 PostCSS audit，列出同一 selector／at-rule context 的後續遮蔽宣告候選，不把不同值或不同 media context 當成可刪項目。
 - 移除 35 個可證明後段仍以相同 selector、相同 at-rule context、相同 property/value 覆蓋的宣告；其中 2 個為 `!important`、7 個為 HEX literal。保留後段贏得 cascade 的宣告、其餘不同值的歷史樣式，以及所有斷點差異。
 - Punch UI 新增隱藏訓練智慧貼上預覽的原始村莊摘要、資源卡、六欄訓練倒數、全部村莊表格與附註；不移除解析資料或狀態，並保留村莊選擇器與五條生產線實際計算建議。
-- V592 預估 CSS QA：`!important` AST 6,617（V590 6,618，移除 2 個、隱藏規則新增 1 個）；散落 HEX 2,782（V590 2,789，減少 7 個）；中央 token HEX 維持 369。最終以 CI 為準。
+- V592 預估 CSS QA：`!important` AST 6,616（V590 6,618，減少 2 個）；散落 HEX 2,782（V590 2,789，減少 7 個）；中央 token HEX 維持 369。隱藏規則沿用既有 Punch selector specificity 與來源順序，不新增 `!important`。最終以 CI 為準。
 - 不更動 Punch 色票、既有 breakpoint、selector specificity 或資料計算；QA 與 Playwright 覆蓋隱藏區域與保留的排程功能。
