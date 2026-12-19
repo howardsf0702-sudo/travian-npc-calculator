@@ -418,7 +418,19 @@ const removeTask=e.target.closest('[data-remove-task]');if(removeTask){if(!confi
 const add=e.target.closest('[data-add-assignment]');if(add){addTaskAssignment(add.dataset.addAssignment,card);return}
 const remove=e.target.closest('[data-remove-assignment]');if(remove){const t=planningTasks.find(x=>x.id===remove.dataset.taskId);if(t)t.assignments=(t.assignments||[]).filter(a=>a.id!==remove.dataset.removeAssignment);renderPlanner()}
 });
-$('opsTaskList')?.addEventListener('change',saveAssignmentField);
+$('opsTaskList')?.addEventListener('change',e=>{
+const sourceSelect=e.target.closest('[data-add-source]');
+if(sourceSelect){
+const raw=sourceSelect.value,split=raw.indexOf('::');
+if(split>0){
+const village=sourceVillageFor(raw.slice(0,split),raw.slice(split+2));
+const card=sourceSelect.closest('[data-task-card]'),unitSelect=card?.querySelector('[data-add-unit]');
+if(village&&unitSelect){unitSelect.innerHTML=unitOptions(village.tribe,defaultSlowestUnit(village));}
+}
+return;
+}
+saveAssignmentField(e);
+});
 $('opsPublishPlanning')?.addEventListener('click',savePlanning);
 function boot(){const t=token();if(t){activate();loadPortal(t)}else initCommander()}
 window.addEventListener('hashchange',()=>{const t=token();if(t){activate();loadPortal(t)}else initCommander()});
