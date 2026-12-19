@@ -241,6 +241,23 @@ test('Commander can assign village roles to waves and publish private estimated 
   await expect(page.locator('#opsTasksList')).toContainText('QA Player · -20|35');
   await expect(page.locator('#opsTasksList')).toContainText('衝撞車');
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  const assignmentLayout = await page.locator('.ops-assignment-row').first().evaluate(row => {
+    const main = row.querySelector('.ops-assignment-main');
+    const remove = row.querySelector('[data-remove-assignment]');
+    return {
+      rowWidth: row.getBoundingClientRect().width,
+      mainWidth: main.getBoundingClientRect().width,
+      removeWidth: remove.getBoundingClientRect().width,
+      alignItems: getComputedStyle(row).alignItems,
+      flexDirection: getComputedStyle(row).flexDirection
+    };
+  });
+  expect(assignmentLayout.alignItems).toBe('stretch');
+  expect(assignmentLayout.flexDirection).toBe('column');
+  expect(assignmentLayout.mainWidth).toBeGreaterThan(assignmentLayout.rowWidth * 0.85);
+  expect(assignmentLayout.removeWidth).toBeLessThan(140);
+
   await page.locator('#opsPublishPlanning').click();
   await page.waitForTimeout(250);
   const saveDiagnostics = await page.evaluate(() => ({

@@ -5561,6 +5561,11 @@ html body #allianceOpsPage .ops-assignment-row {
 }
 html body #allianceOpsPage .ops-assignment-main { display:grid; flex:1; min-width:0; gap:6px; }
 html body #allianceOpsPage .ops-assignment-main > b { color:var(--tt-theme-page-text); }
+html body #allianceOpsPage .ops-assignment-row > button {
+  width:auto;
+  min-width:68px;
+  flex:0 0 auto;
+}
 html body #allianceOpsPage .ops-assignment-controls,
 html body #allianceOpsPage .ops-add-assignment {
   display:grid;
@@ -5593,10 +5598,20 @@ html body #allianceOpsPage .ops-planner-footer {
   padding-top:10px;
   border-top:1px solid var(--tt-theme-page-line);
 }
+/* V602 — keep mobile assignment details full-width; the global button rule defaults to 100%. */
 @media(max-width:700px) {
   html body #allianceOpsPage .ops-add-assignment { grid-template-columns:1fr 1fr; }
   html body #allianceOpsPage .ops-task-card-head { flex-direction:column; }
-  html body #allianceOpsPage .ops-assignment-row { flex-direction:column; }
-  html body #allianceOpsPage .ops-assignment-row > button { width:100%; }
+  html body #allianceOpsPage .ops-assignment-row {
+    flex-direction:column;
+    align-items:stretch;
+  }
+  html body #allianceOpsPage .ops-assignment-main { width:100%; }
+  html body #allianceOpsPage .ops-assignment-row > button {
+    width:auto;
+    min-width:68px;
+    align-self:flex-end;
+    margin-top:0;
+  }
   html body #allianceOpsPage .ops-planner-footer > button { width:100%; }
 }
