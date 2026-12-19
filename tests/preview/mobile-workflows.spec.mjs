@@ -50,6 +50,18 @@ test('mobile village import pairs multiple villages and calculates a manual troo
   await expect(page.locator('#trainStockIron')).toHaveValue('140000');
   await expect(page.locator('#trainStockCrop')).toHaveValue('160000');
   await expect(page.locator('#trainDataVillageStatus')).toContainText('已選擇 InP Dominion');
+  for (const selector of [
+    '.train-village-import-meta',
+    '.train-village-import-stock-grid',
+    '.train-village-import-queue-head',
+    '.train-village-import-queue-grid',
+    '.train-village-import-all',
+    '.train-village-import-footnote'
+  ]) {
+    await expect(page.locator('#trainVillageImportPreview ' + selector)).toBeHidden();
+  }
+  await expect(page.locator('#trainDataVillagePicker')).toBeVisible();
+
 
   await page.locator('#npcSelectAll').click();
   for (const id of ['greatBarracks', 'greatStable', 'barracks', 'stable', 'workshop']) {
@@ -59,6 +71,7 @@ test('mobile village import pairs multiple villages and calculates a manual troo
     await page.locator('#' + id).fill('100000');
   }
   await page.locator('#trainStockCalculate').click();
+  await expect(page.locator('#trainQueueOptimizer')).toBeVisible();
   await expect(page.locator('#trainStockCalculateStatus')).toContainText('共建議訓練');
   await expect(page.locator('#trainQueueOptimizerContent .train-queue-optimizer-table tbody tr')).toHaveCount(5);
   for (const id of ['trainStockWood', 'trainStockClay', 'trainStockIron', 'trainStockCrop']) {
