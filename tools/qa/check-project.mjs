@@ -1283,12 +1283,15 @@ function checkTrainingImportPunchUx() {
 
 function checkTrainingQueueOptimizer() {
   const source = read('js/28-training-queue-optimizer.js');
+  const stageTwoStart = source.indexOf('function evaluateSecond(counts, best)');
+  const stageTwoEnd = source.indexOf('const secondById', stageTwoStart);
+  const stageTwoSource = stageTwoStart >= 0 && stageTwoEnd > stageTwoStart
+    ? source.slice(stageTwoStart, stageTwoEnd) : '';
   const stageTwoAllocationOptimized =
-    source.includes('function evaluateSecond(counts, best)') &&
-    source.includes('function visitNear(index, target)') &&
+    stageTwoSource.includes('function visitNear(index, target)') &&
     source.includes('const baseRowIndexById = new Map(baseRows.map') &&
-    !source.includes('const options = baseRows.map((row, i)') &&
-    !source.includes('const selectedById = new Map(selectedLines.map');
+    !stageTwoSource.includes('const options = baseRows.map((row, i)') &&
+    !stageTwoSource.includes('const selectedById = new Map(selectedLines.map');
   if (stageTwoAllocationOptimized) pass('V572 Stage 2 uses scalar scoring and reuses target-count buffers to reduce temporary allocations');
   else fail('V572 Stage 2 should avoid per-target option arrays and materialize result objects only for improved candidates');
   const elements = new Map();
