@@ -5662,3 +5662,24 @@ html body #allianceOpsPage .ops-participant-access > small {
   overflow-wrap:anywhere;
 }
 
+/* V606 — show the exact original participant URL without replacing its token. */
+html body #allianceOpsPage .ops-participant-link-detail:not([hidden]) {
+  display:grid;
+  gap:6px;
+  padding:8px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:8px;
+  background:var(--tt-theme-page-inset);
+}
+html body #allianceOpsPage .ops-participant-link-detail code {
+  display:block;
+  color:var(--tt-theme-page-text);
+  font-size:10px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  user-select:text;
+}
+html body #allianceOpsPage .ops-participant-link-detail > button {
+  width:100%;
+}
