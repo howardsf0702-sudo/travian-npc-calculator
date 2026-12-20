@@ -5949,9 +5949,10 @@ html body #allianceOpsPage #opsPlanArrival {
   width:100%;
   box-sizing:border-box;
 }
+/* V613 — the alliance workflow has four visible stages, beginning with shared targets and arrival time. */
 html body #allianceOpsPage .ops-workflow-steps {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:8px;
   margin:3px 0 14px;
 }

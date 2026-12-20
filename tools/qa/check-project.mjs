@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 612) fail(`Expected version.json version 612, found ${version.version}`);
+  if (version.version !== 613) fail(`Expected version.json version 613, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '612.0.0') fail(`Expected package.json version 612.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V612');
+  if (packageMeta && packageMeta.version !== '613.0.0') fail(`Expected package.json version 613.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V613');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="612"') || !html.includes('V612')) fail('index.html version markers are not consistently set to V612');
+  if (!html.includes('content="613"') || !html.includes('V613')) fail('index.html version markers are not consistently set to V613');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=611-staged-ally-invite-report-calculate-publish') &&
+    html.includes('js/29-alliance-operations.js?v=613-alliance-target-first-step') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -233,7 +233,7 @@ function checkVersion() {
   const sharedTargetPlanner =
     attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
     html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser') &&
-    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=611-staged-ally-invite-report-calculate-publish') &&
+    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=613-alliance-target-first-step') &&
     operationsClient.includes('window.__ttParseAttackTargets') &&
     operationsClient.includes('function parseSharedTargets(raw)') &&
     operationsClient.includes('function normalisePlanningPayload(payload)') &&
@@ -249,6 +249,11 @@ function checkVersion() {
     operationsClient.includes("hourCycle:'h23'") &&
     operationsClient.includes("new Intl.DateTimeFormat('en-GB'") &&
     operationsClient.includes('function formatServerDateTime(iso,timezone)') &&
+    html.indexOf('id="opsTargetStep"') >= 0 &&
+    html.indexOf('id="opsTargetStep"') < html.indexOf('id="opsInviteStep"') &&
+    html.indexOf('id="opsTargetStep"') < html.indexOf('id="opsReportsStep"') &&
+    html.indexOf('id="opsTargetStep"') < html.indexOf('id="opsPlannerPanel"') &&
+    html.includes('data-ops-jump="opsTargetStep"') &&
     html.includes('id="opsTargetPaste"') &&
     html.includes('id="opsParseTargets"') &&
     html.includes('id="opsSharedTargetsList"') &&
@@ -277,8 +282,8 @@ function checkVersion() {
     operationsClient.includes("importedLegacy:oldTasks.length>0") &&
     operationsClient.includes("legacyPlanningImported=migrated.importedLegacy") &&
     html.includes('id="opsPlanLegacyNotice"');
-  if (sharedTargetPlanner) pass('V610 reuses the personal raid target parser, publishes one shared ordered target list, adds each ally source once, calculates all server-time sends and applies a 1-second wall-break lead with legacy-plan migration');
-  else fail('V610 must share the attack target parser and target order, add each ally once for all targets, use 24-hour server time, apply the one-second wall-break lead and migrate V1 planning data');
+  if (sharedTargetPlanner) pass('V613 places the shared target order and arrival-time controls in workflow step 01 before ally invites, reports and source assignment; server-time scheduling and wall-break offset remain intact');
+  else fail('V613 must place target order and arrival time in step 01 before ally invites, reports and source assignment while preserving shared-target scheduling');
   const operationsStagedWorkflow =
     html.includes('id="opsSetupPanel"') &&
     html.includes('id="opsNewParticipantNames"') &&
@@ -304,12 +309,13 @@ function checkVersion() {
     operationsClient.includes("addEventListener('click',calculatePlanning)") &&
     read('css/60-punch-theme-system.css').includes('.ops-main-heading') &&
     read('css/60-punch-theme-system.css').includes('.ops-workflow-steps') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(4,minmax(0,1fr));') &&
     read('css/60-punch-theme-system.css').includes('.ops-publish-actions') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('creates the operation first, then bulk-invites allies with one private link per name') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsCalculatePlan').click()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(createdArgs.p_participants).toEqual([])");
-  if (operationsStagedWorkflow) pass('V611 follows Raid Planner styling and enforces the staged flow: create operation, invite allies, collect reports, add reported sources, calculate, then publish');
-  else fail('V611 must separate operation creation and ally invitations, gate source selection on a valid report, and require calculation before publishing');
+  if (operationsStagedWorkflow) pass('V613 preserves the staged flow: create operation basics, set targets and arrival time, invite allies, collect reports, add reported sources, calculate, then publish');
+  else fail('V613 must put shared targets and arrival time first, keep source selection gated on valid reports, and require calculation before publishing');
   const operationsDeleteStyle = (read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '').split('/* V605 —')[0] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
@@ -334,7 +340,7 @@ function checkVersion() {
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=611-raid-style-alliance-workflow') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=613-alliance-target-first-step') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
@@ -428,10 +434,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=611-raid-style-alliance-workflow') ||
+  if (!html.includes('60-punch-theme-system.css?v=613-alliance-target-first-step') ||
       !html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=611-raid-style-alliance-workflow')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=613-alliance-target-first-step')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -483,7 +489,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
-    html.includes('60-punch-theme-system.css?v=611-raid-style-alliance-workflow');
+    html.includes('60-punch-theme-system.css?v=613-alliance-target-first-step');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -539,7 +545,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V612</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V613</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
@@ -1939,7 +1945,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=611-raid-style-alliance-workflow') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=613-alliance-target-first-step') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
