@@ -68,7 +68,7 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
     'data/oasis-battle-reports-v287.js', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 635) fail(`Expected version.json version 633, found ${version.version}`);
+  if (version.version !== 636) fail(`Expected version.json version 633, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '635.0.0') fail(`Expected package.json version 635.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V635');
+  if (packageMeta && packageMeta.version !== '636.0.0') fail(`Expected package.json version 636.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V636');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="635"') || !html.includes('V635')) fail('index.html version markers are not consistently set to V635');
+  if (!html.includes('content="636"') || !html.includes('V636')) fail('index.html version markers are not consistently set to V636');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,13 +102,18 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=635-crisp-plan-and-participant-report-text') &&
+    html.includes('js/29-alliance-operations.js?v=636-report-edit-approval') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
     "rpc('create_travian_operation'",
     "rpc('get_travian_operation_participant'",
     "rpc('submit_travian_operation_participant_report'",
+    "rpc('request_travian_operation_participant_report_edit'",
+    "rpc('review_travian_operation_participant_report_edit'",
+    'function setParticipantReportAccess',
+    'function requestParticipantReportEdit',
+    'function reviewParticipantReportEdit',
     "rpc('get_travian_operation_dashboard'",
     'location.hash',
     'function renderPlan',
@@ -206,6 +211,34 @@ function checkVersion() {
     participantLinkMigration.includes('grant execute on function public.verify_travian_operation_participant_token(uuid,text) to authenticated');
   if (operationsOriginalPrivateLinks) pass('V606 commanders can view the exact original participant URLs; legacy URLs can be registered after owner-only hash verification without token rotation');
   else fail('V606 must display stored original participant URLs and verify pasted legacy links without rotating or invalidating the original token');
+  const reportEditApprovalSql = read('supabase/migrations/202612200005_travian_operation_report_edit_approval.sql');
+  const reportEditSubmitBody = (reportEditApprovalSql.split('create or replace function public.submit_travian_operation_participant_report')[1] || '').split('$;')[0] || '';
+  const reportEditApprovalGuard =
+    reportEditApprovalSql.includes('add column if not exists report_edit_status') &&
+    reportEditApprovalSql.includes('request_travian_operation_participant_report_edit') &&
+    reportEditApprovalSql.includes('review_travian_operation_participant_report_edit') &&
+    reportEditApprovalSql.includes('owner_user_id=v_user') &&
+    reportEditApprovalSql.includes('for update of p') &&
+    reportEditSubmitBody.includes("v_part.report_edit_status<>'approved'") &&
+    reportEditSubmitBody.includes('REPORT_EDIT_APPROVAL_REQUIRED') &&
+    reportEditSubmitBody.includes("report_edit_status='none'") &&
+    reportEditApprovalSql.includes('grant execute on function public.review_travian_operation_participant_report_edit(uuid,boolean) to authenticated') &&
+    reportEditApprovalSql.includes('grant execute on function public.request_travian_operation_participant_report_edit(text) to anon,authenticated');
+  const reportEditApprovalClient =
+    operationsClient.includes('function setParticipantReportAccess') &&
+    operationsClient.includes("rpc('request_travian_operation_participant_report_edit'") &&
+    operationsClient.includes("rpc('review_travian_operation_participant_report_edit'") &&
+    operationsClient.includes('data-review-report-edit="approve"') &&
+    operationsClient.includes('data-review-report-edit="reject"') &&
+    html.includes('id="opsParticipantReportNotice"') &&
+    html.includes('id="opsRequestReportEdit"');
+  const reportEditApprovalRegression =
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsSubmitReport')).toBeDisabled()") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('REPORT_EDIT_APPROVAL_REQUIRED') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('Commander can approve or reject a pending participant report edit request') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('An approved participant report edit is consumed by one resubmission and then locks again');
+  if (reportEditApprovalGuard && reportEditApprovalClient && reportEditApprovalRegression) pass('V636 participant reports lock server-side after first submit; only the operation owner can approve one edit, which is consumed on resubmission');
+  else fail('V636 must enforce one-time commander approval for participant report edits in Supabase RPCs and the participant/commander UI');
   const operationsParticipantPortalShell =
     html.includes('</div>\n\n  <section class="card ops-participant-card" id="opsParticipantPanel" hidden>') &&
     html.includes('id="opsParticipantPanel" hidden') &&
@@ -259,8 +292,8 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap:not([hidden])') &&
     read('js/29-alliance-operations.js').includes('function revealGeneratedLinksOnMobile') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('mobileLinkLayout.rows.every');
-  if (operationsSendEntry) pass('V635 keeps REAL WAVE high-contrast, improves participant-plan text rendering, and removes redundant Send helper copy');
-  else fail('V635 requires clear participant-plan text, compact Send controls, and the existing real/fake visual distinction');
+  if (operationsSendEntry) pass('V636 keeps REAL WAVE high-contrast, improves participant-plan text rendering, and removes redundant Send helper copy');
+  else fail('V636 requires clear participant-plan text, compact Send controls, and the existing real/fake visual distinction');
   if (operationsParticipantPortalShell && participantPortalRegression) pass('V607 participant private URLs open a focused reporting shell with the Toolkit hub, cloud sync, navigation and unrelated tools hidden');
   else fail('V607 participant URLs must hide the Toolkit hub, cloud sync and unrelated tools before the page is shown, with browser regression coverage');
   const participantSingleVillageEnglish =
@@ -278,6 +311,8 @@ function checkVersion() {
     operationsClient.includes('Siege Engine Counts') &&
     operationsClient.includes('Please select') &&
     html.includes('Submit Report') &&
+    html.includes('id="opsParticipantReportNotice"') &&
+    html.includes('id="opsRequestReportEdit"') &&
     operationsClient.includes('The commander has not published your personal operation plan yet.') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsAddVillage')).toHaveCount(0)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('html')).toHaveAttribute('lang','en')") &&
@@ -342,8 +377,8 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(reportsAfterSync.find(p => p.id === 'ally-pending').tasks.map(t => t.taskId)).toEqual(['previous-task'])") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsPublishExportedPlan').click()") &&
     read('docs/ops/SUPABASE-ALLIANCE-OPERATIONS-SETUP.md').includes('每位完成有效回報的盟友都會自動收到整份共同目標清單');
-  if (operationsAttackPlanExport) pass('V635 assigns every exported target to each fully reported ally, uses each ally actual slowest unit and village data to recalculate send times, and confirms all personal plans in one action');
-  else fail('V635 must automatically give every exported target to each eligible ally, recalculate send times from their actual village reports, preserve existing reports, and publish all personal plans with one action');
+  if (operationsAttackPlanExport) pass('V636 assigns every exported target to each fully reported ally, uses each ally actual slowest unit and village data to recalculate send times, and confirms all personal plans in one action');
+  else fail('V636 must automatically give every exported target to each eligible ally, recalculate send times from their actual village reports, preserve existing reports, and publish all personal plans with one action');
   const operationsDeleteStyle = (read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '').split('/* V605 —')[0] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
@@ -357,9 +392,9 @@ function checkVersion() {
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
   if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && operationsAttackPlanExport && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
-    pass('V635 automatic all-target ally assignments, individual send-time recalculation and private plan readability are guarded');
+    pass('V636 automatic all-target ally assignments, individual send-time recalculation and private plan readability are guarded');
   } else {
-    fail('V635 requires a compact in-card Send action, readable real/fake labels, and visible mobile ally private links');
+    fail('V636 requires a compact in-card Send action, readable real/fake labels, and visible mobile ally private links');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
@@ -497,8 +532,8 @@ function checkVersion() {
     (attackTimer.match(/clearManualTargetPaste\(\);/g)||[]).length >= 2;
   const attackDeleteStyle = read('css/60-punch-theme-system.css').includes('#atkResult .attack-delete-row-btn') &&
     !cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V567 — compact row-level removal control')).includes('!important');
-  if (personalAttackSendEntry) pass('V635 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
-  else fail('V635 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
+  if (personalAttackSendEntry) pass('V636 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
+  else fail('V636 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
   if (!html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit')) {
@@ -584,7 +619,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V635</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V636</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
