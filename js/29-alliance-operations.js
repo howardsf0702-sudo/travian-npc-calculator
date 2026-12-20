@@ -539,7 +539,7 @@ await dashboard(operationId);
 $('opsPublishPlanning').disabled=true;
 $('opsPlanningStatus').textContent='已發布最新計畫。盟友打開或重新整理自己的專屬連結，即可查看最新出兵順序與時間。';
 status('已更新 '+planningAssignments.length+' 個盟友來源村的個人作戰計畫；盟友重新整理專屬連結即可執行。');
-}catch(e){status(e.message,true)}finally{busy=false;$('opsPublishPlanning').disabled=false}
+}catch(e){status(e.message,true)}finally{busy=false;$('opsPublishPlanning').disabled=!planningCalculated}
 }
 function renderDashboard(data){
 dashboardSnapshot=data||{};
