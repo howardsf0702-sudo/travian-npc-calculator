@@ -213,7 +213,7 @@ test('Private member portal shows one English village report form and submits tr
 });
 
 
-test('Private operation plan shows dated send and arrival times, live countdown, source village and a prefilled game send button', async ({ page, context }) => {
+test('Private operation plan shows dated send and arrival times, live countdown, source village and a normal-attack game send button', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -311,7 +311,9 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(sendUrl.searchParams.get('tt')).toBe('2');
   expect(sendUrl.searchParams.get('x')).toBe('11');
   expect(sendUrl.searchParams.get('y')).toBe('24');
-  expect(sendUrl.searchParams.get('eventType')).toBe('4');
+  expect(sendUrl.searchParams.get('eventType')).toBe('3');
+  expect(sendUrl.searchParams.get('c')).toBe('3');
+  expect(sendUrl.searchParams.get('gid')).toBe('16');
   expect(sendUrl.searchParams.has('troop[t1]')).toBe(false);
 
   await page.clock.fastForward(125_000);
