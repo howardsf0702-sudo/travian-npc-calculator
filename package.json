@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "616.0.0",
-  "description": "Travian Toolkit V616: classify each enemy target as a real wave or fake attack",
+  "version": "617.0.0",
+  "description": "Travian Toolkit V617: participant operation plan with dated send, live countdown and prefilled game target",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
