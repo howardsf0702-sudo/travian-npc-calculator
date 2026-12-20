@@ -27,8 +27,10 @@ test('Alliance Operations is a separate page and does not alter the personal att
   await expect(page.locator('#opsCreateForm')).toBeAttached();
   await expect(page.locator('#opsSetupPanel')).toHaveClass(/card/);
   await expect(page.locator('#opsNewParticipantNames')).toBeAttached();
-  await expect(page.locator('#opsOperationName')).toBeVisible();
-  await expect(page.locator('#opsServerTimezone')).toBeVisible();
+  await expect(page.locator('#opsOperationName')).toBeAttached();
+  await expect(page.locator('#opsServerTimezone')).toBeAttached();
+  await expect(page.locator('#opsGate')).toBeVisible();
+  await expect(page.locator('#opsCommanderPanel')).toBeHidden();
   await expect(page.locator('#opsParticipantNames')).toHaveCount(0);
   await expect(page.locator('#opsAddParticipants')).toBeAttached();
   await expect(page.locator('#opsCalculatePlan')).toBeAttached();
