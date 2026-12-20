@@ -459,7 +459,9 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await expect(page.locator('#opsPlanAssignments')).toContainText('Main Attacker');
   await expect(page.locator('#opsPlanAssignments')).toContainText('1 second before main attack');
   await expect(page.locator('#opsPlanAssignments [data-plan-assignment-field="attackType"]')).toHaveCount(0);
-  await expect(page.locator('#opsPlanAttackType')).toHaveValue('假攻');
+  await expect(page.locator('#opsPlanAttackType')).toHaveCount(0);
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toContainText('假攻');
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toContainText('真波');
 
   const breakerRow = page.locator('[data-plan-assignment]').filter({ hasText: 'Wall Breaker' }).locator('tbody tr').first();
   const mainRow = page.locator('[data-plan-assignment]').filter({ hasText: 'Main Attacker' }).locator('tbody tr').first();
