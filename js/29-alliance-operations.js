@@ -678,12 +678,15 @@ async function initCommander(){
  }
 }
 $('opsCreateForm')?.addEventListener('submit',createOperation);
-$('opsAddParticipant')?.addEventListener('click',addParticipant);
+$('opsAddParticipants')?.addEventListener('click',addParticipants);
+$('opsCalculatePlan')?.addEventListener('click',calculatePlanning);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
 $('opsRefreshOperations')?.addEventListener('click',refreshOps);
 $('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId)});
-
-
+$('opsDashboardPanel')?.addEventListener('click',e=>{
+ const jump=e.target.closest('[data-ops-jump]');
+ if(jump){const target=$(jump.dataset.opsJump);target?.scrollIntoView({behavior:'smooth',block:'start'});}
+});
 $('opsVillageCards')?.addEventListener('change',e=>{
 const tribeSelect=e.target.closest('[data-village="tribe"]');if(!tribeSelect)return;
 const card=tribeSelect.closest('[data-village-card]'),previous=card.dataset.currentTribe||'germanic';
@@ -712,6 +715,7 @@ try{
  const fresh=parsed.filter(t=>{const key=t.coord.x+'|'+t.coord.y;if(existing.has(key))return false;existing.add(key);return true});
  if(!fresh.length){status('貼上的目標都已存在，沒有重複加入。',true);return}
  planningTargets.push(...fresh);
+ invalidatePlanningPreview();
  $('opsTargetPaste').value='';
  renderPlanner();
  status('已加入 '+fresh.length+' 個敵方村莊，攻擊順序已建立。');
@@ -721,7 +725,7 @@ $('opsClearTargetPaste')?.addEventListener('click',()=>{$('opsTargetPaste').valu
 $('opsClearTargets')?.addEventListener('click',()=>{
  if(!planningTargets.length)return;
  if(!confirm('確定清空整份共同目標清單？'))return;
- planningTargets=[];renderPlanner();status('共同目標清單已清空。');
+ planningTargets=[];invalidatePlanningPreview();renderPlanner();status('共同目標清單已清空。');
 });
 $('opsSharedTargetsList')?.addEventListener('click',e=>{
  const move=e.target.closest('[data-move-target]');
@@ -730,21 +734,21 @@ $('opsSharedTargetsList')?.addEventListener('click',e=>{
   const next=index+(move.dataset.moveTarget==='up'?-1:1);
   if(index<0||next<0||next>=planningTargets.length)return;
   [planningTargets[index],planningTargets[next]]=[planningTargets[next],planningTargets[index]];
-  renderTargets();renderAssignments();return;
+  invalidatePlanningPreview();renderTargets();renderAssignments();return;
  }
  const remove=e.target.closest('[data-remove-target]');
- if(remove){planningTargets=planningTargets.filter(t=>t.id!==remove.dataset.removeTarget);renderTargets();renderAssignments();}
+ if(remove){planningTargets=planningTargets.filter(t=>t.id!==remove.dataset.removeTarget);invalidatePlanningPreview();renderTargets();renderAssignments();}
 });
 $('opsPlanArrival')?.addEventListener('change',()=>{
  const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
  plannedArrivalAt=localServerTimeToIso($('opsPlanArrival').value,timezone);
- renderAssignments();
+ invalidatePlanningPreview();renderAssignments();
 });
 $('opsPlanSource')?.addEventListener('change',updateSlowestPicker);
 $('opsAddPlanSource')?.addEventListener('click',addPlanAssignment);
 $('opsPlanAssignments')?.addEventListener('click',e=>{
  const remove=e.target.closest('[data-remove-plan-assignment]');
- if(remove){planningAssignments=planningAssignments.filter(a=>a.id!==remove.dataset.removePlanAssignment);renderPlanner();}
+ if(remove){planningAssignments=planningAssignments.filter(a=>a.id!==remove.dataset.removePlanAssignment);invalidatePlanningPreview();renderPlanner();}
 });
 $('opsPlanAssignments')?.addEventListener('change',setPlanAssignmentField);
 $('opsPublishPlanning')?.addEventListener('click',savePlanning);
