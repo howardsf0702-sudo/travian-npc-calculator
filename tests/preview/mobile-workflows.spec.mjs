@@ -149,13 +149,13 @@ test('personal attack planner Send opens gid=16 form with target coordinates and
   await expect(paste).toHaveValue('');
   await expect(page.locator('#atkResultCard')).toBeVisible();
 
+  const targetRow = page.locator('#atkResult table.attack-table tbody tr').first();
+  await targetRow.locator('.attack-type-btn').click();
+  await expect(targetRow.locator('.attack-type-btn')).toContainText('假波');
   await page.locator('#attackWaveClubAvailable').fill('10000');
   await page.locator('#attackWaveCatapultAvailable').fill('10');
   await page.locator('#attackWaveWavesPerTarget').fill('1');
-  await page.locator('#attackWaveMainCatPerTarget').fill('10');
   await page.locator('#attackWaveCalculate').click();
-
-  const targetRow = page.locator('#atkResult table.attack-table tbody tr').first();
   const sendButton = targetRow.locator('.attack-send-row-btn');
   await expect(sendButton).toBeEnabled();
   await sendButton.click();
@@ -170,8 +170,8 @@ test('personal attack planner Send opens gid=16 form with target coordinates and
   expect(sendUrl.searchParams.get('x')).toBe('11');
   expect(sendUrl.searchParams.get('y')).toBe('24');
   expect(sendUrl.searchParams.has('eventType')).toBe(false);
-  expect(Number(sendUrl.searchParams.get('troop[t1]'))).toBeGreaterThan(0);
-  expect(sendUrl.searchParams.get('troop[t8]')).toBe('10');
+  expect(sendUrl.searchParams.get('troop[t1]')).toBe('19');
+  expect(sendUrl.searchParams.get('troop[t8]')).toBe('1');
   expect(sendUrl.searchParams.has('troop[t2]')).toBe(false);
 });
 
