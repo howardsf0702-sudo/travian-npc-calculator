@@ -6134,3 +6134,13 @@ html body #allianceOpsPage .ops-participant-card {
   html body #allianceOpsPage .ops-section-heading,
   html body #allianceOpsPage .ops-dashboard-heading { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* V611 — card surfaces must respect the native hidden state in each workflow stage. */
+html body #allianceOpsPage .ops-gate-card[hidden],
+html body #allianceOpsPage .ops-workflow-card[hidden],
+html body #allianceOpsPage .ops-participant-card[hidden],
+html body #allianceOpsPage .ops-planner[hidden],
+html body #allianceOpsPage .ops-step-section[hidden] {
+  display:none;
+}
