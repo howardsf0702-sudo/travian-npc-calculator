@@ -88,6 +88,7 @@ test('opens the local site with local styles and blocks live services', async ({
       matchingRules: matchingRules.slice(-30),
     };
   });
+  console.log('Oasis shell diagnostics', JSON.stringify(oasisShellStyles));
   expect(oasisShellStyles.shellBackground).toContain('rgb(32, 23, 17)');
   expect(oasisShellStyles.shellBorder).not.toBe('rgb(63, 151, 191)');
   expect(oasisShellStyles.shellBackground).not.toContain('rgb(10, 29, 46)');
