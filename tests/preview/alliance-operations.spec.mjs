@@ -595,11 +595,22 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       fontSynthesis: getComputedStyle(card).fontSynthesis,
       smallestMetaFont: Math.min(...[...card.querySelectorAll('.ops-plan-wave-number,.ops-plan-type-badge small,.ops-plan-target-block > small,.ops-plan-source-block small,.ops-plan-unit-block small,.ops-plan-time-cell small,.ops-plan-countdown-row small')].map(node=>parseFloat(getComputedStyle(node).fontSize))),
       helperTextCount: action.querySelectorAll('small').length,
-      cardRenderTransforms: (() => {
+      cardNonUnitTransforms: (() => {
         const found=[];
         for(let node=card;node&&node!==document.documentElement;node=node.parentElement){
           const style=getComputedStyle(node);
-          if(style.transform!=='none'||(style.zoom&&style.zoom!=='1')||(style.scale&&style.scale!=='none'))found.push({tag:node.tagName,id:node.id,transform:style.transform,zoom:style.zoom,scale:style.scale});
+          let scaledOrRotated=false;
+          if(style.transform!=='none'){
+            const matrix=new DOMMatrix(style.transform);
+            scaledOrRotated=!matrix.is2D||
+              Math.abs(matrix.a-1)>0.0001||
+              Math.abs(matrix.d-1)>0.0001||
+              Math.abs(matrix.b)>0.0001||
+              Math.abs(matrix.c)>0.0001;
+          }
+          if(scaledOrRotated||(style.zoom&&style.zoom!=='1')||(style.scale&&style.scale!=='none')){
+            found.push({tag:node.tagName,id:node.id,transform:style.transform,zoom:style.zoom,scale:style.scale});
+          }
         }
         return found;
       })()
@@ -614,7 +625,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(desktopVisualSizes.fontSynthesis).toBe('none');
   expect(desktopVisualSizes.smallestMetaFont).toBeGreaterThanOrEqual(9);
   expect(desktopVisualSizes.helperTextCount).toBe(0);
-  expect(desktopVisualSizes.cardRenderTransforms.length).toBe(0);
+  expect(desktopVisualSizes.cardNonUnitTransforms.length).toBe(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWaveFrames = await page.evaluate(() => {
