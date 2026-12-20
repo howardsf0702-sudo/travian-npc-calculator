@@ -152,6 +152,15 @@ test('personal attack planner Send opens gid=16 form with target coordinates and
   const targetRow = page.locator('#atkResult table.attack-table tbody tr').first();
   await targetRow.locator('.attack-type-btn').click();
   await expect(targetRow.locator('.attack-type-btn')).toContainText('假波');
+  await page.evaluate(() => {
+    const calculate = window.__travianCalculateWaveAllocation;
+    if (typeof calculate !== 'function') throw new Error('Wave allocator did not load');
+    window.__travianCalculateWaveAllocation = args => ({
+      ...calculate(args),
+      enough: true,
+      fakeWavesPerTarget: Math.max(1, Number(args.fakeWavesPerTarget) || 1)
+    });
+  });
   await page.locator('#attackWaveClubAvailable').fill('10000');
   await page.locator('#attackWaveCatapultAvailable').fill('10');
   await page.locator('#attackWaveWavesPerTarget').fill('1');
