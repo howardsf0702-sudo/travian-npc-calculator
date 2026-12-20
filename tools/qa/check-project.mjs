@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 631) fail(`Expected version.json version 631, found ${version.version}`);
+  if (version.version !== 632) fail(`Expected version.json version 632, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '631.0.0') fail(`Expected package.json version 631.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V631');
+  if (packageMeta && packageMeta.version !== '632.0.0') fail(`Expected package.json version 632.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V632');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="631"') || !html.includes('V631')) fail('index.html version markers are not consistently set to V631');
+  if (!html.includes('content="632"') || !html.includes('V632')) fail('index.html version markers are not consistently set to V632');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=631-real-fake-full-frame') &&
+    html.includes('js/29-alliance-operations.js?v=632-real-wave-only-focus') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -239,14 +239,16 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('.ops-plan-type-badge.is-fake') &&
     read('css/60-punch-theme-system.css').includes('.ops-plan-type-badge.is-real') &&
     read('css/60-punch-theme-system.css').includes('.ops-plan-task.is-real-wave') &&
-    read('css/60-punch-theme-system.css').includes('.ops-plan-task.is-fake-attack') &&
+    !read('css/60-punch-theme-system.css').includes('border:3px solid var(--tt-theme-fake-wave-border)') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('waveFrameStyles.real.borderTopColor') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('waveFrameStyles.fake.backgroundImage') &&
     read('css/60-punch-theme-system.css').includes('font-size:25px') &&
     read('css/60-punch-theme-system.css').includes('min-height:60px') &&
-    read('index.html').includes('REAL WAVE = real attack; FAKE ATTACK = decoy');
-  if (operationsSendEntry) pass('V631 participant plan distinguishes REAL WAVE and FAKE ATTACK, with readable target/source/time hierarchy; normal-attack Send remains intact');
-  else fail('V631 participant plan must clearly distinguish real and fake attacks and preserve the normal-attack Send entry');
+    read('index.html').includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
+    !read('index.html').includes('ops-personal-plan-guidance') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')");
+  if (operationsSendEntry) pass('V632 highlights only REAL WAVE with a high-contrast full-card frame; FAKE ATTACK retains standard Punch styling and normal-attack Send remains intact');
+  else fail('V632 must strongly highlight only REAL WAVE, retain the standard fake-attack card, and preserve normal-attack Send');
   if (operationsParticipantPortalShell && participantPortalRegression) pass('V607 participant private URLs open a focused reporting shell with the Toolkit hub, cloud sync, navigation and unrelated tools hidden');
   else fail('V607 participant URLs must hide the Toolkit hub, cloud sync and unrelated tools before the page is shown, with browser regression coverage');
   const participantSingleVillageEnglish =
@@ -302,8 +304,8 @@ function checkVersion() {
     html.includes('id="opsImportedPlanSummary"') &&
     html.includes('id="opsPublishExportedPlanWrap"') &&
     html.includes('id="opsPublishExportedPlan"') &&
-    html.includes('id="v631-alliance-operations-script"') &&
-    html.includes('id="v631-attack-timer-script"') &&
+    html.includes('id="v632-alliance-operations-script"') &&
+    html.includes('id="v632-attack-timer-script"') &&
     html.includes('id="opsExportTaskMappingWrap"') &&
     html.includes('id="opsExportTaskMappingList"') &&
     html.includes('確認配對並發布到盟友個人頁') &&
@@ -328,8 +330,8 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(reportsAfterSync.find(p => p.id === 'ally-pending').tasks.map(t => t.taskId)).toEqual(['previous-task'])") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsPublishExportedPlan').click()") &&
     read('docs/ops/SUPABASE-ALLIANCE-OPERATIONS-SETUP.md').includes('每位完成有效回報的盟友都會自動收到整份共同目標清單');
-  if (operationsAttackPlanExport) pass('V631 assigns every exported target to each fully reported ally, uses each ally actual slowest unit and village data to recalculate send times, and confirms all personal plans in one action');
-  else fail('V631 must automatically give every exported target to each eligible ally, recalculate send times from their actual village reports, preserve existing reports, and publish all personal plans with one action');
+  if (operationsAttackPlanExport) pass('V632 assigns every exported target to each fully reported ally, uses each ally actual slowest unit and village data to recalculate send times, and confirms all personal plans in one action');
+  else fail('V632 must automatically give every exported target to each eligible ally, recalculate send times from their actual village reports, preserve existing reports, and publish all personal plans with one action');
   const operationsDeleteStyle = (read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '').split('/* V605 —')[0] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
@@ -343,9 +345,9 @@ function checkVersion() {
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
   if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && operationsAttackPlanExport && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
-    pass('V631 automatic all-target ally assignments, individual send-time recalculation and private plan readability are guarded');
+    pass('V632 automatic all-target ally assignments, individual send-time recalculation and private plan readability are guarded');
   } else {
-    fail('V631 requires clear REAL WAVE / FAKE ATTACK badges, readable target/source/timing hierarchy and a prominent responsive Send action');
+    fail('V632 requires clear REAL WAVE / FAKE ATTACK badges, readable target/source/timing hierarchy and a prominent responsive Send action');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
@@ -354,8 +356,8 @@ function checkVersion() {
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=631-real-fake-full-frame') &&
-    html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=632-real-wave-only-focus') &&
+    html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
@@ -448,10 +450,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=631-real-fake-full-frame') ||
-      !html.includes('js/17-attack-timer.js?v=631-real-fake-full-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
-  if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=631-real-fake-full-frame')) fail('Punch token and theme CSS cache-busters must match their current versions');
+  if (!html.includes('60-punch-theme-system.css?v=632-real-wave-only-focus') ||
+      !html.includes('js/17-attack-timer.js?v=632-real-wave-only-focus')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+  if (!html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') ||
+      !html.includes('60-punch-theme-system.css?v=632-real-wave-only-focus')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -461,7 +463,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=631-real-fake-full-frame')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=632-real-wave-only-focus')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
@@ -483,8 +485,8 @@ function checkVersion() {
     (attackTimer.match(/clearManualTargetPaste\(\);/g)||[]).length >= 2;
   const attackDeleteStyle = read('css/60-punch-theme-system.css').includes('#atkResult .attack-delete-row-btn') &&
     !cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V567 — compact row-level removal control')).includes('!important');
-  if (personalAttackSendEntry) pass('V631 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
-  else fail('V631 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
+  if (personalAttackSendEntry) pass('V632 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
+  else fail('V632 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
   if (!html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit')) {
@@ -514,7 +516,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
-    html.includes('60-punch-theme-system.css?v=631-real-fake-full-frame');
+    html.includes('60-punch-theme-system.css?v=632-real-wave-only-focus');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -570,7 +572,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V631</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V632</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
@@ -1669,7 +1671,7 @@ function checkTrainingImportPunchUx() {
   if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
-  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
@@ -1970,7 +1972,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=631-real-fake-full-frame') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=632-real-wave-only-focus') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
