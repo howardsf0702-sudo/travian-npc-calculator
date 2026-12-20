@@ -735,8 +735,8 @@
       <div class="ops-metrics">
         <div class="ops-metric"><small>已回報玩家</small><b id="opsMetricReported">—</b></div>
         <div class="ops-metric"><small>出兵村莊</small><b id="opsMetricVillages">—</b></div>
-        <div class="ops-metric"><small>任務／波次</small><b id="opsMetricTasks">—</b></div>
-        <div class="ops-metric"><small>已安排村莊</small><b id="opsMetricAssignments">—</b></div>
+        <div class="ops-metric"><small>共同目標</small><b id="opsMetricTasks">—</b></div>
+        <div class="ops-metric"><small>已加入來源村</small><b id="opsMetricAssignments">—</b></div>
         <div class="ops-metric"><small>尚未回報玩家</small><b id="opsMetricPending">—</b></div>
       </div>
       <div class="ops-inline-actions">
@@ -751,21 +751,45 @@
       </div>
       <div class="ops-muted ops-report-disclaimer">兵力數量只作為指揮官判斷破牆、主攻與後續波次人選的概略參考，不代表玩家實際出兵承諾；系統不計算剩餘兵力、不扣除兵力，也不限制同一村莊參與多個波次。</div>
       <section class="ops-planner" id="opsPlannerPanel" hidden>
-        <div class="ops-panel-head"><div><h3>作戰任務與波次編排</h3><div class="ops-muted">建立目標與抵達時間，再選擇玩家及來源座標，安排破牆、主攻或後續波次。</div></div><span class="ops-muted" id="opsPlannerTimezone">伺服器時間</span></div>
-        <form id="opsTaskForm" class="ops-task-form">
-          <div class="ops-form-grid">
-            <label>任務／波次名稱<input id="opsTaskLabel" maxlength="80" required placeholder="例如：第一波破牆"/></label>
-            <label>任務類型<select id="opsTaskType"><option>破牆</option><option>主攻</option><option>清兵</option><option>後續攻擊</option><option>假攻</option><option>攻城</option><option>支援</option></select></label>
-            <label>目標座標（x|y）<input id="opsTaskTarget" required placeholder="85|105"/></label>
-            <label>預定抵達時間（伺服器時區）<input id="opsTaskArrival" type="datetime-local" required/></label>
+        <div class="ops-panel-head">
+          <div><h3>共同目標與盟友出兵編排</h3><div class="ops-muted">先貼上全部敵方村莊，建立完整攻擊順序；每位盟友加入一次來源村，系統便會對所有目標自動排出發兵時間。</div></div>
+          <span class="ops-muted" id="opsPlannerTimezone">伺服器時區：UTC</span>
+        </div>
+        <div class="ops-plan-legacy-notice" id="opsPlanLegacyNotice" hidden>已將舊版「每個目標分開建立任務」的資料轉入共同目標模式。請檢查目標順序與共同抵達時間，再儲存發布。</div>
+        <section class="ops-plan-section">
+          <div class="ops-plan-section-head"><div><h4>① 貼上敵方村莊</h4><div class="ops-muted">使用個人突襲任務相同的貼上格式，可辨識玩家、村莊名稱、人口與座標。</div></div></div>
+          <textarea id="opsTargetPaste" rows="4" placeholder="Paste all enemy village targets here…"></textarea>
+          <div class="ops-form-actions">
+            <button type="button" id="opsParseTargets">解析並加入目標</button>
+            <button type="button" class="secondary" id="opsClearTargetPaste">清空貼上內容</button>
+            <button type="button" class="secondary" id="opsClearTargets">清空目標清單</button>
           </div>
-          <label>備註（選填）<input id="opsTaskNotes" maxlength="240" placeholder="例如：先破牆，後續主攻間隔 2 分鐘"/></label>
-          <div class="ops-form-actions"><button id="opsTaskSubmit" type="submit">＋ 新增任務／波次</button><button id="opsCancelTaskEdit" class="secondary" type="button" hidden>取消編輯</button></div>
-        </form>
-        <div id="opsTasksList" class="ops-task-list"><div class="ops-empty">尚未建立任務／波次。</div></div>
-        <div class="ops-planner-footer"><div class="ops-muted">發兵時間依來源村莊競技場、神器靴及本波最慢兵種估算；實際出兵前仍以遊戲內集結點為準。</div><button id="opsPublishPlanning" type="button">儲存並發布盟友個人任務</button></div>
+          <div class="ops-shared-targets-head"><b>Attack Order</b><span class="ops-muted"><strong id="opsSharedTargetCount">0</strong> 個目標</span></div>
+          <div id="opsSharedTargetsList" class="ops-shared-targets-list"><div class="ops-empty">貼上敵方村莊資料後，這裡會顯示完整攻擊順序。</div></div>
+        </section>
+        <section class="ops-plan-section">
+          <div class="ops-plan-section-head"><div><h4>② 設定共同抵達時間</h4><div class="ops-muted">所有目標共用這個抵達基準；時間以本場作戰設定的伺服器時區為準。</div></div></div>
+          <label>預定抵達時間（伺服器時間・24 小時制）
+            <input id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"/>
+          </label>
+          <div class="ops-plan-rule-note"><strong>破牆規則：</strong>選擇「破牆」的盟友會自動提前 1 秒抵達；其他角色依共同抵達時間計算。發兵時間會連同這 1 秒差一起反推。</div>
+        </section>
+        <section class="ops-plan-section">
+          <div class="ops-plan-section-head"><div><h4>③ 加入盟友出兵村莊</h4><div class="ops-muted">不必指定誰攻擊哪個目標；加入後，每位盟友都會自動套用上方整份目標清單。</div></div></div>
+          <div class="ops-add-assignment ops-shared-add-assignment">
+            <label>盟友／來源村莊<select id="opsPlanSource"><option value="">選擇玩家與來源村莊</option></select></label>
+            <label>作戰角色<select id="opsPlanRole"><option>主攻</option><option>破牆</option><option>後續攻擊</option><option>清兵</option><option>假攻</option><option>攻城</option><option>支援</option></select></label>
+            <label>本村最慢兵種<select id="opsPlanSlowest"><option value="club1">棍棒兵（7）</option></select></label>
+            <button type="button" id="opsAddPlanSource">＋ 加入盟友</button>
+          </div>
+          <div class="ops-shared-assignments-head"><b>已加入的盟友來源村</b><span class="ops-muted"><strong id="opsSharedAssignmentsCount">0</strong> 個來源村</span></div>
+          <div id="opsPlanAssignments" class="ops-plan-assignments"><div class="ops-empty">尚未加入盟友來源村莊。</div></div>
+        </section>
+        <div class="ops-planner-footer">
+          <div class="ops-muted">行軍時間依來源村競技場、神器靴、世界倍速與最慢兵種計算。每個來源村會逐一顯示所有目標的伺服器發兵與抵達時間。</div>
+          <button id="opsPublishPlanning" type="button">儲存並發布全部盟友攻擊順序</button>
+        </div>
       </section>
-    </section>
   </section>
   <section class="ops-panel" id="opsParticipantPanel" hidden>
     <div class="ops-panel-head"><div><h3 id="opsParticipantTitle">Your Operation Portal</h3><div class="ops-muted" id="opsParticipantMeta"></div></div></div>
