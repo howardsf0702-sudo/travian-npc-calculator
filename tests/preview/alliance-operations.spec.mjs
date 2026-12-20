@@ -542,6 +542,7 @@ test('Exported attack tasks are automatically matched to each ally source villag
   await page.mouse.down();
   const pressedTransform = await page.locator('#opsPublishExportedPlan').evaluate(button => getComputedStyle(button).transform);
   expect(pressedTransform).not.toBe('none');
+  await page.mouse.move(1, 1);
   await page.mouse.up();
   const saveCallsBeforePublish = await page.evaluate(() => window.__opsAutoMatchCalls.filter(call => call.name === 'save_travian_operation_planning'));
   expect(saveCallsBeforePublish).toHaveLength(0);
