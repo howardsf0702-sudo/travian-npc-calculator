@@ -1,5 +1,22 @@
 import { test, expect } from '@playwright/test';
 
+test('Existing GetterTools importer preserves each task Start village for alliance export', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  const parsed = await page.evaluate(() => window.__ttParseGetterTasks(
+    'Attack | Start Village (-20|35) | Enemy Alpha (-40|50) | Tue 22/12/26 22:00:00 | 23:00:00'
+  ));
+  expect(parsed).toHaveLength(1);
+  expect(parsed[0].sourceCoord).toEqual({ x: -20, y: 35 });
+  expect(parsed[0].coord).toEqual({ x: -40, y: 50 });
+  expect(parsed[0].isTrue).toBe(true);
+});
+
+
 test('Alliance Operations is a separate page and does not alter the personal attack planner', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -24,17 +41,20 @@ test('Alliance Operations is a separate page and does not alter the personal att
   const opsPageCanvas = await page.locator('#allianceOpsPage')
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(opsPageCanvas).toContain('rgb(41, 32, 25)');
-  await expect(page.locator('#opsCreateForm')).toBeAttached();
+  await expect(page.locator('#opsCreateForm')).toHaveCount(0);
   await expect(page.locator('#opsSetupPanel')).toHaveClass(/card/);
+  await expect(page.locator('#opsSetupPanel')).toContainText('從突襲計畫匯入作戰');
+  await expect(page.locator('#atkExportAlliancePlan')).toBeAttached();
   await expect(page.locator('#opsNewParticipantNames')).toBeAttached();
-  await expect(page.locator('#opsOperationName')).toBeAttached();
-  await expect(page.locator('#opsServerTimezone')).toBeAttached();
+  await expect(page.locator('#opsOperationName')).toHaveCount(0);
   await expect(page.locator('#opsGate')).toBeVisible();
   await expect(page.locator('#opsCommanderPanel')).toBeHidden();
   await expect(page.locator('#opsParticipantNames')).toHaveCount(0);
   await expect(page.locator('#opsAddParticipants')).toBeAttached();
-  await expect(page.locator('#opsCalculatePlan')).toBeAttached();
-  await expect(page.locator('#opsPublishPlanning')).toBeDisabled();
+  await expect(page.locator('#opsCalculatePlan')).toBeHidden();
+  await expect(page.locator('#opsPublishPlanning')).toBeHidden();
+  await expect(page.locator('#opsTargetStep')).toBeHidden();
+  await expect(page.locator('#opsPlannerPanel')).toBeHidden();
   await expect(page.locator('#opsVillageCards')).toBeAttached();
   await expect(page.locator('#opsArmyRaw')).toHaveCount(0);
 
@@ -321,51 +341,57 @@ test('Private operation plan shows dated send and arrival times, live countdown,
 });
 
 
-test('Commander creates the operation first, then bulk-invites allies with one private link per name', async ({ page, context }) => {
+test('Commander exports the existing attack plan into Alliance Operations, then invites allies with private links', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
     return route.abort('blockedbyclient');
   });
   await page.addInitScript(() => {
-    const participants = [];
-    const dashboard = {
-      operation: {
-        id: 'operation-invite-flow', operation_name: 'NT WW Operation',
-        server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401,
-        server_timezone: 'Asia/Taipei', status: 'collecting'
-      },
-      planning_payload: { schemaVersion: 2, targets: [], assignments: [], desiredArrivalAt: '' },
-      participants
-    };
     const calls = [];
+    let operation = null;
+    let planningPayload = { schemaVersion: 1, tasks: [] };
+    const participants = [];
     let inviteIndex = 0;
     const fakeClient = {
-      auth: {
-        getUser: async () => ({ data: { user: { id: 'commander-invite-flow' } }, error: null }),
-        getSession: async () => ({ data: { session: { user: { id: 'commander-invite-flow' } } }, error: null }),
-        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
-      },
-      rpc: async (name, args) => {
+      auth: { getUser: async () => ({ data: { user: { id: 'commander-export-test' } }, error: null }) },
+      rpc: async (name, args = {}) => {
         calls.push({ name, args });
-        if (name === 'list_travian_operations') return { data: [], error: null };
+        if (name === 'list_travian_operations') return { data: operation ? [{ ...operation, participant_count: participants.length }] : [], error: null };
         if (name === 'create_travian_operation') {
+          operation = {
+            id: 'operation-export-test',
+            operation_name: args.p_operation_name,
+            server_label: args.p_server_label,
+            world_speed: args.p_world_speed,
+            map_size: args.p_map_size,
+            server_timezone: args.p_server_timezone,
+            status: 'collecting'
+          };
           window.__createdOperationArgs = args;
-          return { data: { operation_id: 'operation-invite-flow', participants: [] }, error: null };
+          return { data: { operation_id: operation.id, participants: [] }, error: null };
         }
-        if (name === 'get_travian_operation_dashboard') return { data: dashboard, error: null };
+        if (name === 'save_travian_operation_planning') {
+          planningPayload = args.p_planning_payload;
+          for (const item of args.p_participant_plans || []) {
+            const participant = participants.find(row => row.participant_id === item.participant_id);
+            if (participant) participant.plan_payload = item.plan_payload;
+          }
+          window.__savedExportArgs = args;
+          return { data: { saved: true }, error: null };
+        }
+        if (name === 'get_travian_operation_dashboard') return { data: { operation, planning_payload: planningPayload, participants }, error: null };
         if (name === 'add_travian_operation_participant') {
           inviteIndex += 1;
-          const token = String(inviteIndex).repeat(64);
           const participant = {
-            participant_id: 'invite-' + inviteIndex,
+            participant_id: 'export-invite-' + inviteIndex,
             display_name: args.p_display_name,
-            token,
             revoked: false,
             report_updated_at: null,
             profile_payload: { villages: [] },
             army_payload: { villages: [] },
-            plan_payload: { tasks: [] }
+            plan_payload: { tasks: [] },
+            token: String(inviteIndex).repeat(64)
           };
           participants.push(participant);
           return { data: participant, error: null };
@@ -373,273 +399,131 @@ test('Commander creates the operation first, then bulk-invites allies with one p
         return { data: null, error: null };
       }
     };
-    window.__opsInviteCalls = calls;
+    window.__opsExportCalls = calls;
     window.supabase = { createClient: () => fakeClient };
     window.__travianSupabaseClient = fakeClient;
   });
 
   await page.goto('', { waitUntil: 'domcontentloaded' });
-  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
-  await expect(page.locator('#opsDashboardPanel')).toBeHidden();
-  await page.locator('#opsOperationName').fill('NT WW Operation');
-  await page.locator('#opsCreateOperation').click();
-  const dashboardDiagnostic = await page.evaluate(() => ({
-    commanderHidden: document.querySelector('#opsCommanderPanel')?.hidden,
-    dashboardHidden: document.querySelector('#opsDashboardPanel')?.hidden,
-    gateMessage: document.querySelector('#opsGateMessage')?.textContent,
-    status: document.querySelector('#opsStatus')?.textContent,
-    calls: window.__opsInviteCalls?.map(call => call.name) || [],
-    clientReady: Boolean(window.__travianSupabaseClient?.rpc)
-  }));
-  await expect(page.locator('#opsDashboardPanel'), JSON.stringify(dashboardDiagnostic)).toBeVisible();
+  await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
+  await page.locator('#atkSourceCoord').fill('-20|35');
+  await page.locator('#atkArrivalDate').fill('2026-12-22');
+  await page.locator('#atkArrival').fill('23:00:00');
+  await page.locator('#atkTargetPaste').fill('Enemy Alpha (-40|50)');
+  await page.locator('#atkCalculate').click();
+  await expect(page.locator('#atkResultCard')).toBeVisible();
+  await page.locator('#atkExportAlliancePlan').click();
 
+  await expect(page.locator('#allianceOpsPage')).toBeVisible();
+  await expect(page.locator('#opsDashboardPanel')).toBeVisible();
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('已匯入 1 筆任務');
   const createdArgs = await page.evaluate(() => window.__createdOperationArgs);
-  expect(createdArgs.p_operation_name).toBe('NT WW Operation');
+  expect(createdArgs.p_operation_name).toContain('突襲計畫');
   expect(createdArgs.p_participants).toEqual([]);
-  await expect(page.locator('#opsInviteStep')).toBeVisible();
-  await expect(page.locator('#opsNewParticipantNames')).toBeVisible();
+
+  const saved = await page.evaluate(() => window.__savedExportArgs);
+  expect(saved.p_planning_payload.source).toBe('attackTimerExport');
+  expect(saved.p_planning_payload.tasks).toHaveLength(1);
+  expect(saved.p_planning_payload.tasks[0].sourceCoord).toBe('-20|35');
+  expect(saved.p_planning_payload.tasks[0].targetCoord).toBe('-40|50');
+  expect(saved.p_planning_payload.tasks[0].attackType).toBe('真波');
+  expect(saved.p_planning_payload.tasks[0].sendAtIso).toBeTruthy();
+  expect(saved.p_planning_payload.tasks[0].arrivalAtIso).toBeTruthy();
+
+  const reexportPayload = await page.evaluate(() => window.__ttBuildAttackPlanExportPayload());
+  expect(reexportPayload.operationId).toBe('operation-export-test');
+  await page.evaluate(async payload => window.__ttExportAttackPlanToAlliance(payload), reexportPayload);
+  const callsAfterReexport = await page.evaluate(() => window.__opsExportCalls);
+  expect(callsAfterReexport.filter(call => call.name === 'create_travian_operation')).toHaveLength(1);
+  expect(callsAfterReexport.filter(call => call.name === 'save_travian_operation_planning')).toHaveLength(2);
 
   await page.locator('#opsNewParticipantNames').fill('阿勇\nHoward\n盟友 C');
   await page.locator('#opsAddParticipants').click();
-
   await expect(page.locator('#opsParticipantsTable tr')).toHaveCount(3);
   await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toHaveCount(3);
-  await expect(page.locator('#opsGeneratedLinks')).toContainText('阿勇');
-  await expect(page.locator('#opsGeneratedLinks')).toContainText('Howard');
-  await expect(page.locator('#opsGeneratedLinks')).toContainText('盟友 C');
-
   const savedLinks = await page.locator('#opsGeneratedLinks .ops-link-row small').allTextContents();
-  expect(savedLinks).toHaveLength(3);
   expect(new Set(savedLinks).size).toBe(3);
   expect(savedLinks.every(url => url.includes('#alliance/'))).toBe(true);
 
-  const inviteCalls = await page.evaluate(() => window.__opsInviteCalls.filter(call => call.name === 'add_travian_operation_participant'));
-  expect(inviteCalls.map(call => call.args.p_display_name)).toEqual(['阿勇', 'Howard', '盟友 C']);
-  expect(await page.locator('#opsPlanSource option').count()).toBe(1);
-  await expect(page.locator('#opsReportReadyCount')).toHaveText('0');
+  const calls = await page.evaluate(() => window.__opsExportCalls);
+  expect(calls.filter(call => call.name === 'create_travian_operation')).toHaveLength(1);
+  expect(calls.filter(call => call.name === 'add_travian_operation_participant').map(call => call.args.p_display_name))
+    .toEqual(['阿勇', 'Howard', '盟友 C']);
+  await expect(page.locator('#opsTargetStep')).toBeHidden();
+  await expect(page.locator('#opsPlannerPanel')).toBeHidden();
 });
 
 
-test('Commander can paste one shared target order, add each ally once and schedule wall breakers one second early', async ({ page, context }) => {
+test('Exported attack tasks are automatically matched to each ally source village without sharing other plans', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
     return route.abort('blockedbyclient');
   });
   await page.addInitScript(() => {
-    const makeParticipant = (id, name) => ({
-      participant_id: id,
-      display_name: name,
-      revoked: false,
-      report_updated_at: '2026-12-20T12:00:00.000Z',
-      profile_payload: { villages: [{ coord: '-20|35', arenaLevel: 20, artifactBoots: 'large' }] },
-      army_payload: { villages: [{
-        coord: '-20|35', tribe: 'germanic',
-        attackTroops: { club1: 9000, knight1: 5000 }, rams: 300, catapults: 50
-      }] },
-      plan_payload: { tasks: [] }
-    });
-    const participants = [
-      makeParticipant('participant-breaker', 'Wall Breaker'),
-      makeParticipant('participant-main', 'Main Attacker')
-    ];
-    const dashboard = {
-      operation: {
-        id: 'operation-shared-1', operation_name: 'QA Shared Target Test', server_label: 'Asia 21',
-        world_speed: 2, map_size: 401, server_timezone: 'Asia/Taipei', status: 'collecting'
-      },
-      planning_payload: { schemaVersion: 2, targets: [], assignments: [], desiredArrivalAt: '' },
-      participants
+    const operation = { id: 'operation-auto-match', operation_name: 'NT Exported Plan', server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401, server_timezone: 'UTC', status: 'published' };
+    const planningPayload = {
+      schemaVersion: 3,
+      source: 'attackTimerExport',
+      sourcePlanId: 'plan-auto-match',
+      tasks: [
+        { taskId: 'task-a', taskLabel: 'Enemy Alpha', targetCoord: '-40|50', sourceCoord: '-20|35', attackType: '真波', sendAt: '2026-12-22 22:00:00 UTC', arrivalAt: '2026-12-22 23:00:00 UTC', sendAtIso: '2026-12-22T22:00:00.000Z', arrivalAtIso: '2026-12-22T23:00:00.000Z' },
+        { taskId: 'task-b', taskLabel: 'Enemy Beta', targetCoord: '80|-90', sourceCoord: '-21|36', attackType: '假攻', sendAt: '2026-12-22 22:05:00 UTC', arrivalAt: '2026-12-22 23:05:00 UTC', sendAtIso: '2026-12-22T22:05:00.000Z', arrivalAtIso: '2026-12-22T23:05:00.000Z' },
+        { taskId: 'task-c', taskLabel: 'Enemy Gamma', targetCoord: '12|34', sourceCoord: '99|99', attackType: '真波', sendAt: '2026-12-22 22:10:00 UTC', arrivalAt: '2026-12-22T23:10:00.000Z', sendAtIso: '2026-12-22T22:10:00.000Z', arrivalAtIso: '2026-12-22T23:10:00.000Z' }
+      ]
     };
+    const participants = [
+      { participant_id: 'ally-a', display_name: 'Wall Breaker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '-20|35', arenaLevel: 15, artifactBoots: 'large', tribe: 'germanic' }] }, army_payload: { villages: [{ coord: '-20|35', tribe: 'germanic', attackTroops: { club1: 1000 } }] }, plan_payload: { tasks: [] } },
+      { participant_id: 'ally-b', display_name: 'Main Attacker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '-21|36', arenaLevel: 10, artifactBoots: 'none', tribe: 'gaul' }] }, army_payload: { villages: [{ coord: '-21|36', tribe: 'gaul', attackTroops: { swordsman: 800 } }] }, plan_payload: { tasks: [] } },
+      { participant_id: 'ally-c', display_name: 'No Matching Village', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '1|1', arenaLevel: 0, artifactBoots: 'none', tribe: 'roman' }] }, army_payload: { villages: [{ coord: '1|1', tribe: 'roman', attackTroops: { imperian: 100 } }] }, plan_payload: { tasks: [] } }
+    ];
+    window.__opsAutoMatchParticipants = participants;
     const calls = [];
     const fakeClient = {
-      auth: {
-        getUser: async () => ({ data: { user: { id: 'commander-shared-1' } }, error: null }),
-        getSession: async () => ({ data: { session: { user: { id: 'commander-shared-1' } } }, error: null }),
-        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
-      },
-      rpc: async (name, args) => {
+      auth: { getUser: async () => ({ data: { user: { id: 'commander-auto-match' } }, error: null }) },
+      rpc: async (name, args = {}) => {
         calls.push({ name, args });
-        if (name === 'list_travian_operations') return { data: [{
-          id: 'operation-shared-1', operation_name: 'QA Shared Target Test', server_label: 'Asia 21',
-          world_speed: 2, map_size: 401, server_timezone: 'Asia/Taipei', participant_count: 2
-        }], error: null };
-        if (name === 'get_travian_operation_dashboard') return { data: dashboard, error: null };
+        if (name === 'list_travian_operations') return { data: [{ ...operation, participant_count: participants.length }], error: null };
+        if (name === 'get_travian_operation_dashboard') return { data: { operation, planning_payload: planningPayload, participants }, error: null };
         if (name === 'save_travian_operation_planning') {
-          window.__opsPlanningSave = args;
-          return { data: { saved: true, participants_updated: 2 }, error: null };
+          for (const item of args.p_participant_plans || []) {
+            const participant = participants.find(row => row.participant_id === item.participant_id);
+            if (participant) participant.plan_payload = item.plan_payload;
+          }
+          window.__autoMatchedPlans = args.p_participant_plans;
+          return { data: { saved: true }, error: null };
         }
         return { data: null, error: null };
       }
     };
-    window.__opsTestCalls = calls;
-    window.__refreshMainAttackerReport = () => {
-      const participant = dashboard.participants.find(row => row.participant_id === 'participant-main');
-      participant.profile_payload.villages[0].arenaLevel = 15;
-      participant.report_updated_at = '2026-12-20T13:00:00.000Z';
-    };
+    window.__opsAutoMatchCalls = calls;
     window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
   });
 
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
-  await expect(page.locator('#opsOperationsList')).toContainText('QA Shared Target Test');
-  await page.locator('[data-open-operation="operation-shared-1"]').click();
-  const pressFeedbackButton=page.locator('#opsRefreshDashboard');
-  await pressFeedbackButton.hover();
-  await page.mouse.down();
-  const pressedTransform=await pressFeedbackButton.evaluate(el=>getComputedStyle(el).transform);
-  expect(pressedTransform).not.toBe('none');
-  await page.mouse.up();
-  const plannerDiagnostic = await page.evaluate(() => ({
-    commanderHidden: document.querySelector('#opsCommanderPanel')?.hidden,
-    dashboardHidden: document.querySelector('#opsDashboardPanel')?.hidden,
-    plannerHidden: document.querySelector('#opsPlannerPanel')?.hidden,
-    gateMessage: document.querySelector('#opsGateMessage')?.textContent,
-    status: document.querySelector('#opsStatus')?.textContent,
-    calls: window.__opsTestCalls?.map(call => call.name) || [],
-    clientReady: Boolean(window.__travianSupabaseClient?.rpc)
-  }));
-  await expect(page.locator('#opsTargetStep')).toBeVisible();
-  await expect(page.locator('#opsTargetPaste')).toBeVisible();
-  await expect(page.locator('#opsPlanArrival')).toBeVisible();
-  await expect(page.locator('#opsPlannerPanel'), JSON.stringify(plannerDiagnostic)).toBeVisible();
-  await expect(page.locator('#opsTaskForm')).toHaveCount(0);
-  await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB');
-  await expect(page.locator('.ops-workflow-steps button').first()).toContainText('01');
-  const workflowNavColumns = await page.locator('.ops-workflow-steps').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(workflowNavColumns).toBe(4);
-  const workflowOrder = await page.evaluate(() => ['opsTargetStep','opsInviteStep','opsReportsStep','opsPlannerPanel']
-    .map(id => [...document.querySelectorAll('#opsDashboardPanel > *')].indexOf(document.getElementById(id))));
-  expect(workflowOrder).toEqual([...workflowOrder].sort((a,b)=>a-b));
-  expect(workflowOrder.every(index => index >= 0)).toBe(true);
-  await expect(page.locator('#opsPlanArrival')).toHaveAttribute('step', '1');
+  await page.locator('[data-open-operation="operation-auto-match"]').click();
+  await expect(page.locator('#opsDashboardPanel')).toBeVisible();
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('已匯入 3 筆任務');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('已依出發村座標配對 2 筆');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('尚有 1 筆未配對');
 
-  const parserAvailable = await page.evaluate(() => typeof window.__ttParseAttackTargets);
-  expect(parserAvailable).toBe('function');
+  const assigned = await page.evaluate(() => window.__autoMatchedPlans);
+  expect(assigned.find(p => p.participant_id === 'ally-a').plan_payload.tasks.map(t => t.taskId)).toEqual(['task-a']);
+  expect(assigned.find(p => p.participant_id === 'ally-b').plan_payload.tasks.map(t => t.taskId)).toEqual(['task-b']);
+  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks).toEqual([]);
+  expect(assigned.find(p => p.participant_id === 'ally-a').plan_payload.tasks[0].sourceCoord).toBe('-20|35');
+  expect(assigned.find(p => p.participant_id === 'ally-b').plan_payload.tasks[0].targetCoord).toBe('80|-90');
+  const reportsAfterSync = await page.evaluate(() => window.__opsAutoMatchParticipants.map(p => ({profile:p.profile_payload,army:p.army_payload})));
+  expect(reportsAfterSync[0].profile.villages[0].arenaLevel).toBe(15);
+  expect(reportsAfterSync[0].army.villages[0].attackTroops.club1).toBe(1000);
 
-  await page.locator('#opsTargetPaste').fill([
-    'Player: Enemy A',
-    'Village: Village Alpha',
-    'Population: 1234',
-    '(-40|50)',
-    'Player: Enemy B',
-    'Village: Village Beta',
-    'Population: 1000',
-    '(85|105)'
-  ].join('\n'));
-  await page.locator('#opsParseTargets').click();
-  await expect(page.locator('#opsSharedTargetsList [data-shared-target]')).toHaveCount(2);
-  await expect(page.locator('#opsSharedTargetsList')).toContainText('Village Alpha');
-  await expect(page.locator('#opsSharedTargetsList')).toContainText('Village Beta');
-
-  const targetIdsBeforeReorder = await page.locator('#opsSharedTargetsList [data-shared-target]').evaluateAll(rows => rows.map(row => row.dataset.sharedTarget));
-  await page.locator('[data-move-target="up"]').last().click();
-  const targetIdsAfterReorder = await page.locator('#opsSharedTargetsList [data-shared-target]').evaluateAll(rows => rows.map(row => row.dataset.sharedTarget));
-  expect(targetIdsAfterReorder).toEqual([targetIdsBeforeReorder[1], targetIdsBeforeReorder[0]]);
-  await expect(page.locator('#opsSharedTargetsList')).toContainText('Village Beta');
-  await expect(page.locator('#opsSharedTargetsList .ops-target-order').first()).toHaveText('01');
-
-  await page.locator('#opsPlanArrival').fill('2026-12-20T23:00:00');
-  await page.locator('#opsPlanArrival').dispatchEvent('change');
-
-  await expect(page.locator('#opsPlanAttackType')).toHaveCount(0);
-  const targetWaveTypes = page.locator('#opsSharedTargetsList [data-toggle-target-type]');
-  await expect(targetWaveTypes).toHaveCount(2);
-  await expect(targetWaveTypes.nth(0)).toContainText('真波');
-  await expect(targetWaveTypes.nth(1)).toContainText('真波');
-  const waveControlBeforeVillageName = await page.locator('#opsSharedTargetsList [data-shared-target]').first().evaluate(row => {
-    const waveButton = row.querySelector('[data-toggle-target-type]');
-    const villageName = row.querySelector('.ops-shared-target-main');
-    return Boolean(waveButton && villageName && (waveButton.compareDocumentPosition(villageName) & Node.DOCUMENT_POSITION_FOLLOWING));
-  });
-  expect(waveControlBeforeVillageName).toBe(true);
-  await targetWaveTypes.nth(0).click();
-  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toContainText('假攻');
-  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toContainText('真波');
-  await page.locator('#opsPlanSource').selectOption('participant-breaker::-20|35');
-  await page.locator('#opsPlanRole').selectOption('破牆');
-  await page.locator('#opsPlanSlowest').selectOption('rams');
-  await page.locator('#opsAddPlanSource').click();
-
-  await page.locator('#opsPlanSource').selectOption('participant-main::-20|35');
-  await page.locator('#opsPlanRole').selectOption('主攻');
-  await page.locator('#opsPlanSlowest').selectOption('rams');
-  await page.locator('#opsAddPlanSource').click();
-
-  await expect(page.locator('#opsPlanAssignments [data-plan-assignment]')).toHaveCount(2);
-  await expect(page.locator('#opsPlanAssignments .ops-assignment-schedule tbody tr')).toHaveCount(4);
-  await expect(page.locator('#opsPlanAssignments')).toContainText('Wall Breaker');
-  await expect(page.locator('#opsPlanAssignments')).toContainText('Main Attacker');
-  await expect(page.locator('#opsPlanAssignments')).toContainText('1 second before main attack');
-  await expect(page.locator('#opsPlanAssignments [data-plan-assignment-field="attackType"]')).toHaveCount(0);
-  await expect(page.locator('#opsPlanAttackType')).toHaveCount(0);
-  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toContainText('假攻');
-  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toContainText('真波');
-
-  const breakerRow = page.locator('[data-plan-assignment]').filter({ hasText: 'Wall Breaker' }).locator('tbody tr').first();
-  const mainRow = page.locator('[data-plan-assignment]').filter({ hasText: 'Main Attacker' }).locator('tbody tr').first();
-  const breakerTimes = (await breakerRow.locator('td').allTextContents()).slice(1);
-  const mainTimes = (await mainRow.locator('td').allTextContents()).slice(1);
-  expect(breakerTimes[1]).toContain('2026-12-20 22:59:59');
-  expect(mainTimes[1]).toContain('2026-12-20 23:00:00');
-  const breakerSend = breakerTimes[0].match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0];
-  const mainSend = mainTimes[0].match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0];
-  expect(new Date(breakerSend.replace(' ', 'T') + '+08:00').getTime()).toBe(new Date(mainSend.replace(' ', 'T') + '+08:00').getTime() - 1000);
-
-  // Refreshing ally reports must update participant data without replacing the unsaved plan
-  // with the older cloud planning_payload (which is deliberately empty in this fixture).
-  await page.evaluate(() => window.__refreshMainAttackerReport());
-  await page.locator('#opsRefreshDashboard').click();
-  await expect(page.locator('#opsStatus')).toContainText('未發布的作戰計畫已保留');
-  await expect(page.locator('#opsSharedTargetCount')).toHaveText('2');
-  await expect(page.locator('#opsSharedTargetsList [data-shared-target]')).toHaveCount(2);
-  await expect(page.locator('#opsPlanArrival')).toHaveValue('2026-12-20T23:00');
-  await expect(page.locator('#opsPlanAssignments [data-plan-assignment]')).toHaveCount(2);
-  await expect(page.locator('#opsPlanAssignments')).toContainText('競技場 Lv.15');
-  await expect(page.locator('#opsPlanAttackType')).toHaveCount(0);
-  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toContainText('假攻');
-  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toContainText('真波');
-  await expect(page.locator('#opsPublishPlanning')).toBeDisabled();
-  await expect(page.locator('#opsPlanningStatus')).toContainText('請重新試算後再發布');
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toBeVisible();
-  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toBeVisible();
-  const assignmentCard = page.locator('#opsPlanAssignments [data-plan-assignment]').first();
-  await expect(assignmentCard).toBeVisible();
-  const scheduleWidth = await assignmentCard.locator('.ops-assignment-schedule-wrap').evaluate(el => el.scrollWidth);
-  const visibleWidth = await assignmentCard.locator('.ops-assignment-schedule-wrap').evaluate(el => el.clientWidth);
-  expect(scheduleWidth).toBeGreaterThanOrEqual(visibleWidth);
-
-  await expect(page.locator('#opsPublishPlanning')).toBeDisabled();
-  await page.locator('#opsCalculatePlan').click();
-  await expect(page.locator('#opsPublishPlanning')).toBeEnabled();
-  await expect(page.locator('#opsPlanningStatus')).toContainText('試算完成');
-  await page.locator('#opsPublishPlanning').click();
-  await expect.poll(async () => Boolean(await page.evaluate(() => window.__opsPlanningSave))).toBe(true);
-  const saved = await page.evaluate(() => window.__opsPlanningSave);
-  expect(saved.p_planning_payload.schemaVersion).toBe(2);
-  expect(Object.hasOwn(saved.p_planning_payload,'attackType')).toBe(false);
-  expect(saved.p_planning_payload.assignments.every(assignment => !Object.hasOwn(assignment, 'attackType'))).toBe(true);
-  expect(saved.p_planning_payload.targets).toHaveLength(2);
-  expect(saved.p_planning_payload.targets.map(target => target.isTrue)).toEqual([false,true]);
-  expect(saved.p_planning_payload.targets[0].name).toBe('Village Beta');
-  expect(saved.p_planning_payload.breachLeadSeconds).toBe(1);
-  expect(saved.p_planning_payload.assignments).toHaveLength(2);
-  expect(saved.p_planning_payload.assignments.find(a => a.role === '破牆').targets[0].arrivalOffsetSeconds).toBe(-1);
-  expect(saved.p_planning_payload.assignments.find(a => a.role === '主攻').targets[0].arrivalOffsetSeconds).toBe(0);
-  expect(saved.p_participant_plans).toHaveLength(2);
-  const breakerPlan = saved.p_participant_plans.find(p => p.participant_id === 'participant-breaker').plan_payload.tasks;
-  const mainPlan = saved.p_participant_plans.find(p => p.participant_id === 'participant-main').plan_payload.tasks;
-  expect(breakerPlan).toHaveLength(2);
-  expect(mainPlan).toHaveLength(2);
-  expect(breakerPlan.map(task => task.attackType)).toEqual(['假攻','真波']);
-  expect(mainPlan.map(task => task.attackType)).toEqual(['假攻','真波']);
-  expect(breakerPlan[0]).toMatchObject({ attackOrder: 1, role: '破牆', targetName: 'Village Beta', arrivalOffsetSeconds: -1, estimated: true });
-  expect(mainPlan[0]).toMatchObject({ attackOrder: 1, role: '主攻', targetName: 'Village Beta', arrivalOffsetSeconds: 0, estimated: true });
-  expect(JSON.stringify(saved)).not.toContain('remainingTroop');
-  expect(JSON.stringify(saved)).not.toContain('availableTroops');
+  const saveCall = await page.evaluate(() => window.__opsAutoMatchCalls.find(call => call.name === 'save_travian_operation_planning'));
+  expect(saveCall.args.p_planning_payload.source).toBe('attackTimerExport');
+  expect(saveCall.args.p_participant_plans).toHaveLength(3);
+  await expect(page.locator('#opsTargetStep')).toBeHidden();
+  await expect(page.locator('#opsPlannerPanel')).toBeHidden();
 });
 
 

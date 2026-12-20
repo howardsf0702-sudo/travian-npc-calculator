@@ -1,4 +1,4 @@
-// V624：個人突襲與聯盟作戰派兵網址明確指定攻擊：正常。
+// V625：沿用現有 GT 匯入，將突襲計畫直接匯出至聯盟作戰。
 // 台灣發兵模式：第一批第一個目標的抵達時間 = 後續所有批次的抵達基準。
 // 後續批次依各自行軍時間反推發兵時間。
 (function(){
@@ -60,9 +60,12 @@ const countryPresets=[
   let allRows=[];
   let nextId=1;
   let attackCountdownInterval=null;
+  let attackPlanExportId='';
+  let attackPlanExportOperationId='';
 
   // V486：出兵順序任務使用獨立的 LocalStorage 資料鍵，納入現有雲端同步。
   const ATTACK_TASKS_STORAGE_KEY='travian_attack_tasks_v1';
+  const ATTACK_PLAN_EXPORT_ID_KEY='travian_attack_plan_export_id_v1';
   const ATTACK_WAVE_LOADOUT_KEY='travian_attack_wave_loadout_v1';
   const ATTACK_WAVE_SUMMARY_KEY='travian_attack_wave_summary_v1';
   let attackWaveLoadout={club:0,catapult:0,mainCatPerTarget:0,wavesPerTarget:8};
@@ -139,10 +142,13 @@ const countryPresets=[
       const payload={
         version:1,
         savedAt:new Date().toISOString(),
+        exportId:attackPlanExportId||'',
+        exportOperationId:attackPlanExportOperationId||'',
         rows:allRows.map(r=>({
           id:Number(r.id)||0,
           name:String(r.name||''),
           coord:{x:Number(r.coord?.x),y:Number(r.coord?.y)},
+          sourceCoord:r.sourceCoord?{x:Number(r.sourceCoord.x),y:Number(r.sourceCoord.y)}:null,
           isTrue:r.isTrue!==false,
           distance:Number(r.distance)||0,
           travel:Number(r.travel)||0,
@@ -183,6 +189,9 @@ const countryPresets=[
       const rows=Array.isArray(payload)?payload:payload?.rows;
       if(!Array.isArray(rows))return false;
 
+      attackPlanExportId=String(payload?.exportId||'');
+      attackPlanExportOperationId=String(payload?.exportOperationId||'');
+      if(attackPlanExportId){try{localStorage.setItem(ATTACK_PLAN_EXPORT_ID_KEY,attackPlanExportId)}catch{}}
       const usedIds=new Set();
       allRows=rows.map((r,index)=>{
         const x=Number(r?.coord?.x),y=Number(r?.coord?.y);
@@ -195,6 +204,7 @@ const countryPresets=[
           id,
           name:String(r.name||'目標村莊'),
           coord:{x,y},
+          sourceCoord:r.sourceCoord&&Number.isFinite(Number(r.sourceCoord.x))&&Number.isFinite(Number(r.sourceCoord.y))?{x:Number(r.sourceCoord.x),y:Number(r.sourceCoord.y)}:null,
           isTrue:r.isTrue!==false,
           distance:Number.isFinite(Number(r.distance))?Number(r.distance):0,
           travel:Number.isFinite(Number(r.travel))?Number(r.travel):0,
@@ -679,6 +689,83 @@ const countryPresets=[
     renderRows();
   }
 
+
+  function ensureAttackPlanExportId(){
+    if(attackPlanExportId)return attackPlanExportId;
+    try{attackPlanExportId=localStorage.getItem(ATTACK_PLAN_EXPORT_ID_KEY)||''}catch{}
+    if(!attackPlanExportId){
+      attackPlanExportId=window.crypto?.randomUUID?.()||('attack-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10));
+      try{localStorage.setItem(ATTACK_PLAN_EXPORT_ID_KEY,attackPlanExportId)}catch{}
+      persistAttackTasks();
+    }
+    return attackPlanExportId;
+  }
+  function buildAttackPlanExportPayload(){
+    if(!allRows.length)return {error:'目前沒有突襲任務，請先匯入或建立攻擊目標。'};
+    const fallbackSource=coordFrom($('atkSourceCoord')?.value||'');
+    const tasks=allRows.map((row,index)=>{
+      const source=row.sourceCoord||fallbackSource;
+      if(!source)return {error:'第 '+(index+1)+' 筆任務缺少出發村座標；請確認突襲計畫的出發村座標，或重新匯入含 Start 座標的 GetterTools 計畫。'};
+      let sendEpoch=Number.isFinite(Number(row.sendEpoch))?Number(row.sendEpoch):null;
+      let arrivalEpoch=Number.isFinite(Number(row.arrivalEpoch))?Number(row.arrivalEpoch):null;
+      if(sendEpoch===null){
+        const now=Math.floor(Date.now()/1000);
+        const seconds=((Math.floor(Number(row.send)||0)%86400)+86400)%86400;
+        sendEpoch=Math.floor(now/86400)*86400+seconds;
+        if(sendEpoch<now-60)sendEpoch+=86400;
+      }
+      if(arrivalEpoch===null)arrivalEpoch=sendEpoch+Math.max(0,Number(row.travel)||0);
+      const sendIso=new Date(sendEpoch*1000).toISOString();
+      const arrivalIso=new Date(arrivalEpoch*1000).toISOString();
+      const fmt=epoch=>new Date(epoch*1000).toISOString().replace('T',' ').replace('.000Z',' UTC');
+      return {
+        taskId:String(row.id||('task-'+(index+1))),
+        taskLabel:String(row.name||('目標 '+(index+1))),
+        taskType:row.source==='gettertools'?'GetterTools 匯入':'突襲計畫',
+        targetName:String(row.name||''),
+        targetPlayer:String(row.player||''),
+        targetPopulation:row.population??'',
+        attackType:row.isTrue===false?'假攻':'真波',
+        role:row.isTrue===false?'假攻':'主攻',
+        targetCoord:Number(row.coord.x)+'|'+Number(row.coord.y),
+        sourceCoord:Number(source.x)+'|'+Number(source.y),
+        sendAt:fmt(sendEpoch),
+        arrivalAt:fmt(arrivalEpoch),
+        sendAtIso:sendIso,
+        arrivalAtIso:arrivalIso,
+        arrivalOffsetSeconds:0,
+        distanceFields:Number(row.distance)||0,
+        travelSeconds:Math.max(0,Number(row.travel)||0),
+        travelLabel:formatDuration(row.travel),
+        estimated:row.source!=='gettertools',
+        notes:''
+      };
+    });
+    const invalid=tasks.find(t=>t.error);
+    if(invalid)return {error:invalid.error};
+    tasks.sort((a,b)=>Date.parse(a.sendAtIso)-Date.parse(b.sendAtIso));
+    tasks.forEach((task,index)=>{task.attackOrder=index+1});
+    const base=(()=>{try{return localStorage.getItem('travianServerBase')||'https://ts21.x2.asia.travian.com'}catch{return 'https://ts21.x2.asia.travian.com'}})();
+    const speed=Number($('atkServerSpeed')?.value)||2;
+    let serverLabel='Asia 21 ×'+speed;
+    try{const world=new URL(base).hostname.match(/^ts(\d+)\./i)?.[1];if(world)serverLabel='Asia '+world+' ×'+speed}catch{}
+    return {
+      planId:ensureAttackPlanExportId(),
+      operationId:attackPlanExportOperationId,
+      operationName:'突襲計畫 '+new Date().toLocaleString('zh-TW',{hour12:false}),
+      serverLabel,
+      worldSpeed:speed,
+      mapSize:401,
+      serverTimezone:'UTC',
+      tasks
+    };
+  }
+  window.__ttBuildAttackPlanExportPayload=buildAttackPlanExportPayload;
+  window.__ttSetAttackPlanAllianceOperationId=id=>{
+    attackPlanExportOperationId=String(id||'');
+    return persistAttackTasks();
+  };
+
   function openAttackTaskSendPage(rowId){
     const row=allRows.find(r=>r.id===Number(rowId));
     if(!row||!row.wavePlan){
@@ -879,6 +966,22 @@ const countryPresets=[
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateAttackCountdowns();},{passive:true});
 
     $('atkSortSend').addEventListener('click',sortSend);
+    const exportButton=$('atkExportAlliancePlan');
+    exportButton?.addEventListener('click',async()=>{
+      if(exportButton.disabled)return;
+      const message=$('atkExportAllianceStatus');
+      const payload=buildAttackPlanExportPayload();
+      if(payload.error){if(message)message.textContent=payload.error;return}
+      const exporter=window.__ttExportAttackPlanToAlliance;
+      if(typeof exporter!=='function'){if(message)message.textContent='聯盟作戰模組尚未載入，請重新整理頁面後再試。';return}
+      exportButton.disabled=true;
+      if(message)message.textContent='正在匯出突襲計畫…';
+      try{
+        const result=await exporter(payload);
+        if(message)message.textContent=result?.updated?'已同步更新聯盟作戰計畫。':'已匯出至聯盟作戰；可在聯盟作戰加入盟友並產生專屬連結。';
+      }catch(e){if(message)message.textContent='匯出失敗：'+(e?.message||'請稍後再試。')}
+      finally{exportButton.disabled=false}
+    });
 
     const waveClubInput=$('attackWaveClubAvailable');
     const waveCatInput=$('attackWaveCatapultAvailable');
@@ -918,6 +1021,11 @@ const countryPresets=[
         const removed=allRows.find(row=>row.id===rowId);
         if(!removed)return;
         allRows=allRows.filter(row=>row.id!==rowId);
+        if(!allRows.length){
+          attackPlanExportId='';
+          attackPlanExportOperationId='';
+          try{localStorage.removeItem(ATTACK_PLAN_EXPORT_ID_KEY)}catch{}
+        }
         invalidateAttackWaveAllocation('已刪除單筆任務；剩餘任務的時間保留，兵力配置已清除，請重新計算。');
         const status=$('atkStatus');
         if(status)status.textContent='🗑️ 已刪除「'+removed.name+'」（'+removed.coord.x+'|'+removed.coord.y+'）；保留 '+allRows.length+' 筆其他任務。';
@@ -929,6 +1037,9 @@ const countryPresets=[
       if(!allRows.length)return;
       allRows=[];
       nextId=1;
+      attackPlanExportId='';
+      attackPlanExportOperationId='';
+      try{localStorage.removeItem(ATTACK_PLAN_EXPORT_ID_KEY)}catch{}
       resetTaiwanAnchor();
       latestWaveAllocation=null;
       persistAttackWaveSummary();
@@ -1170,6 +1281,7 @@ const countryPresets=[
       id:nextId++,
       name:t.name,
       coord:t.coord,
+      sourceCoord:src,
       isTrue:true,
       distance:0,
       travel:0,
@@ -1406,6 +1518,7 @@ const countryPresets=[
       if(!coords.length)continue;
       const targetMatch=coords[coords.length-1];
       const coord={x:Number(targetMatch[1]),y:Number(targetMatch[2])};
+      const sourceCoord=coords.length>=2?{x:Number(coords[0][1]),y:Number(coords[0][2])}:null;
 
       let name='目標村莊';
       if(coords.length>=2){
@@ -1441,6 +1554,7 @@ const countryPresets=[
       found.push({
         name:name,
         coord:coord,
+        sourceCoord:sourceCoord,
         isTrue:/\battack\b/i.test(typeMatch[1]),
         launchEpoch:launchEpoch,
         arrivalEpoch:arrivalEpoch
@@ -1448,6 +1562,7 @@ const countryPresets=[
     }
     return found;
   }
+  window.__ttParseGetterTasks=parseGetterTaskTable;
 
   if(getterImportBtn&&getterPaste&&getterStatus){
     getterImportBtn.addEventListener('click',()=>{
@@ -1462,8 +1577,8 @@ const countryPresets=[
       const slow=Number($('atkSlowSpeed').value);
       const server=Number($('atkServerSpeed').value);
       const arena=Number($('atkArena').value);
-      if(!srcCoord){
-        getterStatus.innerHTML='<div class="attack-error">❌ 請先設定出發村座標，再匯入 GetterTools 任務。</div>';
+      if(!srcCoord&&tasks.some(t=>!t.sourceCoord)){
+        getterStatus.innerHTML='<div class="attack-error">❌ 部分 GetterTools 任務沒有 Start 座標，請先設定共用出發村座標。</div>';
         return;
       }
       if(!(slow>0)||!(server>0)){
@@ -1471,7 +1586,8 @@ const countryPresets=[
         return;
       }
       const batch=tasks.map(t=>{
-        const dist=distance(srcCoord,t.coord,401);
+        const taskSourceCoord=t.sourceCoord||srcCoord;
+        const dist=distance(taskSourceCoord,t.coord,401);
         const travel=travelSeconds(dist,slow,server,arena);
         // GetterTools Launch time 是台灣本地日期時間；先轉為 UTC epoch，
         // 再取伺服器 UTC 的時分秒作為發兵時間。抵達時間 = 發兵時間 + 行軍時間。
@@ -1483,6 +1599,7 @@ const countryPresets=[
           id:nextId++,
           name:t.name,
           coord:t.coord,
+          sourceCoord:taskSourceCoord,
           isTrue:t.isTrue,
           distance:dist,
           travel:travel,

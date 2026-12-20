@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 624) fail(`Expected version.json version 624, found ${version.version}`);
+  if (version.version !== 625) fail(`Expected version.json version 625, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '624.0.0') fail(`Expected package.json version 624.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V624');
+  if (packageMeta && packageMeta.version !== '625.0.0') fail(`Expected package.json version 625.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V625');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="624"') || !html.includes('V624')) fail('index.html version markers are not consistently set to V624');
+  if (!html.includes('content="625"') || !html.includes('V625')) fail('index.html version markers are not consistently set to V625');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=624-explicit-normal-attack') &&
+    html.includes('js/29-alliance-operations.js?v=625-attack-plan-alliance-export') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -168,9 +168,13 @@ function checkVersion() {
     'grant execute on function public.get_travian_operation_participant(text) to anon,authenticated'
   ].every(fragment => operationsSql.toLowerCase().includes(fragment.toLowerCase()));
   const planningSql = read('supabase/migrations/202612200001_travian_operation_planning.sql');
+  const savePlanningSql = (planningSql.split('create or replace function public.save_travian_operation_planning')[1] || '').split('$;')[0] || '';
   const operationsPlanning = planningSql.includes('planning_payload jsonb') &&
     planningSql.includes('save_travian_operation_planning') &&
     planningSql.includes('owner_user_id=v_user') &&
+    savePlanningSql.includes('set plan_payload=') &&
+    !savePlanningSql.includes('profile_payload=') &&
+    !savePlanningSql.includes('army_payload=') &&
     planningSql.includes('grant execute on function public.save_travian_operation_planning(uuid,jsonb,jsonb) to authenticated');
   const deleteMigration = read('supabase/migrations/202612200002_travian_operation_delete.sql');
   const operationsDeleteGuard = deleteMigration.includes('public.delete_travian_operation(p_operation_id uuid)') &&
@@ -229,8 +233,8 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(countdown).toHaveText('Send time reached')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("toContainText('Time until send (Server)')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("not.toContainText('Taiwan:')");
-  if (operationsSendEntry) pass('V624 alliance Send uses gid=16, tt=2, c=3 and eventType=3 with target coordinates and no troop quantities');
-  else fail('V624 alliance Send must use gid=16&tt=2 with c=3/eventType=3, target coordinates and no troop quantities');
+  if (operationsSendEntry) pass('V625 alliance Send uses gid=16, tt=2, c=3 and eventType=3 with target coordinates and no troop quantities');
+  else fail('V625 alliance Send must use gid=16&tt=2 with c=3/eventType=3, target coordinates and no troop quantities');
   if (operationsParticipantPortalShell && participantPortalRegression) pass('V607 participant private URLs open a focused reporting shell with the Toolkit hub, cloud sync, navigation and unrelated tools hidden');
   else fail('V607 participant URLs must hide the Toolkit hub, cloud sync and unrelated tools before the page is shown, with browser regression coverage');
   const participantSingleVillageEnglish =
@@ -256,125 +260,30 @@ function checkVersion() {
   if (participantSingleVillageEnglish) pass('V609 participant portal is English-only, contains one village form, and has no add-row, index or remove controls');
   else fail('V609 participant portal must be fully English and limited to one village form without add-row, index or remove controls');
   const attackTargetParser = read('js/17-attack-timer.js');
-  const sharedTargetPlanner =
+  const operationsAttackPlanExport =
     attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
-    html.includes('js/17-attack-timer.js?v=624-explicit-normal-attack') &&
-    html.indexOf('js/17-attack-timer.js?v=624-explicit-normal-attack') < html.indexOf('js/29-alliance-operations.js?v=624-explicit-normal-attack') &&
-    operationsClient.includes('window.__ttParseAttackTargets') &&
-    operationsClient.includes('function parseSharedTargets(raw)') &&
-    operationsClient.includes('function normalisePlanningPayload(payload)') &&
-    operationsClient.includes('planningTargets') &&
-    operationsClient.includes('planningAssignments') &&
-    operationsClient.includes('function addPlanAssignment()') &&
-    operationsClient.includes('function buildParticipantPlans()') &&
-    operationsClient.includes('sourceCoord:a.sourceCoord') &&
-    operationsClient.includes('sendAtIso:calc.sendAt||null') &&
-    operationsClient.includes('arrivalAtIso:calc.arrivalAt||null') &&
-    operationsClient.includes('schemaVersion:2') &&
-    operationsClient.includes('breachLeadSeconds:1') &&
-    operationsClient.includes("assignment.role==='破牆'?-1:0") &&
-    operationsClient.includes('const arrivalEpoch=(Date.parse(plannedArrivalAt)/1000)+arrivalOffsetSeconds') &&
-    operationsClient.includes('const sendEpoch=arrivalEpoch-travelSeconds') &&
-    operationsClient.includes("hourCycle:'h23'") &&
-    operationsClient.includes("new Intl.DateTimeFormat('en-GB'") &&
-    operationsClient.includes('function formatServerDateTime(iso,timezone)') &&
-    html.indexOf('id="opsTargetStep"') >= 0 &&
-    html.indexOf('id="opsTargetStep"') < html.indexOf('id="opsInviteStep"') &&
-    html.indexOf('id="opsTargetStep"') < html.indexOf('id="opsReportsStep"') &&
-    html.indexOf('id="opsTargetStep"') < html.indexOf('id="opsPlannerPanel"') &&
-    html.includes('data-ops-jump="opsTargetStep"') &&
-    html.includes('id="opsTargetPaste"') &&
-    html.includes('id="opsParseTargets"') &&
-    html.includes('id="opsSharedTargetsList"') &&
-    html.includes('id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"') &&
-    html.includes('id="opsPlanSource"') &&
-    !html.includes('id="opsPlanAttackType"') &&
-    operationsClient.includes('data-toggle-target-type') &&
-    operationsClient.includes('ops-target-type-btn') &&
-    html.includes('id="opsPlanSource"') &&
-    html.includes('id="opsPlanRole"') &&
-    html.includes('id="opsPlanSlowest"') &&
-    operationsClient.includes("const ATTACK_TYPE_OPTIONS=['真波','假攻'];") &&
-    operationsClient.includes("const inferredType=ATTACK_TYPE_OPTIONS.includes(p.attackType)?p.attackType:") &&
-    operationsClient.includes("isTrue=typeof t.isTrue==='boolean'?t.isTrue:") &&
-    operationsClient.includes("isTrue:true}:null;") &&
-    operationsClient.includes("attackType:target.isTrue===false?'假攻':'真波'") &&
-    operationsClient.includes("isTrue:t.isTrue!==false") &&
-    operationsClient.includes("const typeToggle=e.target.closest('[data-toggle-target-type]')") &&
-    !operationsClient.includes('data-plan-assignment-field="attackType"') &&
-    !operationsClient.includes("planningAttackType") &&
-    !html.includes("攻擊性質（全計畫共用）") &&
-    html.includes('id="opsAddPlanSource"') &&
-    html.includes('id="opsPlanAssignments"') &&
-    html.includes('id="opsPublishPlanning"') &&
-    !html.includes('id="opsTaskForm"') &&
-    !html.includes('id="opsTaskTarget"') &&
-    !html.includes('id="opsTaskArrival"') &&
-    !html.includes('id="opsTasksList"') &&
-    !operationsClient.includes('function addTaskAssignment(') &&
-    !operationsClient.includes('data-add-assignment') &&
-    read('css/60-punch-theme-system.css').includes('.ops-shared-target-row') &&
-    read('css/60-punch-theme-system.css').includes('.ops-plan-countdown-row') &&
-    read('css/60-punch-theme-system.css').includes('.ops-plan-send-btn') &&
-    read('css/60-punch-theme-system.css').includes('.ops-plan-time-cell') &&
-    read('css/60-punch-theme-system.css').includes('.ops-target-type-btn') &&
-    read('css/60-punch-theme-system.css').includes('translateY(2px) scale(.985)') &&
-    read('css/60-punch-theme-system.css').includes('inset 0 3px 7px rgba(0,0,0,.42)') &&
-    read('css/60-punch-theme-system.css').includes('.ops-assignment-schedule') &&
-    read('css/60-punch-theme-system.css').includes('.ops-breach-offset') &&
-    operationsClient.includes('function renderDashboard(data,{preservePlanning=false}={})') &&
-    operationsClient.includes('renderDashboard(data,{preservePlanning})') &&
-    operationsClient.includes('dashboard(operationId,{preservePlanning:true})') &&
-    operationsClient.includes('if(!preservePlanning){') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes('shared target order, add each ally once and schedule wall breakers one second early') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsRefreshDashboard').click()") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("await targetWaveTypes.nth(0).click()") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("saved.p_planning_payload.targets.map(target => target.isTrue)") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("breakerPlan.map(task => task.attackType)") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("mainPlan.map(task => task.attackType)") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("未發布的作戰計畫已保留") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB')") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("toContain('2026-12-20 22:59:59')") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("toContain('2026-12-20 23:00:00')") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("expect(saved.p_planning_payload.breachLeadSeconds).toBe(1)") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("expect(saved.p_planning_payload.schemaVersion).toBe(2)") &&
-    operationsClient.includes("importedLegacy:oldTasks.length>0") &&
-    operationsClient.includes("legacyPlanningImported=migrated.importedLegacy") &&
-    html.includes('id="opsPlanLegacyNotice"');
-  if (sharedTargetPlanner) pass('V613 places the shared target order and arrival-time controls in workflow step 01 before ally invites, reports and source assignment; server-time scheduling and wall-break offset remain intact');
-  else fail('V613 must place target order and arrival time in step 01 before ally invites, reports and source assignment while preserving shared-target scheduling');
-  const operationsStagedWorkflow =
-    html.includes('id="opsSetupPanel"') &&
-    html.includes('id="opsNewParticipantNames"') &&
-    html.includes('id="opsAddParticipants"') &&
-    !html.includes('id="opsParticipantNames"') &&
-    html.includes('id="opsInviteStep"') &&
-    html.includes('id="opsReportsStep"') &&
-    html.includes('id="opsReportReadyCount"') &&
-    html.includes('id="opsInviteCount"') &&
-    html.includes('id="opsPlannerTimezone"') &&
-    html.includes('id="opsPlannerPanel"') &&
-    html.includes('id="opsCalculatePlan"') &&
-    html.includes('id="opsPublishPlanning" type="button" disabled') &&
-    operationsClient.includes('p_participants:[]') &&
-    operationsClient.includes('async function addParticipants()') &&
-    operationsClient.includes('function sourceOptions(data)') &&
-    operationsClient.includes('filter(p=>!p.revoked&&p.report_updated_at)') &&
-    operationsClient.includes("v.artifactBoots!=='unspecified'") &&
-    operationsClient.includes('function invalidatePlanningPreview') &&
-    operationsClient.includes('function calculatePlanning()') &&
-    operationsClient.includes('if(!planningCalculated)') &&
-    operationsClient.includes("addEventListener('click',addParticipants)") &&
-    operationsClient.includes("addEventListener('click',calculatePlanning)") &&
-    read('css/60-punch-theme-system.css').includes('.ops-main-heading') &&
-    read('css/60-punch-theme-system.css').includes('.ops-workflow-steps') &&
-    read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(4,minmax(0,1fr));') &&
-    read('css/60-punch-theme-system.css').includes('.ops-publish-actions') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes('creates the operation first, then bulk-invites allies with one private link per name') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsCalculatePlan').click()") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("expect(createdArgs.p_participants).toEqual([])");
-  if (operationsStagedWorkflow) pass('V613 preserves the staged flow: create operation basics, set targets and arrival time, invite allies, collect reports, add reported sources, calculate, then publish');
-  else fail('V613 must put shared targets and arrival time first, keep source selection gated on valid reports, and require calculation before publishing');
+    attackTargetParser.includes('window.__ttParseGetterTasks=parseGetterTaskTable') &&
+    attackTargetParser.includes('sourceCoord:sourceCoord') &&
+    attackTargetParser.includes('sourceCoord:taskSourceCoord') &&
+    attackTargetParser.includes('window.__ttBuildAttackPlanExportPayload=buildAttackPlanExportPayload') &&
+    operationsClient.includes('window.__ttExportAttackPlanToAlliance=exportAttackPlanToAlliance') &&
+    operationsClient.includes('function buildExportedParticipantPlans(plan,participants)') &&
+    operationsClient.includes('function sourceCoordKey(value)') &&
+    operationsClient.includes("source:'attackTimerExport'") &&
+    operationsClient.includes('async function syncExportedPlanToParticipants(data)') &&
+    operationsClient.includes('data=await syncExportedPlanToParticipants(data)') &&
+    html.includes('id="atkExportAlliancePlan"') &&
+    html.includes('id="opsImportedPlanSummary"') &&
+    !html.includes('id="opsCreateForm"') &&
+    !html.includes('id="opsOperationName"') &&
+    html.includes('id="opsTargetStep" hidden') &&
+    html.includes('id="opsPlannerPanel" hidden') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(2,minmax(0,1fr))') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('Commander exports the existing attack plan into Alliance Operations') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('Exported attack tasks are automatically matched to each ally source village') &&
+    read('docs/ops/SUPABASE-ALLIANCE-OPERATIONS-SETUP.md').includes('唯一的作戰計畫來源');
+  if (operationsAttackPlanExport) pass('V625 reuses the existing GetterTools import in Attack Planner, exports one source plan into Alliance Operations, matches each task to ally-reported source coordinates, and keeps duplicate plan editors hidden');
+  else fail('V625 must export the existing Attack Planner task list to Alliance Operations, preserve GT Start coordinates, match private tasks by source village, and remove duplicate creation/editing controls');
   const operationsDeleteStyle = (read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '').split('/* V605 —')[0] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
@@ -387,10 +296,10 @@ function checkVersion() {
     !exists('docs/ops/SUPABASE-RAID-ROOM-SETUP.md') &&
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
-  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && sharedTargetPlanner && operationsStagedWorkflow && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
-    pass('V611 Alliance Operations uses the staged raid-style workflow while retaining shared targets, automatic schedules and the English private portal');
+  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && operationsAttackPlanExport && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
+    pass('V625 Alliance Operations receives the central Attack Planner export and focuses on invitations, reports and private execution portals');
   } else {
-    fail('V611 requires separate operation creation, ally invitation, report-gated assignment, calculate-before-publish scheduling, and the English private portal');
+    fail('V625 requires a single Attack Planner source, explicit export handoff, source-village-matched private plans, preserved ally reports and the English private portal');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
@@ -494,7 +403,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('60-punch-theme-system.css?v=618-server-time-countdown') ||
-      !html.includes('js/17-attack-timer.js?v=624-explicit-normal-attack')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=625-attack-plan-alliance-export')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
       !html.includes('60-punch-theme-system.css?v=618-server-time-countdown')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -506,7 +415,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=624-explicit-normal-attack')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=625-attack-plan-alliance-export')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
@@ -528,8 +437,8 @@ function checkVersion() {
     (attackTimer.match(/clearManualTargetPaste\(\);/g)||[]).length >= 2;
   const attackDeleteStyle = read('css/60-punch-theme-system.css').includes('#atkResult .attack-delete-row-btn') &&
     !cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V567 — compact row-level removal control')).includes('!important');
-  if (personalAttackSendEntry) pass('V624 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
-  else fail('V624 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
+  if (personalAttackSendEntry) pass('V625 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
+  else fail('V625 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
   if (!html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit')) {
@@ -615,7 +524,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V624</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V625</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&

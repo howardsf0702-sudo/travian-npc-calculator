@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "624.0.0",
-  "description": "Travian Toolkit V624: alliance and personal attack Send explicitly select normal attack",
+  "version": "625.0.0",
+  "description": "Travian Toolkit V625: export existing attack plans into Alliance Operations and match tasks to ally source villages",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

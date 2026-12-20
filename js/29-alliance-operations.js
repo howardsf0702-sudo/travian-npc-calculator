@@ -1,4 +1,4 @@
-/* V624 — shared target order, server-time scheduling and explicit normal-attack send selection. */
+/* V625 — attack-plan export handoff, source-village task matching and private participant plans. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -300,6 +300,69 @@ const profileRows=Array.isArray(p.profile_payload?.villages)?p.profile_payload.v
 const armyRows=Array.isArray(p.army_payload?.villages)?p.army_payload.villages:[];
 const rows=profileRows.length?profileRows:armyRows;
 return rows.map((v,i)=>normaliseVillage({...v,...(armyRows[i]||{})}));
+}
+
+function sourceCoordKey(value){
+const c=coordOf(value);return c?c.x+'|'+c.y:'';
+}
+function buildExportedParticipantPlans(plan,participants){
+const tasks=Array.isArray(plan?.tasks)?plan.tasks:[];
+return (participants||[]).filter(p=>!p.revoked).map(p=>{
+ const villageKeys=new Set(reportVillages(p).map(v=>sourceCoordKey(v.coord)).filter(Boolean));
+ const assigned=tasks.filter(t=>{
+  const key=sourceCoordKey(t.sourceCoord);
+  return key&&villageKeys.has(key);
+ }).map(t=>({
+  ...t,
+  taskId:String(t.taskId||t.id||uid()),
+  targetCoord:sourceCoordKey(t.targetCoord)||String(t.targetCoord||''),
+  sourceCoord:sourceCoordKey(t.sourceCoord),
+  taskLabel:t.taskLabel||t.targetName||'Attack target',
+  attackType:t.attackType==='假攻'?'假攻':'真波',
+  role:t.role|| (t.attackType==='假攻'?'假攻':'主攻'),
+  estimated:t.estimated===true
+ })).sort((a,b)=>{
+  const ae=Date.parse(a.sendAtIso||'')||0,be=Date.parse(b.sendAtIso||'')||0;
+  return ae-be||Number(a.attackOrder||0)-Number(b.attackOrder||0);
+ });
+ return {participant_id:p.participant_id,plan_payload:{schemaVersion:1,sourcePlanId:plan.sourcePlanId||'',tasks:assigned}};
+});
+}
+function attackPlanParticipantSyncChanged(participants,plans){
+const byId=new Map((participants||[]).map(p=>[p.participant_id,p]));
+return (plans||[]).some(item=>{
+ const current=byId.get(item.participant_id)?.plan_payload||{};
+ const currentTasks=Array.isArray(current.tasks)?current.tasks:[];
+ return JSON.stringify(currentTasks)!==JSON.stringify(item.plan_payload.tasks||[]);
+});
+}
+async function syncExportedPlanToParticipants(data){
+const plan=data?.planning_payload;
+if(plan?.source!=='attackTimerExport'||data?.operation?.status==='closed')return data;
+const participants=Array.isArray(data.participants)?data.participants:[];
+const plans=buildExportedParticipantPlans(plan,participants);
+if(!attackPlanParticipantSyncChanged(participants,plans))return data;
+await rpc('save_travian_operation_planning',{
+ p_operation_id:data.operation?.id,
+ p_planning_payload:plan,
+ p_participant_plans:plans
+});
+const byId=new Map(plans.map(p=>[p.participant_id,p.plan_payload]));
+data.participants=participants.map(p=>byId.has(p.participant_id)?{...p,plan_payload:byId.get(p.participant_id)}:p);
+return data;
+}
+function renderImportedPlanSummary(data){
+const node=$('opsImportedPlanSummary');if(!node)return;
+const plan=data?.planning_payload;
+if(plan?.source!=='attackTimerExport'){node.hidden=true;node.textContent='';return}
+const tasks=Array.isArray(plan.tasks)?plan.tasks:[];
+const people=(data.participants||[]).filter(p=>!p.revoked);
+const assignedIds=new Set(people.flatMap(p=>(Array.isArray(p.plan_payload?.tasks)?p.plan_payload.tasks:[]).map(t=>String(t.taskId||''))));
+const assigned=tasks.filter(t=>assignedIds.has(String(t.taskId||''))).length;
+const unmatched=Math.max(0,tasks.length-assigned);
+const matchedPeople=people.filter(p=>(p.plan_payload?.tasks||[]).length).length;
+node.hidden=false;
+node.textContent='已匯入 '+tasks.length+' 筆任務；已依出發村座標配對 '+assigned+' 筆至 '+matchedPeople+' 位盟友；尚有 '+unmatched+' 筆未配對。請確認 GT Start 座標與盟友回報的村莊座標一致。';
 }
 const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','攻城','支援'];
 const ATTACK_TYPE_OPTIONS=['真波','假攻'];
@@ -670,6 +733,9 @@ const op=data.operation||{},ps=Array.isArray(data.participants)?data.participant
 const live=ps.filter(p=>!p.revoked),done=live.filter(p=>p.report_updated_at);
 const villageCount=live.reduce((n,p)=>n+reportVillages(p).length,0);
 const assignedCount=planningAssignments.length;
+const importedTasks=Array.isArray(data.planning_payload?.tasks)?data.planning_payload.tasks:[];
+const isAttackTimerExport=data.planning_payload?.source==='attackTimerExport';
+const exportedAssignmentCount=live.filter(p=>(p.plan_payload?.tasks||[]).length>0).length;
 $('opsDashboardTitle').textContent=op.operation_name||'作戰計畫';
 $('opsDashboardMeta').textContent=(op.server_label||'')+' · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+' · '+live.length+' 位盟友';
 const opSummary=$('opsOperationSummary');
@@ -677,8 +743,8 @@ if(opSummary)opSummary.textContent=(op.server_label||'')+' · x'+op.world_speed+
 updateWorkflowCounts(data);
 $('opsMetricReported').textContent=done.length+' / '+live.length;
 $('opsMetricVillages').textContent=villageCount.toLocaleString();
-$('opsMetricTasks').textContent=planningTargets.length.toLocaleString();
-$('opsMetricAssignments').textContent=assignedCount.toLocaleString();
+$('opsMetricTasks').textContent=(isAttackTimerExport?importedTasks.length:planningTargets.length).toLocaleString();
+$('opsMetricAssignments').textContent=(isAttackTimerExport?exportedAssignmentCount:assignedCount).toLocaleString();
 $('opsMetricPending').textContent=Math.max(0,live.length-done.length).toLocaleString();
 if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
 const tribeName=v=>TRIBE_UNITS[v.tribe]?.label||'日耳曼';
@@ -689,14 +755,13 @@ const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village"><b>'+
 return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td>'+participantAccessHtml(p)+'</td></tr>';
 }).join(''):'<tr><td colspan="4">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;
-$('opsPlannerPanel').hidden=false;
-$('opsPlanningStatus').textContent=preservePlanning
- ?'盟友回報已更新；目前編輯中的目標順序、抵達時間與來源村編排已保留。請重新試算後再發布。'
- :planningTargets.length&&planningAssignments.length?'載入既有計畫；修改任何資料後，請重新試算並重新發布。':'先完成盟友回報與出兵村編排，再執行自動試算。';
+$('opsPlannerPanel').hidden=true;
+if($('opsTargetStep'))$('opsTargetStep').hidden=true;
+$('opsPlanningStatus').textContent=isAttackTimerExport?'計畫內容由突襲計畫匯入；盟友回報後會依來源村座標自動配對任務。':'此作戰保留舊版計畫資料；新計畫請從突襲計畫匯出。';
 $('opsPublishPlanning').disabled=true;
 updateWorkflowCounts(data);
 restorePrivateLinks(ps);
-renderPlanner(data);
+renderImportedPlanSummary(data);
 }
 async function dashboard(id,{preservePlanning=false}={}){
 operationId=id;
@@ -707,7 +772,8 @@ if(preservePlanning){
 }
 status(preservePlanning?'正在更新盟友回報（保留目前作戰草稿）…':'正在讀取作戰總覽…');
 try{
- const data=obj(await rpc('get_travian_operation_dashboard',{p_operation_id:id}));
+ let data=obj(await rpc('get_travian_operation_dashboard',{p_operation_id:id}));
+ data=await syncExportedPlanToParticipants(data);
  renderDashboard(data,{preservePlanning});
  status(preservePlanning
   ?'盟友回報已更新；未發布的作戰計畫已保留。請重新試算後再發布。'
@@ -725,6 +791,69 @@ return '<div class="ops-operation-row"><div><b>'+name+'</b><small>'+esc(o.server
 }).join(''):'<div class="ops-empty">尚未建立作戰計畫。</div>'}
 catch(e){$('opsOperationsList').innerHTML='<div class="ops-empty">無法取得作戰清單。</div>';status(e.message,true)}
 }
+
+function attackPlanOperationStorageKey(planId){return 'travianAttackPlanAllianceOperation:'+String(planId||'')}
+async function exportAttackPlanToAlliance(plan){
+if(busy)throw Error('另一項聯盟作戰操作正在執行，請稍後再試。');
+const tasks=Array.isArray(plan?.tasks)?plan.tasks:[];
+if(!tasks.length)throw Error('突襲計畫沒有可匯出的任務。');
+if(!plan.planId)throw Error('突襲計畫識別碼遺失，請重新整理突襲計畫後再匯出。');
+const currentUser=await user();
+if(!currentUser){
+ activate();mode('gate');
+ $('opsGateMessage').textContent='請先使用頁面上方「雲端同步」登入，再從突襲計畫按「匯出至聯盟作戰」。';
+ throw Error('請先登入雲端同步，再匯出聯盟作戰。');
+}
+const invalid=tasks.find(t=>!sourceCoordKey(t.sourceCoord)||!sourceCoordKey(t.targetCoord)||!t.sendAtIso||!t.arrivalAtIso);
+if(invalid)throw Error('有任務缺少出發座標、目標座標或完整時間，請回突襲計畫確認後再匯出。');
+busy=true;
+let opId='',createdNew=false;
+try{
+ const key=attackPlanOperationStorageKey(plan.planId);
+ opId=String(plan.operationId||'');
+ if(!opId){try{opId=localStorage.getItem(key)||''}catch{}}
+ let existing=null;
+ if(opId){
+  try{existing=obj(await rpc('get_travian_operation_dashboard',{p_operation_id:opId}));if(!existing.operation?.id||existing.operation.status==='closed')opId=''}catch{opId=''}
+ }
+ if(!opId){
+  const created=obj(await rpc('create_travian_operation',{
+   p_operation_name:String(plan.operationName||('突襲計畫 '+new Date().toLocaleString('zh-TW',{hour12:false}))).slice(0,100),
+   p_server_label:String(plan.serverLabel||'Asia 21 ×2').slice(0,80),
+   p_world_speed:Number(plan.worldSpeed)||2,
+   p_map_size:[401,801].includes(Number(plan.mapSize))?Number(plan.mapSize):401,
+   p_server_timezone:String(plan.serverTimezone||'UTC'),
+   p_participants:[]
+  }));
+  opId=String(created.operation_id||'');
+  if(!opId)throw Error('建立聯盟作戰失敗：伺服器沒有回傳作戰 ID。');
+  createdNew=true;existing={operation:{id:opId},participants:[]};
+ }
+ const payload={
+  schemaVersion:3,source:'attackTimerExport',sourcePlanId:String(plan.planId),
+  operationName:String(plan.operationName||'突襲計畫'),serverLabel:String(plan.serverLabel||''),
+  worldSpeed:Number(plan.worldSpeed)||2,mapSize:[401,801].includes(Number(plan.mapSize))?Number(plan.mapSize):401,
+  arrivalTimezone:String(plan.serverTimezone||'UTC'),exportedAt:new Date().toISOString(),
+  tasks:tasks.map((t,index)=>({...t,taskId:String(t.taskId||('task-'+(index+1))),attackOrder:index+1}))
+ };
+ const participants=Array.isArray(existing.participants)?existing.participants:[];
+ const participantPlans=buildExportedParticipantPlans(payload,participants);
+ await rpc('save_travian_operation_planning',{p_operation_id:opId,p_planning_payload:payload,p_participant_plans:participantPlans});
+ try{localStorage.setItem(key,opId)}catch{}
+ window.__ttSetAttackPlanAllianceOperationId?.(opId);
+ operationId=opId;
+ await refreshOps();
+ await dashboard(opId);
+ activate();
+ status(createdNew?'突襲計畫已匯出，請加入盟友並發送私人連結。':'突襲計畫已同步更新；原有盟友、私人連結與回報資料均保留。');
+ return {operationId:opId,updated:!createdNew,taskCount:tasks.length,matchedParticipants:participantPlans.filter(p=>p.plan_payload.tasks.length).length};
+}catch(e){
+ if(createdNew&&opId){try{await rpc('delete_travian_operation',{p_operation_id:opId})}catch{}}
+ throw e;
+}finally{busy=false}
+}
+window.__ttExportAttackPlanToAlliance=exportAttackPlanToAlliance;
+
 async function createOperation(e){
 e.preventDefault();if(busy)return;
 busy=true;$('opsCreateOperation').disabled=true;
@@ -807,7 +936,7 @@ async function initCommander(){
   mode('gate');$('opsGateMessage').textContent=e.message;
  }
 }
-$('opsCreateForm')?.addEventListener('submit',createOperation);
+// 作戰資料只能由突襲計畫匯出建立；此頁不再提供獨立建立計畫入口。
 $('opsAddParticipants')?.addEventListener('click',addParticipants);
 $('opsCalculatePlan')?.addEventListener('click',calculatePlanning);
 $('opsSubmitReport')?.addEventListener('click',submitReport);

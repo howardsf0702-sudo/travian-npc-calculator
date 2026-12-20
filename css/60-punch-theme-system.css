@@ -5997,10 +5997,10 @@ html body #allianceOpsPage #opsPlanArrival {
   width:100%;
   box-sizing:border-box;
 }
-/* V613 — the alliance workflow has four visible stages, beginning with shared targets and arrival time. */
+/* V625 — the alliance interface now has two execution stages after plan export. */
 html body #allianceOpsPage .ops-workflow-steps {
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
   margin:3px 0 14px;
 }
@@ -6372,5 +6372,50 @@ html body #allianceOpsPage .ops-plan-task-notes {
   }
   html body #allianceOpsPage .ops-plan-countdown-row strong {
     font-size:15px;
+  }
+}
+
+/* V625 — attack-plan handoff controls use the existing Punch button language. */
+html body #attackTimerPage .attack-result-export-actions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:10px 0 14px;
+  padding:10px 12px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:12px;
+  background:var(--tt-theme-page-panel);
+}
+html body #attackTimerPage #atkExportAlliancePlan {
+  min-height:40px;
+}
+html body #attackTimerPage #atkExportAllianceStatus {
+  flex:1 1 220px;
+  min-width:0;
+  color:var(--tt-theme-page-muted);
+}
+html body #allianceOpsPage .ops-import-hint {
+  margin-top:12px;
+  padding:12px 14px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:10px;
+  color:var(--tt-theme-page-text);
+  background:var(--tt-theme-page-panel-raised);
+  line-height:1.55;
+}
+html body #allianceOpsPage .ops-imported-plan-summary {
+  margin-top:6px;
+  color:var(--tt-theme-page-muted);
+}
+@media(max-width:760px) {
+  html body #allianceOpsPage .ops-workflow-steps {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  html body #attackTimerPage .attack-result-export-actions {
+    align-items:stretch;
+  }
+  html body #attackTimerPage #atkExportAlliancePlan {
+    width:100%;
   }
 }

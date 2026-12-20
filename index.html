@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="624"/>
+<meta name="tt-build-version" content="625"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V624｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V625｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -235,7 +235,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V624</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V625</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -702,7 +702,7 @@
 <div class="tool-page" id="allianceOpsPage">
   <section class="card attack-timer-card ops-main-heading">
     <div class="title">🛡️ 聯盟作戰計畫</div>
-    <div class="small">建立作戰 → 設定共同攻擊目標與抵達時間 → 邀請盟友 → 收集回報 → 選擇出兵村 → 自動試算 → 發布更新。盟友使用私人連結回報及查看自己的最新出兵時間。</div>
+    <div class="small">突襲計畫是唯一的作戰計畫來源；聯盟作戰接收匯出內容，負責盟友邀請、私人回報與執行協調。</div>
   </section>
 
   <section class="card ops-gate-card" id="opsGate">
@@ -712,18 +712,9 @@
 
   <div id="opsCommanderPanel" hidden>
     <section class="card ops-workflow-card" id="opsSetupPanel">
-      <div class="title">建立作戰基本資料</div>
-      <div class="small ops-section-intro">這是開始作戰前的基本設定。開啟作戰後，第一步先建立共同攻擊目標與抵達時間，再邀請盟友回報。</div>
-      <form id="opsCreateForm">
-        <div class="ops-form-grid">
-          <label>作戰計畫名稱<input id="opsOperationName" maxlength="100" required value="NT 聯盟作戰" placeholder="例如：WW 聯合進攻"/></label>
-          <label>伺服器名稱<input id="opsServerLabel" maxlength="80" value="Asia 21 ×2" placeholder="例如：Europe 32 ×3"/></label>
-          <label>世界倍速<select id="opsWorldSpeed"><option value="1">x1</option><option selected value="2">x2</option><option value="3">x3</option><option value="5">x5</option><option value="10">x10</option></select></label>
-          <label>地圖尺寸<select id="opsMapSize"><option selected value="401">401 × 401</option><option value="801">801 × 801</option></select></label>
-          <label>伺服器時區<select id="opsServerTimezone"><option value="UTC" selected>UTC</option><option value="Europe/Berlin">Europe/Berlin</option><option value="Europe/Paris">Europe/Paris</option><option value="Asia/Riyadh">Asia/Riyadh</option><option value="Asia/Bangkok">Asia/Bangkok</option><option value="Asia/Taipei">Asia/Taipei</option></select></label>
-        </div>
-        <div class="ops-form-actions"><button id="opsCreateOperation" type="submit">建立作戰計畫</button></div>
-      </form>
+      <div class="title">從突襲計畫匯入作戰</div>
+      <div class="small ops-section-intro">作戰目標、真假波與發兵／抵達時間，統一在「突襲計畫」建立或匯入 GetterTools 後整理。完成後按「匯出至聯盟作戰」；這裡只負責盟友邀請、回報及執行協調，不再重複編輯作戰計畫。</div>
+      <div class="ops-import-hint"><b>使用方式：</b>先到「突襲計畫」整理完整任務，再按「匯出至聯盟作戰」。匯出後可在下方管理作戰、加入盟友並發送各自的私人連結。</div>
     </section>
 
     <section class="card ops-workflow-card" id="opsOperationsSection">
@@ -736,17 +727,15 @@
 
     <section class="card ops-workflow-card" id="opsDashboardPanel" hidden>
       <div class="ops-dashboard-heading">
-        <div><div class="title" id="opsDashboardTitle">作戰計畫</div><div class="small" id="opsDashboardMeta"></div></div>
+        <div><div class="title" id="opsDashboardTitle">作戰計畫</div><div class="small" id="opsDashboardMeta"></div><div class="small ops-imported-plan-summary" id="opsImportedPlanSummary" hidden></div></div>
         <button class="secondary" id="opsRefreshDashboard" type="button">↻ 更新盟友回報</button>
       </div>
       <div class="ops-workflow-steps" aria-label="聯盟作戰流程">
-        <button type="button" data-ops-jump="opsTargetStep"><span>01</span> 攻擊目標／抵達時間</button>
-        <button type="button" data-ops-jump="opsInviteStep"><span>02</span> 邀請盟友</button>
-        <button type="button" data-ops-jump="opsReportsStep"><span>03</span> 盟友回報</button>
-        <button type="button" data-ops-jump="opsPlannerPanel"><span>04</span> 出兵編排</button>
+        <button type="button" data-ops-jump="opsInviteStep"><span>01</span> 邀請盟友</button>
+        <button type="button" data-ops-jump="opsReportsStep"><span>02</span> 盟友回報與執行</button>
       </div>
 
-      <section class="ops-step-section ops-target-step" id="opsTargetStep">
+      <section class="ops-step-section ops-target-step" id="opsTargetStep" hidden>
         <div class="ops-step-heading">
           <div class="ops-step-number">01</div>
           <div><div class="title">設定共同攻擊目標與抵達時間</div><div class="small">先確認敵方村莊攻擊順序與共同抵達基準；後續邀請盟友回報、安排來源村時，都會套用這份目標清單。</div></div>
@@ -775,13 +764,13 @@
       <div class="ops-metrics">
         <div class="ops-metric"><small>已回報玩家</small><b id="opsMetricReported">—</b></div>
         <div class="ops-metric"><small>出兵村莊回報</small><b id="opsMetricVillages">—</b></div>
-        <div class="ops-metric"><small>共同攻擊目標</small><b id="opsMetricTasks">—</b></div>
-        <div class="ops-metric"><small>已編入來源村</small><b id="opsMetricAssignments">—</b></div>
+        <div class="ops-metric"><small>匯入出兵任務</small><b id="opsMetricTasks">—</b></div>
+        <div class="ops-metric"><small>已配對盟友</small><b id="opsMetricAssignments">—</b></div>
         <div class="ops-metric"><small>等待盟友回報</small><b id="opsMetricPending">—</b></div>
       </div>
 
       <section class="ops-step-section" id="opsInviteStep">
-        <div class="ops-step-heading"><div class="ops-step-number">02</div><div><div class="title">邀請參加作戰的盟友</div><div class="small">輸入盟友名稱，每行一位。系統會為每個人建立獨立私人連結，複製後傳給對應盟友。</div></div></div>
+        <div class="ops-step-heading"><div class="ops-step-number">01</div><div><div class="title">邀請參加作戰的盟友</div><div class="small">輸入盟友名稱，每行一位。系統會為每個人建立獨立私人連結，複製後傳給對應盟友。</div></div></div>
         <label>盟友名稱清單<textarea id="opsNewParticipantNames" rows="3" placeholder="阿勇&#10;Howard&#10;盟友 C"></textarea></label>
         <div class="ops-form-actions"><button id="opsAddParticipants" type="button">建立盟友名單並產生專屬連結</button></div>
         <div id="opsGeneratedLinksWrap" hidden>
@@ -791,7 +780,7 @@
       </section>
 
       <section class="ops-step-section" id="opsReportsStep">
-        <div class="ops-step-heading"><div class="ops-step-number">03</div><div><div class="title">盟友資料回報</div><div class="small">盟友開啟自己的私人連結，填寫出兵村座標、競技場、神器靴、種族、兵力與攻城器。回報完成後才會出現在出兵編排名單。</div></div><span class="ops-muted ops-report-progress"><b id="opsReportReadyCount">0</b> / <b id="opsInviteCount">0</b> 位已回報</span></div>
+        <div class="ops-step-heading"><div class="ops-step-number">02</div><div><div class="title">盟友資料回報</div><div class="small">盟友開啟自己的私人連結，填寫出兵村座標、競技場、神器靴、種族、兵力與攻城器。回報完成後才會出現在出兵編排名單。</div></div><span class="ops-muted ops-report-progress"><b id="opsReportReadyCount">0</b> / <b id="opsInviteCount">0</b> 位已回報</span></div>
         <div class="ops-table-wrap">
           <table class="ops-table">
             <thead><tr><th>盟友</th><th>出兵村／兵力資料（僅供概估）</th><th>回報狀態</th><th>專屬連結／權限</th></tr></thead>
@@ -956,7 +945,8 @@
 </section>
 <section class="card" id="atkResultCard" style="display:none">
 <div class="title">⚔️ 突襲計畫</div>
-<div class="small" style="margin:-4px 0 8px;color:var(--tt-theme-muted)">依照「最早要出兵 → 最晚要出兵」排序。照表由上往下發兵即可讓攻擊盡量同時抵達。</div>
+<div class="small" style="margin:-4px 0 8px;color:var(--tt-theme-muted)">依照「最早要出兵 → 最晚要出兵」排序。完成 GT 匯入或手動排程後，可以直接匯出給盟友使用。</div>
+<div class="attack-result-export-actions"><button type="button" id="atkExportAlliancePlan">🛡️ 匯出至聯盟作戰</button><span class="small" id="atkExportAllianceStatus" role="status" aria-live="polite">匯出後可在聯盟作戰加入盟友並產生專屬連結。</span></div>
 <div id="atkResult"></div>
 </section>
 </div>
@@ -1008,8 +998,8 @@
 <script id="v497-dark-only" src="./js/15-dark-mode-guard.js"></script>
 </div>
 <script src="./js/16-button-feedback.js"></script>
-<script id="v624-attack-timer-script" src="./js/17-attack-timer.js?v=624-explicit-normal-attack"></script>
-<script id="v624-alliance-operations-script" src="./js/29-alliance-operations.js?v=624-explicit-normal-attack"></script>
+<script id="v625-attack-timer-script" src="./js/17-attack-timer.js?v=625-attack-plan-alliance-export"></script>
+<script id="v625-alliance-operations-script" src="./js/29-alliance-operations.js?v=625-attack-plan-alliance-export"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
