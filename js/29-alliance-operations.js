@@ -323,7 +323,7 @@ oldTasks.forEach((t,index)=>{
   if(!targetByCoord.has(key)){
    const targetType=ATTACK_TYPE_OPTIONS.includes(t.attackType)?t.attackType:
     typeof t.isTrue==='boolean'?(t.isTrue?'真波':'假攻'):
-    (t.assignments||[]).some(a=>a.attackType==='假攻'||a.role==='假攻')?'假攻':legacyAttackType;
+    (t.role==='假攻'||(t.assignments||[]).some(a=>a.attackType==='假攻'||a.role==='假攻'))?'假攻':legacyAttackType;
    const target={id:uid(),name:t.taskLabel||('目標 '+(targets.length+1)),player:'',population:'',coord:parsed,order:targets.length+1,isTrue:targetType!=='假攻'};
    targetByCoord.set(key,target);targets.push(target);
   }
