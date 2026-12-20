@@ -197,6 +197,9 @@ test('imports a complete Travian player profile into the redesigned enemy monito
 
   await page.locator('#enemyPaste').fill(profile);
   await page.locator('#enemyParse').click();
+  const debugImportedRows = await page.evaluate(() => JSON.parse(localStorage.getItem('travianEnemyPopulationV99') || '[]')
+    .map(row => ({ village: row.village, coords: row.coords, key: row.key, playerId: row.playerId })));
+  console.log('V612 BETONS imported row identities:', JSON.stringify(debugImportedRows));
 
   await expect(page.locator('#enemyPaste')).toHaveValue('');
   await expect(page.locator('#enemyStatus')).toContainText('BETONS');
@@ -410,7 +413,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('611');
+  expect(buildVersion).toBe('612');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
