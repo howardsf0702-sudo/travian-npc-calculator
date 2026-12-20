@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 607) fail(`Expected version.json version 607, found ${version.version}`);
+  if (version.version !== 608) fail(`Expected version.json version 608, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '607.0.0') fail(`Expected package.json version 607.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '608.0.0') fail(`Expected package.json version 608.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V601');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="607"') || !html.includes('V607')) fail('index.html version markers are not consistently set to V607');
+  if (!html.includes('content="608"') || !html.includes('V608')) fail('index.html version markers are not consistently set to V608');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=607-private-participant-portal-shell') &&
+    html.includes('js/29-alliance-operations.js?v=608-village-card-remove-control') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -199,6 +199,18 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsParticipantPanel')).toBeVisible()");
   if (operationsParticipantPortalShell && participantPortalRegression) pass('V607 participant private URLs open a focused reporting shell with the Toolkit hub, cloud sync, navigation and unrelated tools hidden');
   else fail('V607 participant URLs must hide the Toolkit hub, cloud sync and unrelated tools before the page is shown, with browser regression coverage');
+  const participantVillageCardControls =
+    operationsClient.includes("function syncVillageCardControls()") &&
+    operationsClient.includes("title.textContent='出兵村莊資料 '+(i+1)") &&
+    operationsClient.includes("if(cards.length>1&&!remove)") &&
+    operationsClient.includes("else if(cards.length<=1&&remove)") &&
+    operationsClient.includes("syncVillageCardControls();") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(singleVillage.locator('[data-remove-village]')).toHaveCount(0)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(twoVillages.locator('[data-remove-village]')).toHaveCount(2)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(singleVillage.locator('[data-village-card-title]')).toHaveText('出兵村莊資料 1')") &&
+    read('css/60-punch-theme-system.css').includes('html body #allianceOpsPage .ops-village-card-head [data-remove-village]');
+  if (participantVillageCardControls) pass('V608 participant village entries use sequential data labels; remove appears only when multiple entries exist and numbering updates after removal');
+  else fail('V608 must label village entry rows clearly, hide Remove for the only row, and show/update it only for multiple rows');
   const operationsDeleteStyle = read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
@@ -210,10 +222,10 @@ function checkVersion() {
     !exists('docs/ops/SUPABASE-RAID-ROOM-SETUP.md') &&
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
-  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
-    pass('V607 Alliance Operations retains original URL viewing and gives participants an isolated private reporting shell');
+  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantVillageCardControls && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
+    pass('V608 Alliance Operations provides an isolated participant portal with clearer village card controls');
   } else {
-    fail('V607 requires original-link viewing, legacy URL verification, a hidden Toolkit shell for participants and Punch destructive styling');
+    fail('V608 requires original-link viewing, private participant mode, contextual village removal and Punch destructive styling');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
