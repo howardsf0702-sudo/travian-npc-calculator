@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 611) fail(`Expected version.json version 611, found ${version.version}`);
+  if (version.version !== 612) fail(`Expected version.json version 612, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '611.0.0') fail(`Expected package.json version 611.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V601');
+  if (packageMeta && packageMeta.version !== '612.0.0') fail(`Expected package.json version 612.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V612');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="611"') || !html.includes('V611')) fail('index.html version markers are not consistently set to V611');
+  if (!html.includes('content="612"') || !html.includes('V612')) fail('index.html version markers are not consistently set to V612');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -496,7 +496,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (enemyActionsWarm) pass('V580 Enemy Monitor history/delete/remove actions use one warm walnut/bronze Punch owner; legacy cool button fills are removed');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
-  if (!html.includes('js/12-enemy-population-monitor.js?v=586-numeric-village-label-profile-parser') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=612-enemy-population-coordinate-identity') ||
       !html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -539,7 +539,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V611</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V612</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
@@ -1754,7 +1754,7 @@ function checkEnemyPlayerProfileParser() {
       '07. Jarek','637 (11|23)',
       '10. Taduzas','635 (10|24)',
       '12. Chiepa','627 (9|25)',
-      '09. Spakains','626 (10|24)',
+      '09. Spakains','626 (10|25)',
       '14. Moet&Chandon','612 (8|23)',
       '16 PASTOGRAM','580 (7|21)',
       '13. lietuva.ltu','579 (8|24)',
@@ -1779,6 +1779,11 @@ function checkEnemyPlayerProfileParser() {
       profile.attackerRank === 39 && profile.attackerPoints === 69224 &&
       profile.defenderRank === 176 && profile.defenderPoints === 8154 &&
       profile.heroLevel === 107 && profile.heroExperience === 288973;
+    const betonsKeys=rows.map(row=>context.__ttEnemyVillageKey(row.player,row.village,row.coords,row.playerId,row.villageId));
+    const duplicateBetonsKeys=betonsKeys.filter((key,index)=>betonsKeys.indexOf(key)!==index);
+    if(betonsKeys.length!==18||new Set(betonsKeys).size!==18){
+      fail('V612 BETONS profile must retain 18 unique coordinate keys; duplicate keys: '+duplicateBetonsKeys.join(', '));
+    }else pass('V612 BETONS profile maps all 18 rows to unique coordinate keys');
     const correctAudit =
       profile.parsedPopulation === 11885 && profile.populationDifference === 317 &&
       profile.parsedVillageCount === 18 && profile.villageCountMismatch === false;
@@ -1803,6 +1808,63 @@ function checkEnemyPlayerProfileParser() {
         identityRows[1].village !== 'Sivers' || identityProfile.alliance !== 'NT') {
       fail('New Travian profile format must take HowardSN from the 個人資料 section, not a preceding Thai navigation link');
     } else pass('New profile layout anchors HowardSN under 個人資料 and ignores preceding Thai/navigation links');
+    const duplicateNameProfile=[
+      'PlayerWithDuplicateVillageNames','詳細資料：','種族： 高盧人','公會： War',
+      '村莊： 23','遊戲天數： 79','人口 36 15525 人口','攻擊者 202 70 點數',
+      '防禦者 12 165367 點數','英雄等級 89 204674 經驗','村莊名字： 綠州 坐標'
+    ];
+    const actualVillages=[
+      ['02. ⭐hello_welcOme',991,'-5|123','主村'],
+      ['03. hello_welcOme',940,'-4|123',''],
+      ['04. hello_welcOme',912,'-3|120',''],
+      ['05. hello_welcOme',893,'-4|124',''],
+      ['06. hello_welcOme',892,'-9|121',''],
+      ['02. ⭐hello_welcOme',888,'32|19',''],
+      ['07. hello_welcOme',882,'-3|123',''],
+      ['08. hello_welcOme',844,'1|127',''],
+      ['09. hello_welcOme',818,'2|127',''],
+      ['10. hello_welcOme',741,'-4|122',''],
+      ['11. hello_welcOme',731,'-2|123',''],
+      ['12. hello_welcOme',709,'0|126',''],
+      ['13. hello_welcOme',707,'5|127',''],
+      ['14. hello_welcOme',690,'6|126',''],
+      ['15. hello_welcOme',645,'-1|129',''],
+      ['16. hello_welcOme',615,'4|126',''],
+      ['17. hello_welcOme',543,'-2|129',''],
+      ['18. hello_welcOme',499,'3|129',''],
+      ['19. hello_welcOme',464,'-1|125',''],
+      ['20. hello_welcOme',420,'-1|124',''],
+      ['New village',350,'48|53',''],
+      ['New village',204,'46|52',''],
+      ['New village',147,'44|51','']
+    ];
+    for(const [name,population,coordinates,role] of actualVillages){
+      duplicateNameProfile.push(name);
+      if(role)duplicateNameProfile.push('('+role+')');
+      duplicateNameProfile.push(population+' ('+coordinates+')');
+    }
+    duplicateNameProfile.push('村莊群組');
+    const duplicateResult=parse(duplicateNameProfile.join('\n'));
+    const duplicateRows=duplicateResult?.villages||[];
+    const makeVillageKey=context.__ttEnemyVillageKey;
+    const migrateVillageKeys=context.__ttNormalizeEnemyVillageKeys;
+    const duplicateKeys=duplicateRows.map(row=>makeVillageKey(row.player,row.village,row.coords,row.playerId,row.villageId));
+    const repeatedHello=duplicateRows.filter(row=>row.village==='hello_welcOme');
+    if(duplicateRows.length!==23||repeatedHello.length!==18||
+       new Set(duplicateKeys).size!==23||
+       duplicateResult.profile.parsedPopulation!==15525||
+       duplicateResult.profile.parsedVillageCount!==23){
+      fail('Player-profile import duplicate-name regression failed: rows='+duplicateRows.length+', plain hello rows='+repeatedHello.length+', unique coordinate keys='+new Set(duplicateKeys).size);
+    }else pass('V612 regression: all 23 player villages import independently even when 19 share the same village name');
+    const migratedLegacy=migrateVillageKeys([
+      {key:'legacy||hello',player:'PlayerWithDuplicateVillageNames',village:'hello_welcOme',coords:'−5|123',history:[{ts:10,pop:991}]},
+      {key:'legacy||renamed',player:'PlayerWithDuplicateVillageNames',village:'older label',coords:'-5|123',history:[{ts:20,pop:995}]}
+    ]);
+    if(migratedLegacy.length!==1||migratedLegacy[0].key!==duplicateKeys[0]||
+       migratedLegacy[0].history.length!==2){
+      fail('Legacy enemy monitor migration failed: records='+migratedLegacy.length+', key='+String(migratedLegacy[0]?.key)+', expected='+String(duplicateKeys[0])+', history='+String(migratedLegacy[0]?.history?.length));
+    }else pass('V612 migration normalizes legacy coordinate keys and preserves merged village history');
+
   } catch (error) {
     fail('Enemy player-profile parser regression test failed: ' + error.message);
   }
@@ -1883,7 +1945,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:var(--tt-theme-enemy-table-row-odd);') &&
     theme.includes('background:var(--tt-theme-enemy-table-base);') &&
-    html.includes('js/12-enemy-population-monitor.js?v=586-numeric-village-label-profile-parser');
+    html.includes('js/12-enemy-population-monitor.js?v=612-enemy-population-coordinate-identity');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
