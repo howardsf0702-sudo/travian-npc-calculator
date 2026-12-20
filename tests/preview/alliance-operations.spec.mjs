@@ -381,9 +381,17 @@ test('Commander can paste one shared target order, add each ally once and schedu
     calls: window.__opsTestCalls?.map(call => call.name) || [],
     clientReady: Boolean(window.__travianSupabaseClient?.rpc)
   }));
+  await expect(page.locator('#opsTargetStep')).toBeVisible();
+  await expect(page.locator('#opsTargetPaste')).toBeVisible();
+  await expect(page.locator('#opsPlanArrival')).toBeVisible();
   await expect(page.locator('#opsPlannerPanel'), JSON.stringify(plannerDiagnostic)).toBeVisible();
   await expect(page.locator('#opsTaskForm')).toHaveCount(0);
   await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB');
+  await expect(page.locator('.ops-workflow-steps button').first()).toContainText('01');
+  const workflowOrder = await page.evaluate(() => ['opsTargetStep','opsInviteStep','opsReportsStep','opsPlannerPanel']
+    .map(id => [...document.querySelectorAll('#opsDashboardPanel > *')].indexOf(document.getElementById(id))));
+  expect(workflowOrder).toEqual([...workflowOrder].sort((a,b)=>a-b));
+  expect(workflowOrder.every(index => index >= 0)).toBe(true);
   await expect(page.locator('#opsPlanArrival')).toHaveAttribute('step', '1');
 
   const parserAvailable = await page.evaluate(() => typeof window.__ttParseAttackTargets);
