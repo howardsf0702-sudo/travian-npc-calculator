@@ -1808,14 +1808,35 @@ function checkEnemyPlayerProfileParser() {
       '村莊： 23','遊戲天數： 79','人口 36 15525 人口','攻擊者 202 70 點數',
       '防禦者 12 165367 點數','英雄等級 89 204674 經驗','村莊名字： 綠州 坐標'
     ];
-    for(let i=0;i<20;i++){
-      const isCapital=i===0||i===5;
-      duplicateNameProfile.push(String(i+2).padStart(2,'0')+'. '+(isCapital?'⭐hello_welcOme':'hello_welcOme'));
-      if(isCapital)duplicateNameProfile.push('(主村)');
-      duplicateNameProfile.push(String(991-i)+' ('+(i-10)+'|123)');
-    }
-    for(let i=0;i<3;i++){
-      duplicateNameProfile.push('New village',String(350-i*73)+' ('+(44+i)+'|'+(51+i)+')');
+    const actualVillages=[
+      ['02. ⭐hello_welcOme',991,'-5|123','主村'],
+      ['03. hello_welcOme',940,'-4|123',''],
+      ['04. hello_welcOme',912,'-3|120',''],
+      ['05. hello_welcOme',893,'-4|124',''],
+      ['06. hello_welcOme',892,'-9|121',''],
+      ['02. ⭐hello_welcOme',888,'32|19',''],
+      ['07. hello_welcOme',882,'-3|123',''],
+      ['08. hello_welcOme',844,'1|127',''],
+      ['09. hello_welcOme',818,'2|127',''],
+      ['10. hello_welcOme',741,'-4|122',''],
+      ['11. hello_welcOme',731,'-2|123',''],
+      ['12. hello_welcOme',709,'0|126',''],
+      ['13. hello_welcOme',707,'5|127',''],
+      ['14. hello_welcOme',690,'6|126',''],
+      ['15. hello_welcOme',645,'-1|129',''],
+      ['16. hello_welcOme',615,'4|126',''],
+      ['17. hello_welcOme',543,'-2|129',''],
+      ['18. hello_welcOme',499,'3|129',''],
+      ['19. hello_welcOme',464,'-1|125',''],
+      ['20. hello_welcOme',420,'-1|124',''],
+      ['New village',350,'48|53',''],
+      ['New village',204,'46|52',''],
+      ['New village',147,'44|51','']
+    ];
+    for(const [name,population,coordinates,role] of actualVillages){
+      duplicateNameProfile.push(name);
+      if(role)duplicateNameProfile.push('('+role+')');
+      duplicateNameProfile.push(population+' ('+coordinates+')');
     }
     duplicateNameProfile.push('村莊群組');
     const duplicateResult=parse(duplicateNameProfile.join('\n'));
@@ -1825,12 +1846,14 @@ function checkEnemyPlayerProfileParser() {
     const duplicateKeys=duplicateRows.map(row=>makeVillageKey(row.player,row.village,row.coords,row.playerId,row.villageId));
     const repeatedHello=duplicateRows.filter(row=>row.village==='hello_welcOme');
     if(duplicateRows.length!==23||repeatedHello.length!==18||
-       new Set(duplicateKeys).size!==23){
+       new Set(duplicateKeys).size!==23||
+       duplicateResult.profile.parsedPopulation!==15525||
+       duplicateResult.profile.parsedVillageCount!==23){
       fail('Player-profile import duplicate-name regression failed: rows='+duplicateRows.length+', plain hello rows='+repeatedHello.length+', unique coordinate keys='+new Set(duplicateKeys).size);
     }else pass('V612 regression: all 23 player villages import independently even when 19 share the same village name');
     const migratedLegacy=migrateVillageKeys([
-      {key:'legacy||hello',player:'PlayerWithDuplicateVillageNames',village:'hello_welcOme',coords:'−10|123',history:[{ts:10,pop:991}]},
-      {key:'legacy||renamed',player:'PlayerWithDuplicateVillageNames',village:'older label',coords:'-10|123',history:[{ts:20,pop:995}]}
+      {key:'legacy||hello',player:'PlayerWithDuplicateVillageNames',village:'hello_welcOme',coords:'−5|123',history:[{ts:10,pop:991}]},
+      {key:'legacy||renamed',player:'PlayerWithDuplicateVillageNames',village:'older label',coords:'-5|123',history:[{ts:20,pop:995}]}
     ]);
     if(migratedLegacy.length!==1||migratedLegacy[0].key!==duplicateKeys[0]||
        migratedLegacy[0].history.length!==2){
