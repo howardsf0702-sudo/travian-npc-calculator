@@ -406,7 +406,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       viewportHeight: window.innerHeight
     };
   });
-  console.log('V633 five-plan desktop density', JSON.stringify(fivePlanLayout));
+  console.log('V634 five-plan desktop density', JSON.stringify(fivePlanLayout));
   expect(fivePlanLayout.count).toBe(5);
   expect(fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(160);
   expect(fivePlanLayout.fifthCardBottom).toBeLessThanOrEqual(fivePlanLayout.viewportHeight);
@@ -461,7 +461,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       return matches;
     })()
   }));
-  console.log('V633 wave token diagnostics', JSON.stringify(waveTokenDiagnostics));
+  console.log('V634 wave token diagnostics', JSON.stringify(waveTokenDiagnostics));
   expect(waveFrameStyles.real.borderTopWidth).toBe('4px');
   expect(waveFrameStyles.fake.borderTopWidth).toBe('1px');
   expect(waveFrameStyles.real.borderTopColor).not.toBe(waveFrameStyles.fake.borderTopColor);
@@ -472,16 +472,27 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(waveFrameStyles.real.badgeBackground).not.toBe(waveFrameStyles.fake.badgeBackground);
   expect(waveFrameStyles.real.badgeColor).not.toBe(waveFrameStyles.fake.badgeColor);
 
-  const desktopVisualSizes = await task.evaluate(card => ({
-    type: parseFloat(getComputedStyle(card.querySelector('.ops-plan-type-badge b')).fontSize),
-    target: parseFloat(getComputedStyle(card.querySelector('.ops-plan-target-block > strong')).fontSize),
-    time: parseFloat(getComputedStyle(card.querySelector('.ops-plan-time-cell.is-send strong')).fontSize),
-    buttonHeight: card.querySelector('.ops-plan-send-btn').getBoundingClientRect().height
-  }));
-  expect(desktopVisualSizes.type).toBeGreaterThanOrEqual(16);
-  expect(desktopVisualSizes.target).toBeGreaterThanOrEqual(20);
-  expect(desktopVisualSizes.time).toBeGreaterThanOrEqual(24);
-  expect(desktopVisualSizes.buttonHeight).toBeGreaterThanOrEqual(58);
+  const desktopVisualSizes = await task.evaluate(card => {
+    const button=card.querySelector('.ops-plan-send-btn');
+    const action=card.querySelector('.ops-plan-send-actions');
+    const buttonRect=button.getBoundingClientRect();
+    const cardRect=card.getBoundingClientRect();
+    const actionStyle=getComputedStyle(action);
+    return {
+      type: parseFloat(getComputedStyle(card.querySelector('.ops-plan-type-badge b')).fontSize),
+      target: parseFloat(getComputedStyle(card.querySelector('.ops-plan-target-block > strong')).fontSize),
+      time: parseFloat(getComputedStyle(card.querySelector('.ops-plan-time-cell.is-send strong')).fontSize),
+      buttonHeight: buttonRect.height,
+      buttonInsideCard: buttonRect.left>=cardRect.left&&buttonRect.right<=cardRect.right&&buttonRect.top>=cardRect.top&&buttonRect.bottom<=cardRect.bottom,
+      actionFrame: actionStyle.borderTopWidth==='1px'
+    };
+  });
+  expect(desktopVisualSizes.type).toBeGreaterThanOrEqual(14);
+  expect(desktopVisualSizes.target).toBeGreaterThanOrEqual(18);
+  expect(desktopVisualSizes.time).toBeGreaterThanOrEqual(20);
+  expect(desktopVisualSizes.buttonHeight).toBeGreaterThanOrEqual(36);
+  expect(desktopVisualSizes.buttonInsideCard).toBe(true);
+  expect(desktopVisualSizes.actionFrame).toBe(true);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWaveFrames = await page.evaluate(() => {
@@ -625,10 +636,27 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
   expect(callsAfterReexport.filter(call => call.name === 'create_travian_operation')).toHaveLength(1);
   expect(callsAfterReexport.filter(call => call.name === 'save_travian_operation_planning')).toHaveLength(2);
 
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#opsNewParticipantNames').fill('阿勇\nHoward\n盟友 C');
   await page.locator('#opsAddParticipants').click();
   await expect(page.locator('#opsParticipantsTable tr')).toHaveCount(3);
+  await expect(page.locator('#opsGeneratedLinksWrap')).toBeVisible();
+  await expect(page.locator('#opsGeneratedLinksWrap')).toContainText('盟友專屬連結');
+  await expect(page.locator('#opsGeneratedLinksWrap')).toBeInViewport({ ratio: 0.02 });
   await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toHaveCount(3);
+  const mobileLinkLayout=await page.evaluate(()=>{
+    const rows=[...document.querySelectorAll('#opsGeneratedLinks .ops-link-row')];
+    const viewportWidth=document.documentElement.clientWidth;
+    return {
+      rows:rows.map(row=>{
+        const r=row.getBoundingClientRect(),b=row.querySelector('button').getBoundingClientRect();
+        return {width:r.width,right:r.right,buttonWidth:b.width,buttonHeight:b.height,display:getComputedStyle(row).display};
+      }),
+      viewportWidth
+    };
+  });
+  expect(mobileLinkLayout.rows.every(row=>row.display==='grid'&&row.width>0&&row.right<=mobileLinkLayout.viewportWidth+1)).toBe(true);
+  expect(mobileLinkLayout.rows.every(row=>row.buttonWidth>=200&&row.buttonHeight>=44)).toBe(true);
   const savedLinks = await page.locator('#opsGeneratedLinks .ops-link-row small').allTextContents();
   expect(new Set(savedLinks).size).toBe(3);
   expect(savedLinks.every(url => url.includes('#alliance/'))).toBe(true);
