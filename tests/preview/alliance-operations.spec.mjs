@@ -18,7 +18,7 @@ test('Alliance Operations is a separate page and does not alter the personal att
   await expect(page.locator('#allianceOpsPage')).toBeHidden();
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
   await expect(page.locator('#allianceOpsPage')).toBeVisible();
-  const opsSurfaceBackground = await page.locator('#allianceOpsPage .ops-panel').first()
+  const opsSurfaceBackground = await page.locator('#opsSetupPanel')
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(opsSurfaceBackground).toContain('rgb(59, 44, 34)');
   const opsPageCanvas = await page.locator('#allianceOpsPage')
@@ -273,7 +273,15 @@ test('Commander creates the operation first, then bulk-invites allies with one p
   await expect(page.locator('#opsDashboardPanel')).toBeHidden();
   await page.locator('#opsOperationName').fill('NT WW Operation');
   await page.locator('#opsCreateOperation').click();
-  await expect(page.locator('#opsDashboardPanel')).toBeVisible();
+  const dashboardDiagnostic = await page.evaluate(() => ({
+    commanderHidden: document.querySelector('#opsCommanderPanel')?.hidden,
+    dashboardHidden: document.querySelector('#opsDashboardPanel')?.hidden,
+    gateMessage: document.querySelector('#opsGateMessage')?.textContent,
+    status: document.querySelector('#opsStatus')?.textContent,
+    calls: window.__opsInviteCalls?.map(call => call.name) || [],
+    clientReady: Boolean(window.__travianSupabaseClient?.rpc)
+  }));
+  await expect(page.locator('#opsDashboardPanel'), JSON.stringify(dashboardDiagnostic)).toBeVisible();
 
   const createdArgs = await page.evaluate(() => window.__createdOperationArgs);
   expect(createdArgs.p_operation_name).toBe('NT WW Operation');
@@ -362,7 +370,16 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
   await expect(page.locator('#opsOperationsList')).toContainText('QA Shared Target Test');
   await page.locator('[data-open-operation="operation-shared-1"]').click();
-  await expect(page.locator('#opsPlannerPanel')).toBeVisible();
+  const plannerDiagnostic = await page.evaluate(() => ({
+    commanderHidden: document.querySelector('#opsCommanderPanel')?.hidden,
+    dashboardHidden: document.querySelector('#opsDashboardPanel')?.hidden,
+    plannerHidden: document.querySelector('#opsPlannerPanel')?.hidden,
+    gateMessage: document.querySelector('#opsGateMessage')?.textContent,
+    status: document.querySelector('#opsStatus')?.textContent,
+    calls: window.__opsTestCalls?.map(call => call.name) || [],
+    clientReady: Boolean(window.__travianSupabaseClient?.rpc)
+  }));
+  await expect(page.locator('#opsPlannerPanel'), JSON.stringify(plannerDiagnostic)).toBeVisible();
   await expect(page.locator('#opsTaskForm')).toHaveCount(0);
   await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB');
   await expect(page.locator('#opsPlanArrival')).toHaveAttribute('step', '1');
