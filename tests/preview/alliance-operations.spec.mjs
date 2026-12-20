@@ -105,7 +105,7 @@ test('Private member portal shows one English village report form and submits tr
         calls.push({ name, args });
         if (name === 'get_travian_operation_participant') {
           return { data: {
-            operation: { operation_name: 'QA 測試作戰', server_label: 'Asia 21', world_speed: 2, map_size: 401, server_timezone: 'UTC' },
+            operation: { operation_name: 'QA Alliance Operation', server_label: 'Asia 21', world_speed: 2, map_size: 401, server_timezone: 'UTC' },
             participant: { display_name: 'QA Tester', profile_payload: { villages: [] }, army_payload: { villages: [] }, plan_payload: {} }
           }, error: null };
         }
@@ -122,6 +122,8 @@ test('Private member portal shows one English village report form and submits tr
   await page.evaluate(value => { location.hash = 'alliance/' + value; }, token);
   await expect(page.locator('html')).toHaveClass(/alliance-participant-portal/);
   await expect(page.locator('#opsParticipantContent')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect(page.locator('#opsParticipantTitle')).toHaveText('QA Alliance Operation');
   await expect(page.locator('.v494-feature-grid')).toBeHidden();
   await expect(page.locator('#ttCommandCenter')).toBeHidden();
   await expect(page.locator('#v288-cloud-bar')).toBeHidden();
