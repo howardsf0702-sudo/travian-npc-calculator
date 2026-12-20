@@ -7164,8 +7164,9 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
 }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-actions {
   grid-area:actions;
-  grid-template-columns:minmax(160px,.9fr) minmax(190px,1.1fr);
+  grid-template-columns:minmax(0,220px);
   align-items:center;
+  justify-content:start;
   gap:8px;
   min-width:0;
 }
@@ -7177,6 +7178,7 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
   box-shadow:inset 0 1px 0 rgba(255,240,220,.16),0 3px 0 var(--tt-theme-crimson-deep),0 5px 10px rgba(0,0,0,.20);
 }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-actions small {
+  display:none;
   font-size:9px;
   line-height:1.3;
 }
@@ -7264,6 +7266,7 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
     font-size:14px;
   }
   html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-actions small {
+    display:block;
     font-size:11px;
   }
 }
