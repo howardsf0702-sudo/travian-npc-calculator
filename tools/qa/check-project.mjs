@@ -263,9 +263,12 @@ function checkVersion() {
     html.includes('id="opsPlanRole"') &&
     html.includes('id="opsPlanSlowest"') &&
     operationsClient.includes("const ATTACK_TYPE_OPTIONS=['真波','假攻'];") &&
+    operationsClient.includes("const legacyFake=a.role==='假攻';") &&
+    operationsClient.includes("role:legacyFake?'主攻':(a.role||'主攻')") &&
     operationsClient.includes("function attackTypeOptions(selected='真波')") &&
     operationsClient.includes("attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType)?a.attackType:'真波'") &&
     operationsClient.includes("const attackType=t.attackType==='假攻'?'Fake Attack':'Real Wave';") &&
+    operationsClient.includes("attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType)?a.attackType:'真波'") &&
     !operationsClient.includes("const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','假攻','攻城','支援'];") &&
     html.includes('id="opsAddPlanSource"') &&
     html.includes('id="opsPlanAssignments"') &&
