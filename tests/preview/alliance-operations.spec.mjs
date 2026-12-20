@@ -349,7 +349,8 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       return {
         borderTopWidth: style.borderTopWidth,
         borderTopColor: style.borderTopColor,
-        outlineColor: style.outlineColor,
+        outlineWidth: style.outlineWidth,
+        outlineStyle: style.outlineStyle,
         backgroundImage: style.backgroundImage,
         badgeBackground: badge.backgroundImage,
         badgeColor: badge.color
@@ -360,10 +361,12 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       fake: readFrame('#opsParticipantPlan [data-participant-plan-task="0"]')
     };
   });
-  expect(waveFrameStyles.real.borderTopWidth).toBe('3px');
-  expect(waveFrameStyles.fake.borderTopWidth).toBe('3px');
+  expect(waveFrameStyles.real.borderTopWidth).toBe('4px');
+  expect(waveFrameStyles.fake.borderTopWidth).toBe('1px');
   expect(waveFrameStyles.real.borderTopColor).not.toBe(waveFrameStyles.fake.borderTopColor);
-  expect(waveFrameStyles.real.outlineColor).not.toBe(waveFrameStyles.fake.outlineColor);
+  expect(waveFrameStyles.real.outlineWidth).toBe('2px');
+  expect(waveFrameStyles.real.outlineStyle).toBe('solid');
+  expect(waveFrameStyles.fake.outlineStyle).toBe('none');
   expect(waveFrameStyles.real.backgroundImage).not.toBe(waveFrameStyles.fake.backgroundImage);
   expect(waveFrameStyles.real.badgeBackground).not.toBe(waveFrameStyles.fake.badgeBackground);
   expect(waveFrameStyles.real.badgeColor).not.toBe(waveFrameStyles.fake.badgeColor);
@@ -377,12 +380,16 @@ test('Private operation plan shows dated send and arrival times, live countdown,
     return {
       realBorder: realStyle.borderTopColor,
       fakeBorder: fakeStyle.borderTopColor,
+      realBorderWidth: realStyle.borderTopWidth,
+      fakeBorderWidth: fakeStyle.borderTopWidth,
       realWidth: real.getBoundingClientRect().width,
       fakeWidth: fake.getBoundingClientRect().width,
       viewportWidth: document.documentElement.clientWidth
     };
   });
   expect(mobileWaveFrames.realBorder).not.toBe(mobileWaveFrames.fakeBorder);
+  expect(mobileWaveFrames.realBorderWidth).toBe('4px');
+  expect(mobileWaveFrames.fakeBorderWidth).toBe('1px');
   expect(mobileWaveFrames.realWidth).toBeLessThanOrEqual(mobileWaveFrames.viewportWidth);
   expect(mobileWaveFrames.fakeWidth).toBeLessThanOrEqual(mobileWaveFrames.viewportWidth);
   const sendButton = task.locator('[data-participant-plan-send="0"]');
