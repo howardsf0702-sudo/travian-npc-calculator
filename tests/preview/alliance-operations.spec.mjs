@@ -440,6 +440,12 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await expect(targetWaveTypes).toHaveCount(2);
   await expect(targetWaveTypes.nth(0)).toContainText('真波');
   await expect(targetWaveTypes.nth(1)).toContainText('真波');
+  const waveControlBeforeVillageName = await page.locator('#opsSharedTargetsList [data-shared-target]').first().evaluate(row => {
+    const waveButton = row.querySelector('[data-toggle-target-type]');
+    const villageName = row.querySelector('.ops-shared-target-main');
+    return Boolean(waveButton && villageName && (waveButton.compareDocumentPosition(villageName) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  expect(waveControlBeforeVillageName).toBe(true);
   await targetWaveTypes.nth(0).click();
   await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toContainText('假攻');
   await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toContainText('真波');
