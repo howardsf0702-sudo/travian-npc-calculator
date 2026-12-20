@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="614"/>
+<meta name="tt-build-version" content="615"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V614｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V615｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=613-alliance-target-first-step"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=615-real-wave-fake-attack"/>
 
 
 
@@ -235,7 +235,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V614</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V615</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -764,10 +764,15 @@
           <div id="opsSharedTargetsList" class="ops-shared-targets-list"><div class="ops-empty">貼上敵方村莊資料後，這裡會顯示完整攻擊順序。</div></div>
         </section>
         <section class="ops-plan-section">
-          <div class="ops-plan-section-head"><div><h4>1B. 設定共同抵達時間</h4><div class="ops-muted">所有目標共用抵達基準，使用本場作戰的伺服器時區及 24 小時制。</div></div></div>
-          <label>預定抵達時間（伺服器時間）
-            <input id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"/>
-          </label>
+          <div class="ops-plan-section-head"><div><h4>1B. 設定整份作戰的攻擊性質與共同抵達時間</h4><div class="ops-muted">攻擊性質只需設定一次，整份計畫內所有盟友、來源村與攻擊目標都會套用相同設定；抵達時間則為所有目標共用基準。</div></div></div>
+          <div class="ops-plan-global-controls">
+            <label>攻擊性質（全計畫共用）
+              <select id="opsPlanAttackType"><option value="真波" selected>真波</option><option value="假攻">假攻</option></select>
+            </label>
+            <label>預定抵達時間（伺服器時間）
+              <input id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"/>
+            </label>
+          </div>
           <div class="ops-plan-rule-note"><strong>破牆規則：</strong>選擇「破牆」角色的盟友，比主攻基準早 1 秒抵達；其他角色依共同抵達時間計算。發兵時間會依各來源村行軍速度反推。</div>
         </section>
       </section>
@@ -806,10 +811,10 @@
         <div class="ops-plan-legacy-notice" id="opsPlanLegacyNotice" hidden>已將舊版「每個目標分開建立任務」的資料轉入共同目標模式。請檢查目標順序與共同抵達時間，再重新試算及發布。</div>
 
         <section class="ops-plan-section">
-          <div class="ops-plan-section-head"><div><h4>4A. 把已回報的盟友加入作戰計畫</h4><div class="ops-muted">每個來源村只需加入一次，該盟友就會自動套用整份共同目標清單；可以自由設定破牆、主攻或後續角色。</div></div></div>
+          <div class="ops-plan-section-head"><div><h4>4A. 把已回報的盟友加入作戰計畫</h4><div class="ops-muted">每個來源村只需加入一次，該盟友就會自動套用整份共同目標清單；攻擊性質統一沿用第一步設定，這裡只需設定作戰角色與本村最慢兵種。</div></div></div>
           <div class="ops-add-assignment ops-shared-add-assignment">
             <label>已回報盟友／來源村<select id="opsPlanSource"><option value="">選擇已回報的盟友來源村</option></select></label>
-            <label>作戰角色<select id="opsPlanRole"><option>主攻</option><option>破牆</option><option>後續攻擊</option><option>清兵</option><option>假攻</option><option>攻城</option><option>支援</option></select></label>
+            <label>作戰角色<select id="opsPlanRole"><option>主攻</option><option>破牆</option><option>後續攻擊</option><option>清兵</option><option>攻城</option><option>支援</option></select></label>
             <label>本村最慢兵種<select id="opsPlanSlowest"><option value="club1">棍棒兵（7）</option></select></label>
             <button type="button" id="opsAddPlanSource">＋ 加入計畫</button>
           </div>
@@ -1009,7 +1014,7 @@
 </div>
 <script src="./js/16-button-feedback.js"></script>
 <script id="v567-attack-timer-script" src="./js/17-attack-timer.js?v=610-shared-target-attack-parser"></script>
-<script id="v614-alliance-operations-script" src="./js/29-alliance-operations.js?v=614-preserve-plan-on-report-refresh"></script>
+<script id="v615-alliance-operations-script" src="./js/29-alliance-operations.js?v=615-real-wave-fake-attack"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
