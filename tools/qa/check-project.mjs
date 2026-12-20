@@ -284,6 +284,9 @@ function checkVersion() {
     !operationsClient.includes('function addTaskAssignment(') &&
     !operationsClient.includes('data-add-assignment') &&
     read('css/60-punch-theme-system.css').includes('.ops-shared-target-row') &&
+    read('css/60-punch-theme-system.css').includes('.ops-plan-global-controls') &&
+    read('css/60-punch-theme-system.css').includes('translateY(2px) scale(.985)') &&
+    read('css/60-punch-theme-system.css').includes('inset 0 3px 7px rgba(0,0,0,.42)') &&
     read('css/60-punch-theme-system.css').includes('.ops-assignment-schedule') &&
     read('css/60-punch-theme-system.css').includes('.ops-breach-offset') &&
     operationsClient.includes('function renderDashboard(data,{preservePlanning=false}={})') &&
