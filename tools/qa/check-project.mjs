@@ -260,8 +260,8 @@ function checkVersion() {
     html.includes('id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"') &&
     html.includes('id="opsPlanSource"') &&
     !html.includes('id="opsPlanAttackType"') &&
-    html.includes('data-toggle-target-type') &&
-    html.includes('ops-target-type-btn') &&
+    operationsClient.includes('data-toggle-target-type') &&
+    operationsClient.includes('ops-target-type-btn') &&
     html.includes('id="opsPlanSource"') &&
     html.includes('id="opsPlanRole"') &&
     html.includes('id="opsPlanSlowest"') &&
