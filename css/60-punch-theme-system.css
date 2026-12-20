@@ -7213,3 +7213,36 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
     width:100%; min-height:46px; font-size:12px;
   }
 }
+
+
+/* V635 — sharp participant report form labels and values; do not inherit tiny, extra-bold label text. */
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel * {
+  font-family:"Segoe UI","Noto Sans TC",Arial,sans-serif;
+  font-synthesis:none;
+  text-rendering:auto;
+  -webkit-font-smoothing:auto;
+  font-kerning:normal;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel .ops-village-card label {
+  font-size:11px;
+  font-weight:650;
+  line-height:1.35;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel .ops-subsection-title {
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel input,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel select,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel textarea {
+  font-size:14px;
+  font-weight:600;
+  line-height:1.3;
+  font-synthesis:none;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel .ops-form-actions button {
+  font-size:13px;
+  font-weight:700;
+}
