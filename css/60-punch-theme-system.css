@@ -6150,3 +6150,14 @@ html body #allianceOpsPage .ops-step-section[hidden] {
 html.alliance-participant-portal body #allianceOpsPage .ops-main-heading {
   display:none;
 }
+
+
+/* V611.1 — beat legacy global !important card fills with the same warm surface as the Raid Planner. */
+html body:not(.light-mode) #allianceOpsPage .ops-main-heading,
+html body:not(.light-mode) #allianceOpsPage .ops-workflow-card,
+html body:not(.light-mode) #allianceOpsPage .ops-gate-card,
+html body:not(.light-mode) #allianceOpsPage .ops-participant-card {
+  color:var(--tt-theme-page-text) !important;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel) 75%) !important;
+  border-color:var(--tt-theme-page-line) !important;
+}
