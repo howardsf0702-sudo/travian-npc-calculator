@@ -284,7 +284,7 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('font-synthesis:none') &&
     read('css/60-punch-theme-system.css').includes('font-variant-numeric:tabular-nums') &&
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes('cardRenderTransforms.length).toBe(0') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('cardNonUnitTransforms.length).toBe(0') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
     read('index.html').includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
