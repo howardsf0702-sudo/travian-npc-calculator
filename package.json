@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "628.0.0",
-  "description": "Travian Toolkit V628: manual attack-task matching to ally villages with recalculated send times and clean server labels",
+  "version": "629.0.0",
+  "description": "Travian Toolkit V629: each reported ally receives all targets with launch times calculated from their own village and army report",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

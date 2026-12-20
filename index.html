@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="628"/>
+<meta name="tt-build-version" content="629"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V628｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V629｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=628-manual-task-matching-tactile-punch"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=629-automatic-ally-all-target-pairing"/>
 
 
 
@@ -235,7 +235,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V628</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V629</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -789,11 +789,7 @@
         </div>
         <section class="ops-export-mapping-card" id="opsExportTaskMappingWrap" hidden>
           <div class="ops-export-mapping-heading">
-            <div><b>⚔️ 任務配對／出兵村指派</b><div class="small">系統會先用 GT Start 座標自動配對；未配對或要改派盟友時，可在每筆任務選擇負責盟友及他回報的實際出兵村。</div></div>
-          </div>
-          <div class="ops-export-mapping-toolbar">
-            <label>最慢兵種速度（格／小時，未乘伺服器倍速）<input id="opsExportMappingSlowSpeed" type="number" min="0.1" max="100" step="0.1" value="3"/></label>
-            <div class="small">改派出兵村後，系統會依新村座標、競技場及神器靴重新計算發兵時間，並保留原定抵達時間。請確認最慢兵種速度設定正確。</div>
+            <div><b>⚔️ 盟友自動配對預覽</b><div class="small">不需要逐筆指定任務。每位盟友完成資料回報後，系統會把整份共同目標清單自動套用給他，並依該盟友的出兵村、實際兵量、競技場與神器靴逐筆計算發兵時間。</div></div>
           </div>
           <div id="opsExportTaskMappingList" class="ops-export-task-mapping-list"></div>
         </section>
@@ -803,7 +799,7 @@
             <b>下一步：確認配對並發布作戰計畫</b>
             <span class="small" id="opsPublishExportedStatus">更新盟友回報後，確認上方配對筆數；按下發布後才會將任務更新到盟友私人頁面。</span>
           </div>
-          <button id="opsPublishExportedPlan" type="button" disabled>發布／更新盟友作戰計畫</button>
+          <button id="opsPublishExportedPlan" type="button" disabled>確認配對並發布到盟友個人頁</button>
         </div>
       </section>
 
@@ -1015,8 +1011,8 @@
 <script id="v497-dark-only" src="./js/15-dark-mode-guard.js"></script>
 </div>
 <script src="./js/16-button-feedback.js"></script>
-<script id="v628-attack-timer-script" src="./js/17-attack-timer.js?v=628-manual-task-village-matching"></script>
-<script id="v628-alliance-operations-script" src="./js/29-alliance-operations.js?v=628-manual-task-village-matching"></script>
+<script id="v629-attack-timer-script" src="./js/17-attack-timer.js?v=629-automatic-ally-all-target-pairing"></script>
+<script id="v629-alliance-operations-script" src="./js/29-alliance-operations.js?v=629-automatic-ally-all-target-pairing"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>

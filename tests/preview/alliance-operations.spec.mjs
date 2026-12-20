@@ -456,7 +456,7 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
 });
 
 
-test('Exported attack tasks are automatically matched to each ally source village without sharing other plans', async ({ page, context }) => {
+test('Commander confirms the ally roster once and every reported ally automatically receives all exported targets with their own launch times', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -468,17 +468,18 @@ test('Exported attack tasks are automatically matched to each ally source villag
       schemaVersion: 3,
       source: 'attackTimerExport',
       sourcePlanId: 'plan-auto-match',
-      matchingSlowSpeed: 3,
+      assignmentMode: 'allTargetsForEachReportedAlly',
       tasks: [
         { taskId: 'task-a', taskLabel: 'Enemy Alpha', targetCoord: '-40|50', sourceCoord: '-20|35', attackType: '真波', sendAt: '2026-12-22 22:00:00 UTC', arrivalAt: '2026-12-22 23:00:00 UTC', sendAtIso: '2026-12-22T22:00:00.000Z', arrivalAtIso: '2026-12-22T23:00:00.000Z' },
         { taskId: 'task-b', taskLabel: 'Enemy Beta', targetCoord: '80|-90', sourceCoord: '-21|36', attackType: '假攻', sendAt: '2026-12-22 22:05:00 UTC', arrivalAt: '2026-12-22 23:05:00 UTC', sendAtIso: '2026-12-22T22:05:00.000Z', arrivalAtIso: '2026-12-22T23:05:00.000Z' },
-        { taskId: 'task-c', taskLabel: 'Enemy Gamma', targetCoord: '12|34', sourceCoord: '99|99', attackType: '真波', sendAt: '2026-12-22 22:10:00 UTC', arrivalAt: '2026-12-22T23:10:00.000Z', sendAtIso: '2026-12-22T22:10:00.000Z', arrivalAtIso: '2026-12-22T23:10:00.000Z' }
+        { taskId: 'task-c', taskLabel: 'Enemy Gamma', targetCoord: '12|34', sourceCoord: '99|99', attackType: '真波', sendAt: '2026-12-22 22:10:00 UTC', arrivalAt: '2026-12-22 23:10:00 UTC', sendAtIso: '2026-12-22T22:10:00.000Z', arrivalAtIso: '2026-12-22T23:10:00.000Z' }
       ]
     };
     const participants = [
-      { participant_id: 'ally-a', display_name: 'Wall Breaker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '-20|35', arenaLevel: 15, artifactBoots: 'large', tribe: 'germanic' }] }, army_payload: { villages: [{ coord: '-20|35', tribe: 'germanic', attackTroops: { club1: 1000 } }] }, plan_payload: { tasks: [] } },
+      { participant_id: 'ally-a', display_name: 'Wall Breaker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '-20|35', arenaLevel: 15, artifactBoots: 'large', tribe: 'germanic' }] }, army_payload: { villages: [{ coord: '-20|35', tribe: 'germanic', attackTroops: { club1: 1000 }, rams: 200, catapults: 100 }] }, plan_payload: { tasks: [] } },
       { participant_id: 'ally-b', display_name: 'Main Attacker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '-21|36', arenaLevel: 10, artifactBoots: 'none', tribe: 'gaul' }] }, army_payload: { villages: [{ coord: '-21|36', tribe: 'gaul', attackTroops: { swordsman: 800 } }] }, plan_payload: { tasks: [] } },
-      { participant_id: 'ally-c', display_name: 'No Matching Village', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '1|1', arenaLevel: 0, artifactBoots: 'none', tribe: 'roman' }] }, army_payload: { villages: [{ coord: '1|1', tribe: 'roman', attackTroops: { imperian: 100 } }] }, plan_payload: { tasks: [] } }
+      { participant_id: 'ally-c', display_name: 'Follow-up Attacker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '1|1', arenaLevel: 0, artifactBoots: 'none', tribe: 'roman' }] }, army_payload: { villages: [{ coord: '1|1', tribe: 'roman', attackTroops: { imperian: 100 } }] }, plan_payload: { tasks: [] } },
+      { participant_id: 'ally-pending', display_name: 'NoName', report_updated_at: null, revoked: false, profile_payload: { villages: [] }, army_payload: { villages: [] }, plan_payload: { tasks: [{ taskId: 'previous-task' }] } }
     ];
     window.__opsAutoMatchParticipants = participants;
     const calls = [];
@@ -508,21 +509,21 @@ test('Exported attack tasks are automatically matched to each ally source villag
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
   await page.locator('[data-open-operation="operation-auto-match"]').click();
   await expect(page.locator('#opsDashboardPanel')).toBeVisible();
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('已匯入 3 筆任務');
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('自動配對 2 筆、手動配對 0 筆');
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('尚有 1 筆未配對');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('匯入 3 個共同目標');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('可用盟友 3 位');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('9 筆個人任務');
   await expect(page.locator('#opsExportTaskMappingWrap')).toBeVisible();
-  await expect(page.locator('[data-export-task-mapping]')).toHaveCount(3);
+  await expect(page.locator('.ops-export-task-map-row')).toHaveCount(3);
+  await expect(page.locator('.ops-export-task-map-row')).toContainText('Wall Breaker');
+  await expect(page.locator('.ops-export-task-map-row')).toContainText('衝撞車 200');
+  await expect(page.locator('.ops-export-task-map-row')).toContainText('投石車 100');
+  await expect(page.locator('[data-export-task-mapping]')).toHaveCount(0);
   await expect(page.locator('#opsDashboardMeta')).toContainText('Asia 21 ×2 · UTC');
   await expect(page.locator('#opsDashboardMeta')).not.toContainText('×2 · x2');
 
-  await page.locator('[data-export-task-mapping="task-c"]').selectOption('ally-c::1|1');
-  await page.locator('#opsExportMappingSlowSpeed').fill('4');
-  await page.locator('#opsExportMappingSlowSpeed').dispatchEvent('change');
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('自動配對 2 筆、手動配對 1 筆');
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('尚有 0 筆未配對');
   await expect(page.locator('#opsPublishExportedPlanWrap')).toBeVisible();
   await expect(page.locator('#opsPublishExportedPlan')).toBeEnabled();
+  await expect(page.locator('#opsPublishExportedPlan')).toContainText('確認配對並發布到盟友個人頁');
   await page.setViewportSize({ width: 390, height: 844 });
   const publishLayout = await page.locator('#opsPublishExportedPlanWrap').evaluate(card => {
     const copy = card.querySelector('.ops-export-publish-copy');
@@ -557,27 +558,42 @@ test('Exported attack tasks are automatically matched to each ally source villag
   const saveCallsBeforePublish = await page.evaluate(() => window.__opsAutoMatchCalls.filter(call => call.name === 'save_travian_operation_planning'));
   expect(saveCallsBeforePublish).toHaveLength(0);
   await page.locator('#opsPublishExportedPlan').click();
-  await expect(page.locator('#opsStatus')).toContainText('已成功發布／更新 3 筆任務');
+  await expect(page.locator('#opsStatus')).toContainText('已確認配對並發布 3 位盟友、共 9 筆個人任務');
 
   const assigned = await page.evaluate(() => window.__autoMatchedPlans);
-  expect(assigned.find(p => p.participant_id === 'ally-a').plan_payload.tasks.map(t => t.taskId)).toEqual(['task-a']);
-  expect(assigned.find(p => p.participant_id === 'ally-b').plan_payload.tasks.map(t => t.taskId)).toEqual(['task-b']);
-  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks.map(t => t.taskId)).toEqual(['task-c']);
-  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].sourceCoord).toBe('1|1');
-  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].originalSourceCoord).toBe('99|99');
-  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].arrivalAtIso).toBe('2026-12-22T23:10:00.000Z');
-  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].sendAtIso).not.toBe('2026-12-22T22:10:00.000Z');
-  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].matchingSlowSpeed).toBe(4);
-  expect(assigned.find(p => p.participant_id === 'ally-a').plan_payload.tasks[0].sourceCoord).toBe('-20|35');
-  expect(assigned.find(p => p.participant_id === 'ally-b').plan_payload.tasks[0].targetCoord).toBe('80|-90');
-  const reportsAfterSync = await page.evaluate(() => window.__opsAutoMatchParticipants.map(p => ({profile:p.profile_payload,army:p.army_payload})));
+  expect(assigned).toHaveLength(3);
+  for (const [participantId, sourceCoord] of [['ally-a', '-20|35'], ['ally-b', '-21|36'], ['ally-c', '1|1']]) {
+    const personalTasks = assigned.find(p => p.participant_id === participantId).plan_payload.tasks;
+    expect(personalTasks).toHaveLength(3);
+    expect(personalTasks.map(t => t.taskId).sort()).toEqual(['task-a', 'task-b', 'task-c']);
+    expect(personalTasks.every(t => t.sourceCoord === sourceCoord)).toBe(true);
+    expect(personalTasks.every(t => t.sendAtIso && t.arrivalAtIso)).toBe(true);
+    expect(personalTasks.every(t => t.estimated === true)).toBe(true);
+  }
+  const wallTasks = assigned.find(p => p.participant_id === 'ally-a').plan_payload.tasks;
+  expect(wallTasks[0].slowestUnitKey).toBe('catapults');
+  expect(wallTasks[0].artifactBoots).toBe('large');
+  expect(wallTasks[0].arenaLevel).toBe(15);
+  const mainTasks = assigned.find(p => p.participant_id === 'ally-b').plan_payload.tasks;
+  expect(mainTasks[0].slowestUnitKey).toBe('swordsman');
+  const followupTasks = assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks;
+  const allyCGamma = followupTasks.find(t => t.taskId === 'task-c');
+  expect(allyCGamma.sourceCoord).toBe('1|1');
+  expect(allyCGamma.originalSourceCoord).toBe('99|99');
+  expect(allyCGamma.arrivalAtIso).toBe('2026-12-22T23:10:00.000Z');
+  expect(allyCGamma.sendAtIso).not.toBe('2026-12-22T22:10:00.000Z');
+  expect(allyCGamma.slowestUnitKey).toBe('imperian');
+
+  const reportsAfterSync = await page.evaluate(() => window.__opsAutoMatchParticipants.map(p => ({ id:p.participant_id, profile:p.profile_payload, army:p.army_payload, tasks:p.plan_payload.tasks })));
   expect(reportsAfterSync[0].profile.villages[0].arenaLevel).toBe(15);
   expect(reportsAfterSync[0].army.villages[0].attackTroops.club1).toBe(1000);
+  expect(reportsAfterSync.find(p => p.id === 'ally-pending').tasks.map(t => t.taskId)).toEqual(['previous-task']);
 
   const saveCall = await page.evaluate(() => window.__opsAutoMatchCalls.find(call => call.name === 'save_travian_operation_planning'));
   expect(saveCall.args.p_planning_payload.source).toBe('attackTimerExport');
-  expect(saveCall.args.p_planning_payload.manualAssignments).toEqual([{ taskId: 'task-c', participant_id: 'ally-c', sourceCoord: '1|1' }]);
-  expect(saveCall.args.p_planning_payload.matchingSlowSpeed).toBe(4);
+  expect(saveCall.args.p_planning_payload.assignmentMode).toBe('allTargetsForEachReportedAlly');
+  expect(saveCall.args.p_planning_payload.manualAssignments).toBeUndefined();
+  expect(saveCall.args.p_planning_payload.matchingSlowSpeed).toBeUndefined();
   expect(saveCall.args.p_participant_plans).toHaveLength(3);
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('目前狀態：已發布');
   await expect(page.locator('#opsTargetStep')).toBeHidden();

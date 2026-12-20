@@ -1,4 +1,4 @@
-// V628：匯出保留最慢兵種速度，支援盟友出兵村手動配對與時間重算。
+// V629：匯出共同目標清單；盟友端依自己的回報兵種與村莊條件自動計算發兵時間。
 // 台灣發兵模式：第一批第一個目標的抵達時間 = 後續所有批次的抵達基準。
 // 後續批次依各自行軍時間反推發兵時間。
 (function(){
@@ -757,7 +757,6 @@ const countryPresets=[
       worldSpeed:speed,
       mapSize:401,
       serverTimezone:'UTC',
-      matchingSlowSpeed:Number($('atkSlowSpeed')?.value)||3,
       tasks
     };
   }
