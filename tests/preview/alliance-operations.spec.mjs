@@ -377,6 +377,12 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
   await expect(page.locator('#opsOperationsList')).toContainText('QA Shared Target Test');
   await page.locator('[data-open-operation="operation-shared-1"]').click();
+  const pressFeedbackButton=page.locator('#opsRefreshDashboard');
+  await pressFeedbackButton.hover();
+  await page.mouse.down();
+  const pressedTransform=await pressFeedbackButton.evaluate(el=>getComputedStyle(el).transform);
+  expect(pressedTransform).not.toBe('none');
+  await page.mouse.up();
   const plannerDiagnostic = await page.evaluate(() => ({
     commanderHidden: document.querySelector('#opsCommanderPanel')?.hidden,
     dashboardHidden: document.querySelector('#opsDashboardPanel')?.hidden,
