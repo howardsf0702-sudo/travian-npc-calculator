@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "633.0.0",
-  "description": "Travian Toolkit V633: compact participant operation cards for five-plan desktop overview while retaining readable mobile layout",
+  "version": "634.0.0",
+  "description": "Travian Toolkit V634: mobile-friendly generated ally links and compact operation cards with an integrated Send action",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
