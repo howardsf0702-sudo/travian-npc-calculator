@@ -7023,9 +7023,9 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
     "top target route times"
     "countdown countdown actions actions"
     "notes notes notes notes";
-  gap:7px 9px;
-  padding:8px 9px;
-  border-radius:12px;
+  gap:5px 7px;
+  padding:6px 7px;
+  border-radius:11px;
   box-shadow:0 4px 12px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,230,205,.035);
 }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-card-topline {
@@ -7116,7 +7116,7 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
   gap:6px;
 }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell {
-  min-height:64px;
+  min-height:54px;
   gap:3px;
   padding:6px 7px;
   border-radius:8px;
@@ -7171,7 +7171,7 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
   min-width:0;
 }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-btn {
-  min-height:38px;
+  min-height:34px;
   border-radius:8px;
   font-size:12px;
   letter-spacing:.01em;
