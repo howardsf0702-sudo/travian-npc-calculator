@@ -390,7 +390,19 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await page.evaluate(() => {
     const heading = [...document.querySelectorAll('#opsParticipantContent .ops-dashboard-heading')]
       .find(node => node.textContent.includes('Your Personal Operation Plan'));
-    heading?.scrollIntoView({ block:'start' });
+    if (!heading) return;
+    let scrollParent = heading.parentElement;
+    while (scrollParent && scrollParent !== document.body) {
+      const style = getComputedStyle(scrollParent);
+      if (/(auto|scroll)/.test(style.overflowY) && scrollParent.scrollHeight > scrollParent.clientHeight) break;
+      scrollParent = scrollParent.parentElement;
+    }
+    const top = heading.getBoundingClientRect().top;
+    if (scrollParent && scrollParent !== document.body) {
+      scrollParent.scrollTop += top;
+    } else {
+      document.scrollingElement.scrollTop += top;
+    }
   });
   const fivePlanLayout = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#opsParticipantPlan .ops-plan-task')];
