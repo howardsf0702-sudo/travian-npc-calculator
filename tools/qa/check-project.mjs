@@ -449,6 +449,13 @@ function checkVersion() {
     attackTimerRealWaveFrame.includes('var(--tt-theme-real-wave-accent)') &&
     warmCanvasCss.includes('V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
     warmCanvasCss.includes('#atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave') &&
+    themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(odd)') &&
+    themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(even)') &&
+    responsiveSurfaceCss.includes('*:not(:where(#atkResultCard .attack-row-real-wave, #atkResultCard .attack-row-real-wave *))') &&
+    attackOverridesCss.includes('html body #atkResult table.attack-table tbody tr:not(.attack-row-real-wave)') &&
+    html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
+    html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') &&
     html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame');
   if (realWaveFrameGuard) pass('V638 personal attack-plan true waves use the cyan real-wave frame while fake waves retain their Punch row');
