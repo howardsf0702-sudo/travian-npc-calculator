@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="635"/>
+<meta name="tt-build-version" content="636"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V635｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V636｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=632-real-wave-only-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=635-crisp-plan-and-participant-report-text"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=636-report-edit-approval"/>
 
 
 
@@ -235,7 +235,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V635</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V636</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -835,8 +835,9 @@
     <div class="small" id="opsParticipantLoading">Loading your private information…</div>
     <div id="opsParticipantContent" hidden>
       <div class="ops-dashboard-heading"><div><div class="title">Report Your Village & Troops</div><div class="small">Enter your village coordinates, Arena level, Hero Boots, tribe, troops and siege engines.</div></div><span class="ops-muted" id="opsParticipantReportTime">Not submitted yet</span></div>
+      <div class="ops-report-lock-notice" id="opsParticipantReportNotice" role="status" aria-live="polite" hidden></div>
       <div id="opsVillageCards"></div>
-      <div class="ops-form-actions"><button type="button" id="opsSubmitReport">Submit Report</button></div>
+      <div class="ops-form-actions"><button type="button" id="opsSubmitReport">Submit Report</button><button type="button" class="secondary" id="opsRequestReportEdit" hidden>Request Permission to Edit</button></div>
       <div class="ops-dashboard-heading"><div class="title">Your Personal Operation Plan</div></div>
       <div id="opsParticipantPlan"><div class="ops-empty">The commander has not published your personal operation plan yet.</div></div>
     </div>
@@ -1011,8 +1012,8 @@
 <script id="v497-dark-only" src="./js/15-dark-mode-guard.js"></script>
 </div>
 <script src="./js/16-button-feedback.js"></script>
-<script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=635-crisp-plan-and-participant-report-text"></script>
-<script id="v635-alliance-operations-script" src="./js/29-alliance-operations.js?v=635-crisp-plan-and-participant-report-text"></script>
+<script id="v636-attack-timer-script" src="./js/17-attack-timer.js?v=636-report-edit-approval"></script>
+<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=636-report-edit-approval"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
