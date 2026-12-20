@@ -134,6 +134,7 @@ test('Private member portal shows one English village report form and submits tr
     sharedClientReady: Boolean(window.__travianSupabaseClient?.rpc)
   }));
   await expect(page.locator('#opsParticipantContent'), JSON.stringify(participantPortalDiagnostic)).toBeVisible();
+  expect(await page.locator('#opsParticipantPanel').evaluate(el => el.parentElement.id)).toBe('allianceOpsPage');
   await expect(page.locator('html')).toHaveAttribute('lang','en');
   await expect(page.locator('#opsParticipantTitle')).toHaveText('QA Alliance Operation');
   await expect(page.locator('.v494-feature-grid')).toBeHidden();
