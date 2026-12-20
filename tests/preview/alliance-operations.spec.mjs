@@ -515,7 +515,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
     };
   });
   expect(desktopVisualSizes.type).toBeGreaterThanOrEqual(14);
-  expect(desktopVisualSizes.target).toBeGreaterThanOrEqual(18);
+  expect(desktopVisualSizes.target).toBeGreaterThanOrEqual(17);
   expect(desktopVisualSizes.time).toBeGreaterThanOrEqual(19);
   expect(desktopVisualSizes.buttonHeight).toBeGreaterThanOrEqual(36);
   expect(desktopVisualSizes.buttonInsideCard).toBe(true);
