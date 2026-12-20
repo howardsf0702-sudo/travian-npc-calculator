@@ -124,6 +124,9 @@ test('Private member portal shows one English village report form and submits tr
   });
   await page.addInitScript(() => {
     const calls = [];
+    let reportUpdatedAt = null;
+    let reportEditStatus = 'none';
+    let reportSubmissionCount = 0;
     const fakeClient = {
       auth: {
         getUser: async () => ({ data: { user: null }, error: null }),
@@ -132,13 +135,20 @@ test('Private member portal shows one English village report form and submits tr
       },
       rpc: async (name, args) => {
         calls.push({ name, args });
-        if (name === 'get_travian_operation_participant') {
-          return { data: {
-            operation: { operation_name: 'QA Alliance Operation', server_label: 'Asia 21', world_speed: 2, map_size: 401, server_timezone: 'UTC' },
-            participant: { display_name: 'QA Tester', profile_payload: { villages: [] }, army_payload: { villages: [] }, plan_payload: {} }
-          }, error: null };
+        if (name === 'get_travian_operation_participant') return { data: {
+          operation: { operation_name: 'QA Alliance Operation', server_label: 'Asia 21', world_speed: 2, map_size: 401, server_timezone: 'UTC' },
+          participant: { display_name: 'QA Tester', profile_payload: { villages: [] }, army_payload: { villages: [] }, plan_payload: {}, report_updated_at: reportUpdatedAt, report_edit_status: reportEditStatus }
+        }, error: null };
+        if (name === 'submit_travian_operation_participant_report') {
+          if (reportUpdatedAt && reportEditStatus !== 'approved') return { data: null, error: { message: 'REPORT_EDIT_APPROVAL_REQUIRED' } };
+          reportUpdatedAt = new Date().toISOString(); reportEditStatus = 'none'; reportSubmissionCount += 1;
+          return { data: { saved: true, updated_at: reportUpdatedAt, report_edit_status: reportEditStatus }, error: null };
         }
-        if (name === 'submit_travian_operation_participant_report') return { data: { saved: true }, error: null };
+        if (name === 'request_travian_operation_participant_report_edit') {
+          if (!reportUpdatedAt || ['pending','approved'].includes(reportEditStatus)) return { data: null, error: { message: 'REPORT_EDIT_REQUEST_NOT_ALLOWED' } };
+          reportEditStatus = 'pending';
+          return { data: { requested: true, status: reportEditStatus, requested_at: new Date().toISOString() }, error: null };
+        }
         if (name === 'list_travian_operations') return { data: [], error: null };
         return { data: null, error: null };
       }
@@ -232,6 +242,10 @@ test('Private member portal shows one English village report form and submits tr
   await page.locator('#opsSubmitReport').click();
 
   await expect(page.locator('#opsStatus')).toContainText('submitted successfully');
+  await expect(village.locator('input[data-village="coord"]')).toBeDisabled();
+  await expect(page.locator('#opsSubmitReport')).toBeDisabled();
+  await expect(page.locator('#opsRequestReportEdit')).toBeVisible();
+  await expect(page.locator('#opsParticipantReportNotice')).toContainText('locked');
   const submitted = await page.evaluate(() => window.__opsTestCalls.find(call =>
     call.name === 'submit_travian_operation_participant_report'
   ));
@@ -246,8 +260,84 @@ test('Private member portal shows one English village report form and submits tr
   });
   expect(submitted.args.p_profile.villages[0]).not.toHaveProperty('villageName');
   expect(submitted.args.p_army).not.toHaveProperty('rawText');
+  await page.locator('#opsRequestReportEdit').click();
+  await expect(page.locator('#opsParticipantReportNotice')).toContainText('waiting for your commander');
+  await expect(page.locator('#opsRequestReportEdit')).toBeHidden();
+  await expect(village.locator('input[data-village="coord"]')).toBeDisabled();
+  const requestCall = await page.evaluate(() => window.__opsTestCalls.find(call => call.name === 'request_travian_operation_participant_report_edit'));
+  expect(requestCall.args).toEqual({ p_token: 'a'.repeat(64) });
+  const bypassAttempt = await page.evaluate(async () => window.__travianSupabaseClient.rpc(
+    'submit_travian_operation_participant_report',
+    { p_token: 'a'.repeat(64), p_profile: {}, p_army: {} }
+  ));
+  expect(bypassAttempt.error.message).toBe('REPORT_EDIT_APPROVAL_REQUIRED');
+  expect(await page.evaluate(() => window.__opsReportState().reportSubmissionCount)).toBe(1);
 });
 
+
+
+
+test('An approved participant report edit is consumed by one resubmission and then locks again', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    let reportUpdatedAt = '2026-12-20T12:00:00.000Z';
+    let reportEditStatus = 'approved';
+    let submissionCount = 0;
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: null }, error: null }),
+        getSession: async () => ({ data: { session: null }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name, args) => {
+        if (name === 'get_travian_operation_participant') return { data: {
+          operation: { operation_name: 'QA Alliance Operation', server_label: 'Asia 21', world_speed: 2, map_size: 401, server_timezone: 'UTC' },
+          participant: {
+            display_name: 'QA Tester',
+            profile_payload: { villages: [{ coord: '-20|35', arenaLevel: 12, artifactBoots: 'large' }] },
+            army_payload: { villages: [{ coord: '-20|35', tribe: 'gaul', attackTroops: { swordsman: 12000, theutates: 3400, haeduan: 560 }, rams: 250, catapults: 80 }] },
+            plan_payload: {}, report_updated_at: reportUpdatedAt, report_edit_status: reportEditStatus
+          }
+        }, error: null };
+        if (name === 'submit_travian_operation_participant_report') {
+          if (reportUpdatedAt && reportEditStatus !== 'approved') return { data: null, error: { message: 'REPORT_EDIT_APPROVAL_REQUIRED' } };
+          reportUpdatedAt = new Date().toISOString(); reportEditStatus = 'none'; submissionCount += 1;
+          return { data: { saved: true, updated_at: reportUpdatedAt, report_edit_status: reportEditStatus }, error: null };
+        }
+        return { data: null, error: null };
+      }
+    };
+    window.__approvedEditState = () => ({ reportUpdatedAt, reportEditStatus, submissionCount });
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => { location.hash = 'alliance/' + 'c'.repeat(64); });
+  await expect(page.locator('#opsParticipantContent')).toBeVisible();
+  const village = page.locator('#opsVillageCards [data-village-card]').first();
+  await expect(village.locator('input[data-village="coord"]')).toBeEnabled();
+  await expect(page.locator('#opsSubmitReport')).toHaveText('Submit Approved Changes');
+  await expect(page.locator('#opsParticipantReportNotice')).toContainText('approved one change');
+  await village.locator('input[data-village="coord"]').fill('-21|36');
+  await page.locator('#opsSubmitReport').click();
+  await expect(page.locator('#opsStatus')).toContainText('locked again');
+  await expect(village.locator('input[data-village="coord"]')).toBeDisabled();
+  await expect(page.locator('#opsSubmitReport')).toBeDisabled();
+  await expect(page.locator('#opsRequestReportEdit')).toBeVisible();
+  const state = await page.evaluate(() => window.__approvedEditState());
+  expect(state.reportEditStatus).toBe('none');
+  expect(state.submissionCount).toBe(1);
+  const secondAttempt = await page.evaluate(async () => window.__travianSupabaseClient.rpc(
+    'submit_travian_operation_participant_report',
+    { p_token: 'c'.repeat(64), p_profile: {}, p_army: {} }
+  ));
+  expect(secondAttempt.error.message).toBe('REPORT_EDIT_APPROVAL_REQUIRED');
+  expect(await page.evaluate(() => window.__approvedEditState().submissionCount)).toBe(1);
+});
 
 test('Private operation plan shows dated send and arrival times, live countdown, source village and a normal-attack game send button', async ({ page, context }) => {
   await context.route('**/*', async route => {
@@ -919,6 +1009,73 @@ test('Commander can permanently delete a whole operation after one confirmation'
   ));
   expect(deletion.args).toEqual({ p_operation_id: 'operation-delete-1' });
   await expect(page.locator('#opsStatus')).toContainText('已永久刪除');
+});
+
+
+
+test('Commander can approve or reject a pending participant report edit request', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  const participant = {
+    participant_id: 'report-edit-member-1', display_name: 'Howard', revoked: false,
+    report_updated_at: '2026-12-20T12:00:00.000Z', report_edit_status: 'pending',
+    report_edit_requested_at: '2026-12-20T12:30:00.000Z',
+    profile_payload: { villages: [{ coord: '-35|-4', arenaLevel: 20, artifactBoots: 'none' }] },
+    army_payload: { villages: [{ coord: '-35|-4', tribe: 'germanic', attackTroops: { club1: 1000 }, rams: 200, catapults: 100 }] },
+    plan_payload: { tasks: [] }
+  };
+  const operation = {
+    id: 'report-edit-operation-1', operation_name: 'NT Report Edit Approval',
+    server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401, server_timezone: 'UTC', status: 'collecting'
+  };
+  await page.addInitScript(({ participantSeed, operationSeed }) => {
+    const calls = [];
+    let currentParticipant = { ...participantSeed };
+    const currentOperation = { ...operationSeed };
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: { id: 'report-edit-owner' } }, error: null }),
+        getSession: async () => ({ data: { session: { user: { id: 'report-edit-owner' } } }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name, args = {}) => {
+        calls.push({ name, args });
+        if (name === 'list_travian_operations') return { data: [{
+          id: currentOperation.id, operation_name: currentOperation.operation_name, server_label: currentOperation.server_label,
+          world_speed: currentOperation.world_speed, participant_count: 1, updated_at: new Date().toISOString()
+        }], error: null };
+        if (name === 'get_travian_operation_dashboard') return { data: {
+          operation: currentOperation, planning_payload: { schemaVersion: 1, tasks: [] }, participants: [currentParticipant]
+        }, error: null };
+        if (name === 'review_travian_operation_participant_report_edit') {
+          if (currentParticipant.participant_id !== args.p_participant_id || currentParticipant.report_edit_status !== 'pending') {
+            return { data: null, error: { message: 'REPORT_EDIT_REQUEST_NOT_PENDING' } };
+          }
+          currentParticipant = { ...currentParticipant, report_edit_status: args.p_approve ? 'approved' : 'rejected', report_edit_reviewed_at: new Date().toISOString() };
+          return { data: { participant_id: currentParticipant.participant_id, status: currentParticipant.report_edit_status }, error: null };
+        }
+        return { data: null, error: null };
+      }
+    };
+    window.__reportEditReviewCalls = calls;
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  }, { participantSeed: participant, operationSeed: operation });
+  page.on('dialog', async dialog => { await dialog.accept(); });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await page.locator('[data-open-operation="report-edit-operation-1"]').click();
+  const row = page.locator('#opsParticipantsTable tr').filter({ hasText: 'Howard' });
+  await expect(row.locator('[data-review-report-edit="approve"]')).toBeVisible();
+  await expect(row.locator('[data-review-report-edit="reject"]')).toBeVisible();
+  await row.locator('[data-review-report-edit="approve"]').click();
+  const approvalCall = await page.evaluate(() => window.__reportEditReviewCalls.find(call => call.name === 'review_travian_operation_participant_report_edit'));
+  expect(approvalCall.args).toEqual({ p_participant_id: 'report-edit-member-1', p_approve: true });
+  await expect(row.locator('[data-review-report-edit]')).toHaveCount(0);
+  await expect(row).toContainText('已核准一次修改，等待盟友重新提交');
 });
 
 test('Commander can view the exact original private link and keep it available after reload without rotating it', async ({ page, context }) => {
