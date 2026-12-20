@@ -6144,3 +6144,9 @@ html body #allianceOpsPage .ops-planner[hidden],
 html body #allianceOpsPage .ops-step-section[hidden] {
   display:none;
 }
+
+
+/* V611 — private ally links show only the member's own report/plan surface. */
+html.alliance-participant-portal body #allianceOpsPage .ops-main-heading {
+  display:none;
+}
