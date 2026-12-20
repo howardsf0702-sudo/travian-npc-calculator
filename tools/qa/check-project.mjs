@@ -302,8 +302,8 @@ function checkVersion() {
     html.includes('id="opsImportedPlanSummary"') &&
     html.includes('id="opsPublishExportedPlanWrap"') &&
     html.includes('id="opsPublishExportedPlan"') &&
-    html.includes('id="v630-alliance-operations-script"') &&
-    html.includes('id="v630-attack-timer-script"') &&
+    html.includes('id="v631-alliance-operations-script"') &&
+    html.includes('id="v631-attack-timer-script"') &&
     html.includes('id="opsExportTaskMappingWrap"') &&
     html.includes('id="opsExportTaskMappingList"') &&
     html.includes('確認配對並發布到盟友個人頁') &&
