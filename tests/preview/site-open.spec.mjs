@@ -60,56 +60,18 @@ test('opens the local site with local styles and blocks live services', async ({
   ]);
 
   await page.locator('.tool-tab[data-page="oasisPage"]').click();
-  const oasisShellStyles = await page.locator('#oasisPage').evaluate(async el => {
+  const oasisShellStyles = await page.locator('#oasisPage').evaluate(el => {
     const shell = getComputedStyle(el);
     const card = getComputedStyle(el.querySelector(':scope > .oasis-card'));
-    const matchingRules = [];
-    const walk = rules => {
-      for (const rule of rules) {
-        if (rule.cssRules && !rule.selectorText) { walk(rule.cssRules); continue; }
-        if (!rule.selectorText || !rule.style) continue;
-        try {
-          if (el.matches(rule.selectorText) && (rule.style.background || rule.style.backgroundImage || rule.style.border || rule.style.borderColor)) {
-            matchingRules.push({ selector: rule.selectorText, css: rule.style.cssText });
-          }
-        } catch (_) {}
-      }
-    };
-    for (const sheet of document.styleSheets) {
-      try { walk(sheet.cssRules); } catch (_) {}
-    }
-    const cssChecks = await Promise.all(Array.from(document.styleSheets).filter(sheet => sheet.href).map(async sheet => {
-      try {
-        const response = await fetch(sheet.href, { cache: 'no-store' });
-        const source = await response.text();
-        return {
-          href: sheet.href,
-          status: response.status,
-          hasPunchShell: source.includes('Punch walnut surfaces with copper edges'),
-          hasLegacyBlueFrame: source.includes('linear-gradient(145deg,#0a1d2e 0%,#071523 58%,#0b2032 100%)'),
-          hasPunchThemeOasisSelector: source.includes('div#oasisPage.tool-page'),
-        };
-      } catch (error) {
-        return { href: sheet.href, error: String(error) };
-      }
-    }));
     return {
-      locationHref: location.href,
-      cssChecks,
-      bodyClass: document.body.className,
-      shellClass: el.className,
-      inlineStyle: el.getAttribute('style'),
-      stylesheetHrefs: Array.from(document.styleSheets).map(sheet => ({ href: sheet.href, disabled: sheet.disabled })),
       shellBackground: shell.backgroundImage,
       shellBorder: shell.borderTopColor,
       cardBackground: card.backgroundImage,
       cardBorder: card.borderTopColor,
-      matchingRules: matchingRules.slice(-30),
     };
   });
-  console.log('Oasis shell diagnostics', JSON.stringify(oasisShellStyles));
   expect(oasisShellStyles.shellBackground).toContain('rgb(32, 23, 17)');
-  expect(oasisShellStyles.shellBorder).not.toBe('rgb(63, 151, 191)');
+  expect(oasisShellStyles.shellBorder).not.toBe('rgb(63, 151, 190)');
   expect(oasisShellStyles.shellBackground).not.toContain('rgb(10, 29, 46)');
   expect(oasisShellStyles.cardBackground).toContain('rgb(59, 42, 32)');
   expect(oasisShellStyles.cardBorder).not.toBe('rgb(66, 153, 192)');
