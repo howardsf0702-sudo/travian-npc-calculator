@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id),page=$('allianceOpsPage');
 if(!page)return;
 const client=window.__travianSupabaseClient||null;
 let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
+let participantPlanTasks=[],participantPlanOperation={},participantPlanCountdownInterval=null;
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -160,19 +161,109 @@ const host=$('opsVillageCards');
 host.innerHTML=villageCard((rows||[])[0]||{});
 }
 const EN_ROLE_LABELS={'破牆':'Wall Breaker','主攻':'Main Attack','後續攻擊':'Follow-up Attack','清兵':'Clear Defenders','攻城':'Siege','支援':'Support'};
-function renderPlan(plan){
-const tasks=Array.isArray(plan?.tasks)?plan.tasks:[];
-$('opsParticipantPlan').innerHTML=tasks.length?'<div class="ops-plan-list">'+tasks.map(t=>{
- const role=EN_ROLE_LABELS[t.role]||EN_ROLE_LABELS[t.taskType]||t.role||t.taskType||'Unassigned';
- const attackType=t.attackType==='假攻'?'Fake Attack':'Real Wave';
- const unitKey=Object.keys(UNIT_SPEEDS).find(k=>UNIT_SPEEDS[k].label===t.slowestUnitLabel);
- const slowest=EN_UNIT_LABELS[unitKey]||t.slowestUnitLabel||'Not specified';
- const order=t.attackOrder?'#'+String(t.attackOrder).padStart(2,'0')+' · ':'';
- const target=t.targetName||t.taskLabel||'Attack Target';
- const offset=Number(t.arrivalOffsetSeconds)||0;
- return '<article class="ops-plan-task"><b>'+esc(order+target)+' · '+esc(attackType)+' · '+esc(role)+'</b><div>Target: '+esc(t.targetCoord||'—')+' · Source Village: '+esc(t.sourceCoord||'—')+'</div><div>Slowest Unit: '+esc(slowest)+(t.estimated?' · Travel: '+esc(t.travelLabel||''):'')+'</div><div class="ops-plan-times"><span>Send (Server): '+esc(t.sendAt||'Not scheduled')+'</span><span>Arrival (Server): '+esc(t.arrivalAt||'Not scheduled')+(offset<0?' · 1 sec before main attack':'')+'</span></div>'+(t.notes?'<small>'+esc(t.notes)+'</small>':'')+'</article>';
-}).join('')+'</div>':'<div class="ops-empty">The commander has not published your personal operation plan yet.</div>';
+function participantPlanIso(task,key,timezone){
+ const iso=task?.[key+'Iso'];
+ if(iso&&Number.isFinite(Date.parse(iso)))return new Date(iso).toISOString();
+ const label=String(task?.[key]||'');
+ if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(label)){
+  const converted=localServerTimeToIso(label.replace(' ','T'),timezone);
+  return converted&&Number.isFinite(Date.parse(converted))?converted:'';
+ }
+ return '';
 }
+function participantCountdownText(epochMs){
+ const remaining=Math.ceil((epochMs-Date.now())/1000);
+ if(remaining<=0)return 'Send time reached';
+ const safe=Math.max(0,remaining),days=Math.floor(safe/86400),hours=Math.floor(safe%86400/3600),
+  minutes=Math.floor(safe%3600/60),seconds=safe%60;
+ const clock=[hours,minutes,seconds].map(v=>String(v).padStart(2,'0')).join(':');
+ return days>0?days+'d '+clock:clock;
+}
+function updateParticipantPlanCountdowns(){
+ const host=$('opsParticipantPlan');if(!host)return;
+ host.querySelectorAll('[data-plan-send-countdown]').forEach(node=>{
+  const rawEpoch=node.dataset.sendEpoch;
+  const epoch=Number(rawEpoch);
+  if(rawEpoch===''||!Number.isFinite(epoch)){node.textContent='Not scheduled';node.classList.remove('is-imminent','is-reached');return}
+  const remaining=Math.ceil(epoch-Date.now()/1000);
+  node.textContent=participantCountdownText(epoch*1000);
+  node.classList.toggle('is-imminent',remaining>0&&remaining<=300);
+  node.classList.toggle('is-reached',remaining<=0);
+ });
+}
+function participantGameServerBase(operation){
+ const fallback='https://ts21.x2.asia.travian.com';
+ const candidates=[];
+ if(operation?.server_url)candidates.push(operation.server_url);
+ if(operation?.serverUrl)candidates.push(operation.serverUrl);
+ try{const saved=localStorage.getItem('travianServerBase');if(saved)candidates.push(saved)}catch{}
+ for(const candidate of candidates){
+  try{
+   const url=new URL(String(candidate));
+   if(url.protocol==='https:'&&(url.hostname==='travian.com'||url.hostname.endsWith('.travian.com')))return url.origin;
+  }catch{}
+ }
+ return fallback;
+}
+function openParticipantPlanSendPage(index){
+ const task=participantPlanTasks[Number(index)];
+ if(!task){status('This operation task is unavailable.',true);return}
+ const target=coordOf(task.targetCoord);
+ if(!target){status('The target coordinates are invalid. Please contact your commander.',true);return}
+ const base=participantGameServerBase(participantPlanOperation);
+ const params=new URLSearchParams();
+ params.set('id','39');params.set('tt','2');
+ params.set('x',String(target.x));params.set('y',String(target.y));
+ params.set('eventType','4');
+ const url=base+'/build.php?'+params.toString();
+ try{localStorage.setItem('travianServerBase',base)}catch{}
+ const popup=window.open(url,'_blank');
+ if(!popup)status('The browser blocked the game send page. Allow pop-ups and press Send again.',true);
+}
+function renderPlan(plan,operation={},fallbackSourceCoord=''){
+ if(participantPlanCountdownInterval){clearInterval(participantPlanCountdownInterval);participantPlanCountdownInterval=null}
+ participantPlanTasks=Array.isArray(plan?.tasks)?plan.tasks:[];
+ participantPlanOperation=operation||{};
+ const timezone=operation?.server_timezone||'UTC';
+ const tasks=participantPlanTasks;
+ $('opsParticipantPlan').innerHTML=tasks.length?'<div class="ops-plan-list">'+tasks.map((t,index)=>{
+  const role=EN_ROLE_LABELS[t.role]||EN_ROLE_LABELS[t.taskType]||t.role||t.taskType||'Unassigned';
+  const attackType=t.attackType==='假攻'?'Fake Attack':'Real Wave';
+  const unitKey=Object.keys(UNIT_SPEEDS).find(k=>UNIT_SPEEDS[k].label===t.slowestUnitLabel);
+  const slowest=EN_UNIT_LABELS[unitKey]||t.slowestUnitLabel||'Not specified';
+  const order=t.attackOrder?'#'+String(t.attackOrder).padStart(2,'0')+' · ':'';
+  const target=t.targetName||t.taskLabel||'Attack Target';
+  const targetCoord=coordOf(t.targetCoord);
+  const sourceCoord=t.sourceCoord||fallbackSourceCoord||'';
+  const sendIso=participantPlanIso(t,'sendAt',timezone);
+  const arrivalIso=participantPlanIso(t,'arrivalAt',timezone);
+  const sendServer=sendIso?formatServerDateTime(sendIso,timezone):'Not scheduled';
+  const sendTaiwan=sendIso?formatServerDateTime(sendIso,'Asia/Taipei'):'Not scheduled';
+  const arrivalServer=arrivalIso?formatServerDateTime(arrivalIso,timezone):'Not scheduled';
+  const arrivalTaiwan=arrivalIso?formatServerDateTime(arrivalIso,'Asia/Taipei'):'Not scheduled';
+  const sendParts=sendServer.split(' ');
+  const arrivalParts=arrivalServer.split(' ');
+  const offset=Number(t.arrivalOffsetSeconds)||0;
+  const sendEpoch=sendIso?Math.floor(Date.parse(sendIso)/1000):'';
+  return '<article class="ops-plan-task" data-participant-plan-task="'+index+'">'+
+   '<div class="ops-plan-task-heading"><b>'+esc(order+target)+' · '+esc(attackType)+' · '+esc(role)+'</b></div>'+
+   '<div class="ops-plan-task-meta"><span>Target: '+esc(targetCoord?targetCoord.x+'|'+targetCoord.y:t.targetCoord||'—')+'</span><span>Source Village: '+esc(sourceCoord||'—')+'</span></div>'+
+   '<div class="ops-plan-task-meta"><span>Slowest Unit: '+esc(slowest)+'</span>'+(t.estimated?'<span>Travel: '+esc(t.travelLabel||'')+'</span>':'')+'</div>'+
+   '<div class="ops-plan-times">'+
+    '<div class="ops-plan-time-cell"><small>Send Date (Server)</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong><small>Taiwan: '+esc(sendTaiwan)+'</small></div>'+
+    '<div class="ops-plan-time-cell"><small>Arrival Date (Server)</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong><small>Taiwan: '+esc(arrivalTaiwan)+'</small>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':'')+'</div>'+
+   '</div>'+
+   '<div class="ops-plan-countdown-row"><span>Time until send (Taiwan)</span><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
+   (t.notes?'<small class="ops-plan-task-notes">'+esc(t.notes)+'</small>':'')+
+   '<div class="ops-plan-send-actions"><button type="button" class="ops-plan-send-btn" data-participant-plan-send="'+index+'" '+(!targetCoord?'disabled':'')+'>🚀 Send</button><small>Target coordinates are prefilled. Confirm the source village and troop quantities in the game before sending.</small></div>'+
+  '</article>';
+ }).join('')+'</div>':'<div class="ops-empty">The commander has not published your personal operation plan yet.</div>';
+ if(tasks.length){
+  participantPlanCountdownInterval=setInterval(updateParticipantPlanCountdowns,1000);
+  updateParticipantPlanCountdowns();
+ }
+}
+
 async function loadPortal(t){
 mode('participant');$('opsParticipantLoading').hidden=false;$('opsParticipantContent').hidden=true;
 status('Loading your private operation portal…');
@@ -183,8 +274,9 @@ $('opsParticipantMeta').textContent=(member.display_name||'Participant')+' · '+
 const profile=member.profile_payload||{},army=member.army_payload||{},pv=Array.isArray(profile.villages)?profile.villages:[],av=Array.isArray(army.villages)?army.villages:[];
 const firstProfile=pv[0]||{},firstArmy=av.find(v=>v.coord&&v.coord===firstProfile.coord)||av[0]||{};
 showVillages([{...firstProfile,...firstArmy}]);
+const participantSourceCoord=pv[0]?.coord||av[0]?.coord||'';
 $('opsParticipantReportTime').textContent=member.report_updated_at?'Last submitted: '+new Date(member.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
-renderPlan(member.plan_payload);
+renderPlan(member.plan_payload,op,participantSourceCoord);
 $('opsParticipantLoading').hidden=true;$('opsParticipantContent').hidden=false;
 status('Your private page is ready. Other participants’ information is not visible here.');
 }catch(e){$('opsParticipantLoading').textContent='This private link is invalid, revoked, or the operation has ended. Please contact your commander.';status(e.message,true)}
@@ -481,7 +573,7 @@ planningTargets.forEach((target,index)=>{
   taskId:target.id,taskLabel:target.name||('Target '+(index+1)),taskType:'聯盟共同目標',
   attackOrder:index+1,targetName:target.name||'',targetPlayer:target.player||'',targetPopulation:target.population||'',
   attackType:target.isTrue===false?'假攻':'真波',
-  role:a.role,targetCoord:target.coord.x+'|'+target.coord.y,
+  role:a.role,targetCoord:target.coord.x+'|'+target.coord.y,sourceCoord:a.sourceCoord,
   slowestUnitKey:a.slowestUnitKey,slowestUnitLabel:UNIT_SPEEDS[a.slowestUnitKey]?.label||a.slowestUnitKey,
   sendAt:calc.error?'待確認':calc.sendLabel,arrivalAt:calc.error?'待確認':calc.arrivalLabel,
   arrivalOffsetSeconds:calc.arrivalOffsetSeconds||0,
@@ -721,6 +813,10 @@ $('opsCreateForm')?.addEventListener('submit',createOperation);
 $('opsAddParticipants')?.addEventListener('click',addParticipants);
 $('opsCalculatePlan')?.addEventListener('click',calculatePlanning);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
+$('opsParticipantPlan')?.addEventListener('click',e=>{
+ const send=e.target.closest('[data-participant-plan-send]');
+ if(send)openParticipantPlanSendPage(send.dataset.participantPlanSend);
+});
 $('opsRefreshOperations')?.addEventListener('click',refreshOps);
 $('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId,{preservePlanning:true})});
 $('opsDashboardPanel')?.addEventListener('click',e=>{

@@ -213,6 +213,108 @@ test('Private member portal shows one English village report form and submits tr
 });
 
 
+test('Private operation plan shows dated send and arrival times, live countdown, source village and a prefilled game send button', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.clock.install({ time: new Date('2026-12-21T00:58:00.000Z') });
+  await page.addInitScript(() => {
+    const calls = [];
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: null }, error: null }),
+        getSession: async () => ({ data: { session: null }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        if (name === 'get_travian_operation_participant') {
+          return { data: {
+            operation: {
+              operation_name: 'QA Send Countdown',
+              server_label: 'Asia 21',
+              world_speed: 2,
+              map_size: 401,
+              server_timezone: 'Asia/Taipei'
+            },
+            participant: {
+              display_name: 'QA Attacker',
+              profile_payload: { villages: [] },
+              army_payload: { villages: [] },
+              plan_payload: {
+                tasks: [{
+                  attackOrder: 1,
+                  targetName: 'Enemy Capital',
+                  targetCoord: '11|24',
+                  sourceCoord: '-59|83',
+                  attackType: '假攻',
+                  role: '破牆',
+                  slowestUnitKey: 'catapults',
+                  slowestUnitLabel: '投石車',
+                  travelLabel: '05:49:03',
+                  sendAt: '2026-12-21 09:00:00',
+                  arrivalAt: '2026-12-21 09:19:59',
+                  sendAtIso: '2026-12-21T01:00:00.000Z',
+                  arrivalAtIso: '2026-12-21T01:19:59.000Z',
+                  arrivalOffsetSeconds: -1,
+                  estimated: true
+                }]
+              }
+            }
+          }, error: null };
+        }
+        return { data: null, error: null };
+      }
+    };
+    window.__opsTestCalls = calls;
+    window.__openedSendUrl = '';
+    window.open = url => {
+      window.__openedSendUrl = String(url);
+      return { closed: false, focus() {} };
+    };
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  });
+
+  const token = 'b'.repeat(64);
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(value => { location.hash = 'alliance/' + value; }, token);
+  await expect(page.locator('#opsParticipantContent')).toBeVisible();
+
+  const task = page.locator('#opsParticipantPlan [data-participant-plan-task="0"]');
+  await expect(task).toContainText('Enemy Capital');
+  await expect(task).toContainText('Fake Attack');
+  await expect(task).toContainText('Source Village: -59|83');
+  await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('2026-12-21');
+  await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('09:00:00');
+  await expect(task.locator('.ops-plan-time-cell').nth(1)).toContainText('09:19:59');
+  const countdown = task.locator('[data-plan-send-countdown]');
+  await expect(countdown).toHaveText('00:02:00');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const sendButton = task.locator('[data-participant-plan-send="0"]');
+  await expect(sendButton).toBeVisible();
+  await expect(sendButton).toHaveText('🚀 Send');
+  await sendButton.click();
+
+  const openedUrl = await page.evaluate(() => window.__openedSendUrl);
+  const sendUrl = new URL(openedUrl);
+  expect(sendUrl.origin).toBe('https://ts21.x2.asia.travian.com');
+  expect(sendUrl.pathname).toBe('/build.php');
+  expect(sendUrl.searchParams.get('id')).toBe('39');
+  expect(sendUrl.searchParams.get('tt')).toBe('2');
+  expect(sendUrl.searchParams.get('x')).toBe('11');
+  expect(sendUrl.searchParams.get('y')).toBe('24');
+  expect(sendUrl.searchParams.get('eventType')).toBe('4');
+  expect(sendUrl.searchParams.has('troop[t1]')).toBe(false);
+
+  await page.clock.fastForward(125_000);
+  await expect(countdown).toHaveText('Send time reached');
+});
+
+
 test('Commander creates the operation first, then bulk-invites allies with one private link per name', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
