@@ -6161,3 +6161,21 @@ html body:not(.light-mode) #allianceOpsPage .ops-participant-card {
   background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel) 75%) !important;
   border-color:var(--tt-theme-page-line) !important;
 }
+
+
+/* V611.2 — compact progress text for the ally report stage. */
+html body #allianceOpsPage .ops-report-progress {
+  flex:0 0 auto;
+  padding:6px 9px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:8px;
+  color:var(--tt-theme-page-muted);
+  background:var(--tt-theme-page-inset);
+  font-size:10px;
+  font-weight:800;
+  white-space:nowrap;
+}
+html body #allianceOpsPage .ops-report-progress b {
+  color:var(--tt-theme-page-accent-bright);
+  font-variant-numeric:tabular-nums;
+}
