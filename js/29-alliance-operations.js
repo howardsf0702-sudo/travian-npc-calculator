@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
 if(!page)return;
 const client=window.__travianSupabaseClient||null;
-let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,commanderUserId='',linkActionBusy=false;
+let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -266,7 +266,18 @@ const p=(data?.participants||[]).find(x=>x.participant_id===participantId);
 return p?reportVillages(p).find(v=>v.coord===coord):null;
 }
 function sourceOptions(data){
-return (data?.participants||[]).filter(p=>!p.revoked).flatMap(p=>reportVillages(p).filter(v=>coordOf(v.coord)).map(v=>'<option value="'+esc(p.participant_id+'::'+v.coord)+'">'+esc(p.display_name+' · '+v.coord+' · '+(TRIBE_UNITS[v.tribe]?.label||'來源村莊'))+'</option>')).join('');
+return (data?.participants||[]).filter(p=>!p.revoked&&p.report_updated_at).flatMap(p=>reportVillages(p).filter(v=>coordOf(v.coord)&&v.artifactBoots!=='unspecified').map(v=>'<option value="'+esc(p.participant_id+'::'+v.coord)+'">'+esc(p.display_name+' · '+v.coord+' · '+(TRIBE_UNITS[v.tribe]?.label||'來源村莊'))+'</option>')).join('');
+}
+function invalidatePlanningPreview(message='作戰內容已變更，請重新試算後再發布。'){
+ planningCalculated=false;
+ const publish=$('opsPublishPlanning');if(publish)publish.disabled=true;
+ const statusNode=$('opsPlanningStatus');if(statusNode)statusNode.textContent=message;
+}
+function updateWorkflowCounts(data=dashboardSnapshot){
+ const live=(data?.participants||[]).filter(p=>!p.revoked);
+ const reported=live.filter(p=>p.report_updated_at&&reportVillages(p).some(v=>coordOf(v.coord)&&v.artifactBoots!=='unspecified'));
+ const invite=$('opsInviteCount');if(invite)invite.textContent=String(live.length);
+ const ready=$('opsReportReadyCount');if(ready)ready.textContent=String(reported.length);
 }
 function defaultSlowestUnit(v){
 const choices=[];
@@ -405,7 +416,7 @@ function renderPlanner(data=dashboardSnapshot){
 if(data&&data!==dashboardSnapshot)dashboardSnapshot=data;
 if(!$('opsPlannerPanel'))return;
 $('opsPlannerPanel').hidden=false;
-$('opsPlannerTimezone').textContent='伺服器時區：'+(dashboardSnapshot?.operation?.server_timezone||'UTC');
+if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='伺服器時區：'+(dashboardSnapshot?.operation?.server_timezone||'UTC');
 $('opsPlanArrival').value=plannedArrivalAt?isoToServerInput(plannedArrivalAt,dashboardSnapshot?.operation?.server_timezone||'UTC'):'';
 $('opsPlanLegacyNotice').hidden=!legacyPlanningImported;
 renderTargets();
@@ -414,24 +425,25 @@ renderAssignments();
 }
 function addPlanAssignment(){
 const raw=$('opsPlanSource')?.value||'',split=raw.indexOf('::');
-if(split<1){status('請先選擇玩家與來源村莊。',true);return}
+if(split<1){status('請先選擇已完成回報的盟友來源村。',true);return}
 const participantId=raw.slice(0,split),sourceCoord=raw.slice(split+2);
 const participant=(dashboardSnapshot?.participants||[]).find(p=>p.participant_id===participantId);
 const source=sourceVillageFor(participantId,sourceCoord);
-if(!participant||participant.revoked||!source){status('找不到這位盟友最新回報的來源村莊。',true);return}
-if(planningAssignments.some(a=>a.participantId===participantId&&a.sourceCoord===sourceCoord)){status('這個盟友的來源村莊已加入整場作戰。',true);return}
-if(source.artifactBoots==='unspecified'){status('請先請這位盟友確認神器靴種類，再安排發兵時間。',true);return}
+if(!participant||participant.revoked||!participant.report_updated_at||!source||source.artifactBoots==='unspecified'){
+ status('這位盟友尚未完成可排程的資料回報，請先更新回報清單。',true);return;
+}
+if(planningAssignments.some(a=>a.participantId===participantId&&a.sourceCoord===sourceCoord)){status('這個盟友的來源村已經加入計畫。',true);return}
 const role=$('opsPlanRole')?.value||'主攻';
 const slowestUnitKey=$('opsPlanSlowest')?.value||defaultSlowestUnit(source);
 planningAssignments.push({id:uid(),participantId,participantName:participant.display_name,sourceCoord,tribe:source.tribe,role,slowestUnitKey});
-renderPlanner();
-status('已將盟友來源村加入整場作戰；這位盟友會自動套用全部共同目標。');
+invalidatePlanningPreview();renderPlanner();
+status('已將 '+participant.display_name+' 的來源村加入作戰計畫；系統會自動套用全部共同目標。');
 }
 function setPlanAssignmentField(e){
 const select=e.target.closest('[data-plan-assignment-field]');if(!select)return;
 const assignment=planningAssignments.find(a=>a.id===select.dataset.assignmentId);if(!assignment)return;
 assignment[select.dataset.planAssignmentField]=select.value;
-renderPlanner();
+invalidatePlanningPreview();renderPlanner();
 }
 function buildParticipantPlans(){
 const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
@@ -458,8 +470,39 @@ planningTargets.forEach((target,index)=>{
 return {participant_id:p.participant_id,plan_payload:{tasks}};
 });
 }
+function calculatePlanning(){
+if(busy)return;
+if(!operationId||!dashboardSnapshot){status('請先開啟一份作戰計畫。',true);return}
+plannedArrivalAt=localServerTimeToIso($('opsPlanArrival')?.value,dashboardSnapshot?.operation?.server_timezone||'UTC');
+if(!planningTargets.length){status('請先建立並確認完整的共同攻擊目標清單。',true);return}
+if(!plannedArrivalAt){status('請設定有效的共同抵達時間（伺服器時間）。',true);return}
+if(!planningAssignments.length){status('請至少把一個已回報的盟友來源村加入計畫。',true);return}
+for(const target of planningTargets){
+ const coord=coordOf(target.coord.x+'|'+target.coord.y);
+ if(!coord){status('目標 '+target.name+' 的座標不正確。',true);return}
+}
+let scheduleCount=0;
+for(const assignment of planningAssignments){
+ const participant=(dashboardSnapshot.participants||[]).find(p=>p.participant_id===assignment.participantId);
+ const source=sourceVillageFor(assignment.participantId,assignment.sourceCoord);
+ const unit=UNIT_SPEEDS[assignment.slowestUnitKey];
+ if(!participant||participant.revoked||!participant.report_updated_at||!source){status('盟友 '+assignment.participantName+' 尚未完成有效回報，請更新名單。',true);return}
+ if(source.artifactBoots==='unspecified'){status('玩家 '+assignment.participantName+' 尚未確認神器靴種類。',true);return}
+ if(!unit||(unit.tribe!=='siege'&&unit.tribe!==source.tribe)){status('請確認 '+assignment.participantName+' 的最慢兵種符合來源村種族。',true);return}
+ for(const target of planningTargets){
+  const result=scheduleForTarget(target,assignment);
+  if(result.error){status(assignment.participantName+' · '+target.coord.x+'|'+target.coord.y+'：'+result.error,true);return}
+  scheduleCount++;
+ }
+}
+planningCalculated=true;
+$('opsPublishPlanning').disabled=false;
+$('opsPlanningStatus').textContent='試算完成：'+planningAssignments.length+' 個盟友來源村 × '+planningTargets.length+' 個共同目標，共 '+scheduleCount+' 筆發兵時間。請檢查下方時間表，確認無誤後再發布／更新盟友計畫。';
+status('自動試算完成，共 '+scheduleCount+' 筆出兵排程；尚未發布給盟友。');
+}
 async function savePlanning(){
 if(busy)return;
+if(!planningCalculated){status('請先按「自動試算所有出兵時間」，確認時間無誤後再發布。',true);return}
 if(!operationId||!dashboardSnapshot){status('請先開啟一場作戰。',true);return}
 plannedArrivalAt=localServerTimeToIso($('opsPlanArrival')?.value,dashboardSnapshot?.operation?.server_timezone||'UTC');
 if(!planningTargets.length){status('請先貼上並解析所有敵方村莊目標。',true);return}
@@ -491,12 +534,16 @@ const payload={
 const plans=buildParticipantPlans();
 await rpc('save_travian_operation_planning',{p_operation_id:operationId,p_planning_payload:payload,p_participant_plans:plans});
 legacyPlanningImported=false;
-status('共同目標與盟友出兵時間已儲存並發布；破牆者會比主攻早 1 秒抵達。');
+planningCalculated=false;
 await dashboard(operationId);
-}catch(e){status(e.message,true)}finally{busy=false;$('opsPublishPlanning').disabled=false}
+$('opsPublishPlanning').disabled=true;
+$('opsPlanningStatus').textContent='已發布最新計畫。盟友打開或重新整理自己的專屬連結，即可查看最新出兵順序與時間。';
+status('已更新 '+planningAssignments.length+' 個盟友來源村的個人作戰計畫；盟友重新整理專屬連結即可執行。');
+}catch(e){status(e.message,true)}finally{busy=false;$('opsPublishPlanning').disabled=!planningCalculated}
 }
 function renderDashboard(data){
 dashboardSnapshot=data||{};
+planningCalculated=false;
 const migrated=normalisePlanningPayload(data.planning_payload);
 planningTargets=migrated.targets;
 planningAssignments=migrated.assignments;
@@ -506,14 +553,17 @@ const op=data.operation||{},ps=Array.isArray(data.participants)?data.participant
 const live=ps.filter(p=>!p.revoked),done=live.filter(p=>p.report_updated_at);
 const villageCount=live.reduce((n,p)=>n+reportVillages(p).length,0);
 const assignedCount=planningAssignments.length;
-$('opsDashboardTitle').textContent=op.operation_name||'作戰總覽';
-$('opsDashboardMeta').textContent=(op.server_label||'')+' · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+' · '+live.length+' 位參與者';
+$('opsDashboardTitle').textContent=op.operation_name||'作戰計畫';
+$('opsDashboardMeta').textContent=(op.server_label||'')+' · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+' · '+live.length+' 位盟友';
+const opSummary=$('opsOperationSummary');
+if(opSummary)opSummary.textContent=(op.server_label||'')+' · x'+op.world_speed+' · '+(op.map_size||401)+' × '+(op.map_size||401)+' · '+(op.server_timezone||'UTC');
+updateWorkflowCounts(data);
 $('opsMetricReported').textContent=done.length+' / '+live.length;
 $('opsMetricVillages').textContent=villageCount.toLocaleString();
 $('opsMetricTasks').textContent=planningTargets.length.toLocaleString();
 $('opsMetricAssignments').textContent=assignedCount.toLocaleString();
 $('opsMetricPending').textContent=Math.max(0,live.length-done.length).toLocaleString();
-$('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
+if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
 const tribeName=v=>TRIBE_UNITS[v.tribe]?.label||'日耳曼';
 const unitSummary=v=>TRIBE_UNITS[v.tribe].units.map(u=>u.label+' '+num(v.attackTroops?.[u.key]).toLocaleString()).join(' · ');
 $('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{
@@ -522,6 +572,10 @@ const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village"><b>'+
 return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td>'+participantAccessHtml(p)+'</td></tr>';
 }).join(''):'<tr><td colspan="4">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;
+$('opsPlannerPanel').hidden=false;
+$('opsPlanningStatus').textContent=planningTargets.length&&planningAssignments.length?'載入既有計畫；修改任何資料後，請重新試算並重新發布。':'先完成盟友回報與出兵村編排，再執行自動試算。';
+$('opsPublishPlanning').disabled=true;
+updateWorkflowCounts(data);
 restorePrivateLinks(ps);
 renderPlanner(data);
 }
@@ -543,23 +597,45 @@ catch(e){$('opsOperationsList').innerHTML='<div class="ops-empty">無法取得�
 }
 async function createOperation(e){
 e.preventDefault();if(busy)return;
-const names=$('opsParticipantNames').value.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean).slice(0,100);
 busy=true;$('opsCreateOperation').disabled=true;
 try{
 const data=obj(await rpc('create_travian_operation',{
 p_operation_name:$('opsOperationName').value.trim(),p_server_label:$('opsServerLabel').value.trim(),
 p_world_speed:Number($('opsWorldSpeed').value)||2,p_map_size:Number($('opsMapSize').value)||401,
-p_server_timezone:$('opsServerTimezone').value,p_participants:names.map(display_name=>({display_name}))
+p_server_timezone:$('opsServerTimezone').value,p_participants:[]
 }));
-operationId=data.operation_id||'';const linksStored=linkList(data.participants||[]);await refreshOps();if(operationId)await dashboard(operationId);
-status(linksStored?'作戰建立完成。參與者私人網址已保存於這台裝置；請複製並發送給對應盟友。':'作戰建立完成，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
-}catch(e2){status(e2.message,true)}finally{busy=false;$('opsCreateOperation').disabled=false}
+operationId=data.operation_id||'';
+await refreshOps();
+if(operationId)await dashboard(operationId);
+status('作戰計畫已建立。下一步請輸入盟友名稱，逐一產生專屬連結。');
+}catch(e2){status(e2.message,true)}
+finally{busy=false;$('opsCreateOperation').disabled=false}
 }
-async function addParticipant(){
-if(!operationId){status('請先開啟一場作戰。',true);return}
-const name=$('opsNewParticipantName').value.trim();if(!name){status('請輸入參與者名稱。',true);return}
-try{const p=obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));const linksStored=linkList([p]);$('opsNewParticipantName').value='';await dashboard(operationId);status(linksStored?'已新增參與者；私人網址已保存於這台裝置，請複製並發送給本人。':'已新增參與者，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored)}
-catch(e){status(e.message,true)}
+async function addParticipants(){
+if(busy)return;
+if(!operationId){status('請先建立並開啟一份作戰計畫。',true);return}
+const raw=$('opsNewParticipantNames')?.value||'';
+const names=[...new Set(raw.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean))].slice(0,100);
+if(!names.length){status('請輸入至少一位盟友名稱，每行一位。',true);return}
+const existing=new Set((dashboardSnapshot?.participants||[]).filter(p=>!p.revoked).map(p=>String(p.display_name||'').trim().toLocaleLowerCase()));
+const addNames=names.filter(name=>!existing.has(name.toLocaleLowerCase()));
+if(!addNames.length){status('這些盟友都已在本場名單中，沒有重複建立連結。',true);return}
+busy=true;$('opsAddParticipants').disabled=true;
+const created=[];
+try{
+for(const name of addNames){
+ const participant=obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));
+ created.push(participant);
+}
+const linksStored=linkList(created);
+$('opsNewParticipantNames').value='';
+await dashboard(operationId);
+status(linksStored?'已新增 '+created.length+' 位盟友並產生專屬連結；請複製各自連結發送。':'已新增盟友，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
+}catch(e){
+ if(created.length)linkList(created);
+ status('已成功建立 '+created.length+' 位盟友；後續新增失敗：'+e.message,true);
+ if(created.length)await dashboard(operationId);
+}finally{busy=false;$('opsAddParticipants').disabled=false}
 }
 async function revoke(id){
 if(!confirm('撤銷此參與者的專屬網址？撤銷後無法再讀取或提交。'))return;
@@ -576,7 +652,7 @@ try{
 await rpc('delete_travian_operation',{p_operation_id:id});
 forgetPrivateLinksForOperation(id);
 if(operationId===id){
-operationId='';dashboardSnapshot=null;planningTargets=[];planningAssignments=[];plannedArrivalAt='';legacyPlanningImported=false;
+operationId='';dashboardSnapshot=null;planningTargets=[];planningAssignments=[];plannedArrivalAt='';legacyPlanningImported=false;planningCalculated=false;
 $('opsDashboardPanel').hidden=true;
 $('opsGeneratedLinks').innerHTML='';$('opsGeneratedLinksWrap').hidden=true;
 
@@ -602,12 +678,15 @@ async function initCommander(){
  }
 }
 $('opsCreateForm')?.addEventListener('submit',createOperation);
-$('opsAddParticipant')?.addEventListener('click',addParticipant);
+$('opsAddParticipants')?.addEventListener('click',addParticipants);
+$('opsCalculatePlan')?.addEventListener('click',calculatePlanning);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
 $('opsRefreshOperations')?.addEventListener('click',refreshOps);
 $('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId)});
-
-
+$('opsDashboardPanel')?.addEventListener('click',e=>{
+ const jump=e.target.closest('[data-ops-jump]');
+ if(jump){const target=$(jump.dataset.opsJump);target?.scrollIntoView({behavior:'smooth',block:'start'});}
+});
 $('opsVillageCards')?.addEventListener('change',e=>{
 const tribeSelect=e.target.closest('[data-village="tribe"]');if(!tribeSelect)return;
 const card=tribeSelect.closest('[data-village-card]'),previous=card.dataset.currentTribe||'germanic';
@@ -636,6 +715,7 @@ try{
  const fresh=parsed.filter(t=>{const key=t.coord.x+'|'+t.coord.y;if(existing.has(key))return false;existing.add(key);return true});
  if(!fresh.length){status('貼上的目標都已存在，沒有重複加入。',true);return}
  planningTargets.push(...fresh);
+ invalidatePlanningPreview();
  $('opsTargetPaste').value='';
  renderPlanner();
  status('已加入 '+fresh.length+' 個敵方村莊，攻擊順序已建立。');
@@ -645,7 +725,7 @@ $('opsClearTargetPaste')?.addEventListener('click',()=>{$('opsTargetPaste').valu
 $('opsClearTargets')?.addEventListener('click',()=>{
  if(!planningTargets.length)return;
  if(!confirm('確定清空整份共同目標清單？'))return;
- planningTargets=[];renderPlanner();status('共同目標清單已清空。');
+ planningTargets=[];invalidatePlanningPreview();renderPlanner();status('共同目標清單已清空。');
 });
 $('opsSharedTargetsList')?.addEventListener('click',e=>{
  const move=e.target.closest('[data-move-target]');
@@ -654,21 +734,21 @@ $('opsSharedTargetsList')?.addEventListener('click',e=>{
   const next=index+(move.dataset.moveTarget==='up'?-1:1);
   if(index<0||next<0||next>=planningTargets.length)return;
   [planningTargets[index],planningTargets[next]]=[planningTargets[next],planningTargets[index]];
-  renderTargets();renderAssignments();return;
+  invalidatePlanningPreview();renderTargets();renderAssignments();return;
  }
  const remove=e.target.closest('[data-remove-target]');
- if(remove){planningTargets=planningTargets.filter(t=>t.id!==remove.dataset.removeTarget);renderTargets();renderAssignments();}
+ if(remove){planningTargets=planningTargets.filter(t=>t.id!==remove.dataset.removeTarget);invalidatePlanningPreview();renderTargets();renderAssignments();}
 });
 $('opsPlanArrival')?.addEventListener('change',()=>{
  const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
  plannedArrivalAt=localServerTimeToIso($('opsPlanArrival').value,timezone);
- renderAssignments();
+ invalidatePlanningPreview();renderAssignments();
 });
 $('opsPlanSource')?.addEventListener('change',updateSlowestPicker);
 $('opsAddPlanSource')?.addEventListener('click',addPlanAssignment);
 $('opsPlanAssignments')?.addEventListener('click',e=>{
  const remove=e.target.closest('[data-remove-plan-assignment]');
- if(remove){planningAssignments=planningAssignments.filter(a=>a.id!==remove.dataset.removePlanAssignment);renderPlanner();}
+ if(remove){planningAssignments=planningAssignments.filter(a=>a.id!==remove.dataset.removePlanAssignment);invalidatePlanningPreview();renderPlanner();}
 });
 $('opsPlanAssignments')?.addEventListener('change',setPlanAssignmentField);
 $('opsPublishPlanning')?.addEventListener('click',savePlanning);
