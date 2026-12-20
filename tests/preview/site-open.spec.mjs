@@ -59,6 +59,25 @@ test('opens the local site with local styles and blocks live services', async ({
     { row: 'rgba(0, 0, 0, 0)', cell: 'rgb(48, 37, 30)' },
   ]);
 
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+  const oasisShellStyles = await page.locator('#oasisPage').evaluate(el => {
+    const shell = getComputedStyle(el);
+    const card = getComputedStyle(el.querySelector(':scope > .oasis-card'));
+    return {
+      shellBackground: shell.backgroundImage,
+      shellBorder: shell.borderTopColor,
+      cardBackground: card.backgroundImage,
+      cardBorder: card.borderTopColor,
+    };
+  });
+  expect(oasisShellStyles.shellBackground).toContain('rgb(32, 23, 17)');
+  expect(oasisShellStyles.shellBorder).not.toBe('rgb(63, 151, 190)');
+  expect(oasisShellStyles.shellBackground).not.toContain('rgb(10, 29, 46)');
+  expect(oasisShellStyles.cardBackground).toContain('rgb(59, 42, 32)');
+  expect(oasisShellStyles.cardBorder).not.toBe('rgb(66, 153, 192)');
+  expect(oasisShellStyles.cardBackground).not.toContain('rgb(17, 42, 64)');
+
+  await page.locator('.tool-tab[data-page="npcPage"]').click();
   const otherUnitsDetails = page.locator('.npc-unit-other-details');
   await expect(otherUnitsDetails).not.toHaveAttribute('open', '');
   await otherUnitsDetails.locator('summary').click();
@@ -410,7 +429,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('636');
+  expect(buildVersion).toBe('637');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {

@@ -4333,7 +4333,7 @@ html body:not(.light-mode) .brand-credit,html body:not(.light-mode) .brand-credi
 /* Shared panels: eliminate leftover forest green, brown stone and burgundy surfaces. */
 html body:not(.light-mode) .card,
 html body:not(.light-mode) .panel,
-html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),
+html body:not(.light-mode) .tool-page:not(#oasisPage):not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),
 html body:not(.light-mode) .pp-section,
 html body:not(.light-mode) .pp-history,
 html body:not(.light-mode) .memoir-intro,

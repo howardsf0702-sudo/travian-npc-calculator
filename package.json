@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "636.0.0",
-  "description": "Travian Toolkit V636: participant report first-submit lock and commander-approved one-time edits",
+  "version": "637.0.0",
+  "description": "Travian Toolkit V637: restore Punch walnut and copper surfaces on the Oasis calculator shell",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
