@@ -278,6 +278,40 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
   updateParticipantPlanCountdowns();
  }
 }
+async function loadPortal(t){
+mode('participant');$('opsParticipantLoading').hidden=false;$('opsParticipantContent').hidden=true;
+status('Loading your private operation portal…');
+try{
+const p=obj(await rpc('get_travian_operation_participant',{p_token:t})),member=p.participant||{},op=p.operation||{};
+$('opsParticipantTitle').textContent=String(op.operation_name||'Alliance Operation').replaceAll('聯盟作戰','Alliance Operation').replaceAll('聯盟戰役','Alliance Campaign');
+$('opsParticipantMeta').textContent=(member.display_name||'Participant')+' · '+operationServerLabel(op)+' · '+(op.server_timezone||'UTC');
+const profile=member.profile_payload||{},army=member.army_payload||{},pv=Array.isArray(profile.villages)?profile.villages:[],av=Array.isArray(army.villages)?army.villages:[];
+const firstProfile=pv[0]||{},firstArmy=av.find(v=>v.coord&&v.coord===firstProfile.coord)||av[0]||{};
+showVillages([{...firstProfile,...firstArmy}]);
+const participantSourceCoord=pv[0]?.coord||av[0]?.coord||'';
+$('opsParticipantReportTime').textContent=member.report_updated_at?'Last submitted: '+new Date(member.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
+renderPlan(member.plan_payload,op,participantSourceCoord);
+$('opsParticipantLoading').hidden=true;$('opsParticipantContent').hidden=false;
+status('Your private page is ready. Other participants’ information is not visible here.');
+}catch(e){$('opsParticipantLoading').textContent='This private link is invalid, revoked, or the operation has ended. Please contact your commander.';status(e.message,true)}
+}
+async function submitReport(){
+if(busy)return;
+const rows=readVillages();
+if(!rows.length){status('Please enter your village information.',true);return}
+if(!coordOf(rows[0].coord)){status('Enter valid village coordinates, for example -20|35.',true);return}
+if(rows[0].artifactBoots==='unspecified'){status('Please select your Hero Boots option.',true);return}
+busy=true;$('opsSubmitReport').disabled=true;
+try{
+const v=rows[0];
+const profile={villages:[{coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}]};
+const army={villages:[{coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults}],submittedAt:new Date().toISOString()};
+await rpc('submit_travian_operation_participant_report',{p_token:token(),p_profile:profile,p_army:army});
+$('opsParticipantReportTime').textContent='Last submitted: '+new Date().toLocaleString('en-US');
+status('Your village and troop report has been submitted successfully.');
+}catch(e){status(e.message,true)}finally{busy=false;$('opsSubmitReport').disabled=false}
+}
+
 function reportVillages(p){
 const profileRows=Array.isArray(p.profile_payload?.villages)?p.profile_payload.villages:[];
 const armyRows=Array.isArray(p.army_payload?.villages)?p.army_payload.villages:[];
