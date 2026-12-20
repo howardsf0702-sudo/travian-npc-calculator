@@ -81,6 +81,8 @@ test('opens the local site with local styles and blocks live services', async ({
     return {
       bodyClass: document.body.className,
       shellClass: el.className,
+      inlineStyle: el.getAttribute('style'),
+      stylesheetHrefs: Array.from(document.styleSheets).map(sheet => ({ href: sheet.href, disabled: sheet.disabled })),
       shellBackground: shell.backgroundImage,
       shellBorder: shell.borderTopColor,
       cardBackground: card.backgroundImage,
