@@ -369,6 +369,22 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(waveFrameStyles.real.badgeColor).not.toBe(waveFrameStyles.fake.badgeColor);
 
   await page.setViewportSize({ width: 390, height: 844 });
+  const mobileWaveFrames = await page.evaluate(() => {
+    const real = document.querySelector('#opsParticipantPlan [data-participant-plan-task="1"]');
+    const fake = document.querySelector('#opsParticipantPlan [data-participant-plan-task="0"]');
+    const realStyle = getComputedStyle(real);
+    const fakeStyle = getComputedStyle(fake);
+    return {
+      realBorder: realStyle.borderTopColor,
+      fakeBorder: fakeStyle.borderTopColor,
+      realWidth: real.getBoundingClientRect().width,
+      fakeWidth: fake.getBoundingClientRect().width,
+      viewportWidth: document.documentElement.clientWidth
+    };
+  });
+  expect(mobileWaveFrames.realBorder).not.toBe(mobileWaveFrames.fakeBorder);
+  expect(mobileWaveFrames.realWidth).toBeLessThanOrEqual(mobileWaveFrames.viewportWidth);
+  expect(mobileWaveFrames.fakeWidth).toBeLessThanOrEqual(mobileWaveFrames.viewportWidth);
   const sendButton = task.locator('[data-participant-plan-send="0"]');
   await expect(sendButton).toBeVisible();
   await expect(sendButton).toHaveText('🚀 OPEN TRAVIAN SEND FORM');
