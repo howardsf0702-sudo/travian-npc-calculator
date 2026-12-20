@@ -320,7 +320,7 @@ function checkVersion() {
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=618-server-time-countdown') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=627-horizontal-publish-card-tactile-buttons') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
@@ -414,10 +414,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=618-server-time-countdown') ||
+  if (!html.includes('60-punch-theme-system.css?v=627-horizontal-publish-card-tactile-buttons') ||
       !html.includes('js/17-attack-timer.js?v=625-attack-plan-alliance-export')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=618-server-time-countdown')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=627-horizontal-publish-card-tactile-buttons')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -480,7 +480,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
-    html.includes('60-punch-theme-system.css?v=618-server-time-countdown');
+    html.includes('60-punch-theme-system.css?v=627-horizontal-publish-card-tactile-buttons');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -1936,7 +1936,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=618-server-time-countdown') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=627-horizontal-publish-card-tactile-buttons') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
