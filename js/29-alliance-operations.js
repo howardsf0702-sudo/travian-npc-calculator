@@ -1,4 +1,4 @@
-/* V607 — isolate participant links in a focused private reporting shell. */
+/* V608 — clarify participant village entries and contextualize the remove control. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
