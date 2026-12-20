@@ -45,7 +45,7 @@ const obj=d=>Array.isArray(d)?d[0]||{}:d||{};
 function status(s,error=false){const n=$('opsStatus');if(!n)return;n.textContent=s||'';n.classList.toggle('is-error',!!error);n.classList.toggle('is-success',!!s&&!error)}
 function mode(m){$('opsGate').hidden=m!=='gate';$('opsCommanderPanel').hidden=m!=='commander';$('opsParticipantPanel').hidden=m!=='participant'}
 function activate(){document.querySelector('.tool-tab[data-page="allianceOpsPage"]')?.click()}
-async function rpc(name,args={}){if(!client)throw Error('雲端服務尚未載入。');const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'資料庫錯誤');return data}
+async function rpc(name,args={}){if(!client)throw Error(token()?'Cloud service is unavailable. Please refresh this page.':'雲端服務尚未載入。');const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'Database error');return data}
 async function user(){if(!client?.auth?.getUser)return null;const {data,error}=await client.auth.getUser();if(error)throw Error(error.message);return data?.user||null}
 async function copy(v){try{await navigator.clipboard.writeText(v);status('已複製專屬網址。')}catch{const t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();status(ok?'已複製專屬網址。':'複製失敗，請手動選取網址。',!ok)}}
 function linkList(rows,persist=true){
@@ -122,7 +122,7 @@ return {...v,tribe,attackTroops,artifactBoots,hasArtifactBoots:artifactBoots!=='
 function artifactBootsLabel(value){
 return ({none:'無神器靴',large:'大型神器靴 ×1.5',small_unique:'小型／唯一神器靴 ×2',unspecified:'舊回報待確認'})[value]||'舊回報待確認';
 }
-const EN_UNIT_LABELS={club1:'Club Swingers',knight1:'Teutonic Knights',swordsman:'Swordsmen',theutates:'Theutates Thunder',haeduan:'Haeduans',imperian:'Imperians',imperatoris:'Equites Imperatoris',caesaris:'Equites Caesaris'};
+const EN_UNIT_LABELS={club1:'Club Swingers',knight1:'Teutonic Knights',swordsman:'Swordsmen',theutates:'Theutates Thunder',haeduan:'Haeduans',imperian:'Imperians',imperatoris:'Equites Imperatoris',caesaris:'Equites Caesaris',rams:'Rams',catapults:'Catapults'};
 function attackFields(tribe,values={}){
 return (TRIBE_UNITS[tribe]||TRIBE_UNITS.germanic).units.map(u=>'<label>'+esc(EN_UNIT_LABELS[u.key]||u.label)+'<input data-attack-unit="'+u.key+'" type="number" min="0" inputmode="numeric" value="'+esc(values[u.key]??0)+'"/></label>').join('');
 }
@@ -132,7 +132,7 @@ const select=(key,items,value)=>'<select data-village="'+key+'">'+items.map(a=>'
 return '<section class="ops-village-card" data-village-card data-current-tribe="'+esc(v.tribe)+'" data-tribe-troops="{}">'+
 '<div class="ops-village-grid">'+
 '<label>Attack Village Coordinates (x|y)<input data-village="coord" value="'+esc(v.coord||'')+'" placeholder="-20|35"/></label>'+
-'<label>Arena Level<input data-village="arena" type="number" min="0" max="20" inputmode="numeric" value="'+esc(v.arenaLevel??0)+'"/></label>'+
+'<label>Tournament Square Level<input data-village="arena" type="number" min="0" max="20" inputmode="numeric" value="'+esc(v.arenaLevel??0)+'"/></label>'+
 '<label>Hero Boots'+select('artifactBoots',[['unspecified','Please select'],['none','No Boots'],['large','Large Boots ×1.5'],['small_unique','Small / Unique Boots ×2']],v.artifactBoots)+'</label>'+
 '<label>Tribe'+select('tribe',[['germanic','Teutons'],['gaul','Gauls'],['roman','Romans']],v.tribe)+'</label>'+
 '</div><div class="ops-subsection-title">Attack Troop Counts</div><div class="ops-army-grid" data-attack-grid>'+attackFields(v.tribe,v.attackTroops)+'</div>'+
