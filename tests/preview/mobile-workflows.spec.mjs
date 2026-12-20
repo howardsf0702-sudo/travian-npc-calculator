@@ -18,8 +18,8 @@ async function dispatchPaste(locator, value) {
 
 test('mobile village import pairs multiple villages and calculates a manual troop plan', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
-  await expect(page).toHaveTitle(/Travian Toolkit V611/i);
-  await expect(page.locator('#brandVersion')).toHaveText('V611');
+  await expect(page).toHaveTitle(/Travian Toolkit V612/i);
+  await expect(page.locator('#brandVersion')).toHaveText('V612');
   await page.locator('.tool-tab[data-page="npcPage"]').click();
 
   const resourcePaste = [
@@ -179,6 +179,9 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
   ].join('\n');
   await page.locator('#enemyPaste').fill(enemyProfile);
   await page.locator('#enemyParse').click();
+  const debugImportedRows = await page.evaluate(() => JSON.parse(localStorage.getItem('travianEnemyPopulationV99') || '[]')
+    .map(row => ({ village: row.village, coords: row.coords, key: row.key, playerId: row.playerId })));
+  console.log('V612 mobile BETONS imported row identities:', JSON.stringify(debugImportedRows));
   await expect(page.locator('#enemyPaste')).toHaveValue('');
   const card = page.locator('#enemyList .enemy-player-card');
   await expect(card).toHaveCount(1);
