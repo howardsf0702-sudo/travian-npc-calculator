@@ -1,4 +1,4 @@
-/* V622 — shared target order, server-time scheduling and gid=16 send form with target coordinates. */
+/* V624 — shared target order, server-time scheduling and explicit normal-attack send selection. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -214,6 +214,7 @@ function openParticipantPlanSendPage(index){
  const params=new URLSearchParams();
  params.set('gid','16');params.set('tt','2');
  params.set('x',String(target.x));params.set('y',String(target.y));
+ params.set('c','3');params.set('eventType','3');
  const url=base+'/build.php?'+params.toString();
  try{localStorage.setItem('travianServerBase',base)}catch{}
  const popup=window.open(url,'_blank');

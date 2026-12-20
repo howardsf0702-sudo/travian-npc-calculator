@@ -312,7 +312,8 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(sendUrl.searchParams.get('tt')).toBe('2');
   expect(sendUrl.searchParams.get('x')).toBe('11');
   expect(sendUrl.searchParams.get('y')).toBe('24');
-  expect(sendUrl.searchParams.has('eventType')).toBe(false);
+  expect(sendUrl.searchParams.get('c')).toBe('3');
+  expect(sendUrl.searchParams.get('eventType')).toBe('3');
   expect(sendUrl.searchParams.has('troop[t1]')).toBe(false);
 
   await page.clock.fastForward(125_000);

@@ -1,4 +1,4 @@
-// V623：個人突襲計畫改用 gid=16 派兵入口，帶入目標座標與計算兵力。
+// V624：個人突襲與聯盟作戰派兵網址明確指定攻擊：正常。
 // 台灣發兵模式：第一批第一個目標的抵達時間 = 後續所有批次的抵達基準。
 // 後續批次依各自行軍時間反推發兵時間。
 (function(){
@@ -706,6 +706,8 @@ const countryPresets=[
     params.set('tt','2');
     params.set('x',String(row.coord.x));
     params.set('y',String(row.coord.y));
+    params.set('c','3');
+    params.set('eventType','3');
     params.set('troop[t1]',String(club));
     params.set('troop[t8]',String(catapult));
     const url=base+'/build.php?'+params.toString();
