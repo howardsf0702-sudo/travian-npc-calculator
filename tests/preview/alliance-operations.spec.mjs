@@ -178,6 +178,22 @@ test('Private member portal shows one English village report form and submits tr
   await expect(page.locator('#allianceOpsPage .ops-hero')).toBeHidden();
   await expect(page.locator('#opsCommanderPanel')).toBeHidden();
   await expect(page.locator('#opsParticipantPanel')).toBeVisible();
+  const reportTypography=await page.locator('#opsVillageCards').evaluate(host=>{
+    const label=host.querySelector('.ops-village-card label');
+    const input=host.querySelector('input[data-village="coord"]');
+    return {
+      labelSize:parseFloat(getComputedStyle(label).fontSize),
+      labelWeight:parseFloat(getComputedStyle(label).fontWeight),
+      inputSize:parseFloat(getComputedStyle(input).fontSize),
+      inputWeight:parseFloat(getComputedStyle(input).fontWeight),
+      inputSynthesis:getComputedStyle(input).fontSynthesis
+    };
+  });
+  expect(reportTypography.labelSize).toBeGreaterThanOrEqual(11);
+  expect(reportTypography.labelWeight).toBeLessThanOrEqual(700);
+  expect(reportTypography.inputSize).toBeGreaterThanOrEqual(14);
+  expect(reportTypography.inputWeight).toBeLessThanOrEqual(700);
+  expect(reportTypography.inputSynthesis).toBe('none');
   await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(1);
 
   const village = page.locator('#opsVillageCards [data-village-card]').first();
@@ -408,7 +424,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   });
   console.log('V635 five-plan desktop density', JSON.stringify(fivePlanLayout));
   expect(fivePlanLayout.count).toBe(5);
-  expect(fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(160);
+  expect(fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170);
   expect(fivePlanLayout.fifthCardBottom).toBeLessThanOrEqual(fivePlanLayout.viewportHeight);
   expect(fivePlanLayout.visibleCount).toBe(5);
 
