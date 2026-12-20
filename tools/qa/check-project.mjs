@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 609) fail(`Expected version.json version 609, found ${version.version}`);
+  if (version.version !== 610) fail(`Expected version.json version 610, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '609.0.0') fail(`Expected package.json version 609.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '610.0.0') fail(`Expected package.json version 610.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V601');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="609"') || !html.includes('V609')) fail('index.html version markers are not consistently set to V609');
+  if (!html.includes('content="610"') || !html.includes('V610')) fail('index.html version markers are not consistently set to V610');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=609-english-single-village-participant-portal') &&
+    html.includes('js/29-alliance-operations.js?v=610-shared-target-alliance-scheduling') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -227,6 +227,56 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsSubmitReport')).toHaveText('Submit Report')");
   if (participantSingleVillageEnglish) pass('V609 participant portal is English-only, contains one village form, and has no add-row, index or remove controls');
   else fail('V609 participant portal must be fully English and limited to one village form without add-row, index or remove controls');
+  const attackTargetParser = read('js/17-attack-timer.js');
+  const sharedTargetPlanner =
+    attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
+    html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser') &&
+    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=610-shared-target-alliance-scheduling') &&
+    operationsClient.includes('window.__ttParseAttackTargets') &&
+    operationsClient.includes('function parseSharedTargets(raw)') &&
+    operationsClient.includes('function normalisePlanningPayload(payload)') &&
+    operationsClient.includes('planningTargets') &&
+    operationsClient.includes('planningAssignments') &&
+    operationsClient.includes('function addPlanAssignment()') &&
+    operationsClient.includes('function buildParticipantPlans()') &&
+    operationsClient.includes('schemaVersion:2') &&
+    operationsClient.includes('breachLeadSeconds:1') &&
+    operationsClient.includes("assignment.role==='破牆'?-1:0") &&
+    operationsClient.includes('const arrivalEpoch=(Date.parse(plannedArrivalAt)/1000)+arrivalOffsetSeconds') &&
+    operationsClient.includes('const sendEpoch=arrivalEpoch-travelSeconds') &&
+    operationsClient.includes("hourCycle:'h23'") &&
+    operationsClient.includes("new Intl.DateTimeFormat('en-GB'") &&
+    operationsClient.includes('function formatServerDateTime(iso,timezone)') &&
+    html.includes('id="opsTargetPaste"') &&
+    html.includes('id="opsParseTargets"') &&
+    html.includes('id="opsSharedTargetsList"') &&
+    html.includes('id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"') &&
+    html.includes('id="opsPlanSource"') &&
+    html.includes('id="opsPlanRole"') &&
+    html.includes('id="opsPlanSlowest"') &&
+    html.includes('id="opsAddPlanSource"') &&
+    html.includes('id="opsPlanAssignments"') &&
+    html.includes('id="opsPublishPlanning"') &&
+    !html.includes('id="opsTaskForm"') &&
+    !html.includes('id="opsTaskTarget"') &&
+    !html.includes('id="opsTaskArrival"') &&
+    !html.includes('id="opsTasksList"') &&
+    !operationsClient.includes('function addTaskAssignment(') &&
+    !operationsClient.includes('data-add-assignment') &&
+    read('css/60-punch-theme-system.css').includes('.ops-shared-target-row') &&
+    read('css/60-punch-theme-system.css').includes('.ops-assignment-schedule') &&
+    read('css/60-punch-theme-system.css').includes('.ops-breach-offset') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('shared target order, add each ally once and schedule wall breakers one second early') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB')") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("toContain('2026-12-20 22:59:59')") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("toContain('2026-12-20 23:00:00')") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("expect(saved.p_planning_payload.breachLeadSeconds).toBe(1)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("expect(saved.p_planning_payload.schemaVersion).toBe(2)") &&
+    operationsClient.includes("importedLegacy:oldTasks.length>0") &&
+    operationsClient.includes("legacyPlanningImported=migrated.importedLegacy") &&
+    html.includes('id="opsPlanLegacyNotice"');
+  if (sharedTargetPlanner) pass('V610 reuses the personal raid target parser, publishes one shared ordered target list, adds each ally source once, calculates all server-time sends and applies a 1-second wall-break lead with legacy-plan migration');
+  else fail('V610 must share the attack target parser and target order, add each ally once for all targets, use 24-hour server time, apply the one-second wall-break lead and migrate V1 planning data');
   const operationsDeleteStyle = read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
@@ -238,10 +288,10 @@ function checkVersion() {
     !exists('docs/ops/SUPABASE-RAID-ROOM-SETUP.md') &&
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
-  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
-    pass('V609 Alliance Operations provides an isolated English single-village participant portal');
+  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && sharedTargetPlanner && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
+    pass('V610 Alliance Operations provides shared targets and automatic ally schedules while retaining the English private portal');
   } else {
-    fail('V609 requires original-link viewing, private participant mode, one English village form and Punch destructive styling');
+    fail('V610 requires shared target paste/order, one-time ally assignment, 24-hour server schedules, one-second breach lead and the English private portal');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
@@ -250,7 +300,7 @@ function checkVersion() {
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=609-english-single-village-participant-portal') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=610-shared-target-alliance-scheduling') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
@@ -344,10 +394,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=609-english-single-village-participant-portal') ||
-      !html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('V567 attack timer script and Punch theme cache-busters must match');
+  if (!html.includes('60-punch-theme-system.css?v=610-shared-target-alliance-scheduling') ||
+      !html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('V567 attack timer script and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=609-english-single-village-participant-portal')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=610-shared-target-alliance-scheduling')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -357,7 +407,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=567-single-delete-auto-paste')) fail('Attack timer script cache-buster must match V567');
+  if (!html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('Attack timer script cache-buster must match V567');
   const attackTimer = read('js/17-attack-timer.js');
   const attackTaskDelete = attackTimer.includes('class="secondary attack-delete-row-btn"') &&
     attackTimer.includes("data-attack-delete-id=\"'+r.id+'\"") &&
@@ -399,7 +449,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
-    html.includes('60-punch-theme-system.css?v=609-english-single-village-participant-portal');
+    html.includes('60-punch-theme-system.css?v=610-shared-target-alliance-scheduling');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -455,7 +505,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V609</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V610</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
@@ -1793,7 +1843,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=609-english-single-village-participant-portal') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=610-shared-target-alliance-scheduling') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
