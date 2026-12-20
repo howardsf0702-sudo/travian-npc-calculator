@@ -543,7 +543,17 @@
     let createdCount=0,updatedCount=0,unchangedPopulationCount=0,historyAddedCount=0;
     rows.forEach(row=>{
       const k=keyOf(row.player,row.village,row.coords,row.playerId,row.villageId);
+      const coordinate=normalizeCoords(row.coords);
       let item=data.find(entry=>entry.key===k);
+      // Bridge older name-keyed records that did not yet store a player ID.
+      // A matching player name + exact coordinate is sufficient to attach the
+      // newly available ID without creating a duplicate village or losing history.
+      if(!item&&coordinate){
+        item=data.find(entry=>normalizeCoords(entry.coords)===coordinate&&
+          clean(entry.player).toLocaleLowerCase()===clean(row.player).toLocaleLowerCase()&&
+          (!entry.playerId||!row.playerId||String(entry.playerId)===String(row.playerId)));
+        if(item)item.key=k;
+      }
       if(!item){item={key:k,player:row.player,village:row.village,history:[]};data.push(item);createdCount++;}
       else updatedCount++;
       if(!Array.isArray(item.history))item.history=[];
