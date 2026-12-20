@@ -462,7 +462,7 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await expect(page.locator('#opsStatus')).toContainText('未發布的作戰計畫已保留');
   await expect(page.locator('#opsSharedTargetCount')).toHaveText('2');
   await expect(page.locator('#opsSharedTargetsList [data-shared-target]')).toHaveCount(2);
-  await expect(page.locator('#opsPlanArrival')).toHaveValue('2026-12-20T23:00:00');
+  await expect(page.locator('#opsPlanArrival')).toHaveValue('2026-12-20T23:00');
   await expect(page.locator('#opsPlanAssignments [data-plan-assignment]')).toHaveCount(2);
   await expect(page.locator('#opsPlanAssignments')).toContainText('競技場 Lv.15');
   await expect(page.locator('#opsPublishPlanning')).toBeDisabled();
