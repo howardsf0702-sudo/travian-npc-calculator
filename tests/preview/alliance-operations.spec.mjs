@@ -211,6 +211,97 @@ test('Private member portal shows one English village report form and submits tr
 });
 
 
+test('Commander creates the operation first, then bulk-invites allies with one private link per name', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    const participants = [];
+    const dashboard = {
+      operation: {
+        id: 'operation-invite-flow', operation_name: 'NT WW Operation',
+        server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401,
+        server_timezone: 'Asia/Taipei', status: 'collecting'
+      },
+      planning_payload: { schemaVersion: 2, targets: [], assignments: [], desiredArrivalAt: '' },
+      participants
+    };
+    const calls = [];
+    let inviteIndex = 0;
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: { id: 'commander-invite-flow' } }, error: null }),
+        getSession: async () => ({ data: { session: { user: { id: 'commander-invite-flow' } } }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name, args) => {
+        calls.push({ name, args });
+        if (name === 'list_travian_operations') return { data: [], error: null };
+        if (name === 'create_travian_operation') {
+          window.__createdOperationArgs = args;
+          return { data: { operation_id: 'operation-invite-flow', participants: [] }, error: null };
+        }
+        if (name === 'get_travian_operation_dashboard') return { data: dashboard, error: null };
+        if (name === 'add_travian_operation_participant') {
+          inviteIndex += 1;
+          const token = String(inviteIndex).repeat(64);
+          const participant = {
+            participant_id: 'invite-' + inviteIndex,
+            display_name: args.p_display_name,
+            token,
+            revoked: false,
+            report_updated_at: null,
+            profile_payload: { villages: [] },
+            army_payload: { villages: [] },
+            plan_payload: { tasks: [] }
+          };
+          participants.push(participant);
+          return { data: participant, error: null };
+        }
+        return { data: null, error: null };
+      }
+    };
+    window.__opsInviteCalls = calls;
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await expect(page.locator('#opsDashboardPanel')).toBeHidden();
+  await page.locator('#opsOperationName').fill('NT WW Operation');
+  await page.locator('#opsCreateOperation').click();
+  await expect(page.locator('#opsDashboardPanel')).toBeVisible();
+
+  const createdArgs = await page.evaluate(() => window.__createdOperationArgs);
+  expect(createdArgs.p_operation_name).toBe('NT WW Operation');
+  expect(createdArgs.p_participants).toEqual([]);
+  await expect(page.locator('#opsInviteStep')).toBeVisible();
+  await expect(page.locator('#opsNewParticipantNames')).toBeVisible();
+
+  await page.locator('#opsNewParticipantNames').fill('阿勇\nHoward\n盟友 C');
+  await page.locator('#opsAddParticipants').click();
+
+  await expect(page.locator('#opsParticipantsTable tr')).toHaveCount(3);
+  await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toHaveCount(3);
+  await expect(page.locator('#opsGeneratedLinks')).toContainText('阿勇');
+  await expect(page.locator('#opsGeneratedLinks')).toContainText('Howard');
+  await expect(page.locator('#opsGeneratedLinks')).toContainText('盟友 C');
+
+  const savedLinks = await page.locator('#opsGeneratedLinks .ops-link-row small').allTextContents();
+  expect(savedLinks).toHaveLength(3);
+  expect(new Set(savedLinks).size).toBe(3);
+  expect(savedLinks.every(url => url.includes('#alliance/'))).toBe(true);
+
+  const inviteCalls = await page.evaluate(() => window.__opsInviteCalls.filter(call => call.name === 'add_travian_operation_participant'));
+  expect(inviteCalls.map(call => call.args.p_display_name)).toEqual(['阿勇', 'Howard', '盟友 C']);
+  expect(await page.locator('#opsPlanSource option').count()).toBe(1);
+  await expect(page.locator('#opsReportReadyCount')).toHaveText('0');
+});
+
+
 test('Commander can paste one shared target order, add each ally once and schedule wall breakers one second early', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
