@@ -219,7 +219,7 @@ function checkVersion() {
     operationsClient.includes('Attack Troop Counts') &&
     operationsClient.includes('Siege Engine Counts') &&
     operationsClient.includes('Please select') &&
-    operationsClient.includes('Submit Report') &&
+    html.includes('Submit Report') &&
     operationsClient.includes('The commander has not published your personal operation plan yet.') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsAddVillage')).toHaveCount(0)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('html')).toHaveAttribute('lang','en')") &&
