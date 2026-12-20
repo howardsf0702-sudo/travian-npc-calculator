@@ -587,9 +587,19 @@ status('整場作戰「'+label+'」已永久刪除。');
 finally{busy=false}
 }
 async function initCommander(){
-if(!client){mode('gate');$('opsGateMessage').textContent='雲端服務尚未載入，請重新整理頁面。';return}
-try{const u=await user();if(!u){mode('gate');$('opsGateMessage').textContent='請先使用頁面上方「雲端同步」登入。參與者不需要登入，使用個人專屬網址即可。';return}
-commanderUserId=u.id||'';mode('commander');await refreshOps()}catch(e){mode('gate');$('opsGateMessage').textContent=e.message}
+ if(token())return;
+ if(!client){if(token())return;mode('gate');$('opsGateMessage').textContent='雲端服務尚未載入，請重新整理頁面。';return}
+ try{
+  const u=await user();
+  // A participant may open a private URL while commander auth is still resolving.
+  // Never let a late auth response overwrite that participant portal.
+  if(token())return;
+  if(!u){mode('gate');$('opsGateMessage').textContent='請先使用頁面上方「雲端同步」登入。參與者不需要登入，使用個人專屬網址即可。';return}
+  commanderUserId=u.id||'';mode('commander');await refreshOps();
+ }catch(e){
+  if(token())return;
+  mode('gate');$('opsGateMessage').textContent=e.message;
+ }
 }
 $('opsCreateForm')?.addEventListener('submit',createOperation);
 $('opsAddParticipant')?.addEventListener('click',addParticipant);
