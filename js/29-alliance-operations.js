@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
 if(!page)return;
 const client=window.__travianSupabaseClient||null;
-let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
+let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],planningAttackType='真波',plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -294,18 +294,25 @@ return choices.sort((a,b)=>UNIT_SPEEDS[a].speed-UNIT_SPEEDS[b].speed)[0]||(v.tri
 function normalisePlanningPayload(payload){
 const p=payload&&typeof payload==='object'?payload:{};
 if(Number(p.schemaVersion)>=2){
+ const storedAssignments=Array.isArray(p.assignments)?p.assignments:[];
+ const inferredType=ATTACK_TYPE_OPTIONS.includes(p.attackType)?p.attackType:
+  storedAssignments.find(a=>ATTACK_TYPE_OPTIONS.includes(a.attackType))?.attackType||
+  (storedAssignments.some(a=>a.role==='假攻')?'假攻':'真波');
  return {
   targets:Array.isArray(p.targets)?p.targets.map((t,i)=>({...t,id:t.id||uid(),coord:typeof t.coord==='string'?coordOf(t.coord):t.coord,order:i+1})).filter(t=>t.coord&&Number.isFinite(Number(t.coord.x))&&Number.isFinite(Number(t.coord.y))):[],
-  assignments:Array.isArray(p.assignments)?p.assignments.map(a=>{
+  assignments:storedAssignments.map(a=>{
+   const {attackType:_oldPerSourceType,...rest}=a;
    const legacyFake=a.role==='假攻';
-   return {...a,role:legacyFake?'主攻':(a.role||'主攻'),
-    attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType)?a.attackType:(legacyFake?'假攻':'真波')};
-  }):[],
+   return {...rest,role:legacyFake?'主攻':(a.role||'主攻')};
+  }),
+  attackType:inferredType,
   desiredArrivalAt:p.desiredArrivalAt||'',
   importedLegacy:false
  };
 }
 const oldTasks=Array.isArray(p.tasks)?p.tasks:[];
+const legacyExplicitType=oldTasks.flatMap(t=>[t.attackType,...(Array.isArray(t.assignments)?t.assignments.map(a=>a.attackType):[])]).find(type=>ATTACK_TYPE_OPTIONS.includes(type));
+const legacyAttackType=legacyExplicitType||(oldTasks.some(t=>t.role==='假攻'||(t.assignments||[]).some(a=>a.role==='假攻'))?'假攻':'真波');
 const targets=[],targetByCoord=new Map(),assignments=[],assignmentByKey=new Map();
 oldTasks.forEach((t,index)=>{
  const parsed=coordOf(t.targetCoord);
@@ -324,11 +331,11 @@ oldTasks.forEach((t,index)=>{
    return;
   }
   const legacyRole=a.role||'主攻';
-  const item={id:uid(),participantId:a.participantId,participantName:a.participantName||'參與者',sourceCoord:a.sourceCoord,tribe:a.tribe||'germanic',role:legacyRole==='假攻'?'主攻':legacyRole,attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType||t.attackType)?(a.attackType||t.attackType):(legacyRole==='假攻'?'假攻':'真波'),slowestUnitKey:a.slowestUnitKey||'club1'};
+  const item={id:uid(),participantId:a.participantId,participantName:a.participantName||'參與者',sourceCoord:a.sourceCoord,tribe:a.tribe||'germanic',role:legacyRole==='假攻'?'主攻':legacyRole,slowestUnitKey:a.slowestUnitKey||'club1'};
   assignmentByKey.set(key,item);assignments.push(item);
  });
 });
-return {targets,assignments,desiredArrivalAt:oldTasks.find(t=>t.desiredArrivalAt)?.desiredArrivalAt||'',importedLegacy:oldTasks.length>0};
+return {targets,assignments,attackType:legacyAttackType,desiredArrivalAt:oldTasks.find(t=>t.desiredArrivalAt)?.desiredArrivalAt||'',importedLegacy:oldTasks.length>0};
 }
 function parseSharedTargets(raw){
  const parser=window.__ttParseAttackTargets;
@@ -413,7 +420,7 @@ const schedules=planningTargets.map((target,targetIndex)=>{
  return '<tr data-schedule-target="'+esc(target.id)+'"><td><b>'+(targetIndex+1)+'. '+esc(target.name||'Target')+'</b><small>('+esc(target.coord.x+'|'+target.coord.y)+')</small></td><td>'+ (calc.error?'<span class="ops-schedule-error">'+esc(calc.error)+'</span>':esc(calc.sendLabel))+'</td><td>'+ (calc.error?'—':esc(calc.arrivalLabel)+(calc.arrivalOffsetSeconds<0?'<small class="ops-breach-offset">1 second before main attack</small>':''))+'</td></tr>';
 }).join('');
 return '<article class="ops-plan-assignment" data-plan-assignment="'+assignmentId+'"><div class="ops-plan-assignment-head"><div><b>'+esc(participant?.display_name||assignment.participantName||'Participant')+' · '+esc(assignment.sourceCoord)+'</b><small>'+esc(artifactBootsLabel(source?.artifactBoots||'unspecified'))+' · 競技場 Lv.'+num(source?.arenaLevel)+'</small></div><button type="button" class="secondary" data-remove-plan-assignment="'+assignmentId+'">移除</button></div>'+
-'<div class="ops-assignment-controls"><label>攻擊性質<select data-plan-assignment-field="attackType" data-assignment-id="'+assignmentId+'">'+attackTypeOptions(assignment.attackType)+'</select></label><label>作戰角色<select data-plan-assignment-field="role" data-assignment-id="'+assignmentId+'">'+roleOptions(assignment.role)+'</select></label><label>本村最慢兵種<select data-plan-assignment-field="slowestUnitKey" data-assignment-id="'+assignmentId+'">'+unitOptions(tribe,assignment.slowestUnitKey)+'</select></label></div>'+
+'<div class="ops-assignment-controls"><label>作戰角色<select data-plan-assignment-field="role" data-assignment-id="'+assignmentId+'">'+roleOptions(assignment.role)+'</select></label><label>本村最慢兵種<select data-plan-assignment-field="slowestUnitKey" data-assignment-id="'+assignmentId+'">'+unitOptions(tribe,assignment.slowestUnitKey)+'</select></label></div>'+
 '<div class="ops-assignment-schedule-wrap"><table class="ops-assignment-schedule"><thead><tr><th>攻擊順序／目標</th><th>發兵時間（伺服器 24h）</th><th>抵達時間（伺服器 24h）</th></tr></thead><tbody>'+schedules+'</tbody></table></div></article>';
 }
 function renderAssignments(){
@@ -428,6 +435,7 @@ if(!$('opsPlannerPanel'))return;
 $('opsPlannerPanel').hidden=false;
 if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='伺服器時區：'+(dashboardSnapshot?.operation?.server_timezone||'UTC');
 $('opsPlanArrival').value=plannedArrivalAt?isoToServerInput(plannedArrivalAt,dashboardSnapshot?.operation?.server_timezone||'UTC'):'';
+$('opsPlanAttackType').value=planningAttackType;
 $('opsPlanLegacyNotice').hidden=!legacyPlanningImported;
 renderTargets();
 renderSourcePicker();
@@ -443,10 +451,9 @@ if(!participant||participant.revoked||!participant.report_updated_at||!source||s
  status('這位盟友尚未完成可排程的資料回報，請先更新回報清單。',true);return;
 }
 if(planningAssignments.some(a=>a.participantId===participantId&&a.sourceCoord===sourceCoord)){status('這個盟友的來源村已經加入計畫。',true);return}
-const attackType=ATTACK_TYPE_OPTIONS.includes($('opsPlanAttackType')?.value)?$('opsPlanAttackType').value:'真波';
 const role=$('opsPlanRole')?.value||'主攻';
 const slowestUnitKey=$('opsPlanSlowest')?.value||defaultSlowestUnit(source);
-planningAssignments.push({id:uid(),participantId,participantName:participant.display_name,sourceCoord,tribe:source.tribe,attackType,role,slowestUnitKey});
+planningAssignments.push({id:uid(),participantId,participantName:participant.display_name,sourceCoord,tribe:source.tribe,role,slowestUnitKey});
 invalidatePlanningPreview();renderPlanner();
 status('已將 '+participant.display_name+' 的來源村加入作戰計畫；系統會自動套用全部共同目標。');
 }
@@ -467,7 +474,7 @@ planningTargets.forEach((target,index)=>{
  tasks.push({
   taskId:target.id,taskLabel:target.name||('Target '+(index+1)),taskType:'聯盟共同目標',
   attackOrder:index+1,targetName:target.name||'',targetPlayer:target.player||'',targetPopulation:target.population||'',
-  attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType)?a.attackType:'真波',
+  attackType:planningAttackType,
   role:a.role,targetCoord:target.coord.x+'|'+target.coord.y,
   slowestUnitKey:a.slowestUnitKey,slowestUnitLabel:UNIT_SPEEDS[a.slowestUnitKey]?.label||a.slowestUnitKey,
   sendAt:calc.error?'待確認':calc.sendLabel,arrivalAt:calc.error?'待確認':calc.arrivalLabel,
@@ -533,6 +540,7 @@ busy=true;$('opsPublishPlanning').disabled=true;
 try{
 const payload={
  schemaVersion:2,
+ attackType:planningAttackType,
  desiredArrivalAt:plannedArrivalAt,
  arrivalTimezone:dashboardSnapshot.operation?.server_timezone||'UTC',
  breachLeadSeconds:1,
@@ -560,6 +568,7 @@ if(!preservePlanning){
  const migrated=normalisePlanningPayload(data.planning_payload);
  planningTargets=migrated.targets;
  planningAssignments=migrated.assignments;
+ planningAttackType=ATTACK_TYPE_OPTIONS.includes(migrated.attackType)?migrated.attackType:'真波';
  plannedArrivalAt=migrated.desiredArrivalAt;
  legacyPlanningImported=migrated.importedLegacy;
 }
@@ -765,6 +774,11 @@ $('opsSharedTargetsList')?.addEventListener('click',e=>{
  }
  const remove=e.target.closest('[data-remove-target]');
  if(remove){planningTargets=planningTargets.filter(t=>t.id!==remove.dataset.removeTarget);invalidatePlanningPreview();renderTargets();renderAssignments();}
+});
+$('opsPlanAttackType')?.addEventListener('change',()=>{
+ planningAttackType=ATTACK_TYPE_OPTIONS.includes($('opsPlanAttackType').value)?$('opsPlanAttackType').value:'真波';
+ invalidatePlanningPreview();
+ status('整份作戰計畫的攻擊性質已設為「'+planningAttackType+'」，所有盟友來源村將套用相同設定。');
 });
 $('opsPlanArrival')?.addEventListener('change',()=>{
  const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
