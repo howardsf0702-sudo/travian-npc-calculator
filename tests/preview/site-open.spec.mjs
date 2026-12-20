@@ -77,6 +77,7 @@ test('opens the local site with local styles and blocks live services', async ({
   expect(oasisShellStyles.cardBorder).not.toBe('rgb(66, 153, 192)');
   expect(oasisShellStyles.cardBackground).not.toContain('rgb(17, 42, 64)');
 
+  await page.locator('.tool-tab[data-page="npcPage"]').click();
   const otherUnitsDetails = page.locator('.npc-unit-other-details');
   await expect(otherUnitsDetails).not.toHaveAttribute('open', '');
   await otherUnitsDetails.locator('summary').click();
