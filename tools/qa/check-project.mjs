@@ -608,7 +608,8 @@ const foundationButtonCss = read('css/00-foundation.css');
     !responsiveCss.includes('background:linear-gradient(145deg,#122c42 0%,var(--tt-raw-color-0b1d2e) 100%) !important;');
   const mobileCellsWarm = responsiveCss.includes('background:rgba(27,19,14,.56) !important;') &&
     !responsiveCss.includes('background:rgba(6,19,31,.48) !important;');
-  const finalPunchGuard = punchThemeCss.includes('#atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(even)') &&
+  const finalPunchGuard = punchThemeCss.includes('#atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(even):not(.attack-row-real-wave)') &&
+    punchThemeCss.includes('V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,var(--tt-theme-attack-row-even-deep) 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
