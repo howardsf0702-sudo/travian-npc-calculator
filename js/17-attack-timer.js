@@ -1,4 +1,4 @@
-// V189：攻擊同時抵達
+// V623：個人突襲計畫改用 gid=16 派兵入口，帶入目標座標與計算兵力。
 // 台灣發兵模式：第一批第一個目標的抵達時間 = 後續所有批次的抵達基準。
 // 後續批次依各自行軍時間反推發兵時間。
 (function(){
@@ -702,13 +702,12 @@ const countryPresets=[
     const base='https://ts21.x2.asia.travian.com';
     try{localStorage.setItem('travianServerBase',base);}catch(e){}
     const params=new URLSearchParams();
-    params.set('id','39');
+    params.set('gid','16');
     params.set('tt','2');
     params.set('x',String(row.coord.x));
     params.set('y',String(row.coord.y));
     params.set('troop[t1]',String(club));
     params.set('troop[t8]',String(catapult));
-    params.set('eventType','4');
     const url=base+'/build.php?'+params.toString();
     const sendTab=window.open(url,'_blank');
     if(!sendTab){

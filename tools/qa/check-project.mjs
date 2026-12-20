@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 622) fail(`Expected version.json version 622, found ${version.version}`);
+  if (version.version !== 623) fail(`Expected version.json version 623, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '622.0.0') fail(`Expected package.json version 622.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V622');
+  if (packageMeta && packageMeta.version !== '623.0.0') fail(`Expected package.json version 623.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V623');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="622"') || !html.includes('V622')) fail('index.html version markers are not consistently set to V622');
+  if (!html.includes('content="623"') || !html.includes('V623')) fail('index.html version markers are not consistently set to V623');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -257,8 +257,8 @@ function checkVersion() {
   const attackTargetParser = read('js/17-attack-timer.js');
   const sharedTargetPlanner =
     attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
-    html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser') &&
-    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=622-gid16-target-coordinates') &&
+    html.includes('js/17-attack-timer.js?v=623-gid16-personal-send') &&
+    html.indexOf('js/17-attack-timer.js?v=623-gid16-personal-send') < html.indexOf('js/29-alliance-operations.js?v=622-gid16-target-coordinates') &&
     operationsClient.includes('window.__ttParseAttackTargets') &&
     operationsClient.includes('function parseSharedTargets(raw)') &&
     operationsClient.includes('function normalisePlanningPayload(payload)') &&
@@ -493,7 +493,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('60-punch-theme-system.css?v=618-server-time-countdown') ||
-      !html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=623-gid16-personal-send')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
       !html.includes('60-punch-theme-system.css?v=618-server-time-countdown')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -505,8 +505,16 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=623-gid16-personal-send')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
+  const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
+    attackTimer.includes("params.set('tt','2')") &&
+    attackTimer.includes("params.set('x',String(row.coord.x))") &&
+    attackTimer.includes("params.set('y',String(row.coord.y))") &&
+    attackTimer.includes("params.set('troop[t1]',String(club))") &&
+    attackTimer.includes("params.set('troop[t8]',String(catapult))") &&
+    !attackTimer.includes("params.set('eventType'") &&
+    !attackTimer.includes("params.set('id','39')");
   const attackTaskDelete = attackTimer.includes('class="secondary attack-delete-row-btn"') &&
     attackTimer.includes("data-attack-delete-id=\"'+r.id+'\"") &&
     attackTimer.includes("allRows=allRows.filter(row=>row.id!==rowId)") &&
@@ -518,6 +526,8 @@ function checkVersion() {
     (attackTimer.match(/clearManualTargetPaste\(\);/g)||[]).length >= 2;
   const attackDeleteStyle = read('css/60-punch-theme-system.css').includes('#atkResult .attack-delete-row-btn') &&
     !cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V567 — compact row-level removal control')).includes('!important');
+  if (personalAttackSendEntry) pass('V623 personal attack planner uses gid=16, tt=2 and target coordinates while retaining calculated troop[t1]/troop[t8] quantities and normal-attack default');
+  else fail('V623 personal attack planner must use gid=16&tt=2 with target coordinates, calculated Clubmen/Catapult quantities and no Raid eventType');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
   if (!html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit')) {
@@ -603,7 +613,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V622</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V623</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
