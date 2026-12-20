@@ -379,6 +379,9 @@ const countryPresets=[
     return out;
   }
 
+  // Shared with Alliance Operations so both tools use the exact same Travian target-paste parser.
+  window.__ttParseAttackTargets=parseTargets;
+
   function travelSeconds(dist,slow,serverSpeed,arena){
     const worldSpeed=speedMap[serverSpeed]||1;
     const base=slow*worldSpeed;

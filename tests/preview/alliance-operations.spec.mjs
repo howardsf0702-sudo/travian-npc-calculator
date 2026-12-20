@@ -116,12 +116,25 @@ test('Private member portal shows one English village report form and submits tr
     };
     window.__opsTestCalls = calls;
     window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
   });
   const token = 'a'.repeat(64);
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.evaluate(value => { location.hash = 'alliance/' + value; }, token);
   await expect(page.locator('html')).toHaveClass(/alliance-participant-portal/);
-  await expect(page.locator('#opsParticipantContent')).toBeVisible();
+  await page.waitForTimeout(100);
+  const participantPortalDiagnostic = await page.evaluate(() => ({
+    hash: location.hash,
+    htmlClass: document.documentElement.className,
+    pageLanguage: document.documentElement.lang,
+    loadingText: document.querySelector('#opsParticipantLoading')?.textContent || '',
+    statusText: document.querySelector('#opsStatus')?.textContent || '',
+    contentHidden: Boolean(document.querySelector('#opsParticipantContent')?.hidden),
+    rpcCalls: window.__opsTestCalls?.map(call => call.name) || [],
+    sharedClientReady: Boolean(window.__travianSupabaseClient?.rpc)
+  }));
+  await expect(page.locator('#opsParticipantContent'), JSON.stringify(participantPortalDiagnostic)).toBeVisible();
+  expect(await page.locator('#opsParticipantPanel').evaluate(el => el.parentElement.id)).toBe('allianceOpsPage');
   await expect(page.locator('html')).toHaveAttribute('lang','en');
   await expect(page.locator('#opsParticipantTitle')).toHaveText('QA Alliance Operation');
   await expect(page.locator('.v494-feature-grid')).toBeHidden();
@@ -191,51 +204,53 @@ test('Private member portal shows one English village report form and submits tr
 });
 
 
-test('Commander can assign village roles to waves and publish private estimated schedules without troop allocation math', async ({ page, context }) => {
+test('Commander can paste one shared target order, add each ally once and schedule wall breakers one second early', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
     return route.abort('blockedbyclient');
   });
   await page.addInitScript(() => {
-    const participant = {
-      participant_id: 'participant-1',
-      display_name: 'QA Player',
+    const makeParticipant = (id, name) => ({
+      participant_id: id,
+      display_name: name,
       revoked: false,
-      profile_payload: { villages: [{
-        coord: '-20|35', arenaLevel: 20, artifactBoots: 'large'
-      }] },
+      profile_payload: { villages: [{ coord: '-20|35', arenaLevel: 20, artifactBoots: 'large' }] },
       army_payload: { villages: [{
         coord: '-20|35', tribe: 'germanic',
         attackTroops: { club1: 9000, knight1: 5000 }, rams: 300, catapults: 50
       }] },
       plan_payload: { tasks: [] }
-    };
+    });
+    const participants = [
+      makeParticipant('participant-breaker', 'Wall Breaker'),
+      makeParticipant('participant-main', 'Main Attacker')
+    ];
     const dashboard = {
       operation: {
-        id: 'operation-1', operation_name: 'QA Wave Test', server_label: 'Asia 21',
+        id: 'operation-shared-1', operation_name: 'QA Shared Target Test', server_label: 'Asia 21',
         world_speed: 2, map_size: 401, server_timezone: 'Asia/Taipei', status: 'collecting'
       },
-      planning_payload: { schemaVersion: 1, tasks: [] },
-      participants: [participant]
+      planning_payload: { schemaVersion: 2, targets: [], assignments: [], desiredArrivalAt: '' },
+      participants
     };
     const calls = [];
     const fakeClient = {
       auth: {
-        getUser: async () => ({ data: { user: { id: 'commander-1' } }, error: null }),
-        getSession: async () => ({ data: { session: { user: { id: 'commander-1' } } }, error: null }),
+        getUser: async () => ({ data: { user: { id: 'commander-shared-1' } }, error: null }),
+        getSession: async () => ({ data: { session: { user: { id: 'commander-shared-1' } } }, error: null }),
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
       },
       rpc: async (name, args) => {
         calls.push({ name, args });
         if (name === 'list_travian_operations') return { data: [{
-          id: 'operation-1', operation_name: 'QA Wave Test', server_label: 'Asia 21',
-          world_speed: 2, map_size: 401, server_timezone: 'Asia/Taipei', participant_count: 1
+          id: 'operation-shared-1', operation_name: 'QA Shared Target Test', server_label: 'Asia 21',
+          world_speed: 2, map_size: 401, server_timezone: 'Asia/Taipei', participant_count: 2
         }], error: null };
         if (name === 'get_travian_operation_dashboard') return { data: dashboard, error: null };
         if (name === 'save_travian_operation_planning') {
           window.__opsPlanningSave = args;
-          return { data: { saved: true, participants_updated: 1 }, error: null };
+          return { data: { saved: true, participants_updated: 2 }, error: null };
         }
         return { data: null, error: null };
       }
@@ -246,64 +261,91 @@ test('Commander can assign village roles to waves and publish private estimated 
 
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
-  await expect(page.locator('#opsOperationsList')).toContainText('QA Wave Test');
-  await page.locator('[data-open-operation="operation-1"]').click();
+  await expect(page.locator('#opsOperationsList')).toContainText('QA Shared Target Test');
+  await page.locator('[data-open-operation="operation-shared-1"]').click();
   await expect(page.locator('#opsPlannerPanel')).toBeVisible();
+  await expect(page.locator('#opsTaskForm')).toHaveCount(0);
+  await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB');
+  await expect(page.locator('#opsPlanArrival')).toHaveAttribute('step', '1');
 
-  await page.locator('#opsTaskLabel').fill('第一波破牆');
-  await page.locator('#opsTaskType').selectOption('破牆');
-  await page.locator('#opsTaskTarget').fill('85|105');
-  await page.locator('#opsTaskArrival').fill('2026-12-20T23:00');
-  await page.locator('#opsTaskForm button[type="submit"]').click();
-  await expect(page.locator('#opsTasksList .ops-task-card')).toHaveCount(1);
+  const parserAvailable = await page.evaluate(() => typeof window.__ttParseAttackTargets);
+  expect(parserAvailable).toBe('function');
 
-  const source = page.locator('[data-add-source]');
-  await source.selectOption('participant-1::-20|35');
-  const unit = page.locator('[data-add-unit]');
-  await expect(unit.locator('option[value="rams"]')).toHaveCount(1);
-  await page.locator('[data-add-role]').selectOption('破牆');
-  await unit.selectOption('rams');
-  await page.locator('[data-add-assignment]').click();
-  await expect(page.locator('#opsTasksList')).toContainText('QA Player · -20|35');
-  await expect(page.locator('#opsTasksList')).toContainText('衝撞車');
+  await page.locator('#opsTargetPaste').fill([
+    'Player: Enemy A',
+    'Village: Village Alpha',
+    'Population: 1234',
+    '(-40|50)',
+    'Player: Enemy B',
+    'Village: Village Beta',
+    'Population: 1000',
+    '(85|105)'
+  ].join('\n'));
+  await page.locator('#opsParseTargets').click();
+  await expect(page.locator('#opsSharedTargetsList [data-shared-target]')).toHaveCount(2);
+  await expect(page.locator('#opsSharedTargetsList')).toContainText('Village Alpha');
+  await expect(page.locator('#opsSharedTargetsList')).toContainText('Village Beta');
+
+  const targetIdsBeforeReorder = await page.locator('#opsSharedTargetsList [data-shared-target]').evaluateAll(rows => rows.map(row => row.dataset.sharedTarget));
+  await page.locator('[data-move-target="up"]').last().click();
+  const targetIdsAfterReorder = await page.locator('#opsSharedTargetsList [data-shared-target]').evaluateAll(rows => rows.map(row => row.dataset.sharedTarget));
+  expect(targetIdsAfterReorder).toEqual([targetIdsBeforeReorder[1], targetIdsBeforeReorder[0]]);
+  await expect(page.locator('#opsSharedTargetsList')).toContainText('Village Beta');
+  await expect(page.locator('#opsSharedTargetsList .ops-target-order').first()).toHaveText('01');
+
+  await page.locator('#opsPlanArrival').fill('2026-12-20T23:00:00');
+  await page.locator('#opsPlanArrival').dispatchEvent('change');
+
+  await page.locator('#opsPlanSource').selectOption('participant-breaker::-20|35');
+  await page.locator('#opsPlanRole').selectOption('破牆');
+  await page.locator('#opsPlanSlowest').selectOption('rams');
+  await page.locator('#opsAddPlanSource').click();
+
+  await page.locator('#opsPlanSource').selectOption('participant-main::-20|35');
+  await page.locator('#opsPlanRole').selectOption('主攻');
+  await page.locator('#opsPlanSlowest').selectOption('rams');
+  await page.locator('#opsAddPlanSource').click();
+
+  await expect(page.locator('#opsPlanAssignments [data-plan-assignment]')).toHaveCount(2);
+  await expect(page.locator('#opsPlanAssignments .ops-assignment-schedule tbody tr')).toHaveCount(4);
+  await expect(page.locator('#opsPlanAssignments')).toContainText('Wall Breaker');
+  await expect(page.locator('#opsPlanAssignments')).toContainText('Main Attacker');
+  await expect(page.locator('#opsPlanAssignments')).toContainText('1 second before main attack');
+
+  const breakerRow = page.locator('[data-plan-assignment]').filter({ hasText: 'Wall Breaker' }).locator('tbody tr').first();
+  const mainRow = page.locator('[data-plan-assignment]').filter({ hasText: 'Main Attacker' }).locator('tbody tr').first();
+  const breakerTimes = (await breakerRow.locator('td').allTextContents()).slice(1);
+  const mainTimes = (await mainRow.locator('td').allTextContents()).slice(1);
+  expect(breakerTimes[1]).toContain('2026-12-20 22:59:59');
+  expect(mainTimes[1]).toContain('2026-12-20 23:00:00');
+  const breakerSend = breakerTimes[0].match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0];
+  const mainSend = mainTimes[0].match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0];
+  expect(new Date(breakerSend.replace(' ', 'T') + '+08:00').getTime()).toBe(new Date(mainSend.replace(' ', 'T') + '+08:00').getTime() - 1000);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const assignmentLayout = await page.locator('.ops-assignment-row').first().evaluate(row => {
-    const main = row.querySelector('.ops-assignment-main');
-    const remove = row.querySelector('[data-remove-assignment]');
-    return {
-      rowWidth: row.getBoundingClientRect().width,
-      mainWidth: main.getBoundingClientRect().width,
-      removeWidth: remove.getBoundingClientRect().width,
-      alignItems: getComputedStyle(row).alignItems,
-      flexDirection: getComputedStyle(row).flexDirection
-    };
-  });
-  expect(assignmentLayout.alignItems).toBe('stretch');
-  expect(assignmentLayout.flexDirection).toBe('column');
-  expect(assignmentLayout.mainWidth).toBeGreaterThan(assignmentLayout.rowWidth * 0.85);
-  expect(assignmentLayout.removeWidth).toBeLessThan(140);
+  const assignmentCard = page.locator('#opsPlanAssignments [data-plan-assignment]').first();
+  await expect(assignmentCard).toBeVisible();
+  const scheduleWidth = await assignmentCard.locator('.ops-assignment-schedule-wrap').evaluate(el => el.scrollWidth);
+  const visibleWidth = await assignmentCard.locator('.ops-assignment-schedule-wrap').evaluate(el => el.clientWidth);
+  expect(scheduleWidth).toBeGreaterThanOrEqual(visibleWidth);
 
   await page.locator('#opsPublishPlanning').click();
-  await page.waitForTimeout(250);
-  const saveDiagnostics = await page.evaluate(() => ({
-    saved: Boolean(window.__opsPlanningSave),
-    status: document.querySelector('#opsStatus')?.textContent || '',
-    buttonDisabled: Boolean(document.querySelector('#opsPublishPlanning')?.disabled),
-    taskCount: document.querySelectorAll('#opsTasksList .ops-task-card').length
-  }));
-  expect(saveDiagnostics.saved, JSON.stringify(saveDiagnostics)).toBe(true);
+  await expect.poll(async () => Boolean(await page.evaluate(() => window.__opsPlanningSave))).toBe(true);
   const saved = await page.evaluate(() => window.__opsPlanningSave);
-  expect(saved.p_planning_payload.tasks).toHaveLength(1);
-  expect(saved.p_planning_payload.tasks[0].assignments[0]).toMatchObject({
-    participantId: 'participant-1', sourceCoord: '-20|35',
-    role: '破牆', slowestUnitKey: 'rams'
-  });
-  expect(saved.p_participant_plans).toHaveLength(1);
-  expect(saved.p_participant_plans[0].plan_payload.tasks[0]).toMatchObject({
-    role: '破牆', sourceCoord: '-20|35', targetCoord: '85|105',
-    slowestUnitLabel: '衝撞車', estimated: true
-  });
+  expect(saved.p_planning_payload.schemaVersion).toBe(2);
+  expect(saved.p_planning_payload.targets).toHaveLength(2);
+  expect(saved.p_planning_payload.targets[0].name).toBe('Village Beta');
+  expect(saved.p_planning_payload.breachLeadSeconds).toBe(1);
+  expect(saved.p_planning_payload.assignments).toHaveLength(2);
+  expect(saved.p_planning_payload.assignments.find(a => a.role === '破牆').targets[0].arrivalOffsetSeconds).toBe(-1);
+  expect(saved.p_planning_payload.assignments.find(a => a.role === '主攻').targets[0].arrivalOffsetSeconds).toBe(0);
+  expect(saved.p_participant_plans).toHaveLength(2);
+  const breakerPlan = saved.p_participant_plans.find(p => p.participant_id === 'participant-breaker').plan_payload.tasks;
+  const mainPlan = saved.p_participant_plans.find(p => p.participant_id === 'participant-main').plan_payload.tasks;
+  expect(breakerPlan).toHaveLength(2);
+  expect(mainPlan).toHaveLength(2);
+  expect(breakerPlan[0]).toMatchObject({ attackOrder: 1, role: '破牆', targetName: 'Village Beta', arrivalOffsetSeconds: -1, estimated: true });
+  expect(mainPlan[0]).toMatchObject({ attackOrder: 1, role: '主攻', targetName: 'Village Beta', arrivalOffsetSeconds: 0, estimated: true });
   expect(JSON.stringify(saved)).not.toContain('remainingTroop');
   expect(JSON.stringify(saved)).not.toContain('availableTroops');
 });
