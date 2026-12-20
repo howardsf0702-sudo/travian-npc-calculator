@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "637.0.0",
-  "description": "Travian Toolkit V637: restore Punch walnut and copper surfaces on the Oasis calculator shell",
+  "version": "638.0.0",
+  "description": "Travian Toolkit V638: give personal attack-plan real waves the cyan alliance-card frame",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
