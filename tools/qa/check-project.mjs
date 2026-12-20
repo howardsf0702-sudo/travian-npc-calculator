@@ -1779,6 +1779,11 @@ function checkEnemyPlayerProfileParser() {
       profile.attackerRank === 39 && profile.attackerPoints === 69224 &&
       profile.defenderRank === 176 && profile.defenderPoints === 8154 &&
       profile.heroLevel === 107 && profile.heroExperience === 288973;
+    const betonsKeys=rows.map(row=>context.__ttEnemyVillageKey(row.player,row.village,row.coords,row.playerId,row.villageId));
+    const duplicateBetonsKeys=betonsKeys.filter((key,index)=>betonsKeys.indexOf(key)!==index);
+    if(betonsKeys.length!==18||new Set(betonsKeys).size!==18){
+      fail('V612 BETONS profile must retain 18 unique coordinate keys; duplicate keys: '+duplicateBetonsKeys.join(', '));
+    }else pass('V612 BETONS profile maps all 18 rows to unique coordinate keys');
     const correctAudit =
       profile.parsedPopulation === 11885 && profile.populationDifference === 317 &&
       profile.parsedVillageCount === 18 && profile.villageCountMismatch === false;
