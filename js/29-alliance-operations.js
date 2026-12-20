@@ -555,23 +555,45 @@ catch(e){$('opsOperationsList').innerHTML='<div class="ops-empty">無法取得�
 }
 async function createOperation(e){
 e.preventDefault();if(busy)return;
-const names=$('opsParticipantNames').value.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean).slice(0,100);
 busy=true;$('opsCreateOperation').disabled=true;
 try{
 const data=obj(await rpc('create_travian_operation',{
 p_operation_name:$('opsOperationName').value.trim(),p_server_label:$('opsServerLabel').value.trim(),
 p_world_speed:Number($('opsWorldSpeed').value)||2,p_map_size:Number($('opsMapSize').value)||401,
-p_server_timezone:$('opsServerTimezone').value,p_participants:names.map(display_name=>({display_name}))
+p_server_timezone:$('opsServerTimezone').value,p_participants:[]
 }));
-operationId=data.operation_id||'';const linksStored=linkList(data.participants||[]);await refreshOps();if(operationId)await dashboard(operationId);
-status(linksStored?'作戰建立完成。參與者私人網址已保存於這台裝置；請複製並發送給對應盟友。':'作戰建立完成，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
-}catch(e2){status(e2.message,true)}finally{busy=false;$('opsCreateOperation').disabled=false}
+operationId=data.operation_id||'';
+await refreshOps();
+if(operationId)await dashboard(operationId);
+status('作戰計畫已建立。下一步請輸入盟友名稱，逐一產生專屬連結。');
+}catch(e2){status(e2.message,true)}
+finally{busy=false;$('opsCreateOperation').disabled=false}
 }
-async function addParticipant(){
-if(!operationId){status('請先開啟一場作戰。',true);return}
-const name=$('opsNewParticipantName').value.trim();if(!name){status('請輸入參與者名稱。',true);return}
-try{const p=obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));const linksStored=linkList([p]);$('opsNewParticipantName').value='';await dashboard(operationId);status(linksStored?'已新增參與者；私人網址已保存於這台裝置，請複製並發送給本人。':'已新增參與者，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored)}
-catch(e){status(e.message,true)}
+async function addParticipants(){
+if(busy)return;
+if(!operationId){status('請先建立並開啟一份作戰計畫。',true);return}
+const raw=$('opsNewParticipantNames')?.value||'';
+const names=[...new Set(raw.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean))].slice(0,100);
+if(!names.length){status('請輸入至少一位盟友名稱，每行一位。',true);return}
+const existing=new Set((dashboardSnapshot?.participants||[]).filter(p=>!p.revoked).map(p=>String(p.display_name||'').trim().toLocaleLowerCase()));
+const addNames=names.filter(name=>!existing.has(name.toLocaleLowerCase()));
+if(!addNames.length){status('這些盟友都已在本場名單中，沒有重複建立連結。',true);return}
+busy=true;$('opsAddParticipants').disabled=true;
+const created=[];
+try{
+for(const name of addNames){
+ const participant=obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));
+ created.push(participant);
+}
+const linksStored=linkList(created);
+$('opsNewParticipantNames').value='';
+await dashboard(operationId);
+status(linksStored?'已新增 '+created.length+' 位盟友並產生專屬連結；請複製各自連結發送。':'已新增盟友，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
+}catch(e){
+ if(created.length)linkList(created);
+ status('已成功建立 '+created.length+' 位盟友；後續新增失敗：'+e.message,true);
+ if(created.length)await dashboard(operationId);
+}finally{busy=false;$('opsAddParticipants').disabled=false}
 }
 async function revoke(id){
 if(!confirm('撤銷此參與者的專屬網址？撤銷後無法再讀取或提交。'))return;
