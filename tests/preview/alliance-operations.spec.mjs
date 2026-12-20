@@ -307,7 +307,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   const sendUrl = new URL(openedUrl);
   expect(sendUrl.origin).toBe('https://ts21.x2.asia.travian.com');
   expect(sendUrl.pathname).toBe('/build.php');
-  expect(sendUrl.searchParams.get('id')).toBe('39');
+  expect(sendUrl.searchParams.get('id')).toBe('168');
   expect(sendUrl.searchParams.get('tt')).toBe('2');
   expect(sendUrl.searchParams.get('x')).toBe('11');
   expect(sendUrl.searchParams.get('y')).toBe('24');
