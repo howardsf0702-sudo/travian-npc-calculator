@@ -234,7 +234,7 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("toContainText('TIME UNTIL SEND')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("ops-plan-type-badge.is-fake") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("ops-plan-type-badge.is-real") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("visualSizes.time).toBeGreaterThanOrEqual(24)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("desktopVisualSizes.time).toBeGreaterThanOrEqual(24)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("not.toContainText('Taiwan:')") &&
     read('css/60-punch-theme-system.css').includes('.ops-plan-type-badge.is-fake') &&
     read('css/60-punch-theme-system.css').includes('.ops-plan-type-badge.is-real') &&
