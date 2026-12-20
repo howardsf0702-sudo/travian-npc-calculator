@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "607.0.0",
-  "description": "Travian Toolkit V607: isolated participant portal without unrelated Toolkit features",
+  "version": "608.0.0",
+  "description": "Travian Toolkit V608: clearer participant village entries and contextual remove controls",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
