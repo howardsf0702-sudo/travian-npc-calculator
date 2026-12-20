@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
 if(!page)return;
 const client=window.__travianSupabaseClient||null;
-let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,commanderUserId='',linkActionBusy=false;
+let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -266,7 +266,18 @@ const p=(data?.participants||[]).find(x=>x.participant_id===participantId);
 return p?reportVillages(p).find(v=>v.coord===coord):null;
 }
 function sourceOptions(data){
-return (data?.participants||[]).filter(p=>!p.revoked).flatMap(p=>reportVillages(p).filter(v=>coordOf(v.coord)).map(v=>'<option value="'+esc(p.participant_id+'::'+v.coord)+'">'+esc(p.display_name+' · '+v.coord+' · '+(TRIBE_UNITS[v.tribe]?.label||'來源村莊'))+'</option>')).join('');
+return (data?.participants||[]).filter(p=>!p.revoked&&p.report_updated_at).flatMap(p=>reportVillages(p).filter(v=>coordOf(v.coord)&&v.artifactBoots!=='unspecified').map(v=>'<option value="'+esc(p.participant_id+'::'+v.coord)+'">'+esc(p.display_name+' · '+v.coord+' · '+(TRIBE_UNITS[v.tribe]?.label||'來源村莊'))+'</option>')).join('');
+}
+function invalidatePlanningPreview(message='作戰內容已變更，請重新試算後再發布。'){
+ planningCalculated=false;
+ const publish=$('opsPublishPlanning');if(publish)publish.disabled=true;
+ const statusNode=$('opsPlanningStatus');if(statusNode)statusNode.textContent=message;
+}
+function updateWorkflowCounts(data=dashboardSnapshot){
+ const live=(data?.participants||[]).filter(p=>!p.revoked);
+ const reported=live.filter(p=>p.report_updated_at&&reportVillages(p).some(v=>coordOf(v.coord)&&v.artifactBoots!=='unspecified'));
+ const invite=$('opsInviteCount');if(invite)invite.textContent=String(live.length);
+ const ready=$('opsReportReadyCount');if(ready)ready.textContent=String(reported.length);
 }
 function defaultSlowestUnit(v){
 const choices=[];
@@ -414,24 +425,25 @@ renderAssignments();
 }
 function addPlanAssignment(){
 const raw=$('opsPlanSource')?.value||'',split=raw.indexOf('::');
-if(split<1){status('請先選擇玩家與來源村莊。',true);return}
+if(split<1){status('請先選擇已完成回報的盟友來源村。',true);return}
 const participantId=raw.slice(0,split),sourceCoord=raw.slice(split+2);
 const participant=(dashboardSnapshot?.participants||[]).find(p=>p.participant_id===participantId);
 const source=sourceVillageFor(participantId,sourceCoord);
-if(!participant||participant.revoked||!source){status('找不到這位盟友最新回報的來源村莊。',true);return}
-if(planningAssignments.some(a=>a.participantId===participantId&&a.sourceCoord===sourceCoord)){status('這個盟友的來源村莊已加入整場作戰。',true);return}
-if(source.artifactBoots==='unspecified'){status('請先請這位盟友確認神器靴種類，再安排發兵時間。',true);return}
+if(!participant||participant.revoked||!participant.report_updated_at||!source||source.artifactBoots==='unspecified'){
+ status('這位盟友尚未完成可排程的資料回報，請先更新回報清單。',true);return;
+}
+if(planningAssignments.some(a=>a.participantId===participantId&&a.sourceCoord===sourceCoord)){status('這個盟友的來源村已經加入計畫。',true);return}
 const role=$('opsPlanRole')?.value||'主攻';
 const slowestUnitKey=$('opsPlanSlowest')?.value||defaultSlowestUnit(source);
 planningAssignments.push({id:uid(),participantId,participantName:participant.display_name,sourceCoord,tribe:source.tribe,role,slowestUnitKey});
-renderPlanner();
-status('已將盟友來源村加入整場作戰；這位盟友會自動套用全部共同目標。');
+invalidatePlanningPreview();renderPlanner();
+status('已將 '+participant.display_name+' 的來源村加入作戰計畫；系統會自動套用全部共同目標。');
 }
 function setPlanAssignmentField(e){
 const select=e.target.closest('[data-plan-assignment-field]');if(!select)return;
 const assignment=planningAssignments.find(a=>a.id===select.dataset.assignmentId);if(!assignment)return;
 assignment[select.dataset.planAssignmentField]=select.value;
-renderPlanner();
+invalidatePlanningPreview();renderPlanner();
 }
 function buildParticipantPlans(){
 const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
