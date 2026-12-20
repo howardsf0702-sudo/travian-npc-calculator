@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 612) fail(`Expected version.json version 612, found ${version.version}`);
+  if (version.version !== 613) fail(`Expected version.json version 613, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '612.0.0') fail(`Expected package.json version 612.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V612');
+  if (packageMeta && packageMeta.version !== '613.0.0') fail(`Expected package.json version 613.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V613');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="612"') || !html.includes('V612')) fail('index.html version markers are not consistently set to V612');
+  if (!html.includes('content="613"') || !html.includes('V613')) fail('index.html version markers are not consistently set to V613');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -249,6 +249,11 @@ function checkVersion() {
     operationsClient.includes("hourCycle:'h23'") &&
     operationsClient.includes("new Intl.DateTimeFormat('en-GB'") &&
     operationsClient.includes('function formatServerDateTime(iso,timezone)') &&
+    html.indexOf('id="opsTargetStep"') >= 0 &&
+    html.indexOf('id="opsTargetStep"') < html.indexOf('id="opsInviteStep"') &&
+    html.indexOf('id="opsTargetStep"') < html.indexOf('id="opsReportsStep"') &&
+    html.indexOf('id="opsTargetStep"') < html.indexOf('id="opsPlannerPanel"') &&
+    html.includes('data-ops-jump="opsTargetStep"') &&
     html.includes('id="opsTargetPaste"') &&
     html.includes('id="opsParseTargets"') &&
     html.includes('id="opsSharedTargetsList"') &&
@@ -277,8 +282,8 @@ function checkVersion() {
     operationsClient.includes("importedLegacy:oldTasks.length>0") &&
     operationsClient.includes("legacyPlanningImported=migrated.importedLegacy") &&
     html.includes('id="opsPlanLegacyNotice"');
-  if (sharedTargetPlanner) pass('V610 reuses the personal raid target parser, publishes one shared ordered target list, adds each ally source once, calculates all server-time sends and applies a 1-second wall-break lead with legacy-plan migration');
-  else fail('V610 must share the attack target parser and target order, add each ally once for all targets, use 24-hour server time, apply the one-second wall-break lead and migrate V1 planning data');
+  if (sharedTargetPlanner) pass('V613 places the shared target order and arrival-time controls in workflow step 01 before ally invites, reports and source assignment; server-time scheduling and wall-break offset remain intact');
+  else fail('V613 must place target order and arrival time in step 01 before ally invites, reports and source assignment while preserving shared-target scheduling');
   const operationsStagedWorkflow =
     html.includes('id="opsSetupPanel"') &&
     html.includes('id="opsNewParticipantNames"') &&
@@ -308,8 +313,8 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes('creates the operation first, then bulk-invites allies with one private link per name') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsCalculatePlan').click()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(createdArgs.p_participants).toEqual([])");
-  if (operationsStagedWorkflow) pass('V611 follows Raid Planner styling and enforces the staged flow: create operation, invite allies, collect reports, add reported sources, calculate, then publish');
-  else fail('V611 must separate operation creation and ally invitations, gate source selection on a valid report, and require calculation before publishing');
+  if (operationsStagedWorkflow) pass('V613 preserves the staged flow: create operation basics, set targets and arrival time, invite allies, collect reports, add reported sources, calculate, then publish');
+  else fail('V613 must put shared targets and arrival time first, keep source selection gated on valid reports, and require calculation before publishing');
   const operationsDeleteStyle = (read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '').split('/* V605 —')[0] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
