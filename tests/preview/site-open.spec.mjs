@@ -66,7 +66,7 @@ test('opens the local site with local styles and blocks live services', async ({
     const matchingRules = [];
     const walk = rules => {
       for (const rule of rules) {
-        if (rule.cssRules) { walk(rule.cssRules); continue; }
+        if (rule.cssRules && !rule.selectorText) { walk(rule.cssRules); continue; }
         if (!rule.selectorText || !rule.style) continue;
         try {
           if (el.matches(rule.selectorText) && (rule.style.background || rule.style.backgroundImage || rule.style.border || rule.style.borderColor)) {
