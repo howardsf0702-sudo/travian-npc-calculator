@@ -299,7 +299,7 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("await targetWaveTypes.nth(0).click()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("saved.p_planning_payload.targets.map(target => target.isTrue)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("breakerPlan.map(task => task.attackType)") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("mainPlan.every(task => task.attackType === '假攻')") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("mainPlan.map(task => task.attackType)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("未發布的作戰計畫已保留") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("toContain('2026-12-20 22:59:59')") &&
