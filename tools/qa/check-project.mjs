@@ -184,6 +184,7 @@ function checkVersion() {
   if (operationsOriginalPrivateLinks) pass('V606 commanders can view the exact original participant URLs; legacy URLs can be registered after owner-only hash verification without token rotation');
   else fail('V606 must display stored original participant URLs and verify pasted legacy links without rotating or invalidating the original token');
   const operationsParticipantPortalShell =
+    html.includes('</section>\\n  </section>\\n  </section>\\n  <section class="ops-panel" id="opsParticipantPanel" hidden>') &&
     html.includes('id="v607-early-private-portal-mode"') &&
     html.includes("location.hash.toLowerCase().startsWith('#alliance/')") &&
     html.includes("document.documentElement.lang = 'en'") &&
