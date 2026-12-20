@@ -1,4 +1,4 @@
-// ==================== V574 敵軍人口監控：玩家檔案為核心的追蹤介面 ====================
+// ==================== V612 敵軍人口監控：以玩家與座標識別村莊 ====================
 (function(){
   const KEY='travianEnemyPopulationV99';
   const $=id=>document.getElementById(id);
@@ -40,7 +40,49 @@
   const fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
   const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const clean=s=>String(s||'').replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,'').replace(/\\/g,'').trim();
-  function keyOf(player,village){return clean(player).toLowerCase()+'||'+clean(village).toLowerCase();}
+  function normalizeCoords(value){
+    const match=clean(value).replace(/[−﹣－–—]/g,'-').match(/(-?\d+)\s*[|｜]\s*(-?\d+)/);
+    return match?String(Number(match[1]))+'|'+String(Number(match[2])):'';
+  }
+  // A village is a location, not a label: names can repeat across many villages.
+  // Prefer the stable player ID, fall back to the player name, then identify by coordinates.
+  function keyOf(player,village,coords,playerId,villageId){
+    const owner=clean(playerId)?'id:'+clean(playerId):'name:'+clean(player).toLocaleLowerCase();
+    const coordinate=normalizeCoords(coords);
+    const location=coordinate?'coord:'+coordinate:
+      clean(villageId)?'village-id:'+clean(villageId):
+      'village:'+clean(village).toLocaleLowerCase();
+    return owner+'||'+location;
+  }
+  function migrateVillageKeys(records){
+    const grouped=new Map();
+    for(const item of (Array.isArray(records)?records:[])){
+      const key=keyOf(item.player,item.village,item.coords,item.playerId,item.villageId);
+      const previous=grouped.get(key);
+      if(!previous){
+        grouped.set(key,{...item,key,history:Array.isArray(item.history)?item.history.slice():[]});
+        continue;
+      }
+      const historyByPoint=new Map();
+      [...(previous.history||[]),...(Array.isArray(item.history)?item.history:[])].forEach(entry=>{
+        const signature=String(entry?.ts??'')+'|'+String(entry?.pop??'');
+        historyByPoint.set(signature,entry);
+      });
+      const history=[...historyByPoint.values()].sort((a,b)=>(Number(a?.ts)||0)-(Number(b?.ts)||0)).slice(-60);
+      const previousTs=Number(previous.history?.[previous.history.length-1]?.ts)||0;
+      const itemTs=Number(item.history?.[item.history.length-1]?.ts)||0;
+      const latest=itemTs>=previousTs?item:previous;
+      grouped.set(key,{...previous,...latest,key,history});
+    }
+    return [...grouped.values()];
+  }
+  window.__ttEnemyVillageKey=keyOf;
+  window.__ttNormalizeEnemyVillageKeys=migrateVillageKeys;
+  const migrationBefore=JSON.stringify(data.map(item=>[item.key,item.coords,item.playerId,item.villageId]));
+  data=migrateVillageKeys(data);
+  const migrationAfter=JSON.stringify(data.map(item=>[item.key,item.coords,item.playerId,item.villageId]));
+  if(migrationBefore!==migrationAfter)save();
+
   function normalizeBlock(b){return clean(b).replace(/\r/g,'');}
   function parseVillages(raw){
     // V95：不再依賴「# 村名」才能解析。Travian 複製內容只要包含
@@ -455,8 +497,10 @@
     if(!profile||profile.playerId||!rows.length)return '';
     const desired=clean(profile.player).toLocaleLowerCase();
     if(data.some(item=>clean(item.player).toLocaleLowerCase()===desired))return '';
-    const identity=(item)=>clean(item.village).toLocaleLowerCase()+'||'+
-      String(item.coords||'').replace(/[−﹣－–—]/g,'-').replace(/\s/g,'');
+    const identity=(item)=>{
+      const coordinate=normalizeCoords(item.coords);
+      return coordinate?'coord:'+coordinate:'village:'+clean(item.village).toLocaleLowerCase();
+    };
     if(rows.some(row=>!row.coords))return '';
     const incoming=rows.map(identity).sort();
     if(new Set(incoming).size!==incoming.length)return '';
@@ -477,7 +521,7 @@
     const previousName=candidates[0].player;
     candidates[0].items.forEach(item=>{
       item.player=profile.player;
-      item.key=keyOf(profile.player,item.village);
+      item.key=keyOf(profile.player,item.village,item.coords,item.playerId||profile.playerId,item.villageId);
     });
     return previousName;
   }
@@ -498,7 +542,7 @@
     const now=Date.now();
     let createdCount=0,updatedCount=0,unchangedPopulationCount=0,historyAddedCount=0;
     rows.forEach(row=>{
-      const k=keyOf(row.player,row.village);
+      const k=keyOf(row.player,row.village,row.coords,row.playerId,row.villageId);
       let item=data.find(entry=>entry.key===k);
       if(!item){item={key:k,player:row.player,village:row.village,history:[]};data.push(item);createdCount++;}
       else updatedCount++;
