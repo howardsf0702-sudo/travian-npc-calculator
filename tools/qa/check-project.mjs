@@ -1826,7 +1826,7 @@ function checkEnemyPlayerProfileParser() {
     const repeatedHello=duplicateRows.filter(row=>row.village==='hello_welcOme');
     if(duplicateRows.length!==23||repeatedHello.length!==18||
        new Set(duplicateKeys).size!==23){
-      fail('Player-profile import must keep all 23 villages when 19 villages share the same name; coordinates must keep their identities distinct');
+      fail('Player-profile import duplicate-name regression failed: rows='+duplicateRows.length+', plain hello rows='+repeatedHello.length+', unique coordinate keys='+new Set(duplicateKeys).size);
     }else pass('V612 regression: all 23 player villages import independently even when 19 share the same village name');
     const migratedLegacy=migrateVillageKeys([
       {key:'legacy||hello',player:'PlayerWithDuplicateVillageNames',village:'hello_welcOme',coords:'−10|123',history:[{ts:10,pop:991}]},
@@ -1834,7 +1834,7 @@ function checkEnemyPlayerProfileParser() {
     ]);
     if(migratedLegacy.length!==1||migratedLegacy[0].key!==duplicateKeys[0]||
        migratedLegacy[0].history.length!==2){
-      fail('Legacy enemy monitor migration must normalize coordinates, deduplicate the same location and preserve all history points');
+      fail('Legacy enemy monitor migration failed: records='+migratedLegacy.length+', key='+String(migratedLegacy[0]?.key)+', expected='+String(duplicateKeys[0])+', history='+String(migratedLegacy[0]?.history?.length));
     }else pass('V612 migration normalizes legacy coordinate keys and preserves merged village history');
 
   } catch (error) {
