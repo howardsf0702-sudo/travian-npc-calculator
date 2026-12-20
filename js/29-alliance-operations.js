@@ -174,7 +174,7 @@ mode('participant');$('opsParticipantLoading').hidden=false;$('opsParticipantCon
 status('Loading your private operation portal…');
 try{
 const p=obj(await rpc('get_travian_operation_participant',{p_token:t})),member=p.participant||{},op=p.operation||{};
-$('opsParticipantTitle').textContent=op.operation_name||'Alliance Operation';
+$('opsParticipantTitle').textContent=String(op.operation_name||'Alliance Operation').replaceAll('聯盟作戰','Alliance Operation').replaceAll('聯盟戰役','Alliance Campaign');
 $('opsParticipantMeta').textContent=(member.display_name||'Participant')+' · '+(op.server_label||'Server not specified')+' · x'+(op.world_speed||'?')+' · '+(op.server_timezone||'UTC');
 const profile=member.profile_payload||{},army=member.army_payload||{},pv=Array.isArray(profile.villages)?profile.villages:[],av=Array.isArray(army.villages)?army.villages:[];
 const firstProfile=pv[0]||{},firstArmy=av.find(v=>v.coord&&v.coord===firstProfile.coord)||av[0]||{};
@@ -562,6 +562,7 @@ saveAssignmentField(e);
 $('opsPublishPlanning')?.addEventListener('click',savePlanning);
 function setParticipantPortalShell(enabled){
  document.documentElement.classList.toggle('alliance-participant-portal',!!enabled);
+ document.documentElement.lang=enabled?'en':'zh-Hant';
  const shellSelectors=['.v494-feature-grid','#ttCommandCenter','#v288-cloud-bar','.tool-tabs','.tool-tabs-hint','#v288-auth-modal','.tool-page:not(#allianceOpsPage)'];
  shellSelectors.forEach(selector=>document.querySelectorAll(selector).forEach(node=>{
   if(enabled)node.style.setProperty('display','none','important');
