@@ -286,6 +286,9 @@ function checkVersion() {
     !html.includes('id="opsParticipantNames"') &&
     html.includes('id="opsInviteStep"') &&
     html.includes('id="opsReportsStep"') &&
+    html.includes('id="opsReportReadyCount"') &&
+    html.includes('id="opsInviteCount"') &&
+    html.includes('id="opsPlannerTimezone"') &&
     html.includes('id="opsPlannerPanel"') &&
     html.includes('id="opsCalculatePlan"') &&
     html.includes('id="opsPublishPlanning" type="button" disabled') &&
