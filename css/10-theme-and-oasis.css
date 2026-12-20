@@ -136,8 +136,8 @@ html body:not(.light-mode) :is(th,thead th):not(:where(#allianceOpsPage *)){
 html body:not(.light-mode) :is(td,tbody td):not(:where(#allianceOpsPage *)){border-color:rgba(158,170,165,.24)!important;}
 /* Keep the legacy forest-green zebra rows on older tables, but never on the Punch
    training queue: its translucent row cells must sit over a transparent <tr>. */
-html body:not(.light-mode) table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(odd){background:rgba(24,39,32,.82)!important;}
-html body:not(.light-mode) table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(even){background:rgba(31,47,39,.82)!important;}
+html body:not(.light-mode) table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:not(.attack-row-real-wave):nth-child(odd){background:rgba(24,39,32,.82)!important;}
+html body:not(.light-mode) table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:not(.attack-row-real-wave):nth-child(even){background:rgba(31,47,39,.82)!important;}
 /* Titles, labels, links and helper text */
 html body:not(.light-mode) :is(h1,h2,h3,h4,.section-title,.panel-title,.card-title){color:#eee7d5!important;}
 html body:not(.light-mode) :is(label,.field-label,.stat-label,.section-caption){color:#c9c5b5!important;}
