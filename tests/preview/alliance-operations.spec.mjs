@@ -341,6 +341,33 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await expect(task.locator('.ops-plan-countdown-row')).toContainText('SERVER CLOCK');
   await expect(countdown).toHaveText('00:02:00');
 
+  const waveFrameStyles = await page.evaluate(() => {
+    const readFrame = selector => {
+      const card = document.querySelector(selector);
+      const style = getComputedStyle(card);
+      const badge = getComputedStyle(card.querySelector('.ops-plan-type-badge'));
+      return {
+        borderTopWidth: style.borderTopWidth,
+        borderTopColor: style.borderTopColor,
+        outlineColor: style.outlineColor,
+        backgroundImage: style.backgroundImage,
+        badgeBackground: badge.backgroundImage,
+        badgeColor: badge.color
+      };
+    };
+    return {
+      real: readFrame('#opsParticipantPlan [data-participant-plan-task="1"]'),
+      fake: readFrame('#opsParticipantPlan [data-participant-plan-task="0"]')
+    };
+  });
+  expect(waveFrameStyles.real.borderTopWidth).toBe('3px');
+  expect(waveFrameStyles.fake.borderTopWidth).toBe('3px');
+  expect(waveFrameStyles.real.borderTopColor).not.toBe(waveFrameStyles.fake.borderTopColor);
+  expect(waveFrameStyles.real.outlineColor).not.toBe(waveFrameStyles.fake.outlineColor);
+  expect(waveFrameStyles.real.backgroundImage).not.toBe(waveFrameStyles.fake.backgroundImage);
+  expect(waveFrameStyles.real.badgeBackground).not.toBe(waveFrameStyles.fake.badgeBackground);
+  expect(waveFrameStyles.real.badgeColor).not.toBe(waveFrameStyles.fake.badgeColor);
+
   await page.setViewportSize({ width: 390, height: 844 });
   const sendButton = task.locator('[data-participant-plan-send="0"]');
   await expect(sendButton).toBeVisible();
