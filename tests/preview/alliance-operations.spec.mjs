@@ -367,7 +367,28 @@ test('Private operation plan shows dated send and arrival times, live countdown,
     realWaveSurfaceToken: getComputedStyle(document.documentElement).getPropertyValue('--tt-theme-real-wave-surface').trim(),
     tokenStylesheet: [...document.styleSheets].map(sheet => sheet.href || '').find(href => href.includes('50-theme-tokens.css')) || 'missing',
     themeStylesheet: [...document.styleSheets].map(sheet => sheet.href || '').find(href => href.includes('60-punch-theme-system.css')) || 'missing',
-    realCardMatches: document.querySelector('#opsParticipantPlan [data-participant-plan-task="1"]').matches('.ops-plan-task.is-real-wave')
+    realCardMatches: document.querySelector('#opsParticipantPlan [data-participant-plan-task="1"]').matches('.ops-plan-task.is-real-wave'),
+    matchingBorderRules: (() => {
+      const card = document.querySelector('#opsParticipantPlan [data-participant-plan-task="1"]');
+      const matches = [];
+      const walk = (rules, href) => {
+        for (const rule of rules) {
+          if (rule.cssRules) { walk(rule.cssRules, href); continue; }
+          if (!rule.selectorText || !rule.style) continue;
+          try {
+            if (card.matches(rule.selectorText)) {
+              const declarations = [...rule.style].filter(property => /^(border|border-color|border-top-color)$/.test(property))
+                .map(property => [property, rule.style.getPropertyValue(property), rule.style.getPropertyPriority(property)]);
+              if (declarations.length) matches.push({href, selector:rule.selectorText, declarations});
+            }
+          } catch {}
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        try { walk(sheet.cssRules, sheet.href || 'inline'); } catch {}
+      }
+      return matches;
+    })()
   }));
   console.log('V632 wave token diagnostics', JSON.stringify(waveTokenDiagnostics));
   expect(waveFrameStyles.real.borderTopWidth).toBe('4px');
