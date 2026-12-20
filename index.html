@@ -702,7 +702,7 @@
 <div class="tool-page" id="allianceOpsPage">
   <section class="card attack-timer-card ops-main-heading">
     <div class="title">🛡️ 聯盟作戰計畫</div>
-    <div class="small">建立作戰 → 邀請盟友 → 收集回報 → 選擇出兵村 → 自動試算 → 發布更新。盟友使用私人連結回報及查看自己的最新出兵時間。</div>
+    <div class="small">建立作戰 → 設定共同攻擊目標與抵達時間 → 邀請盟友 → 收集回報 → 選擇出兵村 → 自動試算 → 發布更新。盟友使用私人連結回報及查看自己的最新出兵時間。</div>
   </section>
 
   <section class="card ops-gate-card" id="opsGate">
@@ -712,8 +712,8 @@
 
   <div id="opsCommanderPanel" hidden>
     <section class="card ops-workflow-card" id="opsSetupPanel">
-      <div class="title">① 建立作戰計畫</div>
-      <div class="small ops-section-intro">先建立作戰名稱與伺服器條件。建立完成後，再逐一輸入盟友名稱並產生專屬連結。</div>
+      <div class="title">建立作戰基本資料</div>
+      <div class="small ops-section-intro">這是開始作戰前的基本設定。開啟作戰後，第一步先建立共同攻擊目標與抵達時間，再邀請盟友回報。</div>
       <form id="opsCreateForm">
         <div class="ops-form-grid">
           <label>作戰計畫名稱<input id="opsOperationName" maxlength="100" required value="NT 聯盟作戰" placeholder="例如：WW 聯合進攻"/></label>
@@ -740,10 +740,37 @@
         <button class="secondary" id="opsRefreshDashboard" type="button">↻ 更新盟友回報</button>
       </div>
       <div class="ops-workflow-steps" aria-label="聯盟作戰流程">
+        <button type="button" data-ops-jump="opsTargetStep"><span>01</span> 攻擊目標／抵達時間</button>
         <button type="button" data-ops-jump="opsInviteStep"><span>02</span> 邀請盟友</button>
         <button type="button" data-ops-jump="opsReportsStep"><span>03</span> 盟友回報</button>
         <button type="button" data-ops-jump="opsPlannerPanel"><span>04</span> 出兵編排</button>
       </div>
+
+      <section class="ops-step-section ops-target-step" id="opsTargetStep">
+        <div class="ops-step-heading">
+          <div class="ops-step-number">01</div>
+          <div><div class="title">設定共同攻擊目標與抵達時間</div><div class="small">先確認敵方村莊攻擊順序與共同抵達基準；後續邀請盟友回報、安排來源村時，都會套用這份目標清單。</div></div>
+          <span class="ops-muted" id="opsPlannerTimezone">伺服器時區：UTC</span>
+        </div>
+        <section class="ops-plan-section">
+          <div class="ops-plan-section-head"><div><h4>1A. 貼上敵方村莊，建立共同攻擊順序</h4><div class="ops-muted">使用個人突襲計畫相同的貼上格式，可辨識玩家、村莊名稱、人口與座標。</div></div></div>
+          <textarea id="opsTargetPaste" rows="4" placeholder="將敵方村莊資料整段貼在這裡……"></textarea>
+          <div class="ops-form-actions">
+            <button type="button" id="opsParseTargets">解析並加入目標</button>
+            <button type="button" class="secondary" id="opsClearTargetPaste">清空貼上內容</button>
+            <button type="button" class="secondary" id="opsClearTargets">清空目標清單</button>
+          </div>
+          <div class="ops-shared-targets-head"><b>攻擊順序</b><span class="ops-muted"><strong id="opsSharedTargetCount">0</strong> 個目標</span></div>
+          <div id="opsSharedTargetsList" class="ops-shared-targets-list"><div class="ops-empty">貼上敵方村莊資料後，這裡會顯示完整攻擊順序。</div></div>
+        </section>
+        <section class="ops-plan-section">
+          <div class="ops-plan-section-head"><div><h4>1B. 設定共同抵達時間</h4><div class="ops-muted">所有目標共用抵達基準，使用本場作戰的伺服器時區及 24 小時制。</div></div></div>
+          <label>預定抵達時間（伺服器時間）
+            <input id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"/>
+          </label>
+          <div class="ops-plan-rule-note"><strong>破牆規則：</strong>選擇「破牆」角色的盟友，比主攻基準早 1 秒抵達；其他角色依共同抵達時間計算。發兵時間會依各來源村行軍速度反推。</div>
+        </section>
+      </section>
 
       <div class="ops-metrics">
         <div class="ops-metric"><small>已回報玩家</small><b id="opsMetricReported">—</b></div>
@@ -775,31 +802,11 @@
       </section>
 
       <section class="ops-planner" id="opsPlannerPanel" hidden>
-        <div class="ops-step-heading"><div class="ops-step-number">04</div><div><div class="title">共同攻擊目標與盟友出兵編排</div><div class="small">只有已回報且資料完整的盟友來源村才會出現在選單。將盟友加入計畫後，系統會對整份共同目標清單計算發兵時間。</div></div><span class="ops-muted" id="opsPlannerTimezone">伺服器時區：UTC</span></div>
+        <div class="ops-step-heading"><div class="ops-step-number">04</div><div><div class="title">盟友來源村編排、試算與發布</div><div class="small">完成第一步的共同目標與抵達時間，並收齊盟友回報後，再把可用來源村加入計畫。確認每個來源村的角色與最慢兵種後，自動反推發兵時間。</div></div></div>
         <div class="ops-plan-legacy-notice" id="opsPlanLegacyNotice" hidden>已將舊版「每個目標分開建立任務」的資料轉入共同目標模式。請檢查目標順序與共同抵達時間，再重新試算及發布。</div>
 
         <section class="ops-plan-section">
-          <div class="ops-plan-section-head"><div><h4>4A. 貼上敵方村莊，建立共同攻擊順序</h4><div class="ops-muted">使用個人突襲計畫相同的貼上格式，可辨識玩家、村莊名稱、人口與座標。</div></div></div>
-          <textarea id="opsTargetPaste" rows="4" placeholder="將敵方村莊資料整段貼在這裡……"></textarea>
-          <div class="ops-form-actions">
-            <button type="button" id="opsParseTargets">解析並加入目標</button>
-            <button type="button" class="secondary" id="opsClearTargetPaste">清空貼上內容</button>
-            <button type="button" class="secondary" id="opsClearTargets">清空目標清單</button>
-          </div>
-          <div class="ops-shared-targets-head"><b>攻擊順序</b><span class="ops-muted"><strong id="opsSharedTargetCount">0</strong> 個目標</span></div>
-          <div id="opsSharedTargetsList" class="ops-shared-targets-list"><div class="ops-empty">貼上敵方村莊資料後，這裡會顯示完整攻擊順序。</div></div>
-        </section>
-
-        <section class="ops-plan-section">
-          <div class="ops-plan-section-head"><div><h4>4B. 設定共同抵達時間</h4><div class="ops-muted">所有目標共用抵達基準，使用本場作戰的伺服器時區及 24 小時制。</div></div></div>
-          <label>預定抵達時間（伺服器時間）
-            <input id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"/>
-          </label>
-          <div class="ops-plan-rule-note"><strong>破牆規則：</strong>選擇「破牆」角色的盟友，比主攻基準早 1 秒抵達；其他角色依共同抵達時間計算。發兵時間會依各來源村行軍速度反推。</div>
-        </section>
-
-        <section class="ops-plan-section">
-          <div class="ops-plan-section-head"><div><h4>4C. 把已回報的盟友加入作戰計畫</h4><div class="ops-muted">每個來源村只需加入一次，該盟友就會自動套用整份共同目標清單；可以自由設定破牆、主攻或後續角色。</div></div></div>
+          <div class="ops-plan-section-head"><div><h4>4A. 把已回報的盟友加入作戰計畫</h4><div class="ops-muted">每個來源村只需加入一次，該盟友就會自動套用整份共同目標清單；可以自由設定破牆、主攻或後續角色。</div></div></div>
           <div class="ops-add-assignment ops-shared-add-assignment">
             <label>已回報盟友／來源村<select id="opsPlanSource"><option value="">選擇已回報的盟友來源村</option></select></label>
             <label>作戰角色<select id="opsPlanRole"><option>主攻</option><option>破牆</option><option>後續攻擊</option><option>清兵</option><option>假攻</option><option>攻城</option><option>支援</option></select></label>
@@ -1002,7 +1009,7 @@
 </div>
 <script src="./js/16-button-feedback.js"></script>
 <script id="v567-attack-timer-script" src="./js/17-attack-timer.js?v=610-shared-target-attack-parser"></script>
-<script id="v607-alliance-operations-script" src="./js/29-alliance-operations.js?v=611-staged-ally-invite-report-calculate-publish"></script>
+<script id="v613-alliance-operations-script" src="./js/29-alliance-operations.js?v=613-alliance-target-first-step"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
