@@ -5824,7 +5824,26 @@ html body #allianceOpsPage .ops-shared-add-assignment {
   border:0;
 }
 html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls {
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+html body #allianceOpsPage .ops-plan-global-controls {
+  display:grid;
+  grid-template-columns:minmax(180px,.8fr) minmax(260px,1.2fr);
+  gap:10px;
+  align-items:end;
+}
+html body #allianceOpsPage .ops-plan-global-controls label {
+  display:grid;
+  gap:5px;
+  min-width:0;
+  color:var(--tt-theme-page-muted);
+  font-size:11px;
+  font-weight:850;
+}
+html body #allianceOpsPage .ops-plan-global-controls select,
+html body #allianceOpsPage .ops-plan-global-controls input {
+  width:100%;
+  box-sizing:border-box;
 }
 html body #allianceOpsPage .ops-shared-assignments-head { padding-top:10px; border-top:1px solid var(--tt-theme-page-line); }
 html body #allianceOpsPage .ops-plan-assignment {
@@ -5890,6 +5909,7 @@ html body #allianceOpsPage .ops-plan-legacy-notice {
   html body #allianceOpsPage .ops-shared-target-row { grid-template-columns:32px minmax(0,1fr); }
   html body #allianceOpsPage .ops-target-order-actions { grid-column:2; justify-content:flex-end; }
   html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls { grid-template-columns:1fr; }
+  html body #allianceOpsPage .ops-plan-global-controls { grid-template-columns:1fr; }
   html body #allianceOpsPage #opsPlanArrival { max-width:none; }
 }
 
