@@ -159,17 +159,18 @@ function showVillages(rows){
 const host=$('opsVillageCards');
 host.innerHTML=villageCard((rows||[])[0]||{});
 }
-const EN_ROLE_LABELS={'破牆':'Wall Breaker','主攻':'Main Attack','後續攻擊':'Follow-up Attack','清兵':'Clear Defenders','假攻':'Fake Attack','攻城':'Siege','支援':'Support'};
+const EN_ROLE_LABELS={'破牆':'Wall Breaker','主攻':'Main Attack','後續攻擊':'Follow-up Attack','清兵':'Clear Defenders','攻城':'Siege','支援':'Support'};
 function renderPlan(plan){
 const tasks=Array.isArray(plan?.tasks)?plan.tasks:[];
 $('opsParticipantPlan').innerHTML=tasks.length?'<div class="ops-plan-list">'+tasks.map(t=>{
  const role=EN_ROLE_LABELS[t.role]||EN_ROLE_LABELS[t.taskType]||t.role||t.taskType||'Unassigned';
+ const attackType=t.attackType==='假攻'?'Fake Attack':'Real Wave';
  const unitKey=Object.keys(UNIT_SPEEDS).find(k=>UNIT_SPEEDS[k].label===t.slowestUnitLabel);
  const slowest=EN_UNIT_LABELS[unitKey]||t.slowestUnitLabel||'Not specified';
  const order=t.attackOrder?'#'+String(t.attackOrder).padStart(2,'0')+' · ':'';
  const target=t.targetName||t.taskLabel||'Attack Target';
  const offset=Number(t.arrivalOffsetSeconds)||0;
- return '<article class="ops-plan-task"><b>'+esc(order+target)+' · '+esc(role)+'</b><div>Target: '+esc(t.targetCoord||'—')+' · Source Village: '+esc(t.sourceCoord||'—')+'</div><div>Slowest Unit: '+esc(slowest)+(t.estimated?' · Travel: '+esc(t.travelLabel||''):'')+'</div><div class="ops-plan-times"><span>Send (Server): '+esc(t.sendAt||'Not scheduled')+'</span><span>Arrival (Server): '+esc(t.arrivalAt||'Not scheduled')+(offset<0?' · 1 sec before main attack':'')+'</span></div>'+(t.notes?'<small>'+esc(t.notes)+'</small>':'')+'</article>';
+ return '<article class="ops-plan-task"><b>'+esc(order+target)+' · '+esc(attackType)+' · '+esc(role)+'</b><div>Target: '+esc(t.targetCoord||'—')+' · Source Village: '+esc(t.sourceCoord||'—')+'</div><div>Slowest Unit: '+esc(slowest)+(t.estimated?' · Travel: '+esc(t.travelLabel||''):'')+'</div><div class="ops-plan-times"><span>Send (Server): '+esc(t.sendAt||'Not scheduled')+'</span><span>Arrival (Server): '+esc(t.arrivalAt||'Not scheduled')+(offset<0?' · 1 sec before main attack':'')+'</span></div>'+(t.notes?'<small>'+esc(t.notes)+'</small>':'')+'</article>';
 }).join('')+'</div>':'<div class="ops-empty">The commander has not published your personal operation plan yet.</div>';
 }
 async function loadPortal(t){
@@ -210,7 +211,8 @@ const armyRows=Array.isArray(p.army_payload?.villages)?p.army_payload.villages:[
 const rows=profileRows.length?profileRows:armyRows;
 return rows.map((v,i)=>normaliseVillage({...v,...(armyRows[i]||{})}));
 }
-const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','假攻','攻城','支援'];
+const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','攻城','支援'];
+const ATTACK_TYPE_OPTIONS=['真波','假攻'];
 const UNIT_SPEEDS={
 club1:{label:'棍棒兵',speed:7,tribe:'germanic'},knight1:{label:'條頓騎士',speed:9,tribe:'germanic'},
 swordsman:{label:'劍士',speed:6,tribe:'gaul'},theutates:{label:'雷法師',speed:19,tribe:'gaul'},haeduan:{label:'海頓聖騎',speed:13,tribe:'gaul'},
@@ -224,6 +226,9 @@ return allowed.map(k=>'<option value="'+k+'" '+(k===selected?'selected':'')+'>'+
 }
 function roleOptions(selected){
 return ROLE_OPTIONS.map(r=>'<option value="'+esc(r)+'" '+(r===selected?'selected':'')+'>'+esc(r)+'</option>').join('');
+}
+function attackTypeOptions(selected='真波'){
+return ATTACK_TYPE_OPTIONS.map(type=>'<option value="'+esc(type)+'" '+(type===(selected||'真波')?'selected':'')+'>'+esc(type)+'</option>').join('');
 }
 function localServerTimeToIso(value,timezone){
 const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
@@ -291,7 +296,11 @@ const p=payload&&typeof payload==='object'?payload:{};
 if(Number(p.schemaVersion)>=2){
  return {
   targets:Array.isArray(p.targets)?p.targets.map((t,i)=>({...t,id:t.id||uid(),coord:typeof t.coord==='string'?coordOf(t.coord):t.coord,order:i+1})).filter(t=>t.coord&&Number.isFinite(Number(t.coord.x))&&Number.isFinite(Number(t.coord.y))):[],
-  assignments:Array.isArray(p.assignments)?p.assignments:[],
+  assignments:Array.isArray(p.assignments)?p.assignments.map(a=>{
+   const legacyFake=a.role==='假攻';
+   return {...a,role:legacyFake?'主攻':(a.role||'主攻'),
+    attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType)?a.attackType:(legacyFake?'假攻':'真波')};
+  }):[],
   desiredArrivalAt:p.desiredArrivalAt||'',
   importedLegacy:false
  };
@@ -314,7 +323,8 @@ oldTasks.forEach((t,index)=>{
    if(a.role==='破牆')existing.role='破牆';
    return;
   }
-  const item={id:uid(),participantId:a.participantId,participantName:a.participantName||'參與者',sourceCoord:a.sourceCoord,tribe:a.tribe||'germanic',role:a.role||'主攻',slowestUnitKey:a.slowestUnitKey||'club1'};
+  const legacyRole=a.role||'主攻';
+  const item={id:uid(),participantId:a.participantId,participantName:a.participantName||'參與者',sourceCoord:a.sourceCoord,tribe:a.tribe||'germanic',role:legacyRole==='假攻'?'主攻':legacyRole,attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType||t.attackType)?(a.attackType||t.attackType):(legacyRole==='假攻'?'假攻':'真波'),slowestUnitKey:a.slowestUnitKey||'club1'};
   assignmentByKey.set(key,item);assignments.push(item);
  });
 });
@@ -403,7 +413,7 @@ const schedules=planningTargets.map((target,targetIndex)=>{
  return '<tr data-schedule-target="'+esc(target.id)+'"><td><b>'+(targetIndex+1)+'. '+esc(target.name||'Target')+'</b><small>('+esc(target.coord.x+'|'+target.coord.y)+')</small></td><td>'+ (calc.error?'<span class="ops-schedule-error">'+esc(calc.error)+'</span>':esc(calc.sendLabel))+'</td><td>'+ (calc.error?'—':esc(calc.arrivalLabel)+(calc.arrivalOffsetSeconds<0?'<small class="ops-breach-offset">1 second before main attack</small>':''))+'</td></tr>';
 }).join('');
 return '<article class="ops-plan-assignment" data-plan-assignment="'+assignmentId+'"><div class="ops-plan-assignment-head"><div><b>'+esc(participant?.display_name||assignment.participantName||'Participant')+' · '+esc(assignment.sourceCoord)+'</b><small>'+esc(artifactBootsLabel(source?.artifactBoots||'unspecified'))+' · 競技場 Lv.'+num(source?.arenaLevel)+'</small></div><button type="button" class="secondary" data-remove-plan-assignment="'+assignmentId+'">移除</button></div>'+
-'<div class="ops-assignment-controls"><label>作戰角色<select data-plan-assignment-field="role" data-assignment-id="'+assignmentId+'">'+roleOptions(assignment.role)+'</select></label><label>本村最慢兵種<select data-plan-assignment-field="slowestUnitKey" data-assignment-id="'+assignmentId+'">'+unitOptions(tribe,assignment.slowestUnitKey)+'</select></label></div>'+
+'<div class="ops-assignment-controls"><label>攻擊性質<select data-plan-assignment-field="attackType" data-assignment-id="'+assignmentId+'">'+attackTypeOptions(assignment.attackType)+'</select></label><label>作戰角色<select data-plan-assignment-field="role" data-assignment-id="'+assignmentId+'">'+roleOptions(assignment.role)+'</select></label><label>本村最慢兵種<select data-plan-assignment-field="slowestUnitKey" data-assignment-id="'+assignmentId+'">'+unitOptions(tribe,assignment.slowestUnitKey)+'</select></label></div>'+
 '<div class="ops-assignment-schedule-wrap"><table class="ops-assignment-schedule"><thead><tr><th>攻擊順序／目標</th><th>發兵時間（伺服器 24h）</th><th>抵達時間（伺服器 24h）</th></tr></thead><tbody>'+schedules+'</tbody></table></div></article>';
 }
 function renderAssignments(){
@@ -433,9 +443,10 @@ if(!participant||participant.revoked||!participant.report_updated_at||!source||s
  status('這位盟友尚未完成可排程的資料回報，請先更新回報清單。',true);return;
 }
 if(planningAssignments.some(a=>a.participantId===participantId&&a.sourceCoord===sourceCoord)){status('這個盟友的來源村已經加入計畫。',true);return}
+const attackType=ATTACK_TYPE_OPTIONS.includes($('opsPlanAttackType')?.value)?$('opsPlanAttackType').value:'真波';
 const role=$('opsPlanRole')?.value||'主攻';
 const slowestUnitKey=$('opsPlanSlowest')?.value||defaultSlowestUnit(source);
-planningAssignments.push({id:uid(),participantId,participantName:participant.display_name,sourceCoord,tribe:source.tribe,role,slowestUnitKey});
+planningAssignments.push({id:uid(),participantId,participantName:participant.display_name,sourceCoord,tribe:source.tribe,attackType,role,slowestUnitKey});
 invalidatePlanningPreview();renderPlanner();
 status('已將 '+participant.display_name+' 的來源村加入作戰計畫；系統會自動套用全部共同目標。');
 }
@@ -456,7 +467,8 @@ planningTargets.forEach((target,index)=>{
  tasks.push({
   taskId:target.id,taskLabel:target.name||('Target '+(index+1)),taskType:'聯盟共同目標',
   attackOrder:index+1,targetName:target.name||'',targetPlayer:target.player||'',targetPopulation:target.population||'',
-  role:a.role,targetCoord:target.coord.x+'|'+target.coord.y,sourceCoord:a.sourceCoord,
+  attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType)?a.attackType:'真波',
+  role:a.role,targetCoord:target.coord.x+'|'+target.coord.y,
   slowestUnitKey:a.slowestUnitKey,slowestUnitLabel:UNIT_SPEEDS[a.slowestUnitKey]?.label||a.slowestUnitKey,
   sendAt:calc.error?'待確認':calc.sendLabel,arrivalAt:calc.error?'待確認':calc.arrivalLabel,
   arrivalOffsetSeconds:calc.arrivalOffsetSeconds||0,
