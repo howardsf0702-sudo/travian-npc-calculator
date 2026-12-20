@@ -5716,3 +5716,12 @@ html.alliance-participant-portal body #allianceOpsPage .ops-status {
   margin:0 auto;
 }
 
+/* V608 — contextual controls for participant village entries. */
+html body #allianceOpsPage .ops-village-card-head [data-remove-village] {
+  width:auto;
+  min-width:78px;
+  min-height:36px;
+  flex:0 0 auto;
+  padding:7px 14px;
+}
+

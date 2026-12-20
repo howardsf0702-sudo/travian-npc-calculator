@@ -1,4 +1,4 @@
-/* V607 — isolate participant links in a focused private reporting shell. */
+/* V608 — clarify participant village entries and contextualize the remove control. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -128,7 +128,7 @@ return (TRIBE_UNITS[tribe]||TRIBE_UNITS.germanic).units.map(u=>'<label>'+u.label
 function villageCard(v={},i=0){
 v=normaliseVillage(v);
 const select=(key,items,value)=>'<select data-village="'+key+'">'+items.map(a=>'<option value="'+a[0]+'" '+(String(value??a[0])===String(a[0])?'selected':'')+'>'+a[1]+'</option>').join('')+'</select>';
-return '<section class="ops-village-card" data-village-card data-current-tribe="'+esc(v.tribe)+'" data-tribe-troops="{}"><div class="ops-village-card-head"><b>出兵村莊 '+(i+1)+'</b><button type="button" class="secondary" data-remove-village>移除</button></div>'+
+return '<section class="ops-village-card" data-village-card data-current-tribe="'+esc(v.tribe)+'" data-tribe-troops="{}"><div class="ops-village-card-head"><b data-village-card-title>出兵村莊資料 '+(i+1)+'</b></div>'+
 '<div class="ops-village-grid">'+
 '<label>進攻村莊座標（x|y）<input data-village="coord" value="'+esc(v.coord||'')+'" placeholder="-20|35"/></label>'+
 '<label>競技場等級<input data-village="arena" type="number" min="0" max="20" inputmode="numeric" value="'+esc(v.arenaLevel??0)+'"/></label>'+
@@ -154,9 +154,27 @@ function readVillages(){
 return [...document.querySelectorAll('#opsVillageCards [data-village-card]')].map(cardValues)
 .filter(v=>v.coord||v.arenaLevel||v.hasArtifactBoots||Object.values(v.attackTroops).some(Boolean)||v.rams||v.catapults);
 }
+function syncVillageCardControls(){
+const host=$('opsVillageCards'),cards=[...host.querySelectorAll('[data-village-card]')];
+cards.forEach((card,i)=>{
+ const title=card.querySelector('[data-village-card-title]');
+ if(title)title.textContent='出兵村莊資料 '+(i+1);
+ const head=card.querySelector('.ops-village-card-head');
+ let remove=head?.querySelector('[data-remove-village]');
+ if(cards.length>1&&!remove){
+  remove=document.createElement('button');
+  remove.type='button';remove.className='secondary';remove.dataset.removeVillage='';
+  remove.textContent='移除';
+  head?.appendChild(remove);
+ }else if(cards.length<=1&&remove){
+  remove.remove();
+ }
+});
+}
 function showVillages(rows){
 const host=$('opsVillageCards');
 host.innerHTML=(rows?.length?rows:[{}]).map((v,i)=>villageCard(v,i)).join('');
+syncVillageCardControls();
 }
 function renderPlan(plan){
 const tasks=Array.isArray(plan?.tasks)?plan.tasks:[];
@@ -496,8 +514,18 @@ $('opsAddParticipant')?.addEventListener('click',addParticipant);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
 $('opsRefreshOperations')?.addEventListener('click',refreshOps);
 $('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId)});
-$('opsAddVillage')?.addEventListener('click',()=>{$('opsVillageCards').insertAdjacentHTML('beforeend',villageCard({},$('opsVillageCards').querySelectorAll('[data-village-card]').length))});
-$('opsVillageCards')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-village]');if(!b)return;const cards=$('opsVillageCards').querySelectorAll('[data-village-card]');if(cards.length<2){status('至少保留一個村莊欄位。',true);return}b.closest('[data-village-card]').remove()});
+$('opsAddVillage')?.addEventListener('click',()=>{
+ const host=$('opsVillageCards');
+ host.insertAdjacentHTML('beforeend',villageCard({},host.querySelectorAll('[data-village-card]').length));
+ syncVillageCardControls();
+});
+$('opsVillageCards')?.addEventListener('click',e=>{
+ const b=e.target.closest('[data-remove-village]');if(!b)return;
+ const cards=$('opsVillageCards').querySelectorAll('[data-village-card]');
+ if(cards.length<2){status('至少保留一個村莊欄位。',true);return}
+ b.closest('[data-village-card]').remove();
+ syncVillageCardControls();
+});
 $('opsVillageCards')?.addEventListener('change',e=>{
 const tribeSelect=e.target.closest('[data-village="tribe"]');if(!tribeSelect)return;
 const card=tribeSelect.closest('[data-village-card]'),previous=card.dataset.currentTribe||'germanic';
