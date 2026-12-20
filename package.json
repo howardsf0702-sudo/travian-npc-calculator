@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "617.0.0",
-  "description": "Travian Toolkit V617: participant operation plan with dated send, live countdown and prefilled game target",
+  "version": "618.0.0",
+  "description": "Travian Toolkit V618: participant operation plan countdown uses server time only",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
