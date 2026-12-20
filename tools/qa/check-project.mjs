@@ -211,7 +211,7 @@ function checkVersion() {
     operationsClient.includes("function villageCard(v={})") &&
     operationsClient.includes("host.innerHTML=villageCard((rows||[])[0]||{})") &&
     operationsClient.includes('Attack Village Coordinates (x|y)') &&
-    operationsClient.includes('Arena Level') &&
+    operationsClient.includes('Tournament Square Level') &&
     operationsClient.includes('Hero Boots') &&
     operationsClient.includes('Attack Troop Counts') &&
     operationsClient.includes('Siege Engine Counts') &&
