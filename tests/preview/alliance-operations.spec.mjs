@@ -365,6 +365,11 @@ test('Commander can paste one shared target order, add each ally once and schedu
       }
     };
     window.__opsTestCalls = calls;
+    window.__refreshMainAttackerReport = () => {
+      const participant = dashboard.participants.find(row => row.participant_id === 'participant-main');
+      participant.profile_payload.villages[0].arenaLevel = 15;
+      participant.report_updated_at = '2026-12-20T13:00:00.000Z';
+    };
     window.supabase = { createClient: () => fakeClient };
   });
 
@@ -449,6 +454,19 @@ test('Commander can paste one shared target order, add each ally once and schedu
   const breakerSend = breakerTimes[0].match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0];
   const mainSend = mainTimes[0].match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0];
   expect(new Date(breakerSend.replace(' ', 'T') + '+08:00').getTime()).toBe(new Date(mainSend.replace(' ', 'T') + '+08:00').getTime() - 1000);
+
+  // Refreshing ally reports must update participant data without replacing the unsaved plan
+  // with the older cloud planning_payload (which is deliberately empty in this fixture).
+  await page.evaluate(() => window.__refreshMainAttackerReport());
+  await page.locator('#opsRefreshDashboard').click();
+  await expect(page.locator('#opsStatus')).toContainText('未發布的作戰計畫已保留');
+  await expect(page.locator('#opsSharedTargetCount')).toHaveText('2');
+  await expect(page.locator('#opsSharedTargetsList [data-shared-target]')).toHaveCount(2);
+  await expect(page.locator('#opsPlanArrival')).toHaveValue('2026-12-20T23:00:00');
+  await expect(page.locator('#opsPlanAssignments [data-plan-assignment]')).toHaveCount(2);
+  await expect(page.locator('#opsPlanAssignments')).toContainText('競技場 Lv.15');
+  await expect(page.locator('#opsPublishPlanning')).toBeDisabled();
+  await expect(page.locator('#opsPlanningStatus')).toContainText('請重新試算後再發布');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const assignmentCard = page.locator('#opsPlanAssignments [data-plan-assignment]').first();
