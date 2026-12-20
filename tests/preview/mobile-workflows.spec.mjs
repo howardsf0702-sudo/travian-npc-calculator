@@ -171,7 +171,7 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
     '11. PAKALIKAI','695 (9|24)','05. kyoku','668 (13|24)',
     '04. Pajausk','650 (13|25)','08. Hunger','650 (11|25)',
     '07. Jarek','637 (11|23)','10. Taduzas','635 (10|24)',
-    '12. Chiepa','627 (9|25)','09. Spakains','626 (10|24)',
+    '12. Chiepa','627 (9|25)','09. Spakains','626 (10|25)',
     '14. Moet&Chandon','612 (8|23)','16 PASTOGRAM','580 (7|21)',
     '13. lietuva.ltu','579 (8|24)','06. RED','564 (20|17)',
     '15. mantelio','391 (8|21)','Teemu Pukki',
