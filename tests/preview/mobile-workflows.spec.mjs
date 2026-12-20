@@ -179,9 +179,6 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
   ].join('\n');
   await page.locator('#enemyPaste').fill(enemyProfile);
   await page.locator('#enemyParse').click();
-  const debugImportedRows = await page.evaluate(() => JSON.parse(localStorage.getItem('travianEnemyPopulationV99') || '[]')
-    .map(row => ({ village: row.village, coords: row.coords, key: row.key, playerId: row.playerId })));
-  console.log('V612 mobile BETONS imported row identities:', JSON.stringify(debugImportedRows));
   await expect(page.locator('#enemyPaste')).toHaveValue('');
   const card = page.locator('#enemyList .enemy-player-card');
   await expect(card).toHaveCount(1);
