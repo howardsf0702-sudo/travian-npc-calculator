@@ -62,6 +62,13 @@ function linkList(rows,persist=true){
  $('opsGeneratedLinksWrap').hidden=!valid.length;
  return stored;
 }
+function revealGeneratedLinksOnMobile(){
+ const wrap=$('opsGeneratedLinksWrap');
+ if(!wrap||wrap.hidden||!wrap.querySelector('.ops-link-row'))return;
+ if(window.matchMedia&&window.matchMedia('(max-width:700px)').matches){
+  wrap.scrollIntoView({behavior:'auto',block:'center'});
+ }
+}
 function restorePrivateLinks(participants){
  const rows=(participants||[]).filter(p=>!p.revoked).map(p=>({...p,token:savedPrivateToken(p.participant_id)})).filter(p=>p.token);
  linkList(rows,false);
@@ -1033,10 +1040,12 @@ const linksStored=linkList(created);
 $('opsNewParticipantNames').value='';
 await dashboard(operationId,{preservePlanning:true});
 status(linksStored?'已新增 '+created.length+' 位盟友並產生專屬連結；請複製各自連結發送。':'已新增盟友，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
+ revealGeneratedLinksOnMobile();
 }catch(e){
  if(created.length)linkList(created);
  status('已成功建立 '+created.length+' 位盟友；後續新增失敗：'+e.message,true);
  if(created.length)await dashboard(operationId,{preservePlanning:true});
+ if(created.length)revealGeneratedLinksOnMobile();
 }finally{busy=false;$('opsAddParticipants').disabled=false}
 }
 async function revoke(id){
