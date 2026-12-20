@@ -235,6 +235,8 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("ops-plan-type-badge.is-fake") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("ops-plan-type-badge.is-real") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("desktopVisualSizes.time).toBeGreaterThanOrEqual(19)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("reportTypography.inputSize).toBeGreaterThanOrEqual(14)") &&
+    read('css/60-punch-theme-system.css').includes('#opsParticipantPanel input') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("not.toContainText('Taiwan:')") &&
     read('css/60-punch-theme-system.css').includes('.ops-plan-type-badge.is-fake') &&
     read('css/60-punch-theme-system.css').includes('.ops-plan-type-badge.is-real') &&
@@ -250,6 +252,7 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('font-variant-numeric:tabular-nums') &&
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('cardRenderTransforms.length).toBe(0') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
     read('index.html').includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
