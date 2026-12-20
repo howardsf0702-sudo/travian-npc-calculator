@@ -122,7 +122,18 @@ test('Private member portal shows one English village report form and submits tr
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.evaluate(value => { location.hash = 'alliance/' + value; }, token);
   await expect(page.locator('html')).toHaveClass(/alliance-participant-portal/);
-  await expect(page.locator('#opsParticipantContent')).toBeVisible();
+  await page.waitForTimeout(100);
+  const participantPortalDiagnostic = await page.evaluate(() => ({
+    hash: location.hash,
+    htmlClass: document.documentElement.className,
+    pageLanguage: document.documentElement.lang,
+    loadingText: document.querySelector('#opsParticipantLoading')?.textContent || '',
+    statusText: document.querySelector('#opsStatus')?.textContent || '',
+    contentHidden: Boolean(document.querySelector('#opsParticipantContent')?.hidden),
+    rpcCalls: window.__opsTestCalls?.map(call => call.name) || [],
+    sharedClientReady: Boolean(window.__travianSupabaseClient?.rpc)
+  }));
+  await expect(page.locator('#opsParticipantContent'), JSON.stringify(participantPortalDiagnostic)).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang','en');
   await expect(page.locator('#opsParticipantTitle')).toHaveText('QA Alliance Operation');
   await expect(page.locator('.v494-feature-grid')).toBeHidden();
