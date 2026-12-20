@@ -387,43 +387,29 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await expect(countdown).toHaveText('00:02:00');
 
   await page.setViewportSize({ width: 1365, height: 900 });
-  await page.evaluate(() => {
-    const heading = [...document.querySelectorAll('#opsParticipantContent .ops-dashboard-heading')]
-      .find(node => node.textContent.includes('Your Personal Operation Plan'));
-    if (!heading) return;
-    let scrollParent = heading.parentElement;
-    while (scrollParent && scrollParent !== document.body) {
-      const style = getComputedStyle(scrollParent);
-      if (/(auto|scroll)/.test(style.overflowY) && scrollParent.scrollHeight > scrollParent.clientHeight) break;
-      scrollParent = scrollParent.parentElement;
-    }
-    const top = heading.getBoundingClientRect().top;
-    if (scrollParent && scrollParent !== document.body) {
-      scrollParent.scrollTop += top;
-    } else {
-      document.scrollingElement.scrollTop += top;
-    }
-  });
   const fivePlanLayout = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#opsParticipantPlan .ops-plan-task')];
     const heading = [...document.querySelectorAll('#opsParticipantContent .ops-dashboard-heading')]
       .find(node => node.textContent.includes('Your Personal Operation Plan'));
+    const headingTop = heading?.getBoundingClientRect().top ?? 0;
     const rects = cards.map(card => {
       const r = card.getBoundingClientRect();
       return { top:r.top, bottom:r.bottom, height:r.height };
     });
+    const fifthCardBottom = rects[4] ? rects[4].bottom - headingTop : null;
     return {
       count: cards.length,
-      headingTop: heading?.getBoundingClientRect().top ?? null,
-      visibleCount: rects.filter(r => r.top >= 0 && r.bottom <= window.innerHeight).length,
+      headingTop,
+      visibleCount: rects.filter(r => r.top >= headingTop && r.bottom - headingTop <= window.innerHeight).length,
       maxCardHeight: Math.max(0,...rects.map(r => r.height)),
-      fifthCardBottom: rects[4]?.bottom ?? null,
+      fifthCardBottom,
       viewportHeight: window.innerHeight
     };
   });
   console.log('V633 five-plan desktop density', JSON.stringify(fivePlanLayout));
   expect(fivePlanLayout.count).toBe(5);
   expect(fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(160);
+  expect(fivePlanLayout.fifthCardBottom).toBeLessThanOrEqual(fivePlanLayout.viewportHeight);
   expect(fivePlanLayout.visibleCount).toBe(5);
 
   const waveFrameStyles = await page.evaluate(() => {
