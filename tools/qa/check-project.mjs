@@ -414,7 +414,7 @@ function checkVersion() {
 
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') &&
     html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
-    html.includes('40-latest-feature-overrides.css?v=637-oasis-punch-shell-fix') &&
+    html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(:where(#allianceOpsPage)),') &&
@@ -557,7 +557,7 @@ function checkVersion() {
   else fail('V636 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
-  if (!html.includes('40-latest-feature-overrides.css?v=637-oasis-punch-shell-fix')) {
+  if (!html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
