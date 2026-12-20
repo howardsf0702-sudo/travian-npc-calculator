@@ -7280,3 +7280,11 @@ html body #allianceOpsPage .ops-report-edit-state.is-rejected { color:var(--tt-t
  html body #allianceOpsPage #opsRequestReportEdit { width:100%; min-height:44px; }
  html body #allianceOpsPage .ops-report-edit-review > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 }
+
+
+/* V636 — keep the participant send action comfortably tappable on phones. */
+@media (max-width:700px) {
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-btn {
+    min-height:52px;
+  }
+}
