@@ -25,18 +25,25 @@ test('Alliance Operations is a separate page and does not alter the personal att
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(opsPageCanvas).toContain('rgb(41, 32, 25)');
   await expect(page.locator('#opsCreateForm')).toBeAttached();
+  await expect(page.locator('#opsSetupPanel')).toHaveClass(/card/);
+  await expect(page.locator('#opsNewParticipantNames')).toBeAttached();
+  await expect(page.locator('#opsOperationName')).toBeVisible();
+  await expect(page.locator('#opsServerTimezone')).toBeVisible();
+  await expect(page.locator('#opsParticipantNames')).toHaveCount(0);
+  await expect(page.locator('#opsAddParticipants')).toBeAttached();
+  await expect(page.locator('#opsCalculatePlan')).toBeAttached();
+  await expect(page.locator('#opsPublishPlanning')).toBeDisabled();
   await expect(page.locator('#opsVillageCards')).toBeAttached();
   await expect(page.locator('#opsArmyRaw')).toHaveCount(0);
 
-  const createHeading = await page.locator('#opsCommanderPanel .ops-panel-head').first()
-    .evaluate(el => getComputedStyle(el));
-  expect(createHeading.backgroundColor).toBe('rgba(0, 0, 0, 0)');
-  expect(createHeading.backgroundImage).toBe('none');
-
-  const participantNamesBackground = await page.locator('#opsParticipantNames')
+  const setupCardBackground = await page.locator('#opsSetupPanel')
     .evaluate(el => getComputedStyle(el).backgroundImage);
-  expect(participantNamesBackground).toContain('rgb(23, 19, 16)');
-  expect(participantNamesBackground).not.toContain('rgb(16, 29, 25)');
+  expect(setupCardBackground).toContain('rgb(59, 44, 34)');
+
+  await expect(page.locator('#opsDashboardPanel')).toBeHidden();
+  await expect(page.locator('#opsInviteStep')).toBeAttached();
+  await expect(page.locator('#opsReportsStep')).toBeAttached();
+  await expect(page.locator('#opsPlannerPanel')).toBeAttached();
 
   await page.evaluate(() => {
     const dashboard = document.querySelector('#opsDashboardPanel');
@@ -215,6 +222,7 @@ test('Commander can paste one shared target order, add each ally once and schedu
       participant_id: id,
       display_name: name,
       revoked: false,
+      report_updated_at: '2026-12-20T12:00:00.000Z',
       profile_payload: { villages: [{ coord: '-20|35', arenaLevel: 20, artifactBoots: 'large' }] },
       army_payload: { villages: [{
         coord: '-20|35', tribe: 'germanic',
@@ -329,6 +337,10 @@ test('Commander can paste one shared target order, add each ally once and schedu
   const visibleWidth = await assignmentCard.locator('.ops-assignment-schedule-wrap').evaluate(el => el.clientWidth);
   expect(scheduleWidth).toBeGreaterThanOrEqual(visibleWidth);
 
+  await expect(page.locator('#opsPublishPlanning')).toBeDisabled();
+  await page.locator('#opsCalculatePlan').click();
+  await expect(page.locator('#opsPublishPlanning')).toBeEnabled();
+  await expect(page.locator('#opsPlanningStatus')).toContainText('試算完成');
   await page.locator('#opsPublishPlanning').click();
   await expect.poll(async () => Boolean(await page.evaluate(() => window.__opsPlanningSave))).toBe(true);
   const saved = await page.evaluate(() => window.__opsPlanningSave);
