@@ -119,7 +119,8 @@ test('Private member portal shows one English village report form and submits tr
     window.__travianSupabaseClient = fakeClient;
   });
   const token = 'a'.repeat(64);
-  await page.goto('/#alliance/' + token, { waitUntil: 'domcontentloaded' });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(value => { location.hash = 'alliance/' + value; }, token);
   await expect(page.locator('html')).toHaveClass(/alliance-participant-portal/);
   await expect(page.locator('#opsParticipantContent')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang','en');
