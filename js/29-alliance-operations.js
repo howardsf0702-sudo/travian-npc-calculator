@@ -238,9 +238,7 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
   const sendIso=participantPlanIso(t,'sendAt',timezone);
   const arrivalIso=participantPlanIso(t,'arrivalAt',timezone);
   const sendServer=sendIso?formatServerDateTime(sendIso,timezone):'Not scheduled';
-  const sendTaiwan=sendIso?formatServerDateTime(sendIso,'Asia/Taipei'):'Not scheduled';
   const arrivalServer=arrivalIso?formatServerDateTime(arrivalIso,timezone):'Not scheduled';
-  const arrivalTaiwan=arrivalIso?formatServerDateTime(arrivalIso,'Asia/Taipei'):'Not scheduled';
   const sendParts=sendServer.split(' ');
   const arrivalParts=arrivalServer.split(' ');
   const offset=Number(t.arrivalOffsetSeconds)||0;
@@ -250,10 +248,10 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
    '<div class="ops-plan-task-meta"><span>Target: '+esc(targetCoord?targetCoord.x+'|'+targetCoord.y:t.targetCoord||'—')+'</span><span>Source Village: '+esc(sourceCoord||'—')+'</span></div>'+
    '<div class="ops-plan-task-meta"><span>Slowest Unit: '+esc(slowest)+'</span>'+(t.estimated?'<span>Travel: '+esc(t.travelLabel||'')+'</span>':'')+'</div>'+
    '<div class="ops-plan-times">'+
-    '<div class="ops-plan-time-cell"><small>Send Date (Server)</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong><small>Taiwan: '+esc(sendTaiwan)+'</small></div>'+
-    '<div class="ops-plan-time-cell"><small>Arrival Date (Server)</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong><small>Taiwan: '+esc(arrivalTaiwan)+'</small>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':'')+'</div>'+
+    '<div class="ops-plan-time-cell"><small>Send Date (Server)</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
+    '<div class="ops-plan-time-cell"><small>Arrival Date (Server)</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':'')+'</div>'+
    '</div>'+
-   '<div class="ops-plan-countdown-row"><span>Time until send (Taiwan)</span><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
+   '<div class="ops-plan-countdown-row"><span>Time until send (Server)</span><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
    (t.notes?'<small class="ops-plan-task-notes">'+esc(t.notes)+'</small>':'')+
    '<div class="ops-plan-send-actions"><button type="button" class="ops-plan-send-btn" data-participant-plan-send="'+index+'" '+(!targetCoord?'disabled':'')+'>🚀 Send</button><small>Target coordinates are prefilled. Confirm the source village and troop quantities in the game before sending.</small></div>'+
   '</article>';
