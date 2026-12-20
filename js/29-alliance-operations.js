@@ -277,7 +277,7 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
    '</div>'+
    '<div class="ops-plan-countdown-row"><div><small>TIME UNTIL SEND</small><span>SERVER CLOCK</span></div><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
    (t.notes?'<div class="ops-plan-task-notes">'+esc(t.notes)+'</div>':'')+
-   '<div class="ops-plan-send-actions"><button type="button" class="ops-plan-send-btn" data-participant-plan-send="'+index+'" '+(!targetCoord?'disabled':'')+'>🚀 OPEN TRAVIAN SEND FORM</button><small>Opens the normal-attack form with the target coordinates prefilled. Verify the source village and troop quantities before confirming in Travian.</small></div>'+
+   '<div class="ops-plan-send-actions"><button type="button" class="ops-plan-send-btn" data-participant-plan-send="'+index+'" '+(!targetCoord?'disabled':'')+'>🚀 OPEN TRAVIAN SEND FORM</button></div>'+
   '</article>';
  }).join('')+'</div>':'<div class="ops-empty">The commander has not published your personal operation plan yet.</div>';
  if(tasks.length){
