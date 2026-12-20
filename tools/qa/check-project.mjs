@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 626) fail(`Expected version.json version 626, found ${version.version}`);
+  if (version.version !== 627) fail(`Expected version.json version 627, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '626.0.0') fail(`Expected package.json version 626.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V626');
+  if (packageMeta && packageMeta.version !== '627.0.0') fail(`Expected package.json version 627.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V627');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="626"') || !html.includes('V626')) fail('index.html version markers are not consistently set to V626');
+  if (!html.includes('content="627"') || !html.includes('V627')) fail('index.html version markers are not consistently set to V627');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -285,13 +285,17 @@ function checkVersion() {
     html.includes('id="opsPlannerPanel" hidden') &&
     read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(2,minmax(0,1fr))') &&
     read('css/60-punch-theme-system.css').includes('.ops-export-publish-card') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:minmax(0,1fr) minmax(260px,360px)') &&
+    read('css/60-punch-theme-system.css').includes('writing-mode:horizontal-tb') &&
+    read('css/60-punch-theme-system.css').includes(':active {\n  transform:translateY(2px) scale(.985)') &&
+    read('css/60-punch-theme-system.css').includes('touch-action:manipulation') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('Commander exports the existing attack plan into Alliance Operations') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('Exported attack tasks are automatically matched to each ally source village') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsPublishExportedPlan').click()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes('saveCallsBeforePublish') &&
     read('docs/ops/SUPABASE-ALLIANCE-OPERATIONS-SETUP.md').includes('唯一的作戰計畫來源');
-  if (operationsAttackPlanExport) pass('V626 reuses the existing GetterTools import in Attack Planner, exports one source plan into Alliance Operations, matches each task to ally-reported source coordinates, and requires an explicit publish click');
-  else fail('V626 must export the existing Attack Planner task list to Alliance Operations, preserve GT Start coordinates, preview matches after report refresh, and require explicit publish');
+  if (operationsAttackPlanExport) pass('V627 retains explicit publication and fixes responsive horizontal layout with tactile controls');
+  else fail('V627 must retain the explicit publish step and keep the publish card readable with horizontal text on mobile and desktop');
   const operationsDeleteStyle = (read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '').split('/* V605 —')[0] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
@@ -305,9 +309,9 @@ function checkVersion() {
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
   if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && operationsAttackPlanExport && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
-    pass('V626 Alliance Operations receives the central Attack Planner export and publishes matched private plans only after explicit commander action');
+    pass('V627 publication card remains horizontal and buttons expose tactile hover/press feedback');
   } else {
-    fail('V626 requires a single Attack Planner source, explicit export handoff, an explicit publish button after report refresh, source-village-matched private plans, preserved ally reports and the English private portal');
+    fail('V627 requires the publish card to stay horizontally readable and all actionable buttons to provide tactile feedback');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
@@ -445,8 +449,8 @@ function checkVersion() {
     (attackTimer.match(/clearManualTargetPaste\(\);/g)||[]).length >= 2;
   const attackDeleteStyle = read('css/60-punch-theme-system.css').includes('#atkResult .attack-delete-row-btn') &&
     !cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V567 — compact row-level removal control')).includes('!important');
-  if (personalAttackSendEntry) pass('V626 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
-  else fail('V626 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
+  if (personalAttackSendEntry) pass('V627 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
+  else fail('V627 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
   if (!html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit')) {
@@ -532,7 +536,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V626</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V627</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&

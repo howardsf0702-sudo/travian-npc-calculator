@@ -513,6 +513,36 @@ test('Exported attack tasks are automatically matched to each ally source villag
 
   await expect(page.locator('#opsPublishExportedPlanWrap')).toBeVisible();
   await expect(page.locator('#opsPublishExportedPlan')).toBeEnabled();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const publishLayout = await page.locator('#opsPublishExportedPlanWrap').evaluate(card => {
+    const copy = card.querySelector('.ops-export-publish-copy');
+    const title = copy.querySelector('b');
+    const status = copy.querySelector('#opsPublishExportedStatus');
+    return {
+      cardWidth: card.getBoundingClientRect().width,
+      copyWidth: copy.getBoundingClientRect().width,
+      titleWidth: title.getBoundingClientRect().width,
+      statusWidth: status.getBoundingClientRect().width,
+      writingMode: getComputedStyle(copy).writingMode,
+      gridColumns: getComputedStyle(card).gridTemplateColumns,
+      buttonWidth: card.querySelector('#opsPublishExportedPlan').getBoundingClientRect().width
+    };
+  });
+  expect(publishLayout.copyWidth).toBeGreaterThan(publishLayout.cardWidth * 0.75);
+  expect(publishLayout.titleWidth).toBeGreaterThan(200);
+  expect(publishLayout.statusWidth).toBeGreaterThan(200);
+  expect(publishLayout.writingMode).toBe('horizontal-tb');
+  expect(publishLayout.buttonWidth).toBeGreaterThan(250);
+  const tactileStyle = await page.locator('#opsPublishExportedPlan').evaluate(button => ({
+    transition: getComputedStyle(button).transitionDuration,
+    transform: getComputedStyle(button).transform
+  }));
+  expect(tactileStyle.transition).not.toBe('0s');
+  await page.locator('#opsPublishExportedPlan').hover();
+  await page.mouse.down();
+  const pressedTransform = await page.locator('#opsPublishExportedPlan').evaluate(button => getComputedStyle(button).transform);
+  expect(pressedTransform).not.toBe('none');
+  await page.mouse.up();
   const saveCallsBeforePublish = await page.evaluate(() => window.__opsAutoMatchCalls.filter(call => call.name === 'save_travian_operation_planning'));
   expect(saveCallsBeforePublish).toHaveLength(0);
   await page.locator('#opsPublishExportedPlan').click();
