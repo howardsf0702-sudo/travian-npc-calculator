@@ -1,4 +1,4 @@
-// V625：沿用現有 GT 匯入，將突襲計畫直接匯出至聯盟作戰。
+// V628：匯出保留最慢兵種速度，支援盟友出兵村手動配對與時間重算。
 // 台灣發兵模式：第一批第一個目標的抵達時間 = 後續所有批次的抵達基準。
 // 後續批次依各自行軍時間反推發兵時間。
 (function(){
@@ -757,6 +757,7 @@ const countryPresets=[
       worldSpeed:speed,
       mapSize:401,
       serverTimezone:'UTC',
+      matchingSlowSpeed:Number($('atkSlowSpeed')?.value)||3,
       tasks
     };
   }

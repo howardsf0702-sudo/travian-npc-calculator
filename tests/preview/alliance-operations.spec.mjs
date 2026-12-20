@@ -468,6 +468,7 @@ test('Exported attack tasks are automatically matched to each ally source villag
       schemaVersion: 3,
       source: 'attackTimerExport',
       sourcePlanId: 'plan-auto-match',
+      matchingSlowSpeed: 3,
       tasks: [
         { taskId: 'task-a', taskLabel: 'Enemy Alpha', targetCoord: '-40|50', sourceCoord: '-20|35', attackType: '真波', sendAt: '2026-12-22 22:00:00 UTC', arrivalAt: '2026-12-22 23:00:00 UTC', sendAtIso: '2026-12-22T22:00:00.000Z', arrivalAtIso: '2026-12-22T23:00:00.000Z' },
         { taskId: 'task-b', taskLabel: 'Enemy Beta', targetCoord: '80|-90', sourceCoord: '-21|36', attackType: '假攻', sendAt: '2026-12-22 22:05:00 UTC', arrivalAt: '2026-12-22 23:05:00 UTC', sendAtIso: '2026-12-22T22:05:00.000Z', arrivalAtIso: '2026-12-22T23:05:00.000Z' },
@@ -508,9 +509,18 @@ test('Exported attack tasks are automatically matched to each ally source villag
   await page.locator('[data-open-operation="operation-auto-match"]').click();
   await expect(page.locator('#opsDashboardPanel')).toBeVisible();
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('已匯入 3 筆任務');
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('依出發村座標可配對 2 筆');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('自動配對 2 筆、手動配對 0 筆');
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('尚有 1 筆未配對');
+  await expect(page.locator('#opsExportTaskMappingWrap')).toBeVisible();
+  await expect(page.locator('[data-export-task-mapping]')).toHaveCount(3);
+  await expect(page.locator('#opsDashboardMeta')).toContainText('Asia 21 ×2 · UTC');
+  await expect(page.locator('#opsDashboardMeta')).not.toContainText('×2 · x2');
 
+  await page.locator('[data-export-task-mapping="task-c"]').selectOption('ally-c::1|1');
+  await page.locator('#opsExportMappingSlowSpeed').fill('4');
+  await page.locator('#opsExportMappingSlowSpeed').dispatchEvent('change');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('自動配對 2 筆、手動配對 1 筆');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('尚有 0 筆未配對');
   await expect(page.locator('#opsPublishExportedPlanWrap')).toBeVisible();
   await expect(page.locator('#opsPublishExportedPlan')).toBeEnabled();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -547,12 +557,17 @@ test('Exported attack tasks are automatically matched to each ally source villag
   const saveCallsBeforePublish = await page.evaluate(() => window.__opsAutoMatchCalls.filter(call => call.name === 'save_travian_operation_planning'));
   expect(saveCallsBeforePublish).toHaveLength(0);
   await page.locator('#opsPublishExportedPlan').click();
-  await expect(page.locator('#opsStatus')).toContainText('已成功發布／更新 2 筆任務');
+  await expect(page.locator('#opsStatus')).toContainText('已成功發布／更新 3 筆任務');
 
   const assigned = await page.evaluate(() => window.__autoMatchedPlans);
   expect(assigned.find(p => p.participant_id === 'ally-a').plan_payload.tasks.map(t => t.taskId)).toEqual(['task-a']);
   expect(assigned.find(p => p.participant_id === 'ally-b').plan_payload.tasks.map(t => t.taskId)).toEqual(['task-b']);
-  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks).toEqual([]);
+  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks.map(t => t.taskId)).toEqual(['task-c']);
+  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].sourceCoord).toBe('1|1');
+  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].originalSourceCoord).toBe('99|99');
+  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].arrivalAtIso).toBe('2026-12-22T23:10:00.000Z');
+  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].sendAtIso).not.toBe('2026-12-22T22:10:00.000Z');
+  expect(assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks[0].matchingSlowSpeed).toBe(4);
   expect(assigned.find(p => p.participant_id === 'ally-a').plan_payload.tasks[0].sourceCoord).toBe('-20|35');
   expect(assigned.find(p => p.participant_id === 'ally-b').plan_payload.tasks[0].targetCoord).toBe('80|-90');
   const reportsAfterSync = await page.evaluate(() => window.__opsAutoMatchParticipants.map(p => ({profile:p.profile_payload,army:p.army_payload})));
@@ -561,6 +576,8 @@ test('Exported attack tasks are automatically matched to each ally source villag
 
   const saveCall = await page.evaluate(() => window.__opsAutoMatchCalls.find(call => call.name === 'save_travian_operation_planning'));
   expect(saveCall.args.p_planning_payload.source).toBe('attackTimerExport');
+  expect(saveCall.args.p_planning_payload.manualAssignments).toEqual([{ taskId: 'task-c', participant_id: 'ally-c', sourceCoord: '1|1' }]);
+  expect(saveCall.args.p_planning_payload.matchingSlowSpeed).toBe(4);
   expect(saveCall.args.p_participant_plans).toHaveLength(3);
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('目前狀態：已發布');
   await expect(page.locator('#opsTargetStep')).toBeHidden();
