@@ -809,7 +809,8 @@
           <div class="ops-plan-section-head"><div><h4>4A. 把已回報的盟友加入作戰計畫</h4><div class="ops-muted">每個來源村只需加入一次，該盟友就會自動套用整份共同目標清單；可以自由設定破牆、主攻或後續角色。</div></div></div>
           <div class="ops-add-assignment ops-shared-add-assignment">
             <label>已回報盟友／來源村<select id="opsPlanSource"><option value="">選擇已回報的盟友來源村</option></select></label>
-            <label>作戰角色<select id="opsPlanRole"><option>主攻</option><option>破牆</option><option>後續攻擊</option><option>清兵</option><option>假攻</option><option>攻城</option><option>支援</option></select></label>
+            <label>攻擊性質<select id="opsPlanAttackType"><option value="真波" selected>真波</option><option value="假攻">假攻</option></select></label>
+            <label>作戰角色<select id="opsPlanRole"><option>主攻</option><option>破牆</option><option>後續攻擊</option><option>清兵</option><option>攻城</option><option>支援</option></select></label>
             <label>本村最慢兵種<select id="opsPlanSlowest"><option value="club1">棍棒兵（7）</option></select></label>
             <button type="button" id="opsAddPlanSource">＋ 加入計畫</button>
           </div>
@@ -1009,7 +1010,7 @@
 </div>
 <script src="./js/16-button-feedback.js"></script>
 <script id="v567-attack-timer-script" src="./js/17-attack-timer.js?v=610-shared-target-attack-parser"></script>
-<script id="v614-alliance-operations-script" src="./js/29-alliance-operations.js?v=614-preserve-plan-on-report-refresh"></script>
+<script id="v615-alliance-operations-script" src="./js/29-alliance-operations.js?v=615-real-wave-fake-attack"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
