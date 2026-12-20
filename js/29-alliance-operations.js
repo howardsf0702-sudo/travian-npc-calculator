@@ -220,7 +220,7 @@ function openParticipantPlanSendPage(index){
  const popup=window.open(url,'_blank');
  if(!popup)status('The browser blocked the game send page. Allow pop-ups and press Send again.',true);
 }
-function renderPlan(plan,operation={}){
+function renderPlan(plan,operation={},fallbackSourceCoord=''){
  if(participantPlanCountdownInterval){clearInterval(participantPlanCountdownInterval);participantPlanCountdownInterval=null}
  participantPlanTasks=Array.isArray(plan?.tasks)?plan.tasks:[];
  participantPlanOperation=operation||{};
@@ -234,6 +234,7 @@ function renderPlan(plan,operation={}){
   const order=t.attackOrder?'#'+String(t.attackOrder).padStart(2,'0')+' · ':'';
   const target=t.targetName||t.taskLabel||'Attack Target';
   const targetCoord=coordOf(t.targetCoord);
+  const sourceCoord=t.sourceCoord||fallbackSourceCoord||'';
   const sendIso=participantPlanIso(t,'sendAt',timezone);
   const arrivalIso=participantPlanIso(t,'arrivalAt',timezone);
   const sendServer=sendIso?formatServerDateTime(sendIso,timezone):'Not scheduled';
@@ -246,7 +247,7 @@ function renderPlan(plan,operation={}){
   const sendEpoch=sendIso?Math.floor(Date.parse(sendIso)/1000):'';
   return '<article class="ops-plan-task" data-participant-plan-task="'+index+'">'+
    '<div class="ops-plan-task-heading"><b>'+esc(order+target)+' · '+esc(attackType)+' · '+esc(role)+'</b></div>'+
-   '<div class="ops-plan-task-meta"><span>Target: '+esc(targetCoord?targetCoord.x+'|'+targetCoord.y:t.targetCoord||'—')+'</span><span>Source Village: '+esc(t.sourceCoord||'—')+'</span></div>'+
+   '<div class="ops-plan-task-meta"><span>Target: '+esc(targetCoord?targetCoord.x+'|'+targetCoord.y:t.targetCoord||'—')+'</span><span>Source Village: '+esc(sourceCoord||'—')+'</span></div>'+
    '<div class="ops-plan-task-meta"><span>Slowest Unit: '+esc(slowest)+'</span>'+(t.estimated?'<span>Travel: '+esc(t.travelLabel||'')+'</span>':'')+'</div>'+
    '<div class="ops-plan-times">'+
     '<div class="ops-plan-time-cell"><small>Send Date (Server)</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong><small>Taiwan: '+esc(sendTaiwan)+'</small></div>'+
@@ -273,8 +274,9 @@ $('opsParticipantMeta').textContent=(member.display_name||'Participant')+' · '+
 const profile=member.profile_payload||{},army=member.army_payload||{},pv=Array.isArray(profile.villages)?profile.villages:[],av=Array.isArray(army.villages)?army.villages:[];
 const firstProfile=pv[0]||{},firstArmy=av.find(v=>v.coord&&v.coord===firstProfile.coord)||av[0]||{};
 showVillages([{...firstProfile,...firstArmy}]);
+const participantSourceCoord=pv[0]?.coord||av[0]?.coord||'';
 $('opsParticipantReportTime').textContent=member.report_updated_at?'Last submitted: '+new Date(member.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
-renderPlan(member.plan_payload,op);
+renderPlan(member.plan_payload,op,participantSourceCoord);
 $('opsParticipantLoading').hidden=true;$('opsParticipantContent').hidden=false;
 status('Your private page is ready. Other participants’ information is not visible here.');
 }catch(e){$('opsParticipantLoading').textContent='This private link is invalid, revoked, or the operation has ended. Please contact your commander.';status(e.message,true)}
