@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 636) fail(`Expected version.json version 633, found ${version.version}`);
+  if (version.version !== 637) fail(`Expected version.json version 637, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '636.0.0') fail(`Expected package.json version 636.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V636');
+  if (packageMeta && packageMeta.version !== '637.0.0') fail(`Expected package.json version 637.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V637');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="636"') || !html.includes('V636')) fail('index.html version markers are not consistently set to V636');
+  if (!html.includes('content="637"') || !html.includes('V637')) fail('index.html version markers are not consistently set to V637');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -403,9 +403,18 @@ function checkVersion() {
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=636-report-edit-approval') &&
+  const oasisPunchShellGuard =
+    attackOverridesCss.includes('Punch walnut surfaces with copper edges') &&
+    attackOverridesCss.includes('border:1px solid var(--punch-v531-line-strong) !important;') &&
+    attackOverridesCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-3b2a20),#261a13) !important;') &&
+    !attackOverridesCss.includes('background:linear-gradient(145deg,#0a1d2e 0%,#071523 58%,#0b2032 100%) !important;') &&
+    !attackOverridesCss.includes('border:1px solid rgba(63,151,191,.72) !important;');
+  if (oasisPunchShellGuard) pass('V637 Oasis shell uses Punch walnut/copper surfaces and removes the legacy Cybernetic blue frame');
+  else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
+
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix') &&
     html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
-    html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
+    html.includes('40-latest-feature-overrides.css?v=637-oasis-punch-shell-fix') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(:where(#allianceOpsPage)),') &&
@@ -497,10 +506,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=636-report-edit-approval') ||
+  if (!html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix') ||
       !html.includes('js/17-attack-timer.js?v=635-crisp-plan-and-participant-report-text')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=636-report-edit-approval')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -536,7 +545,7 @@ function checkVersion() {
   else fail('V636 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
-  if (!html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit')) {
+  if (!html.includes('40-latest-feature-overrides.css?v=637-oasis-punch-shell-fix')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
@@ -563,7 +572,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
-    html.includes('60-punch-theme-system.css?v=636-report-edit-approval');
+    html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -619,13 +628,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V636</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V637</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V601 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V601 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V637 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V637 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -2019,7 +2028,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=636-report-edit-approval') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
