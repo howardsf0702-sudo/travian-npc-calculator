@@ -142,7 +142,7 @@ test('Private member portal shows one English village report form and submits tr
   await expect(village.locator('[data-village-card-title]')).toHaveCount(0);
   await expect(village.locator('.ops-village-card-head')).toHaveCount(0);
   await expect(village).toContainText('Attack Village Coordinates');
-  await expect(village).toContainText('Arena Level');
+  await expect(village).toContainText('Tournament Square Level');
   await expect(village).toContainText('Hero Boots');
   await expect(village).toContainText('Attack Troop Counts');
   await expect(village).toContainText('Siege Engine Counts');
