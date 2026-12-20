@@ -490,6 +490,8 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await expect(page.locator('#opsPlanningStatus')).toContainText('請重新試算後再發布');
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toBeVisible();
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toBeVisible();
   const assignmentCard = page.locator('#opsPlanAssignments [data-plan-assignment]').first();
   await expect(assignmentCard).toBeVisible();
   const scheduleWidth = await assignmentCard.locator('.ops-assignment-schedule-wrap').evaluate(el => el.scrollWidth);
