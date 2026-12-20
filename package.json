@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "635.0.0",
-  "description": "Travian Toolkit V635: clearer participant-plan typography and a simplified in-card Send action",
+  "version": "636.0.0",
+  "description": "Travian Toolkit V636: participant report first-submit lock and commander-approved one-time edits",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
