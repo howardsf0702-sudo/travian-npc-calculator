@@ -97,7 +97,7 @@ async function registerOriginalParticipantLink(id,name,button){
  try{
   await rpc('verify_travian_operation_participant_token',{p_participant_id:id,p_token:match[1].toLowerCase()});
   const stored=rememberPrivateLinks([{participant_id:id,display_name:label,token:match[1].toLowerCase(),url}],operationId);
-  await dashboard(operationId);
+  await dashboard(operationId,{preservePlanning:true});
   if(stored)status('已驗證並保存「'+label+'」當初的原始私人網址；網址本身沒有變更。');
   else status('網址驗證成功，但瀏覽器不允許保存。請複製並另行保存原始網址。',true);
  }catch(e){status(e.message||'網址驗證失敗。請確認貼上的網址確實屬於這位參與者。',true)}
@@ -541,14 +541,16 @@ $('opsPlanningStatus').textContent='已發布最新計畫。盟友打開或重�
 status('已更新 '+planningAssignments.length+' 個盟友來源村的個人作戰計畫；盟友重新整理專屬連結即可執行。');
 }catch(e){status(e.message,true)}finally{busy=false;$('opsPublishPlanning').disabled=!planningCalculated}
 }
-function renderDashboard(data){
+function renderDashboard(data,{preservePlanning=false}={}){
 dashboardSnapshot=data||{};
 planningCalculated=false;
-const migrated=normalisePlanningPayload(data.planning_payload);
-planningTargets=migrated.targets;
-planningAssignments=migrated.assignments;
-plannedArrivalAt=migrated.desiredArrivalAt;
-legacyPlanningImported=migrated.importedLegacy;
+if(!preservePlanning){
+ const migrated=normalisePlanningPayload(data.planning_payload);
+ planningTargets=migrated.targets;
+ planningAssignments=migrated.assignments;
+ plannedArrivalAt=migrated.desiredArrivalAt;
+ legacyPlanningImported=migrated.importedLegacy;
+}
 const op=data.operation||{},ps=Array.isArray(data.participants)?data.participants:[];
 const live=ps.filter(p=>!p.revoked),done=live.filter(p=>p.report_updated_at);
 const villageCount=live.reduce((n,p)=>n+reportVillages(p).length,0);
@@ -573,16 +575,29 @@ return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</sm
 }).join(''):'<tr><td colspan="4">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;
 $('opsPlannerPanel').hidden=false;
-$('opsPlanningStatus').textContent=planningTargets.length&&planningAssignments.length?'載入既有計畫；修改任何資料後，請重新試算並重新發布。':'先完成盟友回報與出兵村編排，再執行自動試算。';
+$('opsPlanningStatus').textContent=preservePlanning
+ ?'盟友回報已更新；目前編輯中的目標順序、抵達時間與來源村編排已保留。請重新試算後再發布。'
+ :planningTargets.length&&planningAssignments.length?'載入既有計畫；修改任何資料後，請重新試算並重新發布。':'先完成盟友回報與出兵村編排，再執行自動試算。';
 $('opsPublishPlanning').disabled=true;
 updateWorkflowCounts(data);
 restorePrivateLinks(ps);
 renderPlanner(data);
 }
-async function dashboard(id){
-operationId=id;status('正在讀取作戰總覽…');
-try{renderDashboard(obj(await rpc('get_travian_operation_dashboard',{p_operation_id:id})));status('作戰資料已更新。')}
-catch(e){status(e.message,true)}
+async function dashboard(id,{preservePlanning=false}={}){
+operationId=id;
+if(preservePlanning){
+ const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
+ const arrivalInput=$('opsPlanArrival')?.value;
+ plannedArrivalAt=arrivalInput?localServerTimeToIso(arrivalInput,timezone):'';
+}
+status(preservePlanning?'正在更新盟友回報（保留目前作戰草稿）…':'正在讀取作戰總覽…');
+try{
+ const data=obj(await rpc('get_travian_operation_dashboard',{p_operation_id:id}));
+ renderDashboard(data,{preservePlanning});
+ status(preservePlanning
+  ?'盟友回報已更新；未發布的作戰計畫已保留。請重新試算後再發布。'
+  :'作戰資料已更新。');
+}catch(e){status(e.message,true)}
 }
 async function refreshOps(){
 try{
@@ -629,17 +644,17 @@ for(const name of addNames){
 }
 const linksStored=linkList(created);
 $('opsNewParticipantNames').value='';
-await dashboard(operationId);
+await dashboard(operationId,{preservePlanning:true});
 status(linksStored?'已新增 '+created.length+' 位盟友並產生專屬連結；請複製各自連結發送。':'已新增盟友，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
 }catch(e){
  if(created.length)linkList(created);
  status('已成功建立 '+created.length+' 位盟友；後續新增失敗：'+e.message,true);
- if(created.length)await dashboard(operationId);
+ if(created.length)await dashboard(operationId,{preservePlanning:true});
 }finally{busy=false;$('opsAddParticipants').disabled=false}
 }
 async function revoke(id){
 if(!confirm('撤銷此參與者的專屬網址？撤銷後無法再讀取或提交。'))return;
-try{await rpc('revoke_travian_operation_participant',{p_participant_id:id});forgetPrivateLink(id);await dashboard(operationId);status('已撤銷專屬網址。')}catch(e){status(e.message,true)}
+try{await rpc('revoke_travian_operation_participant',{p_participant_id:id});forgetPrivateLink(id);await dashboard(operationId,{preservePlanning:true});status('已撤銷專屬網址。')}catch(e){status(e.message,true)}
 }
 async function deleteOperation(id,name,button){
 if(busy)return;
@@ -682,7 +697,7 @@ $('opsAddParticipants')?.addEventListener('click',addParticipants);
 $('opsCalculatePlan')?.addEventListener('click',calculatePlanning);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
 $('opsRefreshOperations')?.addEventListener('click',refreshOps);
-$('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId)});
+$('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId,{preservePlanning:true})});
 $('opsDashboardPanel')?.addEventListener('click',e=>{
  const jump=e.target.closest('[data-ops-jump]');
  if(jump){const target=$(jump.dataset.opsJump);target?.scrollIntoView({behavior:'smooth',block:'start'});}
