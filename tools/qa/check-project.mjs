@@ -281,7 +281,8 @@ function checkVersion() {
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
     (operationsDeleteStyle.match(/!important/g)||[]).length === 3;
-  const operationsNoInventoryMath = operationsClient.includes('不會扣除或鎖定任何回報兵力') &&
+  const operationsNoInventoryMath = html.includes('系統不計算剩餘兵力、不扣除兵力') &&
+    html.includes('也不限制同一村莊參與多個波次') &&
     !operationsClient.includes('remainingTroop') && !operationsClient.includes('availableTroops');
   const oldRoomRemoved = !exists('js/29-alliance-raid-room.js') &&
     !exists('supabase/migrations/202612190001_travian_raid_rooms.sql') &&
