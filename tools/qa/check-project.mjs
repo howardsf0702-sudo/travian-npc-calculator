@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 629) fail(`Expected version.json version 629, found ${version.version}`);
+  if (version.version !== 630) fail(`Expected version.json version 630, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '629.0.0') fail(`Expected package.json version 629.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V629');
+  if (packageMeta && packageMeta.version !== '630.0.0') fail(`Expected package.json version 630.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V630');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="629"') || !html.includes('V629')) fail('index.html version markers are not consistently set to V629');
+  if (!html.includes('content="630"') || !html.includes('V630')) fail('index.html version markers are not consistently set to V630');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=629-automatic-ally-all-target-pairing') &&
+    html.includes('js/29-alliance-operations.js?v=630-private-plan-type-hierarchy') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -113,9 +113,9 @@ function checkVersion() {
     'location.hash',
     'function renderPlan',
     'function participantCountdownText',
-    'Time until send (Server)',
-    'Send Date (Server)',
-    'Arrival Date (Server)',
+    'TIME UNTIL SEND',
+    'SEND AT · SERVER TIME',
+    'ARRIVE AT · SERVER TIME',
     'function updateParticipantPlanCountdowns',
     'function openParticipantPlanSendPage',
     'data-plan-send-countdown',
@@ -231,10 +231,18 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes('Private operation plan shows dated send and arrival times, live countdown, source village and a normal-attack game send button') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("sendUrl.searchParams.get('y')).toBe('24')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(countdown).toHaveText('Send time reached')") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("toContainText('Time until send (Server)')") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("not.toContainText('Taiwan:')");
-  if (operationsSendEntry) pass('V625 alliance Send uses gid=16, tt=2, c=3 and eventType=3 with target coordinates and no troop quantities');
-  else fail('V625 alliance Send must use gid=16&tt=2 with c=3/eventType=3, target coordinates and no troop quantities');
+    read('tests/preview/alliance-operations.spec.mjs').includes("toContainText('TIME UNTIL SEND')") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("ops-plan-type-badge.is-fake") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("ops-plan-type-badge.is-real") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("visualSizes.time).toBeGreaterThanOrEqual(24)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("not.toContainText('Taiwan:')") &&
+    read('css/60-punch-theme-system.css').includes('.ops-plan-type-badge.is-fake') &&
+    read('css/60-punch-theme-system.css').includes('.ops-plan-type-badge.is-real') &&
+    read('css/60-punch-theme-system.css').includes('font-size:25px') &&
+    read('css/60-punch-theme-system.css').includes('min-height:60px') &&
+    read('index.html').includes('REAL WAVE = real attack; FAKE ATTACK = decoy');
+  if (operationsSendEntry) pass('V630 participant plan distinguishes REAL WAVE and FAKE ATTACK, with readable target/source/time hierarchy; normal-attack Send remains intact');
+  else fail('V630 participant plan must clearly distinguish real and fake attacks and preserve the normal-attack Send entry');
   if (operationsParticipantPortalShell && participantPortalRegression) pass('V607 participant private URLs open a focused reporting shell with the Toolkit hub, cloud sync, navigation and unrelated tools hidden');
   else fail('V607 participant URLs must hide the Toolkit hub, cloud sync and unrelated tools before the page is shown, with browser regression coverage');
   const participantSingleVillageEnglish =
@@ -290,6 +298,8 @@ function checkVersion() {
     html.includes('id="opsImportedPlanSummary"') &&
     html.includes('id="opsPublishExportedPlanWrap"') &&
     html.includes('id="opsPublishExportedPlan"') &&
+    html.includes('id="v630-alliance-operations-script"') &&
+    html.includes('id="v630-attack-timer-script"') &&
     html.includes('id="opsExportTaskMappingWrap"') &&
     html.includes('id="opsExportTaskMappingList"') &&
     html.includes('確認配對並發布到盟友個人頁') &&
@@ -314,8 +324,8 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(reportsAfterSync.find(p => p.id === 'ally-pending').tasks.map(t => t.taskId)).toEqual(['previous-task'])") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsPublishExportedPlan').click()") &&
     read('docs/ops/SUPABASE-ALLIANCE-OPERATIONS-SETUP.md').includes('每位完成有效回報的盟友都會自動收到整份共同目標清單');
-  if (operationsAttackPlanExport) pass('V629 assigns every exported target to each fully reported ally, uses each ally actual slowest unit and village data to recalculate send times, and confirms all personal plans in one action');
-  else fail('V629 must automatically give every exported target to each eligible ally, recalculate send times from their actual village reports, preserve existing reports, and publish all personal plans with one action');
+  if (operationsAttackPlanExport) pass('V630 assigns every exported target to each fully reported ally, uses each ally actual slowest unit and village data to recalculate send times, and confirms all personal plans in one action');
+  else fail('V630 must automatically give every exported target to each eligible ally, recalculate send times from their actual village reports, preserve existing reports, and publish all personal plans with one action');
   const operationsDeleteStyle = (read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '').split('/* V605 —')[0] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
@@ -329,9 +339,9 @@ function checkVersion() {
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
   if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && operationsAttackPlanExport && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
-    pass('V629 manual task matching, source-aware send-time recalculation, server-label de-duplication and tactile layout are guarded');
+    pass('V630 manual task matching, source-aware send-time recalculation, server-label de-duplication and tactile layout are guarded');
   } else {
-    fail('V629 requires manual task-to-village mapping, source-aware timing, unique server-speed labels and responsive Punch controls');
+    fail('V630 requires manual task-to-village mapping, source-aware timing, unique server-speed labels and responsive Punch controls');
   }
 
   const warmCanvasCss = read('css/60-punch-theme-system.css');
@@ -435,7 +445,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('60-punch-theme-system.css?v=629-automatic-ally-all-target-pairing') ||
-      !html.includes('js/17-attack-timer.js?v=629-automatic-ally-all-target-pairing')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=630-private-plan-type-hierarchy')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
       !html.includes('60-punch-theme-system.css?v=629-automatic-ally-all-target-pairing')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -447,7 +457,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=629-automatic-ally-all-target-pairing')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=630-private-plan-type-hierarchy')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
@@ -469,8 +479,8 @@ function checkVersion() {
     (attackTimer.match(/clearManualTargetPaste\(\);/g)||[]).length >= 2;
   const attackDeleteStyle = read('css/60-punch-theme-system.css').includes('#atkResult .attack-delete-row-btn') &&
     !cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V567 — compact row-level removal control')).includes('!important');
-  if (personalAttackSendEntry) pass('V629 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
-  else fail('V629 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
+  if (personalAttackSendEntry) pass('V630 personal attack planner explicitly selects normal attack with c=3/eventType=3 while retaining calculated troops and target coordinates');
+  else fail('V630 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
   if (!html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit')) {
@@ -556,7 +566,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V629</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V630</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&

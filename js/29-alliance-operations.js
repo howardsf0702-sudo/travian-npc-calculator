@@ -1,4 +1,4 @@
-/* V629 — one-click all-target publishing for every fully reported ally. */
+/* V630 — private ally plan: unmistakable real/fake wave labels and readable send-order hierarchy. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -166,7 +166,7 @@ function showVillages(rows){
 const host=$('opsVillageCards');
 host.innerHTML=villageCard((rows||[])[0]||{});
 }
-const EN_ROLE_LABELS={'破牆':'Wall Breaker','主攻':'Main Attack','後續攻擊':'Follow-up Attack','清兵':'Clear Defenders','攻城':'Siege','支援':'Support'};
+const EN_ROLE_LABELS={'破牆':'Wall Breaker','主攻':'Main Attack','後續攻擊':'Follow-up Attack','清兵':'Clear Defenders','攻城':'Siege','支援':'Support','假攻':'Fake Attack'};
 function participantPlanIso(task,key,timezone){
  const iso=task?.[key+'Iso'];
  if(iso&&Number.isFinite(Date.parse(iso)))return new Date(iso).toISOString();
@@ -233,14 +233,18 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
  const timezone=operation?.server_timezone||'UTC';
  const tasks=participantPlanTasks;
  $('opsParticipantPlan').innerHTML=tasks.length?'<div class="ops-plan-list">'+tasks.map((t,index)=>{
+  const isFake=t.attackType==='假攻';
+  const attackType=isFake?'FAKE ATTACK':'REAL WAVE';
+  const typeNote=isFake?'DECOY / MISDIRECTION · NOT THE MAIN FORCE':'REAL ATTACK · NOT A DECOY';
   const role=EN_ROLE_LABELS[t.role]||EN_ROLE_LABELS[t.taskType]||t.role||t.taskType||'Unassigned';
-  const attackType=t.attackType==='假攻'?'Fake Attack':'Real Wave';
+  const showRole=role!==(isFake?'Fake Attack':'Real Wave')&&role!=='Unassigned';
   const unitKey=Object.keys(UNIT_SPEEDS).find(k=>UNIT_SPEEDS[k].label===t.slowestUnitLabel);
   const slowest=EN_UNIT_LABELS[unitKey]||t.slowestUnitLabel||'Not specified';
-  const order=t.attackOrder?'#'+String(t.attackOrder).padStart(2,'0')+' · ':'';
+  const order=t.attackOrder?'WAVE #'+String(t.attackOrder).padStart(2,'0'):'WAVE #'+String(index+1).padStart(2,'0');
   const target=t.targetName||t.taskLabel||'Attack Target';
   const targetCoord=coordOf(t.targetCoord);
-  const sourceCoord=t.sourceCoord||fallbackSourceCoord||'';
+  const targetLabel=targetCoord?targetCoord.x+'|'+targetCoord.y:t.targetCoord||'—';
+  const sourceCoord=t.sourceCoord||fallbackSourceCoord||'—';
   const sendIso=participantPlanIso(t,'sendAt',timezone);
   const arrivalIso=participantPlanIso(t,'arrivalAt',timezone);
   const sendServer=sendIso?formatServerDateTime(sendIso,timezone):'Not scheduled';
@@ -249,57 +253,30 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
   const arrivalParts=arrivalServer.split(' ');
   const offset=Number(t.arrivalOffsetSeconds)||0;
   const sendEpoch=sendIso?Math.floor(Date.parse(sendIso)/1000):'';
-  return '<article class="ops-plan-task" data-participant-plan-task="'+index+'">'+
-   '<div class="ops-plan-task-heading"><b>'+esc(order+target)+' · '+esc(attackType)+' · '+esc(role)+'</b></div>'+
-   '<div class="ops-plan-task-meta"><span>Target: '+esc(targetCoord?targetCoord.x+'|'+targetCoord.y:t.targetCoord||'—')+'</span><span>Source Village: '+esc(sourceCoord||'—')+'</span></div>'+
-   '<div class="ops-plan-task-meta"><span>Slowest Unit: '+esc(slowest)+'</span>'+(t.estimated?'<span>Travel: '+esc(t.travelLabel||'')+'</span>':'')+'</div>'+
-   '<div class="ops-plan-times">'+
-    '<div class="ops-plan-time-cell"><small>Send Date (Server)</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
-    '<div class="ops-plan-time-cell"><small>Arrival Date (Server)</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':'')+'</div>'+
+  return '<article class="ops-plan-task '+(isFake?'is-fake-attack':'is-real-wave')+'" data-participant-plan-task="'+index+'">'+
+   '<div class="ops-plan-card-topline">'+
+    '<span class="ops-plan-wave-number">'+esc(order)+'</span>'+
+    '<span class="ops-plan-type-badge '+(isFake?'is-fake':'is-real')+'"><b>'+(isFake?'⚠ FAKE ATTACK':'⚔ REAL WAVE')+'</b><small>'+typeNote+'</small></span>'+
+    (showRole?'<span class="ops-plan-role-badge">ROLE · '+esc(role)+'</span>':'')+
    '</div>'+
-   '<div class="ops-plan-countdown-row"><span>Time until send (Server)</span><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
-   (t.notes?'<small class="ops-plan-task-notes">'+esc(t.notes)+'</small>':'')+
-   '<div class="ops-plan-send-actions"><button type="button" class="ops-plan-send-btn" data-participant-plan-send="'+index+'" '+(!targetCoord?'disabled':'')+'>🚀 Send</button><small>Target coordinates are prefilled. Confirm the source village and troop quantities in the game before sending.</small></div>'+
+   '<div class="ops-plan-target-block"><small>TARGET VILLAGE</small><strong>'+esc(target)+'</strong><b class="ops-plan-target-coordinate">'+esc(targetLabel)+'</b></div>'+
+   '<div class="ops-plan-route-block">'+
+    '<div class="ops-plan-source-block"><small>YOUR SOURCE VILLAGE</small><b>'+esc(sourceCoord)+'</b></div>'+
+    '<div class="ops-plan-unit-block"><small>SLOWEST UNIT IN YOUR REPORTED ARMY</small><b>'+esc(slowest)+'</b>'+(t.estimated?'<span>Travel · '+esc(t.travelLabel||'')+'</span>':'')+'</div>'+
+   '</div>'+
+   '<div class="ops-plan-times">'+
+    '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
+    '<div class="ops-plan-time-cell is-arrival"><small>🏁 ARRIVE AT · SERVER TIME</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':'')+'</div>'+
+   '</div>'+
+   '<div class="ops-plan-countdown-row"><div><small>TIME UNTIL SEND</small><span>SERVER CLOCK</span></div><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
+   (t.notes?'<div class="ops-plan-task-notes">'+esc(t.notes)+'</div>':'')+
+   '<div class="ops-plan-send-actions"><button type="button" class="ops-plan-send-btn" data-participant-plan-send="'+index+'" '+(!targetCoord?'disabled':'')+'>🚀 OPEN TRAVIAN SEND FORM</button><small>Opens the normal-attack form with the target coordinates prefilled. Verify the source village and troop quantities before confirming in Travian.</small></div>'+
   '</article>';
  }).join('')+'</div>':'<div class="ops-empty">The commander has not published your personal operation plan yet.</div>';
  if(tasks.length){
   participantPlanCountdownInterval=setInterval(updateParticipantPlanCountdowns,1000);
   updateParticipantPlanCountdowns();
  }
-}
-
-async function loadPortal(t){
-mode('participant');$('opsParticipantLoading').hidden=false;$('opsParticipantContent').hidden=true;
-status('Loading your private operation portal…');
-try{
-const p=obj(await rpc('get_travian_operation_participant',{p_token:t})),member=p.participant||{},op=p.operation||{};
-$('opsParticipantTitle').textContent=String(op.operation_name||'Alliance Operation').replaceAll('聯盟作戰','Alliance Operation').replaceAll('聯盟戰役','Alliance Campaign');
-$('opsParticipantMeta').textContent=(member.display_name||'Participant')+' · '+operationServerLabel(op)+' · '+(op.server_timezone||'UTC');
-const profile=member.profile_payload||{},army=member.army_payload||{},pv=Array.isArray(profile.villages)?profile.villages:[],av=Array.isArray(army.villages)?army.villages:[];
-const firstProfile=pv[0]||{},firstArmy=av.find(v=>v.coord&&v.coord===firstProfile.coord)||av[0]||{};
-showVillages([{...firstProfile,...firstArmy}]);
-const participantSourceCoord=pv[0]?.coord||av[0]?.coord||'';
-$('opsParticipantReportTime').textContent=member.report_updated_at?'Last submitted: '+new Date(member.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
-renderPlan(member.plan_payload,op,participantSourceCoord);
-$('opsParticipantLoading').hidden=true;$('opsParticipantContent').hidden=false;
-status('Your private page is ready. Other participants’ information is not visible here.');
-}catch(e){$('opsParticipantLoading').textContent='This private link is invalid, revoked, or the operation has ended. Please contact your commander.';status(e.message,true)}
-}
-async function submitReport(){
-if(busy)return;
-const rows=readVillages();
-if(!rows.length){status('Please enter your village information.',true);return}
-if(!coordOf(rows[0].coord)){status('Enter valid village coordinates, for example -20|35.',true);return}
-if(rows[0].artifactBoots==='unspecified'){status('Please select your Hero Boots option.',true);return}
-busy=true;$('opsSubmitReport').disabled=true;
-try{
-const v=rows[0];
-const profile={villages:[{coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}]};
-const army={villages:[{coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults}],submittedAt:new Date().toISOString()};
-await rpc('submit_travian_operation_participant_report',{p_token:token(),p_profile:profile,p_army:army});
-$('opsParticipantReportTime').textContent='Last submitted: '+new Date().toLocaleString('en-US');
-status('Your village and troop report has been submitted successfully.');
-}catch(e){status(e.message,true)}finally{busy=false;$('opsSubmitReport').disabled=false}
 }
 function reportVillages(p){
 const profileRows=Array.isArray(p.profile_payload?.villages)?p.profile_payload.villages:[];

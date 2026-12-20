@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "629.0.0",
-  "description": "Travian Toolkit V629: each reported ally receives all targets with launch times calculated from their own village and army report",
+  "version": "630.0.0",
+  "description": "Travian Toolkit V630: redesigned private ally attack orders with unmistakable real/fake wave badges, larger timing hierarchy and prominent Travian send action",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

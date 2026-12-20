@@ -6632,3 +6632,337 @@ html body #allianceOpsPage .ops-export-task-map-mode small {
     text-align:left;
   }
 }
+
+/* V630 — private ally operation plan: unmistakable wave type, larger target and time hierarchy. */
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan {
+  width:100%;
+  min-width:0;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-list {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+  width:100%;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task {
+  display:grid;
+  gap:14px;
+  min-width:0;
+  padding:18px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-left:5px solid var(--tt-theme-page-accent-bright);
+  border-radius:15px;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel) 70%,var(--tt-theme-page-inset));
+  box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,230,205,.045);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack {
+  border-left-color:var(--tt-theme-warning);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave {
+  border-left-color:var(--tt-theme-success);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-card-topline {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+  min-width:0;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-wave-number {
+  color:var(--tt-theme-page-muted);
+  font-size:12px;
+  font-weight:950;
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge {
+  display:inline-flex;
+  flex:1 1 230px;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  min-width:0;
+  padding:10px 13px;
+  border:1px solid currentColor;
+  border-radius:10px;
+  line-height:1.25;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge b {
+  font-size:18px;
+  font-weight:1000;
+  letter-spacing:.045em;
+  line-height:1.25;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge small {
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.065em;
+  line-height:1.4;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge.is-fake {
+  color:var(--tt-theme-warning);
+  background:color-mix(in srgb,var(--tt-theme-warning) 13%,var(--tt-theme-page-inset));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 0 16px color-mix(in srgb,var(--tt-theme-warning) 9%,transparent);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge.is-real {
+  color:var(--tt-theme-success);
+  background:color-mix(in srgb,var(--tt-theme-success) 13%,var(--tt-theme-page-inset));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 0 16px color-mix(in srgb,var(--tt-theme-success) 8%,transparent);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-role-badge {
+  display:inline-flex;
+  align-items:center;
+  min-height:34px;
+  padding:6px 10px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:8px;
+  color:var(--tt-theme-page-text);
+  background:var(--tt-theme-page-inset);
+  font-size:11px;
+  font-weight:850;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-block {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:4px 12px;
+  min-width:0;
+  padding:13px 15px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:11px;
+  background:linear-gradient(100deg,var(--tt-theme-page-inset),var(--tt-theme-page-panel));
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-block > small {
+  grid-column:1/-1;
+  color:var(--tt-theme-page-muted);
+  font-size:11px;
+  font-weight:950;
+  letter-spacing:.1em;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-block > strong {
+  min-width:0;
+  color:var(--tt-theme-page-text);
+  font-size:23px;
+  font-weight:950;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-coordinate {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:5px 11px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:8px;
+  color:var(--tt-theme-page-accent-bright);
+  background:var(--tt-theme-page-panel-raised);
+  font-size:17px;
+  font-weight:1000;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-route-block {
+  display:grid;
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+  gap:10px;
+  min-width:0;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-source-block,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block {
+  display:grid;
+  align-content:center;
+  gap:4px;
+  min-width:0;
+  padding:11px 13px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:10px;
+  background:var(--tt-theme-page-panel);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-source-block small,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block small {
+  color:var(--tt-theme-page-muted);
+  font-size:10px;
+  font-weight:950;
+  letter-spacing:.055em;
+  line-height:1.4;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-source-block b {
+  color:var(--tt-theme-page-text);
+  font-size:20px;
+  font-weight:1000;
+  font-variant-numeric:tabular-nums;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block b {
+  color:var(--tt-theme-page-text);
+  font-size:15px;
+  font-weight:950;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block span {
+  color:var(--tt-theme-page-muted);
+  font-size:12px;
+  font-weight:750;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-times {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  min-width:0;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell {
+  display:grid;
+  align-content:center;
+  gap:5px;
+  min-width:0;
+  min-height:102px;
+  padding:13px 14px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:11px;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
+  font-variant-numeric:tabular-nums;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell.is-send {
+  border-top:3px solid var(--tt-theme-page-accent-bright);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell.is-arrival {
+  border-top:3px solid var(--tt-theme-success);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell small {
+  color:var(--tt-theme-page-muted);
+  font-size:11px;
+  font-weight:950;
+  letter-spacing:.035em;
+  line-height:1.4;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell b {
+  color:var(--tt-theme-page-text);
+  font-size:14px;
+  font-weight:900;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell strong {
+  color:var(--tt-theme-page-text);
+  font-size:25px;
+  font-weight:1000;
+  letter-spacing:.025em;
+  line-height:1.15;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  padding:12px 15px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:11px;
+  background:linear-gradient(100deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-inset));
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row > div {
+  display:grid;
+  gap:3px;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row small {
+  color:var(--tt-theme-page-muted);
+  font-size:12px;
+  font-weight:1000;
+  letter-spacing:.08em;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row span {
+  color:var(--tt-theme-page-muted);
+  font-size:10px;
+  font-weight:850;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row strong {
+  color:var(--tt-theme-success);
+  font-size:27px;
+  font-weight:1000;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row strong.is-imminent {
+  color:var(--tt-theme-warning);
+  text-shadow:0 0 12px color-mix(in srgb,var(--tt-theme-warning) 24%,transparent);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row strong.is-reached {
+  color:var(--tt-theme-danger);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task-notes {
+  padding:10px 12px;
+  border:1px solid var(--tt-theme-warning);
+  border-radius:9px;
+  color:var(--tt-theme-page-text);
+  background:color-mix(in srgb,var(--tt-theme-warning) 10%,var(--tt-theme-page-inset));
+  font-size:13px;
+  line-height:1.55;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-actions {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-btn {
+  width:100%;
+  min-height:58px;
+  border-radius:11px;
+  font-size:16px;
+  font-weight:1000;
+  letter-spacing:.035em;
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.2),0 5px 0 var(--tt-theme-crimson-deep),0 9px 18px rgba(0,0,0,.24);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-btn:active {
+  transform:translateY(3px);
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.42),0 1px 0 var(--tt-theme-crimson-deep);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-actions small {
+  color:var(--tt-theme-page-muted);
+  font-size:12px;
+  line-height:1.55;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-personal-plan-guidance {
+  margin:-4px 0 12px;
+  color:var(--tt-theme-page-muted);
+  font-size:13px;
+  line-height:1.55;
+}
+@media(max-width:700px) {
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task {
+    gap:11px;
+    padding:13px;
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge {
+    flex-basis:100%;
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge b {
+    font-size:17px;
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-block {
+    grid-template-columns:minmax(0,1fr) auto;
+    padding:11px;
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-block > strong {
+    font-size:20px;
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-coordinate {
+    font-size:15px;
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-route-block,
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-times {
+    grid-template-columns:minmax(0,1fr);
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell {
+    min-height:92px;
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell strong {
+    font-size:26px;
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row strong {
+    font-size:clamp(21px,6vw,27px);
+  }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-btn {
+    min-height:60px;
+    font-size:15px;
+  }
+}

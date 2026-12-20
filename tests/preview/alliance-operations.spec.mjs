@@ -280,6 +280,21 @@ test('Private operation plan shows dated send and arrival times, live countdown,
                   arrivalAtIso: '2026-12-21T01:19:59.000Z',
                   arrivalOffsetSeconds: -1,
                   estimated: true
+                },{
+                  attackOrder: 2,
+                  targetName: 'Second Target',
+                  targetCoord: '12|34',
+                  sourceCoord: '-59|83',
+                  attackType: '真波',
+                  role: '主攻',
+                  slowestUnitKey: 'catapults',
+                  slowestUnitLabel: '投石車',
+                  travelLabel: '05:50:00',
+                  sendAt: '2026-12-21 09:01:00',
+                  arrivalAt: '2026-12-21 09:20:00',
+                  sendAtIso: '2026-12-21T01:01:00.000Z',
+                  arrivalAtIso: '2026-12-21T01:20:00.000Z',
+                  estimated: true
                 }]
               }
             }
@@ -305,22 +320,41 @@ test('Private operation plan shows dated send and arrival times, live countdown,
 
   const task = page.locator('#opsParticipantPlan [data-participant-plan-task="0"]');
   await expect(task).toContainText('Enemy Capital');
-  await expect(task).toContainText('Fake Attack');
-  await expect(task).toContainText('Source Village: -59|83');
-  await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('Send Date (Server)');
+  await expect(task.locator('.ops-plan-type-badge.is-fake')).toContainText('FAKE ATTACK');
+  await expect(task.locator('.ops-plan-type-badge.is-fake')).toContainText('DECOY / MISDIRECTION');
+  await expect(task).toContainText('TARGET VILLAGE');
+  await expect(task.locator('.ops-plan-target-coordinate')).toHaveText('11|24');
+  await expect(task).toContainText('YOUR SOURCE VILLAGE');
+  await expect(task.locator('.ops-plan-source-block')).toContainText('-59|83');
+  await expect(task.locator('.ops-plan-unit-block')).toContainText('Catapults');
+  await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('SEND AT · SERVER TIME');
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('2026-12-21');
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('09:00:00');
-  await expect(task.locator('.ops-plan-time-cell').nth(1)).toContainText('Arrival Date (Server)');
+  await expect(task.locator('.ops-plan-time-cell').nth(1)).toContainText('ARRIVE AT · SERVER TIME');
   await expect(task.locator('.ops-plan-time-cell').nth(1)).toContainText('09:19:59');
+  const realTask = page.locator('#opsParticipantPlan [data-participant-plan-task="1"]');
+  await expect(realTask.locator('.ops-plan-type-badge.is-real')).toContainText('REAL WAVE');
+  await expect(realTask.locator('.ops-plan-type-badge.is-real')).toContainText('REAL ATTACK · NOT A DECOY');
   await expect(task).not.toContainText('Taiwan:');
   const countdown = task.locator('[data-plan-send-countdown]');
-  await expect(task.locator('.ops-plan-countdown-row')).toContainText('Time until send (Server)');
+  await expect(task.locator('.ops-plan-countdown-row')).toContainText('TIME UNTIL SEND');
+  await expect(task.locator('.ops-plan-countdown-row')).toContainText('SERVER CLOCK');
   await expect(countdown).toHaveText('00:02:00');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const sendButton = task.locator('[data-participant-plan-send="0"]');
   await expect(sendButton).toBeVisible();
-  await expect(sendButton).toHaveText('🚀 Send');
+  await expect(sendButton).toHaveText('🚀 OPEN TRAVIAN SEND FORM');
+  const visualSizes = await task.evaluate(card => ({
+    type: parseFloat(getComputedStyle(card.querySelector('.ops-plan-type-badge b')).fontSize),
+    target: parseFloat(getComputedStyle(card.querySelector('.ops-plan-target-block > strong')).fontSize),
+    time: parseFloat(getComputedStyle(card.querySelector('.ops-plan-time-cell.is-send strong')).fontSize),
+    buttonHeight: card.querySelector('.ops-plan-send-btn').getBoundingClientRect().height
+  }));
+  expect(visualSizes.type).toBeGreaterThanOrEqual(16);
+  expect(visualSizes.target).toBeGreaterThanOrEqual(20);
+  expect(visualSizes.time).toBeGreaterThanOrEqual(24);
+  expect(visualSizes.buttonHeight).toBeGreaterThanOrEqual(58);
   await sendButton.click();
 
   const openedUrl = await page.evaluate(() => window.__openedSendUrl);
