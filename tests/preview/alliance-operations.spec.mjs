@@ -406,7 +406,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       viewportHeight: window.innerHeight
     };
   });
-  console.log('V634 five-plan desktop density', JSON.stringify(fivePlanLayout));
+  console.log('V635 five-plan desktop density', JSON.stringify(fivePlanLayout));
   expect(fivePlanLayout.count).toBe(5);
   expect(fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(160);
   expect(fivePlanLayout.fifthCardBottom).toBeLessThanOrEqual(fivePlanLayout.viewportHeight);
@@ -461,7 +461,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       return matches;
     })()
   }));
-  console.log('V634 wave token diagnostics', JSON.stringify(waveTokenDiagnostics));
+  console.log('V635 wave token diagnostics', JSON.stringify(waveTokenDiagnostics));
   expect(waveFrameStyles.real.borderTopWidth).toBe('4px');
   expect(waveFrameStyles.fake.borderTopWidth).toBe('1px');
   expect(waveFrameStyles.real.borderTopColor).not.toBe(waveFrameStyles.fake.borderTopColor);
@@ -484,7 +484,18 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       time: parseFloat(getComputedStyle(card.querySelector('.ops-plan-time-cell.is-send strong')).fontSize),
       buttonHeight: buttonRect.height,
       buttonInsideCard: buttonRect.left>=cardRect.left&&buttonRect.right<=cardRect.right&&buttonRect.top>=cardRect.top&&buttonRect.bottom<=cardRect.bottom,
-      actionFrame: actionStyle.borderTopWidth==='1px'
+      actionFrame: actionStyle.borderTopWidth==='1px',
+      fontSynthesis: getComputedStyle(card).fontSynthesis,
+      smallestMetaFont: Math.min(...[...card.querySelectorAll('.ops-plan-wave-number,.ops-plan-type-badge small,.ops-plan-target-block > small,.ops-plan-source-block small,.ops-plan-unit-block small,.ops-plan-time-cell small,.ops-plan-countdown-row small')].map(node=>parseFloat(getComputedStyle(node).fontSize))),
+      helperTextCount: action.querySelectorAll('small').length,
+      cardRenderTransforms: (() => {
+        const found=[];
+        for(let node=card;node&&node!==document.documentElement;node=node.parentElement){
+          const style=getComputedStyle(node);
+          if(style.transform!=='none'||(style.zoom&&style.zoom!=='1')||(style.scale&&style.scale!=='none'))found.push({tag:node.tagName,id:node.id,transform:style.transform,zoom:style.zoom,scale:style.scale});
+        }
+        return found;
+      })()
     };
   });
   expect(desktopVisualSizes.type).toBeGreaterThanOrEqual(14);
@@ -493,6 +504,10 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(desktopVisualSizes.buttonHeight).toBeGreaterThanOrEqual(36);
   expect(desktopVisualSizes.buttonInsideCard).toBe(true);
   expect(desktopVisualSizes.actionFrame).toBe(true);
+  expect(desktopVisualSizes.fontSynthesis).toBe('none');
+  expect(desktopVisualSizes.smallestMetaFont).toBeGreaterThanOrEqual(9);
+  expect(desktopVisualSizes.helperTextCount).toBe(0);
+  expect(desktopVisualSizes.cardRenderTransforms.length).toBe(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWaveFrames = await page.evaluate(() => {
