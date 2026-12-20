@@ -1809,8 +1809,9 @@ function checkEnemyPlayerProfileParser() {
       '防禦者 12 165367 點數','英雄等級 89 204674 經驗','村莊名字： 綠州 坐標'
     ];
     for(let i=0;i<20;i++){
-      duplicateNameProfile.push(String(i+2).padStart(2,'0')+'. '+(i===0?'⭐hello_welcOme':'hello_welcOme'));
-      if(i===0)duplicateNameProfile.push('(主村)');
+      const isCapital=i===0||i===5;
+      duplicateNameProfile.push(String(i+2).padStart(2,'0')+'. '+(isCapital?'⭐hello_welcOme':'hello_welcOme'));
+      if(isCapital)duplicateNameProfile.push('(主村)');
       duplicateNameProfile.push(String(991-i)+' ('+(i-10)+'|123)');
     }
     for(let i=0;i<3;i++){
@@ -1823,7 +1824,7 @@ function checkEnemyPlayerProfileParser() {
     const migrateVillageKeys=context.__ttNormalizeEnemyVillageKeys;
     const duplicateKeys=duplicateRows.map(row=>makeVillageKey(row.player,row.village,row.coords,row.playerId,row.villageId));
     const repeatedHello=duplicateRows.filter(row=>row.village==='hello_welcOme');
-    if(duplicateRows.length!==23||repeatedHello.length!==19||
+    if(duplicateRows.length!==23||repeatedHello.length!==18||
        new Set(duplicateKeys).size!==23){
       fail('Player-profile import must keep all 23 villages when 19 villages share the same name; coordinates must keep their identities distinct');
     }else pass('V612 regression: all 23 player villages import independently even when 19 share the same village name');
