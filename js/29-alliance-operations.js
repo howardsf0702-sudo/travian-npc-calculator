@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
 if(!page)return;
 const client=window.__travianSupabaseClient||null;
-let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],planningAttackType='真波',plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
+let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -296,13 +296,18 @@ if(Number(p.schemaVersion)>=2){
   storedAssignments.find(a=>ATTACK_TYPE_OPTIONS.includes(a.attackType))?.attackType||
   (storedAssignments.some(a=>a.role==='假攻')?'假攻':'真波');
  return {
-  targets:Array.isArray(p.targets)?p.targets.map((t,i)=>({...t,id:t.id||uid(),coord:typeof t.coord==='string'?coordOf(t.coord):t.coord,order:i+1})).filter(t=>t.coord&&Number.isFinite(Number(t.coord.x))&&Number.isFinite(Number(t.coord.y))):[],
+  targets:Array.isArray(p.targets)?p.targets.map((t,i)=>{
+   const coord=typeof t.coord==='string'?coordOf(t.coord):t.coord;
+   const isTrue=typeof t.isTrue==='boolean'?t.isTrue:
+    ATTACK_TYPE_OPTIONS.includes(t.attackType)?t.attackType==='真波':inferredType==='真波';
+   const {attackType:_legacyTargetType,...rest}=t;
+   return {...rest,id:t.id||uid(),coord,order:i+1,isTrue};
+  }).filter(t=>t.coord&&Number.isFinite(Number(t.coord.x))&&Number.isFinite(Number(t.coord.y))):[],
   assignments:storedAssignments.map(a=>{
    const {attackType:_oldPerSourceType,...rest}=a;
    const legacyFake=a.role==='假攻';
    return {...rest,role:legacyFake?'主攻':(a.role||'主攻')};
   }),
-  attackType:inferredType,
   desiredArrivalAt:p.desiredArrivalAt||'',
   importedLegacy:false
  };
@@ -316,7 +321,10 @@ oldTasks.forEach((t,index)=>{
  if(parsed){
   const key=parsed.x+'|'+parsed.y;
   if(!targetByCoord.has(key)){
-   const target={id:uid(),name:t.taskLabel||('目標 '+(targets.length+1)),player:'',population:'',coord:parsed,order:targets.length+1};
+   const targetType=ATTACK_TYPE_OPTIONS.includes(t.attackType)?t.attackType:
+    typeof t.isTrue==='boolean'?(t.isTrue?'真波':'假攻'):
+    (t.assignments||[]).some(a=>a.attackType==='假攻'||a.role==='假攻')?'假攻':legacyAttackType;
+   const target={id:uid(),name:t.taskLabel||('目標 '+(targets.length+1)),player:'',population:'',coord:parsed,order:targets.length+1,isTrue:targetType!=='假攻'};
    targetByCoord.set(key,target);targets.push(target);
   }
  }
@@ -332,7 +340,7 @@ oldTasks.forEach((t,index)=>{
   assignmentByKey.set(key,item);assignments.push(item);
  });
 });
-return {targets,assignments,attackType:legacyAttackType,desiredArrivalAt:oldTasks.find(t=>t.desiredArrivalAt)?.desiredArrivalAt||'',importedLegacy:oldTasks.length>0};
+return {targets,assignments,desiredArrivalAt:oldTasks.find(t=>t.desiredArrivalAt)?.desiredArrivalAt||'',importedLegacy:oldTasks.length>0};
 }
 function parseSharedTargets(raw){
  const parser=window.__ttParseAttackTargets;
@@ -340,13 +348,15 @@ function parseSharedTargets(raw){
  const parsed=parser(raw);
  return (parsed||[]).map(t=>{
   const coord=t.coord&&Number.isFinite(Number(t.coord.x))&&Number.isFinite(Number(t.coord.y))?{x:Number(t.coord.x),y:Number(t.coord.y)}:null;
-  return coord?{id:uid(),name:String(t.name||''),player:String(t.player||''),population:String(t.population||''),coord}:null;
+  return coord?{id:uid(),name:String(t.name||''),player:String(t.player||''),population:String(t.population||''),coord,isTrue:true}:null;
  }).filter(Boolean);
 }
 function targetHtml(target,index){
  const coord=target.coord.x+'|'+target.coord.y;
  const details=[target.player,target.population?('Pop '+target.population):''].filter(Boolean).join(' · ');
- return '<article class="ops-shared-target-row" data-shared-target="'+esc(target.id)+'"><span class="ops-target-order">'+String(index+1).padStart(2,'0')+'</span><div class="ops-shared-target-main"><b>'+esc(target.name||('Target '+(index+1)))+'</b>'+(details?'<small>'+esc(details)+'</small>':'')+'<small>('+esc(coord)+')</small></div><div class="ops-target-order-actions"><button type="button" class="secondary" data-move-target="up" data-target-id="'+esc(target.id)+'" '+(index===0?'disabled':'')+' aria-label="Move target up">↑</button><button type="button" class="secondary" data-move-target="down" data-target-id="'+esc(target.id)+'" '+(index===planningTargets.length-1?'disabled':'')+' aria-label="Move target down">↓</button><button type="button" class="secondary" data-remove-target="'+esc(target.id)+'" aria-label="Remove target">×</button></div></article>';
+ const isTrue=target.isTrue!==false;
+ const typeLabel=isTrue?'🔥 真波':'❄ 假攻';
+ return '<article class="ops-shared-target-row" data-shared-target="'+esc(target.id)+'"><span class="ops-target-order">'+String(index+1).padStart(2,'0')+'</span><button type="button" class="ops-target-type-btn '+(isTrue?'true':'false')+'" data-toggle-target-type data-target-id="'+esc(target.id)+'" aria-label="切換 '+esc(target.name||('目標 '+(index+1)))+' 真假波">'+typeLabel+'</button><div class="ops-shared-target-main"><b>'+esc(target.name||('Target '+(index+1)))+'</b>'+(details?'<small>'+esc(details)+'</small>':'')+'<small>('+esc(coord)+')</small></div><div class="ops-target-order-actions"><button type="button" class="secondary" data-move-target="up" data-target-id="'+esc(target.id)+'" '+(index===0?'disabled':'')+' aria-label="Move target up">↑</button><button type="button" class="secondary" data-move-target="down" data-target-id="'+esc(target.id)+'" '+(index===planningTargets.length-1?'disabled':'')+' aria-label="Move target down">↓</button><button type="button" class="secondary" data-remove-target="'+esc(target.id)+'" aria-label="Remove target">×</button></div></article>';
 }
 function renderTargets(){
 const host=$('opsSharedTargetsList');
@@ -432,7 +442,6 @@ if(!$('opsPlannerPanel'))return;
 $('opsPlannerPanel').hidden=false;
 if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='伺服器時區：'+(dashboardSnapshot?.operation?.server_timezone||'UTC');
 $('opsPlanArrival').value=plannedArrivalAt?isoToServerInput(plannedArrivalAt,dashboardSnapshot?.operation?.server_timezone||'UTC'):'';
-$('opsPlanAttackType').value=planningAttackType;
 $('opsPlanLegacyNotice').hidden=!legacyPlanningImported;
 renderTargets();
 renderSourcePicker();
@@ -471,7 +480,7 @@ planningTargets.forEach((target,index)=>{
  tasks.push({
   taskId:target.id,taskLabel:target.name||('Target '+(index+1)),taskType:'聯盟共同目標',
   attackOrder:index+1,targetName:target.name||'',targetPlayer:target.player||'',targetPopulation:target.population||'',
-  attackType:planningAttackType,
+  attackType:target.isTrue===false?'假攻':'真波',
   role:a.role,targetCoord:target.coord.x+'|'+target.coord.y,
   slowestUnitKey:a.slowestUnitKey,slowestUnitLabel:UNIT_SPEEDS[a.slowestUnitKey]?.label||a.slowestUnitKey,
   sendAt:calc.error?'待確認':calc.sendLabel,arrivalAt:calc.error?'待確認':calc.arrivalLabel,
@@ -537,12 +546,11 @@ busy=true;$('opsPublishPlanning').disabled=true;
 try{
 const payload={
  schemaVersion:2,
- attackType:planningAttackType,
  desiredArrivalAt:plannedArrivalAt,
  arrivalTimezone:dashboardSnapshot.operation?.server_timezone||'UTC',
  breachLeadSeconds:1,
  targetOrder:planningTargets.map((t,i)=>t.id),
- targets:planningTargets.map((t,i)=>({id:t.id,order:i+1,name:t.name,player:t.player,population:t.population,coord:t.coord})),
+ targets:planningTargets.map((t,i)=>({id:t.id,order:i+1,name:t.name,player:t.player,population:t.population,coord:t.coord,isTrue:t.isTrue!==false})),
  assignments:planningAssignments.map(a=>({...a,targets:planningTargets.map(t=>{
   const calc=scheduleForTarget(t,a);
   return {targetId:t.id,distanceFields:calc.distanceFields,travelSeconds:calc.travelSeconds,sendAt:calc.sendAt,arrivalAt:calc.arrivalAt,arrivalOffsetSeconds:calc.arrivalOffsetSeconds,estimated:true};
@@ -565,7 +573,6 @@ if(!preservePlanning){
  const migrated=normalisePlanningPayload(data.planning_payload);
  planningTargets=migrated.targets;
  planningAssignments=migrated.assignments;
- planningAttackType=ATTACK_TYPE_OPTIONS.includes(migrated.attackType)?migrated.attackType:'真波';
  plannedArrivalAt=migrated.desiredArrivalAt;
  legacyPlanningImported=migrated.importedLegacy;
 }
@@ -761,6 +768,17 @@ $('opsClearTargets')?.addEventListener('click',()=>{
  planningTargets=[];invalidatePlanningPreview();renderPlanner();status('共同目標清單已清空。');
 });
 $('opsSharedTargetsList')?.addEventListener('click',e=>{
+ const typeToggle=e.target.closest('[data-toggle-target-type]');
+ if(typeToggle){
+  const target=planningTargets.find(item=>item.id===typeToggle.dataset.targetId);
+  if(!target)return;
+  target.isTrue=target.isTrue===false;
+  invalidatePlanningPreview();
+  renderTargets();
+  renderAssignments();
+  status('「'+(target.name||'目標村莊')+'」已標記為'+(target.isTrue?'真波':'假攻')+'；此標記會套用到所有盟友來源村。');
+  return;
+ }
  const move=e.target.closest('[data-move-target]');
  if(move){
   const index=planningTargets.findIndex(t=>t.id===move.dataset.targetId);
@@ -771,11 +789,6 @@ $('opsSharedTargetsList')?.addEventListener('click',e=>{
  }
  const remove=e.target.closest('[data-remove-target]');
  if(remove){planningTargets=planningTargets.filter(t=>t.id!==remove.dataset.removeTarget);invalidatePlanningPreview();renderTargets();renderAssignments();}
-});
-$('opsPlanAttackType')?.addEventListener('change',()=>{
- planningAttackType=ATTACK_TYPE_OPTIONS.includes($('opsPlanAttackType').value)?$('opsPlanAttackType').value:'真波';
- invalidatePlanningPreview();
- status('整份作戰計畫的攻擊性質已設為「'+planningAttackType+'」，所有盟友來源村將套用相同設定。');
 });
 $('opsPlanArrival')?.addEventListener('change',()=>{
  const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
