@@ -197,9 +197,6 @@ test('imports a complete Travian player profile into the redesigned enemy monito
 
   await page.locator('#enemyPaste').fill(profile);
   await page.locator('#enemyParse').click();
-  const debugImportedRows = await page.evaluate(() => JSON.parse(localStorage.getItem('travianEnemyPopulationV99') || '[]')
-    .map(row => ({ village: row.village, coords: row.coords, key: row.key, playerId: row.playerId })));
-  console.log('V612 BETONS imported row identities:', JSON.stringify(debugImportedRows));
 
   await expect(page.locator('#enemyPaste')).toHaveValue('');
   await expect(page.locator('#enemyStatus')).toContainText('BETONS');
