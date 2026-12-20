@@ -295,6 +295,51 @@ test('Private operation plan shows dated send and arrival times, live countdown,
                   sendAtIso: '2026-12-21T01:01:00.000Z',
                   arrivalAtIso: '2026-12-21T01:20:00.000Z',
                   estimated: true
+                },{
+                  attackOrder: 3,
+                  targetName: 'Third Target',
+                  targetCoord: '14|28',
+                  sourceCoord: '-59|83',
+                  attackType: '假攻',
+                  role: '佯攻',
+                  slowestUnitKey: 'catapults',
+                  slowestUnitLabel: '投石車',
+                  travelLabel: '05:51:00',
+                  sendAt: '2026-12-21 09:02:00',
+                  arrivalAt: '2026-12-21 09:21:00',
+                  sendAtIso: '2026-12-21T01:02:00.000Z',
+                  arrivalAtIso: '2026-12-21T01:21:00.000Z',
+                  estimated: true
+                },{
+                  attackOrder: 4,
+                  targetName: 'Fourth Target',
+                  targetCoord: '15|29',
+                  sourceCoord: '-59|83',
+                  attackType: '真波',
+                  role: '主攻',
+                  slowestUnitKey: 'catapults',
+                  slowestUnitLabel: '投石車',
+                  travelLabel: '05:52:00',
+                  sendAt: '2026-12-21 09:03:00',
+                  arrivalAt: '2026-12-21 09:22:00',
+                  sendAtIso: '2026-12-21T01:03:00.000Z',
+                  arrivalAtIso: '2026-12-21T01:22:00.000Z',
+                  estimated: true
+                },{
+                  attackOrder: 5,
+                  targetName: 'Fifth Target',
+                  targetCoord: '16|30',
+                  sourceCoord: '-59|83',
+                  attackType: '假攻',
+                  role: '佯攻',
+                  slowestUnitKey: 'catapults',
+                  slowestUnitLabel: '投石車',
+                  travelLabel: '05:53:00',
+                  sendAt: '2026-12-21 09:04:00',
+                  arrivalAt: '2026-12-21 09:23:00',
+                  sendAtIso: '2026-12-21T01:04:00.000Z',
+                  arrivalAtIso: '2026-12-21T01:23:00.000Z',
+                  estimated: true
                 }]
               }
             }
@@ -340,6 +385,27 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await expect(task.locator('.ops-plan-countdown-row')).toContainText('TIME UNTIL SEND');
   await expect(task.locator('.ops-plan-countdown-row')).toContainText('SERVER CLOCK');
   await expect(countdown).toHaveText('00:02:00');
+
+  await page.setViewportSize({ width: 1365, height: 900 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const fivePlanLayout = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('#opsParticipantPlan .ops-plan-task')];
+    const rects = cards.map(card => {
+      const r = card.getBoundingClientRect();
+      return { top:r.top, bottom:r.bottom, height:r.height };
+    });
+    return {
+      count: cards.length,
+      visibleCount: rects.filter(r => r.top >= 0 && r.bottom <= window.innerHeight).length,
+      maxCardHeight: Math.max(0,...rects.map(r => r.height)),
+      fifthCardBottom: rects[4]?.bottom ?? null,
+      viewportHeight: window.innerHeight
+    };
+  });
+  console.log('V633 five-plan desktop density', JSON.stringify(fivePlanLayout));
+  expect(fivePlanLayout.count).toBe(5);
+  expect(fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(160);
+  expect(fivePlanLayout.visibleCount).toBe(5);
 
   const waveFrameStyles = await page.evaluate(() => {
     const readFrame = selector => {
@@ -390,7 +456,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       return matches;
     })()
   }));
-  console.log('V632 wave token diagnostics', JSON.stringify(waveTokenDiagnostics));
+  console.log('V633 wave token diagnostics', JSON.stringify(waveTokenDiagnostics));
   expect(waveFrameStyles.real.borderTopWidth).toBe('4px');
   expect(waveFrameStyles.fake.borderTopWidth).toBe('1px');
   expect(waveFrameStyles.real.borderTopColor).not.toBe(waveFrameStyles.fake.borderTopColor);
