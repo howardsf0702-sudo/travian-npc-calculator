@@ -5716,3 +5716,176 @@ html.alliance-participant-portal body #allianceOpsPage .ops-status {
   margin:0 auto;
 }
 
+/* V610 — shared alliance target order and automatic server-time schedules. */
+html body #allianceOpsPage .ops-planner { gap:14px; }
+html body #allianceOpsPage .ops-plan-section {
+  display:grid;
+  gap:10px;
+  padding:13px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:12px;
+  background:linear-gradient(150deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));
+}
+html body #allianceOpsPage .ops-plan-section-head,
+html body #allianceOpsPage .ops-shared-targets-head,
+html body #allianceOpsPage .ops-shared-assignments-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+html body #allianceOpsPage .ops-plan-section-head h4 {
+  margin:0;
+  color:var(--tt-theme-page-text);
+  font-size:13px;
+  font-weight:850;
+}
+html body #allianceOpsPage .ops-plan-section-head .ops-muted { margin-top:3px; }
+html body #allianceOpsPage #opsTargetPaste {
+  width:100%;
+  min-height:96px;
+  resize:vertical;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+html body #allianceOpsPage .ops-shared-targets-list,
+html body #allianceOpsPage .ops-plan-assignments {
+  display:grid;
+  gap:7px;
+}
+html body #allianceOpsPage .ops-shared-target-row {
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  padding:9px 10px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:9px;
+  background:var(--tt-theme-page-inset);
+}
+html body #allianceOpsPage .ops-target-order {
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border-radius:8px;
+  background:var(--tt-theme-page-panel-raised);
+  color:var(--tt-theme-page-accent-bright);
+  font-size:11px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+html body #allianceOpsPage .ops-shared-target-main {
+  display:grid;
+  min-width:0;
+  gap:2px;
+}
+html body #allianceOpsPage .ops-shared-target-main b {
+  color:var(--tt-theme-page-text);
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+html body #allianceOpsPage .ops-shared-target-main small {
+  color:var(--tt-theme-page-muted);
+  font-size:10px;
+  overflow-wrap:anywhere;
+}
+html body #allianceOpsPage .ops-target-order-actions {
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+html body #allianceOpsPage .ops-target-order-actions button {
+  width:auto;
+  min-width:30px;
+  min-height:30px;
+  padding:4px 7px;
+  font-size:11px;
+}
+html body #allianceOpsPage .ops-target-order-actions button:disabled { opacity:.35; cursor:not-allowed; }
+html body #allianceOpsPage #opsPlanArrival {
+  width:100%;
+  max-width:420px;
+  font-variant-numeric:tabular-nums;
+}
+html body #allianceOpsPage .ops-plan-rule-note {
+  padding:9px 11px;
+  border-left:3px solid var(--tt-theme-page-accent);
+  border-radius:7px;
+  background:var(--tt-theme-page-panel);
+  color:var(--tt-theme-page-muted);
+  font-size:11px;
+  line-height:1.55;
+}
+html body #allianceOpsPage .ops-plan-rule-note strong { color:var(--tt-theme-page-text); }
+html body #allianceOpsPage .ops-shared-add-assignment {
+  grid-template-columns:minmax(200px,2fr) minmax(120px,1fr) minmax(140px,1.2fr) auto;
+  align-items:end;
+  padding:0;
+  border:0;
+}
+html body #allianceOpsPage .ops-shared-assignments-head { padding-top:10px; border-top:1px solid var(--tt-theme-page-line); }
+html body #allianceOpsPage .ops-plan-assignment {
+  display:grid;
+  gap:9px;
+  min-width:0;
+  padding:11px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:10px;
+  background:var(--tt-theme-page-inset);
+}
+html body #allianceOpsPage .ops-plan-assignment-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+html body #allianceOpsPage .ops-plan-assignment-head > div { display:grid; gap:3px; min-width:0; }
+html body #allianceOpsPage .ops-plan-assignment-head b { color:var(--tt-theme-page-text); font-size:12px; overflow-wrap:anywhere; }
+html body #allianceOpsPage .ops-plan-assignment-head small { color:var(--tt-theme-page-muted); font-size:10px; }
+html body #allianceOpsPage .ops-plan-assignment-head button { width:auto; min-width:58px; flex:0 0 auto; padding:6px 10px; }
+html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+html body #allianceOpsPage .ops-assignment-schedule-wrap { width:100%; overflow-x:auto; }
+html body #allianceOpsPage .ops-assignment-schedule {
+  width:100%;
+  min-width:560px;
+  border-collapse:collapse;
+  font-size:10px;
+}
+html body #allianceOpsPage .ops-assignment-schedule th,
+html body #allianceOpsPage .ops-assignment-schedule td {
+  padding:7px 8px;
+  border-bottom:1px solid var(--tt-theme-page-line);
+  text-align:left;
+  vertical-align:top;
+}
+html body #allianceOpsPage .ops-assignment-schedule th {
+  color:var(--tt-theme-page-muted);
+  font-weight:800;
+  white-space:nowrap;
+}
+html body #allianceOpsPage .ops-assignment-schedule td { color:var(--tt-theme-page-text); font-variant-numeric:tabular-nums; }
+html body #allianceOpsPage .ops-assignment-schedule td:first-child { min-width:150px; }
+html body #allianceOpsPage .ops-assignment-schedule td small {
+  display:block;
+  margin-top:2px;
+  color:var(--tt-theme-page-muted);
+  font-size:9px;
+}
+html body #allianceOpsPage .ops-assignment-schedule .ops-breach-offset { color:var(--tt-theme-warning); font-weight:800; }
+html body #allianceOpsPage .ops-schedule-error { color:var(--tt-theme-danger); }
+html body #allianceOpsPage .ops-plan-legacy-notice {
+  padding:10px 12px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:9px;
+  background:var(--tt-theme-page-panel);
+  color:var(--tt-theme-page-muted);
+  font-size:11px;
+  line-height:1.55;
+}
+@media(max-width:700px) {
+  html body #allianceOpsPage .ops-shared-add-assignment { grid-template-columns:1fr 1fr; }
+  html body #allianceOpsPage .ops-shared-target-row { grid-template-columns:32px minmax(0,1fr); }
+  html body #allianceOpsPage .ops-target-order-actions { grid-column:2; justify-content:flex-end; }
+  html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls { grid-template-columns:1fr; }
+  html body #allianceOpsPage #opsPlanArrival { max-width:none; }
+}
