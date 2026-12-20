@@ -1,4 +1,4 @@
-/* V621 — shared target order, server-time scheduling and official id=39 normal-attack send entry. */
+/* V622 — shared target order, server-time scheduling and gid=16 send form with target coordinates. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -212,9 +212,8 @@ function openParticipantPlanSendPage(index){
  if(!target){status('The target coordinates are invalid. Please contact your commander.',true);return}
  const base=participantGameServerBase(participantPlanOperation);
  const params=new URLSearchParams();
- params.set('id','39');params.set('tt','2');
+ params.set('gid','16');params.set('tt','2');
  params.set('x',String(target.x));params.set('y',String(target.y));
- params.set('c','3');params.set('gid','16');params.set('eventType','3');
  const url=base+'/build.php?'+params.toString();
  try{localStorage.setItem('travianServerBase',base)}catch{}
  const popup=window.open(url,'_blank');

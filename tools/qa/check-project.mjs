@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 621) fail(`Expected version.json version 621, found ${version.version}`);
+  if (version.version !== 622) fail(`Expected version.json version 622, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '621.0.0') fail(`Expected package.json version 621.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V621');
+  if (packageMeta && packageMeta.version !== '622.0.0') fail(`Expected package.json version 622.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V622');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="621"') || !html.includes('V621')) fail('index.html version markers are not consistently set to V621');
+  if (!html.includes('content="622"') || !html.includes('V622')) fail('index.html version markers are not consistently set to V622');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=621-official-rallypoint-39-normal-attack') &&
+    html.includes('js/29-alliance-operations.js?v=622-gid16-target-coordinates') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -133,11 +133,12 @@ function checkVersion() {
   ].every(fragment => operationsClient.includes(fragment)) &&
     !operationsClient.includes('Taiwan:') &&
     !operationsClient.includes('Time until send (Taiwan)');
-  const operationsSendEntry = operationsClient.includes("params.set('id','39')") &&
+  const operationsSendEntry = operationsClient.includes("params.set('gid','16')") &&
     operationsClient.includes("params.set('tt','2')") &&
-    operationsClient.includes("params.set('eventType','3')") &&
-    operationsClient.includes("params.set('c','3')") &&
-    operationsClient.includes("params.set('gid','16')") &&
+    operationsClient.includes("params.set('x',String(target.x))") &&
+    operationsClient.includes("params.set('y',String(target.y))") &&
+    !operationsClient.includes("params.set('id','39')") &&
+    !operationsClient.includes("params.set('eventType'") &&
     !operationsClient.includes("params.set('troop[t1]'");
   const operationsCompactReport = !html.includes('id="opsArmyRaw"') &&
     !html.includes('data-village="name"') &&
@@ -227,8 +228,8 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(countdown).toHaveText('Send time reached')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("toContainText('Time until send (Server)')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("not.toContainText('Taiwan:')");
-  if (operationsSendEntry) pass('V621 alliance Send uses official rally-point id=39, tt=2 and explicit normal-attack flags without troop quantities');
-  else fail('V621 alliance Send must use build.php?id=39&tt=2 with explicit normal attack flags and no troop quantities');
+  if (operationsSendEntry) pass('V622 alliance Send uses gid=16 and tt=2 with target coordinates, no explicit troop quantities');
+  else fail('V622 alliance Send must use build.php?gid=16&tt=2 with target coordinates and no troop quantities');
   if (operationsParticipantPortalShell && participantPortalRegression) pass('V607 participant private URLs open a focused reporting shell with the Toolkit hub, cloud sync, navigation and unrelated tools hidden');
   else fail('V607 participant URLs must hide the Toolkit hub, cloud sync and unrelated tools before the page is shown, with browser regression coverage');
   const participantSingleVillageEnglish =
@@ -257,7 +258,7 @@ function checkVersion() {
   const sharedTargetPlanner =
     attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
     html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser') &&
-    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=621-official-rallypoint-39-normal-attack') &&
+    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=622-gid16-target-coordinates') &&
     operationsClient.includes('window.__ttParseAttackTargets') &&
     operationsClient.includes('function parseSharedTargets(raw)') &&
     operationsClient.includes('function normalisePlanningPayload(payload)') &&
@@ -602,7 +603,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V621</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V622</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
