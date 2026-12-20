@@ -461,8 +461,9 @@ return {participant_id:p.participant_id,plan_payload:{tasks}};
 async function savePlanning(){
 if(busy)return;
 if(!operationId||!dashboardSnapshot){status('請先開啟一場作戰。',true);return}
+plannedArrivalAt=localServerTimeToIso($('opsPlanArrival')?.value,dashboardSnapshot?.operation?.server_timezone||'UTC');
 if(!planningTargets.length){status('請先貼上並解析所有敵方村莊目標。',true);return}
-if(!plannedArrivalAt){status('請設定共同抵達時間（伺服器時間）。',true);return}
+if(!plannedArrivalAt){status('請設定有效的共同抵達時間（伺服器時間）。',true);return}
 if(!planningAssignments.length){status('請至少加入一個盟友來源村莊。',true);return}
 for(const target of planningTargets){const c=coordOf(target.coord.x+'|'+target.coord.y);if(!c){status('目標 '+target.name+' 的座標不正確。',true);return}}
 for(const a of planningAssignments){
@@ -578,7 +579,7 @@ if(operationId===id){
 operationId='';dashboardSnapshot=null;planningTargets=[];planningAssignments=[];plannedArrivalAt='';legacyPlanningImported=false;
 $('opsDashboardPanel').hidden=true;
 $('opsGeneratedLinks').innerHTML='';$('opsGeneratedLinksWrap').hidden=true;
-resetTaskForm();
+
 }
 await refreshOps();
 status('整場作戰「'+label+'」已永久刪除。');
