@@ -361,6 +361,15 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       fake: readFrame('#opsParticipantPlan [data-participant-plan-task="0"]')
     };
   });
+  const waveTokenDiagnostics = await page.evaluate(() => ({
+    realWaveBorderToken: getComputedStyle(document.documentElement).getPropertyValue('--tt-theme-real-wave-border').trim(),
+    realWaveAccentToken: getComputedStyle(document.documentElement).getPropertyValue('--tt-theme-real-wave-accent').trim(),
+    realWaveSurfaceToken: getComputedStyle(document.documentElement).getPropertyValue('--tt-theme-real-wave-surface').trim(),
+    tokenStylesheet: [...document.styleSheets].map(sheet => sheet.href || '').find(href => href.includes('50-theme-tokens.css')) || 'missing',
+    themeStylesheet: [...document.styleSheets].map(sheet => sheet.href || '').find(href => href.includes('60-punch-theme-system.css')) || 'missing',
+    realCardMatches: document.querySelector('#opsParticipantPlan [data-participant-plan-task="1"]').matches('.ops-plan-task.is-real-wave')
+  }));
+  console.log('V632 wave token diagnostics', JSON.stringify(waveTokenDiagnostics));
   expect(waveFrameStyles.real.borderTopWidth).toBe('4px');
   expect(waveFrameStyles.fake.borderTopWidth).toBe('1px');
   expect(waveFrameStyles.real.borderTopColor).not.toBe(waveFrameStyles.fake.borderTopColor);
