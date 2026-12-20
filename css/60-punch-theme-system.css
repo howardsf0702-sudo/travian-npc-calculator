@@ -6183,3 +6183,9 @@ html body #allianceOpsPage .ops-report-progress b {
   color:var(--tt-theme-page-accent-bright);
   font-variant-numeric:tabular-nums;
 }
+
+
+/* V615 — responsive attack-type, role and slowest-unit controls. */
+@media(max-width:850px) {
+  html body #allianceOpsPage .ops-shared-add-assignment { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
