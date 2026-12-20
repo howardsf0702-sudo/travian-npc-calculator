@@ -387,15 +387,22 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await expect(countdown).toHaveText('00:02:00');
 
   await page.setViewportSize({ width: 1365, height: 900 });
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => {
+    const heading = [...document.querySelectorAll('#opsParticipantContent .ops-dashboard-heading')]
+      .find(node => node.textContent.includes('Your Personal Operation Plan'));
+    heading?.scrollIntoView({ block:'start' });
+  });
   const fivePlanLayout = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#opsParticipantPlan .ops-plan-task')];
+    const heading = [...document.querySelectorAll('#opsParticipantContent .ops-dashboard-heading')]
+      .find(node => node.textContent.includes('Your Personal Operation Plan'));
     const rects = cards.map(card => {
       const r = card.getBoundingClientRect();
       return { top:r.top, bottom:r.bottom, height:r.height };
     });
     return {
       count: cards.length,
+      headingTop: heading?.getBoundingClientRect().top ?? null,
       visibleCount: rects.filter(r => r.top >= 0 && r.bottom <= window.innerHeight).length,
       maxCardHeight: Math.max(0,...rects.map(r => r.height)),
       fifthCardBottom: rects[4]?.bottom ?? null,
