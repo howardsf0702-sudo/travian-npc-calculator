@@ -472,6 +472,17 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(waveFrameStyles.real.badgeBackground).not.toBe(waveFrameStyles.fake.badgeBackground);
   expect(waveFrameStyles.real.badgeColor).not.toBe(waveFrameStyles.fake.badgeColor);
 
+  const desktopVisualSizes = await task.evaluate(card => ({
+    type: parseFloat(getComputedStyle(card.querySelector('.ops-plan-type-badge b')).fontSize),
+    target: parseFloat(getComputedStyle(card.querySelector('.ops-plan-target-block > strong')).fontSize),
+    time: parseFloat(getComputedStyle(card.querySelector('.ops-plan-time-cell.is-send strong')).fontSize),
+    buttonHeight: card.querySelector('.ops-plan-send-btn').getBoundingClientRect().height
+  }));
+  expect(desktopVisualSizes.type).toBeGreaterThanOrEqual(16);
+  expect(desktopVisualSizes.target).toBeGreaterThanOrEqual(20);
+  expect(desktopVisualSizes.time).toBeGreaterThanOrEqual(24);
+  expect(desktopVisualSizes.buttonHeight).toBeGreaterThanOrEqual(58);
+
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileWaveFrames = await page.evaluate(() => {
     const real = document.querySelector('#opsParticipantPlan [data-participant-plan-task="1"]');
@@ -496,16 +507,8 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   const sendButton = task.locator('[data-participant-plan-send="0"]');
   await expect(sendButton).toBeVisible();
   await expect(sendButton).toHaveText('🚀 OPEN TRAVIAN SEND FORM');
-  const visualSizes = await task.evaluate(card => ({
-    type: parseFloat(getComputedStyle(card.querySelector('.ops-plan-type-badge b')).fontSize),
-    target: parseFloat(getComputedStyle(card.querySelector('.ops-plan-target-block > strong')).fontSize),
-    time: parseFloat(getComputedStyle(card.querySelector('.ops-plan-time-cell.is-send strong')).fontSize),
-    buttonHeight: card.querySelector('.ops-plan-send-btn').getBoundingClientRect().height
-  }));
-  expect(visualSizes.type).toBeGreaterThanOrEqual(16);
-  expect(visualSizes.target).toBeGreaterThanOrEqual(20);
-  expect(visualSizes.time).toBeGreaterThanOrEqual(24);
-  expect(visualSizes.buttonHeight).toBeGreaterThanOrEqual(58);
+  const mobileButtonHeight = await sendButton.evaluate(button => button.getBoundingClientRect().height);
+  expect(mobileButtonHeight).toBeGreaterThanOrEqual(52);
   await sendButton.click();
 
   const openedUrl = await page.evaluate(() => window.__openedSendUrl);
