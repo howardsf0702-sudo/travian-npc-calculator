@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "631.0.0",
-  "description": "Travian Toolkit V631: redesigned private ally attack orders with unmistakable real/fake wave badges, larger timing hierarchy and prominent Travian send action",
+  "version": "632.0.0",
+  "description": "Travian Toolkit V632: make REAL WAVE cards unmistakably prominent while FAKE ATTACK cards retain the standard Punch style",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
