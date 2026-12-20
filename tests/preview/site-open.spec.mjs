@@ -60,7 +60,7 @@ test('opens the local site with local styles and blocks live services', async ({
   ]);
 
   await page.locator('.tool-tab[data-page="oasisPage"]').click();
-  const oasisShellStyles = await page.locator('#oasisPage').evaluate(el => {
+  const oasisShellStyles = await page.locator('#oasisPage').evaluate(async el => {
     const shell = getComputedStyle(el);
     const card = getComputedStyle(el.querySelector(':scope > .oasis-card'));
     const matchingRules = [];
@@ -78,7 +78,24 @@ test('opens the local site with local styles and blocks live services', async ({
     for (const sheet of document.styleSheets) {
       try { walk(sheet.cssRules); } catch (_) {}
     }
+    const cssChecks = await Promise.all(Array.from(document.styleSheets).filter(sheet => sheet.href).map(async sheet => {
+      try {
+        const response = await fetch(sheet.href, { cache: 'no-store' });
+        const source = await response.text();
+        return {
+          href: sheet.href,
+          status: response.status,
+          hasPunchShell: source.includes('Punch walnut surfaces with copper edges'),
+          hasLegacyBlueFrame: source.includes('linear-gradient(145deg,#0a1d2e 0%,#071523 58%,#0b2032 100%)'),
+          hasPunchThemeOasisSelector: source.includes('div#oasisPage.tool-page'),
+        };
+      } catch (error) {
+        return { href: sheet.href, error: String(error) };
+      }
+    }));
     return {
+      locationHref: location.href,
+      cssChecks,
       bodyClass: document.body.className,
       shellClass: el.className,
       inlineStyle: el.getAttribute('style'),
