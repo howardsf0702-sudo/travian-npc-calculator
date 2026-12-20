@@ -6966,3 +6966,88 @@ html.alliance-participant-portal body #allianceOpsPage .ops-personal-plan-guidan
     font-size:15px;
   }
 }
+
+
+/* V631 — the entire task frame, not only its badge, identifies real vs fake waves. */
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave {
+  border:3px solid var(--tt-theme-real-wave-border) !important;
+  outline:1px solid var(--tt-theme-real-wave-accent);
+  outline-offset:2px;
+  background:
+    linear-gradient(145deg,var(--tt-theme-real-wave-surface-raised) 0%,var(--tt-theme-real-wave-surface) 72%,var(--tt-theme-page-inset) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(218,247,255,.16),
+    inset 0 0 34px var(--tt-theme-real-wave-glow),
+    0 0 0 2px color-mix(in srgb,var(--tt-theme-real-wave-accent) 28%,transparent),
+    0 0 28px var(--tt-theme-real-wave-glow),
+    0 12px 28px rgba(0,0,0,.38) !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack {
+  border:3px solid var(--tt-theme-fake-wave-border) !important;
+  outline:1px solid var(--tt-theme-fake-wave-accent);
+  outline-offset:2px;
+  background:
+    linear-gradient(145deg,var(--tt-theme-fake-wave-surface-raised) 0%,var(--tt-theme-fake-wave-surface) 72%,var(--tt-theme-page-inset) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,231,210,.14),
+    inset 0 0 34px var(--tt-theme-fake-wave-glow),
+    0 0 0 2px color-mix(in srgb,var(--tt-theme-fake-wave-accent) 28%,transparent),
+    0 0 28px var(--tt-theme-fake-wave-glow),
+    0 12px 28px rgba(0,0,0,.38) !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge.is-real {
+  color:var(--tt-theme-real-wave-ink) !important;
+  border:2px solid var(--tt-theme-real-wave-accent) !important;
+  background:linear-gradient(135deg,var(--tt-theme-real-wave-accent),rgb(35 174 255)) !important;
+  box-shadow:0 0 18px var(--tt-theme-real-wave-glow),inset 0 1px 0 rgba(255,255,255,.45) !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge.is-real b,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge.is-real small {
+  color:var(--tt-theme-real-wave-ink) !important;
+  text-shadow:none !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge.is-fake {
+  color:var(--tt-theme-fake-wave-ink) !important;
+  border:2px solid var(--tt-theme-fake-wave-accent) !important;
+  background:linear-gradient(135deg,var(--tt-theme-fake-wave-accent),rgb(255 104 61)) !important;
+  box-shadow:0 0 18px var(--tt-theme-fake-wave-glow),inset 0 1px 0 rgba(255,255,255,.42) !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge.is-fake b,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge.is-fake small {
+  color:var(--tt-theme-fake-wave-ink) !important;
+  text-shadow:none !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave .ops-plan-target-block,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave .ops-plan-source-block,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave .ops-plan-unit-block,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave .ops-plan-time-cell,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave .ops-plan-countdown-row {
+  border-color:color-mix(in srgb,var(--tt-theme-real-wave-accent) 42%,var(--tt-theme-page-line)) !important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tt-theme-real-wave-surface-raised) 78%,var(--tt-theme-page-panel)),var(--tt-theme-real-wave-surface)) !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave .ops-plan-target-coordinate,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave .ops-plan-countdown-row strong {
+  color:var(--tt-theme-real-wave-accent) !important;
+  border-color:var(--tt-theme-real-wave-border) !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave .ops-plan-time-cell.is-send,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-real-wave .ops-plan-time-cell.is-arrival {
+  border-top:3px solid var(--tt-theme-real-wave-accent) !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack .ops-plan-target-block,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack .ops-plan-source-block,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack .ops-plan-unit-block,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack .ops-plan-time-cell,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack .ops-plan-countdown-row {
+  border-color:color-mix(in srgb,var(--tt-theme-fake-wave-accent) 42%,var(--tt-theme-page-line)) !important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tt-theme-fake-wave-surface-raised) 78%,var(--tt-theme-page-panel)),var(--tt-theme-fake-wave-surface)) !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack .ops-plan-target-coordinate,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack .ops-plan-countdown-row strong {
+  color:var(--tt-theme-fake-wave-accent) !important;
+  border-color:var(--tt-theme-fake-wave-border) !important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack .ops-plan-time-cell.is-send,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task.is-fake-attack .ops-plan-time-cell.is-arrival {
+  border-top:3px solid var(--tt-theme-fake-wave-accent) !important;
+}
