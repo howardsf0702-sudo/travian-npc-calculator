@@ -416,7 +416,7 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
 
   await expect(page.locator('#allianceOpsPage')).toBeVisible();
   await expect(page.locator('#opsDashboardPanel')).toBeVisible();
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('已匯入 1 筆任務');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('匯入 1 個共同目標');
   const createdArgs = await page.evaluate(() => window.__createdOperationArgs);
   expect(createdArgs.p_operation_name).toContain('突襲計畫');
   expect(createdArgs.p_participants).toEqual([]);
@@ -514,9 +514,9 @@ test('Commander confirms the ally roster once and every reported ally automatica
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('9 筆個人任務');
   await expect(page.locator('#opsExportTaskMappingWrap')).toBeVisible();
   await expect(page.locator('.ops-export-task-map-row')).toHaveCount(3);
-  await expect(page.locator('.ops-export-task-map-row')).toContainText('Wall Breaker');
-  await expect(page.locator('.ops-export-task-map-row')).toContainText('衝撞車 200');
-  await expect(page.locator('.ops-export-task-map-row')).toContainText('投石車 100');
+  await expect(page.locator('#opsExportTaskMappingList')).toContainText('Wall Breaker');
+  await expect(page.locator('#opsExportTaskMappingList')).toContainText('衝撞車 200');
+  await expect(page.locator('#opsExportTaskMappingList')).toContainText('投石車 100');
   await expect(page.locator('[data-export-task-mapping]')).toHaveCount(0);
   await expect(page.locator('#opsDashboardMeta')).toContainText('Asia 21 ×2 · UTC');
   await expect(page.locator('#opsDashboardMeta')).not.toContainText('×2 · x2');
