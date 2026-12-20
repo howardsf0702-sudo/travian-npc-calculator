@@ -7143,3 +7143,73 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
     display:block; width:100%; min-width:0; min-height:46px; margin:0;
   }
 }
+
+
+/* V635 — crisp participant-plan typography, restrained weight, and a clean Send action. */
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task * {
+  font-family:"Segoe UI","Noto Sans TC",Arial,sans-serif;
+  font-synthesis:none;
+  text-rendering:auto;
+  -webkit-font-smoothing:auto;
+  font-kerning:normal;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-wave-number {
+  font-size:10px; font-weight:700; letter-spacing:.025em;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge b {
+  font-size:14px; font-weight:700; letter-spacing:.015em;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge small {
+  font-size:9px; font-weight:600; letter-spacing:0; line-height:1.25;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-role-badge {
+  font-size:10px; font-weight:650;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-block > small,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-source-block small,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block small,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell small,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row small {
+  font-size:9px; font-weight:600; letter-spacing:0; line-height:1.25;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-block > strong {
+  font-size:17px; font-weight:700; letter-spacing:0;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-coordinate {
+  font-size:11px; font-weight:700;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-source-block b {
+  font-size:12px; font-weight:700;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block b {
+  font-size:11px; font-weight:700;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block span,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell b,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row span {
+  font-size:9px; font-weight:600;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell strong {
+  font-size:19px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-countdown-row strong {
+  font-size:17px; font-weight:700; letter-spacing:0; font-variant-numeric:tabular-nums;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-task-notes {
+  font-size:10px; font-weight:500;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-actions {
+  min-height:36px; padding:3px 5px; border:1px solid var(--tt-theme-page-line);
+  border-radius:8px; background:color-mix(in srgb,var(--tt-theme-page-inset) 88%,transparent);
+}
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-btn {
+  width:min(100%,220px); min-width:0; min-height:34px; padding:6px 10px; border-radius:7px;
+  font-size:11px; font-weight:700; letter-spacing:0; line-height:1.2;
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.12),0 1px 3px rgba(0,0,0,.16);
+}
+@media (max-width:700px) {
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-btn {
+    width:100%; min-height:46px; font-size:12px;
+  }
+}
