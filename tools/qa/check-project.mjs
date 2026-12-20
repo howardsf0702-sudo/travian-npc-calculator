@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 615) fail(`Expected version.json version 615, found ${version.version}`);
+  if (version.version !== 616) fail(`Expected version.json version 616, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '615.0.0') fail(`Expected package.json version 615.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V615');
+  if (packageMeta && packageMeta.version !== '616.0.0') fail(`Expected package.json version 616.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V616');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="615"') || !html.includes('V615')) fail('index.html version markers are not consistently set to V615');
+  if (!html.includes('content="616"') || !html.includes('V616')) fail('index.html version markers are not consistently set to V616');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=615-real-wave-fake-attack') &&
+    html.includes('js/29-alliance-operations.js?v=616-attack-type-per-enemy-target') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -233,7 +233,7 @@ function checkVersion() {
   const sharedTargetPlanner =
     attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
     html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser') &&
-    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=615-real-wave-fake-attack') &&
+    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=616-attack-type-per-enemy-target') &&
     operationsClient.includes('window.__ttParseAttackTargets') &&
     operationsClient.includes('function parseSharedTargets(raw)') &&
     operationsClient.includes('function normalisePlanningPayload(payload)') &&
@@ -259,21 +259,22 @@ function checkVersion() {
     html.includes('id="opsSharedTargetsList"') &&
     html.includes('id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"') &&
     html.includes('id="opsPlanSource"') &&
-    html.includes('id="opsPlanAttackType"') &&
-    html.indexOf('id="opsPlanAttackType"') < html.indexOf('id="opsPlanSource"') &&
-    (html.match(/id="opsPlanAttackType"/g)||[]).length === 1 &&
-    !html.slice(html.indexOf('id="opsPlanSource"'),html.indexOf('id="opsAddPlanSource"')).includes('opsPlanAttackType') &&
+    !html.includes('id="opsPlanAttackType"') &&
+    operationsClient.includes('data-toggle-target-type') &&
+    operationsClient.includes('ops-target-type-btn') &&
+    html.includes('id="opsPlanSource"') &&
     html.includes('id="opsPlanRole"') &&
     html.includes('id="opsPlanSlowest"') &&
     operationsClient.includes("const ATTACK_TYPE_OPTIONS=['真波','假攻'];") &&
-    operationsClient.includes("const legacyFake=a.role==='假攻';") &&
-    operationsClient.includes("role:legacyFake?'主攻':(a.role||'主攻')") &&
-    operationsClient.includes("const {attackType:_oldPerSourceType,...rest}=a;") &&
-    operationsClient.includes("planningAttackType=ATTACK_TYPE_OPTIONS.includes(migrated.attackType)?migrated.attackType:'真波'") &&
-    (operationsClient.match(/attackType:planningAttackType/g)||[]).length === 2 &&
-    operationsClient.includes("const attackType=t.attackType==='假攻'?'Fake Attack':'Real Wave';") &&
+    operationsClient.includes("const inferredType=ATTACK_TYPE_OPTIONS.includes(p.attackType)?p.attackType:") &&
+    operationsClient.includes("isTrue=typeof t.isTrue==='boolean'?t.isTrue:") &&
+    operationsClient.includes("isTrue:true}:null;") &&
+    operationsClient.includes("attackType:target.isTrue===false?'假攻':'真波'") &&
+    operationsClient.includes("isTrue:t.isTrue!==false") &&
+    operationsClient.includes("const typeToggle=e.target.closest('[data-toggle-target-type]')") &&
     !operationsClient.includes('data-plan-assignment-field="attackType"') &&
-    !operationsClient.includes("const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','假攻','攻城','支援'];") &&
+    !operationsClient.includes("planningAttackType") &&
+    !html.includes("攻擊性質（全計畫共用）") &&
     html.includes('id="opsAddPlanSource"') &&
     html.includes('id="opsPlanAssignments"') &&
     html.includes('id="opsPublishPlanning"') &&
@@ -284,7 +285,7 @@ function checkVersion() {
     !operationsClient.includes('function addTaskAssignment(') &&
     !operationsClient.includes('data-add-assignment') &&
     read('css/60-punch-theme-system.css').includes('.ops-shared-target-row') &&
-    read('css/60-punch-theme-system.css').includes('.ops-plan-global-controls') &&
+    read('css/60-punch-theme-system.css').includes('.ops-target-type-btn') &&
     read('css/60-punch-theme-system.css').includes('translateY(2px) scale(.985)') &&
     read('css/60-punch-theme-system.css').includes('inset 0 3px 7px rgba(0,0,0,.42)') &&
     read('css/60-punch-theme-system.css').includes('.ops-assignment-schedule') &&
@@ -295,10 +296,10 @@ function checkVersion() {
     operationsClient.includes('if(!preservePlanning){') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('shared target order, add each ally once and schedule wall breakers one second early') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsRefreshDashboard').click()") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsPlanAttackType').selectOption('假攻')") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsPlanAssignments [data-plan-assignment-field=\"attackType\"]')).toHaveCount(0)") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("saved.p_planning_payload.attackType).toBe('假攻')") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("mainPlan.every(task => task.attackType === '假攻')") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await targetWaveTypes.nth(0).click()") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("saved.p_planning_payload.targets.map(target => target.isTrue)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("breakerPlan.map(task => task.attackType)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("mainPlan.map(task => task.attackType)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("未發布的作戰計畫已保留") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("toContain('2026-12-20 22:59:59')") &&
@@ -366,7 +367,7 @@ function checkVersion() {
   const attackOverridesCss = read('css/40-latest-feature-overrides.css');
   const responsiveSurfaceCss = read('css/30-responsive-and-surface-overrides.css');
   const foundationCss = read('css/00-foundation.css');
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=615-real-wave-fake-attack') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=616-attack-type-per-enemy-target') &&
     html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
@@ -460,10 +461,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=615-real-wave-fake-attack') ||
+  if (!html.includes('60-punch-theme-system.css?v=616-attack-type-per-enemy-target') ||
       !html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=615-real-wave-fake-attack')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=616-attack-type-per-enemy-target')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -515,7 +516,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
     html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
-    html.includes('60-punch-theme-system.css?v=615-real-wave-fake-attack');
+    html.includes('60-punch-theme-system.css?v=616-attack-type-per-enemy-target');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -571,7 +572,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V615</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V616</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
@@ -1971,7 +1972,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=615-real-wave-fake-attack') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=616-attack-type-per-enemy-target') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&

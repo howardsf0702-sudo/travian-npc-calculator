@@ -5754,13 +5754,56 @@ html body #allianceOpsPage .ops-plan-assignments {
 }
 html body #allianceOpsPage .ops-shared-target-row {
   display:grid;
-  grid-template-columns:38px minmax(0,1fr) auto;
+  grid-template-columns:38px 74px minmax(0,1fr) auto;
   align-items:center;
   gap:10px;
   padding:9px 10px;
   border:1px solid var(--tt-theme-page-line);
   border-radius:9px;
   background:var(--tt-theme-page-inset);
+}
+html body #allianceOpsPage .ops-target-type-btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:74px;
+  min-width:74px;
+  min-height:34px;
+  padding:5px 7px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:8px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.01em;
+  line-height:1.15;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:transform 90ms cubic-bezier(.2,.8,.2,1),box-shadow 90ms ease,filter 90ms ease;
+}
+html body #allianceOpsPage .ops-target-type-btn.true {
+  color:var(--tt-theme-ui-dispatch-text);
+  background:linear-gradient(180deg,var(--tt-theme-ui-dispatch-mid),var(--tt-theme-crimson-deep));
+  border-color:var(--tt-theme-crimson-bright);
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.2),0 0 9px rgba(155,62,35,.18);
+}
+html body #allianceOpsPage .ops-target-type-btn.false {
+  color:var(--tt-theme-page-muted);
+  background:linear-gradient(180deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-inset));
+  border-color:var(--tt-theme-page-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+html body #allianceOpsPage .ops-target-type-btn:hover {
+  filter:brightness(1.08);
+  box-shadow:0 0 10px rgba(204,151,92,.16),inset 0 1px 0 rgba(255,255,255,.18);
+}
+html body #allianceOpsPage .ops-target-type-btn:focus-visible {
+  outline:2px solid var(--tt-theme-page-accent-bright);
+  outline-offset:2px;
+}
+html body #allianceOpsPage .ops-target-type-btn:active {
+  transform:translateY(2px) scale(.97);
+  filter:brightness(.86);
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.42);
 }
 html body #allianceOpsPage .ops-target-order {
   display:grid;
@@ -5826,25 +5869,7 @@ html body #allianceOpsPage .ops-shared-add-assignment {
 html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls {
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
-html body #allianceOpsPage .ops-plan-global-controls {
-  display:grid;
-  grid-template-columns:minmax(180px,.8fr) minmax(260px,1.2fr);
-  gap:10px;
-  align-items:end;
-}
-html body #allianceOpsPage .ops-plan-global-controls label {
-  display:grid;
-  gap:5px;
-  min-width:0;
-  color:var(--tt-theme-page-muted);
-  font-size:11px;
-  font-weight:850;
-}
-html body #allianceOpsPage .ops-plan-global-controls select,
-html body #allianceOpsPage .ops-plan-global-controls input {
-  width:100%;
-  box-sizing:border-box;
-}
+
 html body #allianceOpsPage .ops-shared-assignments-head { padding-top:10px; border-top:1px solid var(--tt-theme-page-line); }
 html body #allianceOpsPage .ops-plan-assignment {
   display:grid;
@@ -5906,10 +5931,10 @@ html body #allianceOpsPage .ops-plan-legacy-notice {
 }
 @media(max-width:700px) {
   html body #allianceOpsPage .ops-shared-add-assignment { grid-template-columns:1fr 1fr; }
-  html body #allianceOpsPage .ops-shared-target-row { grid-template-columns:32px minmax(0,1fr); }
-  html body #allianceOpsPage .ops-target-order-actions { grid-column:2; justify-content:flex-end; }
+  html body #allianceOpsPage .ops-shared-target-row { grid-template-columns:32px 70px minmax(0,1fr); gap:7px; }
+  html body #allianceOpsPage .ops-target-type-btn { width:70px; min-width:70px; min-height:32px; padding:4px 5px; font-size:10px; }
+  html body #allianceOpsPage .ops-target-order-actions { grid-column:3; justify-content:flex-end; }
   html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls { grid-template-columns:1fr; }
-  html body #allianceOpsPage .ops-plan-global-controls { grid-template-columns:1fr; }
   html body #allianceOpsPage #opsPlanArrival { max-width:none; }
 }
 

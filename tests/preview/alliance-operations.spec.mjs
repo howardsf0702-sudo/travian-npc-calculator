@@ -435,9 +435,20 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await page.locator('#opsPlanArrival').fill('2026-12-20T23:00:00');
   await page.locator('#opsPlanArrival').dispatchEvent('change');
 
-  await expect(page.locator('#opsPlanAttackType')).toHaveValue('真波');
-  await expect(page.locator('#opsPlanAttackType')).toBeVisible();
-  await page.locator('#opsPlanAttackType').selectOption('假攻');
+  await expect(page.locator('#opsPlanAttackType')).toHaveCount(0);
+  const targetWaveTypes = page.locator('#opsSharedTargetsList [data-toggle-target-type]');
+  await expect(targetWaveTypes).toHaveCount(2);
+  await expect(targetWaveTypes.nth(0)).toContainText('真波');
+  await expect(targetWaveTypes.nth(1)).toContainText('真波');
+  const waveControlBeforeVillageName = await page.locator('#opsSharedTargetsList [data-shared-target]').first().evaluate(row => {
+    const waveButton = row.querySelector('[data-toggle-target-type]');
+    const villageName = row.querySelector('.ops-shared-target-main');
+    return Boolean(waveButton && villageName && (waveButton.compareDocumentPosition(villageName) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  expect(waveControlBeforeVillageName).toBe(true);
+  await targetWaveTypes.nth(0).click();
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toContainText('假攻');
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toContainText('真波');
   await page.locator('#opsPlanSource').selectOption('participant-breaker::-20|35');
   await page.locator('#opsPlanRole').selectOption('破牆');
   await page.locator('#opsPlanSlowest').selectOption('rams');
@@ -454,7 +465,9 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await expect(page.locator('#opsPlanAssignments')).toContainText('Main Attacker');
   await expect(page.locator('#opsPlanAssignments')).toContainText('1 second before main attack');
   await expect(page.locator('#opsPlanAssignments [data-plan-assignment-field="attackType"]')).toHaveCount(0);
-  await expect(page.locator('#opsPlanAttackType')).toHaveValue('假攻');
+  await expect(page.locator('#opsPlanAttackType')).toHaveCount(0);
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toContainText('假攻');
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toContainText('真波');
 
   const breakerRow = page.locator('[data-plan-assignment]').filter({ hasText: 'Wall Breaker' }).locator('tbody tr').first();
   const mainRow = page.locator('[data-plan-assignment]').filter({ hasText: 'Main Attacker' }).locator('tbody tr').first();
@@ -476,12 +489,15 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await expect(page.locator('#opsPlanArrival')).toHaveValue('2026-12-20T23:00');
   await expect(page.locator('#opsPlanAssignments [data-plan-assignment]')).toHaveCount(2);
   await expect(page.locator('#opsPlanAssignments')).toContainText('競技場 Lv.15');
-  await expect(page.locator('#opsPlanAttackType')).toHaveValue('假攻');
-  await expect(page.locator('#opsPlanAssignments [data-plan-assignment-field="attackType"]')).toHaveCount(0);
+  await expect(page.locator('#opsPlanAttackType')).toHaveCount(0);
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toContainText('假攻');
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toContainText('真波');
   await expect(page.locator('#opsPublishPlanning')).toBeDisabled();
   await expect(page.locator('#opsPlanningStatus')).toContainText('請重新試算後再發布');
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(0)).toBeVisible();
+  await expect(page.locator('#opsSharedTargetsList [data-toggle-target-type]').nth(1)).toBeVisible();
   const assignmentCard = page.locator('#opsPlanAssignments [data-plan-assignment]').first();
   await expect(assignmentCard).toBeVisible();
   const scheduleWidth = await assignmentCard.locator('.ops-assignment-schedule-wrap').evaluate(el => el.scrollWidth);
@@ -496,9 +512,10 @@ test('Commander can paste one shared target order, add each ally once and schedu
   await expect.poll(async () => Boolean(await page.evaluate(() => window.__opsPlanningSave))).toBe(true);
   const saved = await page.evaluate(() => window.__opsPlanningSave);
   expect(saved.p_planning_payload.schemaVersion).toBe(2);
-  expect(saved.p_planning_payload.attackType).toBe('假攻');
+  expect(Object.hasOwn(saved.p_planning_payload,'attackType')).toBe(false);
   expect(saved.p_planning_payload.assignments.every(assignment => !Object.hasOwn(assignment, 'attackType'))).toBe(true);
   expect(saved.p_planning_payload.targets).toHaveLength(2);
+  expect(saved.p_planning_payload.targets.map(target => target.isTrue)).toEqual([false,true]);
   expect(saved.p_planning_payload.targets[0].name).toBe('Village Beta');
   expect(saved.p_planning_payload.breachLeadSeconds).toBe(1);
   expect(saved.p_planning_payload.assignments).toHaveLength(2);
@@ -509,8 +526,8 @@ test('Commander can paste one shared target order, add each ally once and schedu
   const mainPlan = saved.p_participant_plans.find(p => p.participant_id === 'participant-main').plan_payload.tasks;
   expect(breakerPlan).toHaveLength(2);
   expect(mainPlan).toHaveLength(2);
-  expect(breakerPlan.every(task => task.attackType === '假攻')).toBe(true);
-  expect(mainPlan.every(task => task.attackType === '假攻')).toBe(true);
+  expect(breakerPlan.map(task => task.attackType)).toEqual(['假攻','真波']);
+  expect(mainPlan.map(task => task.attackType)).toEqual(['假攻','真波']);
   expect(breakerPlan[0]).toMatchObject({ attackOrder: 1, role: '破牆', targetName: 'Village Beta', arrivalOffsetSeconds: -1, estimated: true });
   expect(mainPlan[0]).toMatchObject({ attackOrder: 1, role: '主攻', targetName: 'Village Beta', arrivalOffsetSeconds: 0, estimated: true });
   expect(JSON.stringify(saved)).not.toContain('remainingTroop');
