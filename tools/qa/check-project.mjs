@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 637) fail(`Expected version.json version 637, found ${version.version}`);
+  if (version.version !== 638) fail(`Expected version.json version 638, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '637.0.0') fail(`Expected package.json version 637.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V637');
+  if (packageMeta && packageMeta.version !== '638.0.0') fail(`Expected package.json version 638.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V638');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="637"') || !html.includes('V637')) fail('index.html version markers are not consistently set to V637');
+  if (!html.includes('content="638"') || !html.includes('V638')) fail('index.html version markers are not consistently set to V638');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -412,10 +412,10 @@ function checkVersion() {
   if (oasisPunchShellGuard) pass('V637 Oasis shell uses Punch walnut/copper surfaces and removes the legacy Cybernetic blue frame');
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') &&
     html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
-    html.includes('40-latest-feature-overrides.css?v=637-oasis-punch-shell-fix') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix') &&
+    html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(:where(#allianceOpsPage)),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
@@ -441,13 +441,32 @@ function checkVersion() {
     responsiveSurfaceCss.includes('.tool-page:not(:where(#allianceOpsPage))');
   if (operationsExclusionZeroSpecificity) pass('V601 Alliance Operations exclusions use :where() and add zero specificity to global theme rules');
   else fail('V601 Alliance Operations exclusions must not increase global CSS selector specificity');
+
+  const attackTimerRealWaveFrame = read('js/17-attack-timer.js');
+  const realWaveFrameGuard =
+    attackTimerRealWaveFrame.includes('attack-row-real-wave') &&
+    attackTimerRealWaveFrame.includes('attack-row-fake-wave') &&
+    attackTimerRealWaveFrame.includes('var(--tt-theme-real-wave-accent)') &&
+    warmCanvasCss.includes('V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
+    warmCanvasCss.includes('#atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave') &&
+    themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(odd)') &&
+    themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(even)') &&
+    responsiveSurfaceCss.includes('*:not(:where(#atkResultCard .attack-row-real-wave, #atkResultCard .attack-row-real-wave *))') &&
+    attackOverridesCss.includes('html body #atkResult table.attack-table tbody tr:not(.attack-row-real-wave)') &&
+    html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
+    html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
+    html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') &&
+    html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame');
+  if (realWaveFrameGuard) pass('V638 personal attack-plan true waves use the cyan real-wave frame while fake waves retain their Punch row');
+  else fail('V638 must scope the cyan real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
   if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
   else fail('V601 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
   const operationsReportTablePunch =
     responsiveSurfaceCss.includes('th:not(:where(#allianceOpsPage *))') &&
     foundationCss.includes('th:not(:where(#allianceOpsPage *))') &&
     foundationCss.includes('td:not(:where(#allianceOpsPage *))') &&
-    themeAndOasisCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(odd)') &&
+    themeAndOasisCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:not(.attack-row-real-wave):nth-child(odd)') &&
     responsiveSurfaceCss.includes('table:not(:where(#allianceOpsPage *))') &&
     warmCanvasCss.includes('html body #allianceOpsPage .ops-table thead th') &&
     warmCanvasCss.includes('html body #allianceOpsPage .ops-table tbody td') &&
@@ -499,17 +518,17 @@ function checkVersion() {
   else fail('V583 must own warm Punch root/page canvases and remove the player-card outer shadow');
 
   const legacyRowTheme = read('css/10-theme-and-oasis.css');
-  if (!html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') ||
-      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(odd)') ||
-      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(even)') ||
+  if (!html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') ||
+      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:not(.attack-row-real-wave):nth-child(odd)') ||
+      !legacyRowTheme.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:not(.attack-row-real-wave):nth-child(even)') ||
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(odd)') ||
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix') ||
-      !html.includes('js/17-attack-timer.js?v=635-crisp-plan-and-participant-report-text')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+  if (!html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') ||
+      !html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -519,7 +538,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=635-crisp-plan-and-participant-report-text')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
@@ -545,11 +564,11 @@ function checkVersion() {
   else fail('V636 personal attack planner must set gid=16&tt=2, c=3/eventType=3 and retain calculated Clubmen/Catapult quantities');
   if (attackTaskDelete && manualTargetAutoPaste && attackDeleteStyle) pass('V567 attack tasks support per-row delete, successful paste auto-parse/clear and keep failure drafts; delete styling uses Punch tokens without !important');
   else fail('V567 must provide per-row task deletion, paste-triggered calculation with clear-on-success only, and scoped Punch delete styling without new !important');
-  if (!html.includes('40-latest-feature-overrides.css?v=637-oasis-punch-shell-fix')) {
+  if (!html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame')) {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -570,9 +589,9 @@ const foundationButtonCss = read('css/00-foundation.css');
   const foundationGraphiteExcludesEnemyMini = foundationButtonCss.includes('button:not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send)');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
-    html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix') &&
-    html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix');
+    html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
+    html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -596,7 +615,8 @@ const foundationButtonCss = read('css/00-foundation.css');
     !responsiveCss.includes('background:linear-gradient(145deg,#122c42 0%,var(--tt-raw-color-0b1d2e) 100%) !important;');
   const mobileCellsWarm = responsiveCss.includes('background:rgba(27,19,14,.56) !important;') &&
     !responsiveCss.includes('background:rgba(6,19,31,.48) !important;');
-  const finalPunchGuard = punchThemeCss.includes('#atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(even)') &&
+  const finalPunchGuard = punchThemeCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(even)') &&
+    punchThemeCss.includes('V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,var(--tt-theme-attack-row-even-deep) 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
@@ -628,13 +648,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V637</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V638</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V637 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V637 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V638 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V638 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -1690,8 +1710,8 @@ function checkTrainingImportPunchUx() {
     legacyCellSurfaceCss.includes('table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td') &&
     legacyCellSurfaceCss.includes('table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:hover td');
   const enemyTablesExcludedFromLegacyRows =
-    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(odd)') &&
-    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(even)') &&
+    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:not(.attack-row-real-wave):nth-child(odd)') &&
+    legacyGreenTableCss.includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:not(.attack-row-real-wave):nth-child(even)') &&
     legacyCellSurfaceCss.includes('table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td{background:rgba(77,112,80,.10)!important');
   if (legacyCellFillsExcluded && enemyTablesExcludedFromLegacyRows && queuePunchStyle) {
     pass('Legacy green zebra rows and !important cell fills exclude training queue and enemy tables; dedicated Punch styles own both tables');
@@ -1728,7 +1748,7 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
@@ -2028,7 +2048,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
@@ -2040,12 +2060,12 @@ function checkEnemyMonitorPlayerCentricUi() {
   const enemyGreenRuleExcluded =
     read('css/30-responsive-and-surface-overrides.css').includes('[class*="card"]:not(.enemy-player-card)') &&
     read('css/30-responsive-and-surface-overrides.css').includes(':not(.enemy-import-panel)') &&
-    read('css/10-theme-and-oasis.css').includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:nth-child(odd)') &&
+    read('css/10-theme-and-oasis.css').includes('table:not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table):not(:where(#allianceOpsPage *)) tbody tr:not(.attack-row-real-wave):nth-child(odd)') &&
     read('css/30-responsive-and-surface-overrides.css').includes('table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) tr:nth-child(even) td{background:rgba(77,112,80,.10)!important') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+1)') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+3)') &&
-    html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix');
+    html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
   const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&

@@ -3355,9 +3355,9 @@ html body:not(.light-mode) .enemy-alert.red{background:var(--tt-raw-color-302d28
 /* Preserved source style block 100 of 168. */
 
 /* V370: replace every legacy crimson border/frame with DAWHO muted champagne metal */
-html body:not(.light-mode) *,
-html body:not(.light-mode) *::before,
-html body:not(.light-mode) *::after{
+html body:not(.light-mode) *:not(:where(#atkResultCard .attack-row-real-wave, #atkResultCard .attack-row-real-wave *)),
+html body:not(.light-mode) *:not(:where(#atkResultCard .attack-row-real-wave, #atkResultCard .attack-row-real-wave *))::before,
+html body:not(.light-mode) *:not(:where(#atkResultCard .attack-row-real-wave, #atkResultCard .attack-row-real-wave *))::after{
  border-color:rgba(201,166,107,.42)!important;
  outline-color:rgba(201,166,107,.55)!important;
 }

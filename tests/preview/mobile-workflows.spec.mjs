@@ -18,8 +18,8 @@ async function dispatchPaste(locator, value) {
 
 test('mobile village import pairs multiple villages and calculates a manual troop plan', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
-  await expect(page).toHaveTitle(/Travian Toolkit V637/i);
-  await expect(page.locator('#brandVersion')).toHaveText('V637');
+  await expect(page).toHaveTitle(/Travian Toolkit V638/i);
+  await expect(page.locator('#brandVersion')).toHaveText('V638');
   await page.locator('.tool-tab[data-page="npcPage"]').click();
 
   const resourcePaste = [
@@ -108,14 +108,35 @@ test('mobile attack planner accepts a pasted target and supports deleting one ta
   await expect(targetPaste).toHaveValue('');
   await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(2);
 
+  const alphaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Alpha' });
+  const betaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Beta' });
+  await alphaRow.locator('.attack-type-btn.true').click();
+  await expect(alphaRow).toHaveClass(/attack-row-fake-wave/);
+  await expect(betaRow).toHaveClass(/attack-row-real-wave/);
+
   const attackOddRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(0)
     .evaluate(el => getComputedStyle(el).backgroundImage);
   const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(attackOddRowImage).toContain('rgb(59, 44, 34)');
-  expect(attackEvenRowImage).toContain('rgb(48, 37, 30)');
+  expect(attackEvenRowImage).toContain('rgb(18, 51, 72)');
 
-  const alphaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Alpha' });
+  const mobileRealWaveFrame = await betaRow.evaluate(row => {
+    const style = getComputedStyle(row);
+    const rect = row.getBoundingClientRect();
+    return {
+      background: style.backgroundImage,
+      outlineWidth: style.outlineWidth,
+      outlineStyle: style.outlineStyle,
+      width: rect.width,
+      viewportWidth: document.documentElement.clientWidth,
+    };
+  });
+  expect(mobileRealWaveFrame.background).toContain('rgb(18, 51, 72)');
+  expect(mobileRealWaveFrame.outlineWidth).toBe('2px');
+  expect(mobileRealWaveFrame.outlineStyle).toBe('solid');
+  expect(mobileRealWaveFrame.width).toBeLessThanOrEqual(mobileRealWaveFrame.viewportWidth);
+
   await alphaRow.locator('.attack-delete-row-btn').click();
   await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(1);
   await expect(page.locator('#atkResult')).not.toContainText('Target Alpha');

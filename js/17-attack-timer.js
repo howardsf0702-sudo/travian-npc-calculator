@@ -892,10 +892,10 @@ const countryPresets=[
           ? '<span class="country-local-time">'+localTime(r.arrival)+'</span><span class="server-time">'+serverTime(r.arrival)+'</span><span class="taiwan-time">'+taiwanTime(r.arrival)+'</span>'
           : '<span class="server-time">'+serverTime(r.arrival)+'</span><span class="taiwan-time">'+taiwanTime(r.arrival)+'</span>';
 
-        return '<tr>'+
+        return '<tr class="'+(r.isTrue?'attack-row-real-wave':'attack-row-fake-wave')+'">'+
           '<td class="attack-row-number" data-label="#">'+(i+1)+'</td>'+
           '<td class="attack-type-cell" data-label="波次類型"><button type="button" class="attack-type-btn '+(r.isTrue?'true':'false')+'" data-id="'+r.id+'" style="'+(r.isTrue
-            ? 'background:var(--tt-theme-wave-true-bg) !important;background-image:linear-gradient(180deg,var(--tt-theme-wave-true-top) 0%,var(--tt-theme-wave-true-mid) 52%,var(--tt-theme-wave-true-bottom) 100%) !important;color:var(--tt-theme-wave-true-text) !important;border:2px solid var(--tt-theme-wave-true-border) !important;box-shadow:inset 0 1px 0 rgba(255,240,220,.22),0 0 12px var(--tt-theme-wave-true-glow) !important;text-shadow:0 1px 2px rgba(35,5,3,.55) !important;'
+            ? 'background:linear-gradient(135deg,var(--tt-theme-real-wave-accent),rgb(35 174 255)) !important;background-image:linear-gradient(135deg,var(--tt-theme-real-wave-accent),rgb(35 174 255)) !important;color:var(--tt-theme-real-wave-ink) !important;border:2px solid var(--tt-theme-real-wave-accent) !important;box-shadow:0 0 20px var(--tt-theme-real-wave-glow),inset 0 1px 0 rgba(255,255,255,.5) !important;text-shadow:none !important;'
             : 'background:var(--tt-theme-wave-fake-bg) !important;background-image:linear-gradient(180deg,var(--tt-theme-wave-fake-top) 0%,var(--tt-theme-wave-fake-mid) 52%,var(--tt-theme-wave-fake-bottom) 100%) !important;color:var(--tt-theme-wave-fake-text) !important;border:2px solid var(--tt-theme-wave-fake-border) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px var(--tt-theme-wave-fake-glow) !important;text-shadow:0 1px 2px rgba(0,0,0,.55) !important;'
           )+'">'+(r.isTrue?'🔥 真波':'❄ 假波')+'</button></td>'+
           '<td class="attack-target-cell" data-label="目標村莊">'+

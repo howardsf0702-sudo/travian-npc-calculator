@@ -608,8 +608,8 @@ html body:not(.light-mode) #atkResult .attack-wave-command-panel,
 html body:not(.light-mode) #atkResult .attack-wave-stage,
 html body:not(.light-mode) #atkResult .attack-wave-summary-item,
 html body:not(.light-mode) #atkResult .attack-wave-availability-field,
-html body:not(.light-mode) #atkResult table.attack-table tbody tr,
-html body:not(.light-mode) #atkResult table.attack-table tbody tr:nth-child(even) {
+html body:not(.light-mode) #atkResult table.attack-table tbody tr:not(.attack-row-real-wave),
+html body:not(.light-mode) #atkResult table.attack-table tbody tr:not(.attack-row-real-wave):nth-child(even) {
   color: var(--tt-theme-text) !important;
   background: linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface)) !important;
   border-color: var(--tt-theme-border) !important;
@@ -1260,13 +1260,13 @@ html body:not(.light-mode) #attackTimerPage .attack-table thead th {
   background: linear-gradient(100deg, var(--tt-theme-ui-table-head), var(--tt-theme-page-panel-raised)) !important;
   border-color: var(--tt-theme-page-line) !important;
 }
-html body:not(.light-mode) #attackTimerPage .attack-table tbody tr,
-html body:not(.light-mode) #attackTimerPage .attack-table tbody tr:nth-child(odd) {
+html body:not(.light-mode) #attackTimerPage .attack-table tbody tr:not(.attack-row-real-wave),
+html body:not(.light-mode) #attackTimerPage .attack-table tbody tr:not(.attack-row-real-wave):nth-child(odd) {
   color: var(--tt-theme-page-text) !important;
   background: var(--tt-theme-page-row-a) !important;
   border-color: var(--tt-theme-page-line-soft, var(--tt-theme-border-soft)) !important;
 }
-html body:not(.light-mode) #attackTimerPage .attack-table tbody tr:nth-child(even) {
+html body:not(.light-mode) #attackTimerPage .attack-table tbody tr:not(.attack-row-real-wave):nth-child(even) {
   color: var(--tt-theme-page-text) !important;
   background: var(--tt-theme-page-row-b) !important;
   border-color: var(--tt-theme-page-line-soft, var(--tt-theme-border-soft)) !important;
@@ -1940,18 +1940,18 @@ html body:not(.light-mode) #atkResultCard .attack-table thead th {
   background: linear-gradient(100deg, var(--tt-theme-ui-table-head), var(--tt-theme-page-panel-raised)) !important;
   border-color: var(--tt-theme-page-line) !important;
 }
-html body:not(.light-mode) #atkResultCard .attack-table tbody tr,
-html body:not(.light-mode) #atkResultCard .attack-table tbody tr:nth-child(odd) {
+html body:not(.light-mode) #atkResultCard .attack-table tbody tr:not(.attack-row-real-wave),
+html body:not(.light-mode) #atkResultCard .attack-table tbody tr:not(.attack-row-real-wave):nth-child(odd) {
   color: var(--tt-theme-page-text) !important;
   background: linear-gradient(100deg, rgba(76,51,36,.52), rgba(40,29,22,.82)) !important;
   border-color: var(--tt-theme-page-line-soft) !important;
 }
-html body:not(.light-mode) #atkResultCard .attack-table tbody tr:nth-child(even) {
+html body:not(.light-mode) #atkResultCard .attack-table tbody tr:not(.attack-row-real-wave):nth-child(even) {
   color: var(--tt-theme-page-text) !important;
   background: linear-gradient(100deg, rgba(53,38,29,.78), rgba(31,23,18,.88)) !important;
   border-color: var(--tt-theme-page-line-soft) !important;
 }
-html body:not(.light-mode) #atkResultCard .attack-table td {
+html body:not(.light-mode) #atkResultCard .attack-table tbody tr:not(.attack-row-real-wave) td {
   color: var(--tt-theme-page-text) !important;
   border-color: var(--tt-theme-page-line-soft) !important;
 }
@@ -2218,14 +2218,14 @@ html body:not(.light-mode) #atkResult :is(.attack-wave-status-ok, .attack-wave-s
 }
 
 /* Attack-result mobile/table detail cells previously had inline-priority navy fills. */
-html body:not(.light-mode) #atkResult table.attack-table tbody tr,
-html body:not(.light-mode) #atkResult table.attack-table tbody tr:nth-child(even),
-html body:not(.light-mode) #atkResult table.attack-table tbody tr:nth-child(odd) {
+html body:not(.light-mode) #atkResult table.attack-table tbody tr:not(.attack-row-real-wave),
+html body:not(.light-mode) #atkResult table.attack-table tbody tr:not(.attack-row-real-wave):nth-child(even),
+html body:not(.light-mode) #atkResult table.attack-table tbody tr:not(.attack-row-real-wave):nth-child(odd) {
   background: linear-gradient(145deg, var(--tt-theme-page-panel-raised), var(--tt-theme-page-panel)) !important;
   border-color: var(--tt-theme-page-line) !important;
   border-left-color: var(--tt-theme-accent) !important;
 }
-html body:not(.light-mode) #atkResult table.attack-table tbody tr td {
+html body:not(.light-mode) #atkResult table.attack-table tbody tr:not(.attack-row-real-wave) td {
   color: var(--tt-theme-page-text) !important;
   background: rgba(27,19,14,.56) !important;
   border-color: var(--tt-theme-page-line-soft) !important;
@@ -2682,20 +2682,20 @@ html body:not(.light-mode) #atkResultCard .attack-table thead th {
   background: linear-gradient(100deg, var(--tt-raw-color-523b2b), var(--tt-raw-color-34251c)) !important;
   border-color: var(--punch-line-strong) !important;
 }
-html body:not(.light-mode) #atkResult .attack-table tbody tr:nth-child(odd),
-html body:not(.light-mode) #atkResultCard .attack-table tbody tr:nth-child(odd) {
+html body:not(.light-mode) #atkResult .attack-table tbody tr:not(.attack-row-real-wave):nth-child(odd),
+html body:not(.light-mode) #atkResultCard .attack-table tbody tr:not(.attack-row-real-wave):nth-child(odd) {
   color: var(--punch-text) !important;
   background: linear-gradient(100deg, var(--tt-raw-color-3a291f), var(--tt-theme-attack-row-odd-deep)) !important;
   border-color: var(--punch-line) !important;
 }
-html body:not(.light-mode) #atkResult .attack-table tbody tr:nth-child(even),
-html body:not(.light-mode) #atkResultCard .attack-table tbody tr:nth-child(even) {
+html body:not(.light-mode) #atkResult .attack-table tbody tr:not(.attack-row-real-wave):nth-child(even),
+html body:not(.light-mode) #atkResultCard .attack-table tbody tr:not(.attack-row-real-wave):nth-child(even) {
   color: var(--punch-text) !important;
   background: linear-gradient(100deg, var(--tt-raw-color-2c2018), var(--tt-theme-attack-row-even-deep)) !important;
   border-color: var(--punch-line) !important;
 }
-html body:not(.light-mode) #atkResult .attack-table tbody tr td,
-html body:not(.light-mode) #atkResultCard .attack-table tbody tr td {
+html body:not(.light-mode) #atkResult .attack-table tbody tr:not(.attack-row-real-wave) td,
+html body:not(.light-mode) #atkResultCard .attack-table tbody tr:not(.attack-row-real-wave) td {
   color: var(--punch-text) !important;
   background: transparent !important;
   border-color: rgba(210,157,111,.24) !important;
@@ -4514,40 +4514,40 @@ html body:not(.light-mode) #npcPage .npc-unit-other-rows {
 
 /* V561 — Mobile attack task cards use Punch walnut rows and copper separators, not legacy navy zebra fills. */
 @media (max-width:760px) {
-  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(odd),
-  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:nth-child(odd),
-  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:nth-child(odd) {
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave):nth-child(odd),
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:not(.attack-row-real-wave):nth-child(odd),
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave):nth-child(odd) {
     color:var(--punch-text);
     background:linear-gradient(145deg,var(--tt-raw-color-3a291f) 0%,var(--tt-theme-attack-row-odd-deep) 100%);
     background-color:var(--tt-theme-attack-row-odd-deep);
     border-color:var(--punch-line);
     border-left-color:var(--punch-orange);
   }
-  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:nth-child(even),
-  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:nth-child(even),
-  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:nth-child(even) {
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave):nth-child(even),
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:not(.attack-row-real-wave):nth-child(even),
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave):nth-child(even) {
     color:var(--punch-text);
     background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,var(--tt-theme-attack-row-even-deep) 100%);
     background-color:var(--tt-theme-attack-row-even-deep);
     border-color:var(--punch-line);
     border-left-color:var(--punch-orange);
   }
-  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr > td,
-  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr > td,
-  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr > td {
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave) > td,
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:not(.attack-row-real-wave) > td,
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave) > td {
     color:var(--punch-text);
     background:transparent;
     background-color:transparent;
     border-color:rgba(210,157,111,.24);
   }
-  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr > td::before,
-  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr > td::before,
-  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr > td::before {
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave) > td::before,
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:not(.attack-row-real-wave) > td::before,
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave) > td::before {
     color:var(--punch-muted);
   }
-  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr > td.attack-row-number,
-  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr > td.attack-row-number,
-  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr > td.attack-row-number {
+  html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave) > td.attack-row-number,
+  html body:not(.light-mode) #atkResultCard table.attack-table > tbody > tr:not(.attack-row-real-wave) > td.attack-row-number,
+  html body:not(.light-mode) #atkResult table.attack-table > tbody > tr:not(.attack-row-real-wave) > td.attack-row-number {
     color:var(--punch-gold);
   }
 }
@@ -7287,4 +7287,34 @@ html body #allianceOpsPage .ops-report-edit-state.is-rejected { color:var(--tt-t
   html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-send-btn {
     min-height:52px;
   }
+}
+
+
+/* V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame.
+   The class is emitted from the existing isTrue flag; fake waves keep the regular Punch row. */
+html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave {
+  background:linear-gradient(145deg,var(--tt-theme-real-wave-surface-raised) 0%,var(--tt-theme-real-wave-surface) 72%,var(--tt-theme-page-inset) 100%);
+  border:4px solid var(--tt-theme-real-wave-border);
+  outline:2px solid var(--tt-theme-real-wave-accent);
+  outline-offset:2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(218,247,255,.20),
+    inset 0 0 34px var(--tt-theme-real-wave-glow),
+    0 0 0 3px color-mix(in srgb,var(--tt-theme-real-wave-accent) 34%,transparent),
+    0 0 34px var(--tt-theme-real-wave-glow),
+    0 12px 28px rgba(0,0,0,.40);
+}
+html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave > td {
+  border-top:3px solid var(--tt-theme-real-wave-border);
+  border-bottom:3px solid var(--tt-theme-real-wave-border);
+}
+html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave > td:first-child {
+  border-left:3px solid var(--tt-theme-real-wave-border);
+  border-top-left-radius:10px;
+  border-bottom-left-radius:10px;
+}
+html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave > td:last-child {
+  border-right:3px solid var(--tt-theme-real-wave-border);
+  border-top-right-radius:10px;
+  border-bottom-right-radius:10px;
 }

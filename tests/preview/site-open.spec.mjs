@@ -145,14 +145,47 @@ test('opens the local site with local styles and blocks live services', async ({
   await expect(manualTarget).toHaveValue('');
   await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(2);
 
+  const alphaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Alpha' });
+  const betaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Beta' });
+  await alphaRow.locator('.attack-type-btn.true').click();
+  await expect(alphaRow).toHaveClass(/attack-row-fake-wave/);
+  await expect(betaRow).toHaveClass(/attack-row-real-wave/);
+
   const attackOddRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(0)
     .evaluate(el => getComputedStyle(el).backgroundImage);
   const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(attackOddRowImage).toContain('rgb(59, 44, 34)');
-  expect(attackEvenRowImage).toContain('rgb(48, 37, 30)');
+  expect(attackEvenRowImage).toContain('rgb(18, 51, 72)');
 
-  const alphaRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'Target Alpha' });
+  const realWaveFrame = await betaRow.evaluate(row => {
+    const badge = row.querySelector('.attack-type-btn');
+    const style = getComputedStyle(row);
+    return {
+      background: style.backgroundImage,
+      borderWidth: style.borderTopWidth,
+      borderColor: style.borderTopColor,
+      outlineWidth: style.outlineWidth,
+      outlineStyle: style.outlineStyle,
+      glow: style.boxShadow,
+      badgeBackground: getComputedStyle(badge).backgroundImage,
+    };
+  });
+  expect(realWaveFrame.background).toContain('rgb(18, 51, 72)');
+  expect(realWaveFrame.borderWidth).toBe('4px');
+  expect(realWaveFrame.borderColor).toContain('82, 211, 255');
+  expect(realWaveFrame.outlineWidth).toBe('2px');
+  expect(realWaveFrame.outlineStyle).toBe('solid');
+  expect(realWaveFrame.glow).toContain('35, 174, 255');
+  expect(realWaveFrame.badgeBackground).toContain('82, 211, 255');
+
+  const fakeWaveFrame = await alphaRow.evaluate(row => {
+    const style = getComputedStyle(row);
+    return { background: style.backgroundImage, outlineStyle: style.outlineStyle };
+  });
+  expect(fakeWaveFrame.background).not.toContain('rgb(18, 51, 72)');
+  expect(fakeWaveFrame.outlineStyle).toBe('none');
+
   await alphaRow.locator('.attack-delete-row-btn').click();
   await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(1);
   await expect(page.locator('#atkResult')).not.toContainText('Target Alpha');
@@ -429,7 +462,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('637');
+  expect(buildVersion).toBe('638');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
