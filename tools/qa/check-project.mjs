@@ -415,11 +415,11 @@ function checkVersion() {
   const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix') &&
     html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=637-oasis-punch-shell-fix') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(:where(#allianceOpsPage)),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
-    responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
+    responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#oasisPage):not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
     !responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page,') &&
     warmCanvasCss.includes('/* V583 — warm Punch canvas guard beneath the translucent shell and Enemy Monitor cards. */') &&
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage,') &&
@@ -456,7 +456,7 @@ function checkVersion() {
   if (operationsReportTablePunch) pass('V601 Alliance Operations report table rows and page gutters have dedicated Punch walnut surfaces');
   else fail('V601 must exclude the Alliance report table from legacy green rows and give it Punch surfaces');
   const attackTimerWarmShell = responsiveSurfaceCss.includes('html body:not(.light-mode) #attackTimerPage,') &&
-    responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
+    responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#oasisPage):not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
     responsiveSurfaceCss.includes('background:transparent!important;color:var(--dw-text)!important;');
   if (attackTimerWarmShell) pass('V601 excludes the attack timer shell from the legacy navy shared-panel fill so Punch body canvas shows through card gaps');
   else fail('V601 must leave the attack timer page shell transparent and exclude it from the legacy navy shared-panel fill');
@@ -549,7 +549,7 @@ function checkVersion() {
     fail('Responsive attack table CSS cache-buster must match V561');
   } else pass('Responsive attack table CSS cache-buster matches V561');
   const enemyMonitorResponsiveCss = read('css/30-responsive-and-surface-overrides.css');
-  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation"');
+  const enemyMonitorPunchCacheBuster = html.includes('href="./css/30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix"');
   const enemyStatusPunchRule = enemyMonitorResponsiveCss.match(/html body:not\(\.light-mode\) #enemyPage #enemyStatus\s*\{([^}]+)\}/);
   const enemyAlertPunchRule = read('css/60-punch-theme-system.css').match(/html body:not\(\.light-mode\) #enemyPage \.enemy-alert\.blue\s*\{([^}]+)\}/);
   const enemyStatusUsesPunch = enemyStatusPunchRule?.[1].includes('var(--tt-theme-page-panel-soft)') &&
@@ -571,7 +571,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix') &&
     html.includes('60-punch-theme-system.css?v=637-oasis-punch-shell-fix');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
@@ -1728,7 +1728,7 @@ function checkTrainingImportPunchUx() {
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
   const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
@@ -2045,7 +2045,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('tr.enemy-village-row:nth-child(4n+1)') &&
     theme.includes('tr.enemy-village-row:nth-child(4n+3)') &&
     html.includes('10-theme-and-oasis.css?v=599-alliance-report-table-exclusions') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation');
+    html.includes('30-responsive-and-surface-overrides.css?v=637-oasis-punch-shell-fix');
   if (enemyGreenRuleExcluded) pass('V576 excludes enemy village/history tables from legacy green zebra rules and assigns alternating Punch walnut rows');
   else fail('V576 must exclude both enemy tables from legacy green zebra rules and apply separate walnut odd/even village rows');
   const enemyVillageDisclosure = source.includes('class="enemy-village-details"') &&
