@@ -310,7 +310,7 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(createdArgs.p_participants).toEqual([])");
   if (operationsStagedWorkflow) pass('V611 follows Raid Planner styling and enforces the staged flow: create operation, invite allies, collect reports, add reported sources, calculate, then publish');
   else fail('V611 must separate operation creation and ally invitations, gate source selection on a valid report, and require calculation before publishing');
-  const operationsDeleteStyle = read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '';
+  const operationsDeleteStyle = (read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '').split('/* V605 —')[0] || '';
   const operationsDeletePunch = operationsDeleteStyle.includes('.ops-delete-operation') &&
     operationsDeleteStyle.includes('color:var(--tt-theme-danger) !important;') &&
     (operationsDeleteStyle.match(/!important/g)||[]).length === 3;
