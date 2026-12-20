@@ -87,7 +87,7 @@ test('V599 preserves Punch colors on Oasis, training and attack planner pages', 
   expect(attackTimeCard).not.toContain('rgb(28, 48, 40)');
 });
 
-test('Private member portal collects only coordinates, arena, artifact boots, tribe-specific attack troops and siege units', async ({ page, context }) => {
+test('Private member portal shows one English village report form and submits tribe-specific troops and siege engines', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -105,7 +105,7 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
         calls.push({ name, args });
         if (name === 'get_travian_operation_participant') {
           return { data: {
-            operation: { operation_name: 'QA 測試作戰', server_label: 'Asia 21', world_speed: 2, map_size: 401, server_timezone: 'UTC' },
+            operation: { operation_name: 'QA Alliance Operation', server_label: 'Asia 21', world_speed: 2, map_size: 401, server_timezone: 'UTC' },
             participant: { display_name: 'QA Tester', profile_payload: { villages: [] }, army_payload: { villages: [] }, plan_payload: {} }
           }, error: null };
         }
@@ -122,6 +122,8 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
   await page.evaluate(value => { location.hash = 'alliance/' + value; }, token);
   await expect(page.locator('html')).toHaveClass(/alliance-participant-portal/);
   await expect(page.locator('#opsParticipantContent')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect(page.locator('#opsParticipantTitle')).toHaveText('QA Alliance Operation');
   await expect(page.locator('.v494-feature-grid')).toBeHidden();
   await expect(page.locator('#ttCommandCenter')).toBeHidden();
   await expect(page.locator('#v288-cloud-bar')).toBeHidden();
@@ -136,22 +138,18 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
   await expect(page.locator('#opsParticipantPanel')).toBeVisible();
   await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(1);
 
-  const singleVillage = page.locator('#opsVillageCards [data-village-card]').first();
-  await expect(singleVillage.locator('[data-village-card-title]')).toHaveText('出兵村莊資料 1');
-  await expect(singleVillage.locator('[data-remove-village]')).toHaveCount(0);
-
-  await page.locator('#opsAddVillage').click();
-  const twoVillages = page.locator('#opsVillageCards [data-village-card]');
-  await expect(twoVillages).toHaveCount(2);
-  await expect(twoVillages.nth(0).locator('[data-village-card-title]')).toHaveText('出兵村莊資料 1');
-  await expect(twoVillages.nth(1).locator('[data-village-card-title]')).toHaveText('出兵村莊資料 2');
-  await expect(twoVillages.locator('[data-remove-village]')).toHaveCount(2);
-  await twoVillages.nth(1).locator('[data-remove-village]').click();
-  await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(1);
-  await expect(singleVillage.locator('[data-village-card-title]')).toHaveText('出兵村莊資料 1');
-  await expect(singleVillage.locator('[data-remove-village]')).toHaveCount(0);
-
   const village = page.locator('#opsVillageCards [data-village-card]').first();
+  await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(1);
+  await expect(page.locator('#opsAddVillage')).toHaveCount(0);
+  await expect(village.locator('[data-village-card-title]')).toHaveCount(0);
+  await expect(village.locator('.ops-village-card-head')).toHaveCount(0);
+  await expect(village).toContainText('Attack Village Coordinates');
+  await expect(village).toContainText('Tournament Square Level');
+  await expect(village).toContainText('Hero Boots');
+  await expect(village).toContainText('Attack Troop Counts');
+  await expect(village).toContainText('Siege Engine Counts');
+  await expect(page.locator('#opsSubmitReport')).toHaveText('Submit Report');
+  await expect(page.locator('#opsParticipantPlan')).toContainText('The commander has not published your personal operation plan yet.');
   const surface = await village.evaluate(el => getComputedStyle(el).backgroundImage);
   expect(surface).toContain('rgb(59, 44, 34)');
   await expect(village.locator('input[data-village="coord"]')).toBeVisible();
@@ -175,7 +173,7 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
   await village.locator('input[data-village="catapults"]').fill('80');
   await page.locator('#opsSubmitReport').click();
 
-  await expect(page.locator('#opsStatus')).toContainText('成功回報');
+  await expect(page.locator('#opsStatus')).toContainText('submitted successfully');
   const submitted = await page.evaluate(() => window.__opsTestCalls.find(call =>
     call.name === 'submit_travian_operation_participant_report'
   ));

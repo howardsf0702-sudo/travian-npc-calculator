@@ -1,4 +1,4 @@
-/* V608 — clarify participant village entries and contextualize the remove control. */
+/* V609 — English single-village participant reporting portal. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -45,7 +45,7 @@ const obj=d=>Array.isArray(d)?d[0]||{}:d||{};
 function status(s,error=false){const n=$('opsStatus');if(!n)return;n.textContent=s||'';n.classList.toggle('is-error',!!error);n.classList.toggle('is-success',!!s&&!error)}
 function mode(m){$('opsGate').hidden=m!=='gate';$('opsCommanderPanel').hidden=m!=='commander';$('opsParticipantPanel').hidden=m!=='participant'}
 function activate(){document.querySelector('.tool-tab[data-page="allianceOpsPage"]')?.click()}
-async function rpc(name,args={}){if(!client)throw Error('雲端服務尚未載入。');const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'資料庫錯誤');return data}
+async function rpc(name,args={}){if(!client)throw Error(token()?'Cloud service is unavailable. Please refresh this page.':'雲端服務尚未載入。');const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'Database error');return data}
 async function user(){if(!client?.auth?.getUser)return null;const {data,error}=await client.auth.getUser();if(error)throw Error(error.message);return data?.user||null}
 async function copy(v){try{await navigator.clipboard.writeText(v);status('已複製專屬網址。')}catch{const t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();status(ok?'已複製專屬網址。':'複製失敗，請手動選取網址。',!ok)}}
 function linkList(rows,persist=true){
@@ -122,22 +122,23 @@ return {...v,tribe,attackTroops,artifactBoots,hasArtifactBoots:artifactBoots!=='
 function artifactBootsLabel(value){
 return ({none:'無神器靴',large:'大型神器靴 ×1.5',small_unique:'小型／唯一神器靴 ×2',unspecified:'舊回報待確認'})[value]||'舊回報待確認';
 }
+const EN_UNIT_LABELS={club1:'Club Swingers',knight1:'Teutonic Knights',swordsman:'Swordsmen',theutates:'Theutates Thunder',haeduan:'Haeduans',imperian:'Imperians',imperatoris:'Equites Imperatoris',caesaris:'Equites Caesaris',rams:'Rams',catapults:'Catapults'};
 function attackFields(tribe,values={}){
-return (TRIBE_UNITS[tribe]||TRIBE_UNITS.germanic).units.map(u=>'<label>'+u.label+'<input data-attack-unit="'+u.key+'" type="number" min="0" inputmode="numeric" value="'+esc(values[u.key]??0)+'"/></label>').join('');
+return (TRIBE_UNITS[tribe]||TRIBE_UNITS.germanic).units.map(u=>'<label>'+esc(EN_UNIT_LABELS[u.key]||u.label)+'<input data-attack-unit="'+u.key+'" type="number" min="0" inputmode="numeric" value="'+esc(values[u.key]??0)+'"/></label>').join('');
 }
-function villageCard(v={},i=0){
+function villageCard(v={}){
 v=normaliseVillage(v);
 const select=(key,items,value)=>'<select data-village="'+key+'">'+items.map(a=>'<option value="'+a[0]+'" '+(String(value??a[0])===String(a[0])?'selected':'')+'>'+a[1]+'</option>').join('')+'</select>';
-return '<section class="ops-village-card" data-village-card data-current-tribe="'+esc(v.tribe)+'" data-tribe-troops="{}"><div class="ops-village-card-head"><b data-village-card-title>出兵村莊資料 '+(i+1)+'</b></div>'+
+return '<section class="ops-village-card" data-village-card data-current-tribe="'+esc(v.tribe)+'" data-tribe-troops="{}">'+
 '<div class="ops-village-grid">'+
-'<label>進攻村莊座標（x|y）<input data-village="coord" value="'+esc(v.coord||'')+'" placeholder="-20|35"/></label>'+
-'<label>競技場等級<input data-village="arena" type="number" min="0" max="20" inputmode="numeric" value="'+esc(v.arenaLevel??0)+'"/></label>'+
-'<label>神器靴種類'+select('artifactBoots',[['unspecified','請確認神器種類'],['none','無神器靴'],['large','大型神器靴 ×1.5'],['small_unique','小型／唯一神器靴 ×2']],v.artifactBoots)+'</label>'+
-'<label>種族選擇'+select('tribe',[['germanic','日耳曼'],['gaul','高盧'],['roman','羅馬']],v.tribe)+'</label>'+
-'</div><div class="ops-subsection-title">對應攻擊兵種數量</div><div class="ops-army-grid" data-attack-grid>'+attackFields(v.tribe,v.attackTroops)+'</div>'+
-'<div class="ops-subsection-title">攻城兵器數量</div><div class="ops-siege-grid">'+
-'<label>衝撞車<input data-village="rams" type="number" min="0" inputmode="numeric" value="'+esc(v.rams||0)+'"/></label>'+
-'<label>投石車<input data-village="catapults" type="number" min="0" inputmode="numeric" value="'+esc(v.catapults||0)+'"/></label>'+
+'<label>Attack Village Coordinates (x|y)<input data-village="coord" value="'+esc(v.coord||'')+'" placeholder="-20|35"/></label>'+
+'<label>Tournament Square Level<input data-village="arena" type="number" min="0" max="20" inputmode="numeric" value="'+esc(v.arenaLevel??0)+'"/></label>'+
+'<label>Hero Boots'+select('artifactBoots',[['unspecified','Please select'],['none','No Boots'],['large','Large Boots ×1.5'],['small_unique','Small / Unique Boots ×2']],v.artifactBoots)+'</label>'+
+'<label>Tribe'+select('tribe',[['germanic','Teutons'],['gaul','Gauls'],['roman','Romans']],v.tribe)+'</label>'+
+'</div><div class="ops-subsection-title">Attack Troop Counts</div><div class="ops-army-grid" data-attack-grid>'+attackFields(v.tribe,v.attackTroops)+'</div>'+
+'<div class="ops-subsection-title">Siege Engine Counts</div><div class="ops-siege-grid">'+
+'<label>Rams<input data-village="rams" type="number" min="0" inputmode="numeric" value="'+esc(v.rams||0)+'"/></label>'+
+'<label>Catapults<input data-village="catapults" type="number" min="0" inputmode="numeric" value="'+esc(v.catapults||0)+'"/></label>'+
 '</div></section>';
 }
 function cardValues(card){
@@ -154,60 +155,50 @@ function readVillages(){
 return [...document.querySelectorAll('#opsVillageCards [data-village-card]')].map(cardValues)
 .filter(v=>v.coord||v.arenaLevel||v.hasArtifactBoots||Object.values(v.attackTroops).some(Boolean)||v.rams||v.catapults);
 }
-function syncVillageCardControls(){
-const host=$('opsVillageCards'),cards=[...host.querySelectorAll('[data-village-card]')];
-cards.forEach((card,i)=>{
- const title=card.querySelector('[data-village-card-title]');
- if(title)title.textContent='出兵村莊資料 '+(i+1);
- const head=card.querySelector('.ops-village-card-head');
- let remove=head?.querySelector('[data-remove-village]');
- if(cards.length>1&&!remove){
-  remove=document.createElement('button');
-  remove.type='button';remove.className='secondary';remove.dataset.removeVillage='';
-  remove.textContent='移除';
-  head?.appendChild(remove);
- }else if(cards.length<=1&&remove){
-  remove.remove();
- }
-});
-}
 function showVillages(rows){
 const host=$('opsVillageCards');
-host.innerHTML=(rows?.length?rows:[{}]).map((v,i)=>villageCard(v,i)).join('');
-syncVillageCardControls();
+host.innerHTML=villageCard((rows||[])[0]||{});
 }
+const EN_ROLE_LABELS={'破牆':'Wall Breaker','主攻':'Main Attack','後續攻擊':'Follow-up Attack','清兵':'Clear Defenders','假攻':'Fake Attack','攻城':'Siege','支援':'Support'};
 function renderPlan(plan){
 const tasks=Array.isArray(plan?.tasks)?plan.tasks:[];
-$('opsParticipantPlan').innerHTML=tasks.length?'<div class="ops-plan-list">'+tasks.map(t=>'<article class="ops-plan-task"><b>'+esc(t.taskLabel||t.waveLabel||'攻擊任務')+' · '+esc(t.role||t.taskType||'待安排')+'</b><div>出兵村莊：'+esc(t.sourceCoord||'—')+' → 目標：'+esc(t.targetCoord||'—')+'</div><div>最慢兵種：'+esc(t.slowestUnitLabel||'待確認')+(t.estimated?' · 行軍時間估算':'')+'</div><div class="ops-plan-times"><span>發兵：'+esc(t.sendAt||'待排程')+'</span><span>抵達：'+esc(t.arrivalAt||'待排程')+'</span></div>'+(t.notes?'<small>'+esc(t.notes)+'</small>':'')+'</article>').join('')+'</div>':'<div class="ops-empty">指揮官尚未發布你的個人作戰計畫。</div>';
+$('opsParticipantPlan').innerHTML=tasks.length?'<div class="ops-plan-list">'+tasks.map(t=>{
+ const role=EN_ROLE_LABELS[t.role]||EN_ROLE_LABELS[t.taskType]||t.role||t.taskType||'Unassigned';
+ const unitKey=Object.keys(UNIT_SPEEDS).find(k=>UNIT_SPEEDS[k].label===t.slowestUnitLabel);
+ const slowest=EN_UNIT_LABELS[unitKey]||t.slowestUnitLabel||'Not specified';
+ return '<article class="ops-plan-task"><b>'+esc(t.taskLabel||t.waveLabel||'Attack Task')+' · '+esc(role)+'</b><div>Source Village: '+esc(t.sourceCoord||'—')+' → Target: '+esc(t.targetCoord||'—')+'</div><div>Slowest Unit: '+esc(slowest)+(t.estimated?' · Travel time estimated':'')+'</div><div class="ops-plan-times"><span>Send: '+esc(t.sendAt||'Not scheduled')+'</span><span>Arrival: '+esc(t.arrivalAt||'Not scheduled')+'</span></div>'+(t.notes?'<small>'+esc(t.notes)+'</small>':'')+'</article>';
+}).join('')+'</div>':'<div class="ops-empty">The commander has not published your personal operation plan yet.</div>';
 }
 async function loadPortal(t){
 mode('participant');$('opsParticipantLoading').hidden=false;$('opsParticipantContent').hidden=true;
-status('正在載入你的專屬作戰頁面…');
+status('Loading your private operation portal…');
 try{
 const p=obj(await rpc('get_travian_operation_participant',{p_token:t})),member=p.participant||{},op=p.operation||{};
-$('opsParticipantTitle').textContent=op.operation_name||'聯盟作戰';
-$('opsParticipantMeta').textContent=(member.display_name||'參與者')+' · '+(op.server_label||'伺服器未指定')+' · x'+(op.world_speed||'?')+' · '+(op.server_timezone||'UTC');
+$('opsParticipantTitle').textContent=String(op.operation_name||'Alliance Operation').replaceAll('聯盟作戰','Alliance Operation').replaceAll('聯盟戰役','Alliance Campaign');
+$('opsParticipantMeta').textContent=(member.display_name||'Participant')+' · '+(op.server_label||'Server not specified')+' · x'+(op.world_speed||'?')+' · '+(op.server_timezone||'UTC');
 const profile=member.profile_payload||{},army=member.army_payload||{},pv=Array.isArray(profile.villages)?profile.villages:[],av=Array.isArray(army.villages)?army.villages:[];
-showVillages(pv.map((v,i)=>({...v,...(av[i]||{})})));
-
-$('opsParticipantReportTime').textContent=member.report_updated_at?'上次回報：'+new Date(member.report_updated_at).toLocaleString():'尚未提交回報';
+const firstProfile=pv[0]||{},firstArmy=av.find(v=>v.coord&&v.coord===firstProfile.coord)||av[0]||{};
+showVillages([{...firstProfile,...firstArmy}]);
+$('opsParticipantReportTime').textContent=member.report_updated_at?'Last submitted: '+new Date(member.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
 renderPlan(member.plan_payload);
 $('opsParticipantLoading').hidden=true;$('opsParticipantContent').hidden=false;
-status('已載入你的專屬頁面；其他參與者的資料不會顯示在這裡。');
-}catch(e){$('opsParticipantLoading').textContent='專屬網址無效、已撤銷，或作戰已結束。請向指揮官索取新網址。';status(e.message,true)}
+status('Your private page is ready. Other participants’ information is not visible here.');
+}catch(e){$('opsParticipantLoading').textContent='This private link is invalid, revoked, or the operation has ended. Please contact your commander.';status(e.message,true)}
 }
 async function submitReport(){
 if(busy)return;
 const rows=readVillages();
-if(!rows.length){status('請至少填寫一個出兵村莊。',true);return}
-if(rows.some(v=>!coordOf(v.coord))){status('每個出兵村莊都需要正確座標，例如 -20|35。',true);return}
-if(rows.some(v=>v.artifactBoots==='unspecified')){status('請確認每個村莊的神器靴種類：無、大型或小型／唯一。',true);return}
+if(!rows.length){status('Please enter your village information.',true);return}
+if(!coordOf(rows[0].coord)){status('Enter valid village coordinates, for example -20|35.',true);return}
+if(rows[0].artifactBoots==='unspecified'){status('Please select your Hero Boots option.',true);return}
 busy=true;$('opsSubmitReport').disabled=true;
 try{
-const profile={villages:rows.map(v=>({coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}))};
-const army={villages:rows.map(v=>({coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults})),submittedAt:new Date().toISOString()};
+const v=rows[0];
+const profile={villages:[{coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}]};
+const army={villages:[{coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults}],submittedAt:new Date().toISOString()};
 await rpc('submit_travian_operation_participant_report',{p_token:token(),p_profile:profile,p_army:army});
-$('opsParticipantReportTime').textContent='上次回報：'+new Date().toLocaleString();status('村莊座標、競技場、神器靴與兵力資料已成功回報指揮官。');
+$('opsParticipantReportTime').textContent='Last submitted: '+new Date().toLocaleString('en-US');
+status('Your village and troop report has been submitted successfully.');
 }catch(e){status(e.message,true)}finally{busy=false;$('opsSubmitReport').disabled=false}
 }
 function reportVillages(p){
@@ -514,18 +505,8 @@ $('opsAddParticipant')?.addEventListener('click',addParticipant);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
 $('opsRefreshOperations')?.addEventListener('click',refreshOps);
 $('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId)});
-$('opsAddVillage')?.addEventListener('click',()=>{
- const host=$('opsVillageCards');
- host.insertAdjacentHTML('beforeend',villageCard({},host.querySelectorAll('[data-village-card]').length));
- syncVillageCardControls();
-});
-$('opsVillageCards')?.addEventListener('click',e=>{
- const b=e.target.closest('[data-remove-village]');if(!b)return;
- const cards=$('opsVillageCards').querySelectorAll('[data-village-card]');
- if(cards.length<2){status('至少保留一個村莊欄位。',true);return}
- b.closest('[data-village-card]').remove();
- syncVillageCardControls();
-});
+
+
 $('opsVillageCards')?.addEventListener('change',e=>{
 const tribeSelect=e.target.closest('[data-village="tribe"]');if(!tribeSelect)return;
 const card=tribeSelect.closest('[data-village-card]'),previous=card.dataset.currentTribe||'germanic';
@@ -581,6 +562,7 @@ saveAssignmentField(e);
 $('opsPublishPlanning')?.addEventListener('click',savePlanning);
 function setParticipantPortalShell(enabled){
  document.documentElement.classList.toggle('alliance-participant-portal',!!enabled);
+ document.documentElement.lang=enabled?'en':'zh-Hant';
  const shellSelectors=['.v494-feature-grid','#ttCommandCenter','#v288-cloud-bar','.tool-tabs','.tool-tabs-hint','#v288-auth-modal','.tool-page:not(#allianceOpsPage)'];
  shellSelectors.forEach(selector=>document.querySelectorAll(selector).forEach(node=>{
   if(enabled)node.style.setProperty('display','none','important');

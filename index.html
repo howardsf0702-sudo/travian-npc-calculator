@@ -9,13 +9,14 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="608"/>
+<meta name="tt-build-version" content="609"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V608｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V609｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
     document.documentElement.classList.add('alliance-participant-portal');
+    document.documentElement.lang = 'en';
   }
 })();
 </script>
@@ -27,7 +28,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=599-alliance-report-global-table-isolation"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=590-latest-feature-overrides-audit"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=608-village-card-remove-control"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=609-english-single-village-participant-portal"/>
 
 
 
@@ -234,7 +235,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V608</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V609</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -767,15 +768,14 @@
     </section>
   </section>
   <section class="ops-panel" id="opsParticipantPanel" hidden>
-    <div class="ops-panel-head"><div><h3 id="opsParticipantTitle">你的作戰頁面</h3><div class="ops-muted" id="opsParticipantMeta"></div></div></div>
-    <div class="ops-muted" id="opsParticipantLoading">正在讀取你的專屬資料…</div>
+    <div class="ops-panel-head"><div><h3 id="opsParticipantTitle">Your Operation Portal</h3><div class="ops-muted" id="opsParticipantMeta"></div></div></div>
+    <div class="ops-muted" id="opsParticipantLoading">Loading your private information…</div>
     <div id="opsParticipantContent" hidden>
-      <div class="ops-panel-head"><div><h3>回報出兵村莊與兵力</h3><div class="ops-muted">只需填寫座標、競技場、神器靴、種族與攻擊兵力。</div></div><span class="ops-muted" id="opsParticipantReportTime">尚未回報</span></div>
+      <div class="ops-panel-head"><div><h3>Report Your Village & Troops</h3><div class="ops-muted">Enter your village coordinates, Arena level, Hero Boots, tribe, troops and siege engines.</div></div><span class="ops-muted" id="opsParticipantReportTime">Not submitted yet</span></div>
       <div id="opsVillageCards"></div>
-      <div class="ops-form-actions"><button type="button" class="secondary" id="opsAddVillage">＋ 新增出兵村莊</button></div>
-      <div class="ops-form-actions"><button type="button" id="opsSubmitReport">提交村莊與兵力資料</button></div>
-      <div class="ops-panel-head"><h3>你的個人作戰計畫</h3></div>
-      <div id="opsParticipantPlan"><div class="ops-empty">指揮官尚未發布你的個人作戰計畫。</div></div>
+      <div class="ops-form-actions"><button type="button" id="opsSubmitReport">Submit Report</button></div>
+      <div class="ops-panel-head"><h3>Your Personal Operation Plan</h3></div>
+      <div id="opsParticipantPlan"><div class="ops-empty">The commander has not published your personal operation plan yet.</div></div>
     </div>
   </section>
   <div class="ops-status" id="opsStatus" role="status" aria-live="polite"></div>
@@ -948,7 +948,7 @@
 </div>
 <script src="./js/16-button-feedback.js"></script>
 <script id="v567-attack-timer-script" src="./js/17-attack-timer.js?v=567-single-delete-auto-paste"></script>
-<script id="v607-alliance-operations-script" src="./js/29-alliance-operations.js?v=608-village-card-remove-control"></script>
+<script id="v607-alliance-operations-script" src="./js/29-alliance-operations.js?v=609-english-single-village-participant-portal"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
