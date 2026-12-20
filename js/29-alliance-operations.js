@@ -395,6 +395,12 @@ return '<article class="ops-plan-assignment" data-plan-assignment="'+assignmentI
 '<div class="ops-assignment-controls"><label>作戰角色<select data-plan-assignment-field="role" data-assignment-id="'+assignmentId+'">'+roleOptions(assignment.role)+'</select></label><label>本村最慢兵種<select data-plan-assignment-field="slowestUnitKey" data-assignment-id="'+assignmentId+'">'+unitOptions(tribe,assignment.slowestUnitKey)+'</select></label></div>'+
 '<div class="ops-assignment-schedule-wrap"><table class="ops-assignment-schedule"><thead><tr><th>攻擊順序／目標</th><th>發兵時間（伺服器 24h）</th><th>抵達時間（伺服器 24h）</th></tr></thead><tbody>'+schedules+'</tbody></table></div></article>';
 }
+function renderAssignments(){
+ $('opsSharedAssignmentsCount').textContent=String(planningAssignments.length);
+ $('opsPlanAssignments').innerHTML=planningAssignments.length
+  ?planningAssignments.map(assignmentHtml).join('')
+  :'<div class="ops-empty">尚未加入盟友來源村莊。</div>';
+}
 function renderPlanner(data=dashboardSnapshot){
 if(data&&data!==dashboardSnapshot)dashboardSnapshot=data;
 if(!$('opsPlannerPanel'))return;
@@ -404,8 +410,7 @@ $('opsPlanArrival').value=plannedArrivalAt?isoToServerInput(plannedArrivalAt,das
 $('opsPlanLegacyNotice').hidden=!legacyPlanningImported;
 renderTargets();
 renderSourcePicker();
-$('opsSharedAssignmentsCount').textContent=String(planningAssignments.length);
-$('opsPlanAssignments').innerHTML=planningAssignments.length?planningAssignments.map(assignmentHtml).join(''):'<div class="ops-empty">尚未加入盟友來源村莊。</div>';
+renderAssignments();
 }
 function addPlanAssignment(){
 const raw=$('opsPlanSource')?.value||'',split=raw.indexOf('::');
@@ -570,7 +575,7 @@ try{
 await rpc('delete_travian_operation',{p_operation_id:id});
 forgetPrivateLinksForOperation(id);
 if(operationId===id){
-operationId='';dashboardSnapshot=null;planningTasks=[];editingTaskId='';
+operationId='';dashboardSnapshot=null;planningTargets=[];planningAssignments=[];plannedArrivalAt='';legacyPlanningImported=false;
 $('opsDashboardPanel').hidden=true;
 $('opsGeneratedLinks').innerHTML='';$('opsGeneratedLinksWrap').hidden=true;
 resetTaskForm();
