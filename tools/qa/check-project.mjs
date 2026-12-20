@@ -1818,7 +1818,7 @@ function checkEnemyPlayerProfileParser() {
       duplicateNameProfile.push('New village',String(350-i*73)+' ('+(44+i)+'|'+(51+i)+')');
     }
     duplicateNameProfile.push('村莊群組');
-    const duplicateResult=parse(duplicateNameProfile.join('\\n'));
+    const duplicateResult=parse(duplicateNameProfile.join('\n'));
     const duplicateRows=duplicateResult?.villages||[];
     const makeVillageKey=context.__ttEnemyVillageKey;
     const migrateVillageKeys=context.__ttNormalizeEnemyVillageKeys;
