@@ -227,9 +227,6 @@ return allowed.map(k=>'<option value="'+k+'" '+(k===selected?'selected':'')+'>'+
 function roleOptions(selected){
 return ROLE_OPTIONS.map(r=>'<option value="'+esc(r)+'" '+(r===selected?'selected':'')+'>'+esc(r)+'</option>').join('');
 }
-function attackTypeOptions(selected='真波'){
-return ATTACK_TYPE_OPTIONS.map(type=>'<option value="'+esc(type)+'" '+(type===(selected||'真波')?'selected':'')+'>'+esc(type)+'</option>').join('');
-}
 function localServerTimeToIso(value,timezone){
 const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
 if(!m)return '';
