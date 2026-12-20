@@ -165,7 +165,7 @@ function participantPlanIso(task,key,timezone){
  const iso=task?.[key+'Iso'];
  if(iso&&Number.isFinite(Date.parse(iso)))return new Date(iso).toISOString();
  const label=String(task?.[key]||'');
- if(/^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/.test(label)){
+ if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(label)){
   const converted=localServerTimeToIso(label.replace(' ','T'),timezone);
   return converted&&Number.isFinite(Date.parse(converted))?converted:'';
  }
@@ -182,8 +182,9 @@ function participantCountdownText(epochMs){
 function updateParticipantPlanCountdowns(){
  const host=$('opsParticipantPlan');if(!host)return;
  host.querySelectorAll('[data-plan-send-countdown]').forEach(node=>{
-  const epoch=Number(node.dataset.sendEpoch);
-  if(!Number.isFinite(epoch)){node.textContent='Not scheduled';node.classList.remove('is-imminent','is-reached');return}
+  const rawEpoch=node.dataset.sendEpoch;
+  const epoch=Number(rawEpoch);
+  if(rawEpoch===''||!Number.isFinite(epoch)){node.textContent='Not scheduled';node.classList.remove('is-imminent','is-reached');return}
   const remaining=Math.ceil(epoch-Date.now()/1000);
   node.textContent=participantCountdownText(epoch*1000);
   node.classList.toggle('is-imminent',remaining>0&&remaining<=300);
