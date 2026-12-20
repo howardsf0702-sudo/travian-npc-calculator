@@ -260,15 +260,19 @@ function checkVersion() {
     html.includes('id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"') &&
     html.includes('id="opsPlanSource"') &&
     html.includes('id="opsPlanAttackType"') &&
+    html.indexOf('id="opsPlanAttackType"') < html.indexOf('id="opsPlanSource"') &&
+    (html.match(/id="opsPlanAttackType"/g)||[]).length === 1 &&
+    !html.slice(html.indexOf('id="opsPlanSource"'),html.indexOf('id="opsAddPlanSource"')).includes('opsPlanAttackType') &&
     html.includes('id="opsPlanRole"') &&
     html.includes('id="opsPlanSlowest"') &&
     operationsClient.includes("const ATTACK_TYPE_OPTIONS=['真波','假攻'];") &&
     operationsClient.includes("const legacyFake=a.role==='假攻';") &&
     operationsClient.includes("role:legacyFake?'主攻':(a.role||'主攻')") &&
-    operationsClient.includes("function attackTypeOptions(selected='真波')") &&
-    operationsClient.includes("attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType)?a.attackType:'真波'") &&
+    operationsClient.includes("const {attackType:_oldPerSourceType,...rest}=a;") &&
+    operationsClient.includes("planningAttackType=ATTACK_TYPE_OPTIONS.includes(migrated.attackType)?migrated.attackType:'真波'") &&
+    (operationsClient.match(/attackType:planningAttackType/g)||[]).length === 2 &&
     operationsClient.includes("const attackType=t.attackType==='假攻'?'Fake Attack':'Real Wave';") &&
-    operationsClient.includes("attackType:ATTACK_TYPE_OPTIONS.includes(a.attackType)?a.attackType:'真波'") &&
+    !operationsClient.includes('data-plan-assignment-field="attackType"') &&
     !operationsClient.includes("const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','假攻','攻城','支援'];") &&
     html.includes('id="opsAddPlanSource"') &&
     html.includes('id="opsPlanAssignments"') &&
@@ -289,6 +293,8 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes('shared target order, add each ally once and schedule wall breakers one second early') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsRefreshDashboard').click()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsPlanAttackType').selectOption('假攻')") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsPlanAssignments [data-plan-assignment-field=\"attackType\"]')).toHaveCount(0)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("saved.p_planning_payload.attackType).toBe('假攻')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("mainPlan.every(task => task.attackType === '假攻')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("未發布的作戰計畫已保留") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB')") &&
