@@ -7246,3 +7246,37 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel .ops
   font-size:13px;
   font-weight:700;
 }
+
+
+/* V636 — participant report submission lock and commander-approved one-time edits. */
+html body #allianceOpsPage .ops-report-lock-notice {
+  margin:10px 0; padding:10px 12px; border:1px solid var(--tt-theme-page-line-strong);
+  border-left:4px solid var(--tt-theme-warning); border-radius:9px;
+  color:var(--tt-theme-page-text); background:color-mix(in srgb,var(--tt-theme-warning) 9%,var(--tt-theme-page-inset));
+  font-size:12px; line-height:1.55;
+}
+html body #allianceOpsPage .ops-report-lock-notice.is-pending { border-left-color:var(--tt-theme-warning); }
+html body #allianceOpsPage .ops-report-lock-notice.is-approved {
+  border-left-color:var(--tt-theme-success);
+  background:color-mix(in srgb,var(--tt-theme-success) 9%,var(--tt-theme-page-inset));
+}
+html body #allianceOpsPage .ops-report-lock-notice.is-locked { color:var(--tt-theme-page-muted); }
+html body #allianceOpsPage #opsVillageCards :disabled,
+html body #allianceOpsPage #opsSubmitReport:disabled { cursor:not-allowed; opacity:.58; filter:saturate(.65); }
+html body #allianceOpsPage .ops-report-edit-review {
+  display:grid; gap:6px; margin:0 0 8px; padding:9px;
+  border:1px solid var(--tt-theme-warning); border-radius:8px;
+  background:color-mix(in srgb,var(--tt-theme-warning) 8%,var(--tt-theme-page-inset));
+}
+html body #allianceOpsPage .ops-report-edit-review small,
+html body #allianceOpsPage .ops-report-edit-state { display:block; color:var(--tt-theme-page-muted); font-size:10px; line-height:1.45; }
+html body #allianceOpsPage .ops-report-edit-review > div { display:flex; flex-wrap:wrap; gap:6px; }
+html body #allianceOpsPage .ops-report-edit-review button { min-height:32px; padding:5px 9px; font-size:11px; }
+html body #allianceOpsPage .ops-report-edit-review button[data-review-report-edit="approve"] { border-color:var(--tt-theme-success); }
+html body #allianceOpsPage .ops-report-edit-state.is-approved { color:var(--tt-theme-success); }
+html body #allianceOpsPage .ops-report-edit-state.is-rejected { color:var(--tt-theme-warning); }
+@media (max-width:700px) {
+ html body #allianceOpsPage #opsParticipantReportNotice { font-size:12px; }
+ html body #allianceOpsPage #opsRequestReportEdit { width:100%; min-height:44px; }
+ html body #allianceOpsPage .ops-report-edit-review > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}
