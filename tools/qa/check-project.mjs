@@ -119,7 +119,7 @@ function checkVersion() {
     'function reportVillages',
     "rpc('save_travian_operation_planning'",
     'function renderPlanner',
-    'function calculateAssignment',
+    'function scheduleForTarget',
     'planning_payload'
   ].every(fragment => operationsClient.includes(fragment));
   const operationsCompactReport = !html.includes('id="opsArmyRaw"') &&
@@ -395,7 +395,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('60-punch-theme-system.css?v=610-shared-target-alliance-scheduling') ||
-      !html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('V567 attack timer script and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=588-attack-enemy-table-semantic-tokens') ||
       !html.includes('60-punch-theme-system.css?v=610-shared-target-alliance-scheduling')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -407,7 +407,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('Attack timer script cache-buster must match V567');
+  if (!html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const attackTaskDelete = attackTimer.includes('class="secondary attack-delete-row-btn"') &&
     attackTimer.includes("data-attack-delete-id=\"'+r.id+'\"") &&
