@@ -5818,10 +5818,13 @@ html body #allianceOpsPage .ops-plan-rule-note {
 }
 html body #allianceOpsPage .ops-plan-rule-note strong { color:var(--tt-theme-page-text); }
 html body #allianceOpsPage .ops-shared-add-assignment {
-  grid-template-columns:minmax(200px,2fr) minmax(120px,1fr) minmax(140px,1.2fr) auto;
+  grid-template-columns:minmax(190px,1.8fr) minmax(105px,.9fr) minmax(110px,.9fr) minmax(140px,1.2fr) auto;
   align-items:end;
   padding:0;
   border:0;
+}
+html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls {
+  grid-template-columns:repeat(3,minmax(0,1fr));
 }
 html body #allianceOpsPage .ops-shared-assignments-head { padding-top:10px; border-top:1px solid var(--tt-theme-page-line); }
 html body #allianceOpsPage .ops-plan-assignment {
