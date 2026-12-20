@@ -700,106 +700,135 @@
 <script id="v553-oasis-troop-inventory" src="./js/11e-oasis-troop-inventory.js?v=562-oasis-paste-flow"></script>
 
 <div class="tool-page" id="allianceOpsPage">
-  <section class="ops-hero">
-    <div class="ops-kicker">ALLIANCE OPERATIONS · PRIVATE MEMBER PORTALS</div>
-    <h2>🛡️ 聯盟作戰指揮中心</h2>
-    <p>獨立於個人「突襲計畫」的新頁面。盟友透過各自的私人網址回報村莊、競技場、神器靴種類與兵力概況；指揮官集中編排破牆、主攻及後續波次。</p>
+  <section class="card attack-timer-card ops-main-heading">
+    <div class="title">🛡️ 聯盟作戰計畫</div>
+    <div class="small">建立作戰 → 邀請盟友 → 收集回報 → 選擇出兵村 → 自動試算 → 發布更新。盟友使用私人連結回報及查看自己的最新出兵時間。</div>
   </section>
-  <section class="ops-panel" id="opsGate">
-    <div class="ops-panel-head"><h3>雲端登入／連線</h3></div>
-    <div class="ops-muted" id="opsGateMessage">正在確認雲端服務與登入狀態…</div>
+
+  <section class="card ops-gate-card" id="opsGate">
+    <div class="title">雲端登入／連線</div>
+    <div class="small" id="opsGateMessage">正在確認雲端服務與登入狀態…</div>
   </section>
-  <section class="ops-panel" id="opsCommanderPanel" hidden>
-    <div class="ops-panel-head">
-      <div><h3>建立作戰</h3><div class="ops-muted">指揮官使用 Toolkit 帳號登入。每位參與者會取得各自獨立的專屬網址。</div></div>
-    </div>
-    <form id="opsCreateForm">
-      <div class="ops-form-grid">
-        <label>作戰名稱<input id="opsOperationName" maxlength="100" required value="NT 聯盟作戰" placeholder="例如：WW 聯合進攻"/></label>
-        <label>伺服器<input id="opsServerLabel" maxlength="80" value="Asia 21 ×2"/></label>
-        <label>世界倍速<select id="opsWorldSpeed"><option value="1">x1</option><option selected value="2">x2</option><option value="3">x3</option><option value="5">x5</option><option value="10">x10</option></select></label>
-        <label>地圖尺寸<select id="opsMapSize"><option selected value="401">401 × 401</option><option value="801">801 × 801</option></select></label>
-        <label>伺服器時區<select id="opsServerTimezone"><option value="UTC" selected>UTC</option><option value="Europe/Berlin">Europe/Berlin</option><option value="Europe/Paris">Europe/Paris</option><option value="Asia/Riyadh">Asia/Riyadh</option><option value="Asia/Bangkok">Asia/Bangkok</option><option value="Asia/Taipei">Asia/Taipei</option></select></label>
+
+  <div id="opsCommanderPanel" hidden>
+    <section class="card ops-workflow-card" id="opsSetupPanel">
+      <div class="title">① 建立作戰計畫</div>
+      <div class="small ops-section-intro">先建立作戰名稱與伺服器條件。建立完成後，再逐一輸入盟友名稱並產生專屬連結。</div>
+      <form id="opsCreateForm">
+        <div class="ops-form-grid">
+          <label>作戰計畫名稱<input id="opsOperationName" maxlength="100" required value="NT 聯盟作戰" placeholder="例如：WW 聯合進攻"/></label>
+          <label>伺服器名稱<input id="opsServerLabel" maxlength="80" value="Asia 21 ×2" placeholder="例如：Europe 32 ×3"/></label>
+          <label>世界倍速<select id="opsWorldSpeed"><option value="1">x1</option><option selected value="2">x2</option><option value="3">x3</option><option value="5">x5</option><option value="10">x10</option></select></label>
+          <label>地圖尺寸<select id="opsMapSize"><option selected value="401">401 × 401</option><option value="801">801 × 801</option></select></label>
+          <label>伺服器時區<select id="opsServerTimezone"><option value="UTC" selected>UTC</option><option value="Europe/Berlin">Europe/Berlin</option><option value="Europe/Paris">Europe/Paris</option><option value="Asia/Riyadh">Asia/Riyadh</option><option value="Asia/Bangkok">Asia/Bangkok</option><option value="Asia/Taipei">Asia/Taipei</option></select></label>
+        </div>
+        <div class="ops-form-actions"><button id="opsCreateOperation" type="submit">建立作戰計畫</button></div>
+      </form>
+    </section>
+
+    <section class="card ops-workflow-card" id="opsOperationsSection">
+      <div class="ops-section-heading">
+        <div><div class="title">我的作戰計畫</div><div class="small">選擇一份計畫，管理盟友名單、回報及攻擊排程。</div></div>
+        <button class="secondary" id="opsRefreshOperations" type="button">↻ 重新整理</button>
       </div>
-      <label>參與者名稱（每行一位，可先留空後續新增）<textarea id="opsParticipantNames" rows="4" placeholder="阿勇&#10;Howard&#10;盟友 C"></textarea></label>
-      <div class="ops-form-actions"><button id="opsCreateOperation" type="submit">建立作戰並產生私人網址</button></div>
-    </form>
-    <div id="opsGeneratedLinksWrap" hidden>
-      <div class="ops-panel-head"><h3>參與者專屬網址</h3><span class="ops-muted">已保存的原始網址可隨時查看；舊網址可登錄當初發出的連結，不會更換盟友的網址。</span></div>
-      <div class="ops-link-list" id="opsGeneratedLinks"></div>
-    </div>
-    <div class="ops-panel-head"><h3>我的作戰</h3><button class="secondary" id="opsRefreshOperations" type="button">↻ 重新整理</button></div>
-    <div class="ops-operation-list" id="opsOperationsList"><div class="ops-empty">讀取作戰清單中…</div></div>
-    <section class="ops-panel" id="opsDashboardPanel" hidden>
-      <div class="ops-panel-head"><div><h3 id="opsDashboardTitle">作戰總覽</h3><div class="ops-muted" id="opsDashboardMeta"></div></div><button class="secondary" id="opsRefreshDashboard" type="button">↻ 更新回報</button></div>
+      <div class="ops-operation-list" id="opsOperationsList"><div class="ops-empty">讀取作戰清單中…</div></div>
+    </section>
+
+    <section class="card ops-workflow-card" id="opsDashboardPanel" hidden>
+      <div class="ops-dashboard-heading">
+        <div><div class="title" id="opsDashboardTitle">作戰計畫</div><div class="small" id="opsDashboardMeta"></div></div>
+        <button class="secondary" id="opsRefreshDashboard" type="button">↻ 更新盟友回報</button>
+      </div>
+      <div class="ops-workflow-steps" aria-label="聯盟作戰流程">
+        <button type="button" data-ops-jump="opsInviteStep"><span>02</span> 邀請盟友</button>
+        <button type="button" data-ops-jump="opsReportsStep"><span>03</span> 盟友回報</button>
+        <button type="button" data-ops-jump="opsPlannerPanel"><span>04</span> 出兵編排</button>
+      </div>
+
       <div class="ops-metrics">
         <div class="ops-metric"><small>已回報玩家</small><b id="opsMetricReported">—</b></div>
-        <div class="ops-metric"><small>出兵村莊</small><b id="opsMetricVillages">—</b></div>
-        <div class="ops-metric"><small>共同目標</small><b id="opsMetricTasks">—</b></div>
-        <div class="ops-metric"><small>已加入來源村</small><b id="opsMetricAssignments">—</b></div>
-        <div class="ops-metric"><small>尚未回報玩家</small><b id="opsMetricPending">—</b></div>
+        <div class="ops-metric"><small>出兵村莊回報</small><b id="opsMetricVillages">—</b></div>
+        <div class="ops-metric"><small>共同攻擊目標</small><b id="opsMetricTasks">—</b></div>
+        <div class="ops-metric"><small>已編入來源村</small><b id="opsMetricAssignments">—</b></div>
+        <div class="ops-metric"><small>等待盟友回報</small><b id="opsMetricPending">—</b></div>
       </div>
-      <div class="ops-inline-actions">
-        <input id="opsNewParticipantName" maxlength="80" placeholder="新增參與者名稱" aria-label="新增參與者名稱"/>
-        <button id="opsAddParticipant" type="button">新增並產生專屬網址</button>
-      </div>
-      <div class="ops-table-wrap">
-        <table class="ops-table">
-          <thead><tr><th>參與者</th><th>出兵村莊回報（僅供概估）</th><th>最近回報</th><th>專屬網址／權限</th></tr></thead>
-          <tbody id="opsParticipantsTable"><tr><td colspan="4">選擇作戰以載入資料。</td></tr></tbody>
-        </table>
-      </div>
-      <div class="ops-muted ops-report-disclaimer">兵力數量只作為指揮官判斷破牆、主攻與後續波次人選的概略參考，不代表玩家實際出兵承諾；系統不計算剩餘兵力、不扣除兵力，也不限制同一村莊參與多個波次。</div>
-      <section class="ops-planner" id="opsPlannerPanel" hidden>
-        <div class="ops-panel-head">
-          <div><h3>共同目標與盟友出兵編排</h3><div class="ops-muted">先貼上全部敵方村莊，建立完整攻擊順序；每位盟友加入一次來源村，系統便會對所有目標自動排出發兵時間。</div></div>
-          <span class="ops-muted" id="opsPlannerTimezone">伺服器時區：UTC</span>
+
+      <section class="ops-step-section" id="opsInviteStep">
+        <div class="ops-step-heading"><div class="ops-step-number">02</div><div><div class="title">邀請參加作戰的盟友</div><div class="small">輸入盟友名稱，每行一位。系統會為每個人建立獨立私人連結，複製後傳給對應盟友。</div></div></div>
+        <label>盟友名稱清單<textarea id="opsNewParticipantNames" rows="3" placeholder="阿勇&#10;Howard&#10;盟友 C"></textarea></label>
+        <div class="ops-form-actions"><button id="opsAddParticipants" type="button">建立盟友名單並產生專屬連結</button></div>
+        <div id="opsGeneratedLinksWrap" hidden>
+          <div class="ops-section-heading"><div><b>盟友專屬連結</b><div class="small">請將每個連結傳給名稱相同的盟友。這個連結不會因為發布新排程而改變。</div></div></div>
+          <div class="ops-link-list" id="opsGeneratedLinks"></div>
         </div>
-        <div class="ops-plan-legacy-notice" id="opsPlanLegacyNotice" hidden>已將舊版「每個目標分開建立任務」的資料轉入共同目標模式。請檢查目標順序與共同抵達時間，再儲存發布。</div>
+      </section>
+
+      <section class="ops-step-section" id="opsReportsStep">
+        <div class="ops-step-heading"><div class="ops-step-number">03</div><div><div class="title">盟友資料回報</div><div class="small">盟友開啟自己的私人連結，填寫出兵村座標、競技場、神器靴、種族、兵力與攻城器。回報完成後才會出現在出兵編排名單。</div></div></div>
+        <div class="ops-table-wrap">
+          <table class="ops-table">
+            <thead><tr><th>盟友</th><th>出兵村／兵力資料（僅供概估）</th><th>回報狀態</th><th>專屬連結／權限</th></tr></thead>
+            <tbody id="opsParticipantsTable"><tr><td colspan="4">尚未新增盟友。</td></tr></tbody>
+          </table>
+        </div>
+        <div class="small ops-report-disclaimer">盟友回報的兵力只作為指揮官判斷破牆、主攻與後續波次人選的概略參考，不代表實際出兵承諾；系統不計算剩餘兵力、不扣除兵力，也不限制同一村莊參與多個波次。</div>
+      </section>
+
+      <section class="ops-planner" id="opsPlannerPanel" hidden>
+        <div class="ops-step-heading"><div class="ops-step-number">04</div><div><div class="title">共同攻擊目標與盟友出兵編排</div><div class="small">只有已回報且資料完整的盟友來源村才會出現在選單。將盟友加入計畫後，系統會對整份共同目標清單計算發兵時間。</div></div></div>
+        <div class="ops-plan-legacy-notice" id="opsPlanLegacyNotice" hidden>已將舊版「每個目標分開建立任務」的資料轉入共同目標模式。請檢查目標順序與共同抵達時間，再重新試算及發布。</div>
+
         <section class="ops-plan-section">
-          <div class="ops-plan-section-head"><div><h4>① 貼上敵方村莊</h4><div class="ops-muted">使用個人突襲任務相同的貼上格式，可辨識玩家、村莊名稱、人口與座標。</div></div></div>
-          <textarea id="opsTargetPaste" rows="4" placeholder="Paste all enemy village targets here…"></textarea>
+          <div class="ops-plan-section-head"><div><h4>4A. 貼上敵方村莊，建立共同攻擊順序</h4><div class="ops-muted">使用個人突襲計畫相同的貼上格式，可辨識玩家、村莊名稱、人口與座標。</div></div></div>
+          <textarea id="opsTargetPaste" rows="4" placeholder="將敵方村莊資料整段貼在這裡……"></textarea>
           <div class="ops-form-actions">
             <button type="button" id="opsParseTargets">解析並加入目標</button>
             <button type="button" class="secondary" id="opsClearTargetPaste">清空貼上內容</button>
             <button type="button" class="secondary" id="opsClearTargets">清空目標清單</button>
           </div>
-          <div class="ops-shared-targets-head"><b>Attack Order</b><span class="ops-muted"><strong id="opsSharedTargetCount">0</strong> 個目標</span></div>
+          <div class="ops-shared-targets-head"><b>攻擊順序</b><span class="ops-muted"><strong id="opsSharedTargetCount">0</strong> 個目標</span></div>
           <div id="opsSharedTargetsList" class="ops-shared-targets-list"><div class="ops-empty">貼上敵方村莊資料後，這裡會顯示完整攻擊順序。</div></div>
         </section>
+
         <section class="ops-plan-section">
-          <div class="ops-plan-section-head"><div><h4>② 設定共同抵達時間</h4><div class="ops-muted">所有目標共用這個抵達基準；時間以本場作戰設定的伺服器時區為準。</div></div></div>
-          <label>預定抵達時間（伺服器時間・24 小時制）
+          <div class="ops-plan-section-head"><div><h4>4B. 設定共同抵達時間</h4><div class="ops-muted">所有目標共用抵達基準，使用本場作戰的伺服器時區及 24 小時制。</div></div></div>
+          <label>預定抵達時間（伺服器時間）
             <input id="opsPlanArrival" type="datetime-local" lang="en-GB" step="1"/>
           </label>
-          <div class="ops-plan-rule-note"><strong>破牆規則：</strong>選擇「破牆」的盟友會自動提前 1 秒抵達；其他角色依共同抵達時間計算。發兵時間會連同這 1 秒差一起反推。</div>
+          <div class="ops-plan-rule-note"><strong>破牆規則：</strong>選擇「破牆」角色的盟友，比主攻基準早 1 秒抵達；其他角色依共同抵達時間計算。發兵時間會依各來源村行軍速度反推。</div>
         </section>
+
         <section class="ops-plan-section">
-          <div class="ops-plan-section-head"><div><h4>③ 加入盟友出兵村莊</h4><div class="ops-muted">不必指定誰攻擊哪個目標；加入後，每位盟友都會自動套用上方整份目標清單。</div></div></div>
+          <div class="ops-plan-section-head"><div><h4>4C. 把已回報的盟友加入作戰計畫</h4><div class="ops-muted">每個來源村只需加入一次，該盟友就會自動套用整份共同目標清單；可以自由設定破牆、主攻或後續角色。</div></div></div>
           <div class="ops-add-assignment ops-shared-add-assignment">
-            <label>盟友／來源村莊<select id="opsPlanSource"><option value="">選擇玩家與來源村莊</option></select></label>
+            <label>已回報盟友／來源村<select id="opsPlanSource"><option value="">選擇已回報的盟友來源村</option></select></label>
             <label>作戰角色<select id="opsPlanRole"><option>主攻</option><option>破牆</option><option>後續攻擊</option><option>清兵</option><option>假攻</option><option>攻城</option><option>支援</option></select></label>
             <label>本村最慢兵種<select id="opsPlanSlowest"><option value="club1">棍棒兵（7）</option></select></label>
-            <button type="button" id="opsAddPlanSource">＋ 加入盟友</button>
+            <button type="button" id="opsAddPlanSource">＋ 加入計畫</button>
           </div>
-          <div class="ops-shared-assignments-head"><b>已加入的盟友來源村</b><span class="ops-muted"><strong id="opsSharedAssignmentsCount">0</strong> 個來源村</span></div>
-          <div id="opsPlanAssignments" class="ops-plan-assignments"><div class="ops-empty">尚未加入盟友來源村莊。</div></div>
+          <div class="ops-shared-assignments-head"><b>已編入計畫的盟友來源村</b><span class="ops-muted"><strong id="opsSharedAssignmentsCount">0</strong> 個來源村</span></div>
+          <div id="opsPlanAssignments" class="ops-plan-assignments"><div class="ops-empty">尚未將任何盟友加入計畫。</div></div>
         </section>
-        <div class="ops-planner-footer">
-          <div class="ops-muted">行軍時間依來源村競技場、神器靴、世界倍速與最慢兵種計算。每個來源村會逐一顯示所有目標的伺服器發兵與抵達時間。</div>
-          <button id="opsPublishPlanning" type="button">儲存並發布全部盟友攻擊順序</button>
+
+        <div class="ops-planner-footer ops-publish-flow">
+          <div class="ops-muted" id="opsPlanningStatus">完成目標、抵達時間與盟友編排後，先按「自動試算」檢查所有發兵時間。確認無誤再發布給盟友。</div>
+          <div class="ops-publish-actions">
+            <button type="button" class="secondary" id="opsCalculatePlan">自動試算所有出兵時間</button>
+            <button id="opsPublishPlanning" type="button" disabled>發布／更新盟友的作戰計畫</button>
+          </div>
         </div>
       </section>
-  </section>
-  </section>
-  <section class="ops-panel" id="opsParticipantPanel" hidden>
-    <div class="ops-panel-head"><div><h3 id="opsParticipantTitle">Your Operation Portal</h3><div class="ops-muted" id="opsParticipantMeta"></div></div></div>
-    <div class="ops-muted" id="opsParticipantLoading">Loading your private information…</div>
+    </section>
+  </div>
+
+  <section class="card ops-participant-card" id="opsParticipantPanel" hidden>
+    <div class="ops-dashboard-heading"><div><div class="title" id="opsParticipantTitle">Your Operation Portal</div><div class="small" id="opsParticipantMeta"></div></div></div>
+    <div class="small" id="opsParticipantLoading">Loading your private information…</div>
     <div id="opsParticipantContent" hidden>
-      <div class="ops-panel-head"><div><h3>Report Your Village & Troops</h3><div class="ops-muted">Enter your village coordinates, Arena level, Hero Boots, tribe, troops and siege engines.</div></div><span class="ops-muted" id="opsParticipantReportTime">Not submitted yet</span></div>
+      <div class="ops-dashboard-heading"><div><div class="title">Report Your Village & Troops</div><div class="small">Enter your village coordinates, Arena level, Hero Boots, tribe, troops and siege engines.</div></div><span class="ops-muted" id="opsParticipantReportTime">Not submitted yet</span></div>
       <div id="opsVillageCards"></div>
       <div class="ops-form-actions"><button type="button" id="opsSubmitReport">Submit Report</button></div>
-      <div class="ops-panel-head"><h3>Your Personal Operation Plan</h3></div>
+      <div class="ops-dashboard-heading"><div class="title">Your Personal Operation Plan</div></div>
       <div id="opsParticipantPlan"><div class="ops-empty">The commander has not published your personal operation plan yet.</div></div>
     </div>
   </section>
