@@ -151,6 +151,34 @@ test('opens the local site with local styles and blocks live services', async ({
   await expect(alphaRow).toHaveClass(/attack-row-fake-wave/);
   await expect(betaRow).toHaveClass(/attack-row-real-wave/);
 
+  const realWaveDiagnostics = await betaRow.evaluate(row => {
+    const matched = [];
+    const walk = rules => {
+      for (const rule of rules) {
+        if (rule.cssRules && !rule.selectorText) { walk(rule.cssRules); continue; }
+        if (!rule.selectorText || !rule.selectorText.includes('attack-row-real-wave')) continue;
+        try {
+          if (row.matches(rule.selectorText)) matched.push({ selector: rule.selectorText, css: rule.style.cssText });
+        } catch (_) {}
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try { walk(sheet.cssRules); } catch (_) {}
+    }
+    const style = getComputedStyle(row);
+    return {
+      className: row.className,
+      bodyClass: document.body.className,
+      background: style.backgroundImage,
+      backgroundColor: style.backgroundColor,
+      border: style.borderTop,
+      outline: style.outline,
+      boxShadow: style.boxShadow,
+      matched,
+    };
+  });
+  console.log('V638 personal real-wave computed style', JSON.stringify(realWaveDiagnostics));
+
   const attackOddRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(0)
     .evaluate(el => getComputedStyle(el).backgroundImage);
   const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
