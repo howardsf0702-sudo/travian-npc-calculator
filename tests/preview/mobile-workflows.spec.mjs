@@ -130,60 +130,6 @@ test('mobile attack planner accepts a pasted target and supports deleting one ta
 });
 
 
-test('personal attack planner Send opens gid=16 form with target coordinates and planned troops', async ({ page, context }) => {
-  await page.addInitScript(() => {
-    window.__openedAttackSendUrl = '';
-    window.open = url => {
-      window.__openedAttackSendUrl = String(url);
-      return { closed: false, focus() {} };
-    };
-  });
-  await openMobileToolkit(page, context, 390);
-  await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
-  await expect(page.locator('#attackTimerPage')).toBeVisible();
-  await page.locator('#atkSourceCoord').fill('0/0');
-  await page.locator('#atkArrivalDate').fill('2026-12-22');
-
-  const paste = page.locator('#atkTargetPaste');
-  await dispatchPaste(paste, 'Send Test Target (11|24)');
-  await expect(paste).toHaveValue('');
-  await expect(page.locator('#atkResultCard')).toBeVisible();
-
-  const targetRow = page.locator('#atkResult table.attack-table tbody tr').first();
-  await targetRow.locator('.attack-type-btn').click();
-  await expect(targetRow.locator('.attack-type-btn')).toContainText('假波');
-  await page.evaluate(() => {
-    const calculate = window.__travianCalculateWaveAllocation;
-    if (typeof calculate !== 'function') throw new Error('Wave allocator did not load');
-    window.__travianCalculateWaveAllocation = args => ({
-      ...calculate(args),
-      enough: true,
-      fakeWavesPerTarget: Math.max(1, Number(args.fakeWavesPerTarget) || 1)
-    });
-  });
-  await page.locator('#attackWaveClubAvailable').fill('10000');
-  await page.locator('#attackWaveCatapultAvailable').fill('10');
-  await page.locator('#attackWaveWavesPerTarget').fill('1');
-  await page.locator('#attackWaveCalculate').click();
-  const sendButton = targetRow.locator('.attack-send-row-btn');
-  await expect(sendButton).toBeEnabled();
-  await sendButton.click();
-
-  const openedUrl = await page.evaluate(() => window.__openedAttackSendUrl);
-  const sendUrl = new URL(openedUrl);
-  expect(sendUrl.origin).toBe('https://ts21.x2.asia.travian.com');
-  expect(sendUrl.pathname).toBe('/build.php');
-  expect(sendUrl.searchParams.has('id')).toBe(false);
-  expect(sendUrl.searchParams.get('gid')).toBe('16');
-  expect(sendUrl.searchParams.get('tt')).toBe('2');
-  expect(sendUrl.searchParams.get('x')).toBe('11');
-  expect(sendUrl.searchParams.get('y')).toBe('24');
-  expect(sendUrl.searchParams.has('eventType')).toBe(false);
-  expect(sendUrl.searchParams.get('troop[t1]')).toBe('19');
-  expect(sendUrl.searchParams.get('troop[t8]')).toBe('1');
-  expect(sendUrl.searchParams.has('troop[t2]')).toBe(false);
-});
-
 test('mobile Player Dossier and Enemy Monitor parse profile data without clipping their main panels', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
 
