@@ -309,6 +309,7 @@ function checkVersion() {
     operationsClient.includes("addEventListener('click',calculatePlanning)") &&
     read('css/60-punch-theme-system.css').includes('.ops-main-heading') &&
     read('css/60-punch-theme-system.css').includes('.ops-workflow-steps') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(4,minmax(0,1fr));') &&
     read('css/60-punch-theme-system.css').includes('.ops-publish-actions') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('creates the operation first, then bulk-invites allies with one private link per name') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsCalculatePlan').click()") &&
