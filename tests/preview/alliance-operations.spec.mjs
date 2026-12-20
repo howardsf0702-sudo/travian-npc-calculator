@@ -449,6 +449,8 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
   expect(calls.filter(call => call.name === 'create_travian_operation')).toHaveLength(1);
   expect(calls.filter(call => call.name === 'add_travian_operation_participant').map(call => call.args.p_display_name))
     .toEqual(['阿勇', 'Howard', '盟友 C']);
+  await expect(page.locator('#opsPublishExportedPlanWrap')).toBeVisible();
+  await expect(page.locator('#opsPublishExportedPlan')).toBeDisabled();
   await expect(page.locator('#opsTargetStep')).toBeHidden();
   await expect(page.locator('#opsPlannerPanel')).toBeHidden();
 });
@@ -506,8 +508,15 @@ test('Exported attack tasks are automatically matched to each ally source villag
   await page.locator('[data-open-operation="operation-auto-match"]').click();
   await expect(page.locator('#opsDashboardPanel')).toBeVisible();
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('已匯入 3 筆任務');
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('已依出發村座標配對 2 筆');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('依出發村座標可配對 2 筆');
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('尚有 1 筆未配對');
+
+  await expect(page.locator('#opsPublishExportedPlanWrap')).toBeVisible();
+  await expect(page.locator('#opsPublishExportedPlan')).toBeEnabled();
+  const saveCallsBeforePublish = await page.evaluate(() => window.__opsAutoMatchCalls.filter(call => call.name === 'save_travian_operation_planning'));
+  expect(saveCallsBeforePublish).toHaveLength(0);
+  await page.locator('#opsPublishExportedPlan').click();
+  await expect(page.locator('#opsStatus')).toContainText('已成功發布／更新 2 筆任務');
 
   const assigned = await page.evaluate(() => window.__autoMatchedPlans);
   expect(assigned.find(p => p.participant_id === 'ally-a').plan_payload.tasks.map(t => t.taskId)).toEqual(['task-a']);
@@ -522,6 +531,7 @@ test('Exported attack tasks are automatically matched to each ally source villag
   const saveCall = await page.evaluate(() => window.__opsAutoMatchCalls.find(call => call.name === 'save_travian_operation_planning'));
   expect(saveCall.args.p_planning_payload.source).toBe('attackTimerExport');
   expect(saveCall.args.p_participant_plans).toHaveLength(3);
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('目前狀態：已發布');
   await expect(page.locator('#opsTargetStep')).toBeHidden();
   await expect(page.locator('#opsPlannerPanel')).toBeHidden();
 });

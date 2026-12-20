@@ -6419,3 +6419,37 @@ html body #allianceOpsPage .ops-imported-plan-summary {
     width:100%;
   }
 }
+
+/* V626 — make the final alliance publication step visible directly below ally reports. */
+html body #allianceOpsPage .ops-export-publish-card {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-top:14px;
+  padding:14px 16px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:12px;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
+}
+html body #allianceOpsPage .ops-export-publish-copy {
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+  color:var(--tt-theme-page-text);
+}
+html body #allianceOpsPage #opsPublishExportedPlan {
+  flex:0 0 auto;
+  min-height:42px;
+}
+@media(max-width:640px) {
+  html body #allianceOpsPage .ops-export-publish-card {
+    align-items:stretch;
+    flex-direction:column;
+  }
+  html body #allianceOpsPage #opsPublishExportedPlan {
+    width:100%;
+  }
+}

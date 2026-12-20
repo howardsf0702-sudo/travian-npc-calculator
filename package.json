@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "625.0.0",
-  "description": "Travian Toolkit V625: export existing attack plans into Alliance Operations and match tasks to ally source villages",
+  "version": "626.0.0",
+  "description": "Travian Toolkit V626: explicit publish action after refreshing ally reports",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

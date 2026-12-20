@@ -1,4 +1,4 @@
-/* V625 — attack-plan export handoff, source-village task matching and private participant plans. */
+/* V626 — explicit publication after ally report refresh; V625 attack-plan export retained. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -354,15 +354,30 @@ return data;
 function renderImportedPlanSummary(data){
 const node=$('opsImportedPlanSummary');if(!node)return;
 const plan=data?.planning_payload;
-if(plan?.source!=='attackTimerExport'){node.hidden=true;node.textContent='';return}
+const button=$('opsPublishExportedPlan');
+const actionStatus=$('opsPublishExportedStatus');
+const actionWrap=$('opsPublishExportedPlanWrap');
+if(plan?.source!=='attackTimerExport'){
+ node.hidden=true;node.textContent='';
+ if(actionWrap)actionWrap.hidden=true;
+ if(button)button.disabled=true;
+ if(actionStatus)actionStatus.textContent='';
+ return;
+}
+if(actionWrap)actionWrap.hidden=false;
 const tasks=Array.isArray(plan.tasks)?plan.tasks:[];
 const people=(data.participants||[]).filter(p=>!p.revoked);
-const assignedIds=new Set(people.flatMap(p=>(Array.isArray(p.plan_payload?.tasks)?p.plan_payload.tasks:[]).map(t=>String(t.taskId||''))));
-const assigned=tasks.filter(t=>assignedIds.has(String(t.taskId||''))).length;
+const proposedPlans=buildExportedParticipantPlans(plan,people);
+const assigned=proposedPlans.reduce((count,item)=>count+(item.plan_payload.tasks||[]).length,0);
 const unmatched=Math.max(0,tasks.length-assigned);
-const matchedPeople=people.filter(p=>(p.plan_payload?.tasks||[]).length).length;
+const matchedPeople=proposedPlans.filter(item=>(item.plan_payload.tasks||[]).length>0).length;
+const pending=attackPlanParticipantSyncChanged(people,proposedPlans);
 node.hidden=false;
-node.textContent='已匯入 '+tasks.length+' 筆任務；已依出發村座標配對 '+assigned+' 筆至 '+matchedPeople+' 位盟友；尚有 '+unmatched+' 筆未配對。請確認 GT Start 座標與盟友回報的村莊座標一致。';
+node.textContent='已匯入 '+tasks.length+' 筆任務；依出發村座標可配對 '+assigned+' 筆至 '+matchedPeople+' 位盟友；尚有 '+unmatched+' 筆未配對。'+(pending?'目前狀態：待發布。':'目前狀態：已發布。')+' 請確認 Start 座標與盟友回報的村莊座標一致。';
+if(button)button.disabled=assigned===0||data?.operation?.status==='closed';
+if(actionStatus)actionStatus.textContent=assigned
+ ?(pending?'配對已完成，請確認任務筆數後按「發布／更新盟友作戰計畫」。':'目前盟友私人頁已是最新版本，可再次發布更新。')
+ :'尚無可配對任務；請先邀請盟友並等待至少一位盟友完成回報，且確認出發村座標一致。';
 }
 const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','攻城','支援'];
 const ATTACK_TYPE_OPTIONS=['真波','假攻'];
@@ -763,6 +778,31 @@ updateWorkflowCounts(data);
 restorePrivateLinks(ps);
 renderImportedPlanSummary(data);
 }
+async function publishExportedPlan(){
+if(busy)return;
+const data=dashboardSnapshot,plan=data?.planning_payload;
+if(!operationId||!data||plan?.source!=='attackTimerExport'){status('目前沒有可發布的突襲計畫匯入資料。',true);return}
+if(data.operation?.status==='closed'){status('這場作戰已關閉，無法再發布更新。',true);return}
+const plans=buildExportedParticipantPlans(plan,(data.participants||[]).filter(p=>!p.revoked));
+const matched=plans.reduce((count,item)=>count+(item.plan_payload.tasks||[]).length,0);
+if(!matched){status('目前沒有任何任務能配對到已回報盟友的出發村。請先更新盟友回報並檢查座標。',true);return}
+const button=$('opsPublishExportedPlan');
+busy=true;if(button)button.disabled=true;
+if($('opsPublishExportedStatus'))$('opsPublishExportedStatus').textContent='正在發布 '+matched+' 筆已配對任務…';
+status('正在發布／更新盟友的私人作戰計畫…');
+try{
+ await syncExportedPlanToParticipants(data);
+ renderDashboard(dashboardSnapshot||data,{preservePlanning:true});
+ status('已成功發布／更新 '+matched+' 筆任務至 '+plans.filter(item=>(item.plan_payload.tasks||[]).length).length+' 位盟友。');
+ if($('opsPublishExportedStatus'))$('opsPublishExportedStatus').textContent='發布成功；盟友重新整理自己的私人連結即可看到最新作戰任務。';
+}catch(e){
+ status('發布失敗：'+e.message,true);
+ if($('opsPublishExportedStatus'))$('opsPublishExportedStatus').textContent='發布失敗，盟友目前仍會看到上一版計畫。請修正後重試。';
+}finally{
+ busy=false;
+ renderImportedPlanSummary(dashboardSnapshot||data);
+}
+}
 async function dashboard(id,{preservePlanning=false}={}){
 operationId=id;
 if(preservePlanning){
@@ -772,11 +812,10 @@ if(preservePlanning){
 }
 status(preservePlanning?'正在更新盟友回報（保留目前作戰草稿）…':'正在讀取作戰總覽…');
 try{
- let data=obj(await rpc('get_travian_operation_dashboard',{p_operation_id:id}));
- data=await syncExportedPlanToParticipants(data);
+ const data=obj(await rpc('get_travian_operation_dashboard',{p_operation_id:id}));
  renderDashboard(data,{preservePlanning});
  status(preservePlanning
-  ?'盟友回報已更新；未發布的作戰計畫已保留。請重新試算後再發布。'
+  ?'盟友回報已更新；請確認下方自動配對摘要，再按「發布／更新盟友作戰計畫」。'
   :'作戰資料已更新。');
 }catch(e){status(e.message,true)}
 }
@@ -946,6 +985,7 @@ $('opsParticipantPlan')?.addEventListener('click',e=>{
 });
 $('opsRefreshOperations')?.addEventListener('click',refreshOps);
 $('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId,{preservePlanning:true})});
+$('opsPublishExportedPlan')?.addEventListener('click',publishExportedPlan);
 $('opsDashboardPanel')?.addEventListener('click',e=>{
  const jump=e.target.closest('[data-ops-jump]');
  if(jump){const target=$(jump.dataset.opsJump);target?.scrollIntoView({behavior:'smooth',block:'start'});}
