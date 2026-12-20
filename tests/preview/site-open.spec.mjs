@@ -63,11 +63,29 @@ test('opens the local site with local styles and blocks live services', async ({
   const oasisShellStyles = await page.locator('#oasisPage').evaluate(el => {
     const shell = getComputedStyle(el);
     const card = getComputedStyle(el.querySelector(':scope > .oasis-card'));
+    const matchingRules = [];
+    const walk = rules => {
+      for (const rule of rules) {
+        if (rule.cssRules) { walk(rule.cssRules); continue; }
+        if (!rule.selectorText || !rule.style) continue;
+        try {
+          if (el.matches(rule.selectorText) && (rule.style.background || rule.style.backgroundImage || rule.style.border || rule.style.borderColor)) {
+            matchingRules.push({ selector: rule.selectorText, css: rule.style.cssText });
+          }
+        } catch (_) {}
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try { walk(sheet.cssRules); } catch (_) {}
+    }
     return {
+      bodyClass: document.body.className,
+      shellClass: el.className,
       shellBackground: shell.backgroundImage,
       shellBorder: shell.borderTopColor,
       cardBackground: card.backgroundImage,
       cardBorder: card.borderTopColor,
+      matchingRules: matchingRules.slice(-30),
     };
   });
   expect(oasisShellStyles.shellBackground).toContain('rgb(32, 23, 17)');
