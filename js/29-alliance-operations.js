@@ -1,4 +1,4 @@
-/* V630 — private ally plan: unmistakable real/fake wave labels and readable send-order hierarchy. */
+/* V636 — participant reports lock on first submit; commander controls one-time edit approval: unmistakable real/fake wave labels and readable send-order hierarchy. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -6,6 +6,7 @@ if(!page)return;
 const client=window.__travianSupabaseClient||null;
 let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
 let participantPlanTasks=[],participantPlanOperation={},participantPlanCountdownInterval=null;
+let participantReportRecord={};
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -173,6 +174,45 @@ function showVillages(rows){
 const host=$('opsVillageCards');
 host.innerHTML=villageCard((rows||[])[0]||{});
 }
+function setParticipantReportAccess(member={}){
+ participantReportRecord={...member};
+ const submitted=!!member.report_updated_at;
+ const hasApprovalState=Object.prototype.hasOwnProperty.call(member,'report_edit_status');
+ const editState=hasApprovalState?String(member.report_edit_status||'none'):(submitted?'migration-required':'none');
+ const canEdit=!submitted||editState==='approved';
+ document.querySelectorAll('#opsVillageCards input,#opsVillageCards select,#opsVillageCards textarea').forEach(control=>{control.disabled=!canEdit});
+ const submit=$('opsSubmitReport'),request=$('opsRequestReportEdit'),notice=$('opsParticipantReportNotice');
+ if(submit){submit.disabled=!canEdit;submit.textContent=!submitted?'Submit Report':editState==='approved'?'Submit Approved Changes':'Report Locked'}
+ if(request){
+  request.hidden=!submitted||!hasApprovalState||editState==='pending'||editState==='approved';
+  request.disabled=false;
+  request.textContent=editState==='rejected'?'Request Another Edit Approval':'Request Permission to Edit';
+ }
+ if(notice){
+  notice.hidden=false;
+  notice.classList.toggle('is-pending',editState==='pending');
+  notice.classList.toggle('is-approved',editState==='approved');
+  notice.classList.toggle('is-locked',submitted&&editState!=='approved');
+  if(!submitted)notice.textContent='You can submit your village and troop report once. After submission, it will be locked. Any change requires your commander’s approval.';
+  else if(!hasApprovalState)notice.textContent='This report is locked. The approval system update is not yet installed; contact your commander before requesting changes.';
+  else if(editState==='pending')notice.textContent='Your report is locked. Your request to change it is waiting for your commander’s approval.';
+  else if(editState==='approved')notice.textContent='Your commander approved one change. You may edit and submit once; the report will lock again after submission.';
+  else if(editState==='rejected')notice.textContent='Your report remains locked. Your previous request was declined; you may request permission again.';
+  else notice.textContent='Your report has been submitted and is locked. Request your commander’s approval before editing.';
+ }
+}
+async function requestParticipantReportEdit(){
+ if(busy)return;
+ if(!participantReportRecord.report_updated_at){status('Submit your first report before requesting a change.',true);return}
+ const button=$('opsRequestReportEdit');
+ busy=true;if(button)button.disabled=true;
+ try{
+  const result=obj(await rpc('request_travian_operation_participant_report_edit',{p_token:token()}));
+  setParticipantReportAccess({...participantReportRecord,report_edit_status:result.status||'pending',report_edit_requested_at:result.requested_at||new Date().toISOString()});
+  status('Your edit request has been sent. Your report remains locked until your commander approves it.');
+ }catch(e){status(e.message,true);if(button)button.disabled=false}
+ finally{busy=false}
+}
 const EN_ROLE_LABELS={'破牆':'Wall Breaker','主攻':'Main Attack','後續攻擊':'Follow-up Attack','清兵':'Clear Defenders','攻城':'Siege','支援':'Support','假攻':'Fake Attack'};
 function participantPlanIso(task,key,timezone){
  const iso=task?.[key+'Iso'];
@@ -297,6 +337,7 @@ const firstProfile=pv[0]||{},firstArmy=av.find(v=>v.coord&&v.coord===firstProfil
 showVillages([{...firstProfile,...firstArmy}]);
 const participantSourceCoord=pv[0]?.coord||av[0]?.coord||'';
 $('opsParticipantReportTime').textContent=member.report_updated_at?'Last submitted: '+new Date(member.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
+setParticipantReportAccess(member);
 renderPlan(member.plan_payload,op,participantSourceCoord);
 $('opsParticipantLoading').hidden=true;$('opsParticipantContent').hidden=false;
 status('Your private page is ready. Other participants’ information is not visible here.');
@@ -304,21 +345,30 @@ status('Your private page is ready. Other participants’ information is not vis
 }
 async function submitReport(){
 if(busy)return;
+const isExistingReport=!!participantReportRecord.report_updated_at;
+const editState=String(participantReportRecord.report_edit_status||'none');
+if(isExistingReport&&editState!=='approved'){
+ status('Your report is locked. Request your commander’s approval before changing it.',true);
+ setParticipantReportAccess(participantReportRecord);
+ return;
+}
 const rows=readVillages();
 if(!rows.length){status('Please enter your village information.',true);return}
 if(!coordOf(rows[0].coord)){status('Enter valid village coordinates, for example -20|35.',true);return}
 if(rows[0].artifactBoots==='unspecified'){status('Please select your Hero Boots option.',true);return}
 busy=true;$('opsSubmitReport').disabled=true;
 try{
-const v=rows[0];
-const profile={villages:[{coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}]};
-const army={villages:[{coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults}],submittedAt:new Date().toISOString()};
-await rpc('submit_travian_operation_participant_report',{p_token:token(),p_profile:profile,p_army:army});
-$('opsParticipantReportTime').textContent='Last submitted: '+new Date().toLocaleString('en-US');
-status('Your village and troop report has been submitted successfully.');
-}catch(e){status(e.message,true)}finally{busy=false;$('opsSubmitReport').disabled=false}
+ const v=rows[0];
+ const profile={villages:[{coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}]};
+ const army={villages:[{coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults}],submittedAt:new Date().toISOString()};
+ const saved=obj(await rpc('submit_travian_operation_participant_report',{p_token:token(),p_profile:profile,p_army:army}));
+ const updatedAt=saved.updated_at||new Date().toISOString();
+ $('opsParticipantReportTime').textContent='Last submitted: '+new Date(updatedAt).toLocaleString('en-US');
+ setParticipantReportAccess({...participantReportRecord,report_updated_at:updatedAt,report_edit_status:'none',report_edit_requested_at:null,report_edit_reviewed_at:null});
+ status(isExistingReport?'Your approved changes have been submitted. The report is locked again.':'Your village and troop report has been submitted successfully and is now locked.');
+}catch(e){status(e.message,true)}
+finally{busy=false;setParticipantReportAccess(participantReportRecord)}
 }
-
 function reportVillages(p){
 const profileRows=Array.isArray(p.profile_payload?.villages)?p.profile_payload.villages:[];
 const armyRows=Array.isArray(p.army_payload?.villages)?p.army_payload.villages:[];
@@ -842,6 +892,35 @@ $('opsPlanningStatus').textContent='已發布最新計畫。盟友打開或重�
 status('已更新 '+planningAssignments.length+' 個盟友來源村的個人作戰計畫；盟友重新整理專屬連結即可執行。');
 }catch(e){status(e.message,true)}finally{busy=false;$('opsPublishPlanning').disabled=!planningCalculated}
 }
+function participantReportEditReviewHtml(p){
+ if(p.revoked||!p.report_updated_at)return '';
+ const id=esc(p.participant_id),editState=String(p.report_edit_status||'none');
+ if(editState==='pending'){
+  const requested=p.report_edit_requested_at?' · '+esc(new Date(p.report_edit_requested_at).toLocaleString()):'';
+  return '<div class="ops-report-edit-review is-pending"><small>盟友申請修改'+requested+'</small><div><button type="button" class="secondary" data-review-report-edit="approve" data-participant-id="'+id+'">核准一次修改</button><button type="button" class="secondary" data-review-report-edit="reject" data-participant-id="'+id+'">拒絕</button></div></div>';
+ }
+ if(editState==='approved')return '<small class="ops-report-edit-state is-approved">已核准一次修改，等待盟友重新提交</small>';
+ if(editState==='rejected')return '<small class="ops-report-edit-state is-rejected">修改申請已拒絕</small>';
+ return '<small class="ops-report-edit-state">回報已鎖定</small>';
+}
+async function reviewParticipantReportEdit(participantId,approve,button){
+ if(busy)return;
+ const participant=(dashboardSnapshot?.participants||[]).find(p=>String(p.participant_id)===String(participantId));
+ if(!participant||participant.report_edit_status!=='pending')return;
+ const name=participant.display_name||'這位盟友';
+ const message=approve
+  ?'核准「'+name+'」的一次修改？\n\n盟友重新提交一次後，回報會再次鎖定。'
+  :'拒絕「'+name+'」的修改申請？\n\n盟友目前已提交的資料不會改變。';
+ if(!confirm(message))return;
+ busy=true;if(button)button.disabled=true;
+ try{
+  await rpc('review_travian_operation_participant_report_edit',{p_participant_id:participantId,p_approve:!!approve});
+  const fresh=obj(await rpc('get_travian_operation_dashboard',{p_operation_id:operationId}));
+  renderDashboard(fresh,{preservePlanning:true});
+  status(approve?'已核准 '+name+' 一次修改；盟友重新整理私人頁面後即可編輯。':'已拒絕 '+name+' 的修改申請；原回報維持鎖定。');
+ }catch(e){status(e.message,true)}
+ finally{busy=false}
+}
 function renderDashboard(data,{preservePlanning=false}={}){
 dashboardSnapshot=data||{};
 planningCalculated=false;
@@ -875,7 +954,7 @@ const unitSummary=v=>TRIBE_UNITS[v.tribe].units.map(u=>u.label+' '+num(v.attackT
 $('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{
 const rows=reportVillages(p);
 const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village"><b>'+esc(v.coord||'座標未填')+'</b><small>競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(tribeName(v))+'</small><small>'+esc(unitSummary(v))+' · 衝撞車 '+num(v.rams).toLocaleString()+' · 投石車 '+num(v.catapults).toLocaleString()+'</small></div>').join(''):'—';
-return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td>'+participantAccessHtml(p)+'</td></tr>';
+return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td>'+participantReportEditReviewHtml(p)+participantAccessHtml(p)+'</td></tr>';
 }).join(''):'<tr><td colspan="4">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;
 $('opsPlannerPanel').hidden=true;
@@ -1092,6 +1171,7 @@ async function initCommander(){
 $('opsAddParticipants')?.addEventListener('click',addParticipants);
 $('opsCalculatePlan')?.addEventListener('click',calculatePlanning);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
+$('opsRequestReportEdit')?.addEventListener('click',requestParticipantReportEdit);
 $('opsParticipantPlan')?.addEventListener('click',e=>{
  const send=e.target.closest('[data-participant-plan-send]');
  if(send)openParticipantPlanSendPage(send.dataset.participantPlanSend);
@@ -1115,6 +1195,8 @@ card.dataset.tribeTroops=JSON.stringify(saved);card.dataset.currentTribe=next;
 $('opsOperationsList')?.addEventListener('click',e=>{const remove=e.target.closest('[data-delete-operation]');if(remove){deleteOperation(remove.dataset.deleteOperation,remove.dataset.operationName,remove);return}const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
 $('opsGeneratedLinks')?.addEventListener('click',e=>{const b=e.target.closest('[data-copy-link]');if(b)copy(b.dataset.copyLink)});
 $('opsParticipantsTable')?.addEventListener('click',e=>{
+ const review=e.target.closest('[data-review-report-edit]');
+ if(review){reviewParticipantReportEdit(review.dataset.participantId,review.dataset.reviewReportEdit==='approve',review);return}
  const view=e.target.closest('[data-view-participant-link]');
  if(view){toggleOriginalLink(view.dataset.viewParticipantLink,view);return}
  const copyButton=e.target.closest('[data-copy-original-link]');
