@@ -1,10 +1,10 @@
-/* V609 — English single-village participant reporting portal. */
+/* V610 — shared target order, one-time ally assignment and server-time scheduling. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
 if(!page)return;
 const client=window.__travianSupabaseClient||null;
-let operationId='',busy=false,dashboardSnapshot=null,planningTasks=[],editingTaskId='',commanderUserId='',linkActionBusy=false;
+let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,commanderUserId='',linkActionBusy=false;
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -166,7 +166,10 @@ $('opsParticipantPlan').innerHTML=tasks.length?'<div class="ops-plan-list">'+tas
  const role=EN_ROLE_LABELS[t.role]||EN_ROLE_LABELS[t.taskType]||t.role||t.taskType||'Unassigned';
  const unitKey=Object.keys(UNIT_SPEEDS).find(k=>UNIT_SPEEDS[k].label===t.slowestUnitLabel);
  const slowest=EN_UNIT_LABELS[unitKey]||t.slowestUnitLabel||'Not specified';
- return '<article class="ops-plan-task"><b>'+esc(t.taskLabel||t.waveLabel||'Attack Task')+' · '+esc(role)+'</b><div>Source Village: '+esc(t.sourceCoord||'—')+' → Target: '+esc(t.targetCoord||'—')+'</div><div>Slowest Unit: '+esc(slowest)+(t.estimated?' · Travel time estimated':'')+'</div><div class="ops-plan-times"><span>Send: '+esc(t.sendAt||'Not scheduled')+'</span><span>Arrival: '+esc(t.arrivalAt||'Not scheduled')+'</span></div>'+(t.notes?'<small>'+esc(t.notes)+'</small>':'')+'</article>';
+ const order=t.attackOrder?'#'+String(t.attackOrder).padStart(2,'0')+' · ':'';
+ const target=t.targetName||t.taskLabel||'Attack Target';
+ const offset=Number(t.arrivalOffsetSeconds)||0;
+ return '<article class="ops-plan-task"><b>'+esc(order+target)+' · '+esc(role)+'</b><div>Target: '+esc(t.targetCoord||'—')+' · Source Village: '+esc(t.sourceCoord||'—')+'</div><div>Slowest Unit: '+esc(slowest)+(t.estimated?' · Travel: '+esc(t.travelLabel||''):'')+'</div><div class="ops-plan-times"><span>Send (Server): '+esc(t.sendAt||'Not scheduled')+'</span><span>Arrival (Server): '+esc(t.arrivalAt||'Not scheduled')+(offset<0?' · 1 sec before main attack':'')+'</span></div>'+(t.notes?'<small>'+esc(t.notes)+'</small>':'')+'</article>';
 }).join('')+'</div>':'<div class="ops-empty">The commander has not published your personal operation plan yet.</div>';
 }
 async function loadPortal(t){
@@ -223,9 +226,9 @@ function roleOptions(selected){
 return ROLE_OPTIONS.map(r=>'<option value="'+esc(r)+'" '+(r===selected?'selected':'')+'>'+esc(r)+'</option>').join('');
 }
 function localServerTimeToIso(value,timezone){
-const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
 if(!m)return '';
-const target=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],0);
+const target=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
 let guess=target;
 for(let i=0;i<4;i++){
 const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
@@ -239,13 +242,20 @@ return new Date(guess).toISOString();
 function isoToServerInput(iso,timezone){
 if(!iso)return '';
 try{
-const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
-return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute+':'+p.second;
 }catch{return ''}
 }
-function formatServerTime(iso,timezone){
-if(!iso)return '待排程';
-try{return new Intl.DateTimeFormat('zh-TW',{timeZone:timezone,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(iso))}catch{return '時區設定錯誤'}
+function formatServerDateTime(iso,timezone){
+if(!iso)return 'Not scheduled';
+try{
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+return p.year+'-'+p.month+'-'+p.day+' '+p.hour+':'+p.minute+':'+p.second;
+}catch{return 'Timezone error'}
+}
+function formatDurationSeconds(seconds){
+const s=Math.max(0,Math.round(Number(seconds)||0));
+return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 }
 function worldMovementMultiplier(speed){
 const n=Number(speed)||1;
@@ -265,161 +275,236 @@ if(num(v.rams)>0)choices.push('rams');
 if(num(v.catapults)>0)choices.push('catapults');
 return choices.sort((a,b)=>UNIT_SPEEDS[a].speed-UNIT_SPEEDS[b].speed)[0]||(v.tribe==='gaul'?'swordsman':v.tribe==='roman'?'imperian':'club1');
 }
-function calculateAssignment(task,assignment){
+function normalisePlanningPayload(payload){
+const p=payload&&typeof payload==='object'?payload:{};
+if(Number(p.schemaVersion)>=2){
+ return {
+  targets:Array.isArray(p.targets)?p.targets.map((t,i)=>({...t,id:t.id||uid(),coord:typeof t.coord==='string'?coordOf(t.coord):t.coord,order:i+1})).filter(t=>t.coord&&Number.isFinite(Number(t.coord.x))&&Number.isFinite(Number(t.coord.y))):[],
+  assignments:Array.isArray(p.assignments)?p.assignments:[],
+  desiredArrivalAt:p.desiredArrivalAt||'',
+  importedLegacy:false
+ };
+}
+const oldTasks=Array.isArray(p.tasks)?p.tasks:[];
+const targets=[],targetByCoord=new Map(),assignments=[],assignmentByKey=new Map();
+oldTasks.forEach((t,index)=>{
+ const parsed=coordOf(t.targetCoord);
+ if(parsed){
+  const key=parsed.x+'|'+parsed.y;
+  if(!targetByCoord.has(key)){
+   const target={id:uid(),name:t.taskLabel||('目標 '+(targets.length+1)),player:'',population:'',coord:parsed,order:targets.length+1};
+   targetByCoord.set(key,target);targets.push(target);
+  }
+ }
+ (t.assignments||[]).forEach(a=>{
+  const key=(a.participantId||'')+'::'+(a.sourceCoord||'');
+  const existing=assignmentByKey.get(key);
+  if(existing){
+   if(a.role==='破牆')existing.role='破牆';
+   return;
+  }
+  const item={id:uid(),participantId:a.participantId,participantName:a.participantName||'參與者',sourceCoord:a.sourceCoord,tribe:a.tribe||'germanic',role:a.role||'主攻',slowestUnitKey:a.slowestUnitKey||'club1'};
+  assignmentByKey.set(key,item);assignments.push(item);
+ });
+});
+return {targets,assignments,desiredArrivalAt:oldTasks.find(t=>t.desiredArrivalAt)?.desiredArrivalAt||'',importedLegacy:oldTasks.length>0};
+}
+function parseSharedTargets(raw){
+ const parser=window.__ttParseAttackTargets;
+ if(typeof parser!=='function')throw Error('突襲任務目標解析器尚未載入，請重新整理頁面。');
+ const parsed=parser(raw);
+ return (parsed||[]).map(t=>{
+  const coord=t.coord&&Number.isFinite(Number(t.coord.x))&&Number.isFinite(Number(t.coord.y))?{x:Number(t.coord.x),y:Number(t.coord.y)}:null;
+  return coord?{id:uid(),name:String(t.name||''),player:String(t.player||''),population:String(t.population||''),coord}:null;
+ }).filter(Boolean);
+}
+function targetHtml(target,index){
+ const coord=target.coord.x+'|'+target.coord.y;
+ const details=[target.player,target.population?('Pop '+target.population):''].filter(Boolean).join(' · ');
+ return '<article class="ops-shared-target-row" data-shared-target="'+esc(target.id)+'"><span class="ops-target-order">'+String(index+1).padStart(2,'0')+'</span><div class="ops-shared-target-main"><b>'+esc(target.name||('Target '+(index+1)))+'</b>'+(details?'<small>'+esc(details)+'</small>':'')+'<small>('+esc(coord)+')</small></div><div class="ops-target-order-actions"><button type="button" class="secondary" data-move-target="up" data-target-id="'+esc(target.id)+'" '+(index===0?'disabled':'')+' aria-label="Move target up">↑</button><button type="button" class="secondary" data-move-target="down" data-target-id="'+esc(target.id)+'" '+(index===planningTargets.length-1?'disabled':'')+' aria-label="Move target down">↓</button><button type="button" class="secondary" data-remove-target="'+esc(target.id)+'" aria-label="Remove target">×</button></div></article>';
+}
+function renderTargets(){
+const host=$('opsSharedTargetsList');
+if(!host)return;
+$('opsSharedTargetCount').textContent=String(planningTargets.length);
+host.innerHTML=planningTargets.length?planningTargets.map(targetHtml).join(''):'<div class="ops-empty">Paste enemy village data above to build the shared attack order.</div>';
+}
+function renderSourcePicker(){
+const select=$('opsPlanSource');
+if(!select)return;
+const current=select.value;
+select.innerHTML='<option value="">Select a player and source village</option>'+sourceOptions(dashboardSnapshot);
+if(current&&[...select.options].some(o=>o.value===current))select.value=current;
+updateSlowestPicker();
+}
+function updateSlowestPicker(){
+const sourceSelect=$('opsPlanSource'),unitSelect=$('opsPlanSlowest');
+if(!sourceSelect||!unitSelect)return;
+const raw=sourceSelect.value,split=raw.indexOf('::');
+const village=split>0?sourceVillageFor(raw.slice(0,split),raw.slice(split+2)):null;
+const selected=unitSelect.value;
+const tribe=village?.tribe||'germanic';
+unitSelect.innerHTML=unitOptions(tribe,selected||defaultSlowestUnit(village||{tribe}));
+if(!unitSelect.value&&unitSelect.options.length)unitSelect.selectedIndex=0;
+}
+function scheduleForTarget(target,assignment){
 const op=dashboardSnapshot?.operation||{};
 const source=sourceVillageFor(assignment.participantId,assignment.sourceCoord);
-const src=coordOf(assignment.sourceCoord),dst=coordOf(task.targetCoord),unit=UNIT_SPEEDS[assignment.slowestUnitKey];
-if(!source||!src||!dst||!unit)return {error:'來源或目標資料不完整'};
-if(unit.tribe!=='siege'&&unit.tribe!==source.tribe)return {error:'所選兵種與來源村莊種族不符'};
+const src=coordOf(assignment.sourceCoord),dst=target?.coord,unit=UNIT_SPEEDS[assignment.slowestUnitKey];
+if(!source||!src||!dst||!unit)return {error:'來源、目標或兵種資料不完整'};
+if(unit.tribe!=='siege'&&unit.tribe!==source.tribe)return {error:'最慢兵種與來源村莊種族不符'};
 if(source.artifactBoots==='unspecified')return {error:'盟友尚未確認神器靴種類'};
-const mapSize=Number(op.map_size)||401;
-const coordinateLimit=(mapSize-1)/2;
-if(Math.abs(src.x)>coordinateLimit||Math.abs(src.y)>coordinateLimit||Math.abs(dst.x)>coordinateLimit||Math.abs(dst.y)>coordinateLimit)return {error:'座標超出目前地圖範圍'};
+const mapSize=Number(op.map_size)||401,limit=(mapSize-1)/2;
+if(Math.abs(src.x)>limit||Math.abs(src.y)>limit||Math.abs(dst.x)>limit||Math.abs(dst.y)>limit)return {error:'座標超出地圖範圍'};
 const dx0=Math.abs(src.x-dst.x),dy0=Math.abs(src.y-dst.y);
 const dx=Math.min(dx0,Math.max(0,mapSize-dx0)),dy=Math.min(dy0,Math.max(0,mapSize-dy0));
 const distance=Math.hypot(dx,dy);
 const world=worldMovementMultiplier(op.world_speed);
 const boots=source.artifactBoots==='large'?1.5:source.artifactBoots==='small_unique'?2:1;
-const speed=unit.speed*world*boots;
-const arena=Math.min(20,num(source.arenaLevel));
+const speed=unit.speed*world*boots,arena=Math.min(20,num(source.arenaLevel));
 const hours=Math.min(distance,20)/speed+Math.max(distance-20,0)/(speed*(1+.2*arena));
 const travelSeconds=Math.round(hours*3600);
-const arrivalAt=task.desiredArrivalAt;
-if(!arrivalAt)return {error:'尚未設定抵達時間'};
-const sendAt=new Date(Date.parse(arrivalAt)-travelSeconds*1000).toISOString();
-return {distanceFields:Math.round(distance*1000)/1000,travelSeconds,sendAt,arrivalAt,
-distanceLabel:(Math.round(distance*100)/100).toFixed(2)+' 格',travelLabel:Math.floor(travelSeconds/3600)+' 小時 '+Math.floor(travelSeconds%3600/60)+' 分 '+travelSeconds%60+' 秒',
-sendLabel:formatServerTime(sendAt,op.server_timezone||'UTC'),arrivalLabel:formatServerTime(arrivalAt,op.server_timezone||'UTC'),unitLabel:unit.label,estimated:true};
+if(!plannedArrivalAt||!Number.isFinite(Date.parse(plannedArrivalAt)))return {error:'尚未設定共同抵達時間'};
+const arrivalOffsetSeconds=assignment.role==='破牆'?-1:0;
+const arrivalEpoch=(Date.parse(plannedArrivalAt)/1000)+arrivalOffsetSeconds;
+const sendEpoch=arrivalEpoch-travelSeconds;
+const arrivalAt=new Date(arrivalEpoch*1000).toISOString(),sendAt=new Date(sendEpoch*1000).toISOString();
+const timezone=op.server_timezone||'UTC';
+return {
+ distanceFields:Math.round(distance*1000)/1000,
+ travelSeconds,
+ arrivalOffsetSeconds,
+ arrivalAt,sendAt,
+ sendLabel:formatServerDateTime(sendAt,timezone),
+ arrivalLabel:formatServerDateTime(arrivalAt,timezone),
+ travelLabel:formatDurationSeconds(travelSeconds),
+ unitLabel:unit.label,
+ estimated:true
+};
 }
-function assignmentHtml(task,a){
-const source=sourceVillageFor(a.participantId,a.sourceCoord),p=(dashboardSnapshot?.participants||[]).find(x=>x.participant_id===a.participantId);
-const tribe=source?.tribe||a.tribe||'germanic',calc=calculateAssignment(task,a);
-const taskId=esc(task.id),assignmentId=esc(a.id);
-return '<div class="ops-assignment-row"><div class="ops-assignment-main"><b>'+esc(p?.display_name||a.participantName||'參與者')+' · '+esc(a.sourceCoord)+'</b>'+
-'<div class="ops-muted">'+esc(artifactBootsLabel(source?.artifactBoots||'unspecified'))+' · 競技場 Lv.'+num(source?.arenaLevel)+'</div>'+
-'<div class="ops-assignment-controls"><label>作戰角色<select data-assignment-field="role" data-task-id="'+taskId+'" data-assignment-id="'+assignmentId+'">'+roleOptions(a.role)+'</select></label>'+
-'<label>本波最慢兵種<select data-assignment-field="slowestUnitKey" data-task-id="'+taskId+'" data-assignment-id="'+assignmentId+'">'+unitOptions(tribe,a.slowestUnitKey)+'</select></label></div>'+
-'<div class="ops-muted">'+(calc.error?esc(calc.error):'距離 '+calc.distanceLabel+' · 行軍 '+calc.travelLabel+' · 發兵 '+calc.sendLabel+' → 抵達 '+calc.arrivalLabel+'（估算）')+'</div></div>'+
-'<button type="button" class="secondary" data-remove-assignment="'+assignmentId+'" data-task-id="'+taskId+'">移除</button></div>';
+function assignmentHtml(assignment,index){
+const source=sourceVillageFor(assignment.participantId,assignment.sourceCoord);
+const participant=(dashboardSnapshot?.participants||[]).find(p=>p.participant_id===assignment.participantId);
+const tribe=source?.tribe||assignment.tribe||'germanic';
+const assignmentId=esc(assignment.id);
+const schedules=planningTargets.map((target,targetIndex)=>{
+ const calc=scheduleForTarget(target,assignment);
+ return '<tr data-schedule-target="'+esc(target.id)+'"><td><b>'+(targetIndex+1)+'. '+esc(target.name||'Target')+'</b><small>('+esc(target.coord.x+'|'+target.coord.y)+')</small></td><td>'+ (calc.error?'<span class="ops-schedule-error">'+esc(calc.error)+'</span>':esc(calc.sendLabel))+'</td><td>'+ (calc.error?'—':esc(calc.arrivalLabel)+(calc.arrivalOffsetSeconds<0?'<small class="ops-breach-offset">1 second before main attack</small>':''))+'</td></tr>';
+}).join('');
+return '<article class="ops-plan-assignment" data-plan-assignment="'+assignmentId+'"><div class="ops-plan-assignment-head"><div><b>'+esc(participant?.display_name||assignment.participantName||'Participant')+' · '+esc(assignment.sourceCoord)+'</b><small>'+esc(artifactBootsLabel(source?.artifactBoots||'unspecified'))+' · 競技場 Lv.'+num(source?.arenaLevel)+'</small></div><button type="button" class="secondary" data-remove-plan-assignment="'+assignmentId+'">移除</button></div>'+
+'<div class="ops-assignment-controls"><label>作戰角色<select data-plan-assignment-field="role" data-assignment-id="'+assignmentId+'">'+roleOptions(assignment.role)+'</select></label><label>本村最慢兵種<select data-plan-assignment-field="slowestUnitKey" data-assignment-id="'+assignmentId+'">'+unitOptions(tribe,assignment.slowestUnitKey)+'</select></label></div>'+
+'<div class="ops-assignment-schedule-wrap"><table class="ops-assignment-schedule"><thead><tr><th>攻擊順序／目標</th><th>發兵時間（伺服器 24h）</th><th>抵達時間（伺服器 24h）</th></tr></thead><tbody>'+schedules+'</tbody></table></div></article>';
 }
 function renderPlanner(data=dashboardSnapshot){
-dashboardSnapshot=data||dashboardSnapshot;
+if(data&&data!==dashboardSnapshot)dashboardSnapshot=data;
 if(!$('opsPlannerPanel'))return;
-const host=$('opsTasksList'),tasks=planningTasks;
 $('opsPlannerPanel').hidden=false;
-if(!tasks.length){host.innerHTML='<div class="ops-empty">尚未建立任務。先建立目標與抵達時間，再為不同村莊安排破牆、主攻或後續波次。</div>';return}
-host.innerHTML=tasks.map((t,index)=>{
-const assignments=(t.assignments||[]).map(a=>assignmentHtml(t,a)).join('')||'<div class="ops-empty">尚未安排出兵村莊。</div>';
-const options=sourceOptions(data);
-return '<article class="ops-task-card" data-task-card="'+esc(t.id)+'"><div class="ops-task-card-head"><div><span class="ops-task-index">W'+String(index+1).padStart(2,'0')+'</span><b>'+esc(t.taskLabel||'未命名任務')+'</b><small>'+esc(t.taskType||'攻擊任務')+' · 目標 '+esc(t.targetCoord)+'</small></div><div class="ops-task-actions"><button class="secondary" type="button" data-edit-task="'+esc(t.id)+'">編輯</button><button class="secondary" type="button" data-remove-task="'+esc(t.id)+'">刪除</button></div></div>'+
-'<div class="ops-task-meta"><span>預定抵達：'+esc(formatServerTime(t.desiredArrivalAt,data?.operation?.server_timezone||'UTC'))+'</span>'+(t.notes?'<span>'+esc(t.notes)+'</span>':'')+'</div>'+
-'<div class="ops-assignment-list">'+assignments+'</div>'+
-'<div class="ops-add-assignment"><label>新增來源村莊<select data-add-source="'+esc(t.id)+'"><option value="">選擇玩家與來源座標</option>'+options+'</select></label>'+
-'<label>作戰角色<select data-add-role="'+esc(t.id)+'">'+roleOptions('破牆')+'</select></label>'+
-'<label>本波最慢兵種<select data-add-unit="'+esc(t.id)+'"><option value="club1">棍棒兵（7）</option><option value="knight1">條頓騎士（9）</option><option value="swordsman">劍士（6）</option><option value="theutates">雷法師（19）</option><option value="haeduan">海頓聖騎（13）</option><option value="imperian">帝國兵（7）</option><option value="imperatoris">帝國騎士（14）</option><option value="caesaris">將軍騎士（10）</option><option value="rams">衝撞車（4）</option><option value="catapults">投石車（3）</option></select></label>'+
-'<button type="button" data-add-assignment="'+esc(t.id)+'">＋ 加入這一波</button></div></article>';
-}).join('');
+$('opsPlannerTimezone').textContent='伺服器時區：'+(dashboardSnapshot?.operation?.server_timezone||'UTC');
+$('opsPlanArrival').value=plannedArrivalAt?isoToServerInput(plannedArrivalAt,dashboardSnapshot?.operation?.server_timezone||'UTC'):'';
+$('opsPlanLegacyNotice').hidden=!legacyPlanningImported;
+renderTargets();
+renderSourcePicker();
+$('opsSharedAssignmentsCount').textContent=String(planningAssignments.length);
+$('opsPlanAssignments').innerHTML=planningAssignments.length?planningAssignments.map(assignmentHtml).join(''):'<div class="ops-empty">尚未加入盟友來源村莊。</div>';
 }
-function resetTaskForm(){
-editingTaskId='';
-$('opsTaskForm')?.reset();
-$('opsTaskSubmit').textContent='＋ 新增任務／波次';
-$('opsCancelTaskEdit').hidden=true;
-}
-function editTask(id){
-const t=planningTasks.find(x=>x.id===id);if(!t)return;
-editingTaskId=id;
-$('opsTaskLabel').value=t.taskLabel||'';
-$('opsTaskType').value=t.taskType||'後續攻擊';
-$('opsTaskTarget').value=t.targetCoord||'';
-$('opsTaskArrival').value=isoToServerInput(t.desiredArrivalAt,dashboardSnapshot?.operation?.server_timezone||'UTC');
-$('opsTaskNotes').value=t.notes||'';
-$('opsTaskSubmit').textContent='儲存任務修改';
-$('opsCancelTaskEdit').hidden=false;
-$('opsTaskLabel').focus();
-}
-function addTaskAssignment(taskId,card){
-const task=planningTasks.find(x=>x.id===taskId);if(!task)return;
-const raw=card.querySelector('[data-add-source]')?.value||'',split=raw.indexOf('::');
-if(split<1){status('請先選擇玩家與來源村莊座標。',true);return}
+function addPlanAssignment(){
+const raw=$('opsPlanSource')?.value||'',split=raw.indexOf('::');
+if(split<1){status('請先選擇玩家與來源村莊。',true);return}
 const participantId=raw.slice(0,split),sourceCoord=raw.slice(split+2);
 const participant=(dashboardSnapshot?.participants||[]).find(p=>p.participant_id===participantId);
-const village=sourceVillageFor(participantId,sourceCoord);
-if(!participant||!village){status('找不到該來源村莊的最新回報。',true);return}
-task.assignments=Array.isArray(task.assignments)?task.assignments:[];
-if(task.assignments.some(a=>a.participantId===participantId&&a.sourceCoord===sourceCoord)){status('這個村莊已加入目前波次。',true);return}
-const role=card.querySelector('[data-add-role]')?.value||'後續攻擊';
-const slowestUnitKey=card.querySelector('[data-add-unit]')?.value||defaultSlowestUnit(village);
-task.assignments.push({id:uid(),participantId,participantName:participant.display_name,sourceCoord,tribe:village.tribe,role,slowestUnitKey});
+const source=sourceVillageFor(participantId,sourceCoord);
+if(!participant||participant.revoked||!source){status('找不到這位盟友最新回報的來源村莊。',true);return}
+if(planningAssignments.some(a=>a.participantId===participantId&&a.sourceCoord===sourceCoord)){status('這個盟友的來源村莊已加入整場作戰。',true);return}
+if(source.artifactBoots==='unspecified'){status('請先請這位盟友確認神器靴種類，再安排發兵時間。',true);return}
+const role=$('opsPlanRole')?.value||'主攻';
+const slowestUnitKey=$('opsPlanSlowest')?.value||defaultSlowestUnit(source);
+planningAssignments.push({id:uid(),participantId,participantName:participant.display_name,sourceCoord,tribe:source.tribe,role,slowestUnitKey});
 renderPlanner();
-status('已加入這個波次；不會扣除或鎖定任何回報兵力。');
+status('已將盟友來源村加入整場作戰；這位盟友會自動套用全部共同目標。');
 }
-function saveAssignmentField(e){
-const select=e.target.closest('[data-assignment-field]');if(!select)return;
-const task=planningTasks.find(x=>x.id===select.dataset.taskId),a=task?.assignments?.find(x=>x.id===select.dataset.assignmentId);if(!a)return;
-a[select.dataset.assignmentField]=select.value;
+function setPlanAssignmentField(e){
+const select=e.target.closest('[data-plan-assignment-field]');if(!select)return;
+const assignment=planningAssignments.find(a=>a.id===select.dataset.assignmentId);if(!assignment)return;
+assignment[select.dataset.planAssignmentField]=select.value;
 renderPlanner();
 }
 function buildParticipantPlans(){
+const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
 return (dashboardSnapshot?.participants||[]).filter(p=>!p.revoked).map(p=>{
 const tasks=[];
-planningTasks.forEach(t=>(t.assignments||[]).filter(a=>a.participantId===p.participant_id).forEach(a=>{
-const calc=calculateAssignment(t,a);
-const source=sourceVillageFor(a.participantId,a.sourceCoord);
-tasks.push({
-taskId:t.id,taskLabel:t.taskLabel,taskType:t.taskType,role:a.role,
-targetCoord:t.targetCoord,sourceCoord:a.sourceCoord,slowestUnitKey:a.slowestUnitKey,
-slowestUnitLabel:UNIT_SPEEDS[a.slowestUnitKey]?.label||a.slowestUnitKey,
-sendAt:calc.error?'待確認':calc.sendLabel,
-arrivalAt:formatServerTime(t.desiredArrivalAt,dashboardSnapshot?.operation?.server_timezone||'UTC'),
-distanceFields:calc.distanceFields??null,travelSeconds:calc.travelSeconds??null,
-estimated:!calc.error,notes:[t.notes,calc.error].filter(Boolean).join(' · '),
-artifactBoots:source?.artifactBoots||'unspecified',arenaLevel:num(source?.arenaLevel)
+planningAssignments.filter(a=>a.participantId===p.participant_id).forEach(a=>{
+planningTargets.forEach((target,index)=>{
+ const calc=scheduleForTarget(target,a);
+ const source=sourceVillageFor(a.participantId,a.sourceCoord);
+ tasks.push({
+  taskId:target.id,taskLabel:target.name||('Target '+(index+1)),taskType:'聯盟共同目標',
+  attackOrder:index+1,targetName:target.name||'',targetPlayer:target.player||'',targetPopulation:target.population||'',
+  role:a.role,targetCoord:target.coord.x+'|'+target.coord.y,sourceCoord:a.sourceCoord,
+  slowestUnitKey:a.slowestUnitKey,slowestUnitLabel:UNIT_SPEEDS[a.slowestUnitKey]?.label||a.slowestUnitKey,
+  sendAt:calc.error?'待確認':calc.sendLabel,arrivalAt:calc.error?'待確認':calc.arrivalLabel,
+  arrivalOffsetSeconds:calc.arrivalOffsetSeconds||0,
+  sendAtIso:calc.sendAt||null,arrivalAtIso:calc.arrivalAt||null,
+  distanceFields:calc.distanceFields??null,travelSeconds:calc.travelSeconds??null,
+  travelLabel:calc.travelLabel||'',estimated:!calc.error,notes:calc.error||'',
+  artifactBoots:source?.artifactBoots||'unspecified',arenaLevel:num(source?.arenaLevel)
+ });
 });
-}));
+});
 return {participant_id:p.participant_id,plan_payload:{tasks}};
 });
 }
 async function savePlanning(){
 if(busy)return;
 if(!operationId||!dashboardSnapshot){status('請先開啟一場作戰。',true);return}
-if(!planningTasks.length){status('請至少建立一個任務／波次。',true);return}
-for(const t of planningTasks){
-if(!coordOf(t.targetCoord)||!t.desiredArrivalAt){status('任務 '+(t.taskLabel||'未命名')+' 缺少正確目標座標或抵達時間。',true);return}
-if(!(t.assignments||[]).length){status('任務 '+t.taskLabel+' 尚未安排任何出兵村莊。',true);return}
-for(const a of t.assignments||[]){
+if(!planningTargets.length){status('請先貼上並解析所有敵方村莊目標。',true);return}
+if(!plannedArrivalAt){status('請設定共同抵達時間（伺服器時間）。',true);return}
+if(!planningAssignments.length){status('請至少加入一個盟友來源村莊。',true);return}
+for(const target of planningTargets){const c=coordOf(target.coord.x+'|'+target.coord.y);if(!c){status('目標 '+target.name+' 的座標不正確。',true);return}}
+for(const a of planningAssignments){
 const participant=(dashboardSnapshot.participants||[]).find(p=>p.participant_id===a.participantId);
-const source=sourceVillageFor(a.participantId,a.sourceCoord);
-if(!participant||participant.revoked||!source){status('任務 '+t.taskLabel+' 有來源村莊不存在或私人網址已撤銷，請重新選擇。',true);return}
-if(source.artifactBoots==='unspecified'){status('玩家 '+a.participantName+' 的 '+a.sourceCoord+' 尚未確認神器靴種類，請先完成回報。',true);return}
-if(!UNIT_SPEEDS[a.slowestUnitKey]){status('請為每個波次選擇最慢兵種。',true);return}
-}
+const source=sourceVillageFor(a.participantId,a.sourceCoord),unit=UNIT_SPEEDS[a.slowestUnitKey];
+if(!participant||participant.revoked||!source){status('來源村不存在或參與者私人網址已撤銷，請重新選擇。',true);return}
+if(source.artifactBoots==='unspecified'){status('玩家 '+a.participantName+' 的 '+a.sourceCoord+' 尚未確認神器靴種類。',true);return}
+if(!unit||(unit.tribe!=='siege'&&unit.tribe!==source.tribe)){status('請確認 '+a.participantName+' 的最慢兵種符合來源村種族。',true);return}
+for(const target of planningTargets){const calc=scheduleForTarget(target,a);if(calc.error){status(a.participantName+' · '+target.coord.x+'|'+target.coord.y+'：'+calc.error,true);return}}
 }
 busy=true;$('opsPublishPlanning').disabled=true;
 try{
-const payload={schemaVersion:1,tasks:planningTasks.map(t=>({...t,assignments:(t.assignments||[]).map(a=>{
-const calc=calculateAssignment(t,a);
-return {...a,distanceFields:calc.distanceFields??null,travelSeconds:calc.travelSeconds??null,sendAt:calc.sendAt||null,arrivalAt:t.desiredArrivalAt,estimated:!calc.error};
-})}))};
+const payload={
+ schemaVersion:2,
+ desiredArrivalAt:plannedArrivalAt,
+ arrivalTimezone:dashboardSnapshot.operation?.server_timezone||'UTC',
+ breachLeadSeconds:1,
+ targetOrder:planningTargets.map((t,i)=>t.id),
+ targets:planningTargets.map((t,i)=>({id:t.id,order:i+1,name:t.name,player:t.player,population:t.population,coord:t.coord})),
+ assignments:planningAssignments.map(a=>({...a,targets:planningTargets.map(t=>{
+  const calc=scheduleForTarget(t,a);
+  return {targetId:t.id,distanceFields:calc.distanceFields,travelSeconds:calc.travelSeconds,sendAt:calc.sendAt,arrivalAt:calc.arrivalAt,arrivalOffsetSeconds:calc.arrivalOffsetSeconds,estimated:true};
+ })}))
+};
 const plans=buildParticipantPlans();
 await rpc('save_travian_operation_planning',{p_operation_id:operationId,p_planning_payload:payload,p_participant_plans:plans});
-status('作戰任務已儲存並發布；每位盟友只會看到分配給自己的村莊與波次。');
+legacyPlanningImported=false;
+status('共同目標與盟友出兵時間已儲存並發布；破牆者會比主攻早 1 秒抵達。');
 await dashboard(operationId);
 }catch(e){status(e.message,true)}finally{busy=false;$('opsPublishPlanning').disabled=false}
 }
-
 function renderDashboard(data){
 dashboardSnapshot=data||{};
-planningTasks=Array.isArray(data.planning_payload?.tasks)?data.planning_payload.tasks:[];
+const migrated=normalisePlanningPayload(data.planning_payload);
+planningTargets=migrated.targets;
+planningAssignments=migrated.assignments;
+plannedArrivalAt=migrated.desiredArrivalAt;
+legacyPlanningImported=migrated.importedLegacy;
 const op=data.operation||{},ps=Array.isArray(data.participants)?data.participants:[];
 const live=ps.filter(p=>!p.revoked),done=live.filter(p=>p.report_updated_at);
 const villageCount=live.reduce((n,p)=>n+reportVillages(p).length,0);
-const assignedCount=planningTasks.reduce((n,t)=>n+(Array.isArray(t.assignments)?t.assignments.length:0),0);
+const assignedCount=planningAssignments.length;
 $('opsDashboardTitle').textContent=op.operation_name||'作戰總覽';
 $('opsDashboardMeta').textContent=(op.server_label||'')+' · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+' · '+live.length+' 位參與者';
 $('opsMetricReported').textContent=done.length+' / '+live.length;
 $('opsMetricVillages').textContent=villageCount.toLocaleString();
-$('opsMetricTasks').textContent=planningTasks.length.toLocaleString();
+$('opsMetricTasks').textContent=planningTargets.length.toLocaleString();
 $('opsMetricAssignments').textContent=assignedCount.toLocaleString();
 $('opsMetricPending').textContent=Math.max(0,live.length-done.length).toLocaleString();
 $('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
@@ -527,38 +612,49 @@ $('opsParticipantsTable')?.addEventListener('click',e=>{
  if(register){registerOriginalParticipantLink(register.dataset.registerOriginalLink,register.dataset.participantName,register);return}
  const b=e.target.closest('[data-revoke]');if(b)revoke(b.dataset.revoke);
 });
-$('opsTaskForm')?.addEventListener('submit',e=>{
-e.preventDefault();
-const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
-const arrival=localServerTimeToIso($('opsTaskArrival').value,timezone),coord=$('opsTaskTarget').value.trim();
-if(!coordOf(coord)||!arrival){status('請輸入正確目標座標與伺服器抵達時間。',true);return}
-const item={id:editingTaskId||uid(),taskLabel:$('opsTaskLabel').value.trim()||'未命名任務',taskType:$('opsTaskType').value,targetCoord:coord,desiredArrivalAt:arrival,notes:$('opsTaskNotes').value.trim(),assignments:[]};
-const existing=planningTasks.find(t=>t.id===editingTaskId);
-if(existing){item.assignments=existing.assignments||[];planningTasks=planningTasks.map(t=>t.id===editingTaskId?item:t)}
-else planningTasks.push(item);
-resetTaskForm();renderPlanner();status(existing?'任務已更新。':'已新增任務／波次。');
+$('opsParseTargets')?.addEventListener('click',()=>{
+try{
+ const parsed=parseSharedTargets($('opsTargetPaste')?.value||'');
+ if(!parsed.length){status('突襲解析器沒有找到任何敵方村莊座標。',true);return}
+ const existing=new Set(planningTargets.map(t=>t.coord.x+'|'+t.coord.y));
+ const fresh=parsed.filter(t=>{const key=t.coord.x+'|'+t.coord.y;if(existing.has(key))return false;existing.add(key);return true});
+ if(!fresh.length){status('貼上的目標都已存在，沒有重複加入。',true);return}
+ planningTargets.push(...fresh);
+ $('opsTargetPaste').value='';
+ renderPlanner();
+ status('已加入 '+fresh.length+' 個敵方村莊，攻擊順序已建立。');
+}catch(e){status(e.message,true)}
 });
-$('opsCancelTaskEdit')?.addEventListener('click',resetTaskForm);
-$('opsTasksList')?.addEventListener('click',e=>{
-const card=e.target.closest('[data-task-card]');if(!card)return;
-const edit=e.target.closest('[data-edit-task]');if(edit){editTask(edit.dataset.editTask);return}
-const removeTask=e.target.closest('[data-remove-task]');if(removeTask){if(!confirm('刪除此任務及其所有村莊安排？'))return;planningTasks=planningTasks.filter(t=>t.id!==removeTask.dataset.removeTask);renderPlanner();return}
-const add=e.target.closest('[data-add-assignment]');if(add){addTaskAssignment(add.dataset.addAssignment,card);return}
-const remove=e.target.closest('[data-remove-assignment]');if(remove){const t=planningTasks.find(x=>x.id===remove.dataset.taskId);if(t)t.assignments=(t.assignments||[]).filter(a=>a.id!==remove.dataset.removeAssignment);renderPlanner()}
+$('opsClearTargetPaste')?.addEventListener('click',()=>{$('opsTargetPaste').value='';status('已清空目標貼上區。')});
+$('opsClearTargets')?.addEventListener('click',()=>{
+ if(!planningTargets.length)return;
+ if(!confirm('確定清空整份共同目標清單？'))return;
+ planningTargets=[];renderPlanner();status('共同目標清單已清空。');
 });
-$('opsTasksList')?.addEventListener('change',e=>{
-const sourceSelect=e.target.closest('[data-add-source]');
-if(sourceSelect){
-const raw=sourceSelect.value,split=raw.indexOf('::');
-if(split>0){
-const village=sourceVillageFor(raw.slice(0,split),raw.slice(split+2));
-const card=sourceSelect.closest('[data-task-card]'),unitSelect=card?.querySelector('[data-add-unit]');
-if(village&&unitSelect){unitSelect.innerHTML=unitOptions(village.tribe,defaultSlowestUnit(village));}
-}
-return;
-}
-saveAssignmentField(e);
+$('opsSharedTargetsList')?.addEventListener('click',e=>{
+ const move=e.target.closest('[data-move-target]');
+ if(move){
+  const index=planningTargets.findIndex(t=>t.id===move.dataset.targetId);
+  const next=index+(move.dataset.moveTarget==='up'?-1:1);
+  if(index<0||next<0||next>=planningTargets.length)return;
+  [planningTargets[index],planningTargets[next]]=[planningTargets[next],planningTargets[index]];
+  renderTargets();renderAssignments();return;
+ }
+ const remove=e.target.closest('[data-remove-target]');
+ if(remove){planningTargets=planningTargets.filter(t=>t.id!==remove.dataset.removeTarget);renderTargets();renderAssignments();}
 });
+$('opsPlanArrival')?.addEventListener('change',()=>{
+ const timezone=dashboardSnapshot?.operation?.server_timezone||'UTC';
+ plannedArrivalAt=localServerTimeToIso($('opsPlanArrival').value,timezone);
+ renderAssignments();
+});
+$('opsPlanSource')?.addEventListener('change',updateSlowestPicker);
+$('opsAddPlanSource')?.addEventListener('click',addPlanAssignment);
+$('opsPlanAssignments')?.addEventListener('click',e=>{
+ const remove=e.target.closest('[data-remove-plan-assignment]');
+ if(remove){planningAssignments=planningAssignments.filter(a=>a.id!==remove.dataset.removePlanAssignment);renderPlanner();}
+});
+$('opsPlanAssignments')?.addEventListener('change',setPlanAssignmentField);
 $('opsPublishPlanning')?.addEventListener('click',savePlanning);
 function setParticipantPortalShell(enabled){
  document.documentElement.classList.toggle('alliance-participant-portal',!!enabled);
