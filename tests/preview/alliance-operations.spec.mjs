@@ -287,10 +287,14 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await expect(task).toContainText('Enemy Capital');
   await expect(task).toContainText('Fake Attack');
   await expect(task).toContainText('Source Village: -59|83');
+  await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('Send Date (Server)');
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('2026-12-21');
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('09:00:00');
+  await expect(task.locator('.ops-plan-time-cell').nth(1)).toContainText('Arrival Date (Server)');
   await expect(task.locator('.ops-plan-time-cell').nth(1)).toContainText('09:19:59');
+  await expect(task).not.toContainText('Taiwan:');
   const countdown = task.locator('[data-plan-send-countdown]');
+  await expect(task.locator('.ops-plan-countdown-row')).toContainText('Time until send (Server)');
   await expect(countdown).toHaveText('00:02:00');
 
   await page.setViewportSize({ width: 390, height: 844 });
