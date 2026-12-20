@@ -186,9 +186,12 @@ function checkVersion() {
   const operationsParticipantPortalShell =
     html.includes('id="v607-early-private-portal-mode"') &&
     html.includes("location.hash.toLowerCase().startsWith('#alliance/')") &&
+    html.includes("document.documentElement.lang = 'en'") &&
     html.includes('document.documentElement.classList.add(\'alliance-participant-portal\')') &&
     operationsClient.includes("function setParticipantPortalShell(enabled)") &&
     operationsClient.includes("classList.toggle('alliance-participant-portal',!!enabled)") &&
+    operationsClient.includes("document.documentElement.lang=enabled?'en':'zh-Hant'") &&
+    operationsClient.includes("replaceAll('聯盟作戰','Alliance Operation')") &&
     operationsClient.includes("node.style.setProperty('display','none','important')") &&
     operationsClient.includes("node.style.removeProperty('display')") &&
     !operationsClient.includes("function boot(){const t=token();if(t){activate();loadPortal(t)}else initCommander()}") &&
@@ -219,6 +222,7 @@ function checkVersion() {
     operationsClient.includes('Submit Report') &&
     operationsClient.includes('The commander has not published your personal operation plan yet.') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsAddVillage')).toHaveCount(0)") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('html')).toHaveAttribute('lang','en')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(village.locator('[data-village-card-title]')).toHaveCount(0)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsSubmitReport')).toHaveText('Submit Report')");
   if (participantSingleVillageEnglish) pass('V609 participant portal is English-only, contains one village form, and has no add-row, index or remove controls');
