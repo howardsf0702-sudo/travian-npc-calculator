@@ -136,6 +136,21 @@ test('Private member portal collects only coordinates, arena, artifact boots, tr
   await expect(page.locator('#opsParticipantPanel')).toBeVisible();
   await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(1);
 
+  const singleVillage = page.locator('#opsVillageCards [data-village-card]').first();
+  await expect(singleVillage.locator('[data-village-card-title]')).toHaveText('出兵村莊資料 1');
+  await expect(singleVillage.locator('[data-remove-village]')).toHaveCount(0);
+
+  await page.locator('#opsAddVillage').click();
+  const twoVillages = page.locator('#opsVillageCards [data-village-card]');
+  await expect(twoVillages).toHaveCount(2);
+  await expect(twoVillages.nth(0).locator('[data-village-card-title]')).toHaveText('出兵村莊資料 1');
+  await expect(twoVillages.nth(1).locator('[data-village-card-title]')).toHaveText('出兵村莊資料 2');
+  await expect(twoVillages.locator('[data-remove-village]')).toHaveCount(2);
+  await twoVillages.nth(1).locator('[data-remove-village]').click();
+  await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(1);
+  await expect(singleVillage.locator('[data-village-card-title]')).toHaveText('出兵村莊資料 1');
+  await expect(singleVillage.locator('[data-remove-village]')).toHaveCount(0);
+
   const village = page.locator('#opsVillageCards [data-village-card]').first();
   const surface = await village.evaluate(el => getComputedStyle(el).backgroundImage);
   expect(surface).toContain('rgb(59, 44, 34)');
