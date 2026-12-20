@@ -20,26 +20,26 @@ html body:not(.light-mode) #ttCommandCenter.tt-command button#ttDashboardRefresh
   filter:brightness(1.06) !important;
 }
 
-/* 2) Oasis page shell and its top-level cards: remove the leftover forest-green frame. */
+/* 2) Oasis page shell and top-level cards: Punch walnut surfaces with copper edges. */
 html body:not(.light-mode) div.tool-page#oasisPage {
-  background:linear-gradient(145deg,#0a1d2e 0%,#071523 58%,#0b2032 100%) !important;
-  background-color:#071523 !important;
-  border:1px solid rgba(63,151,191,.72) !important;
+  background:linear-gradient(145deg,#201711,var(--tt-raw-color-17110d)) !important;
+  background-color:var(--tt-raw-color-17110d) !important;
+  border:1px solid var(--punch-v531-line-strong) !important;
   border-radius:16px !important;
-  color:var(--tt-raw-color-e5f4ff) !important;
-  box-shadow:inset 0 1px 0 rgba(184,230,251,.05),0 8px 24px rgba(0,0,0,.24) !important;
+  color:var(--punch-v531-copy) !important;
+  box-shadow:none !important;
 }
 html body:not(.light-mode) div.tool-page#oasisPage > section.card,
 html body:not(.light-mode) div.tool-page#oasisPage > div.card {
-  background:linear-gradient(145deg,var(--tt-raw-color-122a40) 0%,var(--tt-raw-color-0a1b2c) 100%) !important;
-  background-color:var(--tt-raw-color-0a1b2c) !important;
-  border:1px solid rgba(66,153,192,.62) !important;
-  color:var(--tt-raw-color-e5f4ff) !important;
-  box-shadow:inset 0 1px 0 rgba(190,235,255,.045),0 6px 18px rgba(0,0,0,.20) !important;
+  color:var(--punch-v531-copy) !important;
+  background:linear-gradient(145deg,var(--tt-raw-color-3b2a20),#261a13) !important;
+  background-color:var(--tt-theme-page-panel) !important;
+  border:1px solid var(--punch-v531-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,213,.035) !important;
 }
 html body:not(.light-mode) div.tool-page#oasisPage > section.card.oasis-card {
-  background:linear-gradient(145deg,#112a40 0%,#091a2b 100%) !important;
-  border-color:rgba(75,174,211,.72) !important;
+  background:linear-gradient(145deg,var(--tt-raw-color-3b2a20),#261a13) !important;
+  border-color:var(--punch-v531-line) !important;
 }
 
 /* 3) Calculation result, recommendation, and comparison cards: blue-metal instead of green. */
