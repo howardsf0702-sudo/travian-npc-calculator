@@ -153,6 +153,7 @@ test('Private member portal shows one English village report form and submits tr
         return { data: null, error: null };
       }
     };
+    window.__opsReportState = () => ({ reportUpdatedAt, reportEditStatus, reportSubmissionCount });
     window.__opsTestCalls = calls;
     window.supabase = { createClient: () => fakeClient };
     window.__travianSupabaseClient = fakeClient;
