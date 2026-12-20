@@ -416,7 +416,7 @@ function renderPlanner(data=dashboardSnapshot){
 if(data&&data!==dashboardSnapshot)dashboardSnapshot=data;
 if(!$('opsPlannerPanel'))return;
 $('opsPlannerPanel').hidden=false;
-$('opsPlannerTimezone').textContent='伺服器時區：'+(dashboardSnapshot?.operation?.server_timezone||'UTC');
+if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='伺服器時區：'+(dashboardSnapshot?.operation?.server_timezone||'UTC');
 $('opsPlanArrival').value=plannedArrivalAt?isoToServerInput(plannedArrivalAt,dashboardSnapshot?.operation?.server_timezone||'UTC'):'';
 $('opsPlanLegacyNotice').hidden=!legacyPlanningImported;
 renderTargets();
@@ -563,7 +563,7 @@ $('opsMetricVillages').textContent=villageCount.toLocaleString();
 $('opsMetricTasks').textContent=planningTargets.length.toLocaleString();
 $('opsMetricAssignments').textContent=assignedCount.toLocaleString();
 $('opsMetricPending').textContent=Math.max(0,live.length-done.length).toLocaleString();
-$('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
+if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
 const tribeName=v=>TRIBE_UNITS[v.tribe]?.label||'日耳曼';
 const unitSummary=v=>TRIBE_UNITS[v.tribe].units.map(u=>u.label+' '+num(v.attackTroops?.[u.key]).toLocaleString()).join(' · ');
 $('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{
