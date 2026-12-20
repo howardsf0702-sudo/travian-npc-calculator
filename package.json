@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "611.0.0",
-  "description": "Travian Toolkit V611: staged alliance workflow and raid-style interface",
+  "version": "612.0.0",
+  "description": "Travian Toolkit V612: enemy village coordinate identity and legacy history migration",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
