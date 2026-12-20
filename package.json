@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "632.0.0",
-  "description": "Travian Toolkit V632: make REAL WAVE cards unmistakably prominent while FAKE ATTACK cards retain the standard Punch style",
+  "version": "633.0.0",
+  "description": "Travian Toolkit V633: compact participant operation cards for five-plan desktop overview while retaining readable mobile layout",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
