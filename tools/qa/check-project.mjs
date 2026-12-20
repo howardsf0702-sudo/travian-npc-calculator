@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 613) fail(`Expected version.json version 613, found ${version.version}`);
+  if (version.version !== 614) fail(`Expected version.json version 614, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '613.0.0') fail(`Expected package.json version 613.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V613');
+  if (packageMeta && packageMeta.version !== '614.0.0') fail(`Expected package.json version 614.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V614');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="613"') || !html.includes('V613')) fail('index.html version markers are not consistently set to V613');
+  if (!html.includes('content="614"') || !html.includes('V614')) fail('index.html version markers are not consistently set to V614');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=613-alliance-target-first-step') &&
+    html.includes('js/29-alliance-operations.js?v=614-preserve-plan-on-report-refresh') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -233,7 +233,7 @@ function checkVersion() {
   const sharedTargetPlanner =
     attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
     html.includes('js/17-attack-timer.js?v=610-shared-target-attack-parser') &&
-    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=613-alliance-target-first-step') &&
+    html.indexOf('js/17-attack-timer.js?v=610-shared-target-attack-parser') < html.indexOf('js/29-alliance-operations.js?v=614-preserve-plan-on-report-refresh') &&
     operationsClient.includes('window.__ttParseAttackTargets') &&
     operationsClient.includes('function parseSharedTargets(raw)') &&
     operationsClient.includes('function normalisePlanningPayload(payload)') &&
@@ -273,7 +273,13 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('.ops-shared-target-row') &&
     read('css/60-punch-theme-system.css').includes('.ops-assignment-schedule') &&
     read('css/60-punch-theme-system.css').includes('.ops-breach-offset') &&
+    operationsClient.includes('function renderDashboard(data,{preservePlanning=false}={})') &&
+    operationsClient.includes('renderDashboard(data,{preservePlanning})') &&
+    operationsClient.includes('dashboard(operationId,{preservePlanning:true})') &&
+    operationsClient.includes('if(!preservePlanning){') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('shared target order, add each ally once and schedule wall breakers one second early') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsRefreshDashboard').click()") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("未發布的作戰計畫已保留") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsPlanArrival')).toHaveAttribute('lang', 'en-GB')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("toContain('2026-12-20 22:59:59')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("toContain('2026-12-20 23:00:00')") &&
@@ -545,7 +551,7 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V613</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V614</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
