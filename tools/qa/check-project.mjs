@@ -731,7 +731,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
     html.includes('30-responsive-and-surface-overrides.css?v=650-player-profile-target') &&
     html.includes('40-latest-feature-overrides.css?v=650-player-profile-target') &&
-    html.includes('60-punch-theme-system.css?v=649-nt-polished-bronze-crest');
+    html.includes('60-punch-theme-system.css?v=650-original-nt-emblem');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
   else fail('V650 Player Dossier must not retain legacy cyan-blue surface or heading accents');
   const exactRenameGuard = read('js/12-enemy-population-monitor.js').includes('function reconcileExactPlayerRename(rows,profile)') &&
