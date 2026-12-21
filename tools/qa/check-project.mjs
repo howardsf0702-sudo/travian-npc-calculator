@@ -463,7 +463,7 @@ function checkVersion() {
     operationsClient.includes("$('opsParticipantMeta').textContent=String(op.operation_name||'Alliance Operation')") &&
     warmCanvasCss.includes('V641 — participant identity comes first') &&
     warmCanvasCss.includes('.ops-participant-watermark') &&
-    warmCanvasCss.includes('ALLIANCE MEMBER') &&
+    html.includes('ALLIANCE MEMBER') &&
     html.includes('60-punch-theme-system.css?v=641-ally-identity-header') &&
     html.includes('js/29-alliance-operations.js?v=641-ally-identity-header');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
