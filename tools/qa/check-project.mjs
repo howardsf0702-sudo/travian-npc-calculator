@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 652) fail(`Expected version.json version 652, found ${version.version}`);
+  if (version.version !== 653) fail(`Expected version.json version 653, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '652.0.0') fail(`Expected package.json version 652.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V652');
+  if (packageMeta && packageMeta.version !== '653.0.0') fail(`Expected package.json version 653.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V653');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="652"') || !html.includes('V652')) fail('index.html version markers are not consistently set to V652');
+  if (!html.includes('content="653"') || !html.includes('V653')) fail('index.html version markers are not consistently set to V653');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -701,13 +701,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V652</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V653</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V652 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V652 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V653 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V653 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -722,24 +722,17 @@ const foundationButtonCss = read('css/00-foundation.css');
   else fail('V650 Player Dossier must not include the NT alliance banner');
   const ntOriginalEmblemManifest = JSON.parse(read('assets/images/MANIFEST.json')).images.find(image => image.filename === 'nt-untouchable-emblem.webp');
   const ntPortalEmblem =
-    html.includes('src="./assets/images/nt-untouchable-emblem.webp"') &&
-    read('css/60-punch-theme-system.css').includes('V652 — the emblem sits on one solid champagne-gold shield plate') &&
-    read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,#d1b27b 0%,#b38b54 56%,#8f683e 100%);') &&
-    !read('css/60-punch-theme-system.css').includes('repeating-linear-gradient(135deg,rgba(204,164,111,.075) 0 9px,transparent 9px 20px)') &&
-    read('css/60-punch-theme-system.css').includes('mix-blend-mode:multiply') &&
-    read('css/60-punch-theme-system.css').includes('z-index:0;') &&
-    read('css/60-punch-theme-system.css').includes('z-index:1;') &&
-    read('css/60-punch-theme-system.css').includes('z-index:2;') &&
-    read('css/60-punch-theme-system.css').includes('z-index:3;') &&
-    read('css/60-punch-theme-system.css').includes('font-size:clamp(25px,7.2vw,31px)!important;') &&
-    read('css/60-punch-theme-system.css').includes('bottom:11px;') &&
-    hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    exists('assets/images/nt-untouchable-emblem.webp') &&
+    html.includes('src="./assets/images/nt-untouchable-member-panel.svg"') &&
+    read('css/60-punch-theme-system.css').includes('V653 — use the exact user-supplied NT member panel composition') &&
+    read('css/60-punch-theme-system.css').includes('mix-blend-mode:normal!important;') &&
+    read('css/60-punch-theme-system.css').includes('filter:none!important;') &&
+    read('css/60-punch-theme-system.css').includes('display:none!important;') &&
+    exists('assets/images/nt-untouchable-member-panel.svg') &&
+    read('assets/images/nt-untouchable-member-panel.svg').includes('data:image/webp;base64,') &&
     ntOriginalEmblemManifest?.bytes === 4552 &&
-    ntOriginalEmblemManifest?.sha256 === '6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62' &&
-    !exists('assets/images/nt-untouchable-emblem-punch.svg');
-  if (ntPortalEmblem) pass('V650 alliance portal restores the original NT emblem silhouette with the established Punch gold treatment');
-  else fail('V650 alliance portal must use the original NT emblem artwork, not a newly drawn or altered crest');
+    ntOriginalEmblemManifest?.sha256 === '6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62';
+  if (ntPortalEmblem) pass('V653 alliance portal uses the exact user-supplied NT member panel image without filters or recoloring');
+  else fail('V653 alliance portal must use the exact user-supplied NT member panel image unchanged');
   const playerProfilePunchPalette =
     read('css/30-responsive-and-surface-overrides.css').includes('V650 — Player profile: clean Punch walnut panels') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('blue-metal palette') &&
