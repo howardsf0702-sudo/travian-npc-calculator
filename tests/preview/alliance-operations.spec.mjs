@@ -501,6 +501,22 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await expect(task.locator('.ops-plan-countdown-row')).toContainText('SERVER CLOCK');
   await expect(countdown).toHaveText('00:02:00');
 
+  await page.setViewportSize({ width: 859, height: 900 });
+  const screenshotWidthFit = await task.evaluate(card => {
+    const unit = card.querySelector('.ops-plan-unit-block');
+    const coordinate = card.querySelector('.ops-plan-target-coordinate');
+    return {
+      unitFits: unit.scrollWidth <= unit.clientWidth,
+      unitTimeFits: unit.querySelector('.ops-plan-unit-time').scrollWidth <= unit.querySelector('.ops-plan-unit-time').clientWidth,
+      coordinateFont: getComputedStyle(coordinate).fontFamily,
+      coordinateSize: parseFloat(getComputedStyle(coordinate).fontSize)
+    };
+  });
+  expect(screenshotWidthFit.unitFits).toBe(true);
+  expect(screenshotWidthFit.unitTimeFits).toBe(true);
+  expect(screenshotWidthFit.coordinateFont).toContain('monospace');
+  expect(screenshotWidthFit.coordinateSize).toBeGreaterThanOrEqual(14);
+
   await page.setViewportSize({ width: 1365, height: 900 });
   const fivePlanLayout = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#opsParticipantPlan .ops-plan-task')];
