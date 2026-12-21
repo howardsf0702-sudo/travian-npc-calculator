@@ -98,7 +98,7 @@ function checkVersion() {
   else if (packageMeta) pass('package.json version metadata matches V651');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="651"') || !html.includes('V650')) fail('index.html version markers are not consistently set to V651');
+  if (!html.includes('content="651"') || !html.includes('V651')) fail('index.html version markers are not consistently set to V651');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -723,7 +723,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const ntOriginalEmblemManifest = JSON.parse(read('assets/images/MANIFEST.json')).images.find(image => image.filename === 'nt-untouchable-emblem.webp');
   const ntPortalEmblem =
     html.includes('src="./assets/images/nt-untouchable-emblem.webp"') &&
-    read('css/60-punch-theme-system.css').includes('V651 — blend the original NT artwork's white matte into the Punch card') &&
+    read('css/60-punch-theme-system.css').includes("V651 — blend the original NT artwork's white matte into the Punch card") &&
     read('css/60-punch-theme-system.css').includes('filter:sepia(.82) saturate(1.55) hue-rotate(350deg) brightness(1.12) contrast(1.08)') &&
     read('css/60-punch-theme-system.css').includes('mix-blend-mode:multiply') &&
     read('css/60-punch-theme-system.css').includes('font-size:clamp(25px,7.2vw,31px)!important;') &&
