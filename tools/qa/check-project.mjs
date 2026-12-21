@@ -1500,7 +1500,7 @@ Silicon
     const labelled = context.__ttParseTravianVillageText('木材: 42,514\n泥磚: 43,463\n鐵: 42,716\n穀物: 99,000\n每小時的產量：\n木材: 2100\n軍隊：\n棍棒兵 1 棍棒兵');
     if (labelled.stocks.wood !== 42514 || labelled.stocks.clay !== 43463 || labelled.stocks.iron !== 42716 || labelled.stocks.crop !== 99000) fail('Village parser should identify explicitly labelled current stocks');
     else pass('Village parser continues to prioritize explicitly labelled stocks');
-    const buffedHeader = \`Privacy settings
+    const buffedHeader = `Privacy settings
 1
 1,982
 412
@@ -1518,7 +1518,7 @@ Sivers
 人口： 1126
 村莊群組
 Sivers
-(-59|83)\`;
+(-59|83)`;
     const buffed = context.__ttParseTravianVillageText(buffedHeader);
     if (buffed.stocks.wood !== 104226 || buffed.stocks.clay !== 103313 ||
         buffed.stocks.iron !== 100608 || buffed.stocks.crop !== 241754) {
