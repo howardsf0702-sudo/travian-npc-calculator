@@ -1,4 +1,5 @@
-/* V636 — participant reports lock on first submit; commander controls one-time edit approval: unmistakable real/fake wave labels and readable send-order hierarchy. */
+/* V639 — compact ally private plan cards: only wave type, source, target, concise slowest-unit time and execution times. */
+/* V636 — participant reports lock on first submit; commander controls one-time edit approval. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
@@ -119,7 +120,7 @@ async function registerOriginalParticipantLink(id,name,button){
  finally{linkActionBusy=false;if(button)button.disabled=false}
 }
 const TRIBE_UNITS={
-germanic:{label:'日耳曼',units:[{key:'club1',label:'棍棒兵'},{key:'knight1',label:'條頓騎士'}]},
+germanic:{label:'日耳曼',units:[{key:'club1',label:'棍棒兵'},{key:'axeman',label:'斧頭兵'},{key:'knight1',label:'條頓騎士'}]},
 gaul:{label:'高盧',units:[{key:'swordsman',label:'劍士'},{key:'theutates',label:'雷法師'},{key:'haeduan',label:'海頓聖騎'}]},
 roman:{label:'羅馬',units:[{key:'imperian',label:'帝國兵'},{key:'imperatoris',label:'帝國騎士'},{key:'caesaris',label:'將軍騎士'}]}
 };
@@ -137,7 +138,7 @@ return {...v,tribe,attackTroops,artifactBoots,hasArtifactBoots:artifactBoots!=='
 function artifactBootsLabel(value){
 return ({none:'無神器靴',large:'大型神器靴 ×1.5',small_unique:'小型／唯一神器靴 ×2',unspecified:'舊回報待確認'})[value]||'舊回報待確認';
 }
-const EN_UNIT_LABELS={club1:'Club Swingers',knight1:'Teutonic Knights',swordsman:'Swordsmen',theutates:'Theutates Thunder',haeduan:'Haeduans',imperian:'Imperians',imperatoris:'Equites Imperatoris',caesaris:'Equites Caesaris',rams:'Rams',catapults:'Catapults'};
+const EN_UNIT_LABELS={club1:'Club Swingers',axeman:'Axemen',knight1:'Teutonic Knights',swordsman:'Swordsmen',theutates:'Theutates Thunder',haeduan:'Haeduans',imperian:'Imperians',imperatoris:'Equites Imperatoris',caesaris:'Equites Caesaris',rams:'Rams',catapults:'Catapults'};
 function attackFields(tribe,values={}){
 return (TRIBE_UNITS[tribe]||TRIBE_UNITS.germanic).units.map(u=>'<label>'+esc(EN_UNIT_LABELS[u.key]||u.label)+'<input data-attack-unit="'+u.key+'" type="number" min="0" inputmode="numeric" value="'+esc(values[u.key]??0)+'"/></label>').join('');
 }
@@ -282,12 +283,11 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
  $('opsParticipantPlan').innerHTML=tasks.length?'<div class="ops-plan-list">'+tasks.map((t,index)=>{
   const isFake=t.attackType==='假攻';
   const attackType=isFake?'FAKE ATTACK':'REAL WAVE';
-  const typeNote=isFake?'DECOY / MISDIRECTION · NOT THE MAIN FORCE':'REAL ATTACK · NOT A DECOY';
   const role=EN_ROLE_LABELS[t.role]||EN_ROLE_LABELS[t.taskType]||t.role||t.taskType||'Unassigned';
   const showRole=role!==(isFake?'Fake Attack':'Real Wave')&&role!=='Unassigned';
   const unitKey=Object.keys(UNIT_SPEEDS).find(k=>UNIT_SPEEDS[k].label===t.slowestUnitLabel);
-  const slowest=EN_UNIT_LABELS[unitKey]||t.slowestUnitLabel||'Not specified';
-  const order=t.attackOrder?'WAVE #'+String(t.attackOrder).padStart(2,'0'):'WAVE #'+String(index+1).padStart(2,'0');
+  const slowest=EN_UNIT_LABELS[unitKey]||t.slowestUnitLabel||'Unit';
+  const slowestTimeLabel=({club1:'CLUB TIME',axeman:'AXEMAN TIME',knight1:'TK TIME',swordsman:'SWORD TIME',theutates:'TT TIME',haeduan:'HAEDUAN TIME',imperian:'IMPERIAN TIME',imperatoris:'EI TIME',caesaris:'EC TIME',rams:'RAM TIME',catapults:'CATA TIME'})[unitKey]||String(slowest).toUpperCase()+' TIME';
   const target=t.targetName||t.taskLabel||'Attack Target';
   const targetCoord=coordOf(t.targetCoord);
   const targetLabel=targetCoord?targetCoord.x+'|'+targetCoord.y:t.targetCoord||'—';
@@ -302,14 +302,13 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
   const sendEpoch=sendIso?Math.floor(Date.parse(sendIso)/1000):'';
   return '<article class="ops-plan-task '+(isFake?'is-fake-attack':'is-real-wave')+'" data-participant-plan-task="'+index+'">'+
    '<div class="ops-plan-card-topline">'+
-    '<span class="ops-plan-wave-number">'+esc(order)+'</span>'+
-    '<span class="ops-plan-type-badge '+(isFake?'is-fake':'is-real')+'"><b>'+(isFake?'⚠ FAKE ATTACK':'⚔ REAL WAVE')+'</b><small>'+typeNote+'</small></span>'+
+    '<span class="ops-plan-type-badge '+(isFake?'is-fake':'is-real')+'"><b>'+(isFake?'⚠ FAKE ATTACK':'⚔ REAL WAVE')+'</b></span>'+
     (showRole?'<span class="ops-plan-role-badge">ROLE · '+esc(role)+'</span>':'')+
    '</div>'+
    '<div class="ops-plan-target-block"><small>TARGET VILLAGE</small><strong>'+esc(target)+'</strong><b class="ops-plan-target-coordinate">'+esc(targetLabel)+'</b></div>'+
    '<div class="ops-plan-route-block">'+
-    '<div class="ops-plan-source-block"><small>YOUR SOURCE VILLAGE</small><b>'+esc(sourceCoord)+'</b></div>'+
-    '<div class="ops-plan-unit-block"><small>SLOWEST UNIT IN YOUR REPORTED ARMY</small><b>'+esc(slowest)+'</b>'+(t.estimated?'<span>Travel · '+esc(t.travelLabel||'')+'</span>':'')+'</div>'+
+    '<div class="ops-plan-source-block"><small>SOURCE VILLAGE</small><b>'+esc(sourceCoord)+'</b></div>'+
+    '<div class="ops-plan-unit-block"><b>'+esc(slowestTimeLabel)+(t.estimated&&t.travelLabel?' · '+esc(t.travelLabel):'')+'</b></div>'+
    '</div>'+
    '<div class="ops-plan-times">'+
     '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
@@ -540,7 +539,7 @@ if(actionStatus)actionStatus.textContent=invalidRoutes
 const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','攻城','支援'];
 const ATTACK_TYPE_OPTIONS=['真波','假攻'];
 const UNIT_SPEEDS={
-club1:{label:'棍棒兵',speed:7,tribe:'germanic'},knight1:{label:'條頓騎士',speed:9,tribe:'germanic'},
+club1:{label:'棍棒兵',speed:7,tribe:'germanic'},axeman:{label:'斧頭兵',speed:6,tribe:'germanic'},knight1:{label:'條頓騎士',speed:9,tribe:'germanic'},
 swordsman:{label:'劍士',speed:6,tribe:'gaul'},theutates:{label:'雷法師',speed:19,tribe:'gaul'},haeduan:{label:'海頓聖騎',speed:13,tribe:'gaul'},
 imperian:{label:'帝國兵',speed:7,tribe:'roman'},imperatoris:{label:'帝國騎士',speed:14,tribe:'roman'},caesaris:{label:'將軍騎士',speed:10,tribe:'roman'},
 rams:{label:'衝撞車',speed:4,tribe:'siege'},catapults:{label:'投石車',speed:3,tribe:'siege'}
