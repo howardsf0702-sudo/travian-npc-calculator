@@ -205,7 +205,7 @@ test('Private member portal shows one English village report form and submits tr
   });
   expect(mobilePortalEmblem.width).toBeLessThanOrEqual(96.5);
   expect(mobilePortalEmblem.height).toBeLessThanOrEqual(75);
-  await page.screenshot({path:testInfo.outputPath('v656-participant-portal.png')});
+  await page.screenshot({path:testInfo.outputPath('v657-participant-portal.png')});
   const identityTypography = await page.locator('#opsParticipantTitle').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),weight:parseFloat(getComputedStyle(el).fontWeight)}));
   expect(identityTypography.size).toBeGreaterThanOrEqual(27);
   expect(identityTypography.weight).toBeGreaterThanOrEqual(900);
