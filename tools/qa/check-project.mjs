@@ -138,19 +138,6 @@ function checkVersion() {
   ].every(fragment => operationsClient.includes(fragment)) &&
     !operationsClient.includes('Taiwan:') &&
     !operationsClient.includes('Time until send (Taiwan)');
-  const operationsParticipantIdentityHeader =
-    html.includes('class="ops-participant-identity"') &&
-    html.includes('id="opsParticipantServerMeta"') &&
-    operationsClient.includes("$('opsParticipantTitle').textContent=member.display_name||'Participant'") &&
-    operationsClient.includes("$('opsParticipantMeta').textContent=String(op.operation_name||'Alliance Operation')") &&
-    warmCanvasCss.includes('V641 — participant identity comes first') &&
-    warmCanvasCss.includes('.ops-participant-watermark') &&
-    warmCanvasCss.includes('ALLIANCE MEMBER') &&
-    html.includes('60-punch-theme-system.css?v=641-ally-identity-header') &&
-    html.includes('js/29-alliance-operations.js?v=641-ally-identity-header');
-  if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
-  else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
-
   const operationsSendEntry = operationsClient.includes("params.set('gid','16')") &&
     operationsClient.includes("params.set('tt','2')") &&
     operationsClient.includes("params.set('c','3')") &&
@@ -461,13 +448,26 @@ function checkVersion() {
   const operationsPlanTimeCoordinateTypography =
     operationsClient.includes('class="ops-plan-unit-label"') &&
     operationsClient.includes('class="ops-plan-unit-time"') &&
-    warmCanvasCss.includes('V641 — keep the slowest-unit label and travel duration clear of the compact card grid') &&
+    warmCanvasCss.includes('V640 — keep the slowest-unit label and travel duration clear of the compact card grid') &&
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     html.includes('60-punch-theme-system.css?v=641-ally-identity-header') &&
     html.includes('js/29-alliance-operations.js?v=641-ally-identity-header');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
+
+  const operationsParticipantIdentityHeader =
+    html.includes('class="ops-participant-identity"') &&
+    html.includes('id="opsParticipantServerMeta"') &&
+    operationsClient.includes("$('opsParticipantTitle').textContent=member.display_name||'Participant'") &&
+    operationsClient.includes("$('opsParticipantMeta').textContent=String(op.operation_name||'Alliance Operation')") &&
+    warmCanvasCss.includes('V641 — participant identity comes first') &&
+    warmCanvasCss.includes('.ops-participant-watermark') &&
+    warmCanvasCss.includes('ALLIANCE MEMBER') &&
+    html.includes('60-punch-theme-system.css?v=641-ally-identity-header') &&
+    html.includes('js/29-alliance-operations.js?v=641-ally-identity-header');
+  if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
+  else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
   const operationsPunchIsolation =
     responsiveSurfaceCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(:where(#allianceOpsPage *))') &&
