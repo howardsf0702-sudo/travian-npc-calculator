@@ -7522,3 +7522,192 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-watermar
     width:140px;
   }
 }
+
+
+/* V642 — NT Untouchable alliance insignia in the Player Dossier; original emblem artwork is preserved. */
+#playerProfilePage .pp-alliance-banner {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 148px;
+  align-items:center;
+  gap:18px;
+  min-height:116px;
+  margin:0 0 12px;
+  padding:16px 18px;
+  overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--tt-theme-page-accent) 44%,var(--tt-theme-page-line));
+  border-left:3px solid var(--tt-theme-page-accent);
+  border-radius:15px;
+  color:var(--tt-theme-page-text);
+  background:
+    radial-gradient(ellipse at 88% 50%,color-mix(in srgb,var(--tt-theme-page-accent) 13%,transparent),transparent 46%),
+    linear-gradient(135deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel) 62%,var(--tt-theme-page-inset));
+  box-shadow:inset 0 1px 0 rgba(255,235,211,.07),0 8px 22px rgba(0,0,0,.16);
+}
+#playerProfilePage .pp-alliance-copy {
+  position:relative;
+  z-index:1;
+  min-width:0;
+}
+#playerProfilePage .pp-alliance-kicker {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+  color:var(--tt-theme-page-muted);
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.15em;
+  line-height:1.3;
+}
+#playerProfilePage .pp-alliance-indicator {
+  width:7px;
+  height:7px;
+  flex:0 0 7px;
+  border-radius:50%;
+  background:var(--tt-theme-page-accent);
+  box-shadow:0 0 10px color-mix(in srgb,var(--tt-theme-page-accent) 55%,transparent);
+}
+#playerProfilePage .pp-alliance-title-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+#playerProfilePage .pp-alliance-code {
+  color:var(--tt-theme-page-accent-bright,var(--tt-theme-page-accent));
+  font-family:"Arial Black","Segoe UI",sans-serif;
+  font-size:36px;
+  font-weight:1000;
+  letter-spacing:-.075em;
+  line-height:1;
+  text-shadow:0 2px 12px color-mix(in srgb,var(--tt-theme-page-accent) 18%,transparent);
+}
+#playerProfilePage .pp-alliance-divider {
+  width:1px;
+  height:30px;
+  flex:0 0 1px;
+  background:linear-gradient(180deg,transparent,var(--tt-theme-page-accent),transparent);
+}
+#playerProfilePage .pp-alliance-name {
+  min-width:0;
+  color:var(--tt-theme-page-text);
+  font-size:clamp(17px,2.3vw,22px);
+  font-weight:950;
+  letter-spacing:.015em;
+  line-height:1.15;
+  overflow-wrap:anywhere;
+}
+#playerProfilePage .pp-alliance-member-tag {
+  display:inline-flex;
+  align-items:center;
+  margin-top:9px;
+  padding:4px 8px;
+  border:1px solid color-mix(in srgb,var(--tt-theme-page-accent) 36%,var(--tt-theme-page-line));
+  border-radius:6px;
+  color:var(--tt-theme-page-accent-bright,var(--tt-theme-page-accent));
+  background:color-mix(in srgb,var(--tt-theme-page-accent) 9%,transparent);
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.13em;
+  line-height:1.2;
+}
+#playerProfilePage .pp-alliance-crest-frame {
+  position:relative;
+  z-index:1;
+  display:grid;
+  place-items:center;
+  width:148px;
+  height:92px;
+  padding:5px;
+  border:1px solid color-mix(in srgb,var(--tt-theme-page-accent) 48%,var(--tt-theme-page-line));
+  border-radius:11px;
+  background:linear-gradient(145deg,rgb(255 255 255 / .99),rgb(246 243 234 / .99));
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .9),0 5px 13px rgb(0 0 0 / .22);
+}
+#playerProfilePage .pp-alliance-crest-frame img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+#playerProfilePage .pp-alliance-watermark {
+  position:absolute;
+  z-index:-1;
+  top:50%;
+  right:154px;
+  color:color-mix(in srgb,var(--tt-theme-page-accent) 9%,transparent);
+  font-family:"Arial Black","Segoe UI",sans-serif;
+  font-size:104px;
+  font-weight:1000;
+  letter-spacing:-.13em;
+  line-height:1;
+  transform:translateY(-53%) skewX(-8deg);
+  user-select:none;
+  pointer-events:none;
+}
+body.light-mode #playerProfilePage .pp-alliance-banner {
+  border-color:color-mix(in srgb,var(--tt-theme-page-accent) 34%,var(--tt-theme-page-line));
+  background:
+    radial-gradient(ellipse at 88% 50%,color-mix(in srgb,var(--tt-theme-page-accent) 10%,transparent),transparent 46%),
+    linear-gradient(135deg,rgb(255 255 255 / .98),rgb(242 237 225 / .98));
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .95),0 6px 18px rgb(36 28 20 / .09);
+}
+@media(max-width:560px) {
+  #playerProfilePage .pp-alliance-banner {
+    grid-template-columns:minmax(0,1fr) 94px;
+    gap:10px;
+    min-height:88px;
+    padding:12px;
+  }
+  #playerProfilePage .pp-alliance-kicker {
+    gap:6px;
+    margin-bottom:6px;
+    font-size:8px;
+    letter-spacing:.11em;
+  }
+  #playerProfilePage .pp-alliance-code {
+    font-size:29px;
+  }
+  #playerProfilePage .pp-alliance-title-row {
+    gap:8px;
+  }
+  #playerProfilePage .pp-alliance-divider {
+    height:25px;
+  }
+  #playerProfilePage .pp-alliance-name {
+    font-size:clamp(14px,4.2vw,17px);
+  }
+  #playerProfilePage .pp-alliance-member-tag {
+    margin-top:7px;
+    padding:3px 6px;
+    font-size:7px;
+  }
+  #playerProfilePage .pp-alliance-crest-frame {
+    width:94px;
+    height:66px;
+    padding:4px;
+  }
+  #playerProfilePage .pp-alliance-watermark {
+    right:88px;
+    font-size:72px;
+  }
+}
+@media(max-width:360px) {
+  #playerProfilePage .pp-alliance-banner {
+    grid-template-columns:minmax(0,1fr) 82px;
+    gap:8px;
+    padding:10px;
+  }
+  #playerProfilePage .pp-alliance-crest-frame {
+    width:82px;
+    height:60px;
+  }
+  #playerProfilePage .pp-alliance-code {
+    font-size:26px;
+  }
+  #playerProfilePage .pp-alliance-name {
+    font-size:14px;
+  }
+}

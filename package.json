@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "641.0.0",
-  "description": "Travian Toolkit V641: player-first ally identity header",
+  "version": "642.0.0",
+  "description": "Travian Toolkit V642: NT Untouchable alliance identity card",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

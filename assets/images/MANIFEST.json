@@ -127,6 +127,14 @@
       "sha256": "cfc2b841aac41bd9bdd7866107c0b3e2fc45c6ee30eff8cb5f015aac9a1d8b3b",
       "dimensions": "1600x800",
       "purpose": "Punch memorial tribute banner illustration"
+    },
+    {
+      "filename": "nt-untouchable-emblem.webp",
+      "ext": "webp",
+      "bytes": 4552,
+      "sha256": "6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62",
+      "dimensions": "219x133",
+      "purpose": "NT Untouchable alliance emblem used in the Player Dossier"
     }
   ]
 }
