@@ -117,35 +117,60 @@ test('V599 preserves Punch colors on Oasis, training and attack planner pages', 
 });
 
 
-test('Mobile private portal hides the commander login gate before portal JavaScript initializes', async ({ page, context }) => {
+test('Mobile private portal locks the entire homepage before external CSS and portal JavaScript load', async ({ page, context }) => {
   await page.setViewportSize({ width:390, height:844 });
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
     return route.abort('blockedbyclient');
   });
-  await context.route('**/js/29-alliance-operations.js*', route => route.fulfill({
+  // Simulate the slow/mobile first-paint case: no external stylesheets and no portal boot script.
+  await page.route('**/*.css*', route => route.abort('blockedbyclient'));
+  await page.route('**/js/29-alliance-operations.js*', route => route.fulfill({
     status:200,
     contentType:'application/javascript',
-    body:'/* Intentionally stubbed to inspect the participant shell before portal boot. */'
+    body:'/* Intentionally stubbed to inspect the critical HTML shell before portal boot. */'
   }));
 
   const token='b'.repeat(64);
   await page.goto(`#alliance/${token}`, { waitUntil:'domcontentloaded' });
-  const firstPaint = await page.evaluate(() => ({
-    privatePortalMode:document.documentElement.classList.contains('alliance-participant-portal'),
-    language:document.documentElement.lang,
-    gateDisplay:getComputedStyle(document.querySelector('#opsGate')).display,
-    commanderDisplay:getComputedStyle(document.querySelector('#opsCommanderPanel')).display,
-    participantPanelHidden:document.querySelector('#opsParticipantPanel').hidden,
-    otherPageDisplay:getComputedStyle(document.querySelector('#npcPage')).display
-  }));
+  const firstPaint = await page.evaluate(() => {
+    const wrap=document.querySelector('.wrap');
+    const visibleWrapChildren=[...wrap.children]
+      .filter(node=>node.id!=='allianceOpsPage'&&getComputedStyle(node).display!=='none')
+      .map(node=>node.id||node.className||node.tagName);
+    const participant=document.querySelector('#opsParticipantPanel');
+    return {
+      privatePortalMode:document.documentElement.classList.contains('alliance-participant-portal'),
+      language:document.documentElement.lang,
+      visibleWrapChildren,
+      opsPageDisplay:getComputedStyle(document.querySelector('#allianceOpsPage')).display,
+      gateDisplay:getComputedStyle(document.querySelector('#opsGate')).display,
+      commanderDisplay:getComputedStyle(document.querySelector('#opsCommanderPanel')).display,
+      homePageDisplay:getComputedStyle(document.querySelector('#npcPage')).display,
+      brandDisplay:getComputedStyle(document.querySelector('.brand-hero')).display,
+      memorialDisplay:getComputedStyle(document.querySelector('.punch-memorial-card')).display,
+      tabsDisplay:getComputedStyle(document.querySelector('.tool-tabs')).display,
+      participantPanelDisplay:getComputedStyle(participant).display,
+      participantPanelHidden:participant.hidden,
+      loadingDisplay:getComputedStyle(document.querySelector('#opsParticipantLoading')).display,
+      contentDisplay:getComputedStyle(document.querySelector('#opsParticipantContent')).display
+    };
+  });
   expect(firstPaint.privatePortalMode).toBe(true);
   expect(firstPaint.language).toBe('en');
+  expect(firstPaint.visibleWrapChildren).toEqual([]);
+  expect(firstPaint.opsPageDisplay).not.toBe('none');
   expect(firstPaint.gateDisplay).toBe('none');
   expect(firstPaint.commanderDisplay).toBe('none');
+  expect(firstPaint.homePageDisplay).toBe('none');
+  expect(firstPaint.brandDisplay).toBe('none');
+  expect(firstPaint.memorialDisplay).toBe('none');
+  expect(firstPaint.tabsDisplay).toBe('none');
+  expect(firstPaint.participantPanelDisplay).toBe('block');
   expect(firstPaint.participantPanelHidden).toBe(true);
-  expect(firstPaint.otherPageDisplay).toBe('none');
+  expect(firstPaint.loadingDisplay).not.toBe('none');
+  expect(firstPaint.contentDisplay).toBe('none');
 });
 
 test('Private member portal shows one English village report form and submits tribe-specific troops and siege engines', async ({ page, context }, testInfo) => {
@@ -237,7 +262,7 @@ test('Private member portal shows one English village report form and submits tr
   });
   expect(mobilePortalEmblem.width).toBeLessThanOrEqual(96.5);
   expect(mobilePortalEmblem.height).toBeLessThanOrEqual(75);
-  await page.screenshot({path:testInfo.outputPath('v658-participant-portal.png')});
+  await page.screenshot({path:testInfo.outputPath('v659-participant-portal.png')});
   const identityTypography = await page.locator('#opsParticipantTitle').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),weight:parseFloat(getComputedStyle(el).fontWeight)}));
   expect(identityTypography.size).toBeGreaterThanOrEqual(27);
   expect(identityTypography.weight).toBeGreaterThanOrEqual(900);

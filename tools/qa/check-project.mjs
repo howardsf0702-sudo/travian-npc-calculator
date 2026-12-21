@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 658) fail(`Expected version.json version 658, found ${version.version}`);
+  if (version.version !== 659) fail(`Expected version.json version 659, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '658.0.0') fail(`Expected package.json version 658.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V658');
+  if (packageMeta && packageMeta.version !== '659.0.0') fail(`Expected package.json version 659.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V659');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="658"') || !html.includes('V658')) fail('index.html version markers are not consistently set to V658');
+  if (!html.includes('content="659"') || !html.includes('V659')) fail('index.html version markers are not consistently set to V658');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -269,12 +269,14 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .tool-tabs') &&
     read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .tool-page:not(#allianceOpsPage)');
   const privatePortalFirstPaintGuard =
-    read('css/60-punch-theme-system.css').includes('V658 — hide the commander login gate before the participant script initializes') &&
-    read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body #allianceOpsPage #opsGate') &&
-    read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body #allianceOpsPage #opsCommanderPanel') &&
-    read('css/60-punch-theme-system.css').includes('display:none!important;');
-  if (privatePortalFirstPaintGuard) pass('V658 private participant portal hides commander login UI before JavaScript initialization');
-  else fail('V658 private participant portal must hide the commander login gate during the initial HTML/CSS paint');
+    html.includes('<style id="v659-private-portal-critical-shell">') &&
+    html.includes('html.alliance-participant-portal body > .wrap > :not(#allianceOpsPage)') &&
+    html.includes('html.alliance-participant-portal body > .wrap > #allianceOpsPage > :not(#opsParticipantPanel):not(.ops-status)') &&
+    html.includes('html.alliance-participant-portal body > .wrap > #allianceOpsPage > #opsParticipantPanel[hidden]') &&
+    html.includes('display:block!important;') &&
+    html.includes('#opsParticipantContent[hidden]');
+  if (privatePortalFirstPaintGuard) pass('V659 private participant portal locks the whole homepage shell in inline head CSS before external assets');
+  else fail('V659 private participant portal must hide all homepage siblings and expose only the loading portal shell before external assets');
 
   const participantPortalRegression = read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#ttCommandCenter')).toBeHidden()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('.tool-tabs .tool-tab:visible')).toHaveCount(0)") &&
@@ -722,13 +724,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V658</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V659</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V658 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V658 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V659 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V659 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
