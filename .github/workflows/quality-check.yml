@@ -39,10 +39,10 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Run browser preview regressions
         run: pnpm run test:preview
-      - name: Upload V653 participant portal visual proof
+      - name: Upload V654 participant portal visual proof
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v653-participant-portal-visual
-          path: artifacts/playwright-results/**/v653-participant-portal.png
+          name: v654-participant-portal-visual
+          path: artifacts/playwright-results/**/v654-participant-portal.png
           if-no-files-found: warn

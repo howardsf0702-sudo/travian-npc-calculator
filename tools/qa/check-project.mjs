@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 653) fail(`Expected version.json version 653, found ${version.version}`);
+  if (version.version !== 654) fail(`Expected version.json version 654, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '653.0.0') fail(`Expected package.json version 653.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V653');
+  if (packageMeta && packageMeta.version !== '654.0.0') fail(`Expected package.json version 654.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V654');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="653"') || !html.includes('V653')) fail('index.html version markers are not consistently set to V653');
+  if (!html.includes('content="654"') || !html.includes('V654')) fail('index.html version markers are not consistently set to V654');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -701,13 +701,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V653</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V654</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V653 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V653 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V654 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V654 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -721,18 +721,23 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (ntAllianceProfileIdentity) pass('V650 Player Dossier restored to its pre-alliance-banner layout');
   else fail('V650 Player Dossier must not include the NT alliance banner');
   const ntOriginalEmblemManifest = JSON.parse(read('assets/images/MANIFEST.json')).images.find(image => image.filename === 'nt-untouchable-emblem.webp');
+  const ntMinimalPanelManifest = JSON.parse(read('assets/images/MANIFEST.json')).images.find(image => image.filename === 'nt-untouchable-clean-panel.webp');
   const ntPortalEmblem =
-    html.includes('src="./assets/images/nt-untouchable-member-panel.svg"') &&
-    read('css/60-punch-theme-system.css').includes('V653 — use the exact user-supplied NT member panel composition') &&
-    read('css/60-punch-theme-system.css').includes('mix-blend-mode:normal!important;') &&
+    html.includes('src="./assets/images/nt-untouchable-clean-panel.webp"') &&
+    read('css/60-punch-theme-system.css').includes('V654 — approved minimalist NT Untouchable card crop') &&
+    read('css/60-punch-theme-system.css').includes('width:140px;') &&
+    read('css/60-punch-theme-system.css').includes('max-height:103px;') &&
+    read('css/60-punch-theme-system.css').includes('width:120px;') &&
     read('css/60-punch-theme-system.css').includes('filter:none!important;') &&
+    read('css/60-punch-theme-system.css').includes('mix-blend-mode:normal!important;') &&
     read('css/60-punch-theme-system.css').includes('display:none!important;') &&
-    exists('assets/images/nt-untouchable-member-panel.svg') &&
-    read('assets/images/nt-untouchable-member-panel.svg').includes('data:image/webp;base64,') &&
+    exists('assets/images/nt-untouchable-clean-panel.webp') &&
+    ntMinimalPanelManifest?.bytes === 6038 &&
+    ntMinimalPanelManifest?.sha256 === '58bce5fea7dfc98281c784c732a30e25589abcdcb12a59628750cf229be607d4' &&
     ntOriginalEmblemManifest?.bytes === 4552 &&
     ntOriginalEmblemManifest?.sha256 === '6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62';
-  if (ntPortalEmblem) pass('V653 alliance portal uses the exact user-supplied NT member panel image without filters or recoloring');
-  else fail('V653 alliance portal must use the exact user-supplied NT member panel image unchanged');
+  if (ntPortalEmblem) pass('V654 alliance portal uses the approved minimalist NT Untouchable image with the original emblem asset retained');
+  else fail('V654 alliance portal must use the approved NT Untouchable panel crop without image filters or extra decoration');
   const playerProfilePunchPalette =
     read('css/30-responsive-and-surface-overrides.css').includes('V650 — Player profile: clean Punch walnut panels') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('blue-metal palette') &&

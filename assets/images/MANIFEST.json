@@ -1,5 +1,5 @@
 {
-  "note": "V525: includes optimized Punch memorial tribute artwork; existing image assets retained.",
+  "note": "V654: adds the approved minimalist NT Untouchable panel crop for the alliance member portal; prior assets retained.",
   "images": [
     {
       "filename": "brand-hero-background.webp",
@@ -135,6 +135,14 @@
       "sha256": "6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62",
       "dimensions": "219x133",
       "purpose": "Unmodified original NT Untouchable alliance emblem artwork"
+    },
+    {
+      "filename": "nt-untouchable-clean-panel.webp",
+      "ext": "webp",
+      "bytes": 6038,
+      "sha256": "58bce5fea7dfc98281c784c732a30e25589abcdcb12a59628750cf229be607d4",
+      "dimensions": "140x103",
+      "purpose": "Approved minimalist NT Untouchable participant-panel crop with refined champagne-gold frame and title plaque"
     }
   ]
 }

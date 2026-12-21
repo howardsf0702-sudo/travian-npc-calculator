@@ -7619,3 +7619,63 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
     line-height:1.08!important;
   }
 }
+
+/* V654 — approved minimalist NT Untouchable card crop: refined champagne frame, no extra CSS treatment. */
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity {
+  min-height:148px;
+  padding:11px 12px;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity::after {
+  display:none!important;
+  content:none!important;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity-copy {
+  z-index:2;
+  max-width:calc(100% - 151px);
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
+  position:absolute;
+  z-index:1;
+  top:50%;
+  right:7px;
+  display:block;
+  width:140px;
+  max-width:140px;
+  height:auto;
+  max-height:103px;
+  object-fit:contain;
+  opacity:1;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  mix-blend-mode:normal!important;
+  filter:none!important;
+  transform:translateY(-50%);
+  pointer-events:none;
+  user-select:none;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-tag {
+  display:none!important;
+}
+@media(max-width:700px) {
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity {
+    min-height:132px;
+    padding:10px 12px;
+  }
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity-copy {
+    max-width:calc(100% - 130px);
+  }
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
+    top:50%;
+    right:5px;
+    width:120px;
+    max-width:120px;
+    max-height:89px;
+    transform:translateY(-50%);
+  }
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-name {
+    font-size:clamp(25px,7.2vw,31px)!important;
+    line-height:1.08!important;
+  }
+}
