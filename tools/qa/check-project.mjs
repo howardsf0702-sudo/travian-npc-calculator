@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 638) fail(`Expected version.json version 638, found ${version.version}`);
+  if (version.version !== 639) fail(`Expected version.json version 639, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '638.0.0') fail(`Expected package.json version 638.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V638');
+  if (packageMeta && packageMeta.version !== '639.0.0') fail(`Expected package.json version 639.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V639');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="638"') || !html.includes('V638')) fail('index.html version markers are not consistently set to V638');
+  if (!html.includes('content="639"') || !html.includes('V639')) fail('index.html version markers are not consistently set to V639');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -412,7 +412,7 @@ function checkVersion() {
   if (oasisPunchShellGuard) pass('V637 Oasis shell uses Punch walnut/copper surfaces and removes the legacy Cybernetic blue frame');
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=639-shared-manual-stock-calculation') &&
     html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
@@ -456,7 +456,7 @@ function checkVersion() {
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
-    html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') &&
+    html.includes('60-punch-theme-system.css?v=639-shared-manual-stock-calculation') &&
     html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame');
   if (realWaveFrameGuard) pass('V638 personal attack-plan true waves use the cyan real-wave frame while fake waves retain their Punch row');
   else fail('V638 must scope the cyan real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
@@ -525,10 +525,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') ||
+  if (!html.includes('60-punch-theme-system.css?v=639-shared-manual-stock-calculation') ||
       !html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=639-shared-manual-stock-calculation')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -591,7 +591,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
-    html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame');
+    html.includes('60-punch-theme-system.css?v=639-shared-manual-stock-calculation');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -648,13 +648,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V638</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V639</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V638 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V638 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V639 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V639 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -1652,17 +1652,17 @@ function checkTrainingImportPunchUx() {
       importer.includes('scrollToTrainingRecommendations();')) pass('V570 single smart-paste input auto-detects resource and training pages, merges parsed data, pairs exact village names and scrolls to final recommendations');
   else fail('V570 training importer must use one auto-detecting paste input, parse both page types, pair exact village names and scroll to the result');
 
-  const mobileStockPanel = html.includes('手機版手動輸入資源') &&
-    html.includes('桌機版自動採用貼上資料解析結果') &&
+  const sharedStockPanel = html.includes('手動輸入資源') &&
+    html.includes('桌機與手機皆可手動輸入或覆蓋四種資源') &&
     !html.includes('trainResourceOverviewPaste') &&
     (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
     html.indexOf('id="trainStockPanel"') < html.indexOf('id="trainVillageImport"') &&
     html.indexOf('id="trainVillageImport"') < html.indexOf('id="trainVillagePaste"') &&
-    theme.includes(`html body #trainingPage #trainStockPanel {\n  display:none;\n}`) &&
+    theme.includes(`html body #trainingPage #trainStockPanel {\n  display:block;\n}`) &&
     theme.includes('@media (max-width:680px)') &&
-    theme.includes(`html body #trainingPage #trainStockPanel {\n    display:block;\n  }`);
-  if (mobileStockPanel) pass('Manual training stock inputs are shown only on mobile; desktop and mobile share one auto-detecting paste field');
-  else fail('Manual training stock panel must stay mobile-only and must not reintroduce a second parser input');
+    theme.includes('grid-template-columns:repeat(2,minmax(0,1fr));');
+  if (sharedStockPanel) pass('Manual training stock inputs and troop calculation are available on desktop and mobile with one shared paste parser');
+  else fail('Manual stock calculator must be visible on desktop and mobile while retaining the single auto-detecting paste field');
 
   const importPreviewDiagnosticsHidden = [
     'train-village-import-preview-content > .train-village-import-meta',
@@ -1692,8 +1692,8 @@ function checkTrainingImportPunchUx() {
     trainingCalc.includes("localStorage.removeItem(TRAIN_STOCK_KEY)") &&
     theme.includes('.train-stock-calculate-wrap') &&
     theme.includes('.train-stock-calculate-status');
-  if (manualStockCalculate) pass('Mobile resource submit validates all four values, runs the existing queue optimizer and clears stock only after a troop plan is produced');
-  else fail('Mobile manual stock calculate button must validate, calculate with the existing optimizer and safely clear successful submissions');
+  if (manualStockCalculate) pass('Shared desktop/mobile resource submit validates all four values, runs the existing queue optimizer and clears stock only after a troop plan is produced');
+  else fail('Desktop and mobile manual stock calculate button must validate, calculate with the existing optimizer and safely clear successful submissions');
 
   const queuePunchStyle = theme.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel))') &&
@@ -2048,7 +2048,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=638-real-wave-cyan-frame') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=639-shared-manual-stock-calculation') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
