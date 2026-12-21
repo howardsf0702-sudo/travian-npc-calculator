@@ -7558,3 +7558,64 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
     width:140px;
   }
 }
+
+
+/* V653 — use the exact user-supplied NT member panel composition; no redraw, no recolor, no filter. */
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity {
+  min-height:148px;
+  padding:11px 12px;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity::after {
+  display:none!important;
+  content:none!important;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity-copy {
+  z-index:2;
+  max-width:calc(100% - 166px);
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
+  position:absolute;
+  z-index:1;
+  top:50%;
+  right:7px;
+  display:block;
+  width:155px;
+  max-width:155px;
+  height:auto;
+  max-height:126px;
+  object-fit:contain;
+  opacity:1;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  mix-blend-mode:normal!important;
+  filter:none!important;
+  transform:translateY(-50%);
+  pointer-events:none;
+  user-select:none;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-tag {
+  display:none!important;
+}
+@media(max-width:700px) {
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity {
+    min-height:132px;
+    padding:10px 12px;
+  }
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity-copy {
+    max-width:calc(100% - 126px);
+  }
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
+    top:50%;
+    right:5px;
+    width:120px;
+    max-width:120px;
+    max-height:98px;
+    transform:translateY(-50%);
+  }
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-name {
+    font-size:clamp(25px,7.2vw,31px)!important;
+    line-height:1.08!important;
+  }
+}
