@@ -1,4 +1,4 @@
-/* Travian Toolkit V545 — accept the normal 9-value Travian header icon sequence; keep NPC grain manual. */
+/* Travian Toolkit V661 — guard labelled stock parsing against resource-bonus countdown text. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -26,21 +26,26 @@
     const productionHeading = lines.findIndex(line => /每小時的產量/.test(line));
     const stockLines = lines.slice(0, productionHeading >= 0 ? productionHeading : lines.length);
 
-    // Only accept a stock value when a resource name is present in the copied text.
+    // Accept only an actual resource field label followed by a plain stock number.
+    // Descriptive text such as "鋼鐵產量加成將在 0:09:30 結束" must never be read as iron stock.
     // The hourly-production section is excluded so its values cannot be mistaken for stock.
     const stockLabels = [
-      ['wood', /(?:目前\s*)?(?:木材|木頭|木头|木料|lumber|wood)\s*[：:]?\s*/i],
-      ['clay', /(?:目前\s*)?(?:泥磚|泥砖|磚塊|砖块|黏土|clay)\s*[：:]?\s*/i],
-      ['iron', /(?:目前\s*)?(?:鋼鐵|钢铁|鐵|铁|iron)\s*[：:]?\s*/i],
-      ['crop', /(?:目前\s*)?(?:穀物|谷物|糧食|粮食|小麥|小麦|crop|wheat)\s*[：:]?\s*/i]
+      ['wood', /^(?:目前\s*)?(?:木材|木頭|木头|木料|lumber|wood)\s*[：:]?$/i],
+      ['clay', /^(?:目前\s*)?(?:泥磚|泥砖|磚塊|砖块|黏土|clay)\s*[：:]?$/i],
+      ['iron', /^(?:目前\s*)?(?:鋼鐵|钢铁|鐵|铁|iron)\s*[：:]?$/i],
+      ['crop', /^(?:目前\s*)?(?:穀物|谷物|糧食|粮食|小麥|小麦|crop|wheat)\s*[：:]?$/i]
     ];
+    const stockValuePattern = /^(?:目前\s*)?(.+?)(?:\s*[：:]\s*|\s+)(\d[\d,]*)$/i;
     for (let i = 0; i < stockLines.length; i++) {
       for (const [key, labelRe] of stockLabels) {
-        const match = stockLines[i].match(labelRe);
-        if (!match || result.stocks[key] != null) continue;
-        const sameLine = stockLines[i].slice(match.index + match[0].length);
-        let value = numberFrom(sameLine);
-        if (value == null && i + 1 < stockLines.length && /^-?\d[\d,]*$/.test(stockLines[i + 1])) {
+        if (result.stocks[key] != null) continue;
+        let value = null;
+        const sameLine = stockLines[i].match(stockValuePattern);
+        if (sameLine && labelRe.test(sameLine[1].trim())) {
+          value = numberFrom(sameLine[2]);
+        } else if (labelRe.test(stockLines[i]) &&
+                   i + 1 < stockLines.length &&
+                   /^\d[\d,]*$/.test(stockLines[i + 1])) {
           value = numberFrom(stockLines[i + 1]);
         }
         if (value != null && value >= 0) result.stocks[key] = value;

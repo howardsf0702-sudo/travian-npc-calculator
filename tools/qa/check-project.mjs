@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 660) fail(`Expected version.json version 660, found ${version.version}`);
+  if (version.version !== 661) fail(`Expected version.json version 661, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '660.0.0') fail(`Expected package.json version 660.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V660');
+  if (packageMeta && packageMeta.version !== '661.0.0') fail(`Expected package.json version 661.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V661');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="660"') || !html.includes('V660')) fail('index.html version markers are not consistently set to V658');
+  if (!html.includes('content="661"') || !html.includes('V661')) fail('index.html version markers are not consistently set to V661');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1500,6 +1500,30 @@ Silicon
     const labelled = context.__ttParseTravianVillageText('木材: 42,514\n泥磚: 43,463\n鐵: 42,716\n穀物: 99,000\n每小時的產量：\n木材: 2100\n軍隊：\n棍棒兵 1 棍棒兵');
     if (labelled.stocks.wood !== 42514 || labelled.stocks.clay !== 43463 || labelled.stocks.iron !== 42716 || labelled.stocks.crop !== 99000) fail('Village parser should identify explicitly labelled current stocks');
     else pass('Village parser continues to prioritize explicitly labelled stocks');
+    const buffedHeader = \`Privacy settings
+1
+1,982
+412
+240,000
+104,226
+103,313
+100,608
+320,000
+241,754
+4,754
+切換為代管的頭像
+del+15%鋼鐵產量加成將在0:09:30結束
+HowardSN
+Sivers
+人口： 1126
+村莊群組
+Sivers
+(-59|83)\`;
+    const buffed = context.__ttParseTravianVillageText(buffedHeader);
+    if (buffed.stocks.wood !== 104226 || buffed.stocks.clay !== 103313 ||
+        buffed.stocks.iron !== 100608 || buffed.stocks.crop !== 241754) {
+      fail('Resource bonus countdown must not override the four actual top-bar stocks');
+    } else pass('Resource bonus countdown is ignored and all four top-bar stocks remain accurate');
 
     // Simulate a native paste: values are inserted first, then the paste event fires.
     const pasteInput = elements.get('npcVillagePaste');
@@ -1568,7 +1592,7 @@ function checkTrainingVillageImport() {
 
     const sample = [
       'Privacy settings','1','2,057','667','240,000','182','16,783','27,177','320,000','163,420','4,772',
-      '切換為代管的頭像','英雄','伺服器標準時間： 14:24:34 (UTC)','聯盟旗幟','Untouchable',
+      '切換為代管的頭像','del+15%鋼鐵產量加成將在0:09:30結束','英雄','伺服器標準時間： 14:24:34 (UTC)','聯盟旗幟','Untouchable',
       '村莊總覽','概要','資源','文化點數','軍隊','您的軍隊','村莊內的軍隊','盔甲廠','醫院','訓練',
       '村莊',
       'Nvidia - - - - - -',

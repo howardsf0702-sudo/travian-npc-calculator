@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "660.0.0",
-  "description": "Travian Toolkit V660: hide participant identity placeholders until the private RPC result has been rendered; show a separate bootstrap loader",
+  "version": "661.0.0",
+  "description": "Travian Toolkit V661: prevent resource-bonus countdown text from overriding parsed iron stock",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
