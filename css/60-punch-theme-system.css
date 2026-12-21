@@ -5710,6 +5710,12 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel {
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel[hidden] {
   display:none;
 }
+/* V658 — hide the commander login gate before the participant script initializes, preventing a refresh flash. */
+html.alliance-participant-portal body #allianceOpsPage #opsGate,
+html.alliance-participant-portal body #allianceOpsPage #opsCommanderPanel {
+  display:none!important;
+}
+
 html.alliance-participant-portal body #allianceOpsPage .ops-status {
   width:100%;
   max-width:920px;

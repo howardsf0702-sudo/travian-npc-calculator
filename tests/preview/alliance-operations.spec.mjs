@@ -116,6 +116,38 @@ test('V599 preserves Punch colors on Oasis, training and attack planner pages', 
   expect(attackTimeCard).not.toContain('rgb(28, 48, 40)');
 });
 
+
+test('Mobile private portal hides the commander login gate before portal JavaScript initializes', async ({ page, context }) => {
+  await page.setViewportSize({ width:390, height:844 });
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await context.route('**/js/29-alliance-operations.js*', route => route.fulfill({
+    status:200,
+    contentType:'application/javascript',
+    body:'/* Intentionally stubbed to inspect the participant shell before portal boot. */'
+  }));
+
+  const token='b'.repeat(64);
+  await page.goto(`#alliance/${token}`, { waitUntil:'domcontentloaded' });
+  const firstPaint = await page.evaluate(() => ({
+    privatePortalMode:document.documentElement.classList.contains('alliance-participant-portal'),
+    language:document.documentElement.lang,
+    gateDisplay:getComputedStyle(document.querySelector('#opsGate')).display,
+    commanderDisplay:getComputedStyle(document.querySelector('#opsCommanderPanel')).display,
+    participantPanelHidden:document.querySelector('#opsParticipantPanel').hidden,
+    otherPageDisplay:getComputedStyle(document.querySelector('#npcPage')).display
+  }));
+  expect(firstPaint.privatePortalMode).toBe(true);
+  expect(firstPaint.language).toBe('en');
+  expect(firstPaint.gateDisplay).toBe('none');
+  expect(firstPaint.commanderDisplay).toBe('none');
+  expect(firstPaint.participantPanelHidden).toBe(true);
+  expect(firstPaint.otherPageDisplay).toBe('none');
+});
+
 test('Private member portal shows one English village report form and submits tribe-specific troops and siege engines', async ({ page, context }, testInfo) => {
   await page.setViewportSize({ width:390, height:844 });
   await context.route('**/*', async route => {
@@ -205,7 +237,7 @@ test('Private member portal shows one English village report form and submits tr
   });
   expect(mobilePortalEmblem.width).toBeLessThanOrEqual(96.5);
   expect(mobilePortalEmblem.height).toBeLessThanOrEqual(75);
-  await page.screenshot({path:testInfo.outputPath('v657-participant-portal.png')});
+  await page.screenshot({path:testInfo.outputPath('v658-participant-portal.png')});
   const identityTypography = await page.locator('#opsParticipantTitle').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),weight:parseFloat(getComputedStyle(el).fontWeight)}));
   expect(identityTypography.size).toBeGreaterThanOrEqual(27);
   expect(identityTypography.weight).toBeGreaterThanOrEqual(900);

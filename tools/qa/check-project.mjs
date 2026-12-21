@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 657) fail(`Expected version.json version 657, found ${version.version}`);
+  if (version.version !== 658) fail(`Expected version.json version 658, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '657.0.0') fail(`Expected package.json version 657.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V657');
+  if (packageMeta && packageMeta.version !== '658.0.0') fail(`Expected package.json version 658.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V658');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="657"') || !html.includes('V657')) fail('index.html version markers are not consistently set to V656');
+  if (!html.includes('content="658"') || !html.includes('V658')) fail('index.html version markers are not consistently set to V658');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -268,6 +268,14 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body #v288-cloud-bar') &&
     read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .tool-tabs') &&
     read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .tool-page:not(#allianceOpsPage)');
+  const privatePortalFirstPaintGuard =
+    read('css/60-punch-theme-system.css').includes('V658 — hide the commander login gate before the participant script initializes') &&
+    read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body #allianceOpsPage #opsGate') &&
+    read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body #allianceOpsPage #opsCommanderPanel') &&
+    read('css/60-punch-theme-system.css').includes('display:none!important;');
+  if (privatePortalFirstPaintGuard) pass('V658 private participant portal hides commander login UI before JavaScript initialization');
+  else fail('V658 private participant portal must hide the commander login gate during the initial HTML/CSS paint');
+
   const participantPortalRegression = read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#ttCommandCenter')).toBeHidden()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('.tool-tabs .tool-tab:visible')).toHaveCount(0)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsParticipantPanel')).toBeVisible()") &&
