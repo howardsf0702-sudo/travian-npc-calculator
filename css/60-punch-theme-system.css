@@ -7488,24 +7488,24 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
 html.alliance-participant-portal body #allianceOpsPage .ops-participant-watermark {
   display:none;
 }
+/* V646 — render the transparent Punch vector crest directly; no runtime hue or matte filters. */
 html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
   position:absolute;
   z-index:0;
   top:50%;
-  right:30px;
+  right:28px;
   display:block;
-  width:clamp(112px,15vw,148px);
+  width:clamp(120px,14vw,145px);
   height:auto;
   max-height:94px;
   object-fit:contain;
-  opacity:.96;
+  opacity:1;
   border:0;
   border-radius:0;
   background:transparent;
   box-shadow:none;
-  /* White-matte artwork blends into the Punch panel without SVG filters. */
-  mix-blend-mode:multiply;
-  filter:sepia(.82) saturate(1.55) hue-rotate(350deg) brightness(1.12) contrast(1.08);
+  mix-blend-mode:normal;
+  filter:drop-shadow(0 0 4px rgba(197,147,78,.42));
   transform:translateY(-47%);
   pointer-events:none;
   user-select:none;
@@ -7516,15 +7516,8 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
 @media(max-width:700px) {
   html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
     right:18px;
-    width:clamp(96px,27vw,118px);
-    max-height:78px;
-  }
-}
-@media(max-width:700px) {
-  html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
-    right:20px;
-    width:clamp(104px,31vw,132px);
-    max-height:104px;
+    width:clamp(104px,30vw,118px);
+    max-height:82px;
   }
 }
 @media(max-width:700px) {

@@ -80,12 +80,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 645) fail(`Expected version.json version 645, found ${version.version}`);
+  if (version.version !== 646) fail(`Expected version.json version 646, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '645.0.0') fail(`Expected package.json version 645.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V645');
+  if (packageMeta && packageMeta.version !== '646.0.0') fail(`Expected package.json version 646.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V646');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
   if (!html.includes('content="644"') || !html.includes('V644')) fail('index.html version markers are not consistently set to V644');
@@ -412,7 +412,7 @@ function checkVersion() {
   if (oasisPunchShellGuard) pass('V637 Oasis shell uses Punch walnut/copper surfaces and removes the legacy Cybernetic blue frame');
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=645-safari-safe-emblem') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=646-nt-punch-vector-emblem') &&
     html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
@@ -708,15 +708,20 @@ const foundationButtonCss = read('css/00-foundation.css');
   else fail('V579 Player Dossier must anchor account name to the 個人資料 section, not the last navigation link');
   const ntAllianceProfileIdentity = !html.includes('class="pp-alliance-banner"') &&
     !read('css/60-punch-theme-system.css').includes('V643 — use the uploaded NT emblem unchanged');
-  if (ntAllianceProfileIdentity) pass('V645 Player Dossier restored to its pre-alliance-banner layout');
-  else fail('V645 Player Dossier must not include the NT alliance banner');
-  const ntPortalEmblem = html.includes('class="ops-participant-emblem"') &&
-    html.includes('./assets/images/nt-untouchable-emblem.webp') &&
-    !html.includes('ops-nt-punch-recolor') &&
-    read('css/60-punch-theme-system.css').includes('mix-blend-mode:multiply') &&
-    read('css/60-punch-theme-system.css').includes('filter:sepia(.82)');
-  if (ntPortalEmblem) pass('V645 alliance portal uses the original NT emblem with Safari-safe Punch blending');
-  else fail('V645 alliance portal must use the original NT emblem without SVG filters');
+  if (ntAllianceProfileIdentity) pass('V646 Player Dossier restored to its pre-alliance-banner layout');
+  else fail('V646 Player Dossier must not include the NT alliance banner');
+  const ntPunchEmblemManifest = JSON.parse(read('assets/images/MANIFEST.json')).images.find(image => image.filename === 'nt-untouchable-emblem-punch.svg');
+  const ntPortalEmblem =
+    html.includes('src="./assets/images/nt-untouchable-emblem-punch.svg"') &&
+    read('css/60-punch-theme-system.css').includes('V646 — render the transparent Punch vector crest') &&
+    read('css/60-punch-theme-system.css').includes('mix-blend-mode:normal') &&
+    read('css/60-punch-theme-system.css').includes('filter:drop-shadow(0 0 4px rgba(197,147,78,.42))') &&
+    !read('css/60-punch-theme-system.css').includes('filter:sepia(.82)') &&
+    exists('assets/images/nt-untouchable-emblem-punch.svg') &&
+    ntPunchEmblemManifest?.bytes === 10947 &&
+    ntPunchEmblemManifest?.sha256 === '8f9cce7617d76cbca1432dc5d9c4cf5996d3a6db06446fac580207f941191a3e';
+  if (ntPortalEmblem) pass('V646 alliance portal uses a crisp transparent Punch vector crest with the original NT silhouette and no runtime recoloring');
+  else fail('V646 alliance portal must use the transparent Punch NT vector asset rather than browser-side recoloring');
   const exactRenameGuard = read('js/12-enemy-population-monitor.js').includes('function reconcileExactPlayerRename(rows,profile)') &&
     read('js/12-enemy-population-monitor.js').includes('if(group.items.length!==rows.length)return false;') &&
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
