@@ -2,7 +2,7 @@
   "name": "travian-toolkit",
   "private": true,
   "version": "658.0.0",
-  "description": "Travian Toolkit V658: prevent the mobile private alliance portal from flashing the commander login gate during refresh",
+  "description": "Travian Toolkit V658: prevent mobile private alliance portal gate flash, merge one responsive selector, and centralize three command-center text tokens",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

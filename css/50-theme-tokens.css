@@ -110,6 +110,11 @@
   --tt-theme-memorial-title-shadow: rgba(0,0,0,.38);
   --tt-theme-memorial-copy-shadow: rgba(0,0,0,.42);
   --tt-theme-command-inset: rgba(24,18,14,.55);
+
+  /* V658 dashboard command-center text roles — shared by the base and scoped rules. */
+  --tt-theme-command-secondary: #d3bd83;
+  --tt-theme-command-metric-label: #d5c89f;
+  --tt-theme-command-metric-value: #f4efdf;
   --tt-theme-shadow: 0 12px 30px rgba(0, 0, 0, .28);
   --tt-theme-shadow-soft: 0 5px 16px rgba(0, 0, 0, .20);
 
