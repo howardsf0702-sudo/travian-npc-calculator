@@ -7324,3 +7324,10 @@ html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.atta
 /* V639 — compact ally private plan cards: only wave type, source, target, concise slowest-unit time and execution times. */
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-wave-number,
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge small { display:none; }
+
+
+/* V639 — final coordinate sizing after legacy typography overrides. */
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-coordinate { font-size:13px; }
+@media(max-width:700px) {
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-coordinate { font-size:16px; }
+}
