@@ -249,7 +249,7 @@ function checkVersion() {
     operationsClient.includes("function setParticipantPortalShell(enabled)") &&
     operationsClient.includes("classList.toggle('alliance-participant-portal',!!enabled)") &&
     operationsClient.includes("document.documentElement.lang=enabled?'en':'zh-Hant'") &&
-    html.includes('Your Operation Portal') &&
+    html.includes('class="ops-participant-identity"') && html.includes('id="opsParticipantTitle"') &&
     operationsClient.includes("node.style.setProperty('display','none','important')") &&
     operationsClient.includes("node.style.removeProperty('display')") &&
     !operationsClient.includes("function boot(){const t=token();if(t){activate();loadPortal(t)}else initCommander()}") &&
