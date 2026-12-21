@@ -5710,6 +5710,19 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel {
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel[hidden] {
   display:none;
 }
+/* V660 — participant identity and form remain hidden until private RPC data is populated. */
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPanel[hidden] {
+  display:none!important;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsPortalBootstrap:not([hidden]) {
+  display:block;
+  width:100%;
+  max-width:920px;
+  margin:0 auto;
+}
+html.alliance-participant-portal body #allianceOpsPage #opsPortalBootstrap[data-state="error"] {
+  border-color:var(--tt-theme-warning);
+}
 /* V658 — hide the commander login gate before the participant script initializes, preventing a refresh flash. */
 html.alliance-participant-portal body #allianceOpsPage #opsGate,
 html.alliance-participant-portal body #allianceOpsPage #opsCommanderPanel {

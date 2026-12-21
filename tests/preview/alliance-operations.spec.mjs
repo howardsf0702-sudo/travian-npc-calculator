@@ -117,7 +117,7 @@ test('V599 preserves Punch colors on Oasis, training and attack planner pages', 
 });
 
 
-test('Mobile private portal locks the entire homepage before external CSS and portal JavaScript load', async ({ page, context }) => {
+test('Mobile private portal locks the entire homepage and shows only a separate loader before external assets load', async ({ page, context }) => {
   await page.setViewportSize({ width:390, height:844 });
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -151,6 +151,8 @@ test('Mobile private portal locks the entire homepage before external CSS and po
       brandDisplay:getComputedStyle(document.querySelector('.brand-hero')).display,
       memorialDisplay:getComputedStyle(document.querySelector('.punch-memorial-card')).display,
       tabsDisplay:getComputedStyle(document.querySelector('.tool-tabs')).display,
+      bootstrapDisplay:getComputedStyle(document.querySelector('#opsPortalBootstrap')).display,
+      bootstrapText:document.querySelector('#opsPortalBootstrap').textContent,
       participantPanelDisplay:getComputedStyle(participant).display,
       participantPanelHidden:participant.hidden,
       loadingDisplay:getComputedStyle(document.querySelector('#opsParticipantLoading')).display,
@@ -167,10 +169,59 @@ test('Mobile private portal locks the entire homepage before external CSS and po
   expect(firstPaint.brandDisplay).toBe('none');
   expect(firstPaint.memorialDisplay).toBe('none');
   expect(firstPaint.tabsDisplay).toBe('none');
-  expect(firstPaint.participantPanelDisplay).toBe('block');
+  expect(firstPaint.bootstrapDisplay).toBe('block');
+  expect(firstPaint.bootstrapText).toBe('Loading your private alliance portal…');
+  expect(firstPaint.participantPanelDisplay).toBe('none');
   expect(firstPaint.participantPanelHidden).toBe(true);
-  expect(firstPaint.loadingDisplay).not.toBe('none');
   expect(firstPaint.contentDisplay).toBe('none');
+});
+
+test('Participant placeholders stay hidden until the private RPC returns real member data', async ({ page, context }) => {
+  await page.setViewportSize({ width:390, height:844 });
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    const payload = {
+      operation: { operation_name:'Delayed QA Operation', server_label:'Asia 21', world_speed:2, map_size:401, server_timezone:'UTC' },
+      participant: { display_name:'Delayed QA Ally', profile_payload:{villages:[]}, army_payload:{villages:[]}, plan_payload:{}, report_updated_at:null, report_edit_status:'none' }
+    };
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data:{user:null}, error:null }),
+        getSession: async () => ({ data:{session:null}, error:null }),
+        onAuthStateChange: () => ({ data:{subscription:{unsubscribe(){}}} })
+      },
+      rpc: async name => {
+        if (name === 'get_travian_operation_participant') {
+          return await new Promise(resolve => {
+            window.__releaseDelayedParticipant = () => resolve({ data:payload, error:null });
+          });
+        }
+        return { data:null, error:null };
+      }
+    };
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  });
+
+  const token='c'.repeat(64);
+  await page.goto(`#alliance/${token}`, { waitUntil:'domcontentloaded' });
+  await expect.poll(() => page.evaluate(() => typeof window.__releaseDelayedParticipant)).toBe('function');
+  await expect(page.locator('#opsPortalBootstrap')).toBeVisible();
+  await expect(page.locator('#opsParticipantPanel')).toBeHidden();
+  await expect(page.locator('#opsParticipantTitle')).toBeHidden();
+  await expect(page.locator('#opsParticipantMeta')).toBeHidden();
+  await expect(page.locator('#opsParticipantServerMeta')).toBeHidden();
+  expect(await page.locator('#opsParticipantTitle').textContent()).toBe('');
+
+  await page.evaluate(() => window.__releaseDelayedParticipant());
+  await expect(page.locator('#opsParticipantTitle')).toHaveText('Delayed QA Ally');
+  await expect(page.locator('#opsParticipantMeta')).toHaveText('Delayed QA Operation');
+  await expect(page.locator('#opsParticipantPanel')).toBeVisible();
+  await expect(page.locator('#opsPortalBootstrap')).toBeHidden();
 });
 
 test('Private member portal shows one English village report form and submits tribe-specific troops and siege engines', async ({ page, context }, testInfo) => {
@@ -262,7 +313,7 @@ test('Private member portal shows one English village report form and submits tr
   });
   expect(mobilePortalEmblem.width).toBeLessThanOrEqual(96.5);
   expect(mobilePortalEmblem.height).toBeLessThanOrEqual(75);
-  await page.screenshot({path:testInfo.outputPath('v659-participant-portal.png')});
+  await page.screenshot({path:testInfo.outputPath('v660-participant-portal.png')});
   const identityTypography = await page.locator('#opsParticipantTitle').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),weight:parseFloat(getComputedStyle(el).fontWeight)}));
   expect(identityTypography.size).toBeGreaterThanOrEqual(27);
   expect(identityTypography.weight).toBeGreaterThanOrEqual(900);

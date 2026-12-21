@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 659) fail(`Expected version.json version 659, found ${version.version}`);
+  if (version.version !== 660) fail(`Expected version.json version 660, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '659.0.0') fail(`Expected package.json version 659.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V659');
+  if (packageMeta && packageMeta.version !== '660.0.0') fail(`Expected package.json version 660.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V660');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="659"') || !html.includes('V659')) fail('index.html version markers are not consistently set to V658');
+  if (!html.includes('content="660"') || !html.includes('V660')) fail('index.html version markers are not consistently set to V658');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -250,7 +250,7 @@ function checkVersion() {
   if (reportEditApprovalGuard && reportEditApprovalClient && reportEditApprovalRegression) pass('V636 participant reports lock server-side after first submit; only the operation owner can approve one edit, which is consumed on resubmission');
   else fail('V636 must enforce one-time commander approval for participant report edits in Supabase RPCs and the participant/commander UI');
   const operationsParticipantPortalShell =
-    html.includes('</div>\n\n  <section class="card ops-participant-card" id="opsParticipantPanel" hidden>') &&
+    html.includes('<div class="card ops-portal-bootstrap" id="opsPortalBootstrap" role="status" aria-live="polite" style="display:none">') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="v607-early-private-portal-mode"') &&
     html.includes("location.hash.toLowerCase().startsWith('#alliance/')") &&
@@ -269,16 +269,29 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .tool-tabs') &&
     read('css/60-punch-theme-system.css').includes('html.alliance-participant-portal body .tool-page:not(#allianceOpsPage)');
   const privatePortalFirstPaintGuard =
-    html.includes('<style id="v659-private-portal-critical-shell">') &&
+    html.includes('<style id="v660-private-portal-data-gated-shell">') &&
     html.includes('html.alliance-participant-portal body > .wrap > :not(#allianceOpsPage)') &&
-    html.includes('html.alliance-participant-portal body > .wrap > #allianceOpsPage > :not(#opsParticipantPanel):not(.ops-status)') &&
+    html.includes('html.alliance-participant-portal body > .wrap > #allianceOpsPage > :not(#opsPortalBootstrap):not(#opsParticipantPanel):not(.ops-status)') &&
+    html.includes('html.alliance-participant-portal body > .wrap > #allianceOpsPage > #opsPortalBootstrap:not([hidden])') &&
     html.includes('html.alliance-participant-portal body > .wrap > #allianceOpsPage > #opsParticipantPanel[hidden]') &&
-    html.includes('display:block!important;') &&
-    html.includes('#opsParticipantContent[hidden]');
-  if (privatePortalFirstPaintGuard) pass('V659 private participant portal locks the whole homepage shell in inline head CSS before external assets');
-  else fail('V659 private participant portal must hide all homepage siblings and expose only the loading portal shell before external assets');
+    html.includes('display:none!important;') &&
+    html.includes('id="opsPortalBootstrap"') &&
+    html.includes('id="opsParticipantPanel" hidden') &&
+    html.includes('id="opsParticipantTitle"></div>');
+  const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
+  const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
+  const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
+  const rpcDataReady = loadPortalSource.indexOf("await rpc('get_travian_operation_participant'") >= 0 &&
+    loadPortalSource.indexOf("mode('participant')") > loadPortalSource.indexOf("await rpc('get_travian_operation_participant'") &&
+    loadPortalSource.includes("if(bootstrap)bootstrap.hidden=true") &&
+    loadPortalSource.includes("bootstrap.dataset.state='error'");
+  if (privatePortalFirstPaintGuard && rpcDataReady) pass('V660 private portal keeps participant placeholders hidden and reveals the member card only after RPC data is rendered');
+  else fail('V660 private portal must show a separate loader and keep the participant card hidden until private RPC data is rendered');
 
-  const participantPortalRegression = read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#ttCommandCenter')).toBeHidden()") &&
+  const participantPortalRegression = read('tests/preview/alliance-operations.spec.mjs').includes('Participant placeholders stay hidden until the private RPC returns real member data') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsPortalBootstrap')).toBeVisible()") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsParticipantPanel')).toBeHidden()") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#ttCommandCenter')).toBeHidden()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('.tool-tabs .tool-tab:visible')).toHaveCount(0)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsParticipantPanel')).toBeVisible()") &&
     read('tests/preview/alliance-operations.spec.mjs').includes('Private operation plan shows dated send and arrival times, live countdown, source village and a normal-attack game send button') &&
@@ -724,13 +737,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V659</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V660</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V659 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V659 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V660 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V660 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&

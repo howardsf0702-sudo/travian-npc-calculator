@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "659.0.0",
-  "description": "Travian Toolkit V659: lock the full private alliance portal shell before external CSS or JavaScript loads",
+  "version": "660.0.0",
+  "description": "Travian Toolkit V660: hide participant identity placeholders until the private RPC result has been rendered; show a separate bootstrap loader",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

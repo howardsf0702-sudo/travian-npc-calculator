@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="659"/>
+<meta name="tt-build-version" content="660"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V659｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V660｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -20,7 +20,7 @@
   }
 })();
 </script>
-<style id="v659-private-portal-critical-shell">
+<style id="v660-private-portal-data-gated-shell">
 html.alliance-participant-portal body > .wrap > :not(#allianceOpsPage) {
   display:none!important;
 }
@@ -28,11 +28,19 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage {
   display:grid!important;
   width:100%;
 }
-html.alliance-participant-portal body > .wrap > #allianceOpsPage > :not(#opsParticipantPanel):not(.ops-status) {
+html.alliance-participant-portal body > .wrap > #allianceOpsPage > :not(#opsPortalBootstrap):not(#opsParticipantPanel):not(.ops-status) {
   display:none!important;
 }
-html.alliance-participant-portal body > .wrap > #allianceOpsPage > #opsParticipantPanel,
+html.alliance-participant-portal body > .wrap > #allianceOpsPage > #opsPortalBootstrap:not([hidden]) {
+  display:block!important;
+  width:100%;
+  max-width:920px;
+  margin:0 auto;
+}
 html.alliance-participant-portal body > .wrap > #allianceOpsPage > #opsParticipantPanel[hidden] {
+  display:none!important;
+}
+html.alliance-participant-portal body > .wrap > #allianceOpsPage > #opsParticipantPanel:not([hidden]) {
   display:block!important;
   width:100%;
   max-width:920px;
@@ -50,7 +58,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=658-selector-and-command-token-cleanup"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=650-player-profile-target"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=658-command-center-semantic-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=658-private-portal-no-flash"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=660-private-participant-data-gate"/>
 
 
 
@@ -257,7 +265,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V659</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V660</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -852,13 +860,15 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
     </section>
   </div>
 
+  <div class="card ops-portal-bootstrap" id="opsPortalBootstrap" role="status" aria-live="polite" style="display:none">Loading your private alliance portal…</div>
+
   <section class="card ops-participant-card" id="opsParticipantPanel" hidden>
     <header class="ops-participant-identity" aria-label="Private alliance member portal">
       <div class="ops-participant-identity-copy">
         <div class="ops-participant-identity-kicker"><span class="ops-participant-mark">NT</span><span>ALLIANCE MEMBER</span><span class="ops-participant-kicker-divider">/</span><span>PRIVATE PORTAL</span></div>
-        <div class="title ops-participant-name" id="opsParticipantTitle">Participant</div>
-        <div class="ops-participant-operation" id="opsParticipantMeta">Alliance Operation</div>
-        <div class="ops-participant-server" id="opsParticipantServerMeta">Server · UTC</div>
+        <div class="title ops-participant-name" id="opsParticipantTitle"></div>
+        <div class="ops-participant-operation" id="opsParticipantMeta"></div>
+        <div class="ops-participant-server" id="opsParticipantServerMeta"></div>
       </div>
       <img class="ops-participant-emblem" src="./assets/images/nt-untouchable-watermark-v656.webp?v=656" alt="" aria-hidden="true" width="126" height="98" loading="eager" decoding="async"/>
     </header>
@@ -1043,7 +1053,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 </div>
 <script src="./js/16-button-feedback.js"></script>
 <script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=638-real-wave-cyan-frame"></script>
-<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=641-ally-identity-header"></script>
+<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=660-private-participant-data-gate></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>

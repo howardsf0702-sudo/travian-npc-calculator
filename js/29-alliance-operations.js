@@ -327,8 +327,11 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
  }
 }
 async function loadPortal(t){
-mode('participant');$('opsParticipantLoading').hidden=false;$('opsParticipantContent').hidden=true;
-status('Loading your private operation portal…');
+const bootstrap=$('opsPortalBootstrap');
+mode('gate');
+if(bootstrap){bootstrap.hidden=false;bootstrap.removeAttribute('data-state');bootstrap.textContent='Loading your private alliance portal…'}
+$('opsParticipantLoading').hidden=false;$('opsParticipantContent').hidden=true;
+status('');
 try{
 const p=obj(await rpc('get_travian_operation_participant',{p_token:t})),member=p.participant||{},op=p.operation||{};
 $('opsParticipantTitle').textContent=member.display_name||'Participant';
@@ -342,8 +345,14 @@ $('opsParticipantReportTime').textContent=member.report_updated_at?'Last submitt
 setParticipantReportAccess(member);
 renderPlan(member.plan_payload,op,participantSourceCoord);
 $('opsParticipantLoading').hidden=true;$('opsParticipantContent').hidden=false;
+mode('participant');
+if(bootstrap)bootstrap.hidden=true;
 status('Your private page is ready. Other participants’ information is not visible here.');
-}catch(e){$('opsParticipantLoading').textContent='This private link is invalid, revoked, or the operation has ended. Please contact your commander.';status(e.message,true)}
+}catch(e){
+const message='This private link is invalid, revoked, or the operation has ended. Please contact your commander.';
+if(bootstrap){bootstrap.hidden=false;bootstrap.dataset.state='error';bootstrap.textContent=message}
+status(e.message,true)
+}
 }
 async function submitReport(){
 if(busy)return;
