@@ -7488,36 +7488,37 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
 html.alliance-participant-portal body #allianceOpsPage .ops-participant-watermark {
   display:none;
 }
-html.alliance-participant-portal body #allianceOpsPage .ops-participant-filter-defs {
-  position:absolute;
-  z-index:-2;
-  width:1px;
-  height:1px;
-  overflow:hidden;
-  pointer-events:none;
-}
 html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
   position:absolute;
   z-index:0;
   top:50%;
   right:30px;
   display:block;
-  width:clamp(118px,16vw,158px);
+  width:clamp(112px,15vw,148px);
   height:auto;
-  max-height:112px;
+  max-height:94px;
   object-fit:contain;
-  opacity:.98;
+  opacity:.96;
   border:0;
   border-radius:0;
   background:transparent;
   box-shadow:none;
-  filter:url(#ops-nt-punch-recolor) sepia(.72) saturate(1.65) hue-rotate(350deg) brightness(.88) contrast(1.12);
+  /* White-matte artwork blends into the Punch panel without SVG filters. */
+  mix-blend-mode:multiply;
+  filter:sepia(.82) saturate(1.55) hue-rotate(350deg) brightness(1.12) contrast(1.08);
   transform:translateY(-47%);
   pointer-events:none;
   user-select:none;
 }
 html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-tag {
   z-index:2;
+}
+@media(max-width:700px) {
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
+    right:18px;
+    width:clamp(96px,27vw,118px);
+    max-height:78px;
+  }
 }
 @media(max-width:700px) {
   html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {

@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "644.0.0",
-  "description": "Travian Toolkit V644: NT emblem in Punch alliance member portal; restore original Player Dossier",
+  "version": "645.0.0",
+  "description": "Travian Toolkit V645: Safari-safe Punch rendering for the original NT alliance emblem",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

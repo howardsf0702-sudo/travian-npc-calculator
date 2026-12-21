@@ -707,9 +707,16 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (playerDossierIdentity) pass('V579 Player Dossier reads the account name under 個人資料, ahead of navigation links before 概要');
   else fail('V579 Player Dossier must anchor account name to the 個人資料 section, not the last navigation link');
   const ntAllianceProfileIdentity = !html.includes('class="pp-alliance-banner"') &&
-    !read('css/60-punch-theme-system.css').includes('V644 — use the uploaded NT emblem unchanged');
-  if (ntAllianceProfileIdentity) pass('V644 Player Dossier restored to its pre-alliance-banner layout');
-  else fail('V644 Player Dossier must not include the NT alliance banner');
+    !read('css/60-punch-theme-system.css').includes('V643 — use the uploaded NT emblem unchanged');
+  if (ntAllianceProfileIdentity) pass('V645 Player Dossier restored to its pre-alliance-banner layout');
+  else fail('V645 Player Dossier must not include the NT alliance banner');
+  const ntPortalEmblem = html.includes('class="ops-participant-emblem"') &&
+    html.includes('./assets/images/nt-untouchable-emblem.webp') &&
+    !html.includes('ops-nt-punch-recolor') &&
+    read('css/60-punch-theme-system.css').includes('mix-blend-mode:multiply') &&
+    read('css/60-punch-theme-system.css').includes('filter:sepia(.82)');
+  if (ntPortalEmblem) pass('V645 alliance portal uses the original NT emblem with Safari-safe Punch blending');
+  else fail('V645 alliance portal must use the original NT emblem without SVG filters');
   const exactRenameGuard = read('js/12-enemy-population-monitor.js').includes('function reconcileExactPlayerRename(rows,profile)') &&
     read('js/12-enemy-population-monitor.js').includes('if(group.items.length!==rows.length)return false;') &&
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
