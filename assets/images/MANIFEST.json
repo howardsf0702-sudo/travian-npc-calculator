@@ -1,5 +1,5 @@
 {
-  "note": "V655: adds a transparent NT emblem-only watermark for the alliance member portal; existing assets retained.",
+  "note": "V656: keeps the untouched original NT emblem and active transparent participant watermark; superseded panel drafts removed.",
   "images": [
     {
       "filename": "brand-hero-background.webp",
@@ -137,20 +137,12 @@
       "purpose": "Unmodified original NT Untouchable alliance emblem artwork"
     },
     {
-      "filename": "nt-untouchable-clean-panel.webp",
-      "ext": "webp",
-      "bytes": 6038,
-      "sha256": "58bce5fea7dfc98281c784c732a30e25589abcdcb12a59628750cf229be607d4",
-      "dimensions": "140x103",
-      "purpose": "Approved minimalist NT Untouchable participant-panel crop with refined champagne-gold frame and title plaque"
-    },
-    {
-      "filename": "nt-untouchable-watermark.webp",
+      "filename": "nt-untouchable-watermark-v656.webp",
       "ext": "webp",
       "bytes": 6200,
       "sha256": "3d6386ef0b36828cba2ffdd6b88f1a3d5e8e50175ded0329dfedf6ef73b72a02",
       "dimensions": "126x98",
-      "purpose": "Transparent NT paw, wing, shield and crossed-sword emblem for low-opacity participant-card watermark"
+      "purpose": "Cache-busted transparent NT paw, wing, shield and crossed-sword emblem for the participant-card watermark"
     }
   ]
 }

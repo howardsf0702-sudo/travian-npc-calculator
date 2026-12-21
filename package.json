@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "655.0.0",
-  "description": "Travian Toolkit V655: transparent NT emblem watermark in the existing participant frame",
+  "version": "656.0.0",
+  "description": "Travian Toolkit V656: consolidated NT watermark styles, cache-busted asset path, and removed superseded panel drafts",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

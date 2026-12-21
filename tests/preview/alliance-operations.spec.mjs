@@ -183,7 +183,7 @@ test('Private member portal shows one English village report form and submits tr
   await expect(page.locator('#opsParticipantServerMeta')).toContainText('UTC');
   await expect(page.locator('.ops-participant-identity-kicker')).toContainText('ALLIANCE MEMBER');
   const ntPortalEmblem = page.locator('.ops-participant-emblem');
-  await expect(ntPortalEmblem).toHaveAttribute('src','./assets/images/nt-untouchable-watermark.webp');
+  await expect(ntPortalEmblem).toHaveAttribute('src','./assets/images/nt-untouchable-watermark-v656.webp?v=656');
   await expect(ntPortalEmblem).toHaveAttribute('aria-hidden','true');
   await expect(ntPortalEmblem).toHaveCSS('mix-blend-mode','normal');
   await expect(ntPortalEmblem).toHaveCSS('filter','none');
@@ -205,7 +205,7 @@ test('Private member portal shows one English village report form and submits tr
   });
   expect(mobilePortalEmblem.width).toBeLessThanOrEqual(96.5);
   expect(mobilePortalEmblem.height).toBeLessThanOrEqual(75);
-  await page.screenshot({path:testInfo.outputPath('v655-participant-portal.png')});
+  await page.screenshot({path:testInfo.outputPath('v656-participant-portal.png')});
   const identityTypography = await page.locator('#opsParticipantTitle').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),weight:parseFloat(getComputedStyle(el).fontWeight)}));
   expect(identityTypography.size).toBeGreaterThanOrEqual(27);
   expect(identityTypography.weight).toBeGreaterThanOrEqual(900);
