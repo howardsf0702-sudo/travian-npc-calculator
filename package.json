@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "652.0.0",
-  "description": "Travian Toolkit V652: original NT emblem on a solid champagne shield plate with mobile visual proof",
+  "version": "653.0.0",
+  "description": "Travian Toolkit V653: use exact user-supplied NT member panel image without filters or recoloring",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
