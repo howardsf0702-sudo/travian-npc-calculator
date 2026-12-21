@@ -731,8 +731,8 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('css/60-punch-theme-system.css').includes('filter:none!important;') &&
     read('css/60-punch-theme-system.css').includes('mix-blend-mode:normal!important;') &&
     exists('assets/images/nt-untouchable-watermark.webp') &&
-    ntWatermarkManifest?.bytes === 5184 &&
-    ntWatermarkManifest?.sha256 === '2ec5b310df7f1f0c6fc75aed5c82c466def6619527bbfc0975d3596b820658d1' &&
+    ntWatermarkManifest?.bytes === 3574 &&
+    ntWatermarkManifest?.sha256 === '064e50f6a7595aae003f3d31fe996ed3cc0c601d1d5b12b38eec7cc6f560f800' &&
     ntOriginalEmblemManifest?.bytes === 4552 &&
     ntOriginalEmblemManifest?.sha256 === '6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62';
   if (ntPortalEmblem) pass('V655 alliance portal uses a transparent NT emblem-only watermark inside the existing member frame');
