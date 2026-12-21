@@ -176,7 +176,15 @@ test('Private member portal shows one English village report form and submits tr
   await expect(page.locator('#opsParticipantContent'), JSON.stringify(participantPortalDiagnostic)).toBeVisible();
   expect(await page.locator('#opsParticipantPanel').evaluate(el => el.parentElement.id)).toBe('allianceOpsPage');
   await expect(page.locator('html')).toHaveAttribute('lang','en');
-  await expect(page.locator('#opsParticipantTitle')).toHaveText('QA Alliance Operation');
+  await expect(page.locator('#opsParticipantTitle')).toHaveText('QA Tester');
+  await expect(page.locator('#opsParticipantMeta')).toHaveText('QA Alliance Operation');
+  await expect(page.locator('#opsParticipantServerMeta')).toContainText('Asia 21');
+  await expect(page.locator('#opsParticipantServerMeta')).toContainText('UTC');
+  await expect(page.locator('.ops-participant-identity-kicker')).toContainText('ALLIANCE MEMBER');
+  await expect(page.locator('.ops-participant-watermark')).toHaveText('NT');
+  const identityTypography = await page.locator('#opsParticipantTitle').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),weight:parseFloat(getComputedStyle(el).fontWeight)}));
+  expect(identityTypography.size).toBeGreaterThanOrEqual(27);
+  expect(identityTypography.weight).toBeGreaterThanOrEqual(900);
   await expect(page.locator('.v494-feature-grid')).toBeHidden();
   await expect(page.locator('#ttCommandCenter')).toBeHidden();
   await expect(page.locator('#v288-cloud-bar')).toBeHidden();

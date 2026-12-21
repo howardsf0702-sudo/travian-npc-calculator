@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="640"/>
+<meta name="tt-build-version" content="641"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V640｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V641｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=632-real-wave-only-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=640-unit-time-coordinate-type"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=641-ally-identity-header"/>
 
 
 
@@ -235,7 +235,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V640</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V641</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -831,7 +831,16 @@
   </div>
 
   <section class="card ops-participant-card" id="opsParticipantPanel" hidden>
-    <div class="ops-dashboard-heading"><div><div class="title" id="opsParticipantTitle">Your Operation Portal</div><div class="small" id="opsParticipantMeta"></div></div></div>
+    <header class="ops-participant-identity" aria-label="Private alliance member portal">
+      <div class="ops-participant-identity-copy">
+        <div class="ops-participant-identity-kicker"><span class="ops-participant-mark">NT</span><span>ALLIANCE MEMBER</span><span class="ops-participant-kicker-divider">/</span><span>PRIVATE PORTAL</span></div>
+        <div class="title ops-participant-name" id="opsParticipantTitle">Participant</div>
+        <div class="ops-participant-operation" id="opsParticipantMeta">Alliance Operation</div>
+        <div class="ops-participant-server" id="opsParticipantServerMeta">Server · UTC</div>
+      </div>
+      <span class="ops-participant-access-tag">MEMBER ACCESS</span>
+      <span class="ops-participant-watermark" aria-hidden="true">NT</span>
+    </header>
     <div class="small" id="opsParticipantLoading">Loading your private information…</div>
     <div id="opsParticipantContent" hidden>
       <div class="ops-dashboard-heading"><div><div class="title">Report Your Village & Troops</div><div class="small">Enter your village coordinates, Arena level, Hero Boots, tribe, troops and siege engines.</div></div><span class="ops-muted" id="opsParticipantReportTime">Not submitted yet</span></div>
@@ -1013,7 +1022,7 @@
 </div>
 <script src="./js/16-button-feedback.js"></script>
 <script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=638-real-wave-cyan-frame"></script>
-<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=640-unit-time-coordinate-type"></script>
+<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=641-ally-identity-header"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>

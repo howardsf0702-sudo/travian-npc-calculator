@@ -1,5 +1,6 @@
 /* V639 — compact ally private plan cards: only wave type, source, target, concise slowest-unit time and execution times. */
 /* V640 — render the slowest unit label and travel duration as separate, readable lines. */
+/* V641 — make the participant identity the portal headline; operation and server become supporting context. */
 /* V636 — participant reports lock on first submit; commander controls one-time edit approval. */
 (function(){
 'use strict';
@@ -330,8 +331,9 @@ mode('participant');$('opsParticipantLoading').hidden=false;$('opsParticipantCon
 status('Loading your private operation portal…');
 try{
 const p=obj(await rpc('get_travian_operation_participant',{p_token:t})),member=p.participant||{},op=p.operation||{};
-$('opsParticipantTitle').textContent=String(op.operation_name||'Alliance Operation').replaceAll('聯盟作戰','Alliance Operation').replaceAll('聯盟戰役','Alliance Campaign');
-$('opsParticipantMeta').textContent=(member.display_name||'Participant')+' · '+operationServerLabel(op)+' · '+(op.server_timezone||'UTC');
+$('opsParticipantTitle').textContent=member.display_name||'Participant';
+$('opsParticipantMeta').textContent=String(op.operation_name||'Alliance Operation').replaceAll('聯盟作戰','Alliance Operation').replaceAll('聯盟戰役','Alliance Campaign');
+$('opsParticipantServerMeta').textContent=operationServerLabel(op)+' · '+(op.server_timezone||'UTC');
 const profile=member.profile_payload||{},army=member.army_payload||{},pv=Array.isArray(profile.villages)?profile.villages:[],av=Array.isArray(army.villages)?army.villages:[];
 const firstProfile=pv[0]||{},firstArmy=av.find(v=>v.coord&&v.coord===firstProfile.coord)||av[0]||{};
 showVillages([{...firstProfile,...firstArmy}]);
