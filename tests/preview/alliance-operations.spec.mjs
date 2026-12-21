@@ -183,28 +183,25 @@ test('Private member portal shows one English village report form and submits tr
   await expect(page.locator('#opsParticipantServerMeta')).toContainText('UTC');
   await expect(page.locator('.ops-participant-identity-kicker')).toContainText('ALLIANCE MEMBER');
   const ntPortalEmblem = page.locator('.ops-participant-emblem');
-  await expect(ntPortalEmblem).toHaveAttribute('src','./assets/images/nt-untouchable-emblem.webp');
+  await expect(ntPortalEmblem).toHaveAttribute('src','./assets/images/nt-untouchable-member-panel.svg');
   await expect(ntPortalEmblem).toHaveAttribute('aria-hidden','true');
-  await expect(ntPortalEmblem).toHaveCSS('mix-blend-mode','multiply');
+  await expect(ntPortalEmblem).toHaveCSS('mix-blend-mode','normal');
+  await expect(ntPortalEmblem).toHaveCSS('filter','none');
   await expect(ntPortalEmblem).toHaveJSProperty('complete',true);
-  await expect(ntPortalEmblem).toHaveJSProperty('naturalWidth',219);
-  const shieldPlate = await page.locator('.ops-participant-identity').evaluate(el => {
-    const style = getComputedStyle(el, '::after');
-    return {backgroundImage:style.backgroundImage,zIndex:style.zIndex};
-  });
-  expect(shieldPlate.backgroundImage).toContain('linear-gradient');
-  expect(shieldPlate.backgroundImage).not.toContain('repeating-linear-gradient');
-  expect(shieldPlate.zIndex).toBe('0');
+  await expect(ntPortalEmblem).toHaveJSProperty('naturalWidth',155);
+  await expect(ntPortalEmblem).toHaveJSProperty('naturalHeight',126);
+  const legacyShield = await page.locator('.ops-participant-identity').evaluate(el => ({
+    display:getComputedStyle(el,'::after').display
+  }));
+  expect(legacyShield.display).toBe('none');
+  await expect(page.locator('.ops-participant-access-tag')).toHaveCount(0);
   const mobilePortalEmblem = await ntPortalEmblem.evaluate(el => {
     const rect = el.getBoundingClientRect();
     return {x:rect.x,y:rect.y,bottom:rect.bottom,width:rect.width,height:rect.height};
   });
-  expect(mobilePortalEmblem.width).toBeLessThanOrEqual(118.5);
-  expect(mobilePortalEmblem.height).toBeLessThanOrEqual(79);
-  const mobileAccessTag = await page.locator('.ops-participant-access-tag').boundingBox();
-  expect(mobileAccessTag).not.toBeNull();
-  expect(mobileAccessTag.y + mobileAccessTag.height).toBeLessThanOrEqual(mobilePortalEmblem.y);
-  await page.screenshot({path:testInfo.outputPath('v652-participant-portal.png')});
+  expect(mobilePortalEmblem.width).toBeLessThanOrEqual(120.5);
+  expect(mobilePortalEmblem.height).toBeLessThanOrEqual(98);
+  await page.screenshot({path:testInfo.outputPath('v653-participant-portal.png')});
   const identityTypography = await page.locator('#opsParticipantTitle').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),weight:parseFloat(getComputedStyle(el).fontWeight)}));
   expect(identityTypography.size).toBeGreaterThanOrEqual(27);
   expect(identityTypography.weight).toBeGreaterThanOrEqual(900);
