@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "650.0.0",
-  "description": "Travian Toolkit V650: restore original NT emblem appearance and keep Player Dossier in Punch walnut/bronze",
+  "version": "651.0.0",
+  "description": "Travian Toolkit V651: restore clean original NT emblem blending and readable mobile participant identity",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
