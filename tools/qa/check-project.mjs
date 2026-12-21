@@ -138,25 +138,6 @@ function checkVersion() {
   ].every(fragment => operationsClient.includes(fragment)) &&
     !operationsClient.includes('Taiwan:') &&
     !operationsClient.includes('Time until send (Taiwan)');
-  const operationsCompactPrivatePlan =
-    operationsClient.includes("axeman:{label:'斧頭兵',speed:6,tribe:'germanic'}") &&
-    operationsClient.includes("axeman:'Axemen'") &&
-    operationsClient.includes("axeman:'AXEMAN TIME'") &&
-    operationsClient.includes("catapults:'CATA TIME'") &&
-    operationsClient.includes("SOURCE VILLAGE") &&
-    operationsClient.includes("CATA TIME") &&
-    !operationsClient.includes('WAVE #') &&
-    !operationsClient.includes('DECOY / MISDIRECTION') &&
-    !operationsClient.includes('REAL ATTACK · NOT A DECOY') &&
-    !operationsClient.includes('YOUR SOURCE VILLAGE') &&
-    html.includes('Personal Operation Plan') &&
-    !html.includes('Your Personal Operation Plan') &&
-    warmCanvasCss.includes('V639 — compact ally private plan cards') &&
-    html.includes('60-punch-theme-system.css?v=639-ally-plan-compact') &&
-    html.includes('js/29-alliance-operations.js?v=639-ally-plan-compact');
-  if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
-  else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
-
   const operationsSendEntry = operationsClient.includes("params.set('gid','16')") &&
     operationsClient.includes("params.set('tt','2')") &&
     operationsClient.includes("params.set('c','3')") &&
@@ -445,6 +426,25 @@ function checkVersion() {
     !responsiveSurfaceCss.includes('html body:not(.light-mode) #enemyPage > .card,') &&
     warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));') &&
     warmCanvasCss.includes('box-shadow:inset 0 1px 0 rgba(255,232,207,.055);');
+  const operationsCompactPrivatePlan =
+    operationsClient.includes("axeman:{label:'斧頭兵',speed:6,tribe:'germanic'}") &&
+    operationsClient.includes("axeman:'Axemen'") &&
+    operationsClient.includes("axeman:'AXEMAN TIME'") &&
+    operationsClient.includes("catapults:'CATA TIME'") &&
+    operationsClient.includes("SOURCE VILLAGE") &&
+    operationsClient.includes("CATA TIME") &&
+    !operationsClient.includes('WAVE #') &&
+    !operationsClient.includes('DECOY / MISDIRECTION') &&
+    !operationsClient.includes('REAL ATTACK · NOT A DECOY') &&
+    !operationsClient.includes('YOUR SOURCE VILLAGE') &&
+    html.includes('Personal Operation Plan') &&
+    !html.includes('Your Personal Operation Plan') &&
+    warmCanvasCss.includes('V639 — compact ally private plan cards') &&
+    html.includes('60-punch-theme-system.css?v=639-ally-plan-compact') &&
+    html.includes('js/29-alliance-operations.js?v=639-ally-plan-compact');
+  if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
+  else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
+
   const operationsPunchIsolation =
     responsiveSurfaceCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('[class*="section"]:not(:where(#allianceOpsPage *))') &&
