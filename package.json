@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "642.0.0",
-  "description": "Travian Toolkit V642: NT Untouchable alliance identity card",
+  "version": "643.0.0",
+  "description": "Travian Toolkit V643: original NT alliance emblem as a Punch watermark",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

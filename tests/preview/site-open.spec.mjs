@@ -462,7 +462,7 @@ test('homepage edition badge always matches the current build version metadata',
   await page.goto('', { waitUntil: 'domcontentloaded' });
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
-  expect(buildVersion).toBe('642');
+  expect(buildVersion).toBe('643');
 });
 
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
@@ -558,7 +558,13 @@ test('Player Dossier takes HowardSN from 個人資料 instead of the Thai naviga
   await expect(allianceCard).toContainText('NT');
   await expect(allianceCard).toContainText('Untouchable');
   await expect(allianceCard.locator('img')).toHaveAttribute('src', './assets/images/nt-untouchable-emblem.webp');
-  await expect(allianceCard.locator('img')).toHaveAttribute('alt', 'NT Untouchable 聯盟徽章');
+  await expect(allianceCard.locator('img')).toHaveAttribute('alt', '');
+  await expect(allianceCard.locator('img')).toHaveAttribute('aria-hidden', 'true');
+  await expect(allianceCard.locator('img')).toHaveClass(/pp-alliance-watermark-image/);
+  await expect(allianceCard.locator('img')).toHaveCSS('position', 'absolute');
+  await expect(allianceCard.locator('img')).toHaveCSS('opacity', '0.3');
+  await expect(allianceCard.locator('.pp-alliance-crest-frame')).toHaveCount(0);
+  await expect(allianceCard.locator('.pp-alliance-watermark')).toHaveCount(0);
   await expect(page.locator('#ppHeroMeta')).toContainText('22 座村莊');
   await expect(page.locator('#ppVillageRows')).toContainText('Lumentum');
   await expect(page.locator('#ppVillageRows')).toContainText('Nvidia');
