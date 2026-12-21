@@ -277,7 +277,8 @@ function checkVersion() {
     html.includes('display:none!important;') &&
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
-    html.includes('id="opsParticipantTitle"></div>');
+    html.includes('id="opsParticipantTitle"></div>') &&
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=660-private-participant-data-gate"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
