@@ -231,6 +231,9 @@ test('Private member portal shows one English village report form and submits tr
   await village.locator('input[data-village="coord"]').fill('-20|35');
   await village.locator('input[data-village="arena"]').fill('12');
   await village.locator('select[data-village="artifactBoots"]').selectOption('large');
+  await village.locator('select[data-village="tribe"]').selectOption('germanic');
+  await expect(village.locator('[data-attack-unit="axeman"]')).toBeVisible();
+  await expect(village.locator('[data-attack-unit="axeman"]')).toHaveAttribute('type','number');
   await village.locator('select[data-village="tribe"]').selectOption('gaul');
   await expect(village.locator('[data-attack-unit="swordsman"]')).toBeVisible();
   await expect(village.locator('[data-attack-unit="theutates"]')).toBeVisible();
@@ -473,12 +476,16 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   const task = page.locator('#opsParticipantPlan [data-participant-plan-task="0"]');
   await expect(task).toContainText('Enemy Capital');
   await expect(task.locator('.ops-plan-type-badge.is-fake')).toContainText('FAKE ATTACK');
-  await expect(task.locator('.ops-plan-type-badge.is-fake')).toContainText('DECOY / MISDIRECTION');
+  await expect(task.locator('.ops-plan-type-badge small')).toHaveCount(0);
+  await expect(task.locator('.ops-plan-wave-number')).toHaveCount(0);
+  await expect(task).not.toContainText('WAVE #');
   await expect(task).toContainText('TARGET VILLAGE');
   await expect(task.locator('.ops-plan-target-coordinate')).toHaveText('11|24');
-  await expect(task).toContainText('YOUR SOURCE VILLAGE');
+  await expect(task).toContainText('SOURCE VILLAGE');
+  await expect(task).not.toContainText('YOUR');
   await expect(task.locator('.ops-plan-source-block')).toContainText('-59|83');
-  await expect(task.locator('.ops-plan-unit-block')).toContainText('Catapults');
+  await expect(task.locator('.ops-plan-unit-block')).toHaveText('CATA TIME · 05:49:03');
+  await expect(task.locator('.ops-plan-unit-block small, .ops-plan-unit-block span')).toHaveCount(0);
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('SEND AT · SERVER TIME');
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('2026-12-21');
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('09:00:00');
@@ -486,7 +493,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await expect(task.locator('.ops-plan-time-cell').nth(1)).toContainText('09:19:59');
   const realTask = page.locator('#opsParticipantPlan [data-participant-plan-task="1"]');
   await expect(realTask.locator('.ops-plan-type-badge.is-real')).toContainText('REAL WAVE');
-  await expect(realTask.locator('.ops-plan-type-badge.is-real')).toContainText('REAL ATTACK · NOT A DECOY');
+  await expect(realTask.locator('.ops-plan-type-badge small')).toHaveCount(0);
   await expect(task).not.toContainText('Taiwan:');
   const countdown = task.locator('[data-plan-send-countdown]');
   await expect(task.locator('.ops-plan-countdown-row')).toContainText('TIME UNTIL SEND');
@@ -497,7 +504,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   const fivePlanLayout = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#opsParticipantPlan .ops-plan-task')];
     const heading = [...document.querySelectorAll('#opsParticipantContent .ops-dashboard-heading')]
-      .find(node => node.textContent.includes('Your Personal Operation Plan'));
+      .find(node => node.textContent.includes('Personal Operation Plan'));
     const headingTop = heading?.getBoundingClientRect().top ?? 0;
     const rects = cards.map(card => {
       const r = card.getBoundingClientRect();
@@ -588,6 +595,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
     return {
       type: parseFloat(getComputedStyle(card.querySelector('.ops-plan-type-badge b')).fontSize),
       target: parseFloat(getComputedStyle(card.querySelector('.ops-plan-target-block > strong')).fontSize),
+      coordinate: parseFloat(getComputedStyle(card.querySelector('.ops-plan-target-coordinate')).fontSize),
       time: parseFloat(getComputedStyle(card.querySelector('.ops-plan-time-cell.is-send strong')).fontSize),
       buttonHeight: buttonRect.height,
       buttonInsideCard: buttonRect.left>=cardRect.left&&buttonRect.right<=cardRect.right&&buttonRect.top>=cardRect.top&&buttonRect.bottom<=cardRect.bottom,
@@ -618,6 +626,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   });
   expect(desktopVisualSizes.type).toBeGreaterThanOrEqual(14);
   expect(desktopVisualSizes.target).toBeGreaterThanOrEqual(17);
+  expect(desktopVisualSizes.coordinate).toBeGreaterThanOrEqual(13);
   expect(desktopVisualSizes.time).toBeGreaterThanOrEqual(19);
   expect(desktopVisualSizes.buttonHeight).toBeGreaterThanOrEqual(34);
   expect(desktopVisualSizes.buttonInsideCard).toBe(true);
@@ -648,6 +657,8 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(mobileWaveFrames.fakeBorderWidth).toBe('1px');
   expect(mobileWaveFrames.realWidth).toBeLessThanOrEqual(mobileWaveFrames.viewportWidth);
   expect(mobileWaveFrames.fakeWidth).toBeLessThanOrEqual(mobileWaveFrames.viewportWidth);
+  const mobileCoordinateFontSize = await task.locator('.ops-plan-target-coordinate').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(mobileCoordinateFontSize).toBeGreaterThanOrEqual(16);
   const sendButton = task.locator('[data-participant-plan-send="0"]');
   await expect(sendButton).toBeVisible();
   await expect(sendButton).toHaveText('🚀 OPEN TRAVIAN SEND FORM');
