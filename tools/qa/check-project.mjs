@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 639) fail(`Expected version.json version 639, found ${version.version}`);
+  if (version.version !== 640) fail(`Expected version.json version 640, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '639.0.0') fail(`Expected package.json version 639.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '640.0.0') fail(`Expected package.json version 640.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V639');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="639"') || !html.includes('V639')) fail('index.html version markers are not consistently set to V639');
+  if (!html.includes('content="640"') || !html.includes('V639')) fail('index.html version markers are not consistently set to V639');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -102,7 +102,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=639-ally-plan-compact') &&
+    html.includes('js/29-alliance-operations.js?v=640-unit-time-coordinate-type') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -138,6 +138,17 @@ function checkVersion() {
   ].every(fragment => operationsClient.includes(fragment)) &&
     !operationsClient.includes('Taiwan:') &&
     !operationsClient.includes('Time until send (Taiwan)');
+  const operationsPlanTimeCoordinateTypography =
+    operationsClient.includes('class="ops-plan-unit-label"') &&
+    operationsClient.includes('class="ops-plan-unit-time"') &&
+    warmCanvasCss.includes('V640 — keep the slowest-unit label and travel duration clear of the compact card grid') &&
+    warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
+    warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
+    html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type') &&
+    html.includes('js/29-alliance-operations.js?v=640-unit-time-coordinate-type');
+  if (operationsPlanTimeCoordinateTypography) pass('V640 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
+  else fail('V640 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
+
   const operationsSendEntry = operationsClient.includes("params.set('gid','16')") &&
     operationsClient.includes("params.set('tt','2')") &&
     operationsClient.includes("params.set('c','3')") &&
@@ -412,7 +423,7 @@ function checkVersion() {
   if (oasisPunchShellGuard) pass('V637 Oasis shell uses Punch walnut/copper surfaces and removes the legacy Cybernetic blue frame');
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=639-ally-plan-compact') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type') &&
     html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
@@ -440,8 +451,8 @@ function checkVersion() {
     html.includes('Personal Operation Plan') &&
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
-    html.includes('60-punch-theme-system.css?v=639-ally-plan-compact') &&
-    html.includes('js/29-alliance-operations.js?v=639-ally-plan-compact');
+    html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type') &&
+    html.includes('js/29-alliance-operations.js?v=640-unit-time-coordinate-type');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -475,7 +486,7 @@ function checkVersion() {
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
-    html.includes('60-punch-theme-system.css?v=639-ally-plan-compact') &&
+    html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type') &&
     html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame');
   if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the cyan real-wave frame while fake waves retain their Punch row');
   else fail('V639 must scope the cyan real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
@@ -544,10 +555,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=639-ally-plan-compact') ||
+  if (!html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type') ||
       !html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=639-ally-plan-compact')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -610,7 +621,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
-    html.includes('60-punch-theme-system.css?v=639-ally-plan-compact');
+    html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -667,13 +678,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V639</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V640</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V639 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V639 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V640 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V640 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -2067,7 +2078,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=639-ally-plan-compact') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
