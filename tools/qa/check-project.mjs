@@ -723,6 +723,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   else fail('V648 alliance portal must use the original NT artwork and a warm Punch recolor, not a traced replacement');
   const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) #playerProfilePage .pp-section-head{') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) #playerProfilePage > .card,') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) #playerProfilePage .pp-village-table thead,') &&
     !read('css/40-latest-feature-overrides.css').includes('border-left:3px solid #55cde9') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
