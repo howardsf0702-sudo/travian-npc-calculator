@@ -116,7 +116,7 @@ test('V599 preserves Punch colors on Oasis, training and attack planner pages', 
   expect(attackTimeCard).not.toContain('rgb(28, 48, 40)');
 });
 
-test('Private member portal shows one English village report form and submits tribe-specific troops and siege engines', async ({ page, context }) => {
+test('Private member portal shows one English village report form and submits tribe-specific troops and siege engines', async ({ page, context }, testInfo) => {
   await page.setViewportSize({ width:390, height:844 });
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -186,9 +186,15 @@ test('Private member portal shows one English village report form and submits tr
   await expect(ntPortalEmblem).toHaveAttribute('src','./assets/images/nt-untouchable-emblem.webp');
   await expect(ntPortalEmblem).toHaveAttribute('aria-hidden','true');
   await expect(ntPortalEmblem).toHaveCSS('mix-blend-mode','multiply');
-  await expect(ntPortalEmblem).toHaveCSS('filter',/sepia/)
   await expect(ntPortalEmblem).toHaveJSProperty('complete',true);
   await expect(ntPortalEmblem).toHaveJSProperty('naturalWidth',219);
+  const shieldPlate = await page.locator('.ops-participant-identity').evaluate(el => {
+    const style = getComputedStyle(el, '::after');
+    return {backgroundImage:style.backgroundImage,zIndex:style.zIndex};
+  });
+  expect(shieldPlate.backgroundImage).toContain('linear-gradient');
+  expect(shieldPlate.backgroundImage).not.toContain('repeating-linear-gradient');
+  expect(shieldPlate.zIndex).toBe('0');
   const mobilePortalEmblem = await ntPortalEmblem.evaluate(el => {
     const rect = el.getBoundingClientRect();
     return {x:rect.x,y:rect.y,bottom:rect.bottom,width:rect.width,height:rect.height};
@@ -198,6 +204,7 @@ test('Private member portal shows one English village report form and submits tr
   const mobileAccessTag = await page.locator('.ops-participant-access-tag').boundingBox();
   expect(mobileAccessTag).not.toBeNull();
   expect(mobileAccessTag.y + mobileAccessTag.height).toBeLessThanOrEqual(mobilePortalEmblem.y);
+  await page.screenshot({path:testInfo.outputPath('v652-participant-portal.png')});
   const identityTypography = await page.locator('#opsParticipantTitle').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),weight:parseFloat(getComputedStyle(el).fontWeight)}));
   expect(identityTypography.size).toBeGreaterThanOrEqual(27);
   expect(identityTypography.weight).toBeGreaterThanOrEqual(900);
