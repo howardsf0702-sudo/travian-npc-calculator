@@ -466,7 +466,7 @@ function checkVersion() {
     attackTimerRealWaveFrame.includes('attack-row-real-wave') &&
     attackTimerRealWaveFrame.includes('attack-row-fake-wave') &&
     attackTimerRealWaveFrame.includes('var(--tt-theme-real-wave-accent)') &&
-    warmCanvasCss.includes('V639 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
+    warmCanvasCss.includes('V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
     warmCanvasCss.includes('#atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave') &&
     themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(odd)') &&
     themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(even)') &&
@@ -635,7 +635,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const mobileCellsWarm = responsiveCss.includes('background:rgba(27,19,14,.56) !important;') &&
     !responsiveCss.includes('background:rgba(6,19,31,.48) !important;');
   const finalPunchGuard = punchThemeCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(even)') &&
-    punchThemeCss.includes('V639 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
+    punchThemeCss.includes('V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,var(--tt-theme-attack-row-even-deep) 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
