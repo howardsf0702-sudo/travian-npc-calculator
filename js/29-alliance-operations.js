@@ -1,4 +1,5 @@
 /* V639 — compact ally private plan cards: only wave type, source, target, concise slowest-unit time and execution times. */
+/* V640 — render the slowest unit label and travel duration as separate, readable lines. */
 /* V636 — participant reports lock on first submit; commander controls one-time edit approval. */
 (function(){
 'use strict';
@@ -308,7 +309,7 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
    '<div class="ops-plan-target-block"><small>TARGET VILLAGE</small><strong>'+esc(target)+'</strong><b class="ops-plan-target-coordinate">'+esc(targetLabel)+'</b></div>'+
    '<div class="ops-plan-route-block">'+
     '<div class="ops-plan-source-block"><small>SOURCE VILLAGE</small><b>'+esc(sourceCoord)+'</b></div>'+
-    '<div class="ops-plan-unit-block"><b>'+esc(slowestTimeLabel)+(t.estimated&&t.travelLabel?' · '+esc(t.travelLabel):'')+'</b></div>'+
+    '<div class="ops-plan-unit-block"><small class="ops-plan-unit-label">'+esc(slowestTimeLabel)+'</small><b class="ops-plan-unit-time">'+esc(t.estimated&&t.travelLabel?t.travelLabel:'—')+'</b></div>'+
    '</div>'+
    '<div class="ops-plan-times">'+
     '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
