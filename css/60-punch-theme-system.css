@@ -7488,7 +7488,7 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
 html.alliance-participant-portal body #allianceOpsPage .ops-participant-watermark {
   display:none;
 }
-/* V650 — use the original NT emblem silhouette; warm Punch tint preserves the paw, wings, shield and crossed swords. */
+/* V651 — blend the original NT artwork's white matte into the Punch card; retain the untouched source image. */
 html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
   position:absolute;
   z-index:0;
@@ -7504,8 +7504,9 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
   border-radius:0;
   background:transparent;
   box-shadow:none;
-  mix-blend-mode:normal;
-  filter:sepia(.9) saturate(1.45) hue-rotate(352deg) brightness(.94) contrast(1.08) drop-shadow(0 0 3px rgba(197,147,78,.38));
+  -webkit-mix-blend-mode:multiply;
+  mix-blend-mode:multiply;
+  filter:sepia(.82) saturate(1.55) hue-rotate(350deg) brightness(1.12) contrast(1.08);
   transform:translateY(-47%);
   pointer-events:none;
   user-select:none;
@@ -7515,9 +7516,12 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
 }
 @media(max-width:700px) {
   html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
-    right:18px;
-    width:clamp(104px,30vw,118px);
-    max-height:82px;
+    top:auto;
+    right:14px;
+    bottom:8px;
+    width:clamp(96px,27vw,112px);
+    max-height:68px;
+    transform:none;
   }
 }
 @media(max-width:700px) {
@@ -7527,7 +7531,8 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
     padding:15px 14px;
   }
   html.alliance-participant-portal body #allianceOpsPage .ops-participant-name {
-    font-size:clamp(25px,7.2vw,31px);
+    font-size:clamp(25px,7.2vw,31px)!important;
+    line-height:1.08!important;
   }
   html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-tag {
     padding:5px 7px;
