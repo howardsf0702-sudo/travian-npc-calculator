@@ -340,7 +340,7 @@ html body:not(.light-mode) #battleMemoirPage .memoir-report-title + .memoir-meta
   color:#9fc3d8 !important;
 }
 
-/* V649 — Player Dossier population bar: use the Punch bronze inset. */
+/* V650 — Player Dossier population bar: use the Punch bronze inset. */
 html body:not(.light-mode) #playerProfilePage .player-profile-pop {
   background:linear-gradient(105deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 62%,var(--tt-theme-page-inset) 100%) !important;
   background-color:var(--tt-theme-page-panel) !important;

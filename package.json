@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "649.0.0",
-  "description": "Travian Toolkit V649: polished transparent NT Punch crest and Player Dossier bronze palette",
+  "version": "650.0.0",
+  "description": "Travian Toolkit V650: restore original NT emblem appearance and keep Player Dossier in Punch walnut/bronze",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

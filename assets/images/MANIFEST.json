@@ -135,14 +135,6 @@
       "sha256": "6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62",
       "dimensions": "219x133",
       "purpose": "Unmodified original NT Untouchable alliance emblem artwork"
-    },
-    {
-      "filename": "nt-untouchable-emblem-punch.svg",
-      "ext": "svg",
-      "bytes": 6017,
-      "sha256": "d1d3e8317618c4c49d84b812d3f21ab248e08a6b2787ef3c2f4a3ed054b1168d",
-      "dimensions": "219x133",
-      "purpose": "Polished transparent Punch alliance crest with clear bronze-and-champagne-gold pawprints, feathered wings, heart shield and crossed swords"
     }
   ]
 }

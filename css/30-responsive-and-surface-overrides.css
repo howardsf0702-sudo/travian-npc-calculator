@@ -4813,7 +4813,7 @@ html body:not(.light-mode) #battleMemoirPage .memoir-result-win{background:var(-
 html body:not(.light-mode) #battleMemoirPage .memoir-result-wall{background:#422433!important;border-color:#a95775!important;color:#ffc1d3!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-result-mixed{background:var(--tt-theme-warning-surface)!important;border-color:var(--tt-theme-warning-border)!important;color:#ffe6a5!important}
 
-/* V649 — Player profile: clean Punch walnut panels with bronze borders and warm ivory copy. */
+/* V650 — Player profile: clean Punch walnut panels with bronze borders and warm ivory copy. */
 html body:not(.light-mode) #playerProfilePage .player-profile-hero,
 html body:not(.light-mode) #playerProfilePage .pp-section,
 html body:not(.light-mode) #playerProfilePage .pp-stat,
