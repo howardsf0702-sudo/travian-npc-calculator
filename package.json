@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "654.0.0",
-  "description": "Travian Toolkit V654: approved minimalist NT Untouchable panel with refined champagne border",
+  "version": "655.0.0",
+  "description": "Travian Toolkit V655: transparent NT emblem watermark in the existing participant frame",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

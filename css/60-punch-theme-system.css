@@ -7679,3 +7679,49 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
     line-height:1.08!important;
   }
 }
+
+/* V655 — emblem-only watermark inside the existing participant frame; keep all identity text as live HTML. */
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity {
+  position:relative;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity-copy {
+  position:relative;
+  z-index:2;
+  max-width:calc(100% - 130px);
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
+  position:absolute;
+  z-index:1;
+  top:50%;
+  right:22px;
+  display:block;
+  width:120px;
+  max-width:120px;
+  height:auto;
+  max-height:94px;
+  object-fit:contain;
+  opacity:.18;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  mix-blend-mode:normal!important;
+  filter:none!important;
+  transform:translateY(-50%);
+  pointer-events:none;
+  user-select:none;
+}
+html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-tag {
+  display:none!important;
+}
+@media(max-width:700px) {
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-identity-copy {
+    max-width:calc(100% - 104px);
+  }
+  html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
+    right:12px;
+    width:96px;
+    max-width:96px;
+    max-height:75px;
+  }
+}
