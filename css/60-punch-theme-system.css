@@ -4606,14 +4606,11 @@ html body:not(.light-mode) #trainingPage .train-village-select {
 }
 
 
-/* V563 — manual training inventory is phone-only; desktop keeps parsed resources. */
+/* V639 — one manual stock calculator is available on desktop and mobile. */
 html body #trainingPage #trainStockPanel {
-  display:none;
+  display:block;
 }
 @media (max-width:680px) {
-  html body #trainingPage #trainStockPanel {
-    display:block;
-  }
   html body #trainingPage #trainStockPanel .train-stock-grid {
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
