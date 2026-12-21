@@ -27,7 +27,7 @@ test('desktop can calculate troop quantities from four manually entered resource
     'InP Dominion 100,000 120,000 140,000 160,000 20/20',
     'Photon 200,000 220,000 240,000 260,000 20/20',
     '總和 300,000 340,000 380,000 420,000 40/40'
-  ].join('\\n');
+  ].join('\n');
   await dispatchPaste(pasteBox, resourcePaste);
   await expect(page.locator('#trainVillageImportStatus')).toContainText('已讀取 2 個村莊');
 
@@ -36,7 +36,7 @@ test('desktop can calculate troop quantities from four manually entered resource
     '村莊',
     'InP Dominion 00:30:00 00:30:00 00:30:00 00:30:00 00:30:00 -',
     'Photon 00:10:00 00:10:00 00:10:00 00:10:00 00:10:00 -'
-  ].join('\\n');
+  ].join('\n');
   await dispatchPaste(pasteBox, trainingPaste);
   await expect(page.locator('#trainVillageImportStatus')).toContainText('成功配對 2 個村莊');
   await page.locator('#trainDataVillageSelect').selectOption('InP Dominion');
