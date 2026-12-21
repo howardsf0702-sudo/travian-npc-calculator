@@ -6946,8 +6946,9 @@ html.alliance-participant-portal body #allianceOpsPage .ops-personal-plan-guidan
     font-size:20px;
   }
   html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-coordinate {
-    font-size:15px;
+    font-size:16px;
   }
+  html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block b { font-size:12px; }
   html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-route-block,
   html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-times {
     grid-template-columns:minmax(0,1fr);
@@ -7041,7 +7042,7 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
 }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-block > small { font-size:8px; letter-spacing:.06em; }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-block > strong { font-size:18px; line-height:1.15; }
-html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-coordinate { min-height:25px; padding:3px 6px; border-radius:6px; font-size:11px; }
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-target-coordinate { min-height:25px; padding:3px 6px; border-radius:6px; font-size:13px; }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-route-block {
   grid-area:route; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:stretch; gap:5px;
 }
@@ -7054,7 +7055,7 @@ html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-
   font-size:8px; line-height:1.2; letter-spacing:0;
 }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-source-block b { font-size:12px; }
-html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block b { font-size:10px; line-height:1.15; }
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block b { font-size:11px; line-height:1.2; white-space:nowrap; }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-unit-block span { font-size:9px; }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-times { grid-area:times; gap:5px; }
 html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-time-cell {
@@ -7318,3 +7319,8 @@ html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.atta
   border-top-right-radius:10px;
   border-bottom-right-radius:10px;
 }
+
+
+/* V639 — compact ally private plan cards: only wave type, source, target, concise slowest-unit time and execution times. */
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-wave-number,
+html.alliance-participant-portal body #allianceOpsPage #opsParticipantPlan .ops-plan-type-badge small { display:none; }
