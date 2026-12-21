@@ -1373,7 +1373,7 @@ function checkVillagePasteParser() {
   const hasUnifiedTraining = html.includes('id="trainingUnitSelector"') &&
     html.includes('id="trainingPage"') && html.includes('id="tribe"') &&
     html.includes('id="units"') && html.includes('id="rememberNpcUnits"');
-  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=546');
+  const hasParserScript = html.includes('26-travian-village-paste-parser.js?v=661-iron-stock-timer-guard');
   const oldNpcUiRemoved = !html.includes('id="npcVillagePaste"') &&
     !html.includes('id="npcVillageClearBtn"') && !html.includes('id="npcGoalCard"') &&
     !html.includes('id="npcHistory"') && !html.includes('id="grain"') &&
