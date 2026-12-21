@@ -484,8 +484,9 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await expect(task).toContainText('SOURCE VILLAGE');
   await expect(task).not.toContainText('YOUR');
   await expect(task.locator('.ops-plan-source-block')).toContainText('-59|83');
-  await expect(task.locator('.ops-plan-unit-block')).toHaveText('CATA TIME · 05:49:03');
-  await expect(task.locator('.ops-plan-unit-block small, .ops-plan-unit-block span')).toHaveCount(0);
+  await expect(task.locator('.ops-plan-unit-label')).toHaveText('CATA TIME');
+  await expect(task.locator('.ops-plan-unit-time')).toHaveText('05:49:03');
+  await expect(task.locator('.ops-plan-unit-block')).toBeVisible();
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('SEND AT · SERVER TIME');
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('2026-12-21');
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('09:00:00');
@@ -596,6 +597,10 @@ test('Private operation plan shows dated send and arrival times, live countdown,
       type: parseFloat(getComputedStyle(card.querySelector('.ops-plan-type-badge b')).fontSize),
       target: parseFloat(getComputedStyle(card.querySelector('.ops-plan-target-block > strong')).fontSize),
       coordinate: parseFloat(getComputedStyle(card.querySelector('.ops-plan-target-coordinate')).fontSize),
+      coordinateFont: getComputedStyle(card.querySelector('.ops-plan-target-coordinate')).fontFamily,
+      unitLabel: parseFloat(getComputedStyle(card.querySelector('.ops-plan-unit-label')).fontSize),
+      unitTime: parseFloat(getComputedStyle(card.querySelector('.ops-plan-unit-time')).fontSize),
+      unitOverflows: (() => { const el=card.querySelector('.ops-plan-unit-block'); return el.scrollWidth>el.clientWidth; })(),
       time: parseFloat(getComputedStyle(card.querySelector('.ops-plan-time-cell.is-send strong')).fontSize),
       buttonHeight: buttonRect.height,
       buttonInsideCard: buttonRect.left>=cardRect.left&&buttonRect.right<=cardRect.right&&buttonRect.top>=cardRect.top&&buttonRect.bottom<=cardRect.bottom,
@@ -626,7 +631,11 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   });
   expect(desktopVisualSizes.type).toBeGreaterThanOrEqual(14);
   expect(desktopVisualSizes.target).toBeGreaterThanOrEqual(17);
-  expect(desktopVisualSizes.coordinate).toBeGreaterThanOrEqual(13);
+  expect(desktopVisualSizes.coordinate).toBeGreaterThanOrEqual(14);
+  expect(desktopVisualSizes.coordinateFont).toContain('monospace');
+  expect(desktopVisualSizes.unitLabel).toBeGreaterThanOrEqual(9);
+  expect(desktopVisualSizes.unitTime).toBeGreaterThanOrEqual(13);
+  expect(desktopVisualSizes.unitOverflows).toBe(false);
   expect(desktopVisualSizes.time).toBeGreaterThanOrEqual(19);
   expect(desktopVisualSizes.buttonHeight).toBeGreaterThanOrEqual(34);
   expect(desktopVisualSizes.buttonInsideCard).toBe(true);
@@ -657,8 +666,11 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(mobileWaveFrames.fakeBorderWidth).toBe('1px');
   expect(mobileWaveFrames.realWidth).toBeLessThanOrEqual(mobileWaveFrames.viewportWidth);
   expect(mobileWaveFrames.fakeWidth).toBeLessThanOrEqual(mobileWaveFrames.viewportWidth);
-  const mobileCoordinateFontSize = await task.locator('.ops-plan-target-coordinate').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
-  expect(mobileCoordinateFontSize).toBeGreaterThanOrEqual(16);
+  const mobileCoordinateStyle = await task.locator('.ops-plan-target-coordinate').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),font:getComputedStyle(el).fontFamily}));
+  expect(mobileCoordinateStyle.size).toBeGreaterThanOrEqual(16);
+  expect(mobileCoordinateStyle.font).toContain('monospace');
+  await expect(task.locator('.ops-plan-unit-label')).toHaveText('CATA TIME');
+  expect(await task.locator('.ops-plan-unit-block').evaluate(el => el.scrollWidth<=el.clientWidth)).toBe(true);
   const sendButton = task.locator('[data-participant-plan-send="0"]');
   await expect(sendButton).toBeVisible();
   await expect(sendButton).toHaveText('🚀 OPEN TRAVIAN SEND FORM');
