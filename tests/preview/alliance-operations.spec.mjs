@@ -185,16 +185,19 @@ test('Private member portal shows one English village report form and submits tr
   const ntPortalEmblem = page.locator('.ops-participant-emblem');
   await expect(ntPortalEmblem).toHaveAttribute('src','./assets/images/nt-untouchable-emblem.webp');
   await expect(ntPortalEmblem).toHaveAttribute('aria-hidden','true');
-  await expect(ntPortalEmblem).toHaveCSS('mix-blend-mode','normal');
+  await expect(ntPortalEmblem).toHaveCSS('mix-blend-mode','multiply');
   await expect(ntPortalEmblem).toHaveCSS('filter',/sepia/)
   await expect(ntPortalEmblem).toHaveJSProperty('complete',true);
   await expect(ntPortalEmblem).toHaveJSProperty('naturalWidth',219);
   const mobilePortalEmblem = await ntPortalEmblem.evaluate(el => {
     const rect = el.getBoundingClientRect();
-    return {width:rect.width,height:rect.height};
+    return {x:rect.x,y:rect.y,bottom:rect.bottom,width:rect.width,height:rect.height};
   });
   expect(mobilePortalEmblem.width).toBeLessThanOrEqual(118.5);
   expect(mobilePortalEmblem.height).toBeLessThanOrEqual(79);
+  const mobileAccessTag = await page.locator('.ops-participant-access-tag').boundingBox();
+  expect(mobileAccessTag).not.toBeNull();
+  expect(mobileAccessTag.y + mobileAccessTag.height).toBeLessThanOrEqual(mobilePortalEmblem.y);
   const identityTypography = await page.locator('#opsParticipantTitle').evaluate(el => ({size:parseFloat(getComputedStyle(el).fontSize),weight:parseFloat(getComputedStyle(el).fontWeight)}));
   expect(identityTypography.size).toBeGreaterThanOrEqual(27);
   expect(identityTypography.weight).toBeGreaterThanOrEqual(900);
