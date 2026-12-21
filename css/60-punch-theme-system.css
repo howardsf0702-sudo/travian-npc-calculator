@@ -7488,7 +7488,7 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-access-t
 html.alliance-participant-portal body #allianceOpsPage .ops-participant-watermark {
   display:none;
 }
-/* V648 — retain the exact original NT artwork; apply a clean warm Punch recolor without a multiply matte. */
+/* V649 — use the polished transparent Punch crest directly; do not hue-shift or desaturate it. */
 html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
   position:absolute;
   z-index:0;
@@ -7505,7 +7505,7 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
   background:transparent;
   box-shadow:none;
   mix-blend-mode:normal;
-  filter:sepia(.9) saturate(1.45) hue-rotate(352deg) brightness(.94) contrast(1.08) drop-shadow(0 0 3px rgba(197,147,78,.38));
+  filter:drop-shadow(0 0 4px rgba(197,147,78,.42));
   transform:translateY(-47%);
   pointer-events:none;
   user-select:none;

@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 648) fail(`Expected version.json version 648, found ${version.version}`);
+  if (version.version !== 649) fail(`Expected version.json version 649, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '648.0.0') fail(`Expected package.json version 648.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V648');
+  if (packageMeta && packageMeta.version !== '649.0.0') fail(`Expected package.json version 649.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V649');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="648"') || !html.includes('V648')) fail('index.html version markers are not consistently set to V648');
+  if (!html.includes('content="649"') || !html.includes('V649')) fail('index.html version markers are not consistently set to V649');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -412,7 +412,7 @@ function checkVersion() {
   if (oasisPunchShellGuard) pass('V637 Oasis shell uses Punch walnut/copper surfaces and removes the legacy Cybernetic blue frame');
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=649-nt-polished-bronze-crest') &&
     html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
@@ -691,13 +691,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V648</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V649</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V648 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V648 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V649 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V649 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -708,28 +708,31 @@ const foundationButtonCss = read('css/00-foundation.css');
   else fail('V579 Player Dossier must anchor account name to the 個人資料 section, not the last navigation link');
   const ntAllianceProfileIdentity = !html.includes('class="pp-alliance-banner"') &&
     !read('css/60-punch-theme-system.css').includes('V643 — use the uploaded NT emblem unchanged');
-  if (ntAllianceProfileIdentity) pass('V648 Player Dossier restored to its pre-alliance-banner layout');
-  else fail('V648 Player Dossier must not include the NT alliance banner');
-  const ntOriginalEmblemManifest = JSON.parse(read('assets/images/MANIFEST.json')).images.find(image => image.filename === 'nt-untouchable-emblem.webp');
+  if (ntAllianceProfileIdentity) pass('V649 Player Dossier restored to its pre-alliance-banner layout');
+  else fail('V649 Player Dossier must not include the NT alliance banner');
+  const ntPunchEmblemManifest = JSON.parse(read('assets/images/MANIFEST.json')).images.find(image => image.filename === 'nt-untouchable-emblem-punch.svg');
   const ntPortalEmblem =
-    html.includes('src="./assets/images/nt-untouchable-emblem.webp"') &&
-    read('css/60-punch-theme-system.css').includes('V648 — retain the exact original NT artwork') &&
-    read('css/60-punch-theme-system.css').includes('filter:sepia(.9) saturate(1.45) hue-rotate(352deg)') &&
-    read('css/60-punch-theme-system.css').includes('mix-blend-mode:normal') &&
-    exists('assets/images/nt-untouchable-emblem.webp') &&
-    ntOriginalEmblemManifest?.bytes === 4552 &&
-    ntOriginalEmblemManifest?.sha256 === '6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62';
-  if (ntPortalEmblem) pass('V648 alliance portal restores the exact original NT emblem silhouette with a clean Punch bronze recolor');
-  else fail('V648 alliance portal must use the original NT artwork and a warm Punch recolor, not a traced replacement');
+    html.includes('src="./assets/images/nt-untouchable-emblem-punch.svg"') &&
+    read('css/60-punch-theme-system.css').includes('V649 — use the polished transparent Punch crest directly') &&
+    read('css/60-punch-theme-system.css').includes('filter:drop-shadow(0 0 4px rgba(197,147,78,.42))') &&
+    !read('css/60-punch-theme-system.css').includes('filter:sepia(') &&
+    exists('assets/images/nt-untouchable-emblem-punch.svg') &&
+    ntPunchEmblemManifest?.bytes === 6017 &&
+    ntPunchEmblemManifest?.sha256 === 'd1d3e8317618c4c49d84b812d3f21ab248e08a6b2787ef3c2f4a3ed054b1168d';
+  if (ntPortalEmblem) pass('V649 alliance portal uses a crisp transparent bronze-and-gold NT crest without grey sepia treatment');
+  else fail('V649 alliance portal must use the polished transparent Punch crest and avoid grey sepia filters');
   const playerProfilePunchPalette =
-    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) #playerProfilePage .pp-section-head{') &&
-    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) #playerProfilePage > .card,') &&
-    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) #playerProfilePage .pp-village-table thead,') &&
-    !read('css/40-latest-feature-overrides.css').includes('border-left:3px solid #55cde9') &&
+    read('css/30-responsive-and-surface-overrides.css').includes('V649 — Player profile: clean Punch walnut panels') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('blue-metal palette') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head,') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile');
-  if (playerProfilePunchPalette) pass('V648 Player Dossier legacy blue edge and surface rules are removed at source and replaced with Punch bronze');
-  else fail('V648 Player Dossier must not retain legacy blue metal rules or cyan left rails');
+    html.includes('30-responsive-and-surface-overrides.css?v=649-player-profile-punch-polish') &&
+    html.includes('40-latest-feature-overrides.css?v=649-player-profile-punch-polish') &&
+    html.includes('60-punch-theme-system.css?v=649-nt-polished-bronze-crest');
+  if (playerProfilePunchPalette) pass('V649 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
+  else fail('V649 Player Dossier must not retain legacy cyan-blue surface or heading accents');
   const exactRenameGuard = read('js/12-enemy-population-monitor.js').includes('function reconcileExactPlayerRename(rows,profile)') &&
     read('js/12-enemy-population-monitor.js').includes('if(group.items.length!==rows.length)return false;') &&
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');

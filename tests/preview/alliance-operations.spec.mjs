@@ -117,6 +117,7 @@ test('V599 preserves Punch colors on Oasis, training and attack planner pages', 
 });
 
 test('Private member portal shows one English village report form and submits tribe-specific troops and siege engines', async ({ page, context }) => {
+  await page.setViewportSize({ width:390, height:844 });
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -182,10 +183,10 @@ test('Private member portal shows one English village report form and submits tr
   await expect(page.locator('#opsParticipantServerMeta')).toContainText('UTC');
   await expect(page.locator('.ops-participant-identity-kicker')).toContainText('ALLIANCE MEMBER');
   const ntPortalEmblem = page.locator('.ops-participant-emblem');
-  await expect(ntPortalEmblem).toHaveAttribute('src','./assets/images/nt-untouchable-emblem.webp');
+  await expect(ntPortalEmblem).toHaveAttribute('src','./assets/images/nt-untouchable-emblem-punch.svg');
   await expect(ntPortalEmblem).toHaveAttribute('aria-hidden','true');
   await expect(ntPortalEmblem).toHaveCSS('mix-blend-mode','normal');
-  await expect(ntPortalEmblem).toHaveCSS('filter',/sepia/);
+  await expect(ntPortalEmblem).toHaveCSS('filter',/drop-shadow/)
   await expect(ntPortalEmblem).toHaveJSProperty('complete',true);
   await expect(ntPortalEmblem).toHaveJSProperty('naturalWidth',219);
   const mobilePortalEmblem = await ntPortalEmblem.evaluate(el => {

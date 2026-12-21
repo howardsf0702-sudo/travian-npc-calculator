@@ -248,7 +248,7 @@ html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wa
   background-color:var(--tt-raw-color-0d263b) !important;
   background-image:linear-gradient(145deg,#15354d 0%,#0d2236 100%) !important;
   border:1px solid rgba(71,151,190,.58) !important;
-  color:var(--tt-raw-color-e6f5ff) !important;
+  color:var(--tt-theme-page-text) !important;
 }
 html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wave-rule {
   background-color:#12344e !important;
@@ -340,7 +340,7 @@ html body:not(.light-mode) #battleMemoirPage .memoir-report-title + .memoir-meta
   color:#9fc3d8 !important;
 }
 
-/* V648 — Player Dossier population bar: use the Punch bronze inset. */
+/* V649 — Player Dossier population bar: use the Punch bronze inset. */
 html body:not(.light-mode) #playerProfilePage .player-profile-pop {
   background:linear-gradient(105deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 62%,var(--tt-theme-page-inset) 100%) !important;
   background-color:var(--tt-theme-page-panel) !important;
