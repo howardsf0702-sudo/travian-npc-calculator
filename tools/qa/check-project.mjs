@@ -80,15 +80,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 647) fail(`Expected version.json version 647, found ${version.version}`);
+  if (version.version !== 648) fail(`Expected version.json version 648, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '647.0.0') fail(`Expected package.json version 647.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V647');
+  if (packageMeta && packageMeta.version !== '648.0.0') fail(`Expected package.json version 648.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V648');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="647"') || !html.includes('V646')) fail('index.html version markers are not consistently set to V646');
+  if (!html.includes('content="648"') || !html.includes('V648')) fail('index.html version markers are not consistently set to V648');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -412,7 +412,7 @@ function checkVersion() {
   if (oasisPunchShellGuard) pass('V637 Oasis shell uses Punch walnut/copper surfaces and removes the legacy Cybernetic blue frame');
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
-  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges') &&
+  const warmCanvasGuard = html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile') &&
     html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
@@ -440,7 +440,7 @@ function checkVersion() {
     html.includes('Personal Operation Plan') &&
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
-    html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges') &&
+    html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile') &&
     html.includes('js/29-alliance-operations.js?v=641-ally-identity-header');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
@@ -451,7 +451,7 @@ function checkVersion() {
     warmCanvasCss.includes('V640 — keep the slowest-unit label and travel duration clear of the compact card grid') &&
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
-    html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges') &&
+    html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile') &&
     html.includes('js/29-alliance-operations.js?v=641-ally-identity-header');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
@@ -464,7 +464,7 @@ function checkVersion() {
     warmCanvasCss.includes('V641 — participant identity comes first') &&
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
-    html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges') &&
+    html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile') &&
     html.includes('js/29-alliance-operations.js?v=641-ally-identity-header');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
@@ -499,7 +499,7 @@ function checkVersion() {
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
     html.includes('40-latest-feature-overrides.css?v=638-real-wave-cyan-frame') &&
-    html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges') &&
+    html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile') &&
     html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame');
   if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the cyan real-wave frame while fake waves retain their Punch row');
   else fail('V639 must scope the cyan real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
@@ -568,10 +568,10 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges') ||
+  if (!html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile') ||
       !html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=632-real-wave-only-tokens') ||
-      !html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges')) fail('Punch token and theme CSS cache-busters must match their current versions');
+      !html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
   if (!trainingQueuePunchCss.includes('html body #npcPage .train-queue-optimizer-table tbody tr:nth-child(odd) > td') ||
@@ -634,7 +634,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
     html.includes('30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame') &&
-    html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges');
+    html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile');
   const legacyEnemyMiniSelectors = legacyEnemyMiniStyles.split(/\\r?\n/).filter(line =>
     line.includes('.enemy-mini') && !line.includes(':not(.enemy-mini)') &&
     (line.includes('body:not(.light-mode)') || line.includes(':is('))
@@ -691,13 +691,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V647</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V648</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V647 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V644 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V648 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V648 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -708,27 +708,27 @@ const foundationButtonCss = read('css/00-foundation.css');
   else fail('V579 Player Dossier must anchor account name to the 個人資料 section, not the last navigation link');
   const ntAllianceProfileIdentity = !html.includes('class="pp-alliance-banner"') &&
     !read('css/60-punch-theme-system.css').includes('V643 — use the uploaded NT emblem unchanged');
-  if (ntAllianceProfileIdentity) pass('V646 Player Dossier restored to its pre-alliance-banner layout');
-  else fail('V646 Player Dossier must not include the NT alliance banner');
-  const ntPunchEmblemManifest = JSON.parse(read('assets/images/MANIFEST.json')).images.find(image => image.filename === 'nt-untouchable-emblem-punch.svg');
+  if (ntAllianceProfileIdentity) pass('V648 Player Dossier restored to its pre-alliance-banner layout');
+  else fail('V648 Player Dossier must not include the NT alliance banner');
+  const ntOriginalEmblemManifest = JSON.parse(read('assets/images/MANIFEST.json')).images.find(image => image.filename === 'nt-untouchable-emblem.webp');
   const ntPortalEmblem =
-    html.includes('src="./assets/images/nt-untouchable-emblem-punch.svg"') &&
-    read('css/60-punch-theme-system.css').includes('V646 — render the transparent Punch vector crest') &&
+    html.includes('src="./assets/images/nt-untouchable-emblem.webp"') &&
+    read('css/60-punch-theme-system.css').includes('V648 — retain the exact original NT artwork') &&
+    read('css/60-punch-theme-system.css').includes('filter:sepia(.9) saturate(1.45) hue-rotate(352deg)') &&
     read('css/60-punch-theme-system.css').includes('mix-blend-mode:normal') &&
-    read('css/60-punch-theme-system.css').includes('filter:drop-shadow(0 0 4px rgba(197,147,78,.42))') &&
-    !read('css/60-punch-theme-system.css').includes('filter:sepia(.82)') &&
-    exists('assets/images/nt-untouchable-emblem-punch.svg') &&
-    ntPunchEmblemManifest?.bytes === 10947 &&
-    ntPunchEmblemManifest?.sha256 === '8f9cce7617d76cbca1432dc5d9c4cf5996d3a6db06446fac580207f941191a3e';
-  if (ntPortalEmblem) pass('V646 alliance portal uses a crisp transparent Punch vector crest with the original NT silhouette and no runtime recoloring');
-  else fail('V646 alliance portal must use the transparent Punch NT vector asset rather than browser-side recoloring');
-  const playerProfileWarmEdges =
-    read('css/60-punch-theme-system.css').includes('V647 — final Player Dossier edge normalization') &&
-    read('css/60-punch-theme-system.css').includes('border-left:3px solid var(--tt-theme-punch-orange)') &&
-    read('css/60-punch-theme-system.css').includes('border-left:1px solid var(--tt-theme-page-line)') &&
-    html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges');
-  if (playerProfileWarmEdges) pass('V647 Player Dossier cards, outer rails and population strip use Punch bronze instead of inherited blue edges');
-  else fail('V647 Player Dossier must not expose legacy blue left rails or borders');
+    exists('assets/images/nt-untouchable-emblem.webp') &&
+    ntOriginalEmblemManifest?.bytes === 4552 &&
+    ntOriginalEmblemManifest?.sha256 === '6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62';
+  if (ntPortalEmblem) pass('V648 alliance portal restores the exact original NT emblem silhouette with a clean Punch bronze recolor');
+  else fail('V648 alliance portal must use the original NT artwork and a warm Punch recolor, not a traced replacement');
+  const playerProfilePunchPalette =
+    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) #playerProfilePage .pp-section-head{') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) #playerProfilePage .pp-village-table thead,') &&
+    !read('css/40-latest-feature-overrides.css').includes('border-left:3px solid #55cde9') &&
+    read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
+    html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile');
+  if (playerProfilePunchPalette) pass('V648 Player Dossier legacy blue edge and surface rules are removed at source and replaced with Punch bronze');
+  else fail('V648 Player Dossier must not retain legacy blue metal rules or cyan left rails');
   const exactRenameGuard = read('js/12-enemy-population-monitor.js').includes('function reconcileExactPlayerRename(rows,profile)') &&
     read('js/12-enemy-population-monitor.js').includes('if(group.items.length!==rows.length)return false;') &&
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');
@@ -2114,7 +2114,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('V574 — player-profile-first enemy monitor');
   if (ok) pass('V574 enemy monitor is player-centric with searchable player cards, profile statistics, reconciliation warnings and nested village rows');
   else fail('V574 enemy monitor must use player profile cards, searchable village ledgers and profile reconciliation warnings');
-  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=647-player-profile-remove-blue-edges') &&
+  const enemyWarmSurfaces = theme.includes('color:var(--tt-theme-text);') && html.includes('60-punch-theme-system.css?v=648-original-emblem-punch-player-profile') &&
     theme.includes('V576 — hard-own enemy monitor tables and surfaces in Punch walnut') &&
     theme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised) 0%,var(--tt-theme-page-panel) 78%);') &&
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&

@@ -4560,12 +4560,6 @@ html body:not(.light-mode) #oasisDatabasePage .obd-db-head,
 html body:not(.light-mode) #battleMemoirPage .memoir-preview,
 html body:not(.light-mode) #battleMemoirPage .memoir-list,
 html body:not(.light-mode) #battleMemoirPage .memoir-metrics,
-html body:not(.light-mode) #playerProfilePage .player-profile-hero,
-html body:not(.light-mode) #playerProfilePage .pp-section,
-html body:not(.light-mode) #playerProfilePage .pp-stat{
-  background:linear-gradient(145deg,var(--tt-raw-color-12283d),#0b1b2c)!important;
-  border-color:rgba(75,155,195,.53)!important;color:var(--cy-text)!important;
-}
 html body:not(.light-mode) .train-current-grand,
 html body:not(.light-mode) .fake-wave-rule,
 html body:not(.light-mode) .obd-storage-status,
@@ -4832,24 +4826,6 @@ html body:not(.light-mode) #playerProfilePage .pp-bio-display,
 html body:not(.light-mode) #playerProfilePage .pp-status{
   background:linear-gradient(145deg,var(--tt-raw-color-12283d),var(--tt-raw-color-0a1929))!important;border-color:var(--tt-raw-color-386b89)!important;color:var(--tt-raw-color-e5f4ff)!important;
 }
-html body:not(.light-mode) #playerProfilePage .pp-section-head .title,
-html body:not(.light-mode) #playerProfilePage .player-profile-name,
-html body:not(.light-mode) #playerProfilePage .pp-value{color:var(--tt-raw-color-d8f3ff)!important}
-html body:not(.light-mode) #playerProfilePage .pp-muted,
-html body:not(.light-mode) #playerProfilePage .pp-stat small{color:#9db8ca!important}
-html body:not(.light-mode) #playerProfilePage .pp-village-table,
-html body:not(.light-mode) #playerProfilePage .pp-village-table th,
-html body:not(.light-mode) #playerProfilePage .pp-village-table td{border-color:rgba(77,145,180,.45)!important}
-html body:not(.light-mode) #playerProfilePage .pp-village-table thead,
-html body:not(.light-mode) #playerProfilePage .pp-village-table th{background:linear-gradient(180deg,#1b3d57,#112a40)!important;color:#bdeaff!important}
-html body:not(.light-mode) #playerProfilePage .pp-village-table td{background:#0d1d2e!important;color:var(--tt-raw-color-dcecf6)!important}
-html body:not(.light-mode) #playerProfilePage .pp-village-table tbody tr:nth-child(even) td{background:var(--tt-raw-color-142b40)!important}
-html body:not(.light-mode) #playerProfilePage .pp-village-table tbody tr:hover td{background:#1a3d56!important}
-html body:not(.light-mode) #playerProfilePage .pp-history-values span{background:linear-gradient(145deg,#183c56,var(--tt-raw-color-10283d))!important;border:1px solid #3b7796!important;color:#cdeeff!important}
-html body:not(.light-mode) #playerProfilePage input:not([type="checkbox"]),
-html body:not(.light-mode) #playerProfilePage textarea,
-html body:not(.light-mode) #playerProfilePage select{background:var(--tt-raw-color-091522)!important;border:1px solid #365c76!important;color:var(--tt-raw-color-e8f5ff)!important}
-
 /* Training, enemy watch, battle database: cover nested cards and generated entries. */
 html body:not(.light-mode) #trainingPage .train-stock-panel,
 html body:not(.light-mode) #trainingPage .train-template-panel,
@@ -4978,45 +4954,6 @@ html body:not(.light-mode) #npcPage .npc-production-actions .npc-select-action{
   background:linear-gradient(180deg,#284b66,#152d43)!important;
   border:1px solid #527f9c!important;color:var(--tt-raw-color-e8f7ff)!important;
 }
-
-/* Player dossier: consistent section headers, rank cards and village table rows. */
-html body:not(.light-mode) #playerProfilePage .pp-section-head{
-  background:linear-gradient(145deg,#142f47,var(--tt-raw-color-0c2033))!important;
-  border-bottom:1px solid rgba(79,163,202,.48)!important;
-  color:var(--tt-raw-color-d9f4ff)!important;
-}
-html body:not(.light-mode) #playerProfilePage .pp-section-head .title{color:#d7f3ff!important}
-html body:not(.light-mode) #playerProfilePage .pp-section-head .pp-muted{color:#9bb9cb!important}
-html body:not(.light-mode) #playerProfilePage .pp-stat{
-  background:linear-gradient(145deg,#173650,#0d2438)!important;
-  border:1px solid var(--tt-raw-color-3a7898)!important;color:var(--tt-raw-color-e6f5ff)!important;
-  box-shadow:inset 0 1px 0 rgba(190,235,255,.05)!important;
-}
-html body:not(.light-mode) #playerProfilePage .pp-village-wrap{
-  background:#0a1928!important;border:1px solid #376e8c!important;
-}
-html body:not(.light-mode) #playerProfilePage table.pp-village-table{
-  background:#0a1928!important;border-color:#376e8c!important;
-}
-html body:not(.light-mode) #playerProfilePage table.pp-village-table thead th,
-html body:not(.light-mode) #playerProfilePage table.pp-village-table thead tr,
-html body:not(.light-mode) #playerProfilePage table.pp-village-table th{
-  background:linear-gradient(180deg,#1b4562,#112c43)!important;
-  border-color:#477f9d!important;color:var(--tt-raw-color-c9efff)!important;
-}
-html body:not(.light-mode) #playerProfilePage table.pp-village-table tbody tr,
-html body:not(.light-mode) #playerProfilePage table.pp-village-table tbody tr td{
-  background:#0d2032!important;border-color:#2e5672!important;color:var(--tt-raw-color-dcecf6)!important;
-}
-html body:not(.light-mode) #playerProfilePage table.pp-village-table tbody tr:nth-child(even),
-html body:not(.light-mode) #playerProfilePage table.pp-village-table tbody tr:nth-child(even) td{
-  background:#142c42!important;
-}
-html body:not(.light-mode) #playerProfilePage table.pp-village-table tbody tr:hover,
-html body:not(.light-mode) #playerProfilePage table.pp-village-table tbody tr:hover td{
-  background:#1a4059!important;
-}
-
 
 /* Preserved source style block 120 of 168. */
 

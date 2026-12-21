@@ -135,14 +135,6 @@
       "sha256": "6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62",
       "dimensions": "219x133",
       "purpose": "Unmodified original NT Untouchable alliance emblem artwork"
-    },
-    {
-      "filename": "nt-untouchable-emblem-punch.svg",
-      "ext": "svg",
-      "bytes": 10947,
-      "sha256": "8f9cce7617d76cbca1432dc5d9c4cf5996d3a6db06446fac580207f941191a3e",
-      "dimensions": "219x133",
-      "purpose": "Punch-bronze and champagne-gold vector crest derived from the original NT alliance emblem silhouette for the private member portal"
     }
   ]
 }
