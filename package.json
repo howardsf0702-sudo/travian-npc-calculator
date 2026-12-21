@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "651.0.0",
-  "description": "Travian Toolkit V651: restore clean original NT emblem blending and readable mobile participant identity",
+  "version": "652.0.0",
+  "description": "Travian Toolkit V652: original NT emblem on a solid champagne shield plate with mobile visual proof",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
