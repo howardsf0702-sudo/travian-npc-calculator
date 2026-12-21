@@ -138,17 +138,6 @@ function checkVersion() {
   ].every(fragment => operationsClient.includes(fragment)) &&
     !operationsClient.includes('Taiwan:') &&
     !operationsClient.includes('Time until send (Taiwan)');
-  const operationsPlanTimeCoordinateTypography =
-    operationsClient.includes('class="ops-plan-unit-label"') &&
-    operationsClient.includes('class="ops-plan-unit-time"') &&
-    warmCanvasCss.includes('V640 — keep the slowest-unit label and travel duration clear of the compact card grid') &&
-    warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
-    warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
-    html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type') &&
-    html.includes('js/29-alliance-operations.js?v=640-unit-time-coordinate-type');
-  if (operationsPlanTimeCoordinateTypography) pass('V640 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
-  else fail('V640 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
-
   const operationsSendEntry = operationsClient.includes("params.set('gid','16')") &&
     operationsClient.includes("params.set('tt','2')") &&
     operationsClient.includes("params.set('c','3')") &&
@@ -455,6 +444,17 @@ function checkVersion() {
     html.includes('js/29-alliance-operations.js?v=640-unit-time-coordinate-type');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
+
+  const operationsPlanTimeCoordinateTypography =
+    operationsClient.includes('class="ops-plan-unit-label"') &&
+    operationsClient.includes('class="ops-plan-unit-time"') &&
+    warmCanvasCss.includes('V640 — keep the slowest-unit label and travel duration clear of the compact card grid') &&
+    warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
+    warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
+    html.includes('60-punch-theme-system.css?v=640-unit-time-coordinate-type') &&
+    html.includes('js/29-alliance-operations.js?v=640-unit-time-coordinate-type');
+  if (operationsPlanTimeCoordinateTypography) pass('V640 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
+  else fail('V640 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
   const operationsPunchIsolation =
     responsiveSurfaceCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(:where(#allianceOpsPage *))') &&
