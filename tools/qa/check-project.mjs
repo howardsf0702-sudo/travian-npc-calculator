@@ -715,7 +715,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
   if (versionBadgeSync) pass('V657 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V656 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  else fail('V658 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
