@@ -84,11 +84,11 @@ function checkVersion() {
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '643.0.0') fail(`Expected package.json version 643.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V643');
+  if (packageMeta && packageMeta.version !== '644.0.0') fail(`Expected package.json version 644.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V644');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="643"') || !html.includes('V643')) fail('index.html version markers are not consistently set to V643');
+  if (!html.includes('content="644"') || !html.includes('V644')) fail('index.html version markers are not consistently set to V644');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -691,13 +691,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V643</span>') &&
+  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V644</span>') &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
     html.includes('badge.textContent = `V${version}`;') &&
     !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V643 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V643 homepage edition badge must derive its displayed version from tt-build-version metadata');
+  if (versionBadgeSync) pass('V644 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
+  else fail('V644 homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
@@ -706,23 +706,10 @@ const foundationButtonCss = read('css/00-foundation.css');
     !playerDossierParser.includes('const nameCandidate=overviewIndex>0?lines[overviewIndex-1]:');
   if (playerDossierIdentity) pass('V579 Player Dossier reads the account name under 個人資料, ahead of navigation links before 概要');
   else fail('V579 Player Dossier must anchor account name to the 個人資料 section, not the last navigation link');
-  const ntAllianceProfileIdentity =
-    html.includes('class="pp-alliance-banner"') &&
-    html.includes('class="pp-alliance-watermark-image"') &&
-    html.includes('id="pp-alliance-original-matte"') &&
-    html.includes('NT') &&
-    html.includes('Untouchable') &&
-    html.includes('./assets/images/nt-untouchable-emblem.webp') &&
-    read('css/60-punch-theme-system.css').includes('V643 — use the uploaded NT emblem unchanged') &&
-    read('css/60-punch-theme-system.css').includes('opacity:.30') &&
-    read('css/60-punch-theme-system.css').includes('filter:url(#pp-alliance-original-matte)') &&
-    exists('assets/images/nt-untouchable-emblem.webp') &&
-    JSON.parse(read('assets/images/MANIFEST.json')).images.some(image =>
-      image.filename === 'nt-untouchable-emblem.webp' &&
-      image.sha256 === '6ab9eb45e778450cec73fcd9503b72ded9d497209079de4f3f6f2aa3b1a03a62'
-    );
-  if (ntAllianceProfileIdentity) pass('V643 Player Dossier uses the unchanged uploaded NT emblem as a transparent Punch watermark');
-  else fail('V643 Player Dossier must use the unchanged uploaded NT emblem as a low-opacity Punch watermark');
+  const ntAllianceProfileIdentity = !html.includes('class="pp-alliance-banner"') &&
+    !read('css/60-punch-theme-system.css').includes('V644 — use the uploaded NT emblem unchanged');
+  if (ntAllianceProfileIdentity) pass('V644 Player Dossier restored to its pre-alliance-banner layout');
+  else fail('V644 Player Dossier must not include the NT alliance banner');
   const exactRenameGuard = read('js/12-enemy-population-monitor.js').includes('function reconcileExactPlayerRename(rows,profile)') &&
     read('js/12-enemy-population-monitor.js').includes('if(group.items.length!==rows.length)return false;') &&
     read('js/12-enemy-population-monitor.js').includes('if(candidates.length!==1)return');

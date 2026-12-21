@@ -9,9 +9,9 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="643"/>
+<meta name="tt-build-version" content="644"/>
 <link href="manifest.webmanifest" rel="manifest"/>
-<title>Travian Toolkit V643｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V644｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=632-real-wave-only-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=643-nt-original-emblem-watermark"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=644-nt-private-portal-original-emblem"/>
 
 
 
@@ -235,7 +235,7 @@
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V643</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V644</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -351,25 +351,6 @@
 <div class="player-profile-kicker">PLAYER DOSSIER · ASIA 21 ×2</div>
 <div class="player-profile-head"><div><div class="player-profile-name" id="ppHeroName">⚔️ HowardSN</div><div class="player-profile-sub" id="ppHeroMeta"></div></div><div class="player-profile-emblem">🛡️</div></div>
 <div class="player-profile-pop"><strong id="ppHeroPopulation">—</strong><span>總人口</span></div>
-</section>
-<section class="pp-alliance-banner" aria-label="聯盟識別：NT Untouchable">
-  <svg class="pp-alliance-filter-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-    <defs>
-      <filter id="pp-alliance-original-matte" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 -1 0 1"/>
-      </filter>
-    </defs>
-  </svg>
-  <img class="pp-alliance-watermark-image" src="./assets/images/nt-untouchable-emblem.webp" alt="" aria-hidden="true" width="219" height="133" loading="lazy" decoding="async"/>
-  <div class="pp-alliance-copy">
-    <div class="pp-alliance-kicker"><span class="pp-alliance-indicator" aria-hidden="true"></span> ALLIANCE · ASIA 21 ×2</div>
-    <div class="pp-alliance-title-row">
-      <strong class="pp-alliance-code">NT</strong>
-      <span class="pp-alliance-divider" aria-hidden="true"></span>
-      <span class="pp-alliance-name">Untouchable</span>
-    </div>
-    <div class="pp-alliance-member-tag">ALLIANCE MEMBER</div>
-  </div>
 </section>
 <section class="card pp-section">
 <div class="pp-section-head"><div class="title">📋 貼上玩家資料</div><span class="pp-muted">複製 Travian 玩家個人資料頁全文</span></div>
@@ -858,7 +839,14 @@
         <div class="ops-participant-server" id="opsParticipantServerMeta">Server · UTC</div>
       </div>
       <span class="ops-participant-access-tag">MEMBER ACCESS</span>
-      <span class="ops-participant-watermark" aria-hidden="true">NT</span>
+      <svg class="ops-participant-filter-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="ops-nt-punch-recolor" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 -1 0 1"/>
+          </filter>
+        </defs>
+      </svg>
+      <img class="ops-participant-emblem" src="./assets/images/nt-untouchable-emblem.webp" alt="" aria-hidden="true" width="219" height="133" loading="lazy" decoding="async"/>
     </header>
     <div class="small" id="opsParticipantLoading">Loading your private information…</div>
     <div id="opsParticipantContent" hidden>
