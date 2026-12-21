@@ -4617,7 +4617,7 @@ html body #trainingPage #trainStockPanel {
 }
 
 
-/* 2026-12-18 — mobile manual stock submission for five-lane troop calculation. */
+/* V639 — shared desktop/mobile manual stock submission for five-lane troop calculation. */
 html body #trainingPage .train-stock-calculate-wrap {
   display:grid;
   gap:8px;
