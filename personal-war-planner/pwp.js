@@ -431,7 +431,7 @@
     return '<article class="announcement-card priority-'+esc(priority)+'">'+
       '<div class="announcement-topline"><span class="pill '+(priority==='urgent'?'danger-pill':priority==='important'?'warn':'')+'">'+esc(priority.toUpperCase())+'</span>'+(item.is_pinned?'<span class="pill good">PINNED</span>':'')+'</div>'+
       '<h3>'+esc(item.title)+'</h3><p class="announcement-body">'+esc(item.body)+'</p>'+
-      '<small class="item-meta">Posted '+esc(new Date(item.created_at).toLocaleString('en-US'))+' · Planner</small>'+
+      '<small class="item-meta">Posted '+esc(formatEnglishDateTime(item.created_at))+' · Planner</small>'+
       '</article>';
   }
 
