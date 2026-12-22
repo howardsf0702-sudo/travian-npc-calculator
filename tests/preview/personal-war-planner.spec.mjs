@@ -155,8 +155,9 @@ test('PWP manual target form only asks for village name and coordinates',async({
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
   const form=page.locator('#addTargetForm');
-  await expect(form.locator('input')).toHaveCount(3);
+  await expect(form.locator('input')).toHaveCount(4);
   await expect(form.locator('input[name="village_name"]')).toBeVisible();
+  await expect(form.locator('input[name="coordinates"]')).toBeVisible();
   await expect(form.locator('input[name="x"]')).toBeVisible();
   await expect(form.locator('input[name="y"]')).toBeVisible();
   await form.locator('[name="village_name"]').fill('Manual Village');
@@ -208,6 +209,9 @@ test('PWP multilingual parser extracts only the primary village from a full Trav
   expect(spanish.player_name).toBe('Jugador');
   expect(spanish.alliance_name).toBe('WarZ');
   expect(spanish.population).toBe(877);
+
+  const coordinateList=await page.evaluate(()=>window.PWPParser.coordinateListFrom('SFS (−٣٥｜−٤)\\nBorder Village (12|20)\\nDuplicate (-35|-4)'));
+  expect(coordinateList.map(item=>item.coord)).toEqual(['-35|-4','12|20']);
 
   const thai=await page.evaluate(()=>window.PWPParser.parseVillageTargets([
     'หมู่บ้านกลาง (10|20)','เจ้าของ: ผู้เล่น','พันธมิตร: WarZ','ประชากร: 877','ชนเผ่า: Gaul'
@@ -281,6 +285,34 @@ test('Participant page uses Alliance Operations plan cards, countdowns, announce
   expect(opened).toContain('gid=16');
   expect(opened).toContain('x=12');
   expect(opened).toContain('y=-34');
+});
+
+test('Planner manual target accepts a pasted Travian coordinate pair',async({page})=>{
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+  const form=page.locator('#addTargetForm');
+  await form.locator('[name="village_name"]').fill('Pasted Target');
+  await form.locator('[name="coordinates"]').fill('(-35|-4)');
+  await form.locator('[name="x"]').fill('');
+  await form.locator('[name="y"]').fill('');
+  await form.locator('button[type="submit"]').click();
+  const target=await page.evaluate(()=>window.__pwpState.calls.find(call=>call.name==='pwp_planner_add_operation_target').args.p_target);
+  expect(target).toMatchObject({label:'Pasted Target',x:-35,y:-4,source_type:'manual'});
+});
+
+test('Participant can paste multiple Travian village coordinates into source cards',async({page})=>{
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
+  const paste=page.locator('#sourceVillageCoordinatePaste');
+  await expect(paste).toBeVisible();
+  await paste.fill('SFS (−٣٥｜−٤)\\nBorder Village (12|20)\\nDuplicate (-35|-4)');
+  await page.locator('[data-action="parse-source-coordinates"]').click();
+  const cards=page.locator('#participantSourceVillages [data-participant-source-card]');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0).locator('[data-report-coord]')).toHaveValue('-35|-4');
+  await expect(cards.nth(1).locator('[data-report-coord]')).toHaveValue('12|20');
+  await expect(page.getByText(/Read 2 source-village coordinates/)).toBeVisible();
 });
 
 test('PWP Participant uses Alliance Operations-style village and troop inputs',async({page})=>{
