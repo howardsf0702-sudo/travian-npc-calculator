@@ -113,7 +113,9 @@ test('PWP operation setup is simplified and defaults to UTC',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await expect(page.getByRole('heading',{name:'Planner Alpha'})).toBeVisible();
-  await expect(page.locator('#createOperationForm input[name="server_timezone"]')).toHaveValue('UTC');
+  await expect(page.locator('#createOperationForm input')).toHaveCount(2);
+  await expect(page.locator('#createOperationForm input[name="server_timezone"]')).toHaveCount(0);
+  await expect(page.locator('#createOperationForm input[name="target_arrival_at"]')).toHaveCount(0);
   await expect(page.locator('#createOperationForm input[name="server_label"]')).toHaveCount(0);
   await expect(page.locator('#createOperationForm select[name="map_size"]')).toHaveCount(0);
   await page.locator('#createOperationForm input[name="operation_name"]').fill('Northern Gate');
@@ -124,6 +126,7 @@ test('PWP operation setup is simplified and defaults to UTC',async({page})=>{
   expect(created.p_server_label).toBe('');
   expect(created.p_map_size).toBe(401);
   expect(created.p_server_timezone).toBe('UTC');
+  expect(created.p_target_arrival_at).toBeNull();
 });
 
 test('PWP shared target list controls REAL / FAKE status and supports single-target deletion',async({page})=>{
