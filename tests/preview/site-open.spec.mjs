@@ -26,6 +26,12 @@ test('opens the local site with local styles and blocks live services', async ({
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('body')).toBeVisible();
   await expect(page).toHaveTitle(/Travian Toolkit/i);
+  const favicon = page.locator('link[rel="icon"]');
+  await expect(favicon).toHaveAttribute('type', 'image/webp');
+  await expect(favicon).toHaveAttribute('href', /nt-untouchable-watermark-v656\\.webp/);
+  const faviconResponse = await page.request.get('assets/images/nt-untouchable-watermark-v656.webp');
+  expect(faviconResponse.status()).toBe(200);
+  expect(faviconResponse.headers()['content-type']).toContain('image/webp');
   await expect(page.locator('#trainBuildingLevelPanel')).toBeVisible();
   for (const id of ['greatBarracks','greatStable','barracks','stable','workshop']) {
     await expect(page.locator('#trainLevel_' + id)).toBeVisible();
