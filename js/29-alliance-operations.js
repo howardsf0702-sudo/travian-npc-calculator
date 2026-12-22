@@ -128,6 +128,7 @@ async function registerOriginalParticipantLink(id,name,button){
  linkActionBusy=true;if(button)button.disabled=true;
  try{
   await rpc('verify_travian_operation_participant_token',{p_participant_id:id,p_token:match[1].toLowerCase()});
+  await rpc('register_travian_operation_private_link',{p_participant_id:id,p_token:match[1].toLowerCase()});
   const stored=rememberPrivateLinks([{participant_id:id,display_name:label,token:match[1].toLowerCase(),url}],operationId);
   await dashboard(operationId,{preservePlanning:true});
   if(stored)status('已驗證並保存「'+label+'」當初的原始私人網址；網址本身沒有變更。');
