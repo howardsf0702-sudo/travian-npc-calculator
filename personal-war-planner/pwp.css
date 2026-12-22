@@ -13,7 +13,7 @@ button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px max(18px,calc((100vw - 1160px)/2));border-bottom:1px solid var(--line);background:rgba(18,14,11,.92);backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none}
-.brand-mark{display:grid;place-items:center;width:37px;height:37px;border:1px solid var(--line-strong);border-radius:12px;color:var(--gold-bright);background:linear-gradient(145deg,#433124,#211914);font-weight:900}
+.brand-mark{display:block;flex:0 0 37px;width:37px;height:37px;object-fit:contain;padding:3px;border:1px solid var(--line-strong);border-radius:12px;background:linear-gradient(145deg,#433124,#211914);box-shadow:0 3px 10px rgba(0,0,0,.28)}
 .brand b{display:block;font-size:14px;letter-spacing:.3px}
 .brand small{display:block;margin-top:3px;color:var(--muted);font-size:9px;letter-spacing:2px}
 .topbar-meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}
