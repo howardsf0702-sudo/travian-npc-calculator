@@ -666,7 +666,7 @@
 
   function coordinateListFrom(value) {
     const raw=normalizeDigits(value);
-    const pattern=/\(?\s*(-?\d{1,4})\s*[|｜]\s*(-?\d{1,4})\s*\)?/g;
+    const pattern=/\(?\s*(-?\d{1,4})\s*[|｜/／]\s*(-?\d{1,4})\s*\)?/g;
     const unique=new Map();
     let match;
     while((match=pattern.exec(raw))!==null){
@@ -681,7 +681,7 @@
   function parseVillageTargets(raw) {
     const normalized=normalizeDigits(raw);
     const lines=normalized.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-    const coordinatePattern=/\(?\s*(-?\d{1,4})\s*[|｜]\s*(-?\d{1,4})\s*\)?/;
+    const coordinatePattern=/\(?\s*(-?\d{1,4})\s*[|｜/／]\s*(-?\d{1,4})\s*\)?/;
     let selected=null;
     let selectedIndex=-1;
     for (let i=0;i<Math.min(lines.length,40);i++) {
