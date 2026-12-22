@@ -251,6 +251,28 @@ test('Planner uses every Target List entry for the private Commander plan withou
   await expect(page.locator('#commanderPlanTaskList .ops-plan-task')).toHaveCount(2);
   await expect(page.locator('#commanderPlanTaskList .ops-plan-task.is-real-wave')).toHaveCount(1);
   await expect(page.locator('#commanderPlanTaskList .ops-plan-task.is-fake-attack')).toHaveCount(1);
+  const commanderLayout=await page.locator('#commanderPlanTaskList .ops-plan-task').first().evaluate(el=>{
+    const css=getComputedStyle(el);
+    return {
+      display:css.display,
+      gridTemplateAreas:css.gridTemplateAreas,
+      top:getComputedStyle(el.querySelector('.ops-plan-card-topline')).gridArea,
+      target:getComputedStyle(el.querySelector('.ops-plan-target-block')).gridArea,
+      route:getComputedStyle(el.querySelector('.ops-plan-route-block')).gridArea,
+      times:getComputedStyle(el.querySelector('.ops-plan-times')).gridArea,
+      countdown:getComputedStyle(el.querySelector('.ops-plan-countdown-row')).gridArea,
+      actions:getComputedStyle(el.querySelector('.ops-plan-send-actions')).gridArea
+    };
+  });
+  expect(commanderLayout.display).toBe('grid');
+  expect(commanderLayout.gridTemplateAreas).toContain('top target route times');
+  expect(commanderLayout.gridTemplateAreas).toContain('countdown countdown actions actions');
+  expect(commanderLayout.top).toBe('top');
+  expect(commanderLayout.target).toBe('target');
+  expect(commanderLayout.route).toBe('route');
+  expect(commanderLayout.times).toBe('times');
+  expect(commanderLayout.countdown).toBe('countdown');
+  expect(commanderLayout.actions).toBe('actions');
   await expect(page.locator('#commanderPlanTaskList')).toContainText('OPEN TRAVIAN SEND FORM');
 
   const state=await page.evaluate(()=>window.__pwpState);
