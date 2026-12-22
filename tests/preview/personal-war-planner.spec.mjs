@@ -4,6 +4,8 @@ async function installPwpMock(page, seed = {}) {
   await page.addInitScript((seedData) => {
     const state = window.__pwpState = {
       planners: [],
+      ownerOperations: [],
+      ownerOperationDetails: null,
       operation: {
         id: 'op-1', planner_id: 'planner-1', operation_name: 'Northern Gate',
         server_label: '', world_speed: 3, map_size: 401, server_timezone: 'UTC',
@@ -24,6 +26,9 @@ async function installPwpMock(page, seed = {}) {
       tasks: [], announcements: [], calls: [], participantData: null
     };
     const clone=value=>JSON.parse(JSON.stringify(value));
+    if (seedData?.planners) state.planners=clone(seedData.planners);
+    if (seedData?.ownerOperations) state.ownerOperations=clone(seedData.ownerOperations);
+    if (seedData?.ownerOperationDetails) state.ownerOperationDetails=clone(seedData.ownerOperationDetails);
     if (seedData?.operation) Object.assign(state.operation, seedData.operation);
     if (seedData?.participant) Object.assign(state.participants[0], seedData.participant);
     if (seedData?.participants) state.participants = clone(seedData.participants);
@@ -37,12 +42,26 @@ async function installPwpMock(page, seed = {}) {
         state.calls.push({name,args:clone(args)});
         let data=null;
         if(name==='pwp_owner_list_planners') data=clone(state.planners);
-        else if(name==='pwp_owner_create_planner'){
+        else if(name==='pwp_owner_list_planner_operations'){
+          const planner=state.planners.find(item=>item.id===args.p_planner_id);
+          if(!planner)throw new Error('Planner not found in this Owner workspace');
+          data={planner:{id:planner.id,display_name:planner.display_name,created_at:planner.created_at},operations:clone(state.ownerOperations)};
+        } else if(name==='pwp_owner_get_operation'){
+          if(!state.ownerOperationDetails||state.ownerOperationDetails.operation?.id!==args.p_operation_id)throw new Error('Operation not found in this Owner workspace');
+          data=clone(state.ownerOperationDetails);
+        } else if(name==='pwp_owner_delete_planner'){
+          const existing=state.planners.find(item=>item.id===args.p_planner_id);
+          if(!existing)throw new Error('Planner not found in this Owner workspace');
+          state.planners=state.planners.filter(item=>item.id!==args.p_planner_id);
+          state.ownerOperations=[];
+          state.ownerOperationDetails=null;
+          data={id:args.p_planner_id,deleted:true};
+        } else if(name==='pwp_owner_create_planner'){
           const planner={id:'planner-new',display_name:args.p_display_name,token:'a'.repeat(64),created_at:'2026-12-22T09:00:00Z',operation_count:0};
           state.planners.push(planner);data=clone(planner);
         } else if(name==='pwp_owner_revoke_planner'){
-          state.planners=state.planners.map(p=>p.id===args.p_planner_id?{...p,token:null,revoked_at:'2026-12-22T10:00:00Z'}:p);
-          data={id:args.p_planner_id,revoked_at:'2026-12-22T10:00:00Z'};
+          state.planners=state.planners.filter(p=>p.id!==args.p_planner_id);
+          data={id:args.p_planner_id,deleted:true};
         } else if(name==='pwp_planner_dashboard'){
           data={planner:{id:'planner-1',display_name:'Planner Alpha'},operations:[{...clone(state.operation),target_count:state.targets.length,participant_count:state.participants.length}],saved_targets:clone(state.saved_targets)};
         } else if(name==='pwp_planner_create_operation'){
