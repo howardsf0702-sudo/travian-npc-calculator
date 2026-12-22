@@ -178,14 +178,14 @@ test('PWP multilingual parser extracts only the primary village from a full Trav
 
   const spanish=await page.evaluate(()=>window.PWPParser.parseVillageTargets([
     '3. Aldea Central (11|24)','Propietario: Jugador','Alianza: WarZ','Población: 877','Tribu: Germanos'
-  ].join('\\n')));
+  ].join('\n')));
   expect(spanish.player_name).toBe('Jugador');
   expect(spanish.alliance_name).toBe('WarZ');
   expect(spanish.population).toBe(877);
 
   const thai=await page.evaluate(()=>window.PWPParser.parseVillageTargets([
     'หมู่บ้านกลาง (10|20)','เจ้าของ: ผู้เล่น','พันธมิตร: WarZ','ประชากร: 877','ชนเผ่า: Gaul'
-  ].join('\\n')));
+  ].join('\n')));
   expect(thai.player_name).toBe('ผู้เล่น');
   expect(thai.alliance_name).toBe('WarZ');
   expect(thai.population).toBe(877);
