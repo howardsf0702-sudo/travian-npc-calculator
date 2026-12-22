@@ -2846,6 +2846,30 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
 }
 .v494-owner-card .v494-feature-copy small{color:#e5c98d}
 .v494-owner-card .v494-feature-arrow{border-color:#e5c47c;color:#f2d99e}
+
+/* V661 preview — anchor shortcut must visually match the neighbouring Toolkit buttons.
+   The legacy global link treatment leaked a forest-green surface into the Owner card. */
+html body:not(.light-mode) .v494-feature-grid > a.v494-owner-card,
+html body:not(.light-mode) .v494-feature-grid > a.v494-owner-card:link,
+html body:not(.light-mode) .v494-feature-grid > a.v494-owner-card:visited {
+  color:var(--tt-raw-color-eee9dc)!important;
+  background:linear-gradient(180deg,#3a4842 0%,#26342e 100%)!important;
+  background-color:#26342e!important;
+  border:1px solid rgba(158,170,165,.58)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.24)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.35)!important;
+  text-decoration:none!important;
+}
+html body:not(.light-mode) .v494-feature-grid > a.v494-owner-card:hover {
+  filter:brightness(1.12)!important;
+  border-color:var(--tt-theme-accent)!important;
+}
+html body:not(.light-mode) .v494-feature-grid > a.v494-owner-card:focus-visible {
+  outline:2px solid var(--tt-theme-accent-bright)!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 0 2px var(--tt-theme-punch-glow)!important;
+}
+
 @media(max-width:380px){
   .v494-feature-grid{gap:8px!important}
   .v494-feature-card{min-height:82px!important;padding:10px 8px!important;gap:7px!important;border-radius:15px!important}
