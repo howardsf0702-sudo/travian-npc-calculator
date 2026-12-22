@@ -25,6 +25,14 @@
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : fallback;
   };
+  const formatEnglishDateTime = value => {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return '—';
+    return new Intl.DateTimeFormat('en-US', {
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: 'numeric', minute: '2-digit'
+    }).format(date);
+  };
   const pageBase = () => location.href.split('#')[0];
   const makePlannerUrl = token => pageBase() + '#planner/' + token;
   const makeParticipantUrl = token => pageBase() + '#participant/' + token;
@@ -164,7 +172,7 @@
     return `
       <article class="planner-card">
         <div class="item-head">
-          <div><div class="item-title">${esc(item.display_name)}</div><div class="item-meta">Created ${esc(new Date(item.created_at).toLocaleString())} · ${number(item.operation_count)} operations</div></div>
+          <div><div class="item-title">${esc(item.display_name)}</div><div class="item-meta">Created ${esc(formatEnglishDateTime(item.created_at))} · ${number(item.operation_count)} operations</div></div>
           <span class="pill ${item.revoked_at ? 'warn' : 'good'}">${item.revoked_at ? 'Revoked' : 'Active'}</span>
         </div>
         ${url ? `<div class="link-box"><code>${esc(url)}</code><button class="secondary" data-copy="${esc(url)}">Copy Private URL</button></div>` : ''}
@@ -329,11 +337,11 @@
     const sources = getParticipantSources(p);
     const hasReport = !!p.army_updated_at;
     return '<article class="planner-card">'+
-      '<div class="item-head"><div><div class="item-title">'+esc(p.display_name)+'</div><div class="item-meta">Invited '+esc(new Date(p.created_at).toLocaleString('en-US'))+' · '+sources.length+' eligible source villages</div></div><span class="pill '+(p.revoked_at?'warn':'good')+'">'+(p.revoked_at?'Revoked':'Active')+'</span></div>'+
+      '<div class="item-head"><div><div class="item-title">'+esc(p.display_name)+'</div><div class="item-meta">Invited '+esc(formatEnglishDateTime(p.created_at))+' · '+sources.length+' eligible source villages</div></div><span class="pill '+(p.revoked_at?'warn':'good')+'">'+(p.revoked_at?'Revoked':'Active')+'</span></div>'+
       (url?'<div class="link-box"><code>'+esc(url)+'</code><button class="secondary" data-copy="'+esc(url)+'">Copy Private URL</button></div><div class="form-actions"><button class="danger" data-revoke-participant="'+esc(p.id)+'">Revoke Participant URL</button></div>':'')+
       '<details class="report-details"><summary>Player and Army Report · '+(hasReport?'Submitted':'Not Submitted')+'</summary>'+
       '<div class="report-grid"><div><b>Player / Village Data</b><pre>'+esc(JSON.stringify(p.profile_payload||{},null,2))+'</pre></div><div><b>GT Army / TS Data</b><pre>'+esc(JSON.stringify(p.army_payload||{},null,2))+'</pre></div></div>'+
-      '<small class="item-meta">'+(p.army_updated_at?'Last report: '+esc(new Date(p.army_updated_at).toLocaleString('en-US')):'No player / army report received yet.')+'</small></details>'+
+      '<small class="item-meta">'+(p.army_updated_at?'Last report: '+esc(formatEnglishDateTime(p.army_updated_at)):'No player / army report received yet.')+'</small></details>'+
       '</article>';
   }
 
@@ -357,7 +365,7 @@
     const priority = item.priority||'normal';
     return '<article class="planner-card announcement-card priority-'+esc(priority)+'">'+
       '<div class="item-head"><div><span class="pill '+(priority==='urgent'?'danger-pill':priority==='important'?'warn':'')+'">'+esc(priority.toUpperCase())+'</span> '+(item.is_pinned?'<span class="pill good">PINNED</span>':'')+
-      '<div class="item-title">'+esc(item.title)+'</div><div class="item-meta">Posted '+esc(new Date(item.created_at).toLocaleString('en-US'))+'</div></div>'+
+      '<div class="item-title">'+esc(item.title)+'</div><div class="item-meta">Posted '+esc(formatEnglishDateTime(item.created_at))+'</div></div>'+
       '<div class="row"><button class="secondary" type="button" data-edit-announcement="'+esc(item.id)+'">Edit</button><button class="danger" type="button" data-delete-announcement="'+esc(item.id)+'">Delete</button></div></div>'+
       '<p class="announcement-body">'+esc(item.body)+'</p></article>';
   }
@@ -399,7 +407,7 @@
           '<div class="field"><label>Player / Village Data (JSON)</label><textarea name="profile_json" rows="5" spellcheck="false">'+esc(JSON.stringify(participant.profile_payload||{},null,2))+'</textarea><small class="item-meta">For multiple villages, use a villages array with name, coord (x|y), tribe, arena_level, and artifact_boots.</small></div>'+
           '<div class="field"><label>GT Army / TS Data (JSON)</label><textarea name="army_json" rows="5" spellcheck="false">'+esc(JSON.stringify(participant.army_payload||{},null,2))+'</textarea><small class="item-meta">For multiple villages, use a villages array with coord and troops, for example {"villages":[{"coord":"0|0","troops":{"club1":500,"catapults":100}}]}.</small></div>'+
           '<div class="form-actions"><button type="submit">Save Player and Army Data</button></div>'+
-          '<small class="item-meta">'+(participant.army_updated_at?'Last submitted: '+esc(new Date(participant.army_updated_at).toLocaleString('en-US')):'No report submitted yet.')+'</small>'+
+          '<small class="item-meta">'+(participant.army_updated_at?'Last submitted: '+esc(formatEnglishDateTime(participant.army_updated_at)):'No report submitted yet.')+'</small>'+
         '</form>'+
       '</section>'+
       '<section class="panel announcements-panel">'+
