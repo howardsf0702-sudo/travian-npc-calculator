@@ -255,24 +255,57 @@ test('Toolkit homepage exposes only a private Owner Portal shortcut, not an ally
   await expect(page.locator('.tool-tabs .v494-owner-card')).toHaveCount(0);
 });
 
-test('PWP operation setup is simplified and defaults to UTC',async({page})=>{
+test('PWP operation setup is simplified, defaults to UTC and starts at world speed x2',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await expect(page.getByRole('heading',{name:'Planner Alpha'})).toBeVisible();
   await expect(page.locator('#createOperationForm input')).toHaveCount(2);
+  await expect(page.locator('#createOperationForm input[name="world_speed"]')).toHaveValue('2');
   await expect(page.locator('#createOperationForm input[name="server_timezone"]')).toHaveCount(0);
   await expect(page.locator('#createOperationForm input[name="target_arrival_at"]')).toHaveCount(0);
   await expect(page.locator('#createOperationForm input[name="server_label"]')).toHaveCount(0);
   await expect(page.locator('#createOperationForm select[name="map_size"]')).toHaveCount(0);
   await page.locator('#createOperationForm input[name="operation_name"]').fill('Northern Gate');
-  await page.locator('#createOperationForm input[name="world_speed"]').fill('3');
   await page.locator('#createOperationForm button[type="submit"]').click();
   await expect(page.getByText('Northern Gate',{exact:true})).toBeVisible();
   const created=await page.evaluate(()=>window.__pwpState.calls.find(c=>c.name==='pwp_planner_create_operation').args);
   expect(created.p_server_label).toBe('');
   expect(created.p_map_size).toBe(401);
   expect(created.p_server_timezone).toBe('UTC');
+  expect(created.p_world_speed).toBe(2);
   expect(created.p_target_arrival_at).toBeNull();
+});
+
+test('Planner primary, secondary and REAL/FAKE buttons have a tactile pressed state',async({page})=>{
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+  const buttons=[
+    ['primary',page.locator('#addTargetForm button[type="submit"]')],
+    ['secondary',page.locator('[data-action="parse-target-paste"]')],
+    ['REAL/FAKE',page.locator('[data-target-type="target-1"]')]
+  ];
+  for(const [label,button] of buttons){
+    await expect(button).toBeVisible();
+    await button.scrollIntoViewIfNeeded();
+    const box=await button.boundingBox();
+    expect(box,label).not.toBeNull();
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down();
+    await expect.poll(()=>button.evaluate(el=>el.matches(':active'))).toBeTruthy();
+    await expect.poll(()=>button.evaluate(el=>getComputedStyle(el).transform))
+      .not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+    await expect.poll(()=>button.evaluate(el=>getComputedStyle(el).boxShadow))
+      .toContain('inset');
+    const pressed=await button.evaluate(el=>{
+      const style=getComputedStyle(el);
+      return {active:el.matches(':active'),transform:style.transform,boxShadow:style.boxShadow};
+    });
+    expect(pressed.active,label+' button should be held').toBeTruthy();
+    expect(pressed.transform,label+' button should visibly move').not.toBe('none');
+    expect(pressed.boxShadow,label+' button should show an inset pressed shadow').toContain('inset');
+    await page.mouse.up();
+  }
 });
 
 test('PWP shared target list controls REAL / FAKE status and supports single-target deletion',async({page})=>{
