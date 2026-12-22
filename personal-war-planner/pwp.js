@@ -699,213 +699,301 @@
 
   app.addEventListener('submit', async event => {
     event.preventDefault();
-    const form = event.target;
-    const fd = new FormData(form);
+    const form=event.target;
+    const fd=new FormData(form);
     try {
-      if (form.id === 'ownerLoginForm') {
-        const {error} = await client.auth.signInWithPassword({
-          email:String(fd.get('email') || '').trim(),
-          password:String(fd.get('password') || '')
+      if (form.id==='ownerLoginForm') {
+        const {error}=await client.auth.signInWithPassword({
+          email:String(fd.get('email')||'').trim(),
+          password:String(fd.get('password')||'')
         });
         if (error) throw error;
         await loadOwner();
-      } else if (form.id === 'createPlannerForm') {
+      } else if (form.id==='createPlannerForm') {
         await rpc('pwp_owner_create_planner',{p_display_name:String(fd.get('display_name')||'').trim()});
-        const planners = await rpc('pwp_owner_list_planners');
-        renderOwnerDashboard(planners || []);
-        showStatus('Planner 工作區已建立，私人網址已保存於加密雲端。','good');
-      } else if (form.id === 'createOperationForm') {
-        const arrival = fd.get('target_arrival_at');
-        const timezone = String(fd.get('server_timezone') || 'UTC');
-        const arrivalIso = arrival ? window.PWPMovement.serverLocalDateTimeToIso(String(arrival),timezone) : null;
-        if (arrival && !arrivalIso) throw new Error('無法解析伺服器抵達時間，請確認時區。');
+        const planners=await rpc('pwp_owner_list_planners');
+        renderOwnerDashboard(planners||[]);
+        showStatus('Planner workspace created. Its private URL is encrypted in the cloud.','good');
+      } else if (form.id==='createOperationForm') {
+        const arrival=String(fd.get('target_arrival_at')||'');
+        const timezone=String(fd.get('server_timezone')||'UTC');
+        const arrivalIso=arrival?window.PWPMovement.serverLocalDateTimeToIso(arrival,timezone):null;
+        if (arrival&&!arrivalIso) throw new Error('The target arrival time could not be parsed. Check the selected time zone.');
         await rpc('pwp_planner_create_operation',{
           p_token:currentPlannerToken,
           p_operation_name:String(fd.get('operation_name')||'').trim(),
-          p_server_label:String(fd.get('server_label')||'').trim(),
+          p_server_label:'',
           p_world_speed:number(fd.get('world_speed'),1),
-          p_map_size:number(fd.get('map_size'),401),
+          p_map_size:401,
           p_server_timezone:timezone,
           p_target_arrival_at:arrivalIso
         });
         await loadPlanner();
-      } else if (form.id === 'addTargetForm') {
-        const target = Object.fromEntries(fd.entries());
-        target.x = number(target.x); target.y = number(target.y);
-        target.population = target.population === '' ? null : number(target.population);
+        showStatus('Operation created. Add the shared target list and invite participants.','good');
+      } else if (form.id==='addTargetForm') {
+        const target=Object.fromEntries(fd.entries());
+        target.x=number(target.x); target.y=number(target.y);
+        target.population=target.population===''?null:number(target.population);
+        target.label=String(target.label||target.village_name||('Target ('+target.x+'|'+target.y+')')).trim();
         await rpc('pwp_planner_add_operation_target',{
           p_token:currentPlannerToken,p_operation_id:currentOperationId,
           p_target:{...target,source_type:'manual'}
         });
         await openOperation(currentOperationId);
-        showStatus('目標已加入此作戰。','good');
-      } else if (form.id === 'addParticipantForm') {
+        showStatus('Shared target added. Set its attack type in the Target List.','good');
+      } else if (form.id==='addParticipantForm') {
         await rpc('pwp_planner_create_participant',{
           p_token:currentPlannerToken,p_operation_id:currentOperationId,
           p_display_name:String(fd.get('display_name')||'').trim()
         });
         await openOperation(currentOperationId);
-        showStatus('Participant 專屬網址已建立並加密保存。','good');
-      } else if (form.id === 'addTaskForm') {
-        const snapshot = safeJsonObject(fd.get('troop_snapshot'),'兵力 JSON');
-        const plan = safeJsonObject(fd.get('plan_payload'),'計畫備註 JSON');
-        const schedule = buildTaskSchedule(fd,snapshot,plan);
-        draftTasks.push({
-          operation_target_id:String(fd.get('operation_target_id')||''),
-          participant_id:String(fd.get('participant_id')||''),
-          task_order:draftTasks.length,
-          wave_type:String(fd.get('wave_type')||'real'),
-          source_village_name:String(fd.get('source_village_name')||''),
-          source_x:fd.get('source_x')===''?null:number(fd.get('source_x')),
-          source_y:fd.get('source_y')===''?null:number(fd.get('source_y')),
-          arena_level:number(fd.get('arena_level'),0),
-          artifact_boots:String(fd.get('artifact_boots')||'none'),
-          troop_snapshot:snapshot,
-          dispatch_at:schedule.dispatchAt,
-          arrival_at:schedule.arrivalAt,
-          plan_payload:{...plan,...schedule.movement}
-        });
-        renderOperation();
-        showStatus('任務列已加入草稿；按「儲存並發布任務清單」後才會同步給 Participant。','good');
-      } else if (form.id === 'participantReportForm') {
-        const profile = safeJsonObject(fd.get('profile_json'),'玩家／村莊資料');
-        const army = safeJsonObject(fd.get('army_json'),'GT 兵力／TS 資料');
-        profile.tribe = String(fd.get('tribe')||'germanic');
-        profile.village_count = number(fd.get('village_count'),1);
+        showStatus('Participant private URL created and encrypted.','good');
+      } else if (form.id==='participantReportForm') {
+        const profile=safeJsonObject(fd.get('profile_json'),'Player / Village Data');
+        const army=safeJsonObject(fd.get('army_json'),'GT Army / TS Data');
+        profile.tribe=String(fd.get('tribe')||'germanic');
+        profile.village_count=number(fd.get('village_count'),1);
         await rpc('pwp_participant_submit_report',{
           p_token:participantToken,p_profile:profile,p_army:army
         });
         await loadParticipant();
-      } else if (form.matches('[data-task-report-form]')) {
-        const taskId = form.getAttribute('data-task-report-form');
-        await rpc('pwp_participant_submit_task_report',{
-          p_token:participantToken,p_task_id:taskId,
-          p_report:{notes:String(fd.get('notes')||''),updated_at:new Date().toISOString()}
+        showStatus('Your player and army data has been saved.','good');
+      } else if (form.id==='planArrivalForm') {
+        const timezone=currentOperation.operation.server_timezone||'UTC';
+        const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(String(fd.get('target_arrival_at')||''),timezone);
+        if (!arrivalIso) throw new Error('Enter a valid target arrival time in '+timezone+'.');
+        await rpc('pwp_planner_set_operation_arrival',{
+          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_arrival_at:arrivalIso
         });
-        await loadParticipant();
+        currentOperation.operation.target_arrival_at=arrivalIso;
+        showStatus('Shared target arrival time saved.','good');
+      } else if (form.id==='announcementForm') {
+        const announcementId=String(fd.get('announcement_id')||'').trim()||null;
+        await rpc('pwp_planner_upsert_announcement',{
+          p_token:currentPlannerToken,
+          p_operation_id:currentOperationId,
+          p_announcement_id:announcementId,
+          p_title:String(fd.get('title')||'').trim(),
+          p_body:String(fd.get('body')||'').trim(),
+          p_priority:String(fd.get('priority')||'normal'),
+          p_is_pinned:fd.get('is_pinned')==='on'
+        });
+        await openOperation(currentOperationId);
+        showStatus(announcementId?'Announcement updated.':'Announcement published to all active participants.','good');
       }
-    } catch (error) {
-      showStatus(error.message || '操作失敗。','bad');
+    } catch(error) {
+      showStatus(error.message||'The operation could not be completed.','bad');
     }
   });
 
   app.addEventListener('click', async event => {
-    const copyButton = event.target.closest('[data-copy]');
+    const copyButton=event.target.closest('[data-copy]');
     if (copyButton) { await copy(copyButton.getAttribute('data-copy')); return; }
-    const revokePlanner = event.target.closest('[data-revoke-planner]');
+
+    const revokePlanner=event.target.closest('[data-revoke-planner]');
     if (revokePlanner) {
-      if (!confirm('確定撤銷這位 Planner 的私人網址？所有後續存取會被拒絕。')) return;
+      if (!confirm('Revoke this Planner private URL? All access through this URL will be blocked.')) return;
       try { await rpc('pwp_owner_revoke_planner',{p_planner_id:revokePlanner.getAttribute('data-revoke-planner')}); await loadOwner(); }
       catch(error) { showStatus(error.message,'bad'); }
       return;
     }
-    const revokeParticipant = event.target.closest('[data-revoke-participant]');
+
+    const revokeParticipant=event.target.closest('[data-revoke-participant]');
     if (revokeParticipant) {
-      if (!confirm('確定撤銷這位 Participant 的專屬網址？')) return;
+      if (!confirm('Revoke this Participant private URL?')) return;
       try { await rpc('pwp_planner_revoke_participant',{p_token:currentPlannerToken,p_participant_id:revokeParticipant.getAttribute('data-revoke-participant')}); await openOperation(currentOperationId); }
       catch(error) { showStatus(error.message,'bad'); }
       return;
     }
-    const open = event.target.closest('[data-open-operation]');
+
+    const open=event.target.closest('[data-open-operation]');
     if (open) { await openOperation(open.getAttribute('data-open-operation')); return; }
-    const removeTask = event.target.closest('[data-remove-task]');
-    if (removeTask) {
-      draftTasks.splice(number(removeTask.getAttribute('data-remove-task')),1);
-      draftTasks.forEach((task,index)=>task.task_order=index);
-      renderOperation();
-      showStatus('已從草稿移除這筆任務；按儲存後才會變更雲端資料。');
-      return;
-    }
-    const deleteOperation = event.target.closest('[data-delete-operation]');
+
+    const deleteOperation=event.target.closest('[data-delete-operation]');
     if (deleteOperation) {
-      if (!confirm('確定刪除這場作戰？目標、參與者、任務和私人網址都會被永久移除。')) return;
+      if (!confirm('Delete this operation permanently? Its targets, participants, announcements, assignments, and private URLs will also be deleted.')) return;
       try { await rpc('pwp_planner_delete_operation',{p_token:currentPlannerToken,p_operation_id:deleteOperation.getAttribute('data-delete-operation')}); await loadPlanner(); }
       catch(error) { showStatus(error.message,'bad'); }
       return;
     }
-    const action = event.target.closest('[data-action]')?.getAttribute('data-action');
+
+    const deleteTarget=event.target.closest('[data-delete-target]');
+    if (deleteTarget) {
+      const id=deleteTarget.getAttribute('data-delete-target');
+      if (!confirm('Delete this shared target? All generated assignments for this target will also be removed.')) return;
+      try {
+        await rpc('pwp_planner_delete_operation_target',{p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_id:id});
+        draftTasks=(draftTasks||[]).filter(task=>task.operation_target_id!==id);
+        await openOperation(currentOperationId);
+        showStatus('Target and its generated assignments deleted.','good');
+      } catch(error) { showStatus(error.message,'bad'); }
+      return;
+    }
+
+    const targetType=event.target.closest('[data-target-type]');
+    if (targetType) {
+      const id=targetType.getAttribute('data-target-type');
+      const isTrue=targetType.getAttribute('data-is-true')!=='false';
+      try {
+        await rpc('pwp_planner_set_target_attack_type',{
+          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_id:id,p_is_true:!isTrue
+        });
+        await openOperation(currentOperationId);
+        showStatus('Target marked as '+(!isTrue?'REAL WAVE':'FAKE ATTACK')+'. The setting applies to all participants.','good');
+      } catch(error) { showStatus(error.message,'bad'); }
+      return;
+    }
+
+    const editAnnouncement=event.target.closest('[data-edit-announcement]');
+    if (editAnnouncement) {
+      const item=(currentOperation.announcements||[]).find(row=>row.id===editAnnouncement.getAttribute('data-edit-announcement'));
+      if (!item) return;
+      const form=$('#announcementForm');
+      form.elements.announcement_id.value=item.id;
+      form.elements.title.value=item.title;
+      form.elements.body.value=item.body;
+      form.elements.priority.value=item.priority||'normal';
+      form.elements.is_pinned.checked=!!item.is_pinned;
+      $('#announcementSubmit').textContent='Save Announcement';
+      form.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+
+    const deleteAnnouncement=event.target.closest('[data-delete-announcement]');
+    if (deleteAnnouncement) {
+      if (!confirm('Delete this announcement? It will disappear from all active participant pages.')) return;
+      try {
+        await rpc('pwp_planner_delete_announcement',{
+          p_token:currentPlannerToken,p_operation_id:currentOperationId,
+          p_announcement_id:deleteAnnouncement.getAttribute('data-delete-announcement')
+        });
+        await openOperation(currentOperationId);
+        showStatus('Announcement deleted.','good');
+      } catch(error) { showStatus(error.message,'bad'); }
+      return;
+    }
+
+    const sendTask=event.target.closest('[data-send-task]');
+    if (sendTask) {
+      const data=window.__pwpParticipantTasks||[];
+      const task=data[number(sendTask.getAttribute('data-send-task'))];
+      if (!task) { showStatus('This assignment is unavailable.','bad'); return; }
+      const target=window.PWPMovement.coordinate(task.target?.x+'|'+task.target?.y);
+      if (!target) { showStatus('The target coordinates are invalid.','bad'); return; }
+      let base='';
+      try { base=localStorage.getItem('travianServerBase')||''; } catch {}
+      if (!base) base='https://ts21.x2.asia.travian.com';
+      try {
+        const game=new URL(base);
+        if (game.protocol!=='https:'||!(game.hostname==='travian.com'||game.hostname.endsWith('.travian.com'))) throw new Error('Invalid server URL');
+        const params=new URLSearchParams({gid:'16',tt:'2',x:String(target.x),y:String(target.y),c:'3',eventType:'3'});
+        const popup=window.open(game.origin+'/build.php?'+params.toString(),'_blank');
+        if (!popup) showStatus('Your browser blocked the Travian send form. Allow pop-ups and try again.','bad');
+      } catch {
+        showStatus('Set a valid Travian server in your Toolkit settings and try again.','bad');
+      }
+      return;
+    }
+
+    const action=event.target.closest('[data-action]')?.getAttribute('data-action');
     if (!action) return;
     try {
-      if (action === 'owner-refresh') await loadOwner();
-      if (action === 'planner-refresh') await loadPlanner();
-      if (action === 'sign-out') { await client.auth.signOut(); renderOwnerLogin('已登出。'); }
-      if (action === 'planner-dashboard') await loadPlanner();
-      if (action === 'preview-task-time') {
-        const form = $('#addTaskForm');
-        if (!form || !form.reportValidity()) return;
-        const fd = new FormData(form);
-        const snapshot = safeJsonObject(fd.get('troop_snapshot'),'兵力 JSON');
-        const plan = safeJsonObject(fd.get('plan_payload'),'計畫備註 JSON');
-        const schedule = buildTaskSchedule(fd,snapshot,plan);
-        $('#taskDispatchPreview').value = schedule.dispatchLabel;
-        $('#taskTravelSummary').textContent =
-          '最慢兵種：' + schedule.movement.slowestUnitLabel
-          + '（' + schedule.movement.unitSpeed + ' 格／小時）'
-          + ' · 距離：' + schedule.movement.distance + ' 格'
-          + ' · 行軍時間：' + schedule.movement.travelLabel
-          + ' · 抵達：' + schedule.arrivalLabel;
-        $('#taskTravelSummary').className = 'status good';
-        showStatus('行軍試算完成，時間以 ' + currentOperation.operation.server_timezone + ' 伺服器時區顯示。','good');
+      if (action==='owner-refresh') await loadOwner();
+      if (action==='planner-refresh') await loadPlanner();
+      if (action==='sign-out') { await client.auth.signOut(); renderOwnerLogin('You have been signed out.'); }
+      if (action==='planner-dashboard') await loadPlanner();
+
+      if (action==='parse-target-paste') {
+        const parsed=parseVillageTargets($('#targetPaste')?.value||'');
+        if (!parsed) throw new Error('No primary village could be detected. Paste the full Travian village information page.');
+        pendingParsedTarget=parsed;
+        $('#parsedTargetPreview').innerHTML=
+          '<article class="planner-card parsed-target-preview"><div class="item-head"><div><div class="item-title">Parsed Target Preview</div><div class="item-meta">Primary village detected · '+esc(parsed.source_payload.parser_version)+'</div></div><span class="pill good">READY</span></div>'+
+          '<h3>'+esc(parsed.label)+'</h3><p class="mono">('+parsed.x+'|'+parsed.y+')</p>'+
+          '<div class="grid"><div><small>Player</small><p>'+esc(parsed.player_name||'—')+'</p></div><div><small>Alliance</small><p>'+esc(parsed.alliance_name||'—')+'</p></div><div><small>Population</small><p>'+(parsed.population??'—')+'</p></div><div><small>Tribe</small><p>'+esc(parsed.tribe||'—')+'</p></div></div>'+
+          '<div class="form-actions"><button type="button" data-action="confirm-parsed-target">Confirm and Add Target</button><button class="secondary" type="button" data-action="cancel-parsed-target">Cancel</button></div></article>';
+        showStatus('Primary village detected. Review the extracted information before adding it.','good');
       }
-      if (action === 'parse-target-paste') {
-        const parsed = parseVillageTargets($('#targetPaste')?.value || '');
-        if (!parsed.length) throw new Error('找不到有效座標；請確認貼上的內容包含 (x|y)。');
-        for (const target of parsed) {
-          await rpc('pwp_planner_add_operation_target',{
-            p_token:currentPlannerToken,p_operation_id:currentOperationId,
-            p_target:target
-          });
-        }
-        await openOperation(currentOperationId);
-        showStatus('已解析並加入 ' + parsed.length + ' 個目標。請核對名稱與座標。','good');
-      }
-      if (action === 'add-saved-target') {
-        const id = $('#savedTargetSelect')?.value;
-        const saved = (currentOperation.saved_targets || []).find(item=>item.id===id);
-        if (!saved) throw new Error('請先選擇已儲存的目標。');
+
+      if (action==='confirm-parsed-target') {
+        if (!pendingParsedTarget) throw new Error('There is no parsed target to add.');
         await rpc('pwp_planner_add_operation_target',{
-          p_token:currentPlannerToken,
-          p_operation_id:currentOperationId,
+          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target:pendingParsedTarget
+        });
+        pendingParsedTarget=null;
+        await openOperation(currentOperationId);
+        showStatus('Parsed target added to the shared target list.','good');
+      }
+
+      if (action==='cancel-parsed-target') {
+        pendingParsedTarget=null;
+        $('#parsedTargetPreview').innerHTML='';
+      }
+
+      if (action==='add-saved-target') {
+        const id=$('#savedTargetSelect')?.value;
+        const saved=(currentOperation.saved_targets||[]).find(item=>item.id===id);
+        if (!saved) throw new Error('Select a Saved Target first.');
+        await rpc('pwp_planner_add_operation_target',{
+          p_token:currentPlannerToken,p_operation_id:currentOperationId,
           p_target:{
-            saved_target_id:saved.id,
-            label:saved.label,
-            player_name:saved.player_name,
-            village_name:saved.village_name,
-            x:saved.x,
-            y:saved.y,
-            population:saved.population,
-            source_type:'saved_target'
+            saved_target_id:saved.id,label:saved.label,player_name:saved.player_name,
+            village_name:saved.village_name,x:saved.x,y:saved.y,
+            population:saved.population,source_type:'saved_target'
           }
         });
         await openOperation(currentOperationId);
-        showStatus('已從 Saved Targets 複用目標。','good');
+        showStatus('Saved Target added to the shared target list.','good');
       }
-      if (action === 'save-target') {
-        const form = $('#addTargetForm');
+
+      if (action==='save-target') {
+        const form=$('#addTargetForm');
         if (!form.reportValidity()) return;
-        const fd = new FormData(form);
-        const target = Object.fromEntries(fd.entries());
-        target.x = number(target.x); target.y = number(target.y);
-        target.population = target.population === '' ? null : number(target.population);
-        const saved = await rpc('pwp_planner_create_saved_target',{p_token:currentPlannerToken,p_target:target});
-        target.saved_target_id = saved.id;
-        target.source_type='saved_target';
-        await rpc('pwp_planner_add_operation_target',{
-          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target:target
-        });
+        const fd=new FormData(form);
+        const target=Object.fromEntries(fd.entries());
+        target.x=number(target.x); target.y=number(target.y);
+        target.population=target.population===''?null:number(target.population);
+        target.label=String(target.label||target.village_name||('Target ('+target.x+'|'+target.y+')')).trim();
+        const saved=await rpc('pwp_planner_create_saved_target',{p_token:currentPlannerToken,p_target:target});
+        target.saved_target_id=saved.id; target.source_type='saved_target';
+        await rpc('pwp_planner_add_operation_target',{p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target:target});
         await openOperation(currentOperationId);
-        showStatus('目標已加入作戰並保存至此 Planner 的 Saved Targets。','good');
+        showStatus('Target added to this operation and saved to your Planner workspace.','good');
       }
-      if (action === 'save-tasks') {
-        const payload = draftTasks.map((task,index)=>({...task,task_order:index}));
-        const result = await rpc('pwp_planner_replace_tasks',{
-          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_tasks:payload
+
+      if (action==='generate-plans') {
+        const result=generateParticipantTasks();
+        await rpc('pwp_planner_set_operation_arrival',{
+          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_arrival_at:result.arrivalIso
+        });
+        currentOperation.operation.target_arrival_at=result.arrivalIso;
+        draftTasks=result.tasks;
+        $('#planWarnings').className='status '+(result.warnings.length?'warn':'good');
+        $('#planWarnings').textContent='Generated '+result.tasks.length+' participant assignments across '+(currentOperation.targets||[]).length+' shared targets.'+
+          (result.warnings.length?' Participants skipped: '+result.warnings.join(' · '):' All active participants had eligible source data.');
+        $('#generatedPlanPreview').innerHTML=draftTasks.map(task=>plannerPlanCard(task,currentOperation.targets||[],currentOperation.participants||[])).join('');
+        $('[data-action="publish-plans"]').disabled=false;
+        showStatus('Personal schedules generated. Review the assignments, then publish them to participants.','good');
+      }
+
+      if (action==='publish-plans') {
+        if (!draftTasks.length) throw new Error('Generate participant plans before publishing.');
+        const result=await rpc('pwp_planner_replace_tasks',{
+          p_token:currentPlannerToken,p_operation_id:currentOperationId,
+          p_tasks:draftTasks.map((task,index)=>({...task,task_order:index}))
         });
         await openOperation(currentOperationId);
-        showStatus('已儲存 ' + (result?.count ?? payload.length) + ' 筆任務，Participant 重新載入後即可看到指派內容。','good');
+        showStatus('Published '+(result?.count??draftTasks.length)+' assignments. Participants can refresh their private pages.','good');
+      }
+
+      if (action==='reset-announcement') {
+        const form=$('#announcementForm');
+        form.reset();
+        form.elements.announcement_id.value='';
+        $('#announcementSubmit').textContent='Publish Announcement';
       }
     } catch(error) {
-      showStatus(error.message || '操作失敗。','bad');
+      showStatus(error.message||'The requested action failed.','bad');
     }
   });
 
