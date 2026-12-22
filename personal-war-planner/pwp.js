@@ -293,8 +293,8 @@
         '<td>'+esc(t.player_name||'—')+(t.alliance_name?'<small>Alliance: '+esc(t.alliance_name)+'</small>':'')+'</td>'+
         '<td>'+(t.tribe?esc(t.tribe):'—')+'</td>'+
         '<td>'+(t.population??'—')+'</td>'+
-        '<td><button type="button" class="secondary target-type-button '+(t.is_true===false?'is-fake':'is-real')+'" data-target-type="'+esc(t.id)+'" data-is-true="'+(t.is_true===false?'false':'true')+'">'+(t.is_true===false?'FAKE ATTACK':'REAL WAVE')+'</button></td>'+
-        '<td><button type="button" class="danger" data-delete-target="'+esc(t.id)+'">Delete</button></td>'+
+        '<td><button type="button" class="ops-plan-type-badge target-type-button '+(t.is_true===false?'is-fake':'is-real')+'" data-target-type="'+esc(t.id)+'" data-is-true="'+(t.is_true===false?'false':'true')+'" aria-pressed="'+(t.is_true===false?'false':'true')+'" title="Click to switch REAL WAVE / FAKE ATTACK"><b>'+(t.is_true===false?'⚠ FAKE ATTACK':'⚔ REAL WAVE')+'</b></button></td>'+
+        '<td class="target-actions-cell"><button type="button" class="ops-plan-send-btn target-send-btn" data-send-target="'+esc(t.id)+'" '+(!window.PWPMovement.coordinate(t.x+'|'+t.y)?'disabled':'')+'>🚀 OPEN TRAVIAN SEND FORM</button><button type="button" class="danger" data-delete-target="'+esc(t.id)+'">Delete</button></td>'+
       '</tr>').join('') : '<tr><td colspan="7">No targets added yet.</td></tr>';
     shell('PLANNER · OPERATION', op.operation_name, 'Shared target list · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+'. Every active participant receives the same targets and attack types.', 
       '<div class="form-actions"><button class="secondary" data-action="planner-dashboard">← Back to Operations</button></div>'+
@@ -307,7 +307,7 @@
         '<div class="panel-head"><div><h2>Shared Target List</h2><p class="panel-sub">Add each target once. Set REAL or FAKE directly in this list; the selection applies to every participant.</p></div></div>'+
         '<form id="addTargetForm" class="grid manual-target-form">'+
           '<div class="field"><label>Village Name</label><input name="village_name" maxlength="120" placeholder="Village name" required></div>'+
-          '<div class="field"><label>Travian Coordinates (x|y or x/y)</label><input name="coordinates" dir="ltr" inputmode="text" placeholder="53/5 or 53|5"><small>Paste coordinates using either separator.</small></div>'+
+          '<div class="field"><label>Travian Coordinates (x|y or x/y)</label><input name="coordinates" dir="ltr" inputmode="text" placeholder="53/5 or 53|5"></div>'+
           '<div class="grid coordinate-fields"><div class="field"><label>X Coordinate</label><input name="x" type="number" min="-400" max="400"></div><div class="field"><label>Y Coordinate</label><input name="y" type="number" min="-400" max="400"></div></div>'+
           '<div class="form-actions"><button type="submit">Add Shared Target</button><button class="secondary" type="button" data-action="save-target">Add and Save Target</button></div>'+
         '</form>'+
@@ -789,27 +789,31 @@
     });
   }
 
-  function openParticipantSendPage(index) {
-    const task=(window.__pwpParticipantTasks||[])[Number(index)];
-    if (!task) { showStatus('This assignment is unavailable.','bad'); return; }
-    const target=window.PWPMovement.coordinate(task.target?.x+'|'+task.target?.y);
-    if (!target) { showStatus('The target coordinates are invalid. Contact your Planner.','bad'); return; }
+  function openTravianSendForm(targetValue) {
+    const target=window.PWPMovement.coordinate(
+      targetValue&&typeof targetValue==='object'
+        ? String(targetValue.x)+'|'+String(targetValue.y)
+        : String(targetValue||'')
+    );
+    if (!target) { showStatus('The target coordinates are invalid.','bad'); return; }
     let base='';
     try { base=localStorage.getItem('travianServerBase')||''; } catch {}
     if (!base) base='https://ts21.x2.asia.travian.com';
     try {
-      const urlBase=new URL(base);
-      if (urlBase.protocol!=='https:'||!(urlBase.hostname==='travian.com'||urlBase.hostname.endsWith('.travian.com'))) throw new Error('Invalid game server URL');
-      const params=new URLSearchParams();
-      params.set('gid','16'); params.set('tt','2');
-      params.set('x',String(target.x)); params.set('y',String(target.y));
-      params.set('c','3'); params.set('eventType','3');
-      localStorage.setItem('travianServerBase',urlBase.origin);
-      const popup=window.open(urlBase.origin+'/build.php?'+params.toString(),'_blank');
+      const game=new URL(base);
+      if (game.protocol!=='https:'||!(game.hostname==='travian.com'||game.hostname.endsWith('.travian.com'))) throw new Error('Invalid server URL');
+      const params=new URLSearchParams({gid:'16',tt:'2',x:String(target.x),y:String(target.y),c:'3',eventType:'3'});
+      const popup=window.open(game.origin+'/build.php?'+params.toString(),'_blank');
       if (!popup) showStatus('Your browser blocked the Travian send form. Allow pop-ups and try again.','bad');
     } catch {
-      showStatus('Set a valid Travian server in your Toolkit settings, then try again.','bad');
+      showStatus('Set a valid Travian server in your Toolkit settings and try again.','bad');
     }
+  }
+
+  function openParticipantSendPage(index) {
+    const task=(window.__pwpParticipantTasks||[])[Number(index)];
+    if (!task) { showStatus('This assignment is unavailable.','bad'); return; }
+    openTravianSendForm(task.target);
   }
 
   function normalizeDigits(value) {
@@ -1185,7 +1189,8 @@
         if(target)target.is_true=nextIsTrue;
         (currentOperation.tasks||[]).forEach(task=>{if(task.operation_target_id===id)task.wave_type=nextIsTrue?'real':'fake';});
         targetType.dataset.isTrue=String(nextIsTrue);
-        targetType.textContent=nextIsTrue?'REAL WAVE':'FAKE ATTACK';
+        targetType.innerHTML='<b>'+(nextIsTrue?'⚔ REAL WAVE':'⚠ FAKE ATTACK')+'</b>';
+        targetType.setAttribute('aria-pressed',String(nextIsTrue));
         targetType.classList.toggle('is-real',nextIsTrue);
         targetType.classList.toggle('is-fake',!nextIsTrue);
         targetType.disabled=false;
@@ -1240,25 +1245,20 @@
       return;
     }
 
+    const targetSend=event.target.closest('[data-send-target]');
+    if(targetSend){
+      const target=(currentOperation?.targets||[]).find(item=>String(item.id)===String(targetSend.getAttribute('data-send-target')));
+      if(!target){showStatus('This shared target is unavailable.','bad');return;}
+      openTravianSendForm(target);
+      return;
+    }
+
     const sendTask=event.target.closest('[data-send-task]');
-    if (sendTask) {
+    if(sendTask){
       const data=window.__pwpParticipantTasks||[];
       const task=data[number(sendTask.getAttribute('data-send-task'))];
-      if (!task) { showStatus('This assignment is unavailable.','bad'); return; }
-      const target=window.PWPMovement.coordinate(task.target?.x+'|'+task.target?.y);
-      if (!target) { showStatus('The target coordinates are invalid.','bad'); return; }
-      let base='';
-      try { base=localStorage.getItem('travianServerBase')||''; } catch {}
-      if (!base) base='https://ts21.x2.asia.travian.com';
-      try {
-        const game=new URL(base);
-        if (game.protocol!=='https:'||!(game.hostname==='travian.com'||game.hostname.endsWith('.travian.com'))) throw new Error('Invalid server URL');
-        const params=new URLSearchParams({gid:'16',tt:'2',x:String(target.x),y:String(target.y),c:'3',eventType:'3'});
-        const popup=window.open(game.origin+'/build.php?'+params.toString(),'_blank');
-        if (!popup) showStatus('Your browser blocked the Travian send form. Allow pop-ups and try again.','bad');
-      } catch {
-        showStatus('Set a valid Travian server in your Toolkit settings and try again.','bad');
-      }
+      if(!task){showStatus('This assignment is unavailable.','bad');return;}
+      openTravianSendForm(task.target);
       return;
     }
 
