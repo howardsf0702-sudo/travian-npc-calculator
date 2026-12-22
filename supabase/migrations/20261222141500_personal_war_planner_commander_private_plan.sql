@@ -6,6 +6,7 @@
 create or replace function pwp_private.planner_save_commander_plan(
   p_token text,
   p_operation_id uuid,
+  p_target_arrival_at timestamptz,
   p_commander_plan jsonb
 )
 returns jsonb
@@ -147,8 +148,13 @@ begin
     end if;
   end loop;
 
+  if p_target_arrival_at is null then
+    raise exception 'A shared target arrival timestamp is required';
+  end if;
+
   update pwp.operations
-  set settings_payload=jsonb_set(
+  set target_arrival_at=p_target_arrival_at,
+      settings_payload=jsonb_set(
         coalesce(settings_payload,'{}'::jsonb),
         '{commander_plan}',
         p_commander_plan||jsonb_build_object('generated_at',v_saved_at),
@@ -171,16 +177,17 @@ $function$;
 create or replace function public.pwp_planner_save_commander_plan(
   p_token text,
   p_operation_id uuid,
+  p_target_arrival_at timestamptz,
   p_commander_plan jsonb
 )
 returns jsonb
 language sql
 set search_path to ''
 as $function$
-  select pwp_private.planner_save_commander_plan(p_token,p_operation_id,p_commander_plan);
+  select pwp_private.planner_save_commander_plan(p_token,p_operation_id,p_target_arrival_at,p_commander_plan);
 $function$;
 
-revoke all on function pwp_private.planner_save_commander_plan(text,uuid,jsonb) from public,anon,authenticated;
-grant execute on function pwp_private.planner_save_commander_plan(text,uuid,jsonb) to anon,authenticated;
-revoke all on function public.pwp_planner_save_commander_plan(text,uuid,jsonb) from public,anon,authenticated;
-grant execute on function public.pwp_planner_save_commander_plan(text,uuid,jsonb) to anon,authenticated;
+revoke all on function pwp_private.planner_save_commander_plan(text,uuid,timestamptz,jsonb) from public,anon,authenticated;
+grant execute on function pwp_private.planner_save_commander_plan(text,uuid,timestamptz,jsonb) to anon,authenticated;
+revoke all on function public.pwp_planner_save_commander_plan(text,uuid,timestamptz,jsonb) from public,anon,authenticated;
+grant execute on function public.pwp_planner_save_commander_plan(text,uuid,timestamptz,jsonb) to anon,authenticated;
