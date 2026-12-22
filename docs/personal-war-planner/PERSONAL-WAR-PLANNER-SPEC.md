@@ -69,7 +69,7 @@ Saved Targets belong to exactly one Planner and are never globally shared. An op
 - All PWP tables have RLS enabled. Browser roles receive no direct table privileges; access is mediated by narrow RPCs.
 - High-privilege implementation functions live in a non-exposed schema, pin `search_path = ''`, and validate either the authenticated Owner identity or the appropriate Planner/Participant token on every call.
 - Public RPC wrappers are invoker functions with explicit grants. They do not become an alternate route around the token and ownership checks.
-- A Planner token is scoped to one Planner. A Participant token is scoped to one operation-participant row. Revocation immediately blocks subsequent access.
+- A Planner token is scoped to one Planner. A Participant token is scoped to one operation-participant row. Revoking a Planner also revokes every Participant URL within that Planner workspace; revocation immediately blocks subsequent access.
 - Enforce Planner-to-operation and Participant-to-task relationships in the database with foreign keys/unique constraints as well as in application code.
 
 ## 7. Product and implementation boundary
