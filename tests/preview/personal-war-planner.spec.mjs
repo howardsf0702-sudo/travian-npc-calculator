@@ -206,7 +206,7 @@ test('Owner can view a Planner\'s operations, Participant reports, assignments a
   await page.locator('[data-owner-open-operation="owner-op-1"]').click();
 
   await expect(page.getByRole('heading',{name:'Participant Reports'})).toBeVisible();
-  await expect(page.getByText('Horrific',{exact:true})).toBeVisible();
+  await expect(page.locator('.owner-participant-report-card').getByText('Horrific',{exact:true})).toBeVisible();
   await expect(page.getByText('Club Swingers: 1,000')).toBeVisible();
   await expect(page.getByText('Catapults: 50')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Participant Assignments'})).toBeVisible();
