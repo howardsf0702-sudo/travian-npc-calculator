@@ -78,8 +78,8 @@ declare
   v_tasks jsonb;
   v_announcements jsonb;
 begin
-  select o.*,p.display_name
-  into v_operation,v_planner_name
+  select o.*
+  into v_operation
   from pwp.operations o
   join pwp.planners p on p.id=o.planner_id
   where o.id=p_operation_id
@@ -88,6 +88,11 @@ begin
   if v_operation.id is null then
     raise exception 'Operation not found in this Owner workspace';
   end if;
+
+  select p.display_name into v_planner_name
+  from pwp.planners p
+  where p.id=v_operation.planner_id
+    and p.owner_user_id=v_owner_id;
 
   select coalesce(jsonb_agg(
     to_jsonb(t)-'source_payload'
