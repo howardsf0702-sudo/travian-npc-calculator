@@ -6,15 +6,15 @@ Product boundary: standalone application and PWP-only data model. The production
 
 ## 1. Product purpose
 
-Personal War Planner is a standalone tool for coordinating Travian operations between an Owner, a Planner, and invited Participants. Owner controls Planner workspaces; each Planner manages its own operations; all active Participants in one operation receive the same shared target list and Planner announcements, while each Participant sees only their own generated source-village schedules.
+Personal War Planner is a standalone tool for coordinating Travian operations between an Owner, a Planner, and invited Participants. Owner controls Planner workspaces; each Planner manages its own operations, can create a private Commander personal plan from selected shared targets and their own source-village army data, and publishes separate schedules to invited Participants. All active Participants receive the same shared target list and Planner announcements, while each Participant sees only their own generated source-village schedules.
 
 ## 2. Roles and access model
 
 - **Owner** — signs in with the existing Howard Supabase account; creates, lists, and revokes Planner workspaces.
-- **Planner** — uses a private URL to manage operations, shared targets, Participant invitations, generated schedules, and operation-wide announcements inside their own workspace.
+- **Planner** — uses a private URL to manage operations, shared targets, Participant invitations, a private Commander personal plan, generated Participant schedules, and operation-wide announcements inside their own workspace.
 - **Participant** — uses a separate operation-scoped private URL; submits player/village and army data, reads operation announcements, and sees only their own schedule cards.
 
-There is no Commander role and no regular account registration for Planner or Participant. Every private URL is an independent revocable capability. Revoking one Participant does not affect other Participants. Revoking a Planner invalidates its own URL and cascades to all Participant URLs below that Planner.
+There is no separate Commander role or regular account registration for Planner or Participant. The Planner can create a personal plan inside their own workspace without inviting themselves as a Participant. Every private URL is an independent revocable capability. Revoking one Participant does not affect other Participants. Revoking a Planner invalidates its own URL and cascades to all Participant URLs below that Planner.
 
 ## 3. Core workflows
 
@@ -29,7 +29,7 @@ There is no Commander role and no regular account registration for Planner or Pa
 3. Add each Travian target once, either by pasting the full village information page, entering the target manually, or selecting a Planner-scoped Saved Target.
 4. Manual target entry asks for **Village Name** and coordinates. Planners may paste a Travian coordinate pair using either separator, such as `53|5` or `53/5`, or enter **X Coordinate** and **Y Coordinate** separately. Player, alliance, tribe, and population metadata are optional imported fields and are not required for manual entry.
 5. Set each target's attack type in the shared target list using the same REAL WAVE / FAKE ATTACK badge design as the Participant task cards. This setting applies to every Participant. Switching the type updates the shared target row without reloading the entire operation page.
-6. Open the normal Travian send form for any shared target directly from the Target List. The button uses the same validated game-server URL and target-coordinate handling as the Participant task-page send action.
+6. Optionally select one or more targets in the Target List for the Planner’s own personal plan. Target List rows do not contain a direct send button; the Planner confirms selected targets in the Commander plan section.
 7. Invite Participants and send each Participant their own private URL.
 8. Collect Participant source-village coordinates, Tournament Square level, Hero Boots, tribe, and unit counts using an Alliance Operations-style form. Multiple source-village cards are supported. Troop types are selected by tribe, with Rams and Catapults entered separately.
 9. Set one shared target arrival time with a calendar date picker and selectable hour, minute, and second fields (24-hour clock), interpreted in the operation's internal UTC time zone. The selected time is previewed immediately; it is saved together with the plans when the Planner publishes.
@@ -50,8 +50,11 @@ There is no Commander role and no regular account registration for Planner or Pa
 
 - A target belongs to the operation, not to one Participant. There is one shared target list.
 - Each target has a single operation-wide REAL / FAKE setting. The Planner Target List uses the same REAL WAVE / FAKE ATTACK badge appearance as Participant task cards, with click-to-toggle behavior.
-- Each target row includes **OPEN TRAVIAN SEND FORM**, opening the normal in-game Rally Point send page prefilled with that target's coordinates using the same validated server-base helper as the Participant page.
+- The Target List does not provide a direct send button. It provides target-selection checkboxes, attack-type badges, and delete actions. The Planner confirms selected targets in the private Commander plan section before a personal send action is created.
 - Each active Participant's personal plan is generated from their reported source villages crossed with the shared target list.
+- The Planner has a separate **Commander Source Villages** area to enter their own coordinates, Tournament Square level, Hero Boots, tribe, attack troops, Rams, and Catapults.
+- The Planner selects shared targets and presses **CONFIRM SELECTED TARGETS & BUILD MY PLAN**. This generates private Commander task cards using the same movement calculator and Alliance Operations card design as Participant tasks.
+- Commander plan data is stored separately in the operation's private `settings_payload.commander_plan`; it is not inserted into `pwp.tasks` and is not included in Participant RPC responses. It is never published to Participants.
 - Target import accepts the complete Travian village information page, not only manually cleaned coordinate lines.
 - Manual target coordinates accept pipe- or slash-separated pairs such as `53|5` and `53/5`, as well as separate X/Y values.
 - Participants add each source village through the visual **Add Source Village** control. Each village coordinate accepts either pipe (`|`) or slash (`/`) separators.
@@ -110,9 +113,10 @@ Dedicated `pwp` schema:
 - `operation_targets` (including shared REAL / FAKE setting and imported alliance/tribe metadata)
 - `operation_participants`
 - `tasks` (generated Participant × source-village × shared-target schedule rows)
+- `operations.settings_payload.commander_plan` (Planner-only source-village data, selected target IDs, and personal task rows; read only through the Planner-token operation RPC)
 - `announcements`
 
-Participant source-village data is stored in the existing JSON profile/army payloads with normalized `villages[]` arrays; no direct browser table access is introduced. The versioned SQL migrations define the authoritative column set, RPC signatures, grants, and relationships. All child rows retain verifiable Planner or Operation scope.
+Participant source-village data is stored in the existing JSON profile/army payloads with normalized `villages[]` arrays. Commander source-village data and personal task rows are stored separately in the operation's Planner-only `settings_payload.commander_plan`. Participant task RPCs return an explicit operation-field allow-list and never return `settings_payload`; no direct browser table access is introduced. The versioned SQL migrations define the authoritative column set, RPC signatures, grants, and relationships. All child rows retain verifiable Planner or Operation scope.
 
 ## 10. Acceptance tests
 
@@ -124,8 +128,9 @@ Participant source-village data is stored in the existing JSON profile/army payl
 6. Saved Targets are Planner-scoped and retain imported alliance/tribe metadata.
 7. Full Travian page import supports multiple languages and Arabic/RTL/Unicode digits, and selects only the primary viewed village.
 8. Manual target entry accepts village name plus either a pasted Travian coordinate pair using `|` or `/`, or separate X/Y values; both Add Shared Target and Add and Save Target use the same parser.
-9. REAL / FAKE is stored on the shared target and is consistent for every Participant; the Planner Target List uses the same badge design as Participant task cards, changing a target type does not reload the whole Planner page, and every target includes a direct Travian send-form button.
-10. Plan generation covers every eligible active Participant source village against every shared target; movement uses wraparound map geometry and unit/world/boots/Arena settings.
+9. REAL / FAKE is stored on the shared target and is consistent for every Participant; the Planner Target List uses the same badge design as Participant task cards, changes without reloading the whole Planner page, and offers selection checkboxes without direct send buttons.
+10. Participant plan generation covers every eligible active Participant source village against every shared target; movement uses wraparound map geometry and unit/world/boots/Arena settings.
+11. The Planner can enter private Commander source villages, select shared targets, and confirm a private personal plan. Commander task cards use the Alliance Operations layout and the same movement calculator. Commander assignments are stored separately from Participant tasks and are not exposed by Participant RPCs.
 11. Participant source-village forms support multiple manually added source villages, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
 12. The first participant report submission locks all report fields. Later changes require an explicit request and Planner approval. Approval is consumed by exactly one successful resubmission, after which the report locks again.
 13. Participant task cards reuse the Alliance Operations participant layout and responsive grid, including REAL WAVE / FAKE ATTACK emphasis, target-coordinate badge, source village, slowest-unit time, send/arrival timestamps, live countdown, and matching dispatch button.
@@ -139,7 +144,7 @@ Participant source-village data is stored in the existing JSON profile/army payl
 
 ## 11. Explicit non-goals for V1.1
 
-- No Commander role.
+- No separate Commander role or self-invitation. The Planner can create a private personal plan inside their own workspace.
 - No general account registration/password management for Planner or Participant.
 - No automatic GetterTools login/scraping or live TS polling.
 - No shared/global Saved Targets.
