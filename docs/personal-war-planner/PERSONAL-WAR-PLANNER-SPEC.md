@@ -28,13 +28,14 @@ There is no Commander role and no regular account registration for Planner or Pa
 2. Create an operation using only **Operation Name** and **World Speed**. Server time zone is set internally to UTC; map size is an internal setting (current default: 401×401). No server label, map-size, timezone, or arrival-time fields appear in the creation form.
 3. Add each Travian target once, either by pasting the full village information page, entering the target manually, or selecting a Planner-scoped Saved Target.
 4. Manual target entry asks for **Village Name** and coordinates. Planners may paste a Travian coordinate pair using either separator, such as `53|5` or `53/5`, or enter **X Coordinate** and **Y Coordinate** separately. Player, alliance, tribe, and population metadata are optional imported fields and are not required for manual entry.
-5. Set each target's attack type in the shared target list: REAL WAVE or FAKE ATTACK. This setting applies to every Participant. Switching the type updates the shared target row without reloading the entire operation page; the selected type is applied to every Participant at the next publication.
-6. Invite Participants and send each Participant their own private URL.
-7. Collect Participant source-village coordinates, Tournament Square level, Hero Boots, tribe, and unit counts using an Alliance Operations-style form. Multiple source-village cards are supported. Troop types are selected by tribe, with Rams and Catapults entered separately.
-8. Set one shared target arrival time with a calendar date picker and selectable hour, minute, and second fields (24-hour clock), interpreted in the operation's internal UTC time zone. The selected time is previewed immediately; it is saved together with the plans when the Planner publishes.
-9. Press **Calculate & Publish Plans for All Participants** once. The system calculates each active Participant's schedule across all shared targets and eligible reported source villages, saves the shared arrival time, and publishes the resulting personal plans directly. There is no intermediate generated-plan preview or separate publish step.
-10. Publish, edit, pin, and delete operation-wide announcements. Announcements are read-only for Participants.
-11. Delete an individual target when needed; its generated schedule rows are removed with it. Revoke one Participant without affecting anyone else.
+5. Set each target's attack type in the shared target list using the same REAL WAVE / FAKE ATTACK badge design as the Participant task cards. This setting applies to every Participant. Switching the type updates the shared target row without reloading the entire operation page.
+6. Open the normal Travian send form for any shared target directly from the Target List. The button uses the same validated game-server URL and target-coordinate handling as the Participant task-page send action.
+7. Invite Participants and send each Participant their own private URL.
+8. Collect Participant source-village coordinates, Tournament Square level, Hero Boots, tribe, and unit counts using an Alliance Operations-style form. Multiple source-village cards are supported. Troop types are selected by tribe, with Rams and Catapults entered separately.
+9. Set one shared target arrival time with a calendar date picker and selectable hour, minute, and second fields (24-hour clock), interpreted in the operation's internal UTC time zone. The selected time is previewed immediately; it is saved together with the plans when the Planner publishes.
+10. Press **Calculate & Publish Plans for All Participants** once. The system calculates each active Participant's schedule across all shared targets and eligible reported source villages, saves the shared arrival time, and publishes the resulting personal plans directly. There is no intermediate generated-plan preview or separate publish step.
+11. Publish, edit, pin, and delete operation-wide announcements. Announcements are read-only for Participants.
+12. Delete an individual target when needed; its generated schedule rows are removed with it. Revoke one Participant without affecting anyone else.
 
 ### Participant
 1. Open their private URL without a regular account login.
@@ -48,7 +49,8 @@ There is no Commander role and no regular account registration for Planner or Pa
 ## 4. Shared targets and multilingual import
 
 - A target belongs to the operation, not to one Participant. There is one shared target list.
-- Each target has a single operation-wide REAL / FAKE setting.
+- Each target has a single operation-wide REAL / FAKE setting. The Planner Target List uses the same REAL WAVE / FAKE ATTACK badge appearance as Participant task cards, with click-to-toggle behavior.
+- Each target row includes **OPEN TRAVIAN SEND FORM**, opening the normal in-game Rally Point send page prefilled with that target's coordinates using the same validated server-base helper as the Participant page.
 - Each active Participant's personal plan is generated from their reported source villages crossed with the shared target list.
 - Target import accepts the complete Travian village information page, not only manually cleaned coordinate lines.
 - Manual target coordinates accept pipe- or slash-separated pairs such as `53|5` and `53/5`, as well as separate X/Y values.
@@ -122,7 +124,7 @@ Participant source-village data is stored in the existing JSON profile/army payl
 6. Saved Targets are Planner-scoped and retain imported alliance/tribe metadata.
 7. Full Travian page import supports multiple languages and Arabic/RTL/Unicode digits, and selects only the primary viewed village.
 8. Manual target entry accepts village name plus either a pasted Travian coordinate pair using `|` or `/`, or separate X/Y values; both Add Shared Target and Add and Save Target use the same parser.
-9. REAL / FAKE is stored on the shared target and is consistent for every Participant; changing a target type does not reload the whole Planner page.
+9. REAL / FAKE is stored on the shared target and is consistent for every Participant; the Planner Target List uses the same badge design as Participant task cards, changing a target type does not reload the whole Planner page, and every target includes a direct Travian send-form button.
 10. Plan generation covers every eligible active Participant source village against every shared target; movement uses wraparound map geometry and unit/world/boots/Arena settings.
 11. Participant source-village forms support multiple manually added source villages, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
 12. The first participant report submission locks all report fields. Later changes require an explicit request and Planner approval. Approval is consumed by exactly one successful resubmission, after which the report locks again.
