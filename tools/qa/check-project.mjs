@@ -228,7 +228,11 @@ function checkVersion() {
     operationsClient.includes('if(restoreOperationId!==operationId)return') &&
     operationsClient.includes('function refreshParticipantAccessCells') &&
     operationsClient.includes('data-private-link-cell') &&
-    operationsClient.includes('refreshParticipantAccessCells(live)');
+    operationsClient.includes('refreshParticipantAccessCells(live)') &&
+    operationsClient.includes("rpc('register_travian_operation_private_link'") &&
+    operationsClient.includes('Promise.all(legacy.map') &&
+    operationsClient.includes('cloudPrivateLinkIds') &&
+    operationsClient.includes('data-sync-private-link');
   if (privateLinkCloudRecovery) pass('Participant private links restore from cloud and refresh the commander table without cross-operation races');
   else fail('Participant private-link cloud restore must refresh access controls and ignore stale operation responses');
   const reportEditApprovalSql = read('supabase/migrations/202612200005_travian_operation_report_edit_approval.sql');
