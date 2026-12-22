@@ -35,7 +35,7 @@
   };
   const normalizeDateTimeInput = value => {
     const raw = String(value || '').trim();
-    const match = raw.match(/^(\\d{4}-\\d{2}-\\d{2})[ T](\\d{2}:\\d{2})(?::\\d{2})?$/);
+    const match = raw.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::\d{2})?$/);
     return match ? match[1] + 'T' + match[2] : '';
   };
   const pageBase = () => location.href.split('#')[0];
@@ -277,14 +277,9 @@
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Shared Target List</h2><p class="panel-sub">Add each target once. Set REAL or FAKE directly in this list; the selection applies to every participant.</p></div></div>'+
-        '<form id="addTargetForm" class="grid">'+
-          '<div class="field"><label>Target / Village Label</label><input name="label" placeholder="Village name / target"></div>'+
-          '<div class="field"><label>Player Name</label><input name="player_name" placeholder="Player"></div>'+
-          '<div class="field"><label>Village Name</label><input name="village_name" placeholder="Village"></div>'+
-          '<div class="field"><label>Alliance</label><input name="alliance_name" placeholder="Alliance (optional)"></div>'+
-          '<div class="field"><label>Tribe</label><input name="tribe" placeholder="Tribe (optional)"></div>'+
-          '<div class="grid"><div class="field"><label>X</label><input name="x" type="number" min="-400" max="400" required></div><div class="field"><label>Y</label><input name="y" type="number" min="-400" max="400" required></div></div>'+
-          '<div class="field"><label>Population (optional)</label><input name="population" type="number" min="0" placeholder="Optional"></div>'+
+        '<form id="addTargetForm" class="grid manual-target-form">'+
+          '<div class="field"><label>Village Name</label><input name="village_name" maxlength="120" placeholder="Village name" required></div>'+
+          '<div class="grid coordinate-fields"><div class="field"><label>X Coordinate</label><input name="x" type="number" min="-400" max="400" required></div><div class="field"><label>Y Coordinate</label><input name="y" type="number" min="-400" max="400" required></div></div>'+
           '<div class="form-actions"><button type="submit">Add Shared Target</button><button class="secondary" type="button" data-action="save-target">Add and Save Target</button></div>'+
         '</form>'+
         '<hr>'+
@@ -399,17 +394,10 @@
         '<div class="stat-card"><span>World Speed</span><b>x'+esc(operation.world_speed)+'</b></div>'+
       '</section>'+
       '<section class="panel participant-report-panel">'+
-        '<div class="panel-head"><div><h2>My Player and Army Data</h2><p class="panel-sub">Submit your village coordinates, tribe, Arena level, artifact boots, and current army data. GetterTools data is entered manually.</p></div></div>'+
+        '<div class="panel-head"><div><h2>My Player and Army Data</h2><p class="panel-sub">Enter the source village coordinates, Tournament Square level, Hero Boots, tribe, and troop counts used to calculate your personal plan.</p></div></div>'+
         '<form id="participantReportForm" class="stack">'+
-          '<div class="grid">'+
-            '<div class="field"><label>Tribe</label><select name="tribe">'+
-              '<option value="germanic">Germanic</option><option value="gaul">Gaul</option><option value="roman">Roman</option>'+
-            '</select></div>'+
-            '<div class="field"><label>Number of Source Villages</label><input type="number" name="village_count" min="0" value="'+esc(participant.profile_payload?.village_count??1)+'"></div>'+
-          '</div>'+
-          '<div class="field"><label>Player / Village Data (JSON)</label><textarea name="profile_json" rows="5" spellcheck="false">'+esc(JSON.stringify(participant.profile_payload||{},null,2))+'</textarea><small class="item-meta">For multiple villages, use a villages array with name, coord (x|y), tribe, arena_level, and artifact_boots.</small></div>'+
-          '<div class="field"><label>GT Army / TS Data (JSON)</label><textarea name="army_json" rows="5" spellcheck="false">'+esc(JSON.stringify(participant.army_payload||{},null,2))+'</textarea><small class="item-meta">For multiple villages, use a villages array with coord and troops, for example {"villages":[{"coord":"0|0","troops":{"club1":500,"catapults":100}}]}.</small></div>'+
-          '<div class="form-actions"><button type="submit">Save Player and Army Data</button></div>'+
+          '<div id="participantSourceVillages" class="participant-source-list">'+renderParticipantSourceCards(participant.profile_payload||{},participant.army_payload||{})+'</div>'+
+          '<div class="form-actions"><button type="button" class="secondary" data-action="add-source-village">＋ Add Source Village</button><button type="submit">Save Player and Army Data</button></div>'+
           '<small class="item-meta">'+(participant.army_updated_at?'Last submitted: '+esc(formatEnglishDateTime(participant.army_updated_at)):'No report submitted yet.')+'</small>'+
         '</form>'+
       '</section>'+
@@ -421,12 +409,141 @@
         '<div class="panel-head"><div><h2>My Personal Operation Plan</h2><p class="panel-sub">Only assignments created for this private participant link are visible here.</p></div><span class="pill">'+tasks.length+' ASSIGNMENTS</span></div>'+
         '<div id="participantPlanList" class="ops-plan-list">'+(tasks.length?tasks.map((task,index)=>participantTaskCard(task,index,operation.server_timezone||'UTC')).join(''):'<div class="empty">Your Planner has not published your personal plan yet. Refresh this page after the plan is published.</div>')+'</div>'+
       '</section>');
-    const tribe = participant.profile_payload?.tribe;
-    if (tribe && $('select[name="tribe"]')) $('select[name="tribe"]').value = normalizeTribe(tribe);
     if (tasks.length) {
       countdownInterval=setInterval(updateParticipantCountdowns,1000);
       updateParticipantCountdowns();
     }
+  }
+
+  const PWP_TRIBE_UNITS = {
+    germanic: [
+      {key:'club1',label:'Club Swingers'},
+      {key:'axeman',label:'Axemen'},
+      {key:'knight1',label:'Teutonic Knights'}
+    ],
+    gaul: [
+      {key:'swordsman',label:'Swordsmen'},
+      {key:'theutates',label:'Theutates Thunder'},
+      {key:'haeduan',label:'Haeduans'}
+    ],
+    roman: [
+      {key:'imperian',label:'Imperians'},
+      {key:'imperatoris',label:'Equites Imperatoris'},
+      {key:'caesaris',label:'Equites Caesaris'}
+    ]
+  };
+
+  function participantTroopFields(tribe,values={}) {
+    const units=PWP_TRIBE_UNITS[tribe]||PWP_TRIBE_UNITS.germanic;
+    return units.map(unit=>
+      '<label>'+esc(unit.label)+
+      '<input type="number" min="0" step="1" inputmode="numeric" data-report-troop="'+unit.key+'" value="'+esc(values[unit.key]??0)+'">'+
+      '</label>'
+    ).join('');
+  }
+
+  function participantSourceVillageCard(index,row={}) {
+    const tribe=normalizeTribe(row.tribe||'germanic');
+    const boots=String(row.artifactBoots||row.artifact_boots||'none');
+    const arena=number(row.arenaLevel??row.arena_level,0);
+    const coord=row.coord||((row.x!=null&&row.y!=null)?row.x+'|'+row.y:'');
+    const troops=row.attackTroops||row.troops||{};
+    return '<article class="participant-source-card" data-participant-source-card>'+
+      '<div class="participant-source-head"><b>Source Village '+(index+1)+'</b>'+
+      (index>0?'<button class="danger secondary" type="button" data-remove-source-village>Remove</button>':'')+
+      '</div>'+
+      '<div class="grid participant-source-fields">'+
+        '<div class="field"><label>Attack Village Coordinates (x|y)</label><input data-report-coord value="'+esc(coord)+'" placeholder="-20|35" required></div>'+
+        '<div class="field"><label>Tournament Square Level</label><input data-report-arena type="number" min="0" max="20" step="1" inputmode="numeric" value="'+esc(arena)+'"></div>'+
+        '<div class="field"><label>Hero Boots</label><select data-report-boots>'+
+          '<option value="none" '+(boots==='none'?'selected':'')+'>No Boots</option>'+
+          '<option value="large" '+(boots==='large'?'selected':'')+'>Large Boots ×1.5</option>'+
+          '<option value="small_unique" '+(boots==='small_unique'?'selected':'')+'>Small / Unique Boots ×2</option>'+
+        '</select></div>'+
+        '<div class="field"><label>Tribe</label><select data-report-tribe>'+
+          '<option value="germanic" '+(tribe==='germanic'?'selected':'')+'>Teutons</option>'+
+          '<option value="gaul" '+(tribe==='gaul'?'selected':'')+'>Gauls</option>'+
+          '<option value="roman" '+(tribe==='roman'?'selected':'')+'>Romans</option>'+
+        '</select></div>'+
+      '</div>'+
+      '<div class="participant-source-subtitle">Attack Troop Counts</div>'+
+      '<div class="participant-attack-grid" data-report-attack-grid>'+participantTroopFields(tribe,troops)+'</div>'+
+      '<div class="participant-source-subtitle">Siege Engine Counts</div>'+
+      '<div class="participant-siege-grid">'+
+        '<label>Rams<input type="number" min="0" step="1" inputmode="numeric" data-report-siege="rams" value="'+esc(row.rams??troops.rams??0)+'"></label>'+
+        '<label>Catapults<input type="number" min="0" step="1" inputmode="numeric" data-report-siege="catapults" value="'+esc(row.catapults??troops.catapults??0)+'"></label>'+
+      '</div>'+
+    '</article>';
+  }
+
+  function participantReportRows(profile={},army={}) {
+    const profileRows=Array.isArray(profile.villages)?profile.villages:[];
+    const armyRows=Array.isArray(army.villages)?army.villages:[];
+    let rows=profileRows.length?profileRows:armyRows;
+    if (!rows.length && (profile.coord||profile.coordinates||profile.x!=null||profile.y!=null)) rows=[profile];
+    if (!rows.length) return [{}];
+
+    return rows.map((row,index)=>{
+      const coord=coordinateFrom(row.coord||row.coordinates||row);
+      const matchingArmy=armyRows.find(item=>{
+        const itemCoord=coordinateFrom(item.coord||item.coordinates||item);
+        return coord&&itemCoord&&coord.x===itemCoord.x&&coord.y===itemCoord.y;
+      })||armyRows[index]||{};
+      const rawTroops=matchingArmy.attackTroops||matchingArmy.troops||matchingArmy.units||
+        row.attackTroops||row.troops||army.attackTroops||army.troops||army.units||army;
+      const tribe=normalizeTribe(row.tribe||matchingArmy.tribe||profile.tribe||army.tribe||'germanic');
+      const normalizedCoord=coord?coord.x+'|'+coord.y:'';
+      return {
+        coord:normalizedCoord,x:coord?.x??null,y:coord?.y??null,tribe,
+        arenaLevel:number(row.arenaLevel??row.arena_level??matchingArmy.arenaLevel??matchingArmy.arena_level,0),
+        artifactBoots:row.artifactBoots||row.artifact_boots||matchingArmy.artifactBoots||matchingArmy.artifact_boots||'none',
+        attackTroops:rawTroops,
+        rams:number(matchingArmy.rams??rawTroops.rams,0),
+        catapults:number(matchingArmy.catapults??rawTroops.catapults,0)
+      };
+    });
+  }
+
+  function renderParticipantSourceCards(profile={},army={}) {
+    return participantReportRows(profile,army).map((row,index)=>participantSourceVillageCard(index,row)).join('');
+  }
+
+  function readParticipantReport() {
+    const cards=[...app.querySelectorAll('#participantSourceVillages [data-participant-source-card]')];
+    if (!cards.length) throw new Error('Add at least one source village.');
+    const villages=cards.map((card,index)=>{
+      const coordText=card.querySelector('[data-report-coord]')?.value.trim()||'';
+      const coord=coordinateFrom(coordText);
+      if (!coord) throw new Error('Enter valid source village coordinates for Source Village '+(index+1)+', for example -20|35.');
+      const tribe=normalizeTribe(card.querySelector('[data-report-tribe]')?.value);
+      const artifactBoots=card.querySelector('[data-report-boots]')?.value||'none';
+      const arenaLevel=Math.max(0,Math.min(20,number(card.querySelector('[data-report-arena]')?.value,0)));
+      const attackTroops={};
+      (PWP_TRIBE_UNITS[tribe]||PWP_TRIBE_UNITS.germanic).forEach(unit=>{
+        attackTroops[unit.key]=Math.max(0,Math.floor(number(card.querySelector('[data-report-troop="'+unit.key+'"]')?.value,0)));
+      });
+      const rams=Math.max(0,Math.floor(number(card.querySelector('[data-report-siege="rams"]')?.value,0)));
+      const catapults=Math.max(0,Math.floor(number(card.querySelector('[data-report-siege="catapults"]')?.value,0)));
+      const total=Object.values(attackTroops).reduce((sum,count)=>sum+count,0)+rams+catapults;
+      if (!total) throw new Error('Enter at least one troop count for Source Village '+(index+1)+'.');
+      return {coord:coord.x+'|'+coord.y,x:coord.x,y:coord.y,tribe,arenaLevel,artifactBoots,hasArtifactBoots:artifactBoots!=='none',attackTroops,rams,catapults};
+    });
+    const seen=new Set();
+    for(const village of villages){
+      if(seen.has(village.coord)) throw new Error('Source village '+village.coord+' is listed more than once.');
+      seen.add(village.coord);
+    }
+    return villages;
+  }
+
+  function updateParticipantTribeFields(select) {
+    const card=select.closest('[data-participant-source-card]');
+    if(!card)return;
+    const oldValues={};
+    card.querySelectorAll('[data-report-troop]').forEach(input=>oldValues[input.dataset.reportTroop]=number(input.value,0));
+    const tribe=normalizeTribe(select.value);
+    const host=card.querySelector('[data-report-attack-grid]');
+    if(host)host.innerHTML=participantTroopFields(tribe,oldValues);
   }
 
   function participantAnnouncementCard(item) {
@@ -618,13 +735,17 @@
         const c=coordinateFrom(v.coord||v.coordinates||v);
         return c&&c.x===coord.x&&c.y===coord.y;
       })||armyRows[index]||{};
-      const troopSource=armyRow.troops||armyRow.units||armyRow.army||(
-        armyRows.length===0&&(profileRows.length===0||profileRows.length===1)?army.troops||army.units||army.attackTroops||army:{});
+      const troopSource=armyRow.attackTroops||armyRow.troops||armyRow.units||armyRow.army||(
+        armyRows.length===0&&(profileRows.length===0||profileRows.length===1)?army.attackTroops||army.troops||army.units||army:{});
       const troops={};
       Object.keys(knownUnits).forEach(key=>{
-        const count=Number(troopSource?.[key]??0);
+        const count=Number(troopSource?.[key]??armyRow[key]??(armyRows.length===0?army[key]:0)??0);
         if (Number.isFinite(count)&&count>0) troops[key]=Math.floor(count);
       });
+      const rams=Number(armyRow.rams??troopSource?.rams??(armyRows.length===0?army.rams:0)??0);
+      const catapults=Number(armyRow.catapults??troopSource?.catapults??(armyRows.length===0?army.catapults:0)??0);
+      if(rams>0)troops.rams=Math.floor(rams);
+      if(catapults>0)troops.catapults=Math.floor(catapults);
       if (!Object.keys(troops).length) return;
       const tribe=normalizeTribe(row.tribe||profile.tribe||armyRow.tribe||'germanic');
       const bootsRaw=String(row.artifact_boots||row.artifactBoots||armyRow.artifact_boots||'none').toLowerCase();
@@ -748,10 +869,8 @@
         await loadPlanner();
         showStatus('Operation created. Add the shared target list and invite participants.','good');
       } else if (form.id==='addTargetForm') {
-        const target=Object.fromEntries(fd.entries());
-        target.x=number(target.x); target.y=number(target.y);
-        target.population=target.population===''?null:number(target.population);
-        target.label=String(target.label||target.village_name||('Target ('+target.x+'|'+target.y+')')).trim();
+        const villageName=String(fd.get('village_name')||'').trim();
+        const target={label:villageName,village_name:villageName,player_name:'',alliance_name:'',tribe:'',population:null,x:number(fd.get('x')),y:number(fd.get('y')),source_type:'manual'};
         await rpc('pwp_planner_add_operation_target',{
           p_token:currentPlannerToken,p_operation_id:currentOperationId,
           p_target:{...target,source_type:'manual'}
@@ -766,10 +885,16 @@
         await openOperation(currentOperationId);
         showStatus('Participant private URL created and encrypted.','good');
       } else if (form.id==='participantReportForm') {
-        const profile=safeJsonObject(fd.get('profile_json'),'Player / Village Data');
-        const army=safeJsonObject(fd.get('army_json'),'GT Army / TS Data');
-        profile.tribe=String(fd.get('tribe')||'germanic');
-        profile.village_count=number(fd.get('village_count'),1);
+        const villages=readParticipantReport();
+        const profile={villages:villages.map(v=>({
+          coord:v.coord,x:v.x,y:v.y,tribe:v.tribe,
+          arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,
+          hasArtifactBoots:v.hasArtifactBoots
+        }))};
+        const army={villages:villages.map(v=>({
+          coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,
+          rams:v.rams,catapults:v.catapults
+        })),submittedAt:new Date().toISOString()};
         await rpc('pwp_participant_submit_report',{
           p_token:participantToken,p_profile:profile,p_army:army
         });
@@ -851,13 +976,31 @@
     if (targetType) {
       const id=targetType.getAttribute('data-target-type');
       const isTrue=targetType.getAttribute('data-is-true')!=='false';
+      const nextIsTrue=!isTrue;
+      targetType.disabled=true;
       try {
         await rpc('pwp_planner_set_target_attack_type',{
-          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_id:id,p_is_true:!isTrue
+          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_id:id,p_is_true:nextIsTrue
         });
-        await openOperation(currentOperationId);
-        showStatus('Target marked as '+(!isTrue?'REAL WAVE':'FAKE ATTACK')+'. The setting applies to all participants.','good');
-      } catch(error) { showStatus(error.message,'bad'); }
+        const target=(currentOperation.targets||[]).find(item=>item.id===id);
+        if(target)target.is_true=nextIsTrue;
+        (currentOperation.tasks||[]).forEach(task=>{if(task.operation_target_id===id)task.wave_type=nextIsTrue?'real':'fake';});
+        (draftTasks||[]).forEach(task=>{if(task.operation_target_id===id)task.wave_type=nextIsTrue?'real':'fake';});
+        targetType.dataset.isTrue=String(nextIsTrue);
+        targetType.textContent=nextIsTrue?'REAL WAVE':'FAKE ATTACK';
+        targetType.classList.toggle('is-real',nextIsTrue);
+        targetType.classList.toggle('is-fake',!nextIsTrue);
+        targetType.disabled=false;
+        const preview=$('#generatedPlanPreview');
+        if(preview){
+          const tasksToShow=draftTasks.length?draftTasks:(currentOperation.tasks||[]);
+          preview.innerHTML=tasksToShow.length?tasksToShow.map(task=>plannerPlanCard(task,currentOperation.targets||[],currentOperation.participants||[])).join(''):'<div class="empty">No generated plan rows yet.</div>';
+        }
+        showStatus('Target marked as '+(nextIsTrue?'REAL WAVE':'FAKE ATTACK')+'. The setting applies to all participants.','good');
+      } catch(error) {
+        targetType.disabled=false;
+        showStatus(error.message,'bad');
+      }
       return;
     }
 
@@ -890,6 +1033,20 @@
       return;
     }
 
+    const removeSource=event.target.closest('[data-remove-source-village]');
+    if(removeSource){
+      const cards=[...app.querySelectorAll('#participantSourceVillages [data-participant-source-card]')];
+      if(cards.length<=1){showStatus('At least one source village is required.','bad');return;}
+      removeSource.closest('[data-participant-source-card]')?.remove();
+      app.querySelectorAll('#participantSourceVillages [data-participant-source-card]').forEach((card,index)=>{
+        const heading=card.querySelector('.participant-source-head b');
+        if(heading)heading.textContent='Source Village '+(index+1);
+        const button=card.querySelector('[data-remove-source-village]');
+        if(button)button.hidden=index===0;
+      });
+      return;
+    }
+
     const sendTask=event.target.closest('[data-send-task]');
     if (sendTask) {
       const data=window.__pwpParticipantTasks||[];
@@ -919,6 +1076,12 @@
       if (action==='planner-refresh') await loadPlanner();
       if (action==='sign-out') { await client.auth.signOut(); renderOwnerLogin('You have been signed out.'); }
       if (action==='planner-dashboard') await loadPlanner();
+
+      if (action==='add-source-village') {
+        const host=$('#participantSourceVillages');
+        const count=host?.querySelectorAll('[data-participant-source-card]').length||0;
+        host?.insertAdjacentHTML('beforeend',participantSourceVillageCard(count,{}));
+      }
 
       if (action==='parse-target-paste') {
         const parsed=parseVillageTargets($('#targetPaste')?.value||'');
@@ -967,10 +1130,8 @@
         const form=$('#addTargetForm');
         if (!form.reportValidity()) return;
         const fd=new FormData(form);
-        const target=Object.fromEntries(fd.entries());
-        target.x=number(target.x); target.y=number(target.y);
-        target.population=target.population===''?null:number(target.population);
-        target.label=String(target.label||target.village_name||('Target ('+target.x+'|'+target.y+')')).trim();
+        const villageName=String(fd.get('village_name')||'').trim();
+        const target={label:villageName,village_name:villageName,player_name:'',alliance_name:'',tribe:'',population:null,x:number(fd.get('x')),y:number(fd.get('y')),source_type:'manual'};
         const saved=await rpc('pwp_planner_create_saved_target',{p_token:currentPlannerToken,p_target:target});
         target.saved_target_id=saved.id; target.source_type='saved_target';
         await rpc('pwp_planner_add_operation_target',{p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target:target});
@@ -1012,6 +1173,11 @@
     } catch(error) {
       showStatus(error.message||'The requested action failed.','bad');
     }
+  });
+
+  app.addEventListener('change',event=>{
+    const tribeSelect=event.target.closest('[data-report-tribe]');
+    if(tribeSelect)updateParticipantTribeFields(tribeSelect);
   });
 
   client?.auth?.onAuthStateChange((event) => {
