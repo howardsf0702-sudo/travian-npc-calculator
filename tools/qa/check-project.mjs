@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 661) fail(`Expected version.json version 661, found ${version.version}`);
+  if (version.version !== 662) fail(`Expected version.json version 662, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '661.0.0') fail(`Expected package.json version 661.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V661');
+  if (packageMeta && packageMeta.version !== '662.0.0') fail(`Expected package.json version 662.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V662');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="661"') || !html.includes('V661')) fail('index.html version markers are not consistently set to V661');
+  if (!html.includes('content="662"') || !html.includes('V662')) fail('index.html version markers are not consistently set to V662');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1004,7 +1004,7 @@ function checkScriptOrderAndRegressionInvariants() {
   const invariants = [
     [engine.includes('40*Math.max(0,clubswingers)') && engine.includes('150*Math.max(0,teutonicKnights)'), 'Oasis mixed-unit weight coefficients (40 / 150)'],
     [engine.includes('options.requireZeroTKDeaths===true') && engine.includes('e.knightDeaths===0') && engine.includes('requireZeroDeaths:true') && !engine.includes('TK_LOW_REWARD_CAP') && !engine.includes('maxTK'), 'Low-hero-reward TK zero-death safety retained without a troop-count cap'],
-    [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 3 * 60 * 60 * 1000') && dispatch.includes('最近 3 小時內已開啟過派兵頁') && dispatch.includes('3 小時紀錄'), 'Oasis duplicate-dispatch reminder window (3 hours)'],
+    [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 3.5 * 60 * 60 * 1000') && dispatch.includes('最近 3 小時 30 分鐘內已開啟過派兵頁') && dispatch.includes('3 小時 30 分鐘紀錄'), 'Oasis duplicate-dispatch reminder window (3.5 hours)'],
     [dispatch.includes('attempt.reason==="insufficient"') && dispatch.includes('selectedPlan=candidate') && dispatch.includes('window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability'), 'Oasis dispatch auto-selects a complete available fallback plan'],
     [dispatch.includes('button.disabled=false') && dispatch.includes('⚠️ 點擊查看不足原因') && dispatch.includes('alert(reservation.message)'), 'Oasis no-troop actions remain clickable and alert with the exact shortage details'],
     [inventory.includes('reason: "insufficient"') && oasisUi.includes('dispatchPlanOrder') && oasisUi.includes('openTravianSendPage(p,dispatchPlanOrder)'), 'Oasis UI passes ranked complete candidates to the dispatch guard'],
@@ -1217,14 +1217,14 @@ function checkOasisTroopInventory() {
   try {
     vm.runInNewContext(dispatch, dispatchContext, { filename: 'js/11c-oasis-dispatch.js' });
     dispatchContext.saveOasisDispatch({ x: -65, y: 88 });
-    dispatchNow += 3 * 60 * 60 * 1000 - 1;
+    dispatchNow += 3.5 * 60 * 60 * 1000 - 1;
     const stillRecent = dispatchContext.findRecentOasisDispatch({ x: -65, y: 88 });
     dispatchNow += 1;
     const expired = dispatchContext.findRecentOasisDispatch({ x: -65, y: 88 });
-    if (!stillRecent || expired) fail('Oasis duplicate warning should remain active until 3 hours, then expire exactly at the 3-hour boundary');
-    else pass('Oasis duplicate warning remains active for 3 hours and expires at the boundary');
+    if (!stillRecent || expired) fail('Oasis duplicate warning should remain active until 3.5 hours, then expire exactly at the 3.5-hour boundary');
+    else pass('Oasis duplicate warning remains active for 3.5 hours and expires at the boundary');
   } catch (error) {
-    fail(`Oasis 3-hour duplicate-window runtime check failed: ${error.message}`);
+    fail(`Oasis 3.5-hour duplicate-window runtime check failed: ${error.message}`);
   }
   const parser = read('js/26-travian-village-paste-parser.js');
   const elements = new Map();
@@ -2484,7 +2484,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V576 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V662 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
