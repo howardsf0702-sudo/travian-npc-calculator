@@ -192,7 +192,23 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .arrival-picker-form{display:grid;gap:11px}
 .arrival-date-time-controls{display:grid;grid-template-columns:minmax(190px,.85fr) minmax(0,1.6fr);align-items:end;gap:12px}
 .arrival-time-selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.arrival-time-selectors select,.arrival-date-field input{width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.arrival-time-selectors select{width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.arrival-date-picker{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-width:0;min-height:42px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:10px;color:var(--text);
+  background:#17120f;cursor:pointer;transition:border-color .12s ease,box-shadow .12s ease;
+}
+.arrival-date-picker:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,161,110,.12)}
+.arrival-date-display{font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--text)}
+.arrival-date-display.is-empty{color:#8e7b6b}
+.arrival-date-picker-icon{color:var(--gold-bright);font-size:17px;line-height:1}
+.arrival-date-picker input[type="date"]{
+  position:absolute;inset:0;z-index:2;width:100%;height:100%;min-width:0;margin:0;padding:0;
+  opacity:0;cursor:pointer;border:0!important;border-radius:inherit;background:transparent!important;
+  color:transparent!important;box-shadow:none!important;
+}
+.arrival-date-picker input[type="date"]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .arrival-picker-actions{display:flex;justify-content:flex-end}
 .arrival-picker-actions button{min-width:min(240px,100%)}
 @media(max-width:700px){
