@@ -462,7 +462,7 @@
       '</section>'+
       '<section class="panel announcements-panel">'+
         '<div class="panel-head"><div><h2>Operation Announcements</h2><p class="panel-sub">Updates and instructions from your Planner. This board is read-only.</p></div><span class="pill">'+announcements.length+' POSTS</span></div>'+
-        '<div class="stack announcement-list">'+(announcements.length?announcements.map(participantAnnouncementCard).join(''):'<div class="empty">There are no announcements yet.</div>')+'</div>'+
+        '<div class="stack announcement-list">'+participantGentleReminderCard()+(announcements.length?announcements.map(participantAnnouncementCard).join(''):'<div class="empty">There are no announcements yet.</div>')+'</div>'+
       '</section>'+
       '<section class="panel participant-plan-panel">'+
         '<div class="panel-head"><div><h2>My Personal Operation Plan</h2><p class="panel-sub">Only assignments created for this private participant link are visible here.</p></div><span class="pill">'+tasks.length+' ASSIGNMENTS</span></div>'+
@@ -604,6 +604,19 @@
     const tribe=normalizeTribe(select.value);
     const host=card.querySelector('[data-report-attack-grid]');
     if(host)host.innerHTML=participantTroopFields(tribe,oldValues);
+  }
+
+  function participantGentleReminderCard() {
+    return '<article class="announcement-card pwp-gentle-reminder" data-fixed-reminder>'+
+      '<div class="announcement-topline"><span class="pill warn">PERMANENT REMINDER</span></div>'+
+      '<h3>Gentle Reminder</h3>'+
+      '<ul class="gentle-reminder-list">'+
+        '<li>Check your Hero Boots.</li>'+
+        '<li>Double-check your Tournament Square level.</li>'+
+        '<li><strong>Hide Your Troops (Very Important):</strong> Send your troops away and time their return so they are back before your real attack arrives.</li>'+
+        '<li><strong>Teutons:</strong> Activate your Brewery and make sure it remains active until your attack arrives.</li>'+
+      '</ul>'+
+      '</article>';
   }
 
   function participantAnnouncementCard(item) {
