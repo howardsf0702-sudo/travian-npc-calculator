@@ -55,6 +55,16 @@
       ? {date:match[1],hour:match[2],minute:match[3],second:match[4]||'00'}
       : {date:'',hour:'12',minute:'00',second:'00'};
   }
+  function updateArrivalSelectionPreview() {
+    const form=$('#planArrivalForm');
+    const preview=$('#arrivalSelectionPreview');
+    if(!form||!preview)return;
+    const value=readArrivalDateTime(form);
+    const timezone=currentOperation?.operation?.server_timezone||'UTC';
+    preview.textContent=value
+      ? 'Selected arrival: '+value.slice(0,10)+' '+value.slice(11)+' '+timezone
+      : 'Choose an arrival date and time.';
+  }
   const pageBase = () => location.href.split('#')[0];
   const makePlannerUrl = token => pageBase() + '#planner/' + token;
   const makeParticipantUrl = token => pageBase() + '#participant/' + token;
@@ -331,6 +341,7 @@
               '<div class="field"><label>Second</label><select name="arrival_second">'+timeSelectOptions(59,arrivalParts.second)+'</select></div>'+
             '</div>'+
           '</div>'+
+          '<div id="arrivalSelectionPreview" class="arrival-selection-preview" aria-live="polite"></div>'+
           '<div class="arrival-picker-actions"><button type="submit">Save Arrival Time</button></div>'+
           '<small class="item-meta">Choose the exact arrival date and time, including seconds. All schedules use '+esc(op.server_timezone||'UTC')+'.</small>'+
         '</form>'+
@@ -356,6 +367,7 @@
         '</form>'+
         '<div class="stack announcement-list">'+(announcements.length?announcements.map(announcementCard).join(''):'<div class="empty">No announcements yet.</div>')+'</div>'+
       '</section>');
+    updateArrivalSelectionPreview();
   }
 
   function participantReportSummary(participant,hasReport) {
@@ -1252,7 +1264,12 @@
         if (!form.reportValidity()) return;
         const fd=new FormData(form);
         const villageName=String(fd.get('village_name')||'').trim();
-        const target={label:villageName,village_name:villageName,player_name:'',alliance_name:'',tribe:'',population:null,x:number(fd.get('x')),y:number(fd.get('y')),source_type:'manual'};
+        const pastedCoordinates=coordinateFrom(fd.get('coordinates'));
+        const rawX=String(fd.get('x')??'').trim(),rawY=String(fd.get('y')??'').trim();
+        if(!pastedCoordinates&&(!rawX||!rawY)) throw new Error('Paste Travian coordinates such as 53/5, or enter both X and Y.');
+        const x=pastedCoordinates?pastedCoordinates.x:number(rawX),y=pastedCoordinates?pastedCoordinates.y:number(rawY);
+        if(!Number.isInteger(x)||!Number.isInteger(y)||Math.abs(x)>400||Math.abs(y)>400) throw new Error('Coordinates must be whole numbers between -400 and 400.');
+        const target={label:villageName,village_name:villageName,player_name:'',alliance_name:'',tribe:'',population:null,x,y,source_type:'manual'};
         const saved=await rpc('pwp_planner_create_saved_target',{p_token:currentPlannerToken,p_target:target});
         target.saved_target_id=saved.id; target.source_type='saved_target';
         await rpc('pwp_planner_add_operation_target',{p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target:target});
@@ -1299,6 +1316,7 @@
   app.addEventListener('change',event=>{
     const tribeSelect=event.target.closest('[data-report-tribe]');
     if(tribeSelect)updateParticipantTribeFields(tribeSelect);
+    if(event.target.closest('#planArrivalForm'))updateArrivalSelectionPreview();
   });
 
   client?.auth?.onAuthStateChange((event) => {
