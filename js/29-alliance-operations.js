@@ -10,6 +10,7 @@ const client=window.__travianSupabaseClient||null;
 let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
 let participantPlanTasks=[],participantPlanOperation={},participantPlanCountdownInterval=null;
 let participantReportRecord={};
+let cloudPrivateLinkIds=new Set();
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -81,15 +82,25 @@ async function restorePrivateLinks(participants){
   if(restoreOperationId!==operationId)return;
   const valid=(Array.isArray(rows)?rows:[]).filter(p=>p&&p.participant_id&&/^[0-9a-f]{64}$/i.test(String(p.token||'')));
   rememberPrivateLinks(valid,restoreOperationId);
-  linkList(valid,false);
-  // Legacy links created before cloud recovery was added remain locally visible;
-  // the existing "Register original URL" flow can migrate those links safely.
+  cloudPrivateLinkIds=new Set(valid.map(p=>String(p.participant_id)));
   const cloudIds=new Set(valid.map(p=>p.participant_id));
+  // Older devices may still hold valid tokens locally. Verify and migrate them
+  // to encrypted cloud storage so owners do not need to copy their own links.
   const legacy=live.filter(p=>!cloudIds.has(p.participant_id)).map(p=>({...p,token:savedPrivateToken(p.participant_id,restoreOperationId)})).filter(p=>p.token);
-  if(legacy.length)linkList([...valid,...legacy],false);
+  const migrated=await Promise.all(legacy.map(async p=>{
+   try{
+    await rpc('register_travian_operation_private_link',{p_participant_id:p.participant_id,p_token:p.token});
+    return String(p.participant_id);
+   }catch{return ''}
+  }));
+  if(restoreOperationId!==operationId)return;
+  migrated.filter(Boolean).forEach(id=>cloudPrivateLinkIds.add(id));
+  linkList([...valid,...legacy],false);
   refreshParticipantAccessCells(live);
+  if(migrated.filter(Boolean).length<legacy.length)status('部分私人網址仍只保存在這台裝置；可按「同步至雲端」重試。',true);
  }catch(e){
   if(restoreOperationId!==operationId)return;
+  cloudPrivateLinkIds=new Set();
   const local=live.map(p=>({...p,token:savedPrivateToken(p.participant_id,restoreOperationId)})).filter(p=>p.token);
   linkList(local,false);
   refreshParticipantAccessCells(live);
@@ -103,9 +114,9 @@ function savedPrivateUrl(participantId,opId=operationId){
 }
 function participantAccessHtml(p){
  if(p.revoked)return '—';
- const id=esc(p.participant_id),url=savedPrivateUrl(p.participant_id);
+ const id=esc(p.participant_id),url=savedPrivateUrl(p.participant_id),cloudSaved=cloudPrivateLinkIds.has(String(p.participant_id));
  const linkControl=url
-  ?'<button class="secondary" type="button" data-view-participant-link="'+id+'">查看原始網址</button><div class="ops-participant-link-detail" data-private-link-detail hidden><code>'+esc(url)+'</code><button class="secondary" type="button" data-copy-original-link="'+id+'">複製網址</button></div><small>原始網址已保存在這台裝置</small>'
+  ?'<button class="secondary" type="button" data-view-participant-link="'+id+'">查看原始網址</button><div class="ops-participant-link-detail" data-private-link-detail hidden><code>'+esc(url)+'</code><button class="secondary" type="button" data-copy-original-link="'+id+'">複製網址</button></div><small>'+(cloudSaved?'原始網址已加密同步至雲端':'原始網址目前只保存在這台裝置')+'</small>'+(cloudSaved?'':'<button class="secondary" type="button" data-sync-private-link="'+id+'">同步至雲端</button>')
   :'<button class="secondary" type="button" data-register-original-link="'+id+'" data-participant-name="'+esc(p.display_name)+'">登錄原始網址</button><small>貼上當初傳給盟友的網址；不會更換或撤銷舊網址</small>';
  return '<div class="ops-participant-access">'+linkControl+'<button class="secondary" type="button" data-revoke="'+id+'">撤銷網址</button></div>';
 }
@@ -129,6 +140,21 @@ async function copyOriginalParticipantLink(id){
  const url=savedPrivateUrl(id);
  if(!url){status('這台裝置尚未保存該參與者的原始網址。',true);return}
  await copy(url);
+}
+async function syncParticipantPrivateLinkToCloud(id,button){
+ if(linkActionBusy)return;
+ const syncOperationId=operationId;
+ const savedToken=savedPrivateToken(id,syncOperationId);
+ if(!savedToken){status('這台裝置沒有可同步的原始私人網址。',true);return}
+ linkActionBusy=true;if(button)button.disabled=true;
+ try{
+  await rpc('register_travian_operation_private_link',{p_participant_id:id,p_token:savedToken});
+  if(syncOperationId!==operationId)return;
+  cloudPrivateLinkIds.add(String(id));
+  refreshParticipantAccessCells(dashboardSnapshot?.participants||[]);
+  status('私人網址已驗證並加密同步至雲端。');
+ }catch(e){status(e.message||'私人網址同步失敗，請稍後再試。',true)}
+ finally{linkActionBusy=false;if(button)button.disabled=false}
 }
 async function registerOriginalParticipantLink(id,name,button){
  if(linkActionBusy)return;
@@ -964,6 +990,7 @@ async function reviewParticipantReportEdit(participantId,approve,button){
 }
 function renderDashboard(data,{preservePlanning=false}={}){
 dashboardSnapshot=data||{};
+cloudPrivateLinkIds=new Set();
 planningCalculated=false;
 if(!preservePlanning){
  const migrated=normalisePlanningPayload(data.planning_payload);
@@ -1242,6 +1269,8 @@ $('opsParticipantsTable')?.addEventListener('click',e=>{
  if(view){toggleOriginalLink(view.dataset.viewParticipantLink,view);return}
  const copyButton=e.target.closest('[data-copy-original-link]');
  if(copyButton){copyOriginalParticipantLink(copyButton.dataset.copyOriginalLink);return}
+ const syncLink=e.target.closest('[data-sync-private-link]');
+ if(syncLink){syncParticipantPrivateLinkToCloud(syncLink.dataset.syncPrivateLink,syncLink);return}
  const register=e.target.closest('[data-register-original-link]');
  if(register){registerOriginalParticipantLink(register.dataset.registerOriginalLink,register.dataset.participantName,register);return}
  const b=e.target.closest('[data-revoke]');if(b)revoke(b.dataset.revoke);
