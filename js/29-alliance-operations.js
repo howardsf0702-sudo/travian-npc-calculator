@@ -73,9 +73,23 @@ function revealGeneratedLinksOnMobile(){
   wrap.scrollIntoView({behavior:'auto',block:'center'});
  }
 }
-function restorePrivateLinks(participants){
- const rows=(participants||[]).filter(p=>!p.revoked).map(p=>({...p,token:savedPrivateToken(p.participant_id)})).filter(p=>p.token);
- linkList(rows,false);
+async function restorePrivateLinks(participants){
+ const live=(participants||[]).filter(p=>!p.revoked);
+ try{
+  const rows=await rpc('get_travian_operation_private_links',{p_operation_id:operationId});
+  const valid=(Array.isArray(rows)?rows:[]).filter(p=>p&&p.participant_id&&/^[0-9a-f]{64}$/i.test(String(p.token||'')));
+  rememberPrivateLinks(valid,operationId);
+  linkList(valid,false);
+  // Legacy links created before cloud recovery was added remain locally visible;
+  // the existing "Register original URL" flow can migrate those links safely.
+  const cloudIds=new Set(valid.map(p=>p.participant_id));
+  const legacy=live.filter(p=>!cloudIds.has(p.participant_id)).map(p=>({...p,token:savedPrivateToken(p.participant_id)})).filter(p=>p.token);
+  if(legacy.length)linkList([...valid,...legacy],false);
+ }catch(e){
+  const local=live.map(p=>({...p,token:savedPrivateToken(p.participant_id)})).filter(p=>p.token);
+  linkList(local,false);
+  if(live.length&&!local.length)status('無法從雲端載入私人網址：'+(e.message||'請重新整理後再試。'),true);
+ }
 }
 function savedPrivateUrl(participantId,opId=operationId){
  const entry=readPrivateLinkStore()[participantId];
