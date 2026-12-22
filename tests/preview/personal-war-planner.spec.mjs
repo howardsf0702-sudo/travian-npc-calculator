@@ -318,7 +318,7 @@ test('Participant page uses Alliance Operations plan cards, countdowns, announce
   await expect(page.locator('.ops-plan-task.is-real-wave')).toHaveCount(1);
   await expect(page.locator('#participantPlanList .ops-plan-list')).toHaveCount(1);
   await expect(page.locator('.ops-plan-card-topline')).toContainText('REAL WAVE');
-  await expect(page.locator('.ops-plan-target-block')).toContainText('Capital A');
+  await expect(page.locator('.ops-plan-target-block')).toContainText('Fortress Alpha');
   await expect(page.locator('.ops-plan-target-coordinate')).toHaveText('12|-34');
   await expect(page.locator('.ops-plan-source-block')).toContainText('0|0');
   await expect(page.locator('.ops-plan-unit-label')).toHaveText('CATA TIME');
@@ -426,4 +426,6 @@ test('PWP movement matches Alliance Operations map, world speed, boots and Arena
   expect(wrapDistance).toBe(21);
   const serverDateTime=await page.evaluate(()=>window.PWPMovement.isoToServerDateTime('2026-12-23T12:00:47.000Z','UTC'));
   expect(serverDateTime).toBe('2026-12-23T12:00:47');
+  const serverLabel=await page.evaluate(()=>window.PWPMovement.formatServerDateTime('2026-12-23T12:00:47.000Z','UTC'));
+  expect(serverLabel).toBe('2026-12-23 12:00:47');
 });
