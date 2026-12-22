@@ -12,7 +12,7 @@
   let currentPlanner = null;
   let currentOperationId = '';
   let currentOperation = null;
-  let selectedCommanderTargetIds = new Set();
+  let selectedCommanderTargetIds = null;
   let isPublishingPlans = false;
   let participantToken = '';
   let currentParticipantReport = null;
@@ -288,7 +288,7 @@
     const commanderPlan=commanderPlanFromOperation();
     const validTargetIds=new Set(targets.map(target=>String(target.id)));
     const savedSelection=Array.isArray(commanderPlan.selected_target_ids)?commanderPlan.selected_target_ids.map(String):[];
-    if(!selectedCommanderTargetIds.size)selectedCommanderTargetIds=new Set(savedSelection.filter(id=>validTargetIds.has(id)));
+    if(!(selectedCommanderTargetIds instanceof Set))selectedCommanderTargetIds=new Set(savedSelection.filter(id=>validTargetIds.has(id)));
     else selectedCommanderTargetIds=new Set([...selectedCommanderTargetIds].filter(id=>validTargetIds.has(id)));
     const commanderSources=Array.isArray(commanderPlan.sources)?commanderPlan.sources:[];
     const commanderTasks=(Array.isArray(commanderPlan.tasks)?commanderPlan.tasks:[]).filter(task=>validTargetIds.has(String(task.target_id)));
@@ -1259,6 +1259,19 @@
       return;
     }
 
+    const commanderTargetSelect=event.target.closest('[data-commander-target-select]');
+    if(commanderTargetSelect){
+      if(!(selectedCommanderTargetIds instanceof Set))selectedCommanderTargetIds=new Set();
+      const id=String(commanderTargetSelect.getAttribute('data-commander-target-select'));
+      if(commanderTargetSelect.checked)selectedCommanderTargetIds.add(id);
+      else selectedCommanderTargetIds.delete(id);
+      const count=$('#commanderSelectedTargetCount');
+      if(count)count.textContent=selectedCommanderTargetIds.size+' targets selected for your personal plan.';
+      const buildButton=$('[data-action="confirm-commander-targets"]');
+      if(buildButton)buildButton.disabled=(currentOperation?.targets||[]).length===0;
+      return;
+    }
+
     const targetType=event.target.closest('[data-target-type]');
     if (targetType) {
       const id=targetType.getAttribute('data-target-type');
@@ -1278,7 +1291,8 @@
         targetType.classList.toggle('is-real',nextIsTrue);
         targetType.classList.toggle('is-fake',!nextIsTrue);
         targetType.disabled=false;
-        showStatus('Target marked as '+(nextIsTrue?'REAL WAVE':'FAKE ATTACK')+'. The setting applies to all participants.','good');
+        renderOperation();
+        showStatus('Target marked as '+(nextIsTrue?'REAL WAVE':'FAKE ATTACK')+'. The setting applies to all participants and your Commander plan.','good');
       } catch(error) {
         targetType.disabled=false;
         showStatus(error.message,'bad');
@@ -1317,10 +1331,11 @@
 
     const removeSource=event.target.closest('[data-remove-source-village]');
     if(removeSource){
-      const cards=[...app.querySelectorAll('#participantSourceVillages [data-participant-source-card]')];
+      const host=removeSource.closest('.participant-source-list');
+      const cards=[...(host?.querySelectorAll('[data-participant-source-card]')||[])];
       if(cards.length<=1){showStatus('At least one source village is required.','bad');return;}
       removeSource.closest('[data-participant-source-card]')?.remove();
-      app.querySelectorAll('#participantSourceVillages [data-participant-source-card]').forEach((card,index)=>{
+      host?.querySelectorAll('[data-participant-source-card]').forEach((card,index)=>{
         const heading=card.querySelector('.participant-source-head b');
         if(heading)heading.textContent='Source Village '+(index+1);
         const button=card.querySelector('[data-remove-source-village]');
@@ -1329,11 +1344,11 @@
       return;
     }
 
-    const targetSend=event.target.closest('[data-send-target]');
-    if(targetSend){
-      const target=(currentOperation?.targets||[]).find(item=>String(item.id)===String(targetSend.getAttribute('data-send-target')));
-      if(!target){showStatus('This shared target is unavailable.','bad');return;}
-      openTravianSendForm(target);
+    const sendCommanderTask=event.target.closest('[data-send-commander-task]');
+    if(sendCommanderTask){
+      const task=(window.__pwpCommanderTasks||[])[number(sendCommanderTask.getAttribute('data-send-commander-task'))];
+      if(!task?.target){showStatus('This Commander assignment is unavailable.','bad');return;}
+      openTravianSendForm(task.target);
       return;
     }
 
@@ -1358,6 +1373,34 @@
         const host=$('#participantSourceVillages');
         const count=host?.querySelectorAll('[data-participant-source-card]').length||0;
         host?.insertAdjacentHTML('beforeend',participantSourceVillageCard(count,{}));
+      }
+
+      if (action==='add-commander-source-village') {
+        const host=$('#commanderSourceVillages');
+        const count=host?.querySelectorAll('[data-participant-source-card]').length||0;
+        host?.insertAdjacentHTML('beforeend',participantSourceVillageCard(count,{}));
+      }
+
+      if (action==='confirm-commander-targets') {
+        const selectedIds=[...(selectedCommanderTargetIds instanceof Set?selectedCommanderTargetIds:new Set())];
+        if(!selectedIds.length)throw new Error('Select at least one target in the Target List.');
+        const selectedTargets=(currentOperation.targets||[]).filter(target=>selectedIds.includes(String(target.id)));
+        const sources=readParticipantReport('#commanderSourceVillages');
+        const generated=buildCommanderTasks(selectedTargets,sources);
+        const commanderPlan={
+          sources:sources,
+          selected_target_ids:selectedIds,
+          tasks:generated.tasks
+        };
+        const result=await rpc('pwp_planner_save_commander_plan',{
+          p_token:currentPlannerToken,
+          p_operation_id:currentOperationId,
+          p_target_arrival_at:generated.arrivalIso,
+          p_commander_plan:commanderPlan
+        });
+        selectedCommanderTargetIds=new Set(selectedIds);
+        await openOperation(currentOperationId);
+        showStatus('Your private plan is ready: '+(result?.assignment_count??generated.tasks.length)+' Commander assignments across '+selectedTargets.length+' selected targets. Nothing was published to participants.','good');
       }
 
       if (action==='parse-source-coordinates') {
