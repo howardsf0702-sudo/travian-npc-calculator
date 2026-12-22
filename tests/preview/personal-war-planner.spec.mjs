@@ -116,7 +116,7 @@ test('Personal War Planner Planner can open an operation and publish participant
 
   await page.locator('#addParticipantForm input[name="display_name"]').fill('Player Two');
   await page.locator('#addParticipantForm button[type="submit"]').click();
-  await expect(page.getByText('Player Two',{exact:true})).toBeVisible();
+  await expect(page.locator('.planner-card .item-title').filter({hasText:'Player Two'})).toBeVisible();
 
   await page.locator('#addTaskForm select[name="operation_target_id"]').selectOption('target-1');
   await page.locator('#addTaskForm select[name="participant_id"]').selectOption('part-new');
