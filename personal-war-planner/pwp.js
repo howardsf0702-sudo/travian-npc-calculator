@@ -14,6 +14,8 @@
   let currentOperation = null;
   let draftTasks = [];
   let participantToken = '';
+  let pendingParsedTarget = null;
+  let countdownInterval = null;
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -183,51 +185,43 @@
   function renderPlannerDashboard(data) {
     const operations = data.operations || [];
     const savedTargets = data.saved_targets || [];
-    shell('PLANNER WORKSPACE', data.planner.display_name, '這是獨立的私人作戰空間。你只能查看及管理這個 Planner 建立的作戰、目標與參與者。', `
-      <section class="stats">
-        <div class="stat-card"><span>作戰計畫</span><b>${operations.length}</b></div>
-        <div class="stat-card"><span>已儲存目標</span><b>${savedTargets.length}</b></div>
-        <div class="stat-card"><span>待編排</span><b>${operations.filter(o=>o.status!=='published'&&o.status!=='closed').length}</b></div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>建立作戰計畫</h2><p class="panel-sub">設定伺服器速度、地圖與時區，之後再加入目標及 Participant。</p></div></div>
-        <form id="createOperationForm" class="stack">
-          <div class="grid">
-            <div class="field"><label>作戰名稱</label><input name="operation_name" maxlength="100" required placeholder="例如：North Border Operation"></div>
-            <div class="field"><label>伺服器名稱／標籤</label><input name="server_label" placeholder="例如 Europe 32 x3"></div>
-            <div class="field"><label>世界速度</label><input name="world_speed" type="number" min="0.1" max="100" step="0.1" value="3" required></div>
-            <div class="field"><label>地圖尺寸</label><select name="map_size"><option value="401">401 × 401</option><option value="801">801 × 801</option></select></div>
-            <div class="field"><label>伺服器時區</label><input name="server_timezone" value="Europe/Berlin" required></div>
-            <div class="field"><label>預定抵達時間（可稍後設定）</label><input name="target_arrival_at" type="datetime-local"></div>
-          </div>
-          <div class="form-actions"><button type="submit">建立作戰</button></div>
-        </form>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>作戰清單</h2><p class="panel-sub">點選作戰即可編輯目標、Participant 與派工。</p></div><button class="secondary" data-action="planner-refresh">更新</button></div>
-        <div class="stack">
-          ${operations.length ? operations.map(operationCard).join('') : '<div class="empty">尚未建立作戰計畫。</div>'}
-        </div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>Saved Targets</h2><p class="panel-sub">只屬於這個 Planner；其他 Planner 無法讀取。</p></div><span class="pill">${savedTargets.length} TARGETS</span></div>
-        <div class="stack">
-          ${savedTargets.length ? savedTargets.map(t=>`<div class="planner-card"><b>${esc(t.label)}</b><div class="item-meta">${esc(t.player_name)} · ${esc(t.village_name)} · (${t.x}|${t.y}) · POP ${t.population ?? '—'}</div></div>`).join('') : '<div class="empty">目前沒有儲存的目標。</div>'}
-        </div>
-      </section>`);
+    const active = operations.filter(item=>item.status!=='closed');
+    shell('PLANNER WORKSPACE', data.planner.display_name, 'A private planning space for your operations, shared targets, participants, and announcements.', 
+      '<section class="stats">'+
+        '<div class="stat-card"><span>Operations</span><b>'+operations.length+'</b></div>'+
+        '<div class="stat-card"><span>Saved Targets</span><b>'+savedTargets.length+'</b></div>'+
+        '<div class="stat-card"><span>Active Operations</span><b>'+active.length+'</b></div>'+
+      '</section>'+
+      '<section class="panel">'+
+        '<div class="panel-head"><div><h2>Create Operation</h2><p class="panel-sub">Set the world speed, server time zone, and shared arrival time. Targets and participants can be added next.</p></div></div>'+
+        '<form id="createOperationForm" class="stack">'+
+          '<div class="grid">'+
+            '<div class="field"><label>Operation Name</label><input name="operation_name" maxlength="100" required placeholder="e.g. Northern Border Operation"></div>'+
+            '<div class="field"><label>World Speed</label><input name="world_speed" type="number" min="0.1" max="100" step="0.1" value="3" required></div>'+
+            '<div class="field"><label>Server Time Zone</label><input name="server_timezone" value="UTC" required placeholder="UTC"></div>'+
+            '<div class="field"><label>Target Arrival Time (optional)</label><input name="target_arrival_at" type="datetime-local"></div>'+
+          '</div>'+
+          '<div class="form-actions"><button type="submit">Create Operation</button></div>'+
+        '</form>'+
+      '</section>'+
+      '<section class="panel">'+
+        '<div class="panel-head"><div><h2>Operations</h2><p class="panel-sub">Open an operation to manage its shared targets, participants, schedules, and announcements.</p></div><button class="secondary" data-action="planner-refresh">Refresh</button></div>'+
+        '<div class="stack">'+(operations.length?operations.map(operationCard).join(''):'<div class="empty">No operations have been created yet.</div>')+'</div>'+
+      '</section>'+
+      '<section class="panel">'+
+        '<div class="panel-head"><div><h2>Saved Targets</h2><p class="panel-sub">Saved Targets belong to this Planner workspace and are not shared with other Planners.</p></div><span class="pill">'+savedTargets.length+' TARGETS</span></div>'+
+        '<div class="stack">'+(savedTargets.length?savedTargets.map(t=>'<div class="planner-card"><b>'+esc(t.label)+'</b><div class="item-meta">'+esc(t.player_name)+' · '+esc(t.village_name)+' · ('+t.x+'|'+t.y+') · POP '+(t.population??'—')+'</div></div>').join(''):'<div class="empty">No Saved Targets yet.</div>')+'</div>'+
+      '</section>');
   }
 
   function operationCard(op) {
-    return `
-      <article class="planner-card">
-        <div class="item-head">
-          <div><div class="item-title">${esc(op.operation_name)}</div>
-            <div class="item-meta">${esc(op.server_label || 'Server not set')} · x${esc(op.world_speed)} · Map ${esc(op.map_size)} · ${esc(op.server_timezone)}<br>${number(op.target_count)} targets · ${number(op.participant_count)} active participants</div>
-          </div>
-          <span class="pill ${op.status === 'published' ? 'good' : ''}">${esc(op.status)}</span>
-        </div>
-        <div class="form-actions"><button data-open-operation="${esc(op.id)}">開啟作戰工作區</button><button class="danger" data-delete-operation="${esc(op.id)}">刪除作戰</button></div>
-      </article>`;
+    return '<article class="planner-card">'+
+      '<div class="item-head"><div><div class="item-title">'+esc(op.operation_name)+'</div>'+
+      '<div class="item-meta">x'+esc(op.world_speed)+' · '+esc(op.server_timezone||'UTC')+'<br>'+
+      number(op.target_count)+' shared targets · '+number(op.participant_count)+' active participants</div></div>'+
+      '<span class="pill '+(op.status==='published'?'good':'')+'">'+esc(op.status)+'</span></div>'+
+      '<div class="form-actions"><button data-open-operation="'+esc(op.id)+'">Open Operation Workspace</button><button class="danger" data-delete-operation="'+esc(op.id)+'">Delete Operation</button></div>'+
+      '</article>';
   }
 
   async function openOperation(id) {
@@ -247,127 +241,119 @@
     const targets = currentOperation.targets || [];
     const savedTargets = currentOperation.saved_targets || [];
     const participants = currentOperation.participants || [];
-    const tasks = currentOperation.tasks || [];
-    const defaultArrivalInput = window.PWPMovement?.isoToServerDateTime(op.target_arrival_at, op.server_timezone) || '';
-    shell('PLANNER · OPERATION', op.operation_name, `${op.server_label || 'Server not set'} · x${op.world_speed} · Map ${op.map_size} · ${op.server_timezone}. 這個頁面只會載入目前 Planner 的資料。`, `
-      <div class="form-actions"><button class="secondary" data-action="planner-dashboard">← 回到作戰清單</button></div>
-      <section class="stats">
-        <div class="stat-card"><span>目標</span><b>${targets.length}</b></div>
-        <div class="stat-card"><span>Participant</span><b>${participants.filter(p=>!p.revoked_at).length}</b></div>
-        <div class="stat-card"><span>任務列</span><b>${tasks.length}</b></div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>加入目標</h2><p class="panel-sub">可貼上 Travian 村莊資料或直接輸入座標。貼上解析先辨識座標，再讓 Planner 確認後加入。</p></div></div>
-        <form id="addTargetForm" class="grid">
-          <div class="field"><label>目標／村莊標籤</label><input name="label" placeholder="Village name / Target"></div>
-          <div class="field"><label>玩家名稱</label><input name="player_name" placeholder="Player"></div>
-          <div class="field"><label>村莊名稱</label><input name="village_name" placeholder="Village"></div>
-          <div class="grid">
-            <div class="field"><label>X</label><input name="x" type="number" min="-400" max="400" required></div>
-            <div class="field"><label>Y</label><input name="y" type="number" min="-400" max="400" required></div>
-          </div>
-          <div class="field"><label>人口</label><input name="population" type="number" min="0" placeholder="Optional"></div>
-          <div class="form-actions"><button type="submit">加入作戰目標</button><button class="secondary" type="button" data-action="save-target">加入並存入 Saved Targets</button></div>
-        </form>
-        <hr>
-        <div class="grid">
-          <div class="field"><label>從 Saved Targets 加入既有目標</label>
-            <select id="savedTargetSelect">
-              ${savedTargets.map(t=>`<option value="${esc(t.id)}">${esc(t.label)} (${t.x}|${t.y})</option>`).join('')}
-            </select>
-          </div>
-          <div class="field"><label>&nbsp;</label><button class="secondary" type="button" data-action="add-saved-target" ${savedTargets.length ? '' : 'disabled'}>加入選取目標</button></div>
-        </div>
-        <hr>
-        <div class="field"><label>貼上 Travian village information</label><textarea id="targetPaste" placeholder="貼上 Travian 玩家／村莊資訊全文，包含座標，例如 (12|34)…"></textarea></div>
-        <div class="form-actions"><button class="secondary" data-action="parse-target-paste">解析貼上內容</button></div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>目標清單</h2><p class="panel-sub">此清單僅屬於目前作戰。</p></div></div>
-        <div class="table-wrap"><table><thead><tr><th>目標</th><th>座標</th><th>玩家</th><th>人口</th></tr></thead><tbody>
-          ${targets.length ? targets.map(t=>`<tr><td>${esc(t.label || t.village_name)}</td><td>(${t.x}|${t.y})</td><td>${esc(t.player_name)}</td><td>${t.population ?? '—'}</td></tr>`).join('') : '<tr><td colspan="4">尚未加入目標。</td></tr>'}
-        </tbody></table></div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>Participant 名單</h2><p class="panel-sub">每位 Participant 在這場作戰都有自己的專屬網址。</p></div></div>
-        <form id="addParticipantForm" class="row"><input class="grow" name="display_name" maxlength="80" placeholder="Participant display name" required><button type="submit">＋ 邀請 Participant</button></form>
-        <div class="stack" style="margin-top:12px">
-          ${participants.length ? participants.map(p=>participantCard(p)).join('') : '<div class="empty">尚未邀請 Participant。</div>'}
-        </div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>任務編排</h2><p class="panel-sub">每一列任務都明確指定一位 Participant 與一個目標；發布後 Participant 只能讀到自己的列。</p></div><span class="pill">${draftTasks.length} DRAFT ROWS</span></div>
-        <form id="addTaskForm" class="stack">
-          <div class="grid">
-            <div class="field"><label>目標</label><select name="operation_target_id" required>${targets.map(t=>`<option value="${esc(t.id)}">${esc(t.label || t.village_name || 'Target')} (${t.x}|${t.y})</option>`).join('')}</select></div>
-            <div class="field"><label>Participant</label><select name="participant_id" required>${participants.filter(p=>!p.revoked_at).map(p=>`<option value="${esc(p.id)}">${esc(p.display_name)}</option>`).join('')}</select></div>
-            <div class="field"><label>波次類型</label><select name="wave_type"><option value="real">真攻</option><option value="fake">假攻</option><option value="support">支援</option><option value="other">其他</option></select></div>
-            <div class="field"><label>出兵村名稱</label><input name="source_village_name" placeholder="Origin village"></div>
-            <div class="field"><label>出兵村 X</label><input name="source_x" type="number" min="-400" max="400"></div>
-            <div class="field"><label>出兵村 Y</label><input name="source_y" type="number" min="-400" max="400"></div>
-            <div class="field"><label>競技場等級</label><input name="arena_level" type="number" min="0" max="20" value="0"></div>
-            <div class="field"><label>神器靴</label><select name="artifact_boots"><option value="none">無</option><option value="large">大型 ×1.5</option><option value="small_unique">小型／唯一 ×2</option><option value="unspecified">未指定</option></select></div>
-            <div class="field"><label>兵力部族</label><select name="tribe"><option value="germanic">日耳曼</option><option value="gaul">高盧</option><option value="roman">羅馬</option></select></div>
-            <div class="field"><label>預定抵達時間（${esc(op.server_timezone)} 伺服器時間）</label><input name="arrival_at" type="datetime-local" value="${esc(defaultArrivalInput)}" required></div>
-            <div class="field"><label>計算出的發兵時間</label><input id="taskDispatchPreview" type="text" readonly placeholder="完成試算後顯示"></div>
-            <div class="field"><label>行軍試算</label><div id="taskTravelSummary" class="status">填入出發座標、兵力和抵達時間後即可試算。</div></div>
-            <div class="field"><label>兵力 JSON（直接填各兵種數量，例如 {"catapults":100}）</label><textarea name="troop_snapshot" rows="2" required>{}</textarea></div>
-            <div class="field"><label>計畫備註 JSON</label><textarea name="plan_payload" rows="2">{}</textarea></div>
-          </div>
-          <div class="form-actions"><button type="button" class="secondary" data-action="preview-task-time" ${!targets.length ? 'disabled' : ''}>試算行軍／發兵時間</button><button type="submit" ${!targets.length || !participants.some(p=>!p.revoked_at) ? 'disabled' : ''}>＋ 試算並加入任務列</button></div>
-        </form>
-        <hr>
-        <div class="task-list">
-          ${draftTasks.length ? draftTasks.map((task,index)=>draftTaskCard(task,index,targets,participants)).join('') : '<div class="empty">目前沒有任務列。先新增目標和 Participant，再建立派工。</div>'}
-        </div>
-        <div class="form-actions"><button data-action="save-tasks" ${!targets.length || !participants.length ? 'disabled' : ''}>儲存並發布任務清單</button></div>
-      </section>`);
+    const activeParticipants = participants.filter(p=>!p.revoked_at);
+    const announcements = currentOperation.announcements || [];
+    const tasks = draftTasks.length ? draftTasks : (currentOperation.tasks || []);
+    const defaultArrival = window.PWPMovement?.isoToServerDateTime(op.target_arrival_at,op.server_timezone||'UTC') || '';
+    const targetRows = targets.length ? targets.map(t=>
+      '<tr>'+
+        '<td><b>'+esc(t.label||t.village_name||'Target')+'</b><small>'+esc(t.player_name||'')+'</small></td>'+
+        '<td class="mono">('+t.x+'|'+t.y+')</td>'+
+        '<td>'+esc(t.player_name||'—')+'</td>'+
+        '<td>'+(t.population??'—')+'</td>'+
+        '<td><button type="button" class="secondary target-type-button '+(t.is_true===false?'is-fake':'is-real')+'" data-target-type="'+esc(t.id)+'" data-is-true="'+(t.is_true===false?'false':'true')+'">'+(t.is_true===false?'FAKE ATTACK':'REAL WAVE')+'</button></td>'+
+        '<td><button type="button" class="danger" data-delete-target="'+esc(t.id)+'">Delete</button></td>'+
+      '</tr>').join('') : '<tr><td colspan="6">No targets added yet.</td></tr>';
+    shell('PLANNER · OPERATION', op.operation_name, 'Shared target list · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+'. Every active participant receives the same targets and attack types.', 
+      '<div class="form-actions"><button class="secondary" data-action="planner-dashboard">← Back to Operations</button></div>'+
+      '<section class="stats">'+
+        '<div class="stat-card"><span>Shared Targets</span><b>'+targets.length+'</b></div>'+
+        '<div class="stat-card"><span>Active Participants</span><b>'+activeParticipants.length+'</b></div>'+
+        '<div class="stat-card"><span>Published Assignments</span><b>'+tasks.length+'</b></div>'+
+      '</section>'+
+      '<section class="panel">'+
+        '<div class="panel-head"><div><h2>Shared Target List</h2><p class="panel-sub">Add each target once. Set REAL or FAKE directly in this list; the selection applies to every participant.</p></div></div>'+
+        '<form id="addTargetForm" class="grid">'+
+          '<div class="field"><label>Target / Village Label</label><input name="label" placeholder="Village name / target"></div>'+
+          '<div class="field"><label>Player Name</label><input name="player_name" placeholder="Player"></div>'+
+          '<div class="field"><label>Village Name</label><input name="village_name" placeholder="Village"></div>'+
+          '<div class="grid"><div class="field"><label>X</label><input name="x" type="number" min="-400" max="400" required></div><div class="field"><label>Y</label><input name="y" type="number" min="-400" max="400" required></div></div>'+
+          '<div class="field"><label>Population (optional)</label><input name="population" type="number" min="0" placeholder="Optional"></div>'+
+          '<div class="form-actions"><button type="submit">Add Shared Target</button><button class="secondary" type="button" data-action="save-target">Add and Save Target</button></div>'+
+        '</form>'+
+        '<hr>'+
+        '<div class="grid">'+
+          '<div class="field"><label>Add from Saved Targets</label><select id="savedTargetSelect">'+savedTargets.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.label)+' ('+t.x+'|'+t.y+')</option>').join('')+'</select></div>'+
+          '<div class="field"><label>&nbsp;</label><button class="secondary" type="button" data-action="add-saved-target" '+(savedTargets.length?'':'disabled')+'>Add Selected Target</button></div>'+
+        '</div>'+
+        '<hr>'+
+        '<div class="field"><label>Paste Full Travian Village Information</label><textarea id="targetPaste" rows="5" dir="auto" placeholder="Paste the complete Travian village page here. The parser detects the primary village, coordinates, owner, alliance, and population across supported languages."></textarea></div>'+
+        '<div class="form-actions"><button class="secondary" type="button" data-action="parse-target-paste">Parse Travian Information</button></div>'+
+        '<div id="parsedTargetPreview"></div>'+
+      '</section>'+
+      '<section class="panel">'+
+        '<div class="panel-head"><div><h2>Target List</h2><p class="panel-sub">Use the attack-type control to switch each shared target between REAL and FAKE. Deleting a target also removes its generated assignment rows.</p></div><span class="pill">'+targets.length+' TARGETS</span></div>'+
+        '<div class="table-wrap"><table><thead><tr><th>Target</th><th>Coordinates</th><th>Player</th><th>Population</th><th>Attack Type</th><th>Action</th></tr></thead><tbody>'+targetRows+'</tbody></table></div>'+
+      '</section>'+
+      '<section class="panel">'+
+        '<div class="panel-head"><div><h2>Participants</h2><p class="panel-sub">Each participant receives a private page. Their submitted village and army data is used to generate their personal schedule for every shared target.</p></div></div>'+
+        '<form id="addParticipantForm" class="row"><input class="grow" name="display_name" maxlength="80" placeholder="Participant display name" required><button type="submit">＋ Invite Participant</button></form>'+
+        '<div class="stack" style="margin-top:12px">'+(participants.length?participants.map(participantCard).join(''):'<div class="empty">No participants invited yet.</div>')+'</div>'+
+      '</section>'+
+      '<section class="panel">'+
+        '<div class="panel-head"><div><h2>Shared Arrival Time</h2><p class="panel-sub">One server-time arrival target is used for every participant and every shared target.</p></div><span class="pill">'+esc(op.server_timezone||'UTC')+'</span></div>'+
+        '<form id="planArrivalForm" class="grid">'+
+          '<div class="field"><label>Target Arrival Time ('+esc(op.server_timezone||'UTC')+')</label><input name="target_arrival_at" type="datetime-local" value="'+esc(defaultArrival)+'" required></div>'+
+          '<div class="field"><label>&nbsp;</label><button type="submit">Save Arrival Time</button></div>'+
+        '</form>'+
+      '</section>'+
+      '<section class="panel">'+
+        '<div class="panel-head"><div><h2>Personal Plan Generation</h2><p class="panel-sub">Generate one schedule for every eligible reported source village against every shared target. Participants do not select different targets.</p></div><span class="pill">'+tasks.length+' PLAN ROWS</span></div>'+
+        '<div class="form-actions"><button type="button" data-action="generate-plans" '+(!targets.length||!activeParticipants.length?'disabled':'')+'>Generate Plans for All Participants</button><button type="button" data-action="publish-plans" '+(!tasks.length?'disabled':'')+'>Publish / Update Participant Plans</button></div>'+
+        '<div id="planWarnings" class="status">Add shared targets and collect participant village / army reports, then generate the schedules.</div>'+
+        '<div id="generatedPlanPreview" class="task-list">'+(tasks.length?tasks.map(task=>plannerPlanCard(task,targets,participants)).join(''):'<div class="empty">No generated plan rows yet.</div>')+'</div>'+
+      '</section>'+
+      '<section class="panel">'+
+        '<div class="panel-head"><div><h2>Operation Announcements</h2><p class="panel-sub">One-way bulletin board. All active participants in this operation can read the same announcements.</p></div><span class="pill">'+announcements.length+' POSTS</span></div>'+
+        '<form id="announcementForm" class="stack">'+
+          '<input type="hidden" name="announcement_id" value="">'+
+          '<div class="grid">'+
+            '<div class="field"><label>Announcement Title</label><input name="title" maxlength="120" placeholder="e.g. Wall breakers — please read" required></div>'+
+            '<div class="field"><label>Priority</label><select name="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="urgent">Urgent</option></select></div>'+
+          '</div>'+
+          '<div class="field"><label>Message</label><textarea name="body" rows="4" maxlength="4000" placeholder="Share timing changes, instructions, or reminders with all participants..." required></textarea></div>'+
+          '<label class="check-field"><input type="checkbox" name="is_pinned"> Pin this announcement</label>'+
+          '<div class="form-actions"><button type="submit" id="announcementSubmit">Publish Announcement</button><button class="secondary" type="button" data-action="reset-announcement">Clear</button></div>'+
+        '</form>'+
+        '<div class="stack announcement-list">'+(announcements.length?announcements.map(announcementCard).join(''):'<div class="empty">No announcements yet.</div>')+'</div>'+
+      '</section>');
   }
 
   function participantCard(p) {
     const url = p.token && !p.revoked_at ? makeParticipantUrl(p.token) : '';
-    const profile = p.profile_payload || {};
-    const army = p.army_payload || {};
-    const hasProfile = Object.keys(profile).length > 0;
-    const hasArmy = Object.keys(army).length > 0;
-    const hasReport = hasProfile || hasArmy;
-    return `
-      <article class="planner-card">
-        <div class="item-head"><div><div class="item-title">${esc(p.display_name)}</div><div class="item-meta">邀請於 ${esc(new Date(p.created_at).toLocaleString())}</div></div><span class="pill ${p.revoked_at?'warn':'good'}">${p.revoked_at?'已撤銷':'啟用中'}</span></div>
-        ${url ? `<div class="link-box"><code>${esc(url)}</code><button class="secondary" data-copy="${esc(url)}">複製專屬網址</button></div><div class="form-actions"><button class="danger" data-revoke-participant="${esc(p.id)}">撤銷 Participant 網址</button></div>` : ''}
-        <details class="report-details">
-          <summary>玩家資料與兵力回報 ${hasReport ? '· 已提交' : '· 尚未提交'}</summary>
-          <div class="report-grid">
-            <div><b>玩家／出兵村資料</b><pre>${esc(JSON.stringify(profile,null,2))}</pre></div>
-            <div><b>GT 兵力／TS 資料</b><pre>${esc(JSON.stringify(army,null,2))}</pre></div>
-          </div>
-          <small class="item-meta">${p.army_updated_at ? '最近回報：' + esc(new Date(p.army_updated_at).toLocaleString()) : '尚無玩家資料／兵力回報時間'}</small>
-        </details>
-      </article>`;
+    const sources = getParticipantSources(p);
+    const hasReport = !!p.army_updated_at;
+    return '<article class="planner-card">'+
+      '<div class="item-head"><div><div class="item-title">'+esc(p.display_name)+'</div><div class="item-meta">Invited '+esc(new Date(p.created_at).toLocaleString('en-US'))+' · '+sources.length+' eligible source villages</div></div><span class="pill '+(p.revoked_at?'warn':'good')+'">'+(p.revoked_at?'Revoked':'Active')+'</span></div>'+
+      (url?'<div class="link-box"><code>'+esc(url)+'</code><button class="secondary" data-copy="'+esc(url)+'">Copy Private URL</button></div><div class="form-actions"><button class="danger" data-revoke-participant="'+esc(p.id)+'">Revoke Participant URL</button></div>':'')+
+      '<details class="report-details"><summary>Player and Army Report · '+(hasReport?'Submitted':'Not Submitted')+'</summary>'+
+      '<div class="report-grid"><div><b>Player / Village Data</b><pre>'+esc(JSON.stringify(p.profile_payload||{},null,2))+'</pre></div><div><b>GT Army / TS Data</b><pre>'+esc(JSON.stringify(p.army_payload||{},null,2))+'</pre></div></div>'+
+      '<small class="item-meta">'+(p.army_updated_at?'Last report: '+esc(new Date(p.army_updated_at).toLocaleString('en-US')):'No player / army report received yet.')+'</small></details>'+
+      '</article>';
   }
 
-  function draftTaskCard(task,index,targets,participants) {
-    const target = targets.find(item=>item.id===task.operation_target_id) || {};
-    const participant = participants.find(item=>item.id===task.participant_id) || {};
-    const op = currentOperation?.operation || {};
-    const travel = task.plan_payload || {};
-    const participantReport = task.participant_payload || {};
-    const hasParticipantReport = Object.keys(participantReport).length > 0;
-    return `<article class="task-card">
-      <div><h3>${esc(target.label || target.village_name || 'Target')} <span class="pill">${esc(task.wave_type)}</span></h3>
-        <p>${esc(participant.display_name || 'Participant')} · 出兵村 ${esc(task.source_village_name || '未設定')} (${task.source_x ?? '—'}|${task.source_y ?? '—'})</p>
-        <p class="task-meta">目標 (${target.x ?? '—'}|${target.y ?? '—'}) · Arena ${task.arena_level ?? '—'} · ${esc(task.artifact_boots || 'none')}</p>
-        <p>兵力：<code>${esc(JSON.stringify(task.troop_snapshot || {}))}</code></p>
-        <p>最慢兵種：${esc(travel.slowestUnitLabel || '—')} · 距離：${travel.distance ?? '—'} 格 · 行軍：${esc(travel.travelLabel || '—')}</p>
-        <p>發兵（${esc(op.server_timezone || 'UTC')}）：${task.dispatch_at ? esc(window.PWPMovement.formatServerDateTime(task.dispatch_at,op.server_timezone)) : '未設定'} · 抵達：${task.arrival_at ? esc(window.PWPMovement.formatServerDateTime(task.arrival_at,op.server_timezone)) : '未設定'}</p>
-        <div class="participant-task-report">
-          <b>Participant 任務回報</b>
-          <p>${hasParticipantReport ? esc(participantReport.notes || '已提交回報（沒有文字備註）') : '尚未收到回報。'}</p>
-          ${task.participant_updated_at ? `<small class="item-meta">更新於 ${esc(new Date(task.participant_updated_at).toLocaleString())}</small>` : ''}
-        </div>
-      </div>
-      <button class="danger" data-remove-task="${index}">移除</button>
-    </article>`;
+  function plannerPlanCard(task,targets,participants) {
+    const target = targets.find(item=>item.id===task.operation_target_id)||{};
+    const participant = participants.find(item=>item.id===task.participant_id)||{};
+    const fake = task.wave_type==='fake';
+    const plan = task.plan_payload||{};
+    return '<article class="task-card planner-generated-card">'+
+      '<div><div class="row"><span class="pill '+(fake?'warn':'good')+'">'+(fake?'FAKE ATTACK':'REAL WAVE')+'</span><b>'+esc(participant.display_name||'Participant')+'</b></div>'+
+      '<h3>'+esc(target.label||target.village_name||'Target')+' <span class="mono">('+target.x+'|'+target.y+')</span></h3>'+
+      '<p>Source: '+esc(task.source_village_name||'—')+' ('+(task.source_x??'—')+'|'+(task.source_y??'—')+')</p>'+
+      '<p>Slowest unit: '+esc(plan.slowestUnitLabel||'—')+' · Distance: '+(plan.distance??'—')+' · Travel: '+esc(plan.travelLabel||'—')+'</p>'+
+      '<p>Send: '+(task.dispatch_at?esc(window.PWPMovement.formatServerDateTime(task.dispatch_at,currentOperation.operation.server_timezone)):'—')+
+      ' · Arrive: '+(task.arrival_at?esc(window.PWPMovement.formatServerDateTime(task.arrival_at,currentOperation.operation.server_timezone)):'—')+'</p></div>'+
+      '</article>';
+  }
+
+  function announcementCard(item) {
+    const priority = item.priority||'normal';
+    return '<article class="planner-card announcement-card priority-'+esc(priority)+'">'+
+      '<div class="item-head"><div><span class="pill '+(priority==='urgent'?'danger-pill':priority==='important'?'warn':'')+'">'+esc(priority.toUpperCase())+'</span> '+(item.is_pinned?'<span class="pill good">PINNED</span>':'')+
+      '<div class="item-title">'+esc(item.title)+'</div><div class="item-meta">Posted '+esc(new Date(item.created_at).toLocaleString('en-US'))+'</div></div>'+
+      '<div class="row"><button class="secondary" type="button" data-edit-announcement="'+esc(item.id)+'">Edit</button><button class="danger" type="button" data-delete-announcement="'+esc(item.id)+'">Delete</button></div></div>'+
+      '<p class="announcement-body">'+esc(item.body)+'</p></article>';
   }
 
   async function loadParticipant() {
