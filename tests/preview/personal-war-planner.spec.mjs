@@ -7,7 +7,7 @@ async function installPwpMock(page, seed = {}) {
       operation: {
         id: 'op-1', planner_id: 'planner-1', operation_name: 'Northern Gate',
         server_label: '', world_speed: 3, map_size: 401, server_timezone: 'UTC',
-        status: 'draft', target_arrival_at: '2026-12-23T12:00:00.000Z'
+        status: 'draft', target_arrival_at: '2026-12-23T12:00:00.000Z', settings_payload:{}
       },
       targets: [
         {id:'target-1',operation_id:'op-1',label:'Fortress Alpha',player_name:'Enemy A',village_name:'Capital A',x:12,y:-34,population:1200,is_true:true},
@@ -64,6 +64,11 @@ async function installPwpMock(page, seed = {}) {
           const target=state.targets.find(t=>t.id===args.p_target_id);if(target)target.is_true=args.p_is_true;
           state.tasks.forEach(t=>{if(t.operation_target_id===args.p_target_id)t.wave_type=args.p_is_true?'real':'fake';});
           data={id:args.p_target_id,is_true:args.p_is_true};
+        } else if(name==='pwp_planner_save_commander_plan'){
+          state.operation.target_arrival_at=args.p_target_arrival_at;
+          state.operation.settings_payload=state.operation.settings_payload||{};
+          state.operation.settings_payload.commander_plan=clone(args.p_commander_plan);
+          data={saved:true,source_count:args.p_commander_plan.sources.length,selected_target_count:args.p_commander_plan.selected_target_ids.length,assignment_count:args.p_commander_plan.tasks.length,saved_at:'2026-12-22T10:20:00Z'};
         } else if(name==='pwp_planner_set_operation_arrival'){
           state.operation.target_arrival_at=args.p_target_arrival_at;data={id:args.p_operation_id,target_arrival_at:args.p_target_arrival_at};
         } else if(name==='pwp_planner_replace_tasks'){
@@ -87,7 +92,11 @@ async function installPwpMock(page, seed = {}) {
           state.participants=state.participants.map(p=>p.id===args.p_participant_id?{...p,token:null,revoked_at:'2026-12-22T10:00:00Z'}:p);data={id:args.p_participant_id,revoked_at:'2026-12-22T10:00:00Z'};
         } else if(name==='pwp_planner_delete_operation') data={id:args.p_operation_id,deleted:true};
         else if(name==='pwp_participant_get_tasks'){
-          data={participant:clone(state.participants[0]),operation:{...clone(state.operation),status:state.operation.status||'published'},tasks:participantTasks(),announcements:clone(state.announcements)};
+          data={participant:clone(state.participants[0]),operation:{
+            id:state.operation.id,operation_name:state.operation.operation_name,server_label:state.operation.server_label,
+            world_speed:state.operation.world_speed,map_size:state.operation.map_size,server_timezone:state.operation.server_timezone,
+            status:state.operation.status||'published',target_arrival_at:state.operation.target_arrival_at
+          },tasks:participantTasks(),announcements:clone(state.announcements)};
           state.participantData=clone(data);
         } else if(name==='pwp_participant_request_report_edit'){
           const participant=state.participants[0];
@@ -180,17 +189,10 @@ test('PWP shared target list controls REAL / FAKE status and supports single-tar
   await expect(page.locator('[data-target-type="target-1"]')).toHaveAttribute('aria-pressed','false');
   const operationReadsAfter=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_get_operation').length);
   expect(operationReadsAfter).toBe(operationReadsBefore);
-  const sendButton=page.locator('[data-send-target="target-1"]');
-  await expect(sendButton).toBeVisible();
-  await expect(sendButton).toContainText('OPEN TRAVIAN SEND FORM');
-  await sendButton.click();
-  const openedSendUrl=await page.evaluate(()=>window.__pwpOpenedUrl);
-  const openedSendPage=new URL(openedSendUrl);
-  expect(openedSendPage.origin).toBe('https://ts21.x2.asia.travian.com');
-  expect(openedSendPage.pathname).toBe('/build.php');
-  expect(openedSendPage.searchParams.get('gid')).toBe('16');
-  expect(openedSendPage.searchParams.get('x')).toBe('12');
-  expect(openedSendPage.searchParams.get('y')).toBe('-34');
+  await expect(page.locator('[data-send-target]')).toHaveCount(0);
+  await expect(page.locator('[data-commander-target-select]')).toHaveCount(2);
+  await expect(page.getByRole('heading',{name:'Commander Source Villages'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'My Personal Operation Plan'})).toBeVisible();
   await page.locator('[data-delete-target="target-2"]').click();
   await expect(page.locator('tbody tr')).toHaveCount(1);
   const state=await page.evaluate(()=>window.__pwpState);
@@ -218,6 +220,58 @@ test('PWP manual target form only asks for village name and coordinates',async({
   expect(args.player_name).toBe('');
   expect(args.alliance_name).toBe('');
   expect(args.population).toBeNull();
+});
+
+test('Planner confirms selected targets into a private Commander plan without publishing them to participants',async({page})=>{
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+
+  await page.locator('[data-commander-target-select="target-1"]').check();
+  await page.locator('[data-commander-target-select="target-2"]').check();
+  await expect(page.locator('#commanderSelectedTargetCount')).toContainText('2 targets selected');
+
+  await page.locator('#commanderSourceVillages [data-report-coord]').first().fill('0|0');
+  await page.locator('#commanderSourceVillages [data-report-arena]').first().fill('20');
+  await page.locator('#commanderSourceVillages [data-report-boots]').first().selectOption('large');
+  await page.locator('#commanderSourceVillages [data-report-tribe]').first().selectOption('germanic');
+  await page.locator('#commanderSourceVillages [data-report-troop="club1"]').fill('500');
+  await page.locator('#commanderSourceVillages [data-report-siege="catapults"]').fill('10');
+
+  await page.locator('#planArrivalForm [name="arrival_date"]').fill('2026-12-23');
+  await page.locator('#planArrivalForm [name="arrival_hour"]').selectOption('12');
+  await page.locator('#planArrivalForm [name="arrival_minute"]').selectOption('00');
+  await page.locator('#planArrivalForm [name="arrival_second"]').selectOption('47');
+
+  await page.locator('[data-action="confirm-commander-targets"]').click();
+  await expect(page.locator('#commanderPlanTaskList .ops-plan-task')).toHaveCount(2);
+  await expect(page.locator('#commanderPlanTaskList .ops-plan-task.is-real-wave')).toHaveCount(1);
+  await expect(page.locator('#commanderPlanTaskList .ops-plan-task.is-fake-attack')).toHaveCount(1);
+  await expect(page.locator('#commanderPlanTaskList')).toContainText('OPEN TRAVIAN SEND FORM');
+
+  const state=await page.evaluate(()=>window.__pwpState);
+  const savedCall=state.calls.find(call=>call.name==='pwp_planner_save_commander_plan');
+  expect(savedCall).toBeTruthy();
+  expect(savedCall.args.p_target_arrival_at).toBe('2026-12-23T12:00:47.000Z');
+  expect(savedCall.args.p_commander_plan.sources).toHaveLength(1);
+  expect(savedCall.args.p_commander_plan.selected_target_ids).toEqual(['target-1','target-2']);
+  expect(savedCall.args.p_commander_plan.tasks).toHaveLength(2);
+  expect(savedCall.args.p_commander_plan.tasks.every(task=>!('participant_id' in task))).toBeTruthy();
+  expect(state.operation.settings_payload.commander_plan.tasks).toHaveLength(2);
+  expect(state.tasks).toHaveLength(0);
+  expect(state.calls.filter(call=>call.name==='pwp_planner_replace_tasks')).toHaveLength(0);
+
+  await page.locator('[data-send-commander-task="0"]').click();
+  const opened=new URL(await page.evaluate(()=>window.__pwpOpenedUrl));
+  expect(opened.origin).toBe('https://ts21.x2.asia.travian.com');
+  expect(opened.pathname).toBe('/build.php');
+  expect(opened.searchParams.get('x')).toBe('12');
+  expect(opened.searchParams.get('y')).toBe('-34');
+
+  await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
+  const participantData=await page.evaluate(()=>window.__pwpState.participantData);
+  expect(participantData.operation.settings_payload).toBeUndefined();
+  expect(participantData.tasks).toHaveLength(0);
 });
 
 test('PWP multilingual parser extracts only the primary village from a full Travian page',async({page})=>{
