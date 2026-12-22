@@ -386,14 +386,14 @@
       <section class="panel">
         <div class="panel-head"><div><h2>我的作戰任務</h2><p class="panel-sub">以下只列出指派給此私人網址的任務。</p></div></div>
         <div class="task-list">
-          ${tasks.length ? tasks.map(task=>participantTaskCard(task)).join('') : '<div class="empty">目前尚未收到任務。Planner 發布任務後，重新整理此頁即可查看。</div>'}
+          ${tasks.length ? tasks.map(task=>participantTaskCard(task,operation.server_timezone)).join('') : '<div class="empty">目前尚未收到任務。Planner 發布任務後，重新整理此頁即可查看。</div>'}
         </div>
       </section>`);
     const tribe = participant.profile_payload?.tribe;
     if (tribe && $('select[name="tribe"]')) $('select[name="tribe"]').value = tribe;
   }
 
-  function participantTaskCard(task) {
+  function participantTaskCard(task,timezone) {
     const target = task.target || {};
     const payload = task.participant_payload || {};
     return `
@@ -402,7 +402,7 @@
           <h3>${esc(target.label || target.village_name || 'Target')} <span class="pill ${task.wave_type==='real'?'good':''}">${esc(task.wave_type)}</span></h3>
           <p>${esc(target.player_name || '')} · ${esc(target.village_name || '')} · (${target.x}|${target.y}) · POP ${target.population ?? '—'}</p>
           <p class="task-meta">出兵村：${esc(task.source_village_name || '待回報')} (${task.source_x ?? '—'}|${task.source_y ?? '—'})</p>
-          <p>發兵：${task.dispatch_at ? esc(new Date(task.dispatch_at).toLocaleString()) : '尚未設定'}<br>抵達：${task.arrival_at ? esc(new Date(task.arrival_at).toLocaleString()) : '尚未設定'}</p>
+          <p>發兵（${esc(timezone || 'UTC')}）：${task.dispatch_at ? esc(window.PWPMovement.formatServerDateTime(task.dispatch_at,timezone)) : '尚未設定'}<br>抵達：${task.arrival_at ? esc(window.PWPMovement.formatServerDateTime(task.arrival_at,timezone)) : '尚未設定'}</p>
           <p>競技場 Lv.${task.arena_level ?? '—'} · 神器靴：${esc(task.artifact_boots)}</p>
           <p>兵力快照：<code>${esc(JSON.stringify(task.troop_snapshot || {}))}</code></p>
         </div>
