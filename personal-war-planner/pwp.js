@@ -127,7 +127,7 @@
           <div class="field"><label>密碼</label><input type="password" name="password" autocomplete="current-password" required></div>
           <div class="form-actions"><button type="submit">登入 Owner 控制台</button></div>
         </form>
-        <div id="pwpStatus" class="status ${message ? 'bad' : ''}" role="status">${esc(message || '請使用你現有的 Owner 帳號登入；不需重新註冊。')}</div>
+        <div class="status ${message ? 'bad' : ''}" role="status">${esc(message || '請使用你現有的 Owner 帳號登入；不需重新註冊。')}</div>
       </section>`);
   }
 
@@ -338,6 +338,7 @@
         <p>${esc(participant.display_name || 'Participant')} · 出兵村 ${esc(task.source_village_name || '未設定')} (${task.source_x ?? '—'}|${task.source_y ?? '—'})</p>
         <p class="task-meta">目標 (${target.x ?? '—'}|${target.y ?? '—'}) · Arena ${task.arena_level ?? '—'} · ${esc(task.artifact_boots || 'none')}</p>
         <p>兵力：<code>${esc(JSON.stringify(task.troop_snapshot || {}))}</code></p>
+        <p>發兵：${task.dispatch_at ? esc(new Date(task.dispatch_at).toLocaleString()) : '未設定'} · 抵達：${task.arrival_at ? esc(new Date(task.arrival_at).toLocaleString()) : '未設定'}</p>
       </div>
       <button class="danger" data-remove-task="${index}">移除</button>
     </article>`;
