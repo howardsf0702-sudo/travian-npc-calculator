@@ -64,6 +64,12 @@
     const form=$('#planArrivalForm');
     const preview=$('#arrivalSelectionPreview');
     if(!form||!preview)return;
+    const dateValue=form.querySelector('[name="arrival_date"]')?.value||'';
+    const dateDisplay=$('#arrivalDateDisplay');
+    if(dateDisplay){
+      dateDisplay.textContent=dateValue||'YYYY-MM-DD';
+      dateDisplay.classList.toggle('is-empty',!dateValue);
+    }
     const value=readArrivalDateTime(form);
     const timezone=currentOperation?.operation?.server_timezone||'UTC';
     preview.textContent=value
@@ -590,7 +596,11 @@
         '<div class="panel-head"><div><h2>Shared Arrival Time</h2><p class="panel-sub">One server-time arrival target is used for every participant and every shared target.</p></div><span class="pill">'+esc(op.server_timezone||'UTC')+'</span></div>'+
         '<div id="planArrivalForm" class="arrival-picker-form">'+
           '<div class="arrival-date-time-controls">'+
-            '<div class="field arrival-date-field"><label>Arrival Date</label><input name="arrival_date" type="text" inputmode="text" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" maxlength="10" autocomplete="off" spellcheck="false" title="Use YYYY-MM-DD" value="'+esc(arrivalParts.date)+'" required></div>'+
+            '<div class="field arrival-date-field"><label for="arrivalDateInput">Arrival Date</label><div class="arrival-date-picker">'+
+              '<span id="arrivalDateDisplay" class="arrival-date-display '+(arrivalParts.date?'':'is-empty')+'" aria-hidden="true">'+esc(arrivalParts.date||'YYYY-MM-DD')+'</span>'+
+              '<span class="arrival-date-picker-icon" aria-hidden="true">▦</span>'+
+              '<input id="arrivalDateInput" name="arrival_date" type="date" value="'+esc(arrivalParts.date)+'" aria-label="Choose arrival date" title="Choose arrival date" required>'+
+            '</div></div>'+
             '<div class="arrival-time-selectors">'+
               '<div class="field"><label>Hour</label><select name="arrival_hour">'+timeSelectOptions(23,arrivalParts.hour)+'</select></div>'+
               '<div class="field"><label>Minute</label><select name="arrival_minute">'+timeSelectOptions(59,arrivalParts.minute)+'</select></div>'+
