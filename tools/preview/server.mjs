@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const projectRoot = await realpath(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
 const basePath = (process.env.TT_PREVIEW_BASE_PATH || '/travian-toolkit/').replace(/^\/*/, '/').replace(/\/*$/, '/');
 const port = Number(process.env.TT_PREVIEW_PORT || 4173);
-const allowedTopLevel = new Set(['index.html', 'version.json', 'manifest.webmanifest', 'css', 'js', 'assets', 'data']);
+const allowedTopLevel = new Set(['index.html', 'version.json', 'manifest.webmanifest', 'css', 'js', 'assets', 'data', 'personal-war-planner']);
 const mimeTypes = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.css', 'text/css; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'], ['.mjs', 'text/javascript; charset=utf-8'],
