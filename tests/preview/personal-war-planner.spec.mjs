@@ -112,7 +112,7 @@ test('Personal War Planner Planner can open an operation and publish participant
   await expect(page.getByRole('heading',{name:'Planner Alpha'})).toBeVisible();
   await page.getByRole('button',{name:'開啟作戰工作區'}).click();
   await expect(page.getByRole('heading',{name:'Northern Gate'})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Saved Targets'})).toBeVisible();
+  await expect(page.getByLabel('從 Saved Targets 加入既有目標')).toBeVisible();
 
   await page.locator('#addParticipantForm input[name="display_name"]').fill('Player Two');
   await page.locator('#addParticipantForm button[type="submit"]').click();
