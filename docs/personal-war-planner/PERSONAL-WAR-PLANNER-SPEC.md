@@ -2,7 +2,7 @@
 
 Status: **V1.1 preview baseline**
 Branch: `feature/personal-war-planner`
-Product boundary: standalone application and PWP-only data model. The production Toolkit V661 and existing Alliance Operations data model remain unchanged.
+Product boundary: standalone application and PWP-only data model. The production Toolkit V662 and existing Alliance Operations data model remain unchanged.
 
 ## 1. Product purpose
 
@@ -142,7 +142,7 @@ Participant source-village data is stored in the existing JSON profile/army payl
 18. Republishing assignments preserves task IDs and unchanged task data; per-task comments are not part of the V1.1 Participant workflow.
 19. Planner calculates and publishes every eligible assignment from one action; no intermediate schedule preview is shown.
 20. The Participant task layout is visually aligned with the latest Alliance Operations compact task-card implementation on desktop and mobile.
-21. Production Toolkit V661 and existing Alliance Operations regression tests remain unchanged and green.
+21. Production Toolkit V662 and existing Alliance Operations regression tests remain unchanged and green.
 
 ## 11. Explicit non-goals for V1.1
 
