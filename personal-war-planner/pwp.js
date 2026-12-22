@@ -213,8 +213,6 @@
           '<div class="grid">'+
             '<div class="field"><label>Operation Name</label><input name="operation_name" maxlength="100" required placeholder="e.g. Northern Border Operation"></div>'+
             '<div class="field"><label>World Speed</label><input name="world_speed" type="number" min="0.1" max="100" step="0.1" value="3" required></div>'+
-            '<div class="field"><label>Server Time Zone</label><input name="server_timezone" value="UTC" required placeholder="UTC"></div>'+
-            '<div class="field"><label>Target Arrival Time (optional · server time zone)</label><input class="datetime-text-input" name="target_arrival_at" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD HH:MM" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}"></div>'+
           '</div>'+
           '<div class="form-actions"><button type="submit">Create Operation</button></div>'+
         '</form>'+
@@ -738,18 +736,14 @@
         renderOwnerDashboard(planners||[]);
         showStatus('Planner workspace created. Its private URL is encrypted in the cloud.','good');
       } else if (form.id==='createOperationForm') {
-        const arrival=String(fd.get('target_arrival_at')||'');
-        const timezone=String(fd.get('server_timezone')||'UTC');
-        const arrivalIso=arrival?window.PWPMovement.serverLocalDateTimeToIso(normalizeDateTimeInput(arrival),timezone):null;
-        if (arrival&&!arrivalIso) throw new Error('The target arrival time could not be parsed. Check the selected time zone.');
         await rpc('pwp_planner_create_operation',{
           p_token:currentPlannerToken,
           p_operation_name:String(fd.get('operation_name')||'').trim(),
           p_server_label:'',
           p_world_speed:number(fd.get('world_speed'),1),
           p_map_size:401,
-          p_server_timezone:timezone,
-          p_target_arrival_at:arrivalIso
+          p_server_timezone:'UTC',
+          p_target_arrival_at:null
         });
         await loadPlanner();
         showStatus('Operation created. Add the shared target list and invite participants.','good');
