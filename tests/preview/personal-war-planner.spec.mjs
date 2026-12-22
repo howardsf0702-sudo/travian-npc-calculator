@@ -163,6 +163,83 @@ async function installPwpMock(page, seed = {}) {
   });
 }
 
+test('Owner can view a Planner\'s operations, Participant reports, assignments and private Commander plan from the management page',async({page})=>{
+  const planner={id:'planner-owner-1',display_name:'NT Planner',token:'a'.repeat(64),created_at:'2026-12-22T08:00:00Z',operation_count:1};
+  const details={
+    planner:{id:'planner-owner-1',display_name:'NT Planner'},
+    operation:{
+      id:'owner-op-1',planner_id:'planner-owner-1',operation_name:'Northern Campaign',
+      server_label:'Asia 21 x2',world_speed:2,map_size:401,server_timezone:'UTC',
+      status:'published',target_arrival_at:'2026-12-23T22:00:00Z',
+      created_at:'2026-12-22T08:00:00Z',updated_at:'2026-12-22T09:00:00Z',
+      settings_payload:{commander_plan:{
+        sources:[{coord:'-10|20',x:-10,y:20,tribe:'germanic',arenaLevel:20,artifactBoots:'large',attackTroops:{club1:500},rams:5,catapults:20}],
+        selected_target_ids:['owner-target-1'],
+        tasks:[{target_id:'owner-target-1',wave_type:'fake',source_village_name:'Commander Capital',source_x:-10,source_y:20,dispatch_at:'2026-12-23T17:00:00Z',arrival_at:'2026-12-23T22:00:00Z',plan_payload:{travelLabel:'05:00:00'}}]
+      }}
+    },
+    targets:[{id:'owner-target-1',operation_id:'owner-op-1',label:'Enemy Capital',player_name:'Enemy Chief',x:12,y:-34,population:2400,is_true:true}],
+    participants:[{
+      id:'owner-part-1',display_name:'Horrific',created_at:'2026-12-22T08:30:00Z',
+      profile_payload:{villages:[{coord:'-35|-4',tribe:'germanic',arenaLevel:20,artifactBoots:'none'}]},
+      army_payload:{villages:[{coord:'-35|-4',attackTroops:{club1:1000,knight1:200},rams:10,catapults:50}]},
+      army_updated_at:'2026-12-22T08:45:00Z',report_edit_status:'pending',
+      report_edit_requested_at:'2026-12-22T08:50:00Z',report_edit_reviewed_at:null,revoked_at:null
+    }],
+    tasks:[{id:'owner-task-1',operation_id:'owner-op-1',operation_target_id:'owner-target-1',participant_id:'owner-part-1',wave_type:'real',source_village_name:'Horrific Capital',source_x:-35,source_y:-4,dispatch_at:'2026-12-23T16:00:00Z',arrival_at:'2026-12-23T22:00:00Z',plan_payload:{travelLabel:'06:00:00',slowestUnitLabel:'Catapults'}}],
+    announcements:[{id:'owner-ann-1',title:'Gentle Reminder',body:'Check Hero Boots and Tournament Square.',priority:'important',is_pinned:true,created_at:'2026-12-22T09:00:00Z'}]
+  };
+  await installPwpMock(page,{
+    planners:[planner],
+    ownerOperations:[{id:'owner-op-1',operation_name:'Northern Campaign',server_label:'Asia 21 x2',world_speed:2,server_timezone:'UTC',status:'published',target_count:1,participant_count:1,assignment_count:1,announcement_count:1,commander_assignment_count:1,updated_at:'2026-12-22T09:00:00Z'}],
+    ownerOperationDetails:details
+  });
+  await page.goto('personal-war-planner/index.html',{waitUntil:'domcontentloaded'});
+
+  await expect(page.getByRole('heading',{name:'Planner Dashboard'})).toBeVisible();
+  await expect(page.locator('[data-owner-view-plans="planner-owner-1"]')).toBeVisible();
+  await page.locator('[data-owner-view-plans="planner-owner-1"]').click();
+
+  await expect(page.getByRole('heading',{name:'NT Planner'})).toBeVisible();
+  await expect(page.getByText('Northern Campaign')).toBeVisible();
+  await expect(page.locator('[data-owner-open-operation="owner-op-1"]')).toBeVisible();
+  await page.locator('[data-owner-open-operation="owner-op-1"]').click();
+
+  await expect(page.getByRole('heading',{name:'Participant Reports'})).toBeVisible();
+  await expect(page.getByText('Horrific',{exact:true})).toBeVisible();
+  await expect(page.getByText('Club Swingers: 1,000')).toBeVisible();
+  await expect(page.getByText('Catapults: 50')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Participant Assignments'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Commander Personal Plan'})).toBeVisible();
+  await expect(page.getByText('Commander Capital')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Operation Announcements'})).toBeVisible();
+  await expect(page.getByText('Check Hero Boots and Tournament Square.')).toBeVisible();
+
+  await expect(page.locator('[data-review-report-edit]')).toHaveCount(0);
+  await expect(page.locator('[data-request-report-edit]')).toHaveCount(0);
+  await expect(page.locator('[data-send-task]')).toHaveCount(0);
+  const calls=await page.evaluate(()=>window.__pwpState.calls.map(call=>call.name));
+  expect(calls).toContain('pwp_owner_list_planner_operations');
+  expect(calls).toContain('pwp_owner_get_operation');
+});
+
+test('Owner Delete Planner permanently removes its workspace instead of retaining a Revoked entry',async({page})=>{
+  page.on('dialog',dialog=>dialog.accept());
+  await installPwpMock(page,{planners:[{
+    id:'planner-delete-1',display_name:'Cancelled Planner',token:'b'.repeat(64),
+    created_at:'2026-12-22T08:00:00Z',operation_count:2
+  }]});
+  await page.goto('personal-war-planner/index.html',{waitUntil:'domcontentloaded'});
+  await expect(page.getByText('Cancelled Planner')).toBeVisible();
+  await page.locator('[data-delete-planner="planner-delete-1"]').click();
+  await expect(page.getByText('No Planner workspaces have been created yet.')).toBeVisible();
+  const state=await page.evaluate(()=>window.__pwpState);
+  expect(state.planners).toHaveLength(0);
+  expect(state.calls.some(call=>call.name==='pwp_owner_delete_planner'&&call.args.p_planner_id==='planner-delete-1')).toBeTruthy();
+  expect(state.calls.some(call=>call.name==='pwp_owner_revoke_planner')).toBeFalsy();
+  await expect(page.getByText('Revoked',{exact:true})).toHaveCount(0);
+});
+
 test('PWP operation setup is simplified and defaults to UTC',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
