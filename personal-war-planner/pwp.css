@@ -1048,9 +1048,23 @@ html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.atta
   width:100%;
   min-width:190px;
   padding:9px 10px;
+  color:#fff4e9;
+  background:linear-gradient(180deg,#954d3a,#512b25);
+  border:1px solid #c46b50;
   font-size:10px;
+  font-weight:900;
   line-height:1.25;
   letter-spacing:.015em;
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.18),0 3px 8px rgba(0,0,0,.24);
+}
+.target-send-btn:not(:disabled):hover{
+  filter:brightness(1.1);
+  box-shadow:0 0 12px rgba(240,205,164,.18),inset 0 1px 0 rgba(255,240,220,.2);
+}
+.target-send-btn:active{
+  transform:translateY(2px) scale(.985);
+  filter:brightness(.86);
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.42);
 }
 .target-actions-cell .danger{
   align-self:flex-end;
