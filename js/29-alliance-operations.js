@@ -74,20 +74,25 @@ function revealGeneratedLinksOnMobile(){
  }
 }
 async function restorePrivateLinks(participants){
+ const restoreOperationId=operationId;
  const live=(participants||[]).filter(p=>!p.revoked);
  try{
-  const rows=await rpc('get_travian_operation_private_links',{p_operation_id:operationId});
+  const rows=await rpc('get_travian_operation_private_links',{p_operation_id:restoreOperationId});
+  if(restoreOperationId!==operationId)return;
   const valid=(Array.isArray(rows)?rows:[]).filter(p=>p&&p.participant_id&&/^[0-9a-f]{64}$/i.test(String(p.token||'')));
-  rememberPrivateLinks(valid,operationId);
+  rememberPrivateLinks(valid,restoreOperationId);
   linkList(valid,false);
   // Legacy links created before cloud recovery was added remain locally visible;
   // the existing "Register original URL" flow can migrate those links safely.
   const cloudIds=new Set(valid.map(p=>p.participant_id));
-  const legacy=live.filter(p=>!cloudIds.has(p.participant_id)).map(p=>({...p,token:savedPrivateToken(p.participant_id)})).filter(p=>p.token);
+  const legacy=live.filter(p=>!cloudIds.has(p.participant_id)).map(p=>({...p,token:savedPrivateToken(p.participant_id,restoreOperationId)})).filter(p=>p.token);
   if(legacy.length)linkList([...valid,...legacy],false);
+  refreshParticipantAccessCells(live);
  }catch(e){
-  const local=live.map(p=>({...p,token:savedPrivateToken(p.participant_id)})).filter(p=>p.token);
+  if(restoreOperationId!==operationId)return;
+  const local=live.map(p=>({...p,token:savedPrivateToken(p.participant_id,restoreOperationId)})).filter(p=>p.token);
   linkList(local,false);
+  refreshParticipantAccessCells(live);
   if(live.length&&!local.length)status('無法從雲端載入私人網址：'+(e.message||'請重新整理後再試。'),true);
  }
 }
@@ -103,6 +108,16 @@ function participantAccessHtml(p){
   ?'<button class="secondary" type="button" data-view-participant-link="'+id+'">查看原始網址</button><div class="ops-participant-link-detail" data-private-link-detail hidden><code>'+esc(url)+'</code><button class="secondary" type="button" data-copy-original-link="'+id+'">複製網址</button></div><small>原始網址已保存在這台裝置</small>'
   :'<button class="secondary" type="button" data-register-original-link="'+id+'" data-participant-name="'+esc(p.display_name)+'">登錄原始網址</button><small>貼上當初傳給盟友的網址；不會更換或撤銷舊網址</small>';
  return '<div class="ops-participant-access">'+linkControl+'<button class="secondary" type="button" data-revoke="'+id+'">撤銷網址</button></div>';
+}
+function refreshParticipantAccessCells(participants){
+ const table=$('opsParticipantsTable');
+ if(!table)return;
+ const byId=new Map((participants||[]).map(p=>[String(p.participant_id||''),p]));
+ table.querySelectorAll('[data-private-link-cell]').forEach(cell=>{
+  const participant=byId.get(String(cell.dataset.participantId||''));
+  if(!participant)return;
+  cell.innerHTML=participantReportEditReviewHtml(participant)+participantAccessHtml(participant);
+ });
 }
 function toggleOriginalLink(id,button){
  const detail=button.closest('.ops-participant-access')?.querySelector('[data-private-link-detail]');
@@ -980,7 +995,7 @@ const unitSummary=v=>TRIBE_UNITS[v.tribe].units.map(u=>u.label+' '+num(v.attackT
 $('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{
 const rows=reportVillages(p);
 const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village"><b>'+esc(v.coord||'座標未填')+'</b><small>競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(tribeName(v))+'</small><small>'+esc(unitSummary(v))+' · 衝撞車 '+num(v.rams).toLocaleString()+' · 投石車 '+num(v.catapults).toLocaleString()+'</small></div>').join(''):'—';
-return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td>'+participantReportEditReviewHtml(p)+participantAccessHtml(p)+'</td></tr>';
+return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td data-private-link-cell data-participant-id="'+esc(p.participant_id)+'">'+participantReportEditReviewHtml(p)+participantAccessHtml(p)+'</td></tr>';
 }).join(''):'<tr><td colspan="4">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;
 $('opsPlannerPanel').hidden=true;
