@@ -182,7 +182,9 @@ test('PWP shared target list controls REAL / FAKE status and supports single-tar
   await expect(page.locator('.report-village-card')).toContainText('Level 20');
   await expect(page.locator('select[name="operation_target_id"]')).toHaveCount(0);
   const operationReadsBefore=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_get_operation').length);
+  await page.locator('#commanderSourceVillages [data-report-coord]').first().fill('77|88');
   await page.locator('[data-target-type="target-1"]').click();
+  await expect(page.locator('#commanderSourceVillages [data-report-coord]').first()).toHaveValue('77|88');
   await expect(page.locator('[data-target-type="target-1"]')).toContainText('FAKE ATTACK');
   await expect(page.locator('[data-target-type="target-1"]')).toHaveClass(/ops-plan-type-badge/);
   await expect(page.locator('[data-target-type="target-1"]')).toHaveClass(/is-fake/);
