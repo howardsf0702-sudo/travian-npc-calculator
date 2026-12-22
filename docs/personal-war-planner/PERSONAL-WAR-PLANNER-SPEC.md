@@ -1,4 +1,4 @@
-# Personal War Planner — Product Specification
+# Travian Operations Planner — Product Specification
 
 Status: **V1.1 preview baseline**
 Branch: `feature/personal-war-planner`
@@ -6,7 +6,7 @@ Product boundary: standalone application and PWP-only data model. The production
 
 ## 1. Product purpose
 
-Personal War Planner is a standalone tool for coordinating Travian operations between an Owner, a Planner, and invited Participants. Owner controls Planner workspaces, can inspect every Planner's operations and Participant reports through a read-only management view, and permanently deletes a Planner workspace when removing it; each Planner manages its own operations, can create a private Commander personal plan from every target in the shared Target List and their own source-village army data, and publishes separate schedules to invited Participants. All active Participants receive the same shared target list and Planner announcements, while each Participant sees only their own generated source-village schedules.
+Travian Operations Planner is a standalone tool for coordinating Travian operations between an Owner, a Planner, and invited Participants. Owner controls Planner workspaces, can inspect every Planner's operations and Participant reports through a read-only management view, and permanently deletes a Planner workspace when removing it; each Planner manages its own operations, can create a private Commander personal plan from every target in the shared Target List and their own source-village army data, and publishes separate schedules to invited Participants. All active Participants receive the same shared target list and Planner announcements, while each Participant sees only their own generated source-village schedules.
 
 ## 2. Roles and access model
 
