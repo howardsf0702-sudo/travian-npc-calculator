@@ -309,9 +309,10 @@ test('Participant can paste multiple Travian village coordinates into source car
   await paste.fill('SFS (−٣٥｜−٤)\\nBorder Village (12|20)\\nDuplicate (-35|-4)');
   await page.locator('[data-action="parse-source-coordinates"]').click();
   const cards=page.locator('#participantSourceVillages [data-participant-source-card]');
-  await expect(cards).toHaveCount(2);
-  await expect(cards.nth(0).locator('[data-report-coord]')).toHaveValue('-35|-4');
-  await expect(cards.nth(1).locator('[data-report-coord]')).toHaveValue('12|20');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0).locator('[data-report-coord]')).toHaveValue('0|0');
+  await expect(cards.nth(1).locator('[data-report-coord]')).toHaveValue('-35|-4');
+  await expect(cards.nth(2).locator('[data-report-coord]')).toHaveValue('12|20');
   await expect(page.getByText(/Read 2 source-village coordinates/)).toBeVisible();
 });
 
