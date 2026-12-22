@@ -17,6 +17,8 @@
   let currentParticipantReport = null;
   let pendingParsedTarget = null;
   let countdownInterval = null;
+  let ownerSelectedPlannerId = '';
+  let ownerSelectedPlannerName = '';
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -163,6 +165,241 @@
     }
   }
 
+  async function loadOwnerPlannerOperations(plannerId) {
+    loading('Loading Planner operations…');
+    try {
+      const data=await rpc('pwp_owner_list_planner_operations',{p_planner_id:plannerId});
+      ownerSelectedPlannerId=data.planner.id;
+      ownerSelectedPlannerName=data.planner.display_name;
+      renderOwnerPlannerOperations(data);
+    } catch(error) {
+      shell('OWNER ACCESS','Unable to Load Planner Plans','The Owner account could not access this Planner workspace.',`
+        <section class="panel"><div class="empty">${esc(error.message)}</div><div class="form-actions"><button class="secondary" data-action="owner-dashboard">Back to Planner Dashboard</button></div></section>`);
+    }
+  }
+
+  async function loadOwnerOperation(operationId) {
+    loading('Loading operation details…');
+    try {
+      const data=await rpc('pwp_owner_get_operation',{p_operation_id:operationId});
+      ownerSelectedPlannerId=data.planner.id;
+      ownerSelectedPlannerName=data.planner.display_name;
+      renderOwnerOperationDetail(data);
+    } catch(error) {
+      shell('OWNER ACCESS','Unable to Load Operation','The operation may have been deleted or does not belong to this Owner.',`
+        <section class="panel"><div class="empty">${esc(error.message)}</div><div class="form-actions"><button class="secondary" data-owner-back-operations>Back to Planner Operations</button><button class="secondary" data-action="owner-dashboard">Planner Dashboard</button></div></section>`);
+    }
+  }
+
+  function renderOwnerPlannerOperations(data) {
+    const planner=data.planner||{};
+    const operations=data.operations||[];
+    const totals={
+      targets:operations.reduce((sum,item)=>sum+number(item.target_count),0),
+      participants:operations.reduce((sum,item)=>sum+number(item.participant_count),0),
+      assignments:operations.reduce((sum,item)=>sum+number(item.assignment_count),0)
+    };
+    shell('OWNER OVERSIGHT',planner.display_name||'Planner Workspace','Read-only management view. Open any operation to inspect targets, Participant reports, assignments, announcements, and the Commander personal plan.',`
+      <div class="form-actions"><button class="secondary" data-owner-back-dashboard>← Back to Planner Dashboard</button></div>
+      <section class="stats owner-overview-stats">
+        <div class="stat-card"><span>Operations</span><b>${operations.length}</b></div>
+        <div class="stat-card"><span>Shared Targets</span><b>${totals.targets}</b></div>
+        <div class="stat-card"><span>Participants</span><b>${totals.participants}</b></div>
+        <div class="stat-card"><span>Published Assignments</span><b>${totals.assignments}</b></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Operations</h2><p class="panel-sub">All operations belonging to ${esc(planner.display_name||'this Planner')}.</p></div><span class="pill">${operations.length} PLANS</span></div>
+        <div class="stack">${operations.length?operations.map(ownerOperationCard).join(''):'<div class="empty">This Planner has not created any operations yet.</div>'}</div>
+      </section>`);
+  }
+
+  function ownerOperationCard(operation) {
+    const commanderCount=number(operation.commander_assignment_count);
+    return `
+      <article class="planner-card owner-operation-card">
+        <div class="item-head">
+          <div><div class="item-title">${esc(operation.operation_name||'Untitled Operation')}</div>
+            <div class="item-meta">${esc(operation.server_label||'Travian server')} · x${number(operation.world_speed,1)} · ${esc(operation.server_timezone||'UTC')}</div>
+            <div class="item-meta">Updated ${esc(formatEnglishDateTime(operation.updated_at))}</div>
+          </div>
+          <span class="pill ${operation.status==='published'?'good':''}">${esc(String(operation.status||'draft').toUpperCase())}</span>
+        </div>
+        <div class="owner-operation-metrics">
+          <span><b>${number(operation.target_count)}</b> targets</span>
+          <span><b>${number(operation.participant_count)}</b> participants</span>
+          <span><b>${number(operation.assignment_count)}</b> assignments</span>
+          <span><b>${commanderCount}</b> Commander tasks</span>
+        </div>
+        <div class="form-actions"><button type="button" data-owner-open-operation="${esc(operation.id)}">View Operation Details →</button></div>
+      </article>`;
+  }
+
+  function ownerDateTime(value) {
+    if(!value)return '—';
+    const date=new Date(value);
+    if(!Number.isFinite(date.getTime()))return esc(value);
+    return new Intl.DateTimeFormat('en-CA',{
+      timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+    }).format(date)+' UTC';
+  }
+
+  function ownerTribeLabel(value) {
+    return ({germanic:'Teutons',gaul:'Gauls',roman:'Romans'})[String(value||'').toLowerCase()]||String(value||'—');
+  }
+
+  function ownerTroopLabel(key) {
+    const labels={
+      club1:'Club Swingers',axeman:'Axemen',knight1:'Teutonic Knights',
+      swordsman:'Swordsmen',theutatesThunder:'Theutates Thunder',haeduan:'Haeduans',
+      legionnaire:'Legionnaires',imperian:'Imperians',equitesCaesaris:'Equites Caesaris',
+      rams:'Rams',catapults:'Catapults'
+    };
+    if(labels[key])return labels[key];
+    return String(key||'Unit').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/\b\w/g,char=>char.toUpperCase());
+  }
+
+  function ownerVillageReportRows(participant) {
+    const profile=participant.profile_payload||{};
+    const army=participant.army_payload||{};
+    const profileVillages=Array.isArray(profile.villages)?profile.villages:[profile];
+    const armyVillages=Array.isArray(army.villages)?army.villages:[army];
+    const villages=profileVillages.filter(item=>item&&(item.coord||item.home_village||item.x!==undefined||item.y!==undefined));
+    if(!villages.length)return '<div class="empty">No village report submitted.</div>';
+    return villages.map((village,index)=>{
+      const coord=String(village.coord||((village.x!==undefined||village.y!==undefined)?String(village.x??0)+'|'+String(village.y??0):'—'));
+      const armyVillage=armyVillages.find(item=>String(item.coord||'')===coord)||armyVillages[index]||{};
+      const troops=armyVillage.attackTroops||armyVillage.troops||(
+        Array.isArray(army.villages)?{}:army
+      );
+      const troopItems=Object.entries(troops||{}).filter(([,count])=>number(count)>0);
+      const siegeItems=[
+        ['rams',armyVillage.rams??(!Array.isArray(army.villages)?army.rams:0)],
+        ['catapults',armyVillage.catapults??(!Array.isArray(army.villages)?army.catapults:0)]
+      ].filter(([,count])=>number(count)>0);
+      const counts=[...troopItems,...siegeItems].map(([key,count])=>ownerTroopLabel(key)+': '+number(count).toLocaleString('en-US'));
+      return `
+        <article class="owner-village-report">
+          <div class="owner-village-heading"><b>${esc(village.village_name||village.home_village||('Source Village '+(index+1)))}</b><span class="mono">${esc(coord)}</span></div>
+          <div class="owner-village-meta"> ${esc(ownerTribeLabel(village.tribe||profile.tribe))} · Tournament Square Lv.${number(village.arenaLevel??village.arena_level??profile.arena_level)} · Hero Boots: ${esc(village.artifactBoots||village.artifact_boots||profile.artifact_boots||'none')}</div>
+          <div class="owner-village-troops">${counts.length?counts.map(item=>'<span>'+esc(item)+'</span>').join(''):'No troops reported'}</div>
+        </article>`;
+    }).join('');
+  }
+
+  function ownerTaskTable(tasks,targets,participants,emptyMessage) {
+    if(!tasks.length)return '<div class="empty">'+esc(emptyMessage)+'</div>';
+    const targetMap=new Map(targets.map(item=>[String(item.id),item]));
+    const participantMap=new Map(participants.map(item=>[String(item.id),item]));
+    return `
+      <div class="table-wrap owner-readonly-table"><table>
+        <thead><tr><th>Participant</th><th>Wave</th><th>Target</th><th>Source Village</th><th>Slowest Unit / Travel</th><th>Send At (UTC)</th><th>Arrive At (UTC)</th></tr></thead>
+        <tbody>${tasks.map(task=>{
+          const target=targetMap.get(String(task.operation_target_id||task.target_id))||{};
+          const participant=participantMap.get(String(task.participant_id))||{};
+          const isFake=task.wave_type==='fake';
+          const travel=task.plan_payload?.travelLabel||task.plan_payload?.slowestUnitLabel||'—';
+          return '<tr>'+
+            '<td>'+esc(participant.display_name||'Commander')+'</td>'+
+            '<td><span class="pill '+(isFake?'warn':'good')+'">'+(isFake?'FAKE ATTACK':'REAL WAVE')+'</span></td>'+
+            '<td><b>'+esc(target.label||target.village_name||'Target')+'</b><small class="mono">('+esc(target.x??'—')+'|'+esc(target.y??'—')+')</small></td>'+
+            '<td>'+esc(task.source_village_name||'—')+'<small class="mono">('+esc(task.source_x??'—')+'|'+esc(task.source_y??'—')+')</small></td>'+
+            '<td>'+esc(travel)+'</td>'+
+            '<td class="mono">'+esc(ownerDateTime(task.dispatch_at))+'</td>'+
+            '<td class="mono">'+esc(ownerDateTime(task.arrival_at))+'</td>'+
+          '</tr>';
+        }).join('')}</tbody>
+      </table></div>`;
+  }
+
+  function renderOwnerOperationDetail(data) {
+    const operation=data.operation||{};
+    const targets=data.targets||[];
+    const participants=data.participants||[];
+    const tasks=data.tasks||[];
+    const announcements=data.announcements||[];
+    const commander=operation.settings_payload?.commander_plan||{};
+    const commanderSources=Array.isArray(commander.sources)?commander.sources:[];
+    const commanderTasks=Array.isArray(commander.tasks)?commander.tasks:[];
+    const targetRows=targets.length?targets.map(target=>'<tr>'+
+      '<td><b>'+esc(target.label||target.village_name||'Target')+'</b><small>'+esc(target.player_name||'')+'</small></td>'+
+      '<td class="mono">('+esc(target.x)+'|'+esc(target.y)+')</td>'+
+      '<td>'+esc(target.player_name||'—')+(target.alliance_name?'<small>'+esc(target.alliance_name)+'</small>':'')+'</td>'+
+      '<td>'+(target.is_true===false?'<span class="pill warn">FAKE ATTACK</span>':'<span class="pill good">REAL WAVE</span>')+'</td>'+
+    '</tr>').join(''):'<tr><td colspan="4">No shared targets.</td></tr>';
+    const participantCards=participants.length?participants.map(participant=>{
+      const reportStatus=participant.report_edit_status||'none';
+      const reportLabel=participant.army_updated_at?'Submitted':'Not submitted';
+      const statusLabel=participant.revoked_at?'Access revoked':reportStatus==='pending'?'Edit request pending':reportStatus==='approved'?'Edit approved':reportStatus==='rejected'?'Edit rejected':reportLabel;
+      const participantTasks=tasks.filter(task=>String(task.participant_id)===String(participant.id));
+      return `
+        <article class="planner-card owner-participant-report-card">
+          <div class="item-head">
+            <div><div class="item-title">${esc(participant.display_name)}</div>
+              <div class="item-meta">${esc(statusLabel)} · ${number(participantTasks.length)} assignments</div>
+              <div class="item-meta">Last submitted: ${esc(formatEnglishDateTime(participant.army_updated_at))}</div>
+            </div>
+            <span class="pill ${participant.revoked_at?'warn':participant.army_updated_at?'good':''}">${participant.revoked_at?'REVOKED':participant.army_updated_at?'SUBMITTED':'NOT SUBMITTED'}</span>
+          </div>
+          <div class="owner-village-report-list">${ownerVillageReportRows(participant)}</div>
+          ${participant.report_edit_requested_at?'<div class="item-meta">Edit requested: '+esc(formatEnglishDateTime(participant.report_edit_requested_at))+(participant.report_edit_reviewed_at?' · Reviewed: '+esc(formatEnglishDateTime(participant.report_edit_reviewed_at)):'')+'</div>':''}
+        </article>`;
+    }).join(''):'<div class="empty">No Participants invited.</div>';
+    const commanderSourcesHtml=commanderSources.length?commanderSources.map((source,index)=>`
+      <article class="owner-village-report">
+        <div class="owner-village-heading"><b>${esc(source.village_name||('Source Village '+(index+1)))}</b><span class="mono">${esc(source.coord||String(source.x)+'|'+String(source.y))}</span></div>
+        <div class="owner-village-meta">${esc(ownerTribeLabel(source.tribe))} · Tournament Square Lv.${number(source.arenaLevel)} · Hero Boots: ${esc(source.artifactBoots||'none')}</div>
+        <div class="owner-village-troops">${Object.entries(source.attackTroops||{}).filter(([,count])=>number(count)>0).map(([key,count])=>'<span>'+esc(ownerTroopLabel(key))+': '+number(count).toLocaleString('en-US')+'</span>').concat([
+          number(source.rams)>0?'<span>Rams: '+number(source.rams)+'</span>':'',
+          number(source.catapults)>0?'<span>Catapults: '+number(source.catapults)+'</span>':''
+        ]).filter(Boolean).join('')||'No troops reported'}</div>
+      </article>`).join(''):'<div class="empty">No Commander source villages saved.</div>';
+    const commanderTaskRows=commanderTasks.length?commanderTasks.map(task=>{
+      const target=targets.find(item=>String(item.id)===String(task.target_id))||{};
+      return '<tr>'+
+        '<td><span class="pill '+(task.wave_type==='fake'?'warn':'good')+'">'+(task.wave_type==='fake'?'FAKE ATTACK':'REAL WAVE')+'</span></td>'+
+        '<td><b>'+esc(target.label||target.village_name||'Target')+'</b><small class="mono">('+esc(target.x??'—')+'|'+esc(target.y??'—')+')</small></td>'+
+        '<td>'+esc(task.source_village_name||'—')+'<small class="mono">('+esc(task.source_x??'—')+'|'+esc(task.source_y??'—')+')</small></td>'+
+        '<td>'+esc(task.plan_payload?.travelLabel||task.plan_payload?.slowestUnitLabel||'—')+'</td>'+
+        '<td class="mono">'+esc(ownerDateTime(task.dispatch_at))+'</td>'+
+        '<td class="mono">'+esc(ownerDateTime(task.arrival_at))+'</td>'+
+      '</tr>';
+    }).join(''):'<tr><td colspan="6">No Commander assignments generated.</td></tr>';
+    shell('OWNER OVERSIGHT',operation.operation_name||'Operation Details','Read-only operation view · '+esc(data.planner?.display_name||'Planner')+' · Howard Owner access',`
+      <div class="form-actions"><button class="secondary" data-owner-back-operations>← Back to Planner Operations</button><button class="secondary" data-owner-back-dashboard>Planner Dashboard</button></div>
+      <section class="stats owner-overview-stats">
+        <div class="stat-card"><span>Status</span><b>${esc(String(operation.status||'draft').toUpperCase())}</b></div>
+        <div class="stat-card"><span>Targets</span><b>${targets.length}</b></div>
+        <div class="stat-card"><span>Participants</span><b>${participants.length}</b></div>
+        <div class="stat-card"><span>Participant Assignments</span><b>${tasks.length}</b></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Operation Details</h2><p class="panel-sub">${esc(operation.server_label||'Travian server')} · x${number(operation.world_speed,1)} · Map ${number(operation.map_size,401)} · ${esc(operation.server_timezone||'UTC')}</p></div></div>
+        <div class="owner-detail-meta"><span>Target arrival</span><b>${esc(ownerDateTime(operation.target_arrival_at))}</b><span>Created</span><b>${esc(formatEnglishDateTime(operation.created_at))}</b><span>Last updated</span><b>${esc(formatEnglishDateTime(operation.updated_at))}</b></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Shared Target List</h2><p class="panel-sub">Targets and operation-wide REAL / FAKE settings.</p></div><span class="pill">${targets.length} TARGETS</span></div>
+        <div class="table-wrap owner-readonly-table"><table><thead><tr><th>Target</th><th>Coordinates</th><th>Player / Alliance</th><th>Attack Type</th></tr></thead><tbody>${targetRows}</tbody></table></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Participant Reports</h2><p class="panel-sub">Each Participant's submitted village, troops, Tournament Square, boots, and edit-request status.</p></div><span class="pill">${participants.length} PARTICIPANTS</span></div>
+        <div class="stack">${participantCards}</div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Participant Assignments</h2><p class="panel-sub">Published source-village schedules, wave types, and timing.</p></div><span class="pill">${tasks.length} ASSIGNMENTS</span></div>
+        ${ownerTaskTable(tasks,targets,participants,'No Participant assignments have been published.')}
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Commander Personal Plan</h2><p class="panel-sub">Private Commander data. Visible here only to the Owner and the Planner.</p></div><span class="pill">${commanderTasks.length} ASSIGNMENTS</span></div>
+        <div class="owner-village-report-list">${commanderSourcesHtml}</div>
+        <div class="table-wrap owner-readonly-table"><table><thead><tr><th>Wave</th><th>Target</th><th>Source Village</th><th>Slowest Unit / Travel</th><th>Send At (UTC)</th><th>Arrive At (UTC)</th></tr></thead><tbody>${commanderTaskRows}</tbody></table></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Operation Announcements</h2><p class="panel-sub">Read-only copy of every Planner announcement.</p></div><span class="pill">${announcements.length} POSTS</span></div>
+        <div class="stack">${announcements.length?announcements.map(item=>'<article class="planner-card"><div class="item-head"><b>'+esc(item.title)+'</b><span class="pill">'+esc(String(item.priority||'normal').toUpperCase())+'</span></div><p class="announcement-body">'+esc(item.body)+'</p><small class="item-meta">Posted '+esc(formatEnglishDateTime(item.created_at))+(item.is_pinned?' · PINNED':'')+'</small></article>').join(''):'<div class="empty">No announcements.</div>'}</div>
+      </section>`);
+  }
+
   function renderOwnerLogin(message) {
     shell('SYSTEM OWNER','Owner Dashboard','Manage Planner workspaces with your existing Howard Supabase account. Planners and Participants do not need regular accounts.', `
       <section class="panel">
@@ -177,22 +414,21 @@
   }
 
   function renderOwnerDashboard(planners) {
-    const active = planners.filter(item => !item.revoked_at);
-    shell('SYSTEM OWNER','Planner Dashboard','Create independent Planner workspaces. Each Planner receives a private URL and isolated operation data.', `
-      <section class="stats">
+    const totalOperations=planners.reduce((sum,item)=>sum+number(item.operation_count),0);
+    shell('SYSTEM OWNER','Planner Dashboard','Manage every Planner workspace from one place. Open plans to inspect operations and Participant reports without using the Planner private URL.', `
+      <section class="stats owner-overview-stats">
         <div class="stat-card"><span>Total Planners</span><b>${planners.length}</b></div>
-        <div class="stat-card"><span>Active</span><b>${active.length}</b></div>
-        <div class="stat-card"><span>Revoked</span><b>${planners.length-active.length}</b></div>
+        <div class="stat-card"><span>Total Operations</span><b>${totalOperations}</b></div>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>Create Planner</h2><p class="panel-sub">The original private URL can only be retrieved by the Owner and is never exposed to other Planners.</p></div></div>
+        <div class="panel-head"><div><h2>Create Planner</h2><p class="panel-sub">Each Planner receives an isolated workspace and private URL.</p></div></div>
         <form id="createPlannerForm" class="row">
           <input class="grow" name="display_name" maxlength="80" placeholder="Planner name, e.g. NT Planner" required>
           <button type="submit">＋ Create Workspace</button>
         </form>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>Planner Workspaces</h2><p class="panel-sub">Revoking a Planner URL immediately blocks access without affecting other Planners.</p></div><button class="secondary" data-action="owner-refresh">Refresh</button></div>
+        <div class="panel-head"><div><h2>Planner Workspaces</h2><p class="panel-sub">View every Planner's operations, Participant reports, personal assignments, and Commander plan. Deleting a Planner permanently removes its entire workspace.</p></div><button class="secondary" data-action="owner-refresh">Refresh</button></div>
         <div class="stack">
           ${planners.length ? planners.map(plannerCard).join('') : '<div class="empty">No Planner workspaces have been created yet.</div>'}
         </div>
@@ -201,15 +437,18 @@
   }
 
   function plannerCard(item) {
-    const url = item.token && !item.revoked_at ? makePlannerUrl(item.token) : '';
+    const url = item.token ? makePlannerUrl(item.token) : '';
     return `
-      <article class="planner-card">
+      <article class="planner-card owner-planner-card">
         <div class="item-head">
           <div><div class="item-title">${esc(item.display_name)}</div><div class="item-meta">Created ${esc(formatEnglishDateTime(item.created_at))} · ${number(item.operation_count)} operations</div></div>
-          <span class="pill ${item.revoked_at ? 'warn' : 'good'}">${item.revoked_at ? 'Revoked' : 'Active'}</span>
+          <span class="pill good">ACTIVE</span>
         </div>
         ${url ? `<div class="link-box"><code>${esc(url)}</code><button class="secondary" data-copy="${esc(url)}">Copy Private URL</button></div>` : ''}
-        ${!item.revoked_at ? `<div class="form-actions"><button class="danger" data-revoke-planner="${esc(item.id)}">Revoke Planner URL</button></div>` : ''}
+        <div class="form-actions owner-planner-actions">
+          <button type="button" data-owner-view-plans="${esc(item.id)}">VIEW PLANS →</button>
+          <button type="button" class="danger" data-delete-planner="${esc(item.id)}">Delete Planner</button>
+        </div>
       </article>`;
   }
 
@@ -1224,13 +1463,27 @@
     const copyButton=event.target.closest('[data-copy]');
     if (copyButton) { await copy(copyButton.getAttribute('data-copy')); return; }
 
-    const revokePlanner=event.target.closest('[data-revoke-planner]');
-    if (revokePlanner) {
-      if (!confirm('Revoke this Planner private URL? All access through this URL will be blocked.')) return;
-      try { await rpc('pwp_owner_revoke_planner',{p_planner_id:revokePlanner.getAttribute('data-revoke-planner')}); await loadOwner(); }
-      catch(error) { showStatus(error.message,'bad'); }
+    const deletePlanner=event.target.closest('[data-delete-planner]');
+    if (deletePlanner) {
+      if (!confirm('Permanently delete this Planner and ALL of its operations, targets, Participant reports, assignments, announcements, Commander data, and private URLs? This cannot be undone.')) return;
+      try {
+        await rpc('pwp_owner_delete_planner',{p_planner_id:deletePlanner.getAttribute('data-delete-planner')});
+        await loadOwner();
+      } catch(error) { showStatus(error.message,'bad'); }
       return;
     }
+
+    const viewPlannerPlans=event.target.closest('[data-owner-view-plans]');
+    if(viewPlannerPlans){await loadOwnerPlannerOperations(viewPlannerPlans.getAttribute('data-owner-view-plans'));return;}
+
+    const ownerOpenOperation=event.target.closest('[data-owner-open-operation]');
+    if(ownerOpenOperation){await loadOwnerOperation(ownerOpenOperation.getAttribute('data-owner-open-operation'));return;}
+
+    const ownerBackOperations=event.target.closest('[data-owner-back-operations]');
+    if(ownerBackOperations){await loadOwnerPlannerOperations(ownerSelectedPlannerId);return;}
+
+    const ownerBackDashboard=event.target.closest('[data-owner-back-dashboard]');
+    if(ownerBackDashboard){await loadOwner();return;}
 
     const revokeParticipant=event.target.closest('[data-revoke-participant]');
     if (revokeParticipant) {
@@ -1368,7 +1621,7 @@
     const action=event.target.closest('[data-action]')?.getAttribute('data-action');
     if (!action) return;
     try {
-      if (action==='owner-refresh') await loadOwner();
+      if (action==='owner-refresh'||action==='owner-dashboard') await loadOwner();
       if (action==='planner-refresh') await loadPlanner();
       if (action==='sign-out') { await client.auth.signOut(); renderOwnerLogin('You have been signed out.'); }
       if (action==='planner-dashboard') await loadPlanner();
