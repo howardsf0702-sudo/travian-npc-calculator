@@ -192,7 +192,9 @@ test('PWP shared target list controls REAL / FAKE status and supports single-tar
   const operationReadsAfter=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_get_operation').length);
   expect(operationReadsAfter).toBe(operationReadsBefore);
   await expect(page.locator('[data-send-target]')).toHaveCount(0);
-  await expect(page.locator('[data-commander-target-select]')).toHaveCount(2);
+  await expect(page.locator('[data-commander-target-select]')).toHaveCount(0);
+  await expect(page.locator('#commanderSelectedTargetCount')).toHaveCount(0);
+  await expect(page.getByText('Every target in this list is automatically included in your Commander personal plan when you confirm.')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Commander Source Villages'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'My Personal Operation Plan'})).toBeVisible();
   await page.locator('[data-delete-target="target-2"]').click();
