@@ -12,7 +12,7 @@
   let currentPlanner = null;
   let currentOperationId = '';
   let currentOperation = null;
-  let draftTasks = [];
+  let isPublishingPlans = false;
   let participantToken = '';
   let pendingParsedTarget = null;
   let countdownInterval = null;
@@ -269,7 +269,6 @@
     try {
       currentOperationId = id;
       currentOperation = await rpc('pwp_planner_get_operation', { p_token: currentPlannerToken, p_operation_id: id });
-      draftTasks = (currentOperation.tasks || []).map(task => ({...task}));
       renderOperation();
     } catch (error) {
       showStatus(error.message, 'bad');
@@ -283,7 +282,7 @@
     const participants = currentOperation.participants || [];
     const activeParticipants = participants.filter(p=>!p.revoked_at);
     const announcements = currentOperation.announcements || [];
-    const tasks = draftTasks.length ? draftTasks : (currentOperation.tasks || []);
+    const tasks = currentOperation.tasks || [];
     const defaultArrival = window.PWPMovement?.isoToServerDateTime(op.target_arrival_at,op.server_timezone||'UTC') || '';
     const arrivalParts = arrivalDateTimeParts(defaultArrival);
     const targetRows = targets.length ? targets.map(t=>
@@ -347,10 +346,9 @@
         '</form>'+
       '</section>'+
       '<section class="panel">'+
-        '<div class="panel-head"><div><h2>Personal Plan Generation</h2><p class="panel-sub">Generate one schedule for every eligible reported source village against every shared target. Participants do not select different targets.</p></div><span class="pill">'+tasks.length+' PLAN ROWS</span></div>'+
-        '<div class="form-actions"><button type="button" data-action="generate-plans" '+(!targets.length||!activeParticipants.length?'disabled':'')+'>Generate Plans for All Participants</button><button type="button" data-action="publish-plans" '+(!tasks.length?'disabled':'')+'>Publish / Update Participant Plans</button></div>'+
-        '<div id="planWarnings" class="status">Add shared targets and collect participant village / army reports, then generate the schedules.</div>'+
-        '<div id="generatedPlanPreview" class="task-list">'+(tasks.length?tasks.map(task=>plannerPlanCard(task,targets,participants)).join(''):'<div class="empty">No generated plan rows yet.</div>')+'</div>'+
+        '<div class="panel-head"><div><h2>Personal Plan Publishing</h2><p class="panel-sub">Calculate every eligible source village against every shared target and publish each participant’s personal plan in one step.</p></div><span class="pill">'+tasks.length+' PUBLISHED ASSIGNMENTS</span></div>'+
+        '<div class="form-actions"><button type="button" data-action="calculate-publish-plans" '+(!targets.length||!activeParticipants.length?'disabled':'')+'>Calculate &amp; Publish Plans for All Participants</button></div>'+
+        '<div class="status">Confirm participant reports and the shared arrival time above. One click calculates and sends each participant’s schedule directly to their private page.</div>'+
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Operation Announcements</h2><p class="panel-sub">One-way bulletin board. All active participants in this operation can read the same announcements.</p></div><span class="pill">'+announcements.length+' POSTS</span></div>'+
@@ -414,22 +412,6 @@
       '<div class="item-head"><div><div class="item-title">'+esc(p.display_name)+'</div><div class="item-meta">Invited '+esc(formatEnglishDateTime(p.created_at))+' · '+sources.length+' eligible source villages</div></div><span class="pill '+(p.revoked_at?'warn':'good')+'">'+(p.revoked_at?'Revoked':'Active')+'</span></div>'+
       (url?'<div class="link-box"><code>'+esc(url)+'</code><button class="secondary" data-copy="'+esc(url)+'">Copy Private URL</button></div><div class="form-actions"><button class="danger" data-revoke-participant="'+esc(p.id)+'">Revoke Participant URL</button></div>':'')+
       participantReportSummary(p,hasReport)+
-      '</article>';
-  }
-
-  function plannerPlanCard(task,targets,participants) {
-    const target = targets.find(item=>item.id===task.operation_target_id)||{};
-    const participant = participants.find(item=>item.id===task.participant_id)||{};
-    const fake = task.wave_type==='fake';
-    const plan = task.plan_payload||{};
-    return '<article class="task-card planner-generated-card">'+
-      '<div><div class="row"><span class="pill '+(fake?'warn':'good')+'">'+(fake?'FAKE ATTACK':'REAL WAVE')+'</span><b>'+esc(participant.display_name||'Participant')+'</b></div>'+
-      '<h3>'+esc(target.label||target.village_name||'Target')+' <span class="mono">('+target.x+'|'+target.y+')</span></h3>'+
-      '<p>'+esc(target.player_name||'—')+(target.alliance_name?' · Alliance: '+esc(target.alliance_name):'')+(target.tribe?' · '+esc(target.tribe):'')+' · POP '+(target.population??'—')+'</p>'+
-      '<p>Source: '+esc(task.source_village_name||'—')+' ('+(task.source_x??'—')+'|'+(task.source_y??'—')+')</p>'+
-      '<p>Slowest unit: '+esc(plan.slowestUnitLabel||'—')+' · Distance: '+(plan.distance??'—')+' · Travel: '+esc(plan.travelLabel||'—')+'</p>'+
-      '<p>Send: '+(task.dispatch_at?esc(window.PWPMovement.formatServerDateTime(task.dispatch_at,currentOperation.operation.server_timezone)):'—')+
-      ' · Arrive: '+(task.arrival_at?esc(window.PWPMovement.formatServerDateTime(task.arrival_at,currentOperation.operation.server_timezone)):'—')+'</p></div>'+
       '</article>';
   }
 
@@ -638,34 +620,40 @@
     const target=task.target||{};
     const plan=task.plan_payload||{};
     const fake=task.wave_type==='fake'||target.is_true===false;
+    const targetName=target.label||target.village_name||'Attack Target';
+    const targetPoint=window.PWPMovement.coordinate(target.x+'|'+target.y);
+    const targetCoord=targetPoint?targetPoint.x+'|'+targetPoint.y:'';
+    const sourcePoint=window.PWPMovement.coordinate((task.source_x??'')+'|'+(task.source_y??''));
+    const sourceCoord=sourcePoint?sourcePoint.x+'|'+sourcePoint.y:'—';
+    const slowestTimeLabel=({
+      club1:'CLUB TIME',axeman:'AXEMAN TIME',knight1:'TK TIME',
+      swordsman:'SWORD TIME',theutates:'TT TIME',haeduan:'HAEDUAN TIME',
+      imperian:'IMPERIAN TIME',imperatoris:'EI TIME',caesaris:'EC TIME',
+      rams:'RAM TIME',catapults:'CATA TIME'
+    })[plan.slowestUnitKey]||String(plan.slowestUnitLabel||'UNIT').toUpperCase()+' TIME';
     const sendIso=task.dispatch_at||'';
     const arrivalIso=task.arrival_at||'';
-    const sendLabel=sendIso?window.PWPMovement.formatServerDateTime(sendIso,timezone):'Not scheduled';
-    const arrivalLabel=arrivalIso?window.PWPMovement.formatServerDateTime(arrivalIso,timezone):'Not scheduled';
+    const sendServer=sendIso?window.PWPMovement.formatServerDateTime(sendIso,timezone):'Not scheduled';
+    const arrivalServer=arrivalIso?window.PWPMovement.formatServerDateTime(arrivalIso,timezone):'Not scheduled';
+    const sendParts=sendServer.split(' ');
+    const arrivalParts=arrivalServer.split(' ');
     const sendEpoch=sendIso?Math.floor(Date.parse(sendIso)/1000):'';
-    const sendParts=sendLabel.split(' ');
-    const arrivalParts=arrivalLabel.split(' ');
-    const targetName=target.label||target.village_name||'Attack Target';
-    const targetCoord=target.x+'|'+target.y;
-    const sourceCoord=(task.source_x??'—')+'|'+(task.source_y??'—');
-    const slowest=plan.slowestUnitLabel||'—';
     return '<article class="ops-plan-task '+(fake?'is-fake-attack':'is-real-wave')+'" data-participant-plan-task="'+index+'">'+
       '<div class="ops-plan-card-topline">'+
         '<span class="ops-plan-type-badge '+(fake?'is-fake':'is-real')+'"><b>'+(fake?'⚠ FAKE ATTACK':'⚔ REAL WAVE')+'</b></span>'+
       '</div>'+
-      '<div class="ops-plan-target-block"><small>TARGET VILLAGE</small><strong>'+esc(targetName)+'</strong><b class="ops-plan-target-coordinate">'+esc(targetCoord)+'</b>'+
-        '<small>'+esc(target.player_name||'')+(target.alliance_name?' · '+esc(target.alliance_name):'')+(target.tribe?' · '+esc(target.tribe):'')+(target.population?' · POP '+target.population:'')+'</small></div>'+
+      '<div class="ops-plan-target-block"><small>TARGET VILLAGE</small><strong>'+esc(targetName)+'</strong><b class="ops-plan-target-coordinate">'+esc(targetCoord||'—')+'</b></div>'+
       '<div class="ops-plan-route-block">'+
-        '<div class="ops-plan-source-block"><small>SOURCE VILLAGE</small><b>'+esc(task.source_village_name||'—')+' · '+esc(sourceCoord)+'</b></div>'+
-        '<div class="ops-plan-unit-block"><small class="ops-plan-unit-label">'+esc(slowest).toUpperCase()+'</small><b class="ops-plan-unit-time">'+esc(plan.travelLabel||'—')+'</b><small>TRAVEL TIME</small></div>'+
+        '<div class="ops-plan-source-block"><small>SOURCE VILLAGE</small><b>'+esc(sourceCoord)+'</b></div>'+
+        '<div class="ops-plan-unit-block"><small class="ops-plan-unit-label">'+esc(slowestTimeLabel)+'</small><b>'+esc(plan.travelLabel||'—')+'</b></div>'+
       '</div>'+
       '<div class="ops-plan-times">'+
         '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
         '<div class="ops-plan-time-cell is-arrival"><small>🏁 ARRIVE AT · SERVER TIME</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong></div>'+
       '</div>'+
       '<div class="ops-plan-countdown-row"><div><small>TIME UNTIL SEND</small><span>SERVER CLOCK</span></div><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
-      '<div class="ops-plan-send-actions"><button type="button" class="ops-plan-send-btn" data-send-task="'+index+'" '+(!window.PWPMovement.coordinate(targetCoord)?'disabled':'')+'>🚀 OPEN TRAVIAN SEND FORM</button></div>'+
-      '</article>';
+      '<div class="ops-plan-send-actions"><button type="button" class="ops-plan-send-btn" data-send-task="'+index+'" '+(!targetPoint?'disabled':'')+'>🚀 OPEN TRAVIAN SEND FORM</button></div>'+
+    '</article>';
   }
 
   function participantCountdownText(epochMs) {
@@ -1060,7 +1048,6 @@
       if (!confirm('Delete this shared target? All generated assignments for this target will also be removed.')) return;
       try {
         await rpc('pwp_planner_delete_operation_target',{p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_id:id});
-        draftTasks=(draftTasks||[]).filter(task=>task.operation_target_id!==id);
         await openOperation(currentOperationId);
         showStatus('Target and its generated assignments deleted.','good');
       } catch(error) { showStatus(error.message,'bad'); }
@@ -1080,17 +1067,11 @@
         const target=(currentOperation.targets||[]).find(item=>item.id===id);
         if(target)target.is_true=nextIsTrue;
         (currentOperation.tasks||[]).forEach(task=>{if(task.operation_target_id===id)task.wave_type=nextIsTrue?'real':'fake';});
-        (draftTasks||[]).forEach(task=>{if(task.operation_target_id===id)task.wave_type=nextIsTrue?'real':'fake';});
         targetType.dataset.isTrue=String(nextIsTrue);
         targetType.textContent=nextIsTrue?'REAL WAVE':'FAKE ATTACK';
         targetType.classList.toggle('is-real',nextIsTrue);
         targetType.classList.toggle('is-fake',!nextIsTrue);
         targetType.disabled=false;
-        const preview=$('#generatedPlanPreview');
-        if(preview){
-          const tasksToShow=draftTasks.length?draftTasks:(currentOperation.tasks||[]);
-          preview.innerHTML=tasksToShow.length?tasksToShow.map(task=>plannerPlanCard(task,currentOperation.targets||[],currentOperation.participants||[])).join(''):'<div class="empty">No generated plan rows yet.</div>';
-        }
         showStatus('Target marked as '+(nextIsTrue?'REAL WAVE':'FAKE ATTACK')+'. The setting applies to all participants.','good');
       } catch(error) {
         targetType.disabled=false;
@@ -1277,29 +1258,55 @@
         showStatus('Target added to this operation and saved to your Planner workspace.','good');
       }
 
-      if (action==='generate-plans') {
-        const result=generateParticipantTasks();
-        await rpc('pwp_planner_set_operation_arrival',{
-          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_arrival_at:result.arrivalIso
-        });
-        currentOperation.operation.target_arrival_at=result.arrivalIso;
-        draftTasks=result.tasks;
-        $('#planWarnings').className='status '+(result.warnings.length?'warn':'good');
-        $('#planWarnings').textContent='Generated '+result.tasks.length+' participant assignments across '+(currentOperation.targets||[]).length+' shared targets.'+
-          (result.warnings.length?' Participants skipped: '+result.warnings.join(' · '):' All active participants had eligible source data.');
-        $('#generatedPlanPreview').innerHTML=draftTasks.map(task=>plannerPlanCard(task,currentOperation.targets||[],currentOperation.participants||[])).join('');
-        $('[data-action="publish-plans"]').disabled=false;
-        showStatus('Personal schedules generated. Review the assignments, then publish them to participants.','good');
-      }
-
-      if (action==='publish-plans') {
-        if (!draftTasks.length) throw new Error('Generate participant plans before publishing.');
-        const result=await rpc('pwp_planner_replace_tasks',{
-          p_token:currentPlannerToken,p_operation_id:currentOperationId,
-          p_tasks:draftTasks.map((task,index)=>({...task,task_order:index}))
-        });
-        await openOperation(currentOperationId);
-        showStatus('Published '+(result?.count??draftTasks.length)+' assignments. Participants can refresh their private pages.','good');
+      if (action==='calculate-publish-plans') {
+        if (isPublishingPlans) return;
+        const publishButton=event.target.closest('[data-action="calculate-publish-plans"]');
+        const originalButtonText=publishButton?.textContent||'Calculate & Publish Plans for All Participants';
+        const previousArrival=currentOperation.operation.target_arrival_at||null;
+        let arrivalWasSaved=false;
+        let tasksWerePublished=false;
+        isPublishingPlans=true;
+        if(publishButton){publishButton.disabled=true;publishButton.textContent='Calculating & Publishing…';}
+        try {
+          const result=generateParticipantTasks();
+          await rpc('pwp_planner_set_operation_arrival',{
+            p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_arrival_at:result.arrivalIso
+          });
+          arrivalWasSaved=true;
+          const saved=await rpc('pwp_planner_replace_tasks',{
+            p_token:currentPlannerToken,p_operation_id:currentOperationId,
+            p_tasks:result.tasks.map((task,index)=>({...task,task_order:index}))
+          });
+          tasksWerePublished=true;
+          currentOperation.operation.target_arrival_at=result.arrivalIso;
+          let refreshWarning='';
+          try {
+            currentOperation=await rpc('pwp_planner_get_operation',{
+              p_token:currentPlannerToken,p_operation_id:currentOperationId
+            });
+          } catch {
+            currentOperation.tasks=result.tasks;
+            refreshWarning=' Refresh the Planner page to reload the saved task rows.';
+          }
+          isPublishingPlans=false;
+          renderOperation();
+          const skipped=result.warnings.length?' Participants skipped: '+result.warnings.join(' · '):' All active participants had eligible source data.';
+          showStatus('Calculated and published '+(saved?.count??result.tasks.length)+' assignments across '+(currentOperation.targets||[]).length+' shared targets.'+skipped+refreshWarning,'good');
+        } catch(error) {
+          if(arrivalWasSaved&&!tasksWerePublished){
+            try{
+              await rpc('pwp_planner_set_operation_arrival',{
+                p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_arrival_at:previousArrival
+              });
+            }catch{
+              error.message=(error.message||'Publishing failed.')+' The previous shared arrival time could not be restored.';
+            }
+          }
+          throw error;
+        } finally {
+          isPublishingPlans=false;
+          if(publishButton?.isConnected){publishButton.disabled=false;publishButton.textContent=originalButtonText;}
+        }
       }
 
       if (action==='reset-announcement') {
