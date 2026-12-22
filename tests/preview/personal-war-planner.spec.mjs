@@ -134,6 +134,29 @@ test('Personal War Planner Planner can open an operation and publish participant
   await expect(page.getByText('已儲存 1 筆任務')).toBeVisible();
 });
 
+test('Personal War Planner Planner can review Participant task and army reports', async ({page}) => {
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.evaluate(() => {
+    const state = window.__pwpState;
+    state.participants[0].profile_payload = {tribe:'germanic',village_count:3};
+    state.participants[0].army_payload = {club1:1500,catapults:100};
+    state.participants[0].army_updated_at = '2026-12-22T10:30:00Z';
+    state.tasks = [{
+      id:'task-report-1',operation_id:'op-1',operation_target_id:'target-1',participant_id:'part-1',
+      task_order:1,wave_type:'real',source_village_name:'Border Camp',source_x:-20,source_y:10,
+      arena_level:20,artifact_boots:'large',troop_snapshot:{club1:500},dispatch_at:'2026-12-23T10:00:00Z',
+      arrival_at:'2026-12-23T11:00:00Z',plan_payload:{slowestUnitLabel:'Clubmen',distance:50,travelLabel:'1h'},
+      participant_payload:{notes:'Participant report synced successfully.'},
+      participant_updated_at:'2026-12-22T10:45:00Z'
+    }];
+  });
+  await page.getByRole('button',{name:'開啟作戰工作區'}).click();
+  await expect(page.locator('.report-details')).toContainText('玩家資料與兵力回報');
+  await expect(page.locator('.report-details')).toContainText('club1');
+  await expect(page.locator('.participant-task-report')).toContainText('Participant report synced successfully.');
+});
+
 test('Personal War Planner Participant sees only assigned tasks and can submit a task report on mobile', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await installPwpMock(page);
