@@ -248,6 +248,7 @@
     const savedTargets = currentOperation.saved_targets || [];
     const participants = currentOperation.participants || [];
     const tasks = currentOperation.tasks || [];
+    const defaultArrivalInput = window.PWPMovement?.isoToServerDateTime(op.target_arrival_at, op.server_timezone) || '';
     shell('PLANNER · OPERATION', op.operation_name, `${op.server_label || 'Server not set'} · x${op.world_speed} · Map ${op.map_size} · ${op.server_timezone}. 這個頁面只會載入目前 Planner 的資料。`, `
       <div class="form-actions"><button class="secondary" data-action="planner-dashboard">← 回到作戰清單</button></div>
       <section class="stats">
@@ -306,12 +307,14 @@
             <div class="field"><label>出兵村 Y</label><input name="source_y" type="number" min="-400" max="400"></div>
             <div class="field"><label>競技場等級</label><input name="arena_level" type="number" min="0" max="20" value="0"></div>
             <div class="field"><label>神器靴</label><select name="artifact_boots"><option value="none">無</option><option value="large">大型 ×1.5</option><option value="small_unique">小型／唯一 ×2</option><option value="unspecified">未指定</option></select></div>
-            <div class="field"><label>預定發兵時間（伺服器時間）</label><input name="dispatch_at" type="datetime-local"></div>
-            <div class="field"><label>預定抵達時間（伺服器時間）</label><input name="arrival_at" type="datetime-local"></div>
-            <div class="field"><label>兵力 JSON</label><textarea name="troop_snapshot" rows="2">{}</textarea></div>
+            <div class="field"><label>兵力部族</label><select name="tribe"><option value="germanic">日耳曼</option><option value="gaul">高盧</option><option value="roman">羅馬</option></select></div>
+            <div class="field"><label>預定抵達時間（${esc(op.server_timezone)} 伺服器時間）</label><input name="arrival_at" type="datetime-local" value="${esc(defaultArrivalInput)}" required></div>
+            <div class="field"><label>計算出的發兵時間</label><input id="taskDispatchPreview" type="text" readonly placeholder="完成試算後顯示"></div>
+            <div class="field"><label>行軍試算</label><div id="taskTravelSummary" class="status">填入出發座標、兵力和抵達時間後即可試算。</div></div>
+            <div class="field"><label>兵力 JSON（直接填各兵種數量，例如 {"catapults":100}）</label><textarea name="troop_snapshot" rows="2" required>{}</textarea></div>
             <div class="field"><label>計畫備註 JSON</label><textarea name="plan_payload" rows="2">{}</textarea></div>
           </div>
-          <div class="form-actions"><button type="submit" ${!targets.length || !participants.some(p=>!p.revoked_at) ? 'disabled' : ''}>＋ 加入任務列</button></div>
+          <div class="form-actions"><button type="button" class="secondary" data-action="preview-task-time" ${!targets.length ? 'disabled' : ''}>試算行軍／發兵時間</button><button type="submit" ${!targets.length || !participants.some(p=>!p.revoked_at) ? 'disabled' : ''}>＋ 試算並加入任務列</button></div>
         </form>
         <hr>
         <div class="task-list">
@@ -333,12 +336,15 @@
   function draftTaskCard(task,index,targets,participants) {
     const target = targets.find(item=>item.id===task.operation_target_id) || {};
     const participant = participants.find(item=>item.id===task.participant_id) || {};
+    const op = currentOperation?.operation || {};
+    const travel = task.plan_payload || {};
     return `<article class="task-card">
       <div><h3>${esc(target.label || target.village_name || 'Target')} <span class="pill">${esc(task.wave_type)}</span></h3>
         <p>${esc(participant.display_name || 'Participant')} · 出兵村 ${esc(task.source_village_name || '未設定')} (${task.source_x ?? '—'}|${task.source_y ?? '—'})</p>
         <p class="task-meta">目標 (${target.x ?? '—'}|${target.y ?? '—'}) · Arena ${task.arena_level ?? '—'} · ${esc(task.artifact_boots || 'none')}</p>
         <p>兵力：<code>${esc(JSON.stringify(task.troop_snapshot || {}))}</code></p>
-        <p>發兵：${task.dispatch_at ? esc(new Date(task.dispatch_at).toLocaleString()) : '未設定'} · 抵達：${task.arrival_at ? esc(new Date(task.arrival_at).toLocaleString()) : '未設定'}</p>
+        <p>最慢兵種：${esc(travel.slowestUnitLabel || '—')} · 距離：${travel.distance ?? '—'} 格 · 行軍：${esc(travel.travelLabel || '—')}</p>
+        <p>發兵（${esc(op.server_timezone || 'UTC')}）：${task.dispatch_at ? esc(window.PWPMovement.formatServerDateTime(task.dispatch_at,op.server_timezone)) : '未設定'} · 抵達：${task.arrival_at ? esc(window.PWPMovement.formatServerDateTime(task.arrival_at,op.server_timezone)) : '未設定'}</p>
       </div>
       <button class="danger" data-remove-task="${index}">移除</button>
     </article>`;
@@ -410,6 +416,60 @@
       </article>`;
   }
 
+  function buildTaskSchedule(fd,snapshot,plan) {
+    if (!window.PWPMovement) throw new Error('行軍計算模組未載入，請重新整理頁面。');
+    const op = currentOperation?.operation || {};
+    const target = (currentOperation?.targets || []).find(item=>item.id===String(fd.get('operation_target_id')||''));
+    if (!target) throw new Error('請先選擇有效的目標。');
+    const source = {
+      x: number(fd.get('source_x'),NaN),
+      y: number(fd.get('source_y'),NaN)
+    };
+    if (!Number.isFinite(source.x) || !Number.isFinite(source.y)) {
+      throw new Error('請填寫出兵村 X、Y 座標。');
+    }
+    const arrivalLocal = String(fd.get('arrival_at') || '');
+    const arrivalAt = window.PWPMovement.serverLocalDateTimeToIso(arrivalLocal,op.server_timezone || 'UTC');
+    if (!arrivalAt) throw new Error('請填寫有效的伺服器抵達時間。');
+
+    const troopCounts = snapshot.attackTroops && typeof snapshot.attackTroops === 'object'
+      ? {...snapshot.attackTroops}
+      : (snapshot.units && typeof snapshot.units === 'object' ? {...snapshot.units} : {...snapshot});
+    if (snapshot.rams != null) troopCounts.rams = snapshot.rams;
+    if (snapshot.catapults != null) troopCounts.catapults = snapshot.catapults;
+
+    const schedule = window.PWPMovement.schedule({
+      source,
+      target:{x:target.x,y:target.y},
+      mapSize:op.map_size,
+      worldSpeed:op.world_speed,
+      tribe:String(fd.get('tribe') || 'germanic'),
+      troopCounts,
+      arenaLevel:number(fd.get('arena_level'),0),
+      artifactBoots:String(fd.get('artifact_boots') || 'none'),
+      arrivalAt,
+      timezone:op.server_timezone || 'UTC'
+    });
+    return {
+      ...schedule,
+      dispatchAt:schedule.dispatchAt,
+      arrivalAt:schedule.arrivalAt,
+      dispatchLabel:schedule.dispatchLabel,
+      arrivalLabel:schedule.arrivalLabel,
+      movement:{
+        distance:schedule.distance,
+        slowestUnitKey:schedule.slowestUnitKey,
+        slowestUnitLabel:schedule.slowestUnitLabel,
+        unitSpeed:schedule.unitSpeed,
+        worldMultiplier:schedule.worldMultiplier,
+        bootsMultiplier:schedule.bootsMultiplier,
+        effectiveSpeed:schedule.effectiveSpeed,
+        travelSeconds:schedule.travelSeconds,
+        travelLabel:schedule.travelLabel
+      }
+    };
+  }
+
   function parseVillageTargets(raw) {
     const lines = String(raw || '').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
     const results = [];
@@ -450,14 +510,17 @@
         showStatus('Planner 工作區已建立，私人網址已保存於加密雲端。','good');
       } else if (form.id === 'createOperationForm') {
         const arrival = fd.get('target_arrival_at');
+        const timezone = String(fd.get('server_timezone') || 'UTC');
+        const arrivalIso = arrival ? window.PWPMovement.serverLocalDateTimeToIso(String(arrival),timezone) : null;
+        if (arrival && !arrivalIso) throw new Error('無法解析伺服器抵達時間，請確認時區。');
         await rpc('pwp_planner_create_operation',{
           p_token:currentPlannerToken,
           p_operation_name:String(fd.get('operation_name')||'').trim(),
           p_server_label:String(fd.get('server_label')||'').trim(),
           p_world_speed:number(fd.get('world_speed'),1),
           p_map_size:number(fd.get('map_size'),401),
-          p_server_timezone:String(fd.get('server_timezone')||'UTC'),
-          p_target_arrival_at:arrival ? new Date(String(arrival)).toISOString() : null
+          p_server_timezone:timezone,
+          p_target_arrival_at:arrivalIso
         });
         await loadPlanner();
       } else if (form.id === 'addTargetForm') {
@@ -480,6 +543,7 @@
       } else if (form.id === 'addTaskForm') {
         const snapshot = safeJsonObject(fd.get('troop_snapshot'),'兵力 JSON');
         const plan = safeJsonObject(fd.get('plan_payload'),'計畫備註 JSON');
+        const schedule = buildTaskSchedule(fd,snapshot,plan);
         draftTasks.push({
           operation_target_id:String(fd.get('operation_target_id')||''),
           participant_id:String(fd.get('participant_id')||''),
@@ -491,9 +555,9 @@
           arena_level:number(fd.get('arena_level'),0),
           artifact_boots:String(fd.get('artifact_boots')||'none'),
           troop_snapshot:snapshot,
-          dispatch_at:fd.get('dispatch_at') ? new Date(String(fd.get('dispatch_at'))).toISOString() : null,
-          arrival_at:fd.get('arrival_at') ? new Date(String(fd.get('arrival_at'))).toISOString() : null,
-          plan_payload:plan
+          dispatch_at:schedule.dispatchAt,
+          arrival_at:schedule.arrivalAt,
+          plan_payload:{...plan,...schedule.movement}
         });
         renderOperation();
         showStatus('任務列已加入草稿；按「儲存並發布任務清單」後才會同步給 Participant。','good');
@@ -560,6 +624,23 @@
       if (action === 'planner-refresh') await loadPlanner();
       if (action === 'sign-out') { await client.auth.signOut(); renderOwnerLogin('已登出。'); }
       if (action === 'planner-dashboard') await loadPlanner();
+      if (action === 'preview-task-time') {
+        const form = $('#addTaskForm');
+        if (!form || !form.reportValidity()) return;
+        const fd = new FormData(form);
+        const snapshot = safeJsonObject(fd.get('troop_snapshot'),'兵力 JSON');
+        const plan = safeJsonObject(fd.get('plan_payload'),'計畫備註 JSON');
+        const schedule = buildTaskSchedule(fd,snapshot,plan);
+        $('#taskDispatchPreview').value = schedule.dispatchLabel;
+        $('#taskTravelSummary').textContent =
+          '最慢兵種：' + schedule.movement.slowestUnitLabel
+          + '（' + schedule.movement.unitSpeed + ' 格／小時）'
+          + ' · 距離：' + schedule.movement.distance + ' 格'
+          + ' · 行軍時間：' + schedule.movement.travelLabel
+          + ' · 抵達：' + schedule.arrivalLabel;
+        $('#taskTravelSummary').className = 'status good';
+        showStatus('行軍試算完成，時間以 ' + currentOperation.operation.server_timezone + ' 伺服器時區顯示。','good');
+      }
       if (action === 'parse-target-paste') {
         const parsed = parseVillageTargets($('#targetPaste')?.value || '');
         if (!parsed.length) throw new Error('找不到有效座標；請確認貼上的內容包含 (x|y)。');
