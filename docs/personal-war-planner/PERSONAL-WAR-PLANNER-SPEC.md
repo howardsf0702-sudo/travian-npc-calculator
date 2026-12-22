@@ -43,7 +43,7 @@ There is no Commander role and no regular account registration for Planner or Pa
 4. The Planner can approve one edit or reject the request from the Participant card. Approval unlocks the report for one successful resubmission; that submission consumes the approval and locks the report again. The database RPC enforces this rule as well as the UI.
 5. Read the Planner's operation-wide announcements.
 6. View only their own Alliance Operations-style task cards, including attack type, target/source coordinates, slowest-unit time, server-time send/arrival, live send countdown, and the Travian send-form action.
-5. No task-comment or per-wave reply workflow is required.
+7. No task-comment or per-wave reply workflow is required.
 
 ## 4. Shared targets and multilingual import
 
@@ -52,7 +52,7 @@ There is no Commander role and no regular account registration for Planner or Pa
 - Each active Participant's personal plan is generated from their reported source villages crossed with the shared target list.
 - Target import accepts the complete Travian village information page, not only manually cleaned coordinate lines.
 - Manual target coordinates accept pipe- or slash-separated pairs such as `53|5` and `53/5`, as well as separate X/Y values.
-- Participant source-village coordinate import accepts one or multiple Travian-style pipe- or slash-separated coordinate pairs from pasted village rows; duplicate coordinates are ignored and existing source-village cards are preserved.
+- Participants add each source village through the visual **Add Source Village** control. Each village coordinate accepts either pipe (`|`) or slash (`/`) separators.
 - Parsing normalizes Unicode digits, bidi control marks, and directionality artefacts; it must support RTL Arabic text as well as common Travian language variants.
 - The parser selects the primary currently viewed village near the top of the pasted page. It must not accidentally import coordinates from a player's other-village list, map panel, or unrelated links.
 - Extracted fields include village label/name, coordinates, player/owner, alliance, population, and tribe whenever the source text makes those fields available. Missing fields remain blank rather than being guessed.
