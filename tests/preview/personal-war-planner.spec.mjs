@@ -143,6 +143,8 @@ test('PWP shared target list controls REAL / FAKE status and supports single-tar
   await expect(page.locator('.report-village-card')).toContainText('Club Swingers');
   await expect(page.locator('.report-village-card')).toContainText('500');
   await expect(page.locator('.report-village-card')).toContainText('Catapults');
+  await expect(page.locator('.report-village-card')).toContainText('Tournament Square');
+  await expect(page.locator('.report-village-card')).toContainText('Level 20');
   await expect(page.locator('select[name="operation_target_id"]')).toHaveCount(0);
   const operationReadsBefore=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_get_operation').length);
   await page.locator('[data-target-type="target-1"]').click();
@@ -243,6 +245,7 @@ test('Planner generates every active participant against the shared target list 
   await page.locator('#planArrivalForm select[name="arrival_hour"]').selectOption('12');
   await page.locator('#planArrivalForm select[name="arrival_minute"]').selectOption('00');
   await page.locator('#planArrivalForm select[name="arrival_second"]').selectOption('47');
+  await expect(page.locator('#arrivalSelectionPreview')).toContainText('Selected arrival: 2026-12-23 12:00:47 UTC');
   await page.locator('#planArrivalForm button[type="submit"]').click();
   const savedArrival=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_set_operation_arrival').at(-1).args.p_target_arrival_at);
   expect(savedArrival).toBe('2026-12-23T12:00:47.000Z');
@@ -255,6 +258,20 @@ test('Planner generates every active participant against the shared target list 
   expect(new Set(state.tasks.map(t=>t.participant_id))).toEqual(new Set(['part-1']));
   expect(new Set(state.tasks.map(t=>t.operation_target_id))).toEqual(new Set(['target-1','target-2']));
   expect(state.operation.status).toBe('published');
+});
+
+test('Planner Add and Save Target accepts slash-separated coordinates too',async({page})=>{
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+  const form=page.locator('#addTargetForm');
+  await form.locator('[name="village_name"]').fill('Saved Slash Target');
+  await form.locator('[name="coordinates"]').fill('53/5');
+  await page.locator('[data-action="save-target"]').click();
+  const saved=await page.evaluate(()=>window.__pwpState.calls.find(call=>call.name==='pwp_planner_create_saved_target').args.p_target);
+  const added=await page.evaluate(()=>window.__pwpState.calls.find(call=>call.name==='pwp_planner_add_operation_target').args.p_target);
+  expect(saved).toMatchObject({label:'Saved Slash Target',x:53,y:5});
+  expect(added).toMatchObject({label:'Saved Slash Target',x:53,y:5});
 });
 
 test('Planner can publish, pin, edit and delete operation-wide announcements',async({page})=>{
