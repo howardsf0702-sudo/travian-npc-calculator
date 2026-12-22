@@ -326,10 +326,23 @@
 
   function participantCard(p) {
     const url = p.token && !p.revoked_at ? makeParticipantUrl(p.token) : '';
+    const profile = p.profile_payload || {};
+    const army = p.army_payload || {};
+    const hasProfile = Object.keys(profile).length > 0;
+    const hasArmy = Object.keys(army).length > 0;
+    const hasReport = hasProfile || hasArmy;
     return `
       <article class="planner-card">
         <div class="item-head"><div><div class="item-title">${esc(p.display_name)}</div><div class="item-meta">邀請於 ${esc(new Date(p.created_at).toLocaleString())}</div></div><span class="pill ${p.revoked_at?'warn':'good'}">${p.revoked_at?'已撤銷':'啟用中'}</span></div>
         ${url ? `<div class="link-box"><code>${esc(url)}</code><button class="secondary" data-copy="${esc(url)}">複製專屬網址</button></div><div class="form-actions"><button class="danger" data-revoke-participant="${esc(p.id)}">撤銷 Participant 網址</button></div>` : ''}
+        <details class="report-details">
+          <summary>玩家資料與兵力回報 ${hasReport ? '· 已提交' : '· 尚未提交'}</summary>
+          <div class="report-grid">
+            <div><b>玩家／出兵村資料</b><pre>${esc(JSON.stringify(profile,null,2))}</pre></div>
+            <div><b>GT 兵力／TS 資料</b><pre>${esc(JSON.stringify(army,null,2))}</pre></div>
+          </div>
+          <small class="item-meta">${p.army_updated_at ? '最近回報：' + esc(new Date(p.army_updated_at).toLocaleString()) : '尚無玩家資料／兵力回報時間'}</small>
+        </details>
       </article>`;
   }
 
@@ -338,6 +351,8 @@
     const participant = participants.find(item=>item.id===task.participant_id) || {};
     const op = currentOperation?.operation || {};
     const travel = task.plan_payload || {};
+    const participantReport = task.participant_payload || {};
+    const hasParticipantReport = Object.keys(participantReport).length > 0;
     return `<article class="task-card">
       <div><h3>${esc(target.label || target.village_name || 'Target')} <span class="pill">${esc(task.wave_type)}</span></h3>
         <p>${esc(participant.display_name || 'Participant')} · 出兵村 ${esc(task.source_village_name || '未設定')} (${task.source_x ?? '—'}|${task.source_y ?? '—'})</p>
@@ -345,6 +360,11 @@
         <p>兵力：<code>${esc(JSON.stringify(task.troop_snapshot || {}))}</code></p>
         <p>最慢兵種：${esc(travel.slowestUnitLabel || '—')} · 距離：${travel.distance ?? '—'} 格 · 行軍：${esc(travel.travelLabel || '—')}</p>
         <p>發兵（${esc(op.server_timezone || 'UTC')}）：${task.dispatch_at ? esc(window.PWPMovement.formatServerDateTime(task.dispatch_at,op.server_timezone)) : '未設定'} · 抵達：${task.arrival_at ? esc(window.PWPMovement.formatServerDateTime(task.arrival_at,op.server_timezone)) : '未設定'}</p>
+        <div class="participant-task-report">
+          <b>Participant 任務回報</b>
+          <p>${hasParticipantReport ? esc(participantReport.notes || '已提交回報（沒有文字備註）') : '尚未收到回報。'}</p>
+          ${task.participant_updated_at ? `<small class="item-meta">更新於 ${esc(new Date(task.participant_updated_at).toLocaleString())}</small>` : ''}
+        </div>
       </div>
       <button class="danger" data-remove-task="${index}">移除</button>
     </article>`;
