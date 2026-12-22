@@ -292,13 +292,17 @@ test('Planner primary, secondary and REAL/FAKE buttons have a tactile pressed st
     expect(box,label).not.toBeNull();
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await page.mouse.down();
+    await expect.poll(()=>button.evaluate(el=>el.matches(':active'))).toBeTruthy();
+    await expect.poll(()=>button.evaluate(el=>getComputedStyle(el).transform))
+      .not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+    await expect.poll(()=>button.evaluate(el=>getComputedStyle(el).boxShadow))
+      .toContain('inset');
     const pressed=await button.evaluate(el=>{
       const style=getComputedStyle(el);
       return {active:el.matches(':active'),transform:style.transform,boxShadow:style.boxShadow};
     });
     expect(pressed.active,label+' button should be held').toBeTruthy();
     expect(pressed.transform,label+' button should visibly move').not.toBe('none');
-    expect(pressed.transform,label+' button should not remain flat').not.toBe('matrix(1, 0, 0, 1, 0, 0)');
     expect(pressed.boxShadow,label+' button should show an inset pressed shadow').toContain('inset');
     await page.mouse.up();
   }
