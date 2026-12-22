@@ -212,7 +212,7 @@
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Saved Targets</h2><p class="panel-sub">Saved Targets belong to this Planner workspace and are not shared with other Planners.</p></div><span class="pill">'+savedTargets.length+' TARGETS</span></div>'+
-        '<div class="stack">'+(savedTargets.length?savedTargets.map(t=>'<div class="planner-card"><b>'+esc(t.label)+'</b><div class="item-meta">'+esc(t.player_name)+' · '+esc(t.village_name)+' · ('+t.x+'|'+t.y+') · POP '+(t.population??'—')+'</div></div>').join(''):'<div class="empty">No Saved Targets yet.</div>')+'</div>'+
+        '<div class="stack">'+(savedTargets.length?savedTargets.map(t=>'<div class="planner-card"><b>'+esc(t.label)+'</b><div class="item-meta">'+esc(t.player_name||'—')+' · '+esc(t.village_name||'')+' · ('+t.x+'|'+t.y+') · POP '+(t.population??'—')+'</div><div class="item-meta">'+(t.alliance_name?'Alliance: '+esc(t.alliance_name)+' · ':'')+(t.tribe?'Tribe: '+esc(t.tribe):'')+'</div></div>').join(''):'<div class="empty">No Saved Targets yet.</div>')+'</div>'+
       '</section>');
   }
 
@@ -251,11 +251,12 @@
       '<tr>'+
         '<td><b>'+esc(t.label||t.village_name||'Target')+'</b><small>'+esc(t.player_name||'')+'</small></td>'+
         '<td class="mono">('+t.x+'|'+t.y+')</td>'+
-        '<td>'+esc(t.player_name||'—')+'</td>'+
+        '<td>'+esc(t.player_name||'—')+(t.alliance_name?'<small>Alliance: '+esc(t.alliance_name)+'</small>':'')+'</td>'+
+        '<td>'+(t.tribe?esc(t.tribe):'—')+'</td>'+
         '<td>'+(t.population??'—')+'</td>'+
         '<td><button type="button" class="secondary target-type-button '+(t.is_true===false?'is-fake':'is-real')+'" data-target-type="'+esc(t.id)+'" data-is-true="'+(t.is_true===false?'false':'true')+'">'+(t.is_true===false?'FAKE ATTACK':'REAL WAVE')+'</button></td>'+
         '<td><button type="button" class="danger" data-delete-target="'+esc(t.id)+'">Delete</button></td>'+
-      '</tr>').join('') : '<tr><td colspan="6">No targets added yet.</td></tr>';
+      '</tr>').join('') : '<tr><td colspan="7">No targets added yet.</td></tr>';
     shell('PLANNER · OPERATION', op.operation_name, 'Shared target list · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+'. Every active participant receives the same targets and attack types.', 
       '<div class="form-actions"><button class="secondary" data-action="planner-dashboard">← Back to Operations</button></div>'+
       '<section class="stats">'+
@@ -268,7 +269,7 @@
         '<form id="addTargetForm" class="grid">'+
           '<div class="field"><label>Target / Village Label</label><input name="label" placeholder="Village name / target"></div>'+
           '<div class="field"><label>Player Name</label><input name="player_name" placeholder="Player"></div>'+
-          '<div class="field"><label>Village Name</label><input name="village_name" placeholder="Village"></div>'+
+          '<div class="field"><label>Village Name</label><input name="village_name" placeholder="Village"></div>'+\n          '<div class="field"><label>Alliance</label><input name="alliance_name" placeholder="Alliance (optional)"></div>'+\n          '<div class="field"><label>Tribe</label><input name="tribe" placeholder="Tribe (optional)"></div>'+
           '<div class="grid"><div class="field"><label>X</label><input name="x" type="number" min="-400" max="400" required></div><div class="field"><label>Y</label><input name="y" type="number" min="-400" max="400" required></div></div>'+
           '<div class="field"><label>Population (optional)</label><input name="population" type="number" min="0" placeholder="Optional"></div>'+
           '<div class="form-actions"><button type="submit">Add Shared Target</button><button class="secondary" type="button" data-action="save-target">Add and Save Target</button></div>'+
@@ -285,7 +286,7 @@
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Target List</h2><p class="panel-sub">Use the attack-type control to switch each shared target between REAL and FAKE. Deleting a target also removes its generated assignment rows.</p></div><span class="pill">'+targets.length+' TARGETS</span></div>'+
-        '<div class="table-wrap"><table><thead><tr><th>Target</th><th>Coordinates</th><th>Player</th><th>Population</th><th>Attack Type</th><th>Action</th></tr></thead><tbody>'+targetRows+'</tbody></table></div>'+
+        '<div class="table-wrap"><table><thead><tr><th>Target</th><th>Coordinates</th><th>Player / Alliance</th><th>Tribe</th><th>Population</th><th>Attack Type</th><th>Action</th></tr></thead><tbody>'+targetRows+'</tbody></table></div>'+
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Participants</h2><p class="panel-sub">Each participant receives a private page. Their submitted village and army data is used to generate their personal schedule for every shared target.</p></div></div>'+
