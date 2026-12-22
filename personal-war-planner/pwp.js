@@ -270,7 +270,8 @@
           '<div class="field"><label>Target / Village Label</label><input name="label" placeholder="Village name / target"></div>'+
           '<div class="field"><label>Player Name</label><input name="player_name" placeholder="Player"></div>'+
           '<div class="field"><label>Village Name</label><input name="village_name" placeholder="Village"></div>'+
-          '<div class="field"><label>Alliance</label><input name="alliance_name" placeholder="Alliance (optional)"></div>'+\n          '<div class="field"><label>Tribe</label><input name="tribe" placeholder="Tribe (optional)"></div>'+
+          '<div class="field"><label>Alliance</label><input name="alliance_name" placeholder="Alliance (optional)"></div>'+
+          '<div class="field"><label>Tribe</label><input name="tribe" placeholder="Tribe (optional)"></div>'+
           '<div class="grid"><div class="field"><label>X</label><input name="x" type="number" min="-400" max="400" required></div><div class="field"><label>Y</label><input name="y" type="number" min="-400" max="400" required></div></div>'+
           '<div class="field"><label>Population (optional)</label><input name="population" type="number" min="0" placeholder="Optional"></div>'+
           '<div class="form-actions"><button type="submit">Add Shared Target</button><button class="secondary" type="button" data-action="save-target">Add and Save Target</button></div>'+
@@ -344,6 +345,7 @@
     return '<article class="task-card planner-generated-card">'+
       '<div><div class="row"><span class="pill '+(fake?'warn':'good')+'">'+(fake?'FAKE ATTACK':'REAL WAVE')+'</span><b>'+esc(participant.display_name||'Participant')+'</b></div>'+
       '<h3>'+esc(target.label||target.village_name||'Target')+' <span class="mono">('+target.x+'|'+target.y+')</span></h3>'+
+      '<p>'+esc(target.player_name||'—')+(target.alliance_name?' · Alliance: '+esc(target.alliance_name):'')+(target.tribe?' · '+esc(target.tribe):'')+' · POP '+(target.population??'—')+'</p>'+
       '<p>Source: '+esc(task.source_village_name||'—')+' ('+(task.source_x??'—')+'|'+(task.source_y??'—')+')</p>'+
       '<p>Slowest unit: '+esc(plan.slowestUnitLabel||'—')+' · Distance: '+(plan.distance??'—')+' · Travel: '+esc(plan.travelLabel||'—')+'</p>'+
       '<p>Send: '+(task.dispatch_at?esc(window.PWPMovement.formatServerDateTime(task.dispatch_at,currentOperation.operation.server_timezone)):'—')+
@@ -444,7 +446,8 @@
       '<div class="ops-plan-card-topline">'+
         '<span class="ops-plan-type-badge '+(fake?'is-fake':'is-real')+'"><b>'+(fake?'⚠ FAKE ATTACK':'⚔ REAL WAVE')+'</b></span>'+
       '</div>'+
-      '<div class="ops-plan-target-block"><small>TARGET VILLAGE</small><strong>'+esc(targetName)+'</strong><b class="ops-plan-target-coordinate">'+esc(targetCoord)+'</b></div>'+
+      '<div class="ops-plan-target-block"><small>TARGET VILLAGE</small><strong>'+esc(targetName)+'</strong><b class="ops-plan-target-coordinate">'+esc(targetCoord)+'</b>'+
+        '<small>'+esc(target.player_name||'')+(target.alliance_name?' · '+esc(target.alliance_name):'')+(target.tribe?' · '+esc(target.tribe):'')+(target.population?' · POP '+target.population:'')+'</small></div>'+
       '<div class="ops-plan-route-block">'+
         '<div class="ops-plan-source-block"><small>SOURCE VILLAGE</small><b>'+esc(task.source_village_name||'—')+' · '+esc(sourceCoord)+'</b></div>'+
         '<div class="ops-plan-unit-block"><small class="ops-plan-unit-label">'+esc(slowest).toUpperCase()+'</small><b class="ops-plan-unit-time">'+esc(plan.travelLabel||'—')+'</b><small>TRAVEL TIME</small></div>'+
@@ -945,7 +948,7 @@
           p_token:currentPlannerToken,p_operation_id:currentOperationId,
           p_target:{
             saved_target_id:saved.id,label:saved.label,player_name:saved.player_name,
-            village_name:saved.village_name,x:saved.x,y:saved.y,
+            village_name:saved.village_name,alliance_name:saved.alliance_name||'',tribe:saved.tribe||'',x:saved.x,y:saved.y,
             population:saved.population,source_type:'saved_target'
           }
         });
