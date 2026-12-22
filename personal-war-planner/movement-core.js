@@ -125,7 +125,7 @@
       .filter(part => part.type !== 'literal')
       .map(part => [part.type, part.value]));
     return parts.year + '-' + parts.month + '-' + parts.day
-      + 'T' + parts.hour + ':' + parts.minute;
+      + 'T' + parts.hour + ':' + parts.minute + ':' + parts.second;
   }
 
   function formatServerDateTime(iso, timezone) {
