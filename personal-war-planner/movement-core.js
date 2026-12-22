@@ -130,11 +130,14 @@
 
   function formatServerDateTime(iso, timezone) {
     if (!iso) return 'Not scheduled';
-    return new Intl.DateTimeFormat('en-GB', {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
       timeZone: timezone || 'UTC', year: 'numeric', month: '2-digit',
       day: '2-digit', hour: '2-digit', minute: '2-digit',
       second: '2-digit', hourCycle: 'h23'
-    }).format(new Date(iso)).replace(',', '');
+    }).formatToParts(new Date(iso))
+      .filter(part => part.type !== 'literal')
+      .map(part => [part.type, part.value]));
+    return parts.year+'-'+parts.month+'-'+parts.day+' '+parts.hour+':'+parts.minute+':'+parts.second;
   }
 
   function formatDuration(seconds) {
