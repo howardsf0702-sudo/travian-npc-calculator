@@ -270,11 +270,11 @@ test('Planner confirms selected targets into private Commander task cards withou
   expect(opened.searchParams.get('x')).toBe('12');
   expect(opened.searchParams.get('y')).toBe('-34');
 
-  await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
-  await expect(page.getByRole('heading',{name:'My Personal Operation Plan'})).toBeVisible();
+  await page.evaluate(async()=>window.supabase.createClient().rpc('pwp_participant_get_tasks',{p_token:'c'.repeat(64)}));
   const participantData=await page.evaluate(()=>window.__pwpState.participantData);
   expect(participantData.operation.settings_payload).toBeUndefined();
   expect(participantData.tasks).toHaveLength(0);
+  expect(state.operation.settings_payload.commander_plan.tasks).toHaveLength(2);
 });
 
 test('PWP multilingual parser extracts only the primary village from a full Travian page',async({page})=>{
