@@ -127,6 +127,7 @@ test('PWP operation setup is simplified and defaults to UTC',async({page})=>{
 });
 
 test('PWP shared target list controls REAL / FAKE status and supports single-target deletion',async({page})=>{
+  page.on('dialog',dialog=>dialog.accept());
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
@@ -160,7 +161,7 @@ test('PWP multilingual parser extracts only the primary village from a full Trav
       'Nvidia (-59|82)',
       'Lumentum (-58|82)',
       'Sivers (-59|83)'
-    ].join('\\n');
+    ].join('\n');
     return window.PWPParser.parseVillageTargets(raw);
   });
   expect(parsed.label).toBe('Fufobija');
@@ -170,7 +171,7 @@ test('PWP multilingual parser extracts only the primary village from a full Trav
   expect(parsed.alliance_name).toBe('WarZ');
   expect(parsed.population).toBe(877);
   expect(parsed.tribe).toBe('Germanic');
-  const arabic=await page.evaluate(()=>window.PWPParser.parseVillageTargets('٢. قرية القلعة (١١|٢٤)\\nالمالك: لاعب\\nالتحالف: WarZ\\nعدد السكان: ٨٧٧\\n(−٥٩|٨٢)'));
+  const arabic=await page.evaluate(()=>window.PWPParser.parseVillageTargets('٢. قرية القلعة (١١|٢٤)\nالمالك: لاعب\nالتحالف: WarZ\nعدد السكان: ٨٧٧\n(−٥٩|٨٢)'));
   expect(arabic.x).toBe(11);
   expect(arabic.y).toBe(24);
   expect(arabic.population).toBe(877);
@@ -193,6 +194,7 @@ test('Planner generates every active participant against the shared target list 
 });
 
 test('Planner can publish, pin, edit and delete operation-wide announcements',async({page})=>{
+  page.on('dialog',dialog=>dialog.accept());
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
