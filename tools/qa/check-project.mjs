@@ -221,6 +221,16 @@ function checkVersion() {
     participantLinkMigration.includes('grant execute on function public.verify_travian_operation_participant_token(uuid,text) to authenticated');
   if (operationsOriginalPrivateLinks) pass('V606 commanders can view the exact original participant URLs; legacy URLs can be registered after owner-only hash verification without token rotation');
   else fail('V606 must display stored original participant URLs and verify pasted legacy links without rotating or invalidating the original token');
+  const privateLinkCloudRecovery =
+    operationsClient.includes('async function restorePrivateLinks') &&
+    operationsClient.includes("rpc('get_travian_operation_private_links'") &&
+    operationsClient.includes('const restoreOperationId=operationId') &&
+    operationsClient.includes('if(restoreOperationId!==operationId)return') &&
+    operationsClient.includes('function refreshParticipantAccessCells') &&
+    operationsClient.includes('data-private-link-cell') &&
+    operationsClient.includes('refreshParticipantAccessCells(live)');
+  if (privateLinkCloudRecovery) pass('Participant private links restore from cloud and refresh the commander table without cross-operation races');
+  else fail('Participant private-link cloud restore must refresh access controls and ignore stale operation responses');
   const reportEditApprovalSql = read('supabase/migrations/202612200005_travian_operation_report_edit_approval.sql');
   const reportEditSubmitBody = (reportEditApprovalSql.split('create or replace function public.submit_travian_operation_participant_report')[1] || '').split('$;')[0] || '';
   const reportEditApprovalGuard =
@@ -738,13 +748,13 @@ const foundationButtonCss = read('css/00-foundation.css');
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
   } else pass('V601 training core and calculator cache-busters match the current release');
-  const versionBadgeSync = html.includes('<span class="brand-version" id="brandVersion">V660</span>') &&
+  const versionBadgeSync = /<span class="brand-version" id="brandVersion">V\d+<\/span>/.test(html) &&
+    /<meta name="tt-build-version" content="\d+"\/>/.test(html) &&
     html.includes('id="build-version-badge-sync"') &&
     html.includes('const buildVersionMeta = document.querySelector') &&
-    html.includes('badge.textContent = `V${version}`;') &&
-    !html.includes('<span class="brand-version">V572</span>');
-  if (versionBadgeSync) pass('V660 homepage edition badge is synchronized from tt-build-version metadata instead of a stale hardcoded version');
-  else fail('V660 homepage edition badge must derive its displayed version from tt-build-version metadata');
+    html.includes('badge.textContent = `V${version}`;');
+  if (versionBadgeSync) pass('Homepage edition badge derives its displayed version from tt-build-version metadata');
+  else fail('Homepage edition badge must derive its displayed version from tt-build-version metadata');
   const playerDossierParser = read('js/21-player-profile.js');
   const playerDossierIdentity = html.includes('js/21-player-profile.js?v=579-player-dossier-personal-profile-name') &&
     playerDossierParser.includes('const personalIndex=lines.findIndex') &&
