@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-async function installPwpMock(page) {
-  await page.addInitScript(() => {
+async function installPwpMock(page, seed = {}) {
+  await page.addInitScript((seedData) => {
     const state = window.__pwpState = {
       planners: [],
       operation: {
@@ -22,6 +22,10 @@ async function installPwpMock(page) {
       }],
       tasks: [], announcements: [], calls: [], participantData: null
     };
+    if (seedData?.operation) Object.assign(state.operation, seedData.operation);
+    if (seedData?.tasks) state.tasks = seedData.tasks;
+    if (seedData?.announcements) state.announcements = seedData.announcements;
+    if (seedData?.travianServerBase) localStorage.setItem('travianServerBase', seedData.travianServerBase);
     const clone=value=>JSON.parse(JSON.stringify(value));
     const buildTaskTarget=task=>clone(state.targets.find(t=>t.id===task.operation_target_id)||{});
     const participantTasks=()=>state.tasks.filter(t=>t.participant_id==='part-1').map(t=>({...clone(t),target:buildTaskTarget(t)}));
@@ -96,7 +100,7 @@ async function installPwpMock(page) {
     };
     window.supabase={createClient:()=>api};
     window.open=url=>{window.__pwpOpenedUrl=url;return {closed:false};};
-  });
+  }, seed);
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.origin==='http://127.0.0.1:4173') return route.continue();
@@ -207,19 +211,17 @@ test('Planner can publish, pin, edit and delete operation-wide announcements',as
 });
 
 test('Participant page uses Alliance Operations plan cards, countdowns, announcements and no task-comment form',async({page})=>{
-  await installPwpMock(page);
-  await page.addInitScript(()=>{
-    const state=window.__pwpState;
-    state.operation.status='published';
-    state.tasks=[{
+  await installPwpMock(page,{
+    operation:{status:'published'},
+    tasks:[{
       id:'task-real',operation_id:'op-1',operation_target_id:'target-1',participant_id:'part-1',
       task_order:1,wave_type:'real',source_village_name:'Border Camp',source_x:0,source_y:0,
       arena_level:20,artifact_boots:'large',troop_snapshot:{club1:500,catapults:50},
       dispatch_at:'2026-12-23T09:38:35Z',arrival_at:'2026-12-23T12:00:00Z',
       plan_payload:{slowestUnitLabel:'Catapults',travelLabel:'02:21:25',travelSeconds:8485,distance:14.142}
-    }];
-    state.announcements=[{id:'announcement-1',title:'Important timing update',body:'Refresh your personal plan before launch.',priority:'urgent',is_pinned:true,created_at:'2026-12-22T10:00:00Z'}];
-    localStorage.setItem('travianServerBase','https://ts21.x2.asia.travian.com');
+    }],
+    announcements:[{id:'announcement-1',title:'Important timing update',body:'Refresh your personal plan before launch.',priority:'urgent',is_pinned:true,created_at:'2026-12-22T10:00:00Z'}],
+    travianServerBase:'https://ts21.x2.asia.travian.com'
   });
   await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
   await expect(page.getByRole('heading',{name:'Player One'})).toBeVisible();
