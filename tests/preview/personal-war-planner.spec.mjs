@@ -103,7 +103,7 @@ test('Personal War Planner Owner can create and recover a Planner private URL', 
   await page.locator('#createPlannerForm button[type="submit"]').click();
   await expect(page.getByText('Planner Alpha',{exact:true})).toBeVisible();
   await expect(page.locator('[data-copy]')).toHaveAttribute('data-copy',/\#planner\/[a-f0-9]{64}$/);
-  await expect(page.getByText('啟用中',{exact:true})).toBeVisible();
+  await expect(page.locator('.planner-card .pill.good')).toBeVisible();
 });
 
 test('Personal War Planner Planner can open an operation and publish participant-scoped tasks', async ({page}) => {
@@ -112,7 +112,7 @@ test('Personal War Planner Planner can open an operation and publish participant
   await expect(page.getByRole('heading',{name:'Planner Alpha'})).toBeVisible();
   await page.getByRole('button',{name:'開啟作戰工作區'}).click();
   await expect(page.getByRole('heading',{name:'Northern Gate'})).toBeVisible();
-  await expect(page.getByText('Saved Targets')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Saved Targets'})).toBeVisible();
 
   await page.locator('#addParticipantForm input[name="display_name"]').fill('Player Two');
   await page.locator('#addParticipantForm button[type="submit"]').click();
