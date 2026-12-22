@@ -222,58 +222,6 @@ test('PWP manual target form only asks for village name and coordinates',async({
   expect(args.population).toBeNull();
 });
 
-test('Planner confirms selected targets into a private Commander plan without publishing them to participants',async({page})=>{
-  await installPwpMock(page);
-  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
-  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
-
-  await page.locator('[data-commander-target-select="target-1"]').check();
-  await page.locator('[data-commander-target-select="target-2"]').check();
-  await expect(page.locator('#commanderSelectedTargetCount')).toContainText('2 targets selected');
-
-  await page.locator('#commanderSourceVillages [data-report-coord]').first().fill('0|0');
-  await page.locator('#commanderSourceVillages [data-report-arena]').first().fill('20');
-  await page.locator('#commanderSourceVillages [data-report-boots]').first().selectOption('large');
-  await page.locator('#commanderSourceVillages [data-report-tribe]').first().selectOption('germanic');
-  await page.locator('#commanderSourceVillages [data-report-troop="club1"]').fill('500');
-  await page.locator('#commanderSourceVillages [data-report-siege="catapults"]').fill('10');
-
-  await page.locator('#planArrivalForm [name="arrival_date"]').fill('2026-12-23');
-  await page.locator('#planArrivalForm [name="arrival_hour"]').selectOption('12');
-  await page.locator('#planArrivalForm [name="arrival_minute"]').selectOption('00');
-  await page.locator('#planArrivalForm [name="arrival_second"]').selectOption('47');
-
-  await page.locator('[data-action="confirm-commander-targets"]').click();
-  await expect(page.locator('#commanderPlanTaskList .ops-plan-task')).toHaveCount(2);
-  await expect(page.locator('#commanderPlanTaskList .ops-plan-task.is-real-wave')).toHaveCount(1);
-  await expect(page.locator('#commanderPlanTaskList .ops-plan-task.is-fake-attack')).toHaveCount(1);
-  await expect(page.locator('#commanderPlanTaskList')).toContainText('OPEN TRAVIAN SEND FORM');
-
-  const state=await page.evaluate(()=>window.__pwpState);
-  const savedCall=state.calls.find(call=>call.name==='pwp_planner_save_commander_plan');
-  expect(savedCall).toBeTruthy();
-  expect(savedCall.args.p_target_arrival_at).toBe('2026-12-23T12:00:47.000Z');
-  expect(savedCall.args.p_commander_plan.sources).toHaveLength(1);
-  expect(savedCall.args.p_commander_plan.selected_target_ids).toEqual(['target-1','target-2']);
-  expect(savedCall.args.p_commander_plan.tasks).toHaveLength(2);
-  expect(savedCall.args.p_commander_plan.tasks.every(task=>!('participant_id' in task))).toBeTruthy();
-  expect(state.operation.settings_payload.commander_plan.tasks).toHaveLength(2);
-  expect(state.tasks).toHaveLength(0);
-  expect(state.calls.filter(call=>call.name==='pwp_planner_replace_tasks')).toHaveLength(0);
-
-  await page.locator('[data-send-commander-task="0"]').click();
-  const opened=new URL(await page.evaluate(()=>window.__pwpOpenedUrl));
-  expect(opened.origin).toBe('https://ts21.x2.asia.travian.com');
-  expect(opened.pathname).toBe('/build.php');
-  expect(opened.searchParams.get('x')).toBe('12');
-  expect(opened.searchParams.get('y')).toBe('-34');
-
-  await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
-  const participantData=await page.evaluate(()=>window.__pwpState.participantData);
-  expect(participantData.operation.settings_payload).toBeUndefined();
-  expect(participantData.tasks).toHaveLength(0);
-});
-
 test('Planner confirms selected targets into private Commander task cards without publishing to participants',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
