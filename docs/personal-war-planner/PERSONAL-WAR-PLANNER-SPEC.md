@@ -27,7 +27,7 @@ There is no Commander role and no regular account registration for Planner or Pa
 1. Open the private Planner URL.
 2. Create an operation using only **Operation Name** and **World Speed**. Server time zone is set internally to UTC; map size is an internal setting (current default: 401×401). No server label, map-size, timezone, or arrival-time fields appear in the creation form.
 3. Add each Travian target once, either by pasting the full village information page, entering the target manually, or selecting a Planner-scoped Saved Target.
-4. Manual target entry asks only for **Village Name**, **X Coordinate**, and **Y Coordinate**. Player, alliance, tribe, and population metadata are optional imported fields and are not required for manual entry.
+4. Manual target entry asks for **Village Name** and coordinates. Planners may paste a Travian coordinate pair such as `(-35|-4)`, or enter **X Coordinate** and **Y Coordinate** separately. Player, alliance, tribe, and population metadata are optional imported fields and are not required for manual entry.
 5. Set each target's attack type in the shared target list: REAL WAVE or FAKE ATTACK. This setting applies to every Participant. Switching the type updates the target row and local preview without reloading the entire operation page.
 6. Invite Participants and send each Participant their own private URL.
 7. Collect Participant source-village coordinates, Tournament Square level, Hero Boots, tribe, and unit counts using an Alliance Operations-style form. Multiple source-village cards are supported. Troop types are selected by tribe, with Rams and Catapults entered separately.
@@ -38,7 +38,7 @@ There is no Commander role and no regular account registration for Planner or Pa
 
 ### Participant
 1. Open their private URL without a regular account login.
-2. Submit or update one or more source-village reports using visual fields: coordinates, Tournament Square level, Hero Boots, tribe, tribe-specific attack troops, Rams, and Catapults. No JSON editing is required.
+2. Submit or update one or more source-village reports using visual fields: coordinates, Tournament Square level, Hero Boots, tribe, tribe-specific attack troops, Rams, and Catapults. Participants can paste one or more Travian village lines (for example, `SFS (-35|-4)`) to create source-village coordinate cards in one step; existing entries are preserved. No JSON editing is required.
 3. Read the Planner's operation-wide announcements.
 4. View only their own generated schedule cards, including attack type, target/source coordinates, slowest unit, travel duration, server-time send/arrival, live send countdown, and a link to the Travian send form.
 5. No task-comment or per-wave reply workflow is required.
@@ -48,7 +48,9 @@ There is no Commander role and no regular account registration for Planner or Pa
 - A target belongs to the operation, not to one Participant. There is one shared target list.
 - Each target has a single operation-wide REAL / FAKE setting.
 - Each active Participant's personal plan is generated from their reported source villages crossed with the shared target list.
-- Travian paste accepts the complete village information page, not only manually cleaned coordinate lines.
+- Target import accepts the complete Travian village information page, not only manually cleaned coordinate lines.
+- Manual target coordinates accept the standard pasted Travian form `(-35|-4)` as well as separate X/Y values.
+- Participant source-village coordinate import accepts one or multiple Travian-style coordinate pairs from pasted village rows; duplicate coordinates are ignored and existing source-village cards are preserved.
 - Parsing normalizes Unicode digits, bidi control marks, and directionality artefacts; it must support RTL Arabic text as well as common Travian language variants.
 - The parser selects the primary currently viewed village near the top of the pasted page. It must not accidentally import coordinates from a player's other-village list, map panel, or unrelated links.
 - Extracted fields include village label/name, coordinates, player/owner, alliance, population, and tribe whenever the source text makes those fields available. Missing fields remain blank rather than being guessed.
@@ -114,10 +116,10 @@ Participant source-village data is stored in the existing JSON profile/army payl
 5. Revoking one Participant does not affect other Participants; revoking a Planner invalidates every URL below it.
 6. Saved Targets are Planner-scoped and retain imported alliance/tribe metadata.
 7. Full Travian page import supports multiple languages and Arabic/RTL/Unicode digits, and selects only the primary viewed village.
-8. Manual target entry accepts only village name and coordinates; paste import extracts optional metadata.
+8. Manual target entry accepts village name plus either a pasted Travian coordinate pair or separate X/Y values; full-page paste import extracts optional metadata.
 9. REAL / FAKE is stored on the shared target and is consistent for every Participant; changing a target type does not reload the whole Planner page.
 10. Plan generation covers every eligible active Participant source village against every shared target; movement uses wraparound map geometry and unit/world/boots/Arena settings.
-11. Participant source-village forms support multiple source villages, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
+11. Participant source-village forms support multiple source villages, bulk-pasted Travian coordinates, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
 12. Participant cards display attack type, source/target, slowest unit, travel duration, send/arrival server time, live countdown, and the Travian send-form action.
 13. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only.
 14. All PWP UI and date/time input formats are English on Owner, Planner, Participant, and invalid-link pages.
