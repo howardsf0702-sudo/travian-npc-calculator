@@ -29,7 +29,7 @@
   const makePlannerUrl = token => pageBase() + '#planner/' + token;
   const makeParticipantUrl = token => pageBase() + '#participant/' + token;
   const rpc = async (name, args = {}) => {
-    if (!client) throw new Error('Supabase client 無法載入，請重新整理頁面。');
+    if (!client) throw new Error('Supabase could not be loaded. Please refresh the page.');
     const { data, error } = await client.rpc(name, args);
     if (error) throw new Error(error.message || 'Database error');
     return data;
@@ -43,7 +43,7 @@
   const copy = async text => {
     try {
       await navigator.clipboard.writeText(text);
-      showStatus('私人網址已複製。', 'good');
+      showStatus('Private URL copied.', 'good');
     } catch {
       const field = document.createElement('textarea');
       field.value = text;
@@ -51,7 +51,7 @@
       field.select();
       const ok = document.execCommand('copy');
       field.remove();
-      showStatus(ok ? '私人網址已複製。' : '複製失敗，請手動選取網址。', ok ? 'good' : 'bad');
+      showStatus(ok ? 'Private URL copied.' : 'Copy failed. Select and copy the URL manually.', ok ? 'good' : 'bad');
     }
   };
   const shell = (kicker, title, copyText, body) => {
@@ -66,22 +66,23 @@
         </div>
       </section>
       ${body}
-      <div id="pwpStatus" class="status" role="status" aria-live="polite">工作區已載入。</div>`;
+      <div id="pwpStatus" class="status" role="status" aria-live="polite">Workspace ready.</div>`;
   };
   const loading = message => {
     app.innerHTML = '<section class="loading-panel"><span class="loader"></span><p>' + esc(message) + '</p></section>';
   };
   const safeJsonObject = (raw, label) => {
     let value;
-    try { value = JSON.parse(raw || '{}'); } catch { throw new Error(label + '必須是有效 JSON。'); }
-    if (!value || Array.isArray(value) || typeof value !== 'object') throw new Error(label + '必須是 JSON 物件。');
+    try { value = JSON.parse(raw || '{}'); } catch { throw new Error(label + ' must be valid JSON.'); }
+    if (!value || Array.isArray(value) || typeof value !== 'object') throw new Error(label + ' must be a JSON object.');
     return value;
   };
 
   async function init() {
+    document.documentElement.lang = 'en';
     const route = location.hash.match(/^#(planner|participant)\/([0-9a-f]{64})$/i);
     if (!client) {
-      shell('SYSTEM','無法載入作戰規劃系統','Supabase 用戶端沒有成功載入。','<section class="panel">請確認網路連線後重新整理。</section>');
+      shell('SYSTEM','Unable to Load Personal War Planner','The Supabase client could not be loaded.','<section class="panel">Check your connection and refresh the page.</section>');
       return;
     }
     if (route?.[1].toLowerCase() === 'planner') {
@@ -98,7 +99,7 @@
   }
 
   async function loadOwner() {
-    loading('正在確認 Owner 登入狀態…');
+    loading('Checking Owner sign-in…');
     const { data, error } = await client.auth.getSession();
     if (error) {
       renderOwnerLogin(error.message);
@@ -112,34 +113,34 @@
       const planners = await rpc('pwp_owner_list_planners');
       renderOwnerDashboard(Array.isArray(planners) ? planners : []);
     } catch (error) {
-      shell('OWNER ACCESS','Owner 控制台','此入口使用既有 Howard Owner 帳號。', `
+      shell('OWNER ACCESS','Owner Dashboard','This area uses the existing Howard Owner account.', `
         <section class="panel">
           <div class="empty">${esc(error.message)}</div>
-          <div class="form-actions"><button class="secondary" data-action="owner-refresh">重新檢查</button><button class="secondary" data-action="sign-out">登出</button></div>
+          <div class="form-actions"><button class="secondary" data-action="owner-refresh">Retry</button><button class="secondary" data-action="sign-out">Sign Out</button></div>
         </section>`);
     }
   }
 
   function renderOwnerLogin(message) {
-    shell('SYSTEM OWNER','Owner 控制台','使用既有 Howard Supabase 帳號管理 Planner 工作區。Planner 和 Participant 不需要建立一般帳號。', `
+    shell('SYSTEM OWNER','Owner Dashboard','Manage Planner workspaces with your existing Howard Supabase account. Planners and Participants do not need regular accounts.', `
       <section class="panel">
-        <div class="panel-head"><div><h2>Owner 登入</h2><p class="panel-sub">與 Travian Toolkit 共用同一個 Supabase 登入 session。</p></div><span class="pill">OWNER ONLY</span></div>
+        <div class="panel-head"><div><h2>Owner 登入</h2><p class="panel-sub">Uses the same Supabase session as Travian Toolkit.</p></div><span class="pill">OWNER ONLY</span></div>
         <form id="ownerLoginForm" class="stack">
           <div class="field"><label>Email</label><input type="email" name="email" autocomplete="username" required></div>
-          <div class="field"><label>密碼</label><input type="password" name="password" autocomplete="current-password" required></div>
-          <div class="form-actions"><button type="submit">登入 Owner 控制台</button></div>
+          <div class="field"><label>Password</label><input type="password" name="password" autocomplete="current-password" required></div>
+          <div class="form-actions"><button type="submit">登入 Owner Dashboard</button></div>
         </form>
-        <div class="status ${message ? 'bad' : ''}" role="status">${esc(message || '請使用你現有的 Owner 帳號登入；不需重新註冊。')}</div>
+        <div class="status ${message ? 'bad' : ''}" role="status">${esc(message || 'Sign in with your existing Owner account. No new registration is required.')}</div>
       </section>`);
   }
 
   function renderOwnerDashboard(planners) {
     const active = planners.filter(item => !item.revoked_at);
-    shell('SYSTEM OWNER','Planner 管理台','建立獨立 Planner 工作區。每位 Planner 都會取得自己的私人網址，工作區與作戰資料互相隔離。', `
+    shell('SYSTEM OWNER','Planner Dashboard','建立獨立 Planner 工作區。每位 Planner 都會取得自己的私人網址，工作區與作戰資料互相隔離。', `
       <section class="stats">
         <div class="stat-card"><span>Planner 總數</span><b>${planners.length}</b></div>
-        <div class="stat-card"><span>啟用中</span><b>${active.length}</b></div>
-        <div class="stat-card"><span>已撤銷</span><b>${planners.length-active.length}</b></div>
+        <div class="stat-card"><span>Active</span><b>${active.length}</b></div>
+        <div class="stat-card"><span>Revoked</span><b>${planners.length-active.length}</b></div>
       </section>
       <section class="panel">
         <div class="panel-head"><div><h2>建立 Planner</h2><p class="panel-sub">私人網址只在建立或列表時由 Owner 取回，不會公開列出給其他 Planner。</p></div></div>
@@ -154,7 +155,7 @@
           ${planners.length ? planners.map(plannerCard).join('') : '<div class="empty">尚未建立 Planner 工作區。</div>'}
         </div>
       </section>
-      <div class="form-actions"><button class="secondary" data-action="sign-out">登出 Owner</button></div>`);
+      <div class="form-actions"><button class="secondary" data-action="sign-out">Sign Out Owner</button></div>`);
   }
 
   function plannerCard(item) {
@@ -162,22 +163,22 @@
     return `
       <article class="planner-card">
         <div class="item-head">
-          <div><div class="item-title">${esc(item.display_name)}</div><div class="item-meta">建立於 ${esc(new Date(item.created_at).toLocaleString())} · ${number(item.operation_count)} 場作戰</div></div>
-          <span class="pill ${item.revoked_at ? 'warn' : 'good'}">${item.revoked_at ? '已撤銷' : '啟用中'}</span>
+          <div><div class="item-title">${esc(item.display_name)}</div><div class="item-meta">Created ${esc(new Date(item.created_at).toLocaleString())} · ${number(item.operation_count)} operations</div></div>
+          <span class="pill ${item.revoked_at ? 'warn' : 'good'}">${item.revoked_at ? 'Revoked' : 'Active'}</span>
         </div>
-        ${url ? `<div class="link-box"><code>${esc(url)}</code><button class="secondary" data-copy="${esc(url)}">複製私人網址</button></div>` : ''}
-        ${!item.revoked_at ? `<div class="form-actions"><button class="danger" data-revoke-planner="${esc(item.id)}">撤銷 Planner 網址</button></div>` : ''}
+        ${url ? `<div class="link-box"><code>${esc(url)}</code><button class="secondary" data-copy="${esc(url)}">Copy Private URL</button></div>` : ''}
+        ${!item.revoked_at ? `<div class="form-actions"><button class="danger" data-revoke-planner="${esc(item.id)}">Revoke Planner URL</button></div>` : ''}
       </article>`;
   }
 
   async function loadPlanner() {
-    loading('正在驗證 Planner 私人網址…');
+    loading('Verifying Planner private URL…');
     try {
       const dashboard = await rpc('pwp_planner_dashboard', { p_token: currentPlannerToken });
       currentPlanner = dashboard.planner;
       renderPlannerDashboard(dashboard);
     } catch (error) {
-      shell('PRIVATE PLANNER','私人網址無法使用','此網址可能已撤銷、輸入錯誤，或已失效。', `
+      shell('PRIVATE PLANNER','Private URL Unavailable','此網址可能Revoked、輸入錯誤，或已失效。', `
         <section class="panel"><div class="empty">${esc(error.message)}</div></section>`);
     }
   }
@@ -225,7 +226,7 @@
   }
 
   async function openOperation(id) {
-    loading('正在載入作戰資料…');
+    loading('Loading operation data…');
     try {
       currentOperationId = id;
       currentOperation = await rpc('pwp_planner_get_operation', { p_token: currentPlannerToken, p_operation_id: id });
@@ -371,6 +372,7 @@
     const participant = data.participant || {};
     const operation = data.operation || {};
     const tasks = data.tasks || [];
+    window.__pwpParticipantTasks = tasks;
     const announcements = data.announcements || [];
     if (countdownInterval) { clearInterval(countdownInterval); countdownInterval=null; }
     shell('PARTICIPANT PORTAL', participant.display_name || 'Participant',
@@ -506,9 +508,9 @@
       .replace(/[٠-٩]/g,ch=>String(arabic.indexOf(ch)))
       .replace(/[۰-۹]/g,ch=>String(persian.indexOf(ch)))
       .replace(/[０-９]/g,ch=>String(full.indexOf(ch)))
-      .replace(/[\\u2212\\u2012\\u2013\\u2014]/g,'-')
-      .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF]/g,'')
-      .replace(/\\u00A0/g,' ');
+      .replace(/[\u2212\u2012\u2013\u2014]/g,'-')
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,'')
+      .replace(/\u00A0/g,' ');
   }
 
   function normalizeTribe(value) {
@@ -521,15 +523,15 @@
   function coordinateFrom(value) {
     if (value&&typeof value==='object'&&Number.isFinite(Number(value.x))&&Number.isFinite(Number(value.y))) return {x:Number(value.x),y:Number(value.y)};
     const raw=normalizeDigits(value).replace(/[()（）]/g,' ');
-    const match=raw.match(/(-?\\d{1,4})\\s*[|｜]\\s*(-?\\d{1,4})/);
+    const match=raw.match(/(-?\d{1,4})\s*[|｜]\s*(-?\d{1,4})/);
     if (match) return {x:Number(match[1]),y:Number(match[2])};
     return null;
   }
 
   function parseVillageTargets(raw) {
     const normalized=normalizeDigits(raw);
-    const lines=normalized.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
-    const coordinatePattern=/\\(?\\s*(-?\\d{1,4})\\s*[|｜]\\s*(-?\\d{1,4})\\s*\\)?/;
+    const lines=normalized.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+    const coordinatePattern=/\(?\s*(-?\d{1,4})\s*[|｜]\s*(-?\d{1,4})\s*\)?/;
     let selected=null;
     let selectedIndex=-1;
     for (let i=0;i<Math.min(lines.length,40);i++) {
@@ -545,27 +547,27 @@
 
     let before=selected.line.slice(0,selected.match.index).trim();
     if (!before&&selectedIndex>0) before=lines[selectedIndex-1];
-    before=before.replace(/^\\s*#?\\d+\\s*[.)、-]?\\s*/,'')
-      .replace(/\\((?:main village|capital|chief village|主村|首都|hauptdorf|capitale|العاصمة)[^)]*\\)/ig,'')
-      .replace(/\\((?:主村|主村莊|主村庄)[^)]*\\)/g,'')
-      .replace(/[|:：,，\\-–—]+$/,'').trim();
+    before=before.replace(/^\s*#?\d+\s*[.)、-]?\s*/,'')
+      .replace(/\((?:main village|capital|chief village|主村|首都|hauptdorf|capitale|العاصمة)[^)]*\)/ig,'')
+      .replace(/\((?:主村|主村莊|主村庄)[^)]*\)/g,'')
+      .replace(/[|:：,，\-–—]+$/,'').trim();
     const label=before||'Target ('+selected.x+'|'+selected.y+')';
 
     function labelledValue(pattern) {
       for (let i=0;i<lines.length;i++) {
         const match=lines[i].match(pattern);
         if (!match) continue;
-        const inline=String(match[1]||'').replace(/^[\\s:：|\\-–]+/,'').trim();
-        if (inline) return inline.replace(/[\\u200B-\\u200F\\u202A-\\u202E]/g,'').trim();
-        if (lines[i+1]&&!/^-?\\d{1,4}\\s*[|｜]\\s*-?\\d{1,4}$/.test(lines[i+1])) return lines[i+1].trim();
+        const inline=String(match[1]||'').replace(/^[\s:：|\-–]+/,'').trim();
+        if (inline) return inline.replace(/[\u200B-\u200F\u202A-\u202E]/g,'').trim();
+        if (lines[i+1]&&!/^-?\d{1,4}\s*[|｜]\s*-?\d{1,4}$/.test(lines[i+1])) return lines[i+1].trim();
       }
       return '';
     }
 
-    const player=labelledValue(/(?:持有人|持有者|玩家|owner|player|inhaber|besitzer|propri[eé]taire|proprietario|propriet[aà]rio|владелец|مالك|صاحب\\s*القرية)\\s*[:：]?\\s*(.*)$/i);
-    const alliance=labelledValue(/(?:公會|公会|聯盟|联盟|alliance|guild|allianz|alliance|альянс|التحالف|klan|birlik)\\s*[:：]?\\s*(.*)$/i);
-    const populationRaw=labelledValue(/(?:人口|population|einwohner|habitants|abitanti|nüfus|население|السكان|عدد\\s*السكان)\\s*[:：]?\\s*(.*)$/i);
-    const tribe=labelledValue(/(?:種族|种族|tribe|race|volk|peuple|tribu|fazione|племя|القبيلة)\\s*[:：]?\\s*(.*)$/i);
+    const player=labelledValue(/(?:持有人|持有者|玩家|owner|player|inhaber|besitzer|propri[eé]taire|proprietario|propriet[aà]rio|владелец|مالك|صاحب\s*القرية)\s*[:：]?\s*(.*)$/i);
+    const alliance=labelledValue(/(?:公會|公会|聯盟|联盟|alliance|guild|allianz|alliance|альянс|التحالف|klan|birlik)\s*[:：]?\s*(.*)$/i);
+    const populationRaw=labelledValue(/(?:人口|population|einwohner|habitants|abitanti|nüfus|население|السكان|عدد\s*السكان)\s*[:：]?\s*(.*)$/i);
+    const tribe=labelledValue(/(?:種族|种族|tribe|race|volk|peuple|tribu|fazione|племя|القبيلة)\s*[:：]?\s*(.*)$/i);
     const populationDigits=normalizeDigits(populationRaw).replace(/[^0-9]/g,'');
     const population=populationDigits?Number(populationDigits):null;
 
@@ -1002,6 +1004,6 @@
   });
 
   init().catch(error => {
-    shell('SYSTEM ERROR','無法載入作戰工作區','請重新整理後再試。',`<section class="panel"><div class="empty">${esc(error.message)}</div></section>`);
+    shell('SYSTEM ERROR','Unable to Load Personal War Planner','Refresh the page and try again.',`<section class="panel"><div class="empty">${esc(error.message)}</div></section>`);
   });
 })();
