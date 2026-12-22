@@ -208,7 +208,7 @@
         '<div class="stat-card"><span>Active Operations</span><b>'+active.length+'</b></div>'+
       '</section>'+
       '<section class="panel">'+
-        '<div class="panel-head"><div><h2>Create Operation</h2><p class="panel-sub">Set the world speed, server time zone, and shared arrival time. Targets and participants can be added next.</p></div></div>'+
+        '<div class="panel-head"><div><h2>Create Operation</h2><p class="panel-sub">Set the operation name and world speed. Add shared targets and participants in the next step.</p></div></div>'+
         '<form id="createOperationForm" class="stack">'+
           '<div class="grid">'+
             '<div class="field"><label>Operation Name</label><input name="operation_name" maxlength="100" required placeholder="e.g. Northern Border Operation"></div>'+
