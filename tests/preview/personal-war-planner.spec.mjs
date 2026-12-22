@@ -254,6 +254,7 @@ test('Planner generates every active participant against the shared target list 
   await page.locator('[data-action="publish-plans"]').click();
   const state=await page.evaluate(()=>window.__pwpState);
   expect(state.tasks).toHaveLength(2);
+  expect(state.tasks.every(task=>task.arrival_at==='2026-12-23T12:00:47.000Z')).toBeTruthy();
   expect(state.tasks.map(t=>t.wave_type).sort()).toEqual(['fake','real']);
   expect(new Set(state.tasks.map(t=>t.participant_id))).toEqual(new Set(['part-1']));
   expect(new Set(state.tasks.map(t=>t.operation_target_id))).toEqual(new Set(['target-1','target-2']));
