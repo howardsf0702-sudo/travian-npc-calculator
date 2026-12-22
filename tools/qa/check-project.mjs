@@ -235,6 +235,12 @@ function checkVersion() {
     operationsClient.includes('data-sync-private-link');
   if (privateLinkCloudRecovery) pass('Participant private links restore from cloud and refresh the commander table without cross-operation races');
   else fail('Participant private-link cloud restore must refresh access controls and ignore stale operation responses');
+  const revokePrivateLinkMigration = read('supabase/migrations/20261222054800_clear_revoked_travian_participant_private_tokens.sql');
+  const revokedTokenCleanup = revokePrivateLinkMigration.includes('private_link_token_ciphertext = null') &&
+    revokePrivateLinkMigration.includes('owner_user_id = v_user') &&
+    revokePrivateLinkMigration.includes('revoked_at = coalesce(p.revoked_at, now())');
+  if (revokedTokenCleanup) pass('Revoking a participant link clears its recoverable encrypted token while retaining owner checks');
+  else fail('Revoking a participant link must clear encrypted token ciphertext and retain owner authorization');
   const reportEditApprovalSql = read('supabase/migrations/202612200005_travian_operation_report_edit_approval.sql');
   const reportEditSubmitBody = (reportEditApprovalSql.split('create or replace function public.submit_travian_operation_participant_report')[1] || '').split('$;')[0] || '';
   const reportEditApprovalGuard =
