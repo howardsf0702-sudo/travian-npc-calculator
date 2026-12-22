@@ -281,23 +281,25 @@ test('Planner primary, secondary and REAL/FAKE buttons have a tactile pressed st
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
   const buttons=[
-    page.locator('#addTargetForm button[type="submit"]'),
-    page.locator('[data-action="parse-target-paste"]'),
-    page.locator('[data-target-type="target-1"]')
+    ['primary',page.locator('#addTargetForm button[type="submit"]')],
+    ['secondary',page.locator('[data-action="parse-target-paste"]')],
+    ['REAL/FAKE',page.locator('[data-target-type="target-1"]')]
   ];
-  for(const button of buttons){
+  for(const [label,button] of buttons){
     await expect(button).toBeVisible();
+    await button.scrollIntoViewIfNeeded();
     const box=await button.boundingBox();
-    expect(box).not.toBeNull();
+    expect(box,label).not.toBeNull();
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await page.mouse.down();
     const pressed=await button.evaluate(el=>{
       const style=getComputedStyle(el);
-      return {transform:style.transform,boxShadow:style.boxShadow};
+      return {active:el.matches(':active'),transform:style.transform,boxShadow:style.boxShadow};
     });
-    expect(pressed.transform).not.toBe('none');
-    expect(pressed.transform).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
-    expect(pressed.boxShadow).toContain('inset');
+    expect(pressed.active,label+' button should be held').toBeTruthy();
+    expect(pressed.transform,label+' button should visibly move').not.toBe('none');
+    expect(pressed.transform,label+' button should not remain flat').not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+    expect(pressed.boxShadow,label+' button should show an inset pressed shadow').toContain('inset');
     await page.mouse.up();
   }
 });
