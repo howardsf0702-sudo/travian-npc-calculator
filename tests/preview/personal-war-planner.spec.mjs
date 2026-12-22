@@ -397,23 +397,16 @@ test('Planner manual target accepts a pasted Travian coordinate pair',async({pag
   expect(target).toMatchObject({label:'Pasted Target',x:53,y:5,source_type:'manual'});
 });
 
-test('Participant can paste multiple Travian village coordinates into source cards',async({page})=>{
+test('Participant report form does not show the unnecessary bulk coordinate paste panel',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
-  const paste=page.locator('#sourceVillageCoordinatePaste');
-  await expect(paste).toBeVisible();
-  await paste.fill('SFS (−٣٥｜−٤)\\nBorder Village 12/20\\nDuplicate (-35|-4)');
-  await page.locator('[data-action="parse-source-coordinates"]').click();
-  const cards=page.locator('#participantSourceVillages [data-participant-source-card]');
-  await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0).locator('[data-report-coord]')).toHaveValue('0|0');
-  await expect(cards.nth(1).locator('[data-report-coord]')).toHaveValue('-35|-4');
-  await expect(cards.nth(2).locator('[data-report-coord]')).toHaveValue('12|20');
-  await expect(page.getByText(/Read 2 source-village coordinates/)).toBeVisible();
+  await expect(page.locator('#sourceVillageCoordinatePaste')).toHaveCount(0);
+  await expect(page.locator('.source-coordinate-import')).toHaveCount(0);
+  await expect(page.locator('#participantReportForm [data-action="add-source-village"]')).toBeVisible();
 });
 
-test('PWP Participant uses Alliance Operations-style village and troop inputs',async({page})=>{
-  await installPwpMock(page);
+test('PWP Participant uses Alliance Operations-style village and troop inputs and locks after first submission',async({page})=>{
+  await installPwpMock(page,{participant:{army_updated_at:null,profile_payload:{},army_payload:{},report_edit_status:'none'}});
   await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
   await expect(page.locator('#participantReportForm textarea')).toHaveCount(0);
   await expect(page.locator('#participantReportForm [data-report-coord]')).toHaveCount(1);
@@ -445,6 +438,70 @@ test('PWP Participant uses Alliance Operations-style village and troop inputs',a
   expect(participant.army_payload.villages[0].catapults).toBe(100);
   expect(participant.army_payload.villages[1].coord).toBe('10|20');
   await expect(page.locator('[data-task-report-form]')).toHaveCount(0);
+  await expect(page.locator('#participantReportNotice')).toContainText('After submission, it will be locked');
+  await expect(page.locator('#participantReportForm [data-report-coord]').first()).toBeDisabled();
+  await expect(page.locator('#participantReportForm [data-action="add-source-village"]')).toBeDisabled();
+  await expect(page.locator('#participantReportForm button[type="submit"]')).toBeDisabled();
+  await expect(page.locator('#requestParticipantReportEdit')).toBeVisible();
+  await expect(page.locator('#requestParticipantReportEdit')).toContainText('Request Permission to Edit');
+  await page.locator('#requestParticipantReportEdit').click();
+  await expect(page.locator('#participantReportNotice')).toContainText('waiting for your Planner’s approval');
+  await expect(page.locator('#participantReportForm [data-report-coord]').first()).toBeDisabled();
+  await expect(page.locator('#requestParticipantReportEdit')).toBeHidden();
+  const pending=await page.evaluate(()=>window.__pwpState.participants[0]);
+  expect(pending.report_edit_status).toBe('pending');
+  expect(window.__pwpState.calls.some(call=>call.name==='pwp_participant_request_report_edit')).toBeTruthy();
+});
+
+test('Planner can approve or reject a pending participant report edit request',async({page})=>{
+  page.on('dialog',dialog=>dialog.accept());
+  const baseParticipant={
+    operation_id:'op-1',token:'c'.repeat(64),revoked_at:null,army_updated_at:'2026-12-22T09:00:00Z',
+    report_edit_status:'pending',report_edit_requested_at:'2026-12-22T10:00:00Z',report_edit_reviewed_at:null,
+    profile_payload:{villages:[{coord:'0|0',x:0,y:0,tribe:'germanic',arenaLevel:20,artifactBoots:'none'}]},
+    army_payload:{villages:[{coord:'0|0',tribe:'germanic',attackTroops:{club1:500},rams:0,catapults:50}]}
+  };
+  await installPwpMock(page,{participants:[
+    {...baseParticipant,id:'part-1',display_name:'Player One'},
+    {...baseParticipant,id:'part-2',display_name:'Player Two',token:'d'.repeat(64)}
+  ]});
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+  await expect(page.locator('[data-review-report-edit="approve"]')).toHaveCount(2);
+  await expect(page.locator('.ops-report-edit-review')).toContainText('Participant requested permission to edit');
+  await page.locator('[data-review-report-edit="approve"][data-participant-id="part-1"]').click();
+  await expect(page.locator('[data-review-report-edit][data-participant-id="part-1"]')).toHaveCount(0);
+  await expect(page.locator('.planner-card').filter({hasText:'Player One'})).toContainText('One edit approved');
+  await page.locator('[data-review-report-edit="reject"][data-participant-id="part-2"]').click();
+  await expect(page.locator('[data-review-report-edit][data-participant-id="part-2"]')).toHaveCount(0);
+  await expect(page.locator('.planner-card').filter({hasText:'Player Two'})).toContainText('edit request was rejected');
+  const state=await page.evaluate(()=>window.__pwpState);
+  expect(state.participants.find(p=>p.id==='part-1').report_edit_status).toBe('approved');
+  expect(state.participants.find(p=>p.id==='part-2').report_edit_status).toBe('rejected');
+  expect(state.calls.filter(call=>call.name==='pwp_planner_review_report_edit')).toHaveLength(2);
+});
+
+test('A Planner-approved report edit is consumed by one resubmission and locks again',async({page})=>{
+  await installPwpMock(page,{participant:{
+    army_updated_at:'2026-12-22T09:00:00Z',
+    report_edit_status:'approved',
+    report_edit_requested_at:'2026-12-22T10:00:00Z',
+    report_edit_reviewed_at:'2026-12-22T10:05:00Z'
+  }});
+  await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#participantReportNotice')).toContainText('approved one change');
+  await expect(page.locator('#participantReportForm [data-report-coord]').first()).toBeEnabled();
+  await expect(page.locator('#participantReportForm button[type="submit"]')).toBeEnabled();
+  await expect(page.locator('#requestParticipantReportEdit')).toBeHidden();
+  await page.locator('#participantReportForm [data-report-coord]').first().fill('-35|4');
+  await page.locator('#participantReportForm button[type="submit"]').click();
+  await expect(page.locator('#participantReportNotice')).toContainText('locked');
+  await expect(page.locator('#participantReportForm [data-report-coord]').first()).toBeDisabled();
+  await expect(page.locator('#requestParticipantReportEdit')).toBeVisible();
+  const state=await page.evaluate(()=>window.__pwpState);
+  expect(state.participants[0].report_edit_status).toBe('none');
+  expect(state.participants[0].report_edit_requested_at).toBeNull();
+  expect(state.calls.filter(call=>call.name==='pwp_participant_submit_report')).toHaveLength(1);
 });
 
 test('PWP movement matches Alliance Operations map, world speed, boots and Arena rules',async({page})=>{
