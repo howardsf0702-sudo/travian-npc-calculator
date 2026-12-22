@@ -982,7 +982,7 @@
         });
         await loadParticipant();
         showStatus('Your player and army data has been saved.','good');
-      } else if (form.id==='announcementForm') {      } else if (form.id==='announcementForm') {
+      } else if (form.id==='announcementForm') {
         const announcementId=String(fd.get('announcement_id')||'').trim()||null;
         await rpc('pwp_planner_upsert_announcement',{
           p_token:currentPlannerToken,
