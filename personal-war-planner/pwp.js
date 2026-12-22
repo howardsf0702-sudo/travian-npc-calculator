@@ -80,6 +80,7 @@
 
   async function init() {
     document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
     const route = location.hash.match(/^#(planner|participant)\/([0-9a-f]{64})$/i);
     if (!client) {
       shell('SYSTEM','Unable to Load Personal War Planner','The Supabase client could not be loaded.','<section class="panel">Check your connection and refresh the page.</section>');
@@ -124,11 +125,11 @@
   function renderOwnerLogin(message) {
     shell('SYSTEM OWNER','Owner Dashboard','Manage Planner workspaces with your existing Howard Supabase account. Planners and Participants do not need regular accounts.', `
       <section class="panel">
-        <div class="panel-head"><div><h2>Owner 登入</h2><p class="panel-sub">Uses the same Supabase session as Travian Toolkit.</p></div><span class="pill">OWNER ONLY</span></div>
+        <div class="panel-head"><div><h2>Owner Sign In</h2><p class="panel-sub">Uses the same Supabase session as Travian Toolkit.</p></div><span class="pill">OWNER ONLY</span></div>
         <form id="ownerLoginForm" class="stack">
           <div class="field"><label>Email</label><input type="email" name="email" autocomplete="username" required></div>
           <div class="field"><label>Password</label><input type="password" name="password" autocomplete="current-password" required></div>
-          <div class="form-actions"><button type="submit">登入 Owner Dashboard</button></div>
+          <div class="form-actions"><button type="submit">Sign In to Owner Dashboard</button></div>
         </form>
         <div class="status ${message ? 'bad' : ''}" role="status">${esc(message || 'Sign in with your existing Owner account. No new registration is required.')}</div>
       </section>`);
@@ -136,23 +137,23 @@
 
   function renderOwnerDashboard(planners) {
     const active = planners.filter(item => !item.revoked_at);
-    shell('SYSTEM OWNER','Planner Dashboard','建立獨立 Planner 工作區。每位 Planner 都會取得自己的私人網址，工作區與作戰資料互相隔離。', `
+    shell('SYSTEM OWNER','Planner Dashboard','Create independent Planner workspaces. Each Planner receives a private URL and isolated operation data.', `
       <section class="stats">
-        <div class="stat-card"><span>Planner 總數</span><b>${planners.length}</b></div>
+        <div class="stat-card"><span>Total Planners</span><b>${planners.length}</b></div>
         <div class="stat-card"><span>Active</span><b>${active.length}</b></div>
         <div class="stat-card"><span>Revoked</span><b>${planners.length-active.length}</b></div>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>建立 Planner</h2><p class="panel-sub">私人網址只在建立或列表時由 Owner 取回，不會公開列出給其他 Planner。</p></div></div>
+        <div class="panel-head"><div><h2>Create Planner</h2><p class="panel-sub">The original private URL can only be retrieved by the Owner and is never exposed to other Planners.</p></div></div>
         <form id="createPlannerForm" class="row">
-          <input class="grow" name="display_name" maxlength="80" placeholder="Planner 名稱，例如 NT Planner" required>
-          <button type="submit">＋ 建立工作區</button>
+          <input class="grow" name="display_name" maxlength="80" placeholder="Planner name, e.g. NT Planner" required>
+          <button type="submit">＋ Create Workspace</button>
         </form>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>Planner 工作區</h2><p class="panel-sub">撤銷後私人網址立即失效，且不會影響其他 Planner。</p></div><button class="secondary" data-action="owner-refresh">更新</button></div>
+        <div class="panel-head"><div><h2>Planner Workspaces</h2><p class="panel-sub">Revoking a Planner URL immediately blocks access without affecting other Planners.</p></div><button class="secondary" data-action="owner-refresh">更新</button></div>
         <div class="stack">
-          ${planners.length ? planners.map(plannerCard).join('') : '<div class="empty">尚未建立 Planner 工作區。</div>'}
+          ${planners.length ? planners.map(plannerCard).join('') : '<div class="empty">No Planner workspaces have been created yet.</div>'}
         </div>
       </section>
       <div class="form-actions"><button class="secondary" data-action="sign-out">Sign Out Owner</button></div>`);
@@ -178,7 +179,7 @@
       currentPlanner = dashboard.planner;
       renderPlannerDashboard(dashboard);
     } catch (error) {
-      shell('PRIVATE PLANNER','Private URL Unavailable','此網址可能Revoked、輸入錯誤，或已失效。', `
+      shell('PRIVATE PLANNER','Private URL Unavailable','This link may have been revoked, entered incorrectly, or expired.', `
         <section class="panel"><div class="empty">${esc(error.message)}</div></section>`);
     }
   }
@@ -1000,7 +1001,7 @@
   });
 
   client?.auth?.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT' && !location.hash) renderOwnerLogin('Owner session 已結束。');
+    if (event === 'SIGNED_OUT' && !location.hash) renderOwnerLogin('Your Owner session has ended.');
   });
 
   init().catch(error => {
