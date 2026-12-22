@@ -38,9 +38,11 @@ There is no Commander role and no regular account registration for Planner or Pa
 
 ### Participant
 1. Open their private URL without a regular account login.
-2. Submit or update one or more source-village reports using visual fields: coordinates, Tournament Square level, Hero Boots, tribe, tribe-specific attack troops, Rams, and Catapults. Participants can paste one or more Travian village lines (for example, `SFS (-35|-4)` or `SFS 53/5`) to create source-village coordinate cards in one step; existing entries are preserved. No JSON editing is required.
-3. Read the Planner's operation-wide announcements.
-4. View only their own Alliance Operations-style task cards, including attack type, target/source coordinates, slowest-unit time, server-time send/arrival, live send countdown, and the Travian send-form action.
+2. Submit the first source-village report using visual fields: coordinates, Tournament Square level, Hero Boots, tribe, tribe-specific attack troops, Rams, and Catapults. Multiple source villages are added with the **Add Source Village** control. No JSON editing is required.
+3. After the first successful submission, all report fields and the save action are locked. To make changes, the Participant must request permission from the Planner. The report remains locked while the request is pending or rejected.
+4. The Planner can approve one edit or reject the request from the Participant card. Approval unlocks the report for one successful resubmission; that submission consumes the approval and locks the report again. The database RPC enforces this rule as well as the UI.
+5. Read the Planner's operation-wide announcements.
+6. View only their own Alliance Operations-style task cards, including attack type, target/source coordinates, slowest-unit time, server-time send/arrival, live send countdown, and the Travian send-form action.
 5. No task-comment or per-wave reply workflow is required.
 
 ## 4. Shared targets and multilingual import
@@ -122,15 +124,16 @@ Participant source-village data is stored in the existing JSON profile/army payl
 8. Manual target entry accepts village name plus either a pasted Travian coordinate pair using `|` or `/`, or separate X/Y values; both Add Shared Target and Add and Save Target use the same parser.
 9. REAL / FAKE is stored on the shared target and is consistent for every Participant; changing a target type does not reload the whole Planner page.
 10. Plan generation covers every eligible active Participant source village against every shared target; movement uses wraparound map geometry and unit/world/boots/Arena settings.
-11. Participant source-village forms support multiple source villages, bulk-pasted Travian coordinates, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
-12. Participant task cards reuse the Alliance Operations participant layout and responsive grid, including REAL WAVE / FAKE ATTACK emphasis, target-coordinate badge, source village, slowest-unit time, send/arrival timestamps, live countdown, and matching dispatch button.
-13. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only. The permanent Gentle Reminder always appears before database-backed announcements and cannot be removed through Planner controls.
-14. Planner participant reports are shown as readable village cards (coordinates, tribe, Tournament Square, boots, attack troops, Rams and Catapults); raw JSON and expandable JSON editors are not shown.
-15. All PWP UI and date/time input formats are English on Owner, Planner, Participant, and invalid-link pages.
-16. Republishing assignments preserves task IDs and unchanged task data; per-task comments are not part of the V1.1 Participant workflow.
-17. Planner calculates and publishes every eligible assignment from one action; no intermediate schedule preview is shown.
-18. The Participant task layout is visually aligned with the latest Alliance Operations compact task-card implementation on desktop and mobile.
-19. Production Toolkit V661 and existing Alliance Operations regression tests remain unchanged and green.
+11. Participant source-village forms support multiple manually added source villages, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
+12. The first participant report submission locks all report fields. Later changes require an explicit request and Planner approval. Approval is consumed by exactly one successful resubmission, after which the report locks again.
+13. Participant task cards reuse the Alliance Operations participant layout and responsive grid, including REAL WAVE / FAKE ATTACK emphasis, target-coordinate badge, source village, slowest-unit time, send/arrival timestamps, live countdown, and matching dispatch button.
+14. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only. The permanent Gentle Reminder always appears before database-backed announcements and cannot be removed through Planner controls.
+15. Planner participant reports are shown as readable village cards (coordinates, tribe, Tournament Square, boots, attack troops, Rams and Catapults); raw JSON and expandable JSON editors are not shown.
+16. All PWP UI and date/time input formats are English on Owner, Planner, Participant, and invalid-link pages.
+17. Republishing assignments preserves task IDs and unchanged task data; per-task comments are not part of the V1.1 Participant workflow.
+18. Planner calculates and publishes every eligible assignment from one action; no intermediate schedule preview is shown.
+19. The Participant task layout is visually aligned with the latest Alliance Operations compact task-card implementation on desktop and mobile.
+20. Production Toolkit V661 and existing Alliance Operations regression tests remain unchanged and green.
 
 ## 11. Explicit non-goals for V1.1
 
