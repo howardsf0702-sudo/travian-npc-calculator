@@ -2788,7 +2788,7 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
 /* V494：戰況總覽與雲端同步獨立成首頁快捷卡，不再夾在雲端控制中心內。 */
 .v494-feature-grid{
   display:grid!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
   gap:12px!important;
   width:100%!important;
   margin:14px 0 12px!important;
@@ -2837,6 +2837,15 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
 #ttCommandCenter.v494-open .tt-command-head{margin-bottom:10px}
 #v288-cloud-bar{display:none!important;margin-top:12px!important}
 #v288-cloud-bar.v495-open{display:block!important}
+@media(max-width:700px){
+  .v494-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+.v494-owner-card{
+  color:#f3f7fb;
+  text-decoration:none;
+}
+.v494-owner-card .v494-feature-copy small{color:#e5c98d}
+.v494-owner-card .v494-feature-arrow{border-color:#e5c47c;color:#f2d99e}
 @media(max-width:380px){
   .v494-feature-grid{gap:8px!important}
   .v494-feature-card{min-height:82px!important;padding:10px 8px!important;gap:7px!important;border-radius:15px!important}
