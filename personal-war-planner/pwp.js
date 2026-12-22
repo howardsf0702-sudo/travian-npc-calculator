@@ -741,12 +741,15 @@
     if(!arrivalIso)throw new Error('Set a valid shared arrival time before confirming your personal plan.');
     const tasks=[];
     sources.forEach((source,sourceIndex)=>{
+      const troopCounts={...(source.attackTroops||{})};
+      if(number(source.rams,0)>0)troopCounts.rams=number(source.rams,0);
+      if(number(source.catapults,0)>0)troopCounts.catapults=number(source.catapults,0);
       selectedTargets.forEach((target,targetIndex)=>{
         const schedule=window.PWPMovement.schedule({
           source:{x:source.x,y:source.y},target:{x:target.x,y:target.y},
           mapSize:currentOperation.operation.map_size||401,
           worldSpeed:currentOperation.operation.world_speed,tribe:source.tribe,
-          troopCounts:source.attackTroops,arenaLevel:source.arenaLevel,
+          troopCounts,arenaLevel:source.arenaLevel,
           artifactBoots:source.artifactBoots,arrivalAt:arrivalIso,timezone
         });
         tasks.push({
