@@ -123,7 +123,11 @@ test('Personal War Planner Planner can open an operation and publish participant
   await page.locator('#addTaskForm input[name="source_village_name"]').fill('Border Village');
   await page.locator('#addTaskForm input[name="source_x"]').fill('-15');
   await page.locator('#addTaskForm input[name="source_y"]').fill('25');
-  await page.locator('#addTaskForm textarea[name="troop_snapshot"]').fill('{"club1":750}');
+  await page.locator('#addTaskForm textarea[name="troop_snapshot"]').fill('{"club1":750,"catapults":50}');
+  await page.locator('#addTaskForm input[name="arrival_at"]').fill('2026-12-23T12:00');
+  await page.locator('#addTaskForm button[data-action="preview-task-time"]').click();
+  await expect(page.locator('#taskDispatchPreview')).not.toHaveValue('');
+  await expect(page.locator('#taskTravelSummary')).toContainText('投石車');
   await page.locator('#addTaskForm button[type="submit"]').click();
   await expect(page.getByText('任務列已加入草稿')).toBeVisible();
   await page.locator('[data-action="save-tasks"]').click();
@@ -141,4 +145,28 @@ test('Personal War Planner Participant sees only assigned tasks and can submit a
   await report.fill('Army report checked; GT refreshed.');
   await page.locator('[data-task-report-form="task-1"] button[type="submit"]').click();
   await expect(page.getByText('Army report checked; GT refreshed.')).toBeVisible();
+});
+
+test('Personal War Planner movement matches Alliance Operations map, unit, world, boots and Arena rules', async ({page}) => {
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html',{waitUntil:'domcontentloaded'});
+  const result = await page.evaluate(() => window.PWPMovement.calculate({
+    source:{x:0,y:0},
+    target:{x:30,y:40},
+    mapSize:401,
+    worldSpeed:3,
+    tribe:'germanic',
+    troopCounts:{club1:500,catapults:10},
+    arenaLevel:20,
+    artifactBoots:'large'
+  }));
+  expect(result.distance).toBe(50);
+  expect(result.slowestUnitKey).toBe('catapults');
+  expect(result.worldMultiplier).toBe(2);
+  expect(result.bootsMultiplier).toBe(1.5);
+  expect(result.travelSeconds).toBe(10400);
+  const wrapDistance = await page.evaluate(() => window.PWPMovement.mapDistance(
+    {x:190,y:0},{x:-190,y:0},401
+  ));
+  expect(wrapDistance).toBe(21);
 });
