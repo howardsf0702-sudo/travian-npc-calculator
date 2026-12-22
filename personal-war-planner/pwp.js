@@ -126,7 +126,7 @@
     document.documentElement.dir = 'ltr';
     const route = location.hash.match(/^#(planner|participant)\/([0-9a-f]{64})$/i);
     if (!client) {
-      shell('SYSTEM','Unable to Load Personal War Planner','The Supabase client could not be loaded.','<section class="panel">Check your connection and refresh the page.</section>');
+      shell('SYSTEM','Unable to Load Travian Operations Planner','The Supabase client could not be loaded.','<section class="panel">Check your connection and refresh the page.</section>');
       return;
     }
     if (route?.[1].toLowerCase() === 'planner') {
@@ -1831,6 +1831,6 @@
   });
 
   init().catch(error => {
-    shell('SYSTEM ERROR','Unable to Load Personal War Planner','Refresh the page and try again.',`<section class="panel"><div class="empty">${esc(error.message)}</div></section>`);
+    shell('SYSTEM ERROR','Unable to Load Travian Operations Planner','Refresh the page and try again.',`<section class="panel"><div class="empty">${esc(error.message)}</div></section>`);
   });
 })();
