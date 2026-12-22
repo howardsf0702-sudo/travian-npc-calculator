@@ -210,8 +210,8 @@ test('PWP multilingual parser extracts only the primary village from a full Trav
   expect(spanish.alliance_name).toBe('WarZ');
   expect(spanish.population).toBe(877);
 
-  const coordinateList=await page.evaluate(()=>window.PWPParser.coordinateListFrom('SFS (−٣٥｜−٤)\\nBorder Village (12|20)\\nDuplicate (-35|-4)'));
-  expect(coordinateList.map(item=>item.coord)).toEqual(['-35|-4','12|20']);
+  const coordinateList=await page.evaluate(()=>window.PWPParser.coordinateListFrom('SFS (−٣٥｜−٤)\\nBorder Village (12/20)\\nSlash Village 53/5\\nDuplicate (-35|-4)'));
+  expect(coordinateList.map(item=>item.coord)).toEqual(['-35|-4','12|20','53|5']);
 
   const thai=await page.evaluate(()=>window.PWPParser.parseVillageTargets([
     'หมู่บ้านกลาง (10|20)','เจ้าของ: ผู้เล่น','พันธมิตร: WarZ','ประชากร: 877','ชนเผ่า: Gaul'
@@ -293,12 +293,12 @@ test('Planner manual target accepts a pasted Travian coordinate pair',async({pag
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
   const form=page.locator('#addTargetForm');
   await form.locator('[name="village_name"]').fill('Pasted Target');
-  await form.locator('[name="coordinates"]').fill('(-35|-4)');
+  await form.locator('[name="coordinates"]').fill('53/5');
   await form.locator('[name="x"]').fill('');
   await form.locator('[name="y"]').fill('');
   await form.locator('button[type="submit"]').click();
   const target=await page.evaluate(()=>window.__pwpState.calls.find(call=>call.name==='pwp_planner_add_operation_target').args.p_target);
-  expect(target).toMatchObject({label:'Pasted Target',x:-35,y:-4,source_type:'manual'});
+  expect(target).toMatchObject({label:'Pasted Target',x:53,y:5,source_type:'manual'});
 });
 
 test('Participant can paste multiple Travian village coordinates into source cards',async({page})=>{
