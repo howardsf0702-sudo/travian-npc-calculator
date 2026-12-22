@@ -224,14 +224,16 @@ test('PWP manual target form only asks for village name and coordinates',async({
   expect(args.population).toBeNull();
 });
 
-test('Planner confirms selected targets into private Commander task cards without publishing to participants',async({page})=>{
+test('Planner uses every Target List entry for the private Commander plan without checkboxes',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
 
-  await page.locator('[data-commander-target-select="target-1"]').check();
-  await page.locator('[data-commander-target-select="target-2"]').check();
-  await expect(page.locator('#commanderSelectedTargetCount')).toContainText('2 targets selected');
+  await expect(page.locator('[data-commander-target-select]')).toHaveCount(0);
+  await expect(page.locator('#commanderSelectedTargetCount')).toHaveCount(0);
+  await expect(page.locator('.commander-target-checkbox')).toHaveCount(0);
+  await expect(page.getByText('Every target in this list is automatically included in your Commander personal plan when you confirm.')).toBeVisible();
+  await expect(page.locator('[data-action="confirm-commander-targets"]')).toContainText('CONFIRM TARGET LIST & BUILD MY PLAN');
 
   await page.locator('#commanderSourceVillages [data-report-coord]').first().fill('0|0');
   await page.locator('#commanderSourceVillages [data-report-arena]').first().fill('20');
