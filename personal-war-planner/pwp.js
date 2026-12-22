@@ -877,16 +877,16 @@
   }
 
   function updateParticipantCountdowns() {
-    const host=$('#participantPlanList');
-    if (!host) return;
-    host.querySelectorAll('[data-plan-send-countdown]').forEach(node=>{
-      const raw=node.dataset.sendEpoch;
-      const epoch=Number(raw);
-      if (raw===''||!Number.isFinite(epoch)) { node.textContent='Not scheduled'; return; }
-      const remaining=Math.ceil(epoch-Date.now()/1000);
-      node.textContent=participantCountdownText(epoch*1000);
-      node.classList.toggle('is-imminent',remaining>0&&remaining<=300);
-      node.classList.toggle('is-reached',remaining<=0);
+    app.querySelectorAll('#participantPlanList, #commanderPlanTaskList').forEach(host=>{
+      host.querySelectorAll('[data-plan-send-countdown]').forEach(node=>{
+        const raw=node.dataset.sendEpoch;
+        const epoch=Number(raw);
+        if (raw===''||!Number.isFinite(epoch)) { node.textContent='Not scheduled'; return; }
+        const remaining=Math.ceil(epoch-Date.now()/1000);
+        node.textContent=participantCountdownText(epoch*1000);
+        node.classList.toggle('is-imminent',remaining>0&&remaining<=300);
+        node.classList.toggle('is-reached',remaining<=0);
+      });
     });
   }
 
