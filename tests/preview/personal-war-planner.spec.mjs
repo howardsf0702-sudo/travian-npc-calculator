@@ -450,7 +450,8 @@ test('PWP Participant uses Alliance Operations-style village and troop inputs an
   await expect(page.locator('#requestParticipantReportEdit')).toBeHidden();
   const pending=await page.evaluate(()=>window.__pwpState.participants[0]);
   expect(pending.report_edit_status).toBe('pending');
-  expect(window.__pwpState.calls.some(call=>call.name==='pwp_participant_request_report_edit')).toBeTruthy();
+  const requestWasSent=await page.evaluate(()=>window.__pwpState.calls.some(call=>call.name==='pwp_participant_request_report_edit'));
+  expect(requestWasSent).toBeTruthy();
 });
 
 test('Planner can approve or reject a pending participant report edit request',async({page})=>{
