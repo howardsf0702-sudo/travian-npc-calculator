@@ -269,7 +269,8 @@
         '<form id="addTargetForm" class="grid">'+
           '<div class="field"><label>Target / Village Label</label><input name="label" placeholder="Village name / target"></div>'+
           '<div class="field"><label>Player Name</label><input name="player_name" placeholder="Player"></div>'+
-          '<div class="field"><label>Village Name</label><input name="village_name" placeholder="Village"></div>'+\n          '<div class="field"><label>Alliance</label><input name="alliance_name" placeholder="Alliance (optional)"></div>'+\n          '<div class="field"><label>Tribe</label><input name="tribe" placeholder="Tribe (optional)"></div>'+
+          '<div class="field"><label>Village Name</label><input name="village_name" placeholder="Village"></div>'+
+          '<div class="field"><label>Alliance</label><input name="alliance_name" placeholder="Alliance (optional)"></div>'+\n          '<div class="field"><label>Tribe</label><input name="tribe" placeholder="Tribe (optional)"></div>'+
           '<div class="grid"><div class="field"><label>X</label><input name="x" type="number" min="-400" max="400" required></div><div class="field"><label>Y</label><input name="y" type="number" min="-400" max="400" required></div></div>'+
           '<div class="field"><label>Population (optional)</label><input name="population" type="number" min="0" placeholder="Optional"></div>'+
           '<div class="form-actions"><button type="submit">Add Shared Target</button><button class="secondary" type="button" data-action="save-target">Add and Save Target</button></div>'+
