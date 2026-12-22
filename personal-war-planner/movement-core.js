@@ -5,17 +5,17 @@
   // (js/29-alliance-operations.js): UNIT_SPEEDS, worldMovementMultiplier,
   // wrap-around map geometry, artefact boots, Arena bonus and rounded seconds.
   const UNIT_SPEEDS = Object.freeze({
-    club1: { label: '棍棒兵', speed: 7, tribe: 'germanic' },
-    axeman: { label: '斧頭兵', speed: 6, tribe: 'germanic' },
-    knight1: { label: '條頓騎士', speed: 9, tribe: 'germanic' },
-    swordsman: { label: '劍士', speed: 6, tribe: 'gaul' },
-    theutates: { label: '雷法師', speed: 19, tribe: 'gaul' },
-    haeduan: { label: '海頓聖騎', speed: 13, tribe: 'gaul' },
-    imperian: { label: '帝國兵', speed: 7, tribe: 'roman' },
-    imperatoris: { label: '帝國騎士', speed: 14, tribe: 'roman' },
-    caesaris: { label: '將軍騎士', speed: 10, tribe: 'roman' },
-    rams: { label: '衝撞車', speed: 4, tribe: 'siege' },
-    catapults: { label: '投石車', speed: 3, tribe: 'siege' }
+    club1: { label: 'Clubmen', speed: 7, tribe: 'germanic' },
+    axeman: { label: 'Axemen', speed: 6, tribe: 'germanic' },
+    knight1: { label: 'Teutonic Knights', speed: 9, tribe: 'germanic' },
+    swordsman: { label: 'Swordsmen', speed: 6, tribe: 'gaul' },
+    theutates: { label: 'Theutates Thunder', speed: 19, tribe: 'gaul' },
+    haeduan: { label: 'Haeduan', speed: 13, tribe: 'gaul' },
+    imperian: { label: 'Imperians', speed: 7, tribe: 'roman' },
+    imperatoris: { label: 'Equites Imperatoris', speed: 14, tribe: 'roman' },
+    caesaris: { label: 'Equites Caesaris', speed: 10, tribe: 'roman' },
+    rams: { label: 'Rams', speed: 4, tribe: 'siege' },
+    catapults: { label: 'Catapults', speed: 3, tribe: 'siege' }
   });
 
   function coordinate(value) {
@@ -40,12 +40,12 @@
     const target = coordinate(targetValue);
     const size = Number(mapSize) || 401;
     if (!source || !target || ![401, 801].includes(size)) {
-      throw new Error('出發座標、目標座標或地圖尺寸無效。');
+      throw new Error('The source coordinates, target coordinates, or map size are invalid.');
     }
     const limit = (size - 1) / 2;
     for (const point of [source, target]) {
       if (Math.abs(point.x) > limit || Math.abs(point.y) > limit) {
-        throw new Error('出發村或目標座標超出地圖範圍。');
+        throw new Error('The source or target coordinates are outside the map boundaries.');
       }
     }
     const dx0 = Math.abs(source.x - target.x);
@@ -60,12 +60,12 @@
       .filter(([key, count]) => Number(count) > 0 && UNIT_SPEEDS[key])
       .map(([key]) => key);
     if (!choices.length) {
-      throw new Error('請輸入至少一種大於 0 的兵力，才能計算最慢兵種。');
+      throw new Error('Enter at least one troop type with a count greater than zero to calculate the slowest unit.');
     }
     const key = choices.sort((a, b) => UNIT_SPEEDS[a].speed - UNIT_SPEEDS[b].speed)[0];
     const unit = UNIT_SPEEDS[key];
     if (unit.tribe !== 'siege' && unit.tribe !== tribe) {
-      throw new Error('兵力 JSON 內的兵種與本次任務部族不一致：' + unit.label);
+      throw new Error('The troop type in the army data does not match the selected tribe: ' + unit.label);
     }
     return { key, ...unit };
   }
@@ -129,7 +129,7 @@
   }
 
   function formatServerDateTime(iso, timezone) {
-    if (!iso) return '未設定';
+    if (!iso) return 'Not scheduled';
     return new Intl.DateTimeFormat('en-GB', {
       timeZone: timezone || 'UTC', year: 'numeric', month: '2-digit',
       day: '2-digit', hour: '2-digit', minute: '2-digit',
@@ -150,7 +150,7 @@
       ? input.arrivalAt.getTime()
       : Date.parse(input.arrivalAt || '');
     if (!Number.isFinite(arrivalAt)) {
-      throw new Error('請設定有效的伺服器抵達時間。');
+      throw new Error('Set a valid server arrival time.');
     }
     const dispatchAt = arrivalAt - movement.travelSeconds * 1000;
     return {
