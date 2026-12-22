@@ -175,8 +175,19 @@ test('PWP shared target list controls REAL / FAKE status and supports single-tar
   const operationReadsBefore=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_get_operation').length);
   await page.locator('[data-target-type="target-1"]').click();
   await expect(page.locator('[data-target-type="target-1"]')).toContainText('FAKE ATTACK');
+  await expect(page.locator('[data-target-type="target-1"]')).toHaveClass(/ops-plan-type-badge/);
+  await expect(page.locator('[data-target-type="target-1"]')).toHaveClass(/is-fake/);
+  await expect(page.locator('[data-target-type="target-1"]')).toHaveAttribute('aria-pressed','false');
   const operationReadsAfter=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_get_operation').length);
   expect(operationReadsAfter).toBe(operationReadsBefore);
+  const sendButton=page.locator('[data-send-target="target-1"]');
+  await expect(sendButton).toBeVisible();
+  await expect(sendButton).toContainText('OPEN TRAVIAN SEND FORM');
+  const [sendPopup]=await Promise.all([
+    page.waitForEvent('popup'),
+    sendButton.click()
+  ]);
+  await expect(sendPopup).toHaveURL(/https:\/\/ts21\.x2\.asia\.travian\.com\/build\.php\?.*x=12.*y=-34/);
   await page.locator('[data-delete-target="target-2"]').click();
   await expect(page.locator('tbody tr')).toHaveCount(1);
   const state=await page.evaluate(()=>window.__pwpState);
