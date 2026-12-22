@@ -346,11 +346,7 @@
         '<div id="commanderSourceVillages" class="participant-source-list">'+renderCommanderSourceCards(commanderSources)+'</div>'+
         '<div class="form-actions"><button type="button" class="secondary" data-action="add-commander-source-village">＋ Add Source Village</button></div>'+
       '</section>'+
-      '<section class="panel commander-personal-plan-panel">'+
-        '<div class="panel-head"><div><h2>My Personal Operation Plan</h2><p class="panel-sub">Confirm the selected targets to calculate your own departure times. These assignments remain private to the Planner and are not published to participants.</p></div><span class="pill">'+commanderTasks.length+' ASSIGNMENTS</span></div>'+
-        '<div class="form-actions"><button type="button" data-action="confirm-commander-targets" '+(!targets.length?'disabled':'')+'>CONFIRM SELECTED TARGETS &amp; BUILD MY PLAN</button></div>'+
-        '<div id="commanderPlanTaskList">'+(commanderTaskHtml?'<div class="ops-plan-list">'+commanderTaskHtml+'</div>':'<div class="empty">Select targets above, enter your source-village army data, and confirm to build your private task cards.</div>')+'</div>'+
-      '</section>'+
+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Participants</h2><p class="panel-sub">Each participant receives a private page. Their submitted village and army data is used to generate their personal schedule for every shared target.</p></div></div>'+
         '<form id="addParticipantForm" class="row"><input class="grow" name="display_name" maxlength="80" placeholder="Participant display name" required><button type="submit">＋ Invite Participant</button></form>'+
@@ -370,6 +366,11 @@
           '<div id="arrivalSelectionPreview" class="arrival-selection-preview" aria-live="polite"></div>'+
           '<small class="item-meta">Choose the exact arrival date and time, including seconds. All schedules use '+esc(op.server_timezone||'UTC')+'.</small>'+
         '</div>'+
+      '</section>'+
+      '<section class="panel commander-personal-plan-panel">'+
+        '<div class="panel-head"><div><h2>My Personal Operation Plan</h2><p class="panel-sub">Confirm the selected targets to calculate your own departure times. These assignments remain private to the Planner and are not published to participants.</p></div><span class="pill">'+commanderTasks.length+' ASSIGNMENTS</span></div>'+
+        '<div class="form-actions"><button type="button" data-action="confirm-commander-targets" '+(!targets.length?'disabled':'')+'>CONFIRM SELECTED TARGETS &amp; BUILD MY PLAN</button></div>'+
+        '<div id="commanderPlanTaskList">'+(commanderTaskHtml?'<div class="ops-plan-list">'+commanderTaskHtml+'</div>':'<div class="empty">Select targets above, enter your source-village army data, and confirm to build your private task cards.</div>')+'</div>'+
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Personal Plan Publishing</h2><p class="panel-sub">Calculate every eligible source village against every shared target and publish each participant’s personal plan in one step.</p></div><span class="pill">'+tasks.length+' PUBLISHED ASSIGNMENTS</span></div>'+
@@ -780,6 +781,25 @@
     return participantTaskCard(cardTask,index,timezone)
       .replace('data-participant-plan-task=','data-commander-plan-task=')
       .replace('data-send-task=','data-send-commander-task=');
+  }
+
+
+  function refreshCommanderTaskWaveType(targetId,isReal) {
+    const tasks=window.__pwpCommanderTasks||[];
+    tasks.forEach((task,index)=>{
+      if(String(task.target_id)!==String(targetId))return;
+      task.wave_type=isReal?'real':'fake';
+      const card=$('#commanderPlanTaskList [data-commander-plan-task="'+index+'"]');
+      if(!card)return;
+      card.classList.toggle('is-real-wave',isReal);
+      card.classList.toggle('is-fake-attack',!isReal);
+      const badge=card.querySelector('.ops-plan-type-badge');
+      if(badge){
+        badge.classList.toggle('is-real',isReal);
+        badge.classList.toggle('is-fake',!isReal);
+        badge.innerHTML='<b>'+(isReal?'⚔ REAL WAVE':'⚠ FAKE ATTACK')+'</b>';
+      }
+    });
   }
 
   function updateParticipantTribeFields(select) {
@@ -1295,7 +1315,7 @@
         targetType.classList.toggle('is-real',nextIsTrue);
         targetType.classList.toggle('is-fake',!nextIsTrue);
         targetType.disabled=false;
-        renderOperation();
+        refreshCommanderTaskWaveType(id,nextIsTrue);
         showStatus('Target marked as '+(nextIsTrue?'REAL WAVE':'FAKE ATTACK')+'. The setting applies to all participants and your Commander plan.','good');
       } catch(error) {
         targetType.disabled=false;
