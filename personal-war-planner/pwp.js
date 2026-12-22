@@ -570,10 +570,10 @@
       return '';
     }
 
-    const player=labelledValue(/(?:持有人|持有者|玩家|owner|player|inhaber|besitzer|propri[eé]taire|proprietario|propriet[aà]rio|владелец|مالك|صاحب\s*القرية)\s*[:：]?\s*(.*)$/i);
-    const alliance=labelledValue(/(?:公會|公会|聯盟|联盟|alliance|guild|allianz|alliance|альянс|التحالف|klan|birlik)\s*[:：]?\s*(.*)$/i);
-    const populationRaw=labelledValue(/(?:人口|population|einwohner|habitants|abitanti|nüfus|население|السكان|عدد\s*السكان)\s*[:：]?\s*(.*)$/i);
-    const tribe=labelledValue(/(?:種族|种族|tribe|race|volk|peuple|tribu|fazione|племя|القبيلة)\s*[:：]?\s*(.*)$/i);
+    const player=labelledValue(/(?:持有人|持有者|玩家|owner|player|inhaber|besitzer|propri[eé]taire|proprietario|propriet[aà]rio|propietari[oa]|dono|właściciel|владелец|власник|مالك|المالك|صاحب\s*القرية|pemilik|sahibi|เจ้าของ|ผู้ครอบครอง|chủ\s*sở\s*hữu)\s*[:：]?\s*(.*)$/iu);
+    const alliance=labelledValue(/(?:公會|公会|聯盟|联盟|alliance|guild|allianz|alianza|alian[cç]a|альянс|союз|التحالف|klan|birlik|ittifak|aliansi|persekutuan|พันธมิตร|กิลด์|sojusz|szövetség)\s*[:：]?\s*(.*)$/iu);
+    const populationRaw=labelledValue(/(?:人口|population|einwohner|habitants|abitanti|poblaci[oó]n|habitantes|popula[cç][aã]o|nüfus|население|населення|ludno[sś][cć]|السكان|عدد\s*السكان|populasi|penduduk|ประชากร|จำนวน\s*ประชากร|dân\s*số)\s*[:：]?\s*(.*)$/iu);
+    const tribe=labelledValue(/(?:種族|种族|tribe|race|volk|peuple|tribu|tribo|fazione|племя|плем'я|القبيلة|العرق|suku|bangsa|puak|ชนเผ่า|เผ่า|tộc)\s*[:：]?\s*(.*)$/iu);
     const populationDigits=normalizeDigits(populationRaw).replace(/[^0-9]/g,'');
     const population=populationDigits?Number(populationDigits):null;
 
