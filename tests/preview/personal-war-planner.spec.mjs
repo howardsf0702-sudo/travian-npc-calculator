@@ -18,11 +18,14 @@ async function installPwpMock(page, seed = {}) {
         id:'part-1',operation_id:'op-1',display_name:'Player One',token:'c'.repeat(64),
         created_at:'2026-12-22T09:00:00Z',revoked_at:null,
         profile_payload:{tribe:'germanic',home_village:'Border Camp',x:0,y:0,arena_level:20,artifact_boots:'large'},
-        army_payload:{club1:500,catapults:50},army_updated_at:'2026-12-22T09:00:00Z'
+        army_payload:{club1:500,catapults:50},army_updated_at:'2026-12-22T09:00:00Z',
+        report_edit_status:'none',report_edit_requested_at:null,report_edit_reviewed_at:null
       }],
       tasks: [], announcements: [], calls: [], participantData: null
     };
     if (seedData?.operation) Object.assign(state.operation, seedData.operation);
+    if (seedData?.participant) Object.assign(state.participants[0], seedData.participant);
+    if (seedData?.participants) state.participants = clone(seedData.participants);
     if (seedData?.tasks) state.tasks = seedData.tasks;
     if (seedData?.announcements) state.announcements = seedData.announcements;
     if (seedData?.travianServerBase) localStorage.setItem('travianServerBase', seedData.travianServerBase);
@@ -86,8 +89,31 @@ async function installPwpMock(page, seed = {}) {
         else if(name==='pwp_participant_get_tasks'){
           data={participant:clone(state.participants[0]),operation:{...clone(state.operation),status:state.operation.status||'published'},tasks:participantTasks(),announcements:clone(state.announcements)};
           state.participantData=clone(data);
+        } else if(name==='pwp_participant_request_report_edit'){
+          const participant=state.participants[0];
+          if(!participant.army_updated_at)throw new Error('REPORT_NOT_SUBMITTED');
+          if(participant.report_edit_status==='pending')throw new Error('REPORT_EDIT_ALREADY_PENDING');
+          if(participant.report_edit_status==='approved')throw new Error('REPORT_EDIT_ALREADY_APPROVED');
+          participant.report_edit_status='pending';
+          participant.report_edit_requested_at='2026-12-22T10:31:00Z';
+          participant.report_edit_reviewed_at=null;
+          data={requested:true,status:'pending',requested_at:participant.report_edit_requested_at};
+        } else if(name==='pwp_planner_review_report_edit'){
+          const participant=state.participants.find(p=>p.id===args.p_participant_id);
+          if(!participant||participant.report_edit_status!=='pending')throw new Error('REPORT_EDIT_REQUEST_NOT_PENDING');
+          participant.report_edit_status=args.p_approve?'approved':'rejected';
+          participant.report_edit_reviewed_at='2026-12-22T10:32:00Z';
+          data={participant_id:participant.id,status:participant.report_edit_status,reviewed_at:participant.report_edit_reviewed_at};
         } else if(name==='pwp_participant_submit_report'){
-          const participant=state.participants[0];participant.profile_payload=clone(args.p_profile);participant.army_payload=clone(args.p_army);participant.army_updated_at='2026-12-22T10:30:00Z';data={participant_id:participant.id,updated_at:participant.army_updated_at};
+          const participant=state.participants[0];
+          if(participant.army_updated_at&&participant.report_edit_status!=='approved')throw new Error('REPORT_EDIT_APPROVAL_REQUIRED');
+          participant.profile_payload=clone(args.p_profile);
+          participant.army_payload=clone(args.p_army);
+          participant.army_updated_at='2026-12-22T10:30:00Z';
+          participant.report_edit_status='none';
+          participant.report_edit_requested_at=null;
+          participant.report_edit_reviewed_at=null;
+          data={participant_id:participant.id,updated_at:participant.army_updated_at,report_edit_status:'none'};
         }
         return {data,error:null};
       },
