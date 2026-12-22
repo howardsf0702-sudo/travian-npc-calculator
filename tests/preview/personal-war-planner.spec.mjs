@@ -183,11 +183,14 @@ test('PWP shared target list controls REAL / FAKE status and supports single-tar
   const sendButton=page.locator('[data-send-target="target-1"]');
   await expect(sendButton).toBeVisible();
   await expect(sendButton).toContainText('OPEN TRAVIAN SEND FORM');
-  const [sendPopup]=await Promise.all([
-    page.waitForEvent('popup'),
-    sendButton.click()
-  ]);
-  await expect(sendPopup).toHaveURL(/https:\/\/ts21\.x2\.asia\.travian\.com\/build\.php\?.*x=12.*y=-34/);
+  await sendButton.click();
+  const openedSendUrl=await page.evaluate(()=>window.__pwpOpenedUrl);
+  const openedSendPage=new URL(openedSendUrl);
+  expect(openedSendPage.origin).toBe('https://ts21.x2.asia.travian.com');
+  expect(openedSendPage.pathname).toBe('/build.php');
+  expect(openedSendPage.searchParams.get('gid')).toBe('16');
+  expect(openedSendPage.searchParams.get('x')).toBe('12');
+  expect(openedSendPage.searchParams.get('y')).toBe('-34');
   await page.locator('[data-delete-target="target-2"]').click();
   await expect(page.locator('tbody tr')).toHaveCount(1);
   const state=await page.evaluate(()=>window.__pwpState);
