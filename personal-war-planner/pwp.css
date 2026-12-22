@@ -102,3 +102,14 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
  .task-card{grid-template-columns:1fr}
  .task-card button{width:100%}
 }
+
+.report-details{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.14)}
+.report-details summary{cursor:pointer;color:var(--gold-bright);font-size:11px;font-weight:800}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.report-grid>div{min-width:0}
+.report-grid b,.participant-task-report b{color:var(--gold);font-size:11px}
+.report-grid pre{overflow:auto;max-height:220px;margin:7px 0 0;padding:9px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:#17120f;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.participant-task-report{margin-top:10px;padding:10px 12px;border:1px solid rgba(217,161,110,.28);border-radius:10px;background:rgba(217,161,110,.06)}
+.participant-task-report p{margin:6px 0;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+
+@media(max-width:700px){.report-grid{grid-template-columns:1fr}}
