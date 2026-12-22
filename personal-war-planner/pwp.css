@@ -1076,17 +1076,6 @@ html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.atta
 }
 
 /* Commander-only planning: target selection, private source villages and private task cards. */
-.commander-target-checkbox{
-  width:17px;
-  height:17px;
-  min-width:17px;
-  accent-color:#d8af7c;
-  cursor:pointer;
-}
-#commanderSelectedTargetCount{
-  display:block;
-  margin-top:9px;
-}
 .commander-source-panel .participant-source-card{
   margin-bottom:10px;
 }
