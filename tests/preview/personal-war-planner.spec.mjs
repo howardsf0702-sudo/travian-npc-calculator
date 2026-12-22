@@ -240,6 +240,20 @@ test('Owner Delete Planner permanently removes its workspace instead of retainin
   await expect(page.getByText('Revoked',{exact:true})).toHaveCount(0);
 });
 
+test('Toolkit homepage exposes only a private Owner Portal shortcut, not an ally Planner tab',async({page})=>{
+  await page.goto('index.html',{waitUntil:'domcontentloaded'});
+  const ownerLink=page.locator('.v494-feature-grid a.v494-owner-card');
+  await expect(ownerLink).toHaveCount(1);
+  await expect(ownerLink).toHaveAttribute('href','./personal-war-planner/');
+  await expect(ownerLink).toHaveAttribute('target','_blank');
+  await expect(ownerLink).toHaveAttribute('rel','noopener noreferrer');
+  await expect(ownerLink).toContainText('Owner 管理入口');
+  await expect(ownerLink).toContainText('OPERATIONS PLANNER');
+  await expect(ownerLink).not.toHaveAttribute('data-page');
+  await expect(ownerLink).not.toHaveClass(/tool-tab/);
+  await expect(page.locator('.tool-tabs .v494-owner-card')).toHaveCount(0);
+});
+
 test('PWP operation setup is simplified and defaults to UTC',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
