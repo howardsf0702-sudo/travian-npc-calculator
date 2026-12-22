@@ -469,7 +469,7 @@ test('Planner can approve or reject a pending participant report edit request',a
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
   await expect(page.locator('[data-review-report-edit="approve"]')).toHaveCount(2);
-  await expect(page.locator('.ops-report-edit-review')).toContainText('Participant requested permission to edit');
+  await expect(page.locator('.ops-report-edit-review').first()).toContainText('Participant requested permission to edit');
   await page.locator('[data-review-report-edit="approve"][data-participant-id="part-1"]').click();
   await expect(page.locator('[data-review-report-edit][data-participant-id="part-1"]')).toHaveCount(0);
   await expect(page.locator('.planner-card').filter({hasText:'Player One'})).toContainText('One edit approved');
