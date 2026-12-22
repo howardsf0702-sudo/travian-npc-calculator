@@ -33,11 +33,28 @@
       hour: 'numeric', minute: '2-digit'
     }).format(date);
   };
-  const normalizeDateTimeInput = value => {
-    const raw = String(value || '').trim();
-    const match = raw.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::\d{2})?$/);
-    return match ? match[1] + 'T' + match[2] : '';
-  };
+  const pad2 = value => String(value).padStart(2,'0');
+  function readArrivalDateTime(form) {
+    if (!form) return '';
+    const date = form.elements.arrival_date?.value || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+    const hour = pad2(number(form.elements.arrival_hour?.value,0));
+    const minute = pad2(number(form.elements.arrival_minute?.value,0));
+    const second = pad2(number(form.elements.arrival_second?.value,0));
+    return date+'T'+hour+':'+minute+':'+second;
+  }
+  function timeSelectOptions(max, selected) {
+    return Array.from({length:max+1},(_,value)=>{
+      const label=pad2(value),active=label===String(selected);
+      return '<option value="'+label+'" '+(active?'selected':'')+'>'+label+'</option>';
+    }).join('');
+  }
+  function arrivalDateTimeParts(value) {
+    const match=String(value||'').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
+    return match
+      ? {date:match[1],hour:match[2],minute:match[3],second:match[4]||'00'}
+      : {date:'',hour:'12',minute:'00',second:'00'};
+  }
   const pageBase = () => location.href.split('#')[0];
   const makePlannerUrl = token => pageBase() + '#planner/' + token;
   const makeParticipantUrl = token => pageBase() + '#participant/' + token;
@@ -258,6 +275,7 @@
     const announcements = currentOperation.announcements || [];
     const tasks = draftTasks.length ? draftTasks : (currentOperation.tasks || []);
     const defaultArrival = window.PWPMovement?.isoToServerDateTime(op.target_arrival_at,op.server_timezone||'UTC') || '';
+    const arrivalParts = arrivalDateTimeParts(defaultArrival);
     const targetRows = targets.length ? targets.map(t=>
       '<tr>'+
         '<td><b>'+esc(t.label||t.village_name||'Target')+'</b><small>'+esc(t.player_name||'')+'</small></td>'+
@@ -304,9 +322,17 @@
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Shared Arrival Time</h2><p class="panel-sub">One server-time arrival target is used for every participant and every shared target.</p></div><span class="pill">'+esc(op.server_timezone||'UTC')+'</span></div>'+
-        '<form id="planArrivalForm" class="grid">'+
-          '<div class="field"><label>Target Arrival Time ('+esc(op.server_timezone||'UTC')+')</label><input class="datetime-text-input" name="target_arrival_at" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD HH:MM" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}" value="'+esc(defaultArrival.replace('T',' '))+'" required></div>'+
-          '<div class="field"><label>&nbsp;</label><button type="submit">Save Arrival Time</button></div>'+
+        '<form id="planArrivalForm" class="arrival-picker-form">'+
+          '<div class="arrival-date-time-controls">'+
+            '<div class="field arrival-date-field"><label>Arrival Date</label><input name="arrival_date" type="date" value="'+esc(arrivalParts.date)+'" required></div>'+
+            '<div class="arrival-time-selectors">'+
+              '<div class="field"><label>Hour</label><select name="arrival_hour">'+timeSelectOptions(23,arrivalParts.hour)+'</select></div>'+
+              '<div class="field"><label>Minute</label><select name="arrival_minute">'+timeSelectOptions(59,arrivalParts.minute)+'</select></div>'+
+              '<div class="field"><label>Second</label><select name="arrival_second">'+timeSelectOptions(59,arrivalParts.second)+'</select></div>'+
+            '</div>'+
+          '</div>'+
+          '<div class="arrival-picker-actions"><button type="submit">Save Arrival Time</button></div>'+
+          '<small class="item-meta">Choose the exact arrival date and time, including seconds. All schedules use '+esc(op.server_timezone||'UTC')+'.</small>'+
         '</form>'+
       '</section>'+
       '<section class="panel">'+
@@ -324,11 +350,48 @@
             '<div class="field"><label>Priority</label><select name="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="urgent">Urgent</option></select></div>'+
           '</div>'+
           '<div class="field"><label>Message</label><textarea name="body" rows="4" maxlength="4000" placeholder="Share timing changes, instructions, or reminders with all participants..." required></textarea></div>'+
-          '<label class="check-field"><input type="checkbox" name="is_pinned"> Pin this announcement</label>'+
+          '<label class="check-field"><input type="checkbox" name="is_pinned"> Pin to Top</label>'+
+          '<small class="item-meta">Pinned announcements appear above other posts for all participants.</small>'+
           '<div class="form-actions"><button type="submit" id="announcementSubmit">Publish Announcement</button><button class="secondary" type="button" data-action="reset-announcement">Clear</button></div>'+
         '</form>'+
         '<div class="stack announcement-list">'+(announcements.length?announcements.map(announcementCard).join(''):'<div class="empty">No announcements yet.</div>')+'</div>'+
       '</section>');
+  }
+
+  function participantReportSummary(participant,hasReport) {
+    const profile=participant.profile_payload||{};
+    const army=participant.army_payload||{};
+    const rows=hasReport?participantReportRows(profile,army).filter(row=>row.coord):[];
+    const villageCards=rows.map((row,index)=>{
+      const tribe=normalizeTribe(row.tribe);
+      const tribeLabel=tribe==='gaul'?'Gauls':tribe==='roman'?'Romans':'Teutons';
+      const bootsLabel=row.artifactBoots==='large'?'Large Boots ×1.5':row.artifactBoots==='small_unique'?'Small / Unique Boots ×2':'None';
+      const troops=PWP_TRIBE_UNITS[tribe]||PWP_TRIBE_UNITS.germanic;
+      const troopItems=troops.map(unit=>{
+        const count=Math.max(0,Math.floor(number(row.attackTroops?.[unit.key],0)));
+        return count>0?'<span class="report-count-chip"><b>'+count.toLocaleString('en-US')+'</b><small>'+esc(unit.label)+'</small></span>':'';
+      }).filter(Boolean).join('');
+      const siege=[
+        {label:'Rams',count:Math.max(0,Math.floor(number(row.rams,0)))},
+        {label:'Catapults',count:Math.max(0,Math.floor(number(row.catapults,0)))}
+      ].filter(item=>item.count>0);
+      const siegeItems=siege.map(item=>'<span class="report-count-chip"><b>'+item.count.toLocaleString('en-US')+'</b><small>'+item.label+'</small></span>').join('');
+      return '<article class="report-village-card">'+
+        '<div class="report-village-head"><b>'+esc(row.name||'Source Village '+(index+1))+'</b><strong>('+esc(row.coord)+')</strong></div>'+
+        '<div class="report-village-meta">'+
+          '<span><small>Tribe</small><b>'+tribeLabel+'</b></span>'+
+          '<span><small>Tournament Square</small><b>Level '+number(row.arenaLevel,0)+'</b></span>'+
+          '<span><small>Hero Boots</small><b>'+bootsLabel+'</b></span>'+
+        '</div>'+
+        '<div class="report-count-section"><small>Attack Troops</small><div class="report-count-grid">'+(troopItems||'<span class="report-no-data">No attack troops reported</span>')+'</div></div>'+
+        '<div class="report-count-section"><small>Siege Engines</small><div class="report-count-grid">'+(siegeItems||'<span class="report-no-data">None reported</span>')+'</div></div>'+
+      '</article>';
+    }).join('');
+    return '<section class="participant-report-summary" aria-label="Player and Army Report">'+
+      '<div class="report-summary-head"><b>Player and Army Report</b><span class="pill '+(hasReport?'good':'warn')+'">'+(hasReport?'Submitted':'Not Submitted')+'</span></div>'+
+      (villageCards?'<div class="report-village-list">'+villageCards+'</div>':'<div class="report-summary-empty">'+(hasReport?'No readable village details were found in this report.':'No player or army report received yet.')+'</div>')+
+      '<small class="item-meta">'+(participant.army_updated_at?'Last report: '+esc(formatEnglishDateTime(participant.army_updated_at)):'')+'</small>'+
+    '</section>';
   }
 
   function participantCard(p) {
@@ -338,9 +401,7 @@
     return '<article class="planner-card">'+
       '<div class="item-head"><div><div class="item-title">'+esc(p.display_name)+'</div><div class="item-meta">Invited '+esc(formatEnglishDateTime(p.created_at))+' · '+sources.length+' eligible source villages</div></div><span class="pill '+(p.revoked_at?'warn':'good')+'">'+(p.revoked_at?'Revoked':'Active')+'</span></div>'+
       (url?'<div class="link-box"><code>'+esc(url)+'</code><button class="secondary" data-copy="'+esc(url)+'">Copy Private URL</button></div><div class="form-actions"><button class="danger" data-revoke-participant="'+esc(p.id)+'">Revoke Participant URL</button></div>':'')+
-      '<details class="report-details"><summary>Player and Army Report · '+(hasReport?'Submitted':'Not Submitted')+'</summary>'+
-      '<div class="report-grid"><div><b>Player / Village Data</b><pre>'+esc(JSON.stringify(p.profile_payload||{},null,2))+'</pre></div><div><b>GT Army / TS Data</b><pre>'+esc(JSON.stringify(p.army_payload||{},null,2))+'</pre></div></div>'+
-      '<small class="item-meta">'+(p.army_updated_at?'Last report: '+esc(formatEnglishDateTime(p.army_updated_at)):'No player / army report received yet.')+'</small></details>'+
+      participantReportSummary(p,hasReport)+
       '</article>';
   }
 
@@ -499,6 +560,7 @@
       const tribe=normalizeTribe(row.tribe||matchingArmy.tribe||profile.tribe||army.tribe||'germanic');
       const normalizedCoord=coord?coord.x+'|'+coord.y:'';
       return {
+        name:String(row.name||row.village_name||row.label||'Source Village '+(index+1)),
         coord:normalizedCoord,x:coord?.x??null,y:coord?.y??null,tribe,
         arenaLevel:number(row.arenaLevel??row.arena_level??matchingArmy.arenaLevel??matchingArmy.arena_level,0),
         artifactBoots:row.artifactBoots||row.artifact_boots||matchingArmy.artifactBoots||matchingArmy.artifact_boots||'none',
@@ -784,9 +846,9 @@
     const targets=currentOperation.targets||[];
     const participants=(currentOperation.participants||[]).filter(p=>!p.revoked_at);
     if (!targets.length) throw new Error('Add at least one shared target first.');
-    const arrivalInput=$('#planArrivalForm input[name="target_arrival_at"]')?.value||'';
+    const arrivalInput=readArrivalDateTime($('#planArrivalForm'));
     const timezone=currentOperation.operation.server_timezone||'UTC';
-    const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(normalizeDateTimeInput(arrivalInput),timezone);
+    const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(arrivalInput,timezone);
     if (!arrivalIso) throw new Error('Set a valid shared arrival time in '+timezone+'.');
 
     const existing=currentOperation.tasks||[];
@@ -923,7 +985,7 @@
         showStatus('Your player and army data has been saved.','good');
       } else if (form.id==='planArrivalForm') {
         const timezone=currentOperation.operation.server_timezone||'UTC';
-        const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(normalizeDateTimeInput(fd.get('target_arrival_at')),timezone);
+        const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(readArrivalDateTime(form),timezone);
         if (!arrivalIso) throw new Error('Enter a valid target arrival time in '+timezone+'.');
         await rpc('pwp_planner_set_operation_arrival',{
           p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_arrival_at:arrivalIso
