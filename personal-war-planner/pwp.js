@@ -14,6 +14,7 @@
   let currentOperation = null;
   let isPublishingPlans = false;
   let participantToken = '';
+  let currentParticipantReport = null;
   let pendingParsedTarget = null;
   let countdownInterval = null;
 
@@ -403,6 +404,23 @@
     '</section>';
   }
 
+  function participantReportReviewCard(participant) {
+    if(participant.revoked_at||!participant.army_updated_at)return '';
+    const status=String(participant.report_edit_status||'none');
+    const requestedAt=participant.report_edit_requested_at
+      ? ' · '+esc(formatEnglishDateTime(participant.report_edit_requested_at))
+      : '';
+    if(status==='pending'){
+      return '<div class="ops-report-edit-review is-pending"><small>Participant requested permission to edit'+requestedAt+'. The report remains locked until you decide.</small><div>'+
+        '<button type="button" class="secondary" data-review-report-edit="approve" data-participant-id="'+esc(participant.id)+'">Approve One Edit</button>'+
+        '<button type="button" class="secondary" data-review-report-edit="reject" data-participant-id="'+esc(participant.id)+'">Reject</button>'+
+      '</div></div>';
+    }
+    if(status==='approved')return '<small class="ops-report-edit-state is-approved">One edit approved. Waiting for the participant to resubmit; the report will lock again afterwards.</small>';
+    if(status==='rejected')return '<small class="ops-report-edit-state is-rejected">The edit request was rejected. The participant may request again; the report remains locked.</small>';
+    return '<small class="ops-report-edit-state">Report locked after submission.</small>';
+  }
+
   function participantCard(p) {
     const url = p.token && !p.revoked_at ? makeParticipantUrl(p.token) : '';
     const sources = getParticipantSources(p);
@@ -410,6 +428,7 @@
     return '<article class="planner-card">'+
       '<div class="item-head"><div><div class="item-title">'+esc(p.display_name)+'</div><div class="item-meta">Invited '+esc(formatEnglishDateTime(p.created_at))+' · '+sources.length+' eligible source villages</div></div><span class="pill '+(p.revoked_at?'warn':'good')+'">'+(p.revoked_at?'Revoked':'Active')+'</span></div>'+
       (url?'<div class="link-box"><code>'+esc(url)+'</code><button class="secondary" data-copy="'+esc(url)+'">Copy Private URL</button></div><div class="form-actions"><button class="danger" data-revoke-participant="'+esc(p.id)+'">Revoke Participant URL</button></div>':'')+
+      participantReportReviewCard(p)+
       participantReportSummary(p,hasReport)+
       '</article>';
   }
@@ -450,15 +469,13 @@
       '</section>'+
       '<section class="panel participant-report-panel">'+
         '<div class="panel-head"><div><h2>My Player and Army Data</h2><p class="panel-sub">Enter the source village coordinates, Tournament Square level, Hero Boots, tribe, and troop counts used to calculate your personal plan.</p></div></div>'+
-        '<div class="source-coordinate-import">'+
-          '<div class="field"><label for="sourceVillageCoordinatePaste">Paste Source Village Coordinates</label><textarea id="sourceVillageCoordinatePaste" rows="3" dir="auto" placeholder="SFS (-35|-4)&#10;Border Village 12/20"></textarea><small>Paste one or more Travian village lines. Both x|y and x/y formats are accepted; existing entries are kept.</small></div>'+
-          '<div class="form-actions"><button type="button" class="secondary" data-action="parse-source-coordinates">Read Coordinates</button></div>'+
-        '</div>'+
+        '<div id="participantReportNotice" class="ops-report-lock-notice" hidden></div>'+
         '<form id="participantReportForm" class="stack">'+
           '<div id="participantSourceVillages" class="participant-source-list">'+renderParticipantSourceCards(participant.profile_payload||{},participant.army_payload||{})+'</div>'+
           '<div class="form-actions"><button type="button" class="secondary" data-action="add-source-village">＋ Add Source Village</button><button type="submit">Save Player and Army Data</button></div>'+
           '<small class="item-meta">'+(participant.army_updated_at?'Last submitted: '+esc(formatEnglishDateTime(participant.army_updated_at)):'No report submitted yet.')+'</small>'+
         '</form>'+
+        '<div class="form-actions"><button type="button" class="secondary" id="requestParticipantReportEdit" data-request-report-edit hidden>Request Permission to Edit</button></div>'+
       '</section>'+
       '<section class="panel announcements-panel">'+
         '<div class="panel-head"><div><h2>Operation Announcements</h2><p class="panel-sub">Updates and instructions from your Planner. This board is read-only.</p></div><span class="pill">'+announcements.length+' POSTS</span></div>'+
@@ -468,9 +485,90 @@
         '<div class="panel-head"><div><h2>My Personal Operation Plan</h2><p class="panel-sub">Only assignments created for this private participant link are visible here.</p></div><span class="pill">'+tasks.length+' ASSIGNMENTS</span></div>'+
         '<div id="participantPlanList">'+(tasks.length?'<div class="ops-plan-list">'+tasks.map((task,index)=>participantTaskCard(task,index,operation.server_timezone||'UTC')).join('')+'</div>':'<div class="empty">Your Planner has not published your personal plan yet. Refresh this page after the plan is published.</div>')+'</div>'+
       '</section>');
+    setParticipantReportAccess(participant);
     if (tasks.length) {
       countdownInterval=setInterval(updateParticipantCountdowns,1000);
       updateParticipantCountdowns();
+    }
+  }
+
+  function setParticipantReportAccess(participant={}) {
+    currentParticipantReport={...participant};
+    const submitted=!!participant.army_updated_at;
+    const hasApprovalState=Object.prototype.hasOwnProperty.call(participant,'report_edit_status');
+    const editState=hasApprovalState?String(participant.report_edit_status||'none'):(submitted?'migration-required':'none');
+    const canEdit=!submitted||editState==='approved';
+    const form=$('#participantReportForm');
+    if(form){
+      form.querySelectorAll('input,select,textarea,button').forEach(control=>{control.disabled=!canEdit;});
+      const addVillage=form.querySelector('[data-action="add-source-village"]');
+      if(addVillage)addVillage.disabled=!canEdit;
+      const submit=form.querySelector('button[type="submit"]');
+      if(submit){
+        submit.disabled=!canEdit;
+        submit.textContent=!submitted?'Save Player and Army Data':editState==='approved'?'Submit Approved Changes':'Report Locked';
+      }
+    }
+    const request=$('#requestParticipantReportEdit');
+    if(request){
+      request.hidden=!submitted||!hasApprovalState||editState==='pending'||editState==='approved';
+      request.disabled=false;
+      request.textContent=editState==='rejected'?'Request Another Edit Approval':'Request Permission to Edit';
+    }
+    const notice=$('#participantReportNotice');
+    if(notice){
+      notice.hidden=false;
+      notice.classList.toggle('is-pending',editState==='pending');
+      notice.classList.toggle('is-approved',editState==='approved');
+      notice.classList.toggle('is-rejected',editState==='rejected');
+      notice.classList.toggle('is-locked',submitted&&editState!=='approved');
+      if(!submitted)notice.textContent='You may submit your village and troop report once. After submission, it will be locked. Any change requires your Planner’s approval.';
+      else if(!hasApprovalState)notice.textContent='Your report is locked. The edit-approval update is not installed yet; contact your Planner before changing it.';
+      else if(editState==='pending')notice.textContent='Your report is locked. Your request to change it is waiting for your Planner’s approval.';
+      else if(editState==='approved')notice.textContent='Your Planner approved one change. You may edit and submit once; the report will lock again after submission.';
+      else if(editState==='rejected')notice.textContent='Your report remains locked. Your previous request was declined; you may request permission again.';
+      else notice.textContent='Your report has been submitted and is locked. Request your Planner’s approval before editing.';
+    }
+  }
+
+  async function requestParticipantReportEdit(button) {
+    if(!currentParticipantReport?.army_updated_at){
+      showStatus('Submit your first report before requesting permission to edit.','bad');
+      return;
+    }
+    if(String(currentParticipantReport.report_edit_status||'none')==='pending'){
+      showStatus('Your edit request is already waiting for your Planner.','bad');
+      return;
+    }
+    if(button)button.disabled=true;
+    try{
+      const result=await rpc('pwp_participant_request_report_edit',{p_token:participantToken});
+      await loadParticipant();
+      showStatus('Your edit request has been sent. Your report remains locked until your Planner approves it.','good');
+    }catch(error){
+      showStatus(error.message||'Your edit request could not be sent.','bad');
+      if(button)button.disabled=false;
+    }
+  }
+
+  async function reviewParticipantReportEdit(participantId,approve,button) {
+    const participant=(currentOperation?.participants||[]).find(p=>String(p.id)===String(participantId));
+    if(!participant||participant.report_edit_status!=='pending')return;
+    const name=participant.display_name||'this participant';
+    const message=approve
+      ? 'Approve one report edit for '+name+'? They can submit one change; the report will lock again afterwards.'
+      : 'Reject the edit request from '+name+'? Their existing report will remain unchanged.';
+    if(!confirm(message))return;
+    if(button)button.disabled=true;
+    try{
+      await rpc('pwp_planner_review_report_edit',{
+        p_token:currentPlannerToken,p_participant_id:participantId,p_approve:!!approve
+      });
+      await openOperation(currentOperationId);
+      showStatus(approve?'Approved one edit for '+name+'. Their private page will unlock after refresh.':'Rejected '+name+'’s edit request. Their report remains locked.','good');
+    }catch(error){
+      showStatus(error.message||'The edit request could not be reviewed.','bad');
+      if(button)button.disabled=false;
     }
   }
 
@@ -980,6 +1078,9 @@
         await openOperation(currentOperationId);
         showStatus('Participant private URL created and encrypted.','good');
       } else if (form.id==='participantReportForm') {
+        const reportSubmitted=!!currentParticipantReport?.army_updated_at;
+        const editState=String(currentParticipantReport?.report_edit_status||'none');
+        if(reportSubmitted&&editState!=='approved')throw new Error('Your report is locked. Request your Planner’s approval before changing it.');
         const villages=readParticipantReport();
         const profile={villages:villages.map(v=>({
           coord:v.coord,x:v.x,y:v.y,tribe:v.tribe,
@@ -994,7 +1095,7 @@
           p_token:participantToken,p_profile:profile,p_army:army
         });
         await loadParticipant();
-        showStatus('Your player and army data has been saved.','good');
+        showStatus(reportSubmitted?'Your approved changes have been saved. Your report is locked again.':'Your player and army data has been saved and is now locked.','good');
       } else if (form.id==='announcementForm') {
         const announcementId=String(fd.get('announcement_id')||'').trim()||null;
         await rpc('pwp_planner_upsert_announcement',{
@@ -1033,6 +1134,19 @@
       catch(error) { showStatus(error.message,'bad'); }
       return;
     }
+
+    const reviewReportEdit=event.target.closest('[data-review-report-edit]');
+    if(reviewReportEdit){
+      await reviewParticipantReportEdit(
+        reviewReportEdit.getAttribute('data-participant-id'),
+        reviewReportEdit.getAttribute('data-review-report-edit')==='approve',
+        reviewReportEdit
+      );
+      return;
+    }
+
+    const requestReportEdit=event.target.closest('[data-request-report-edit]');
+    if(requestReportEdit){await requestParticipantReportEdit(requestReportEdit);return;}
 
     const open=event.target.closest('[data-open-operation]');
     if (open) { await openOperation(open.getAttribute('data-open-operation')); return; }
