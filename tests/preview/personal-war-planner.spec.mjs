@@ -314,6 +314,17 @@ test('Participant page uses Alliance Operations plan cards, countdowns, announce
   await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
   await expect(page.getByRole('heading',{name:'Player One'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Operation Announcements'})).toBeVisible();
+  const announcementList=page.locator('.announcements-panel .announcement-list');
+  await expect(announcementList.locator('.pwp-gentle-reminder')).toHaveCount(1);
+  await expect(announcementList.locator('.pwp-gentle-reminder h3')).toHaveText('Gentle Reminder');
+  await expect(announcementList.locator('.pwp-gentle-reminder')).toContainText('Check your Hero Boots.');
+  await expect(announcementList.locator('.pwp-gentle-reminder')).toContainText('Double-check your Tournament Square level.');
+  await expect(announcementList.locator('.pwp-gentle-reminder')).toContainText('Hide Your Troops (Very Important)');
+  await expect(announcementList.locator('.pwp-gentle-reminder')).toContainText('Teutons');
+  await expect(announcementList.locator('.pwp-gentle-reminder')).toContainText('Brewery');
+  const announcementOrder=await announcementList.evaluate(el=>Array.from(el.children).map(child=>child.classList.contains('pwp-gentle-reminder')?'fixed':'normal'));
+  expect(announcementOrder[0]).toBe('fixed');
+  expect(announcementOrder[1]).toBe('normal');
   await expect(page.getByText('Important timing update')).toBeVisible();
   await expect(page.locator('.ops-plan-task.is-real-wave')).toHaveCount(1);
   await expect(page.locator('#participantPlanList .ops-plan-list')).toHaveCount(1);
