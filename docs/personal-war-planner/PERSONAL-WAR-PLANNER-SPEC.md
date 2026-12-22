@@ -1,116 +1,130 @@
 # Personal War Planner — Product Specification
 
-Status: **V1 specification baseline**
+Status: **V1.1 preview baseline**
 Branch: `feature/personal-war-planner`
-Product boundary: standalone application and data model; shares the existing Supabase project only.
+Product boundary: standalone application and PWP-only data model. The production Toolkit V661 and existing Alliance Operations data model remain unchanged.
 
 ## 1. Product purpose
 
-Personal War Planner is a standalone tool for planning Travian operations between an operation planner and invited participants. It is not a second interface for the existing Alliance Operations feature and must not read, write, or depend on Alliance Operations records.
+Personal War Planner is a standalone tool for coordinating Travian operations between an Owner, a Planner, and invited Participants. Owner controls Planner workspaces; each Planner manages its own operation; all active Participants in one operation receive the same shared target list and Planner announcements, while each Participant sees only their own generated source-village schedules.
 
 ## 2. Roles and access model
 
-Only three roles exist:
+- **Owner** — signs in with the existing Howard Supabase account; creates, lists, and revokes Planner workspaces.
+- **Planner** — uses a private URL to manage operations, shared targets, Participant invitations, generated schedules, and operation-wide announcements inside their own workspace.
+- **Participant** — uses a separate operation-scoped private URL; submits player/village and army data, reads operation announcements, and sees only their own schedule cards.
 
-- **Howard / Owner** — the system-level owner. Can create, inspect, manage, and revoke Planner access; can inspect all Planner workspaces and operations.
-- **Planner** — can create and manage operations, targets, participant invitations, and assignments inside their own workspace only.
-- **Participant** — can see and update only the task data explicitly assigned to them in the operation for which their private URL was issued.
-
-There is no Commander role and no general username/password account flow for Planner or Participant. Owner uses the existing authenticated Howard account. Planner and Participant access is through independent, revocable private URLs.
-
-A Participant may be invited by more than one Planner. Each Planner's workspace, operation, participant identity, token, and task records remain isolated; sharing the same display name does not join those records.
+There is no Commander role and no regular account registration for Planner or Participant. Every private URL is an independent revocable capability. Revoking one Participant does not affect other Participants. Revoking a Planner invalidates its own URL and cascades to all Participant URLs below that Planner.
 
 ## 3. Core workflows
 
 ### Owner
-1. Sign in with the existing Owner account.
-2. Create a Planner entry and issue a private Planner URL.
-3. View or copy the original URL again; revoke it when necessary.
-4. Inspect and manage all Planner workspaces and operations.
+1. Sign in with the existing Howard Owner account.
+2. Create a Planner workspace and copy its private URL.
+3. Review Planner workspaces and revoke a workspace when necessary.
 
 ### Planner
-1. Open their private Planner URL.
-2. Create an operation and set its server/world parameters.
-3. Add targets by pasting Travian village information (preferred), entering coordinates manually (fallback), or selecting from Saved Targets.
-4. Add Participants and issue one private task URL per Participant per operation.
-5. Assign only the target/task rows intended for each Participant.
-6. Review submitted Participant data and revise/publish task assignments.
-7. Revoke a Participant URL without affecting other Participants or another Planner.
+1. Open the private Planner URL.
+2. Create an operation with its name, world speed, server time zone (default UTC), and optional shared target arrival time. Server label is not required; map size is an internal setting and is not displayed in the standard setup form.
+3. Add each Travian target once, either by pasting the full village information page, entering the target manually, or selecting a Planner-scoped Saved Target.
+4. Set each target's attack type in the shared target list: REAL WAVE or FAKE ATTACK. This setting applies to every Participant.
+5. Invite Participants and send each Participant their own private URL.
+6. Collect Participant village, tribe, Arena, artifact-boots, and troop data.
+7. Generate each Participant's schedule automatically across all shared targets and all eligible reported source villages. Review the derived send/arrival times, then publish or update the personal plans.
+8. Publish, edit, pin, and delete operation-wide announcements. Announcements are read-only for Participants.
+9. Delete an individual target when needed; the target's generated schedule rows are removed with it. Revoke one Participant without affecting anyone else.
 
 ### Participant
-1. Open their individual private URL without a normal account login.
-2. View only their own assigned task rows for that operation.
-3. Submit or update the requested profile, village, army, and planning information for those tasks.
-4. Never see another Participant's assignments, another Planner's workspace, or unassigned operation data.
+1. Open their private URL without a regular account login.
+2. Submit or update their player/village and army/GetterTools data.
+3. Read the Planner's operation-wide announcements.
+4. View only their own generated schedule cards, including attack type, target and source coordinates, slowest unit, travel duration, server-time send/arrival, live send countdown, and a link to the Travian send form.
+5. No task-comment or per-wave reply workflow is required.
 
-## 4. Target handling
+## 4. Shared targets and multilingual import
 
-Target entry supports:
-1. Paste a Travian village-information block and parse available player/village/coordinate/population fields.
-2. Manual coordinate entry as a fallback.
-3. A Planner-scoped Saved Targets collection for reuse.
-
-Saved Targets belong to exactly one Planner and are never globally shared. An operation may snapshot a Saved Target so later edits to the saved entry do not silently change an already-planned operation.
+- A target belongs to the operation, not to one Participant. There is one shared target list.
+- Each target has a single operation-wide REAL / FAKE setting.
+- Each active Participant's personal plan is generated from their reported source villages crossed with the shared target list.
+- Travian paste accepts the complete village information page, not only manually cleaned coordinate lines.
+- Parsing normalizes Unicode digits, bidi control marks, and directionality artefacts; it must support RTL Arabic text as well as common Travian language variants.
+- The parser selects the primary currently viewed village near the top of the pasted page. It must not accidentally import coordinates from a player's other-village list, map panel, or unrelated links.
+- Extracted fields include village label/name, coordinates, player/owner, alliance, population, and tribe whenever the source text makes those fields available. Missing fields remain blank rather than being guessed.
+- Every parsed target is shown in an English preview and requires Planner confirmation before it is added.
+- Saved Targets are scoped to one Planner and retain alliance/tribe metadata. An operation snapshots a Saved Target so later edits do not silently alter existing operations.
 
 ## 5. Planning and calculation rules
 
-- Reuse the existing Toolkit's authoritative Travian movement calculation and map-geometry implementation where applicable.
-- Do not replace Travian map distance/wraparound geometry with a simple Euclidean-distance formula.
-- World speed, server settings, origin village coordinates, destination coordinates, troop speed, Arena level, and the relevant artifact-boots multiplier must remain explicit calculation inputs.
-- GetterTools (GT) army data and TS information are manually refreshed/entered by the player; V1 does not promise a live GetterTools connection or automatic TS polling.
-- Show enough calculation inputs and derived dispatch/arrival times for a Planner to audit a task before publishing it.
-- Final in-game Rally Point timing remains authoritative.
+- Reuse the PWP movement-core parity implementation aligned with the existing Alliance Operations movement model.
+- Do not replace Travian map wraparound geometry with ordinary Euclidean distance.
+- World speed, source/target coordinates, tribe and troop speeds, Arena level, artifact boots, and server time zone are calculation inputs.
+- The normal setup UI hides map-size selection; map size remains an internal operation setting. The current hidden default is 401×401.
+- GetterTools army data and TS information are manually entered/refreshed; V1.1 does not claim a live GetterTools integration.
+- Participant plans use a consistent server-time arrival target. Display send/arrival in the operation's configured time zone and update the send countdown every second.
+- The Travian send action opens the normal attack send form with the target coordinates; the final in-game Rally Point remains authoritative.
 
-## 6. Security and data isolation
+## 6. Operation announcements
+
+- Announcements belong to one operation and are visible to all active Participants in that operation.
+- Planner can create, edit, pin, set priority (Normal / Important / Urgent), and delete announcements.
+- Participant announcement access is read-only. There is no shared chat or Participant reply feature.
+- Announcements include title, body, priority, pinned state, and timestamps.
+
+## 7. Language and interface
+
+- All application UI, buttons, field labels, help copy, status text, error messages, empty states, and confirmation prompts are English.
+- User-entered names and imported Travian values remain in their original language.
+- The paste parser remains multilingual; local-language source labels are accepted as input but never displayed as translated interface labels.
+
+## 8. Security and data isolation
 
 - Use a dedicated PWP schema and PWP-prefixed database objects. Do not reuse Alliance Operations tables, RPCs, tokens, or JSON payloads.
-- Store only a cryptographic hash for token verification. Store separately encrypted token material only where Owner/Planner must be able to reveal the same original URL again.
+- Store only a cryptographic hash for token verification. Store separately encrypted token material only where Owner must be able to retrieve the original private URL.
 - Use a dedicated encryption secret in Supabase Vault; never return the encryption key to a browser.
-- All PWP tables have RLS enabled. Browser roles receive no direct table privileges; access is mediated by narrow RPCs.
-- High-privilege implementation functions live in a non-exposed schema, pin `search_path = ''`, and validate either the authenticated Owner identity or the appropriate Planner/Participant token on every call.
-- Public RPC wrappers are invoker functions with explicit grants. They do not become an alternate route around the token and ownership checks.
-- A Planner token is scoped to one Planner. A Participant token is scoped to one operation-participant row. Revoking a Planner also revokes every Participant URL within that Planner workspace; revocation immediately blocks subsequent access.
-- Enforce Planner-to-operation and Participant-to-task relationships in the database with foreign keys/unique constraints as well as in application code.
+- All PWP tables have RLS enabled and FORCE RLS. Browser roles receive no direct table privileges; access is mediated by narrow RPCs.
+- High-privilege implementation functions live in a non-exposed schema, pin `search_path = ''`, and validate the authenticated Owner or appropriate Planner/Participant token on every call.
+- Public RPC wrappers remain invoker functions with explicit grants and delegate to protected functions.
+- A Planner token is scoped to one Planner. A Participant token is scoped to one operation-participant row. Planner revocation cascades to its Participants and clears all recoverable token ciphertext.
+- A Participant RPC only returns that Participant's generated tasks and the operation's shared announcements; it does not return another Participant's profile, army data, or schedule.
 
-## 7. Product and implementation boundary
+## 9. Data model
 
-- Separate application entry point, UI assets, JavaScript modules, Supabase schema, RPCs, policies, and tests.
-- Reuse only stable, pure calculation utilities from the existing Toolkit after verifying their inputs/outputs; do not import the Alliance Operations controller.
-- Mobile-first layout inspired by the existing Punch palette: deep espresso surfaces, restrained bronze/champagne-gold accents, high-contrast text, compact controls.
-- Keep Planner and Participant interfaces intentionally smaller than the Toolkit. Do not add unrelated Toolkit navigation or alter its V661 production entry point as part of the initial PWP build.
+Dedicated `pwp` schema:
+- `system_owners`
+- `planners`
+- `operations`
+- `saved_targets`
+- `operation_targets` (including the shared REAL / FAKE target setting and imported alliance/tribe metadata)
+- `operation_participants`
+- `tasks` (generated Participant × source-village × shared-target schedule rows)
+- `announcements`
 
-## 8. Initial data model (implementation baseline)
+The versioned SQL migrations define the authoritative column set, RPC signatures, grants, and relationships. All child rows retain verifiable Planner or Operation scope.
 
-Dedicated schema tables:
-- `pwp.system_owners`
-- `pwp.planners`
-- `pwp.operations`
-- `pwp.saved_targets`
-- `pwp.operation_targets`
-- `pwp.operation_participants`
-- `pwp.tasks`
+## 10. Acceptance tests
 
-The final column set and RPC signatures are defined by the versioned SQL migrations. Every child row must retain a Planner or Operation scope that is verifiable without trusting client-supplied IDs.
-
-## 9. Acceptance tests
-
-1. Owner can create, list, inspect, and revoke Planner URLs.
-2. Planner A cannot read, update, delete, or infer Planner B's workspace, operations, targets, participants, tokens, or tasks by changing an ID.
-3. A Participant can access only their assigned tasks and cannot enumerate another Participant or unassigned task IDs.
+1. Owner can sign in, create/list/revoke Planner workspaces.
+2. Planner A cannot access Planner B's workspace, operations, targets, participants, tokens, or schedules.
+3. A Participant can access only their own generated assignments and the shared operation announcements.
 4. The same Participant name invited by two Planners produces separate identities and data.
-5. Revoking a Planner URL or Participant URL blocks future RPC calls using that URL.
-6. Saved Targets are Planner-scoped; using a target from Planner A in Planner B fails.
-7. Paste import, manual coordinate entry, and Saved Targets all produce the same normalized target shape.
-8. Movement calculations call the existing map-geometry logic and never substitute Euclidean distance.
-9. Mobile and desktop layouts support Owner, Planner, and Participant workflows.
-10. Existing Toolkit and Alliance Operations regression tests remain green.
+5. Revoking one Participant does not affect other Participants; revoking a Planner invalidates every URL below it.
+6. Saved Targets are Planner-scoped and retain imported alliance/tribe metadata.
+7. Full Travian page import supports multiple languages and Arabic/RTL/Unicode digits, and selects only the primary viewed village.
+8. Manual target entry, paste import, and Saved Targets produce the same normalized target shape.
+9. REAL / FAKE is stored on the shared target and is consistent for every Participant.
+10. Plan generation covers every eligible active Participant source village against every shared target; movement uses wraparound map geometry and unit/world/boots/Arena settings.
+11. Participant cards display attack type, source/target, slowest unit, travel duration, send/arrival server time, live countdown, and the Travian send-form action.
+12. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only.
+13. Republishing assignments preserves task IDs and Participant task report data where applicable; task comments are no longer part of the V1.1 Participant workflow.
+14. All PWP UI is English on Owner, Planner, Participant, and invalid-link pages.
+15. Production Toolkit V661 and existing Alliance Operations regression tests remain unchanged and green.
 
-## 10. Explicit non-goals for V1
+## 11. Explicit non-goals for V1.1
 
 - No Commander role.
 - No general account registration/password management for Planner or Participant.
 - No automatic GetterTools login/scraping or live TS polling.
 - No shared/global Saved Targets.
-- No shared visibility between Planners.
-- No兵力庫存扣除或跨 Planner 兵力池；the tool records and presents planning information, while the Planner decides assignments.
-- No changes to the existing Alliance Operations data model or workflow.
+- No cross-Planner data visibility or shared troop inventory.
+- No Participant chat, task comments, or per-wave completion replies.
+- No modifications to the existing Alliance Operations database or production interface.
