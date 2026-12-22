@@ -137,14 +137,37 @@ test('PWP shared target list controls REAL / FAKE status and supports single-tar
   await expect(page.getByRole('heading',{name:'Shared Target List'})).toBeVisible();
   await expect(page.locator('#addTaskForm')).toHaveCount(0);
   await expect(page.locator('select[name="operation_target_id"]')).toHaveCount(0);
+  const operationReadsBefore=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_get_operation').length);
   await page.locator('[data-target-type="target-1"]').click();
   await expect(page.locator('[data-target-type="target-1"]')).toContainText('FAKE ATTACK');
+  const operationReadsAfter=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_get_operation').length);
+  expect(operationReadsAfter).toBe(operationReadsBefore);
   await page.locator('[data-delete-target="target-2"]').click();
   await expect(page.locator('tbody tr')).toHaveCount(1);
   const state=await page.evaluate(()=>window.__pwpState);
   expect(state.targets).toHaveLength(1);
   expect(state.targets[0].is_true).toBe(false);
   expect(state.calls.some(c=>c.name==='pwp_planner_delete_operation_target')).toBeTruthy();
+});
+
+test('PWP manual target form only asks for village name and coordinates',async({page})=>{
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+  const form=page.locator('#addTargetForm');
+  await expect(form.locator('input')).toHaveCount(3);
+  await expect(form.locator('input[name="village_name"]')).toBeVisible();
+  await expect(form.locator('input[name="x"]')).toBeVisible();
+  await expect(form.locator('input[name="y"]')).toBeVisible();
+  await form.locator('[name="village_name"]').fill('Manual Village');
+  await form.locator('[name="x"]').fill('15');
+  await form.locator('[name="y"]').fill('-20');
+  await form.locator('button[type="submit"]').click();
+  const args=await page.evaluate(()=>window.__pwpState.calls.find(call=>call.name==='pwp_planner_add_operation_target').args.p_target);
+  expect(args).toMatchObject({label:'Manual Village',village_name:'Manual Village',x:15,y:-20,source_type:'manual'});
+  expect(args.player_name).toBe('');
+  expect(args.alliance_name).toBe('');
+  expect(args.population).toBeNull();
 });
 
 test('PWP multilingual parser extracts only the primary village from a full Travian page',async({page})=>{
@@ -198,7 +221,9 @@ test('Planner generates every active participant against the shared target list 
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
-  await page.locator('#planArrivalForm input[name="target_arrival_at"]').fill('2026-12-23T12:00');
+  await expect(page.locator('#planArrivalForm input[name="target_arrival_at"]')).toHaveAttribute('type','text');
+  await expect(page.locator('#planArrivalForm input[name="target_arrival_at"]')).toHaveAttribute('placeholder','YYYY-MM-DD HH:MM');
+  await page.locator('#planArrivalForm input[name="target_arrival_at"]').fill('2026-12-23 12:00');
   await page.locator('[data-action="generate-plans"]').click();
   await expect(page.locator('.planner-generated-card')).toHaveCount(2);
   await page.locator('[data-action="publish-plans"]').click();
@@ -258,15 +283,38 @@ test('Participant page uses Alliance Operations plan cards, countdowns, announce
   expect(opened).toContain('y=-34');
 });
 
-test('PWP Participant can update profile and army information without a task comment workflow',async({page})=>{
+test('PWP Participant uses Alliance Operations-style village and troop inputs',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
-  await page.locator('#participantReportForm textarea[name="profile_json"]').fill('{"tribe":"germanic","home_village":"Border Camp","x":0,"y":0}');
-  await page.locator('#participantReportForm textarea[name="army_json"]').fill('{"club1":700,"catapults":100}');
+  await expect(page.locator('#participantReportForm textarea')).toHaveCount(0);
+  await expect(page.locator('#participantReportForm [data-report-coord]')).toHaveCount(1);
+  await expect(page.locator('#participantReportForm [data-report-arena]')).toHaveCount(1);
+  await expect(page.locator('#participantReportForm [data-report-boots]')).toHaveCount(1);
+  await page.locator('#participantReportForm [data-report-coord]').fill('-35|4');
+  await page.locator('#participantReportForm [data-report-arena]').fill('20');
+  await page.locator('#participantReportForm [data-report-boots]').selectOption('large');
+  await page.locator('#participantReportForm [data-report-troop="club1"]').fill('700');
+  await page.locator('#participantReportForm [data-report-siege="catapults"]').fill('100');
+
+  await page.locator('#participantReportForm [data-action="add-source-village"]').click().catch(()=>{});
+  // Add Source Village is delegated through the page's action handler.
+  const cards=page.locator('#participantReportForm [data-participant-source-card]');
+  if(await cards.count()===1){
+    await page.locator('#participantReportForm [data-action="add-source-village"]').click();
+  }
+  await expect(cards).toHaveCount(2);
+  await cards.nth(1).locator('[data-report-coord]').fill('10|20');
+  await cards.nth(1).locator('[data-report-arena]').fill('10');
+  await cards.nth(1).locator('[data-report-boots]').selectOption('none');
+  await cards.nth(1).locator('[data-report-troop="club1"]').fill('300');
+
   await page.locator('#participantReportForm button[type="submit"]').click();
   const participant=await page.evaluate(()=>window.__pwpState.participants[0]);
-  expect(participant.profile_payload.home_village).toBe('Border Camp');
-  expect(participant.army_payload.catapults).toBe(100);
+  expect(participant.profile_payload.villages).toHaveLength(2);
+  expect(participant.profile_payload.villages[0]).toMatchObject({coord:'-35|4',arenaLevel:20,artifactBoots:'large'});
+  expect(participant.army_payload.villages[0].attackTroops.club1).toBe(700);
+  expect(participant.army_payload.villages[0].catapults).toBe(100);
+  expect(participant.army_payload.villages[1].coord).toBe('10|20');
   await expect(page.locator('[data-task-report-form]')).toHaveCount(0);
 });
 
