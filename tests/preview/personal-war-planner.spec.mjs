@@ -23,13 +23,13 @@ async function installPwpMock(page, seed = {}) {
       }],
       tasks: [], announcements: [], calls: [], participantData: null
     };
+    const clone=value=>JSON.parse(JSON.stringify(value));
     if (seedData?.operation) Object.assign(state.operation, seedData.operation);
     if (seedData?.participant) Object.assign(state.participants[0], seedData.participant);
     if (seedData?.participants) state.participants = clone(seedData.participants);
-    if (seedData?.tasks) state.tasks = seedData.tasks;
-    if (seedData?.announcements) state.announcements = seedData.announcements;
+    if (seedData?.tasks) state.tasks = clone(seedData.tasks);
+    if (seedData?.announcements) state.announcements = clone(seedData.announcements);
     if (seedData?.travianServerBase) localStorage.setItem('travianServerBase', seedData.travianServerBase);
-    const clone=value=>JSON.parse(JSON.stringify(value));
     const buildTaskTarget=task=>clone(state.targets.find(t=>t.id===task.operation_target_id)||{});
     const participantTasks=()=>state.tasks.filter(t=>t.participant_id==='part-1').map(t=>({...clone(t),target:buildTaskTarget(t)}));
     const api={
@@ -438,7 +438,7 @@ test('PWP Participant uses Alliance Operations-style village and troop inputs an
   expect(participant.army_payload.villages[0].catapults).toBe(100);
   expect(participant.army_payload.villages[1].coord).toBe('10|20');
   await expect(page.locator('[data-task-report-form]')).toHaveCount(0);
-  await expect(page.locator('#participantReportNotice')).toContainText('After submission, it will be locked');
+  await expect(page.locator('#participantReportNotice')).toContainText('Your report has been submitted and is locked');
   await expect(page.locator('#participantReportForm [data-report-coord]').first()).toBeDisabled();
   await expect(page.locator('#participantReportForm [data-action="add-source-village"]')).toBeDisabled();
   await expect(page.locator('#participantReportForm button[type="submit"]')).toBeDisabled();
