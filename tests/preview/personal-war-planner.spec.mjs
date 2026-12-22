@@ -202,6 +202,9 @@ test('PWP multilingual parser extracts only the primary village from a full Trav
   expect(arabic.x).toBe(11);
   expect(arabic.y).toBe(24);
   expect(arabic.population).toBe(877);
+  const slashTarget=await page.evaluate(()=>window.PWPParser.parseVillageTargets('Slash Target 53/5\\nOwner: Test Player'));
+  expect(slashTarget.x).toBe(53);
+  expect(slashTarget.y).toBe(5);
 
   const spanish=await page.evaluate(()=>window.PWPParser.parseVillageTargets([
     '3. Aldea Central (11|24)','Propietario: Jugador','Alianza: WarZ','Población: 877','Tribu: Germanos'
@@ -306,7 +309,7 @@ test('Participant can paste multiple Travian village coordinates into source car
   await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
   const paste=page.locator('#sourceVillageCoordinatePaste');
   await expect(paste).toBeVisible();
-  await paste.fill('SFS (−٣٥｜−٤)\\nBorder Village (12|20)\\nDuplicate (-35|-4)');
+  await paste.fill('SFS (−٣٥｜−٤)\\nBorder Village 12/20\\nDuplicate (-35|-4)');
   await page.locator('[data-action="parse-source-coordinates"]').click();
   const cards=page.locator('#participantSourceVillages [data-participant-source-card]');
   await expect(cards).toHaveCount(3);
