@@ -163,7 +163,7 @@ async function installPwpMock(page, seed = {}) {
   });
 }
 
-test('Owner can view a Planner\'s operations, Participant reports, assignments and private Commander plan from the management page',async({page})=>{
+test('Owner can view a Planner\'s operations, Participant reports, assignments and private Commander plan from the management page',async({page},testInfo)=>{
   const planner={id:'planner-owner-1',display_name:'NT Planner',token:'a'.repeat(64),created_at:'2026-12-22T08:00:00Z',operation_count:1};
   const details={
     planner:{id:'planner-owner-1',display_name:'NT Planner'},
@@ -221,6 +221,7 @@ test('Owner can view a Planner\'s operations, Participant reports, assignments a
   const calls=await page.evaluate(()=>window.__pwpState.calls.map(call=>call.name));
   expect(calls).toContain('pwp_owner_list_planner_operations');
   expect(calls).toContain('pwp_owner_get_operation');
+  await page.screenshot({path:testInfo.outputPath('v662-owner-management.png'),fullPage:true});
 });
 
 test('Owner Delete Planner permanently removes its workspace instead of retaining a Revoked entry',async({page})=>{
@@ -466,7 +467,7 @@ test('PWP multilingual parser extracts only the primary village from a full Trav
   expect(thai.population).toBe(877);
 });
 
-test('Planner generates every active participant against the shared target list and publishes target-level attack types',async({page})=>{
+test('Planner generates every active participant against the shared target list and publishes target-level attack types',async({page},testInfo)=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
@@ -491,6 +492,8 @@ test('Planner generates every active participant against the shared target list 
   await page.locator('#planArrivalForm select[name="arrival_minute"]').selectOption('00');
   await page.locator('#planArrivalForm select[name="arrival_second"]').selectOption('47');
   await expect(page.locator('#arrivalSelectionPreview')).toContainText('Selected arrival: 2026-12-23 12:00:47 UTC');
+  await page.locator('#planArrivalForm').scrollIntoViewIfNeeded();
+  await page.screenshot({path:testInfo.outputPath('v662-planner-desktop.png'),fullPage:true});
   await expect(page.locator('[data-action="calculate-publish-plans"]')).toBeVisible();
   await expect(page.locator('[data-action="generate-plans"],[data-action="publish-plans"]')).toHaveCount(0);
   await expect(page.locator('#generatedPlanPreview,.planner-generated-card')).toHaveCount(0);
@@ -721,6 +724,35 @@ test('A Planner-approved report edit is consumed by one resubmission and locks a
   expect(state.participants[0].report_edit_status).toBe('none');
   expect(state.participants[0].report_edit_requested_at).toBeNull();
   expect(state.calls.filter(call=>call.name==='pwp_participant_submit_report')).toHaveLength(1);
+});
+
+
+test('Planner shared arrival controls stay within a mobile viewport',async({page},testInfo)=>{
+  await page.setViewportSize({width:390,height:844});
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+  const dateInput=page.locator('#planArrivalForm input[name="arrival_date"]');
+  const hourSelect=page.locator('#planArrivalForm select[name="arrival_hour"]');
+  const minuteSelect=page.locator('#planArrivalForm select[name="arrival_minute"]');
+  const secondSelect=page.locator('#planArrivalForm select[name="arrival_second"]');
+  await expect(dateInput).toBeVisible();
+  await expect(hourSelect).toBeVisible();
+  await expect(minuteSelect).toBeVisible();
+  await expect(secondSelect).toBeVisible();
+  await expect(page.locator('#arrivalSelectionPreview')).toBeVisible();
+  await dateInput.scrollIntoViewIfNeeded();
+  const bounds=await page.locator('.arrival-date-time-controls').boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x+bounds.width).toBeLessThanOrEqual(391);
+  for(const locator of [dateInput,hourSelect,minuteSelect,secondSelect]){
+    const box=await locator.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x+box.width).toBeLessThanOrEqual(391);
+  }
+  await page.screenshot({path:testInfo.outputPath('v662-planner-mobile.png'),fullPage:false});
 });
 
 test('PWP movement matches Alliance Operations map, world speed, boots and Arena rules',async({page})=>{
