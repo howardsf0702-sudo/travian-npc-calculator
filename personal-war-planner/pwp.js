@@ -269,6 +269,7 @@
   async function openOperation(id) {
     loading('Loading operation data…');
     try {
+      selectedCommanderTargetIds=null;
       currentOperationId = id;
       currentOperation = await rpc('pwp_planner_get_operation', { p_token: currentPlannerToken, p_operation_id: id });
       renderOperation();
