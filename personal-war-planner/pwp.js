@@ -39,8 +39,10 @@
   const pad2 = value => String(value).padStart(2,'0');
   function readArrivalDateTime(form) {
     if (!form) return '';
-    const date = form.querySelector('[name="arrival_date"]')?.value || '';
+    const date = form.querySelector('[name="arrival_date"]')?.value.trim() || '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+    const parsedDate = new Date(date+'T00:00:00.000Z');
+    if (!Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0,10)!==date) return '';
     const hour = pad2(number(form.querySelector('[name="arrival_hour"]')?.value,0));
     const minute = pad2(number(form.querySelector('[name="arrival_minute"]')?.value,0));
     const second = pad2(number(form.querySelector('[name="arrival_second"]')?.value,0));
@@ -588,7 +590,7 @@
         '<div class="panel-head"><div><h2>Shared Arrival Time</h2><p class="panel-sub">One server-time arrival target is used for every participant and every shared target.</p></div><span class="pill">'+esc(op.server_timezone||'UTC')+'</span></div>'+
         '<div id="planArrivalForm" class="arrival-picker-form">'+
           '<div class="arrival-date-time-controls">'+
-            '<div class="field arrival-date-field"><label>Arrival Date</label><input name="arrival_date" type="date" value="'+esc(arrivalParts.date)+'" required></div>'+
+            '<div class="field arrival-date-field"><label>Arrival Date</label><input name="arrival_date" type="text" inputmode="text" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" maxlength="10" autocomplete="off" spellcheck="false" title="Use YYYY-MM-DD" value="'+esc(arrivalParts.date)+'" required></div>'+
             '<div class="arrival-time-selectors">'+
               '<div class="field"><label>Hour</label><select name="arrival_hour">'+timeSelectOptions(23,arrivalParts.hour)+'</select></div>'+
               '<div class="field"><label>Minute</label><select name="arrival_minute">'+timeSelectOptions(59,arrivalParts.minute)+'</select></div>'+
@@ -1818,6 +1820,10 @@
     } catch(error) {
       showStatus(error.message||'The requested action failed.','bad');
     }
+  });
+
+  app.addEventListener('input',event=>{
+    if(event.target.matches('#planArrivalForm [name="arrival_date"]'))updateArrivalSelectionPreview();
   });
 
   app.addEventListener('change',event=>{
