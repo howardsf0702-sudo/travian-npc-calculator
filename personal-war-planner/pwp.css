@@ -1074,3 +1074,54 @@ html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.atta
   .target-actions-cell{min-width:190px}
   .target-send-btn{white-space:normal}
 }
+
+/* Commander-only planning: target selection, private source villages and private task cards. */
+.commander-target-checkbox{
+  width:17px;
+  height:17px;
+  min-width:17px;
+  accent-color:#d8af7c;
+  cursor:pointer;
+}
+#commanderSelectedTargetCount{
+  display:block;
+  margin-top:9px;
+}
+.commander-source-panel .participant-source-card{
+  margin-bottom:10px;
+}
+.commander-source-panel .participant-source-card:last-child{margin-bottom:0}
+.commander-personal-plan-panel .ops-plan-list{
+  margin-top:12px;
+}
+.commander-personal-plan-panel [data-commander-plan-task]{
+  cursor:default;
+}
+.commander-personal-plan-panel .ops-plan-task{
+  max-width:none;
+}
+.commander-personal-plan-panel .ops-plan-send-btn{
+  min-width:0;
+}
+.commander-personal-plan-panel .empty{
+  margin-top:10px;
+}
+.target-actions-cell{
+  min-width:88px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:center;
+  gap:7px;
+}
+.target-actions-cell .danger{
+  min-width:78px;
+}
+@media(max-width:700px){
+  .commander-source-panel .participant-source-fields{
+    grid-template-columns:1fr;
+  }
+  .commander-personal-plan-panel .ops-plan-task{
+    width:100%;
+  }
+}
