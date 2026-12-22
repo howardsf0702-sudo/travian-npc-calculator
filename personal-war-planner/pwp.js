@@ -33,6 +33,11 @@
       hour: 'numeric', minute: '2-digit'
     }).format(date);
   };
+  const normalizeDateTimeInput = value => {
+    const raw = String(value || '').trim();
+    const match = raw.match(/^(\\d{4}-\\d{2}-\\d{2})[ T](\\d{2}:\\d{2})(?::\\d{2})?$/);
+    return match ? match[1] + 'T' + match[2] : '';
+  };
   const pageBase = () => location.href.split('#')[0];
   const makePlannerUrl = token => pageBase() + '#planner/' + token;
   const makeParticipantUrl = token => pageBase() + '#participant/' + token;
@@ -209,7 +214,7 @@
             '<div class="field"><label>Operation Name</label><input name="operation_name" maxlength="100" required placeholder="e.g. Northern Border Operation"></div>'+
             '<div class="field"><label>World Speed</label><input name="world_speed" type="number" min="0.1" max="100" step="0.1" value="3" required></div>'+
             '<div class="field"><label>Server Time Zone</label><input name="server_timezone" value="UTC" required placeholder="UTC"></div>'+
-            '<div class="field"><label>Target Arrival Time (optional)</label><input name="target_arrival_at" type="datetime-local"></div>'+
+            '<div class="field"><label>Target Arrival Time (optional · server time zone)</label><input class="datetime-text-input" name="target_arrival_at" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD HH:MM" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}"></div>'+
           '</div>'+
           '<div class="form-actions"><button type="submit">Create Operation</button></div>'+
         '</form>'+
@@ -306,7 +311,7 @@
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Shared Arrival Time</h2><p class="panel-sub">One server-time arrival target is used for every participant and every shared target.</p></div><span class="pill">'+esc(op.server_timezone||'UTC')+'</span></div>'+
         '<form id="planArrivalForm" class="grid">'+
-          '<div class="field"><label>Target Arrival Time ('+esc(op.server_timezone||'UTC')+')</label><input name="target_arrival_at" type="datetime-local" value="'+esc(defaultArrival)+'" required></div>'+
+          '<div class="field"><label>Target Arrival Time ('+esc(op.server_timezone||'UTC')+')</label><input class="datetime-text-input" name="target_arrival_at" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD HH:MM" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}" value="'+esc(defaultArrival.replace('T',' '))+'" required></div>'+
           '<div class="field"><label>&nbsp;</label><button type="submit">Save Arrival Time</button></div>'+
         '</form>'+
       '</section>'+
@@ -646,7 +651,7 @@
     if (!targets.length) throw new Error('Add at least one shared target first.');
     const arrivalInput=$('#planArrivalForm input[name="target_arrival_at"]')?.value||'';
     const timezone=currentOperation.operation.server_timezone||'UTC';
-    const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(arrivalInput,timezone);
+    const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(normalizeDateTimeInput(arrivalInput),timezone);
     if (!arrivalIso) throw new Error('Set a valid shared arrival time in '+timezone+'.');
 
     const existing=currentOperation.tasks||[];
@@ -735,7 +740,7 @@
       } else if (form.id==='createOperationForm') {
         const arrival=String(fd.get('target_arrival_at')||'');
         const timezone=String(fd.get('server_timezone')||'UTC');
-        const arrivalIso=arrival?window.PWPMovement.serverLocalDateTimeToIso(arrival,timezone):null;
+        const arrivalIso=arrival?window.PWPMovement.serverLocalDateTimeToIso(normalizeDateTimeInput(arrival),timezone):null;
         if (arrival&&!arrivalIso) throw new Error('The target arrival time could not be parsed. Check the selected time zone.');
         await rpc('pwp_planner_create_operation',{
           p_token:currentPlannerToken,
@@ -778,7 +783,7 @@
         showStatus('Your player and army data has been saved.','good');
       } else if (form.id==='planArrivalForm') {
         const timezone=currentOperation.operation.server_timezone||'UTC';
-        const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(String(fd.get('target_arrival_at')||''),timezone);
+        const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(normalizeDateTimeInput(fd.get('target_arrival_at')),timezone);
         if (!arrivalIso) throw new Error('Enter a valid target arrival time in '+timezone+'.');
         await rpc('pwp_planner_set_operation_arrival',{
           p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_arrival_at:arrivalIso
