@@ -5,229 +5,262 @@ async function installPwpMock(page) {
     const state = window.__pwpState = {
       planners: [],
       operation: {
-        id: 'op-1',
-        planner_id: 'planner-1',
-        operation_name: 'Northern Gate',
-        server_label: 'Europe 32 x3',
-        world_speed: 3,
-        map_size: 401,
-        server_timezone: 'Europe/Berlin',
-        status: 'planning',
-        target_arrival_at: null
+        id: 'op-1', planner_id: 'planner-1', operation_name: 'Northern Gate',
+        server_label: '', world_speed: 3, map_size: 401, server_timezone: 'UTC',
+        status: 'draft', target_arrival_at: '2026-12-23T12:00:00.000Z'
       },
-      targets: [{id:'target-1',operation_id:'op-1',label:'Fortress Alpha',player_name:'Enemy',village_name:'Capital',x:12,y:-34,population:1200}],
+      targets: [
+        {id:'target-1',operation_id:'op-1',label:'Fortress Alpha',player_name:'Enemy A',village_name:'Capital A',x:12,y:-34,population:1200,is_true:true},
+        {id:'target-2',operation_id:'op-1',label:'Village Beta',player_name:'Enemy B',village_name:'Village B',x:20,y:30,population:800,is_true:false}
+      ],
       saved_targets: [{id:'saved-1',label:'Saved Fortress',player_name:'Enemy',village_name:'Saved Village',x:20,y:30,population:800}],
-      participants: [{id:'part-1',operation_id:'op-1',display_name:'Player One',token:'c'.repeat(64),created_at:'2026-12-22T09:00:00Z',revoked_at:null}],
-      tasks: [],
-      calls: [],
-      participantData: {
-        participant:{id:'part-1',display_name:'Player One',profile_payload:{tribe:'germanic'},army_payload:{club1:500},army_updated_at:null},
-        operation:{id:'op-1',operation_name:'Northern Gate',server_label:'Europe 32 x3',world_speed:3,map_size:401,server_timezone:'Europe/Berlin',status:'published'},
-        tasks:[{
-          id:'task-1',task_order:1,wave_type:'real',source_village_name:'Border Camp',source_x:-20,source_y:10,
-          arena_level:20,artifact_boots:'large',troop_snapshot:{club1:500},dispatch_at:'2026-12-23T10:00:00Z',
-          arrival_at:'2026-12-23T11:00:00Z',plan_payload:{},participant_payload:{},
-          target:{id:'target-1',label:'Assigned Fortress',player_name:'Enemy',village_name:'Capital',x:12,y:-34,population:1200}
-        }]
-      }
+      participants: [{
+        id:'part-1',operation_id:'op-1',display_name:'Player One',token:'c'.repeat(64),
+        created_at:'2026-12-22T09:00:00Z',revoked_at:null,
+        profile_payload:{tribe:'germanic',home_village:'Border Camp',x:0,y:0,arena_level:20,artifact_boots:'large'},
+        army_payload:{club1:500,catapults:50},army_updated_at:'2026-12-22T09:00:00Z'
+      }],
+      tasks: [], announcements: [], calls: [], participantData: null
     };
-
-    const clone = value => JSON.parse(JSON.stringify(value));
-    const api = {
-      rpc: async (name,args={}) => {
+    const clone=value=>JSON.parse(JSON.stringify(value));
+    const buildTaskTarget=task=>clone(state.targets.find(t=>t.id===task.operation_target_id)||{});
+    const participantTasks=()=>state.tasks.filter(t=>t.participant_id==='part-1').map(t=>({...clone(t),target:buildTaskTarget(t)}));
+    const api={
+      rpc:async(name,args={})=>{
         state.calls.push({name,args:clone(args)});
-        let data = null;
-        if (name === 'pwp_owner_list_planners') data = clone(state.planners);
-        else if (name === 'pwp_owner_create_planner') {
-          const planner = {id:'planner-new',display_name:args.p_display_name,token:'a'.repeat(64),created_at:'2026-12-22T09:00:00Z',operation_count:0};
-          state.planners.push(planner); data = clone(planner);
-        } else if (name === 'pwp_owner_revoke_planner') {
-          state.planners = state.planners.map(p=>p.id===args.p_planner_id?{...p,token:null,revoked_at:'2026-12-22T10:00:00Z'}:p);
-          data = {id:args.p_planner_id,revoked_at:'2026-12-22T10:00:00Z'};
-        } else if (name === 'pwp_planner_dashboard') {
-          data = {planner:{id:'planner-1',display_name:'Planner Alpha'},operations:[{...state.operation,target_count:state.targets.length,participant_count:state.participants.length}],saved_targets:clone(state.saved_targets)};
-        } else if (name === 'pwp_planner_create_operation') {
-          data = {id:'op-new',operation_name:args.p_operation_name};
-        } else if (name === 'pwp_planner_get_operation') {
-          data = {operation:clone(state.operation),targets:clone(state.targets),saved_targets:clone(state.saved_targets),participants:clone(state.participants),tasks:clone(state.tasks)};
-        } else if (name === 'pwp_planner_create_participant') {
-          const participant = {id:'part-new',operation_id:args.p_operation_id,display_name:args.p_display_name,token:'d'.repeat(64),created_at:'2026-12-22T10:00:00Z',revoked_at:null};
-          state.participants.push(participant); data = clone(participant);
-        } else if (name === 'pwp_planner_add_operation_target') {
-          const target = {id:'target-new',operation_id:args.p_operation_id,...args.p_target};
-          state.targets.push(target); data = clone(target);
-        } else if (name === 'pwp_planner_create_saved_target') {
-          const target = {id:'saved-new',...args.p_target}; state.saved_targets.push(target); data = clone(target);
-        } else if (name === 'pwp_planner_replace_tasks') {
-          state.tasks = args.p_tasks.map((task,i)=>{
-            const previous = state.tasks.find(item=>item.id===task.id);
-            const assignmentChanged = previous && (
-              previous.operation_target_id !== task.operation_target_id
-              || previous.participant_id !== task.participant_id
-            );
-            return {
-              ...(previous || {}),
-              ...clone(task),
-              id:task.id || 'task-'+(i+1),
-              participant_payload:assignmentChanged ? {} : clone(previous?.participant_payload || task.participant_payload || {}),
-              participant_updated_at:assignmentChanged ? null : (previous?.participant_updated_at || task.participant_updated_at || null)
-            };
+        let data=null;
+        if(name==='pwp_owner_list_planners') data=clone(state.planners);
+        else if(name==='pwp_owner_create_planner'){
+          const planner={id:'planner-new',display_name:args.p_display_name,token:'a'.repeat(64),created_at:'2026-12-22T09:00:00Z',operation_count:0};
+          state.planners.push(planner);data=clone(planner);
+        } else if(name==='pwp_owner_revoke_planner'){
+          state.planners=state.planners.map(p=>p.id===args.p_planner_id?{...p,token:null,revoked_at:'2026-12-22T10:00:00Z'}:p);
+          data={id:args.p_planner_id,revoked_at:'2026-12-22T10:00:00Z'};
+        } else if(name==='pwp_planner_dashboard'){
+          data={planner:{id:'planner-1',display_name:'Planner Alpha'},operations:[{...clone(state.operation),target_count:state.targets.length,participant_count:state.participants.length}],saved_targets:clone(state.saved_targets)};
+        } else if(name==='pwp_planner_create_operation'){
+          state.operation={...state.operation,id:'op-created',operation_name:args.p_operation_name,server_label:args.p_server_label,world_speed:args.p_world_speed,map_size:args.p_map_size,server_timezone:args.p_server_timezone,target_arrival_at:args.p_target_arrival_at,status:'draft'};
+          data={id:state.operation.id,operation_name:state.operation.operation_name};
+        } else if(name==='pwp_planner_get_operation'){
+          data={operation:clone(state.operation),targets:clone(state.targets),saved_targets:clone(state.saved_targets),participants:clone(state.participants),tasks:clone(state.tasks),announcements:clone(state.announcements)};
+        } else if(name==='pwp_planner_create_participant'){
+          const participant={id:'part-new',operation_id:args.p_operation_id,display_name:args.p_display_name,token:'d'.repeat(64),created_at:'2026-12-22T10:00:00Z',revoked_at:null,profile_payload:{},army_payload:{}};
+          state.participants.push(participant);data=clone(participant);
+        } else if(name==='pwp_planner_add_operation_target'){
+          const target={id:'target-new-'+(state.targets.length+1),operation_id:args.p_operation_id,is_true:true,...clone(args.p_target)};
+          state.targets.push(target);data=clone(target);
+        } else if(name==='pwp_planner_create_saved_target'){
+          const target={id:'saved-new',...clone(args.p_target)};state.saved_targets.push(target);data=clone(target);
+        } else if(name==='pwp_planner_delete_operation_target'){
+          state.targets=state.targets.filter(t=>t.id!==args.p_target_id);state.tasks=state.tasks.filter(t=>t.operation_target_id!==args.p_target_id);data={target_id:args.p_target_id,deleted:true};
+        } else if(name==='pwp_planner_set_target_attack_type'){
+          const target=state.targets.find(t=>t.id===args.p_target_id);if(target)target.is_true=args.p_is_true;
+          state.tasks.forEach(t=>{if(t.operation_target_id===args.p_target_id)t.wave_type=args.p_is_true?'real':'fake';});
+          data={id:args.p_target_id,is_true:args.p_is_true};
+        } else if(name==='pwp_planner_set_operation_arrival'){
+          state.operation.target_arrival_at=args.p_target_arrival_at;data={id:args.p_operation_id,target_arrival_at:args.p_target_arrival_at};
+        } else if(name==='pwp_planner_replace_tasks'){
+          const oldTasks=clone(state.tasks);
+          state.tasks=args.p_tasks.map((task,index)=>{
+            const previous=oldTasks.find(item=>item.id===task.id);
+            return {...(previous||{}),...clone(task),id:task.id||(previous?.id)||('task-'+(index+1)),participant_payload:clone(previous?.participant_payload||{}),participant_updated_at:previous?.participant_updated_at||null};
           });
-          data = {count:state.tasks.length,tasks:clone(state.tasks)};
-        } else if (name === 'pwp_planner_revoke_participant') {
-          state.participants = state.participants.map(p=>p.id===args.p_participant_id?{...p,token:null,revoked_at:'2026-12-22T10:00:00Z'}:p);
-          data = {id:args.p_participant_id,revoked_at:'2026-12-22T10:00:00Z'};
-        } else if (name === 'pwp_planner_delete_operation') {
-          data = {id:args.p_operation_id,deleted:true};
-        } else if (name === 'pwp_participant_get_tasks') data = clone(state.participantData);
-        else if (name === 'pwp_participant_submit_report') data = {participant_id:'part-1',updated_at:'2026-12-22T10:00:00Z'};
-        else if (name === 'pwp_participant_submit_task_report') {
-          state.calls.push({name:'participant_report_payload',args:clone(args)});
-          state.participantData.tasks[0].participant_payload = clone(args.p_report);
-          data = {task_id:args.p_task_id,updated_at:'2026-12-22T10:01:00Z'};
+          state.operation.status=state.tasks.length?'published':'draft';data={count:state.tasks.length,tasks:clone(state.tasks)};
+        } else if(name==='pwp_planner_upsert_announcement'){
+          if(args.p_announcement_id){
+            const item=state.announcements.find(a=>a.id===args.p_announcement_id);
+            Object.assign(item,{title:args.p_title,body:args.p_body,priority:args.p_priority,is_pinned:args.p_is_pinned,updated_at:'2026-12-22T10:02:00Z'});data=clone(item);
+          } else {
+            const item={id:'announcement-'+(state.announcements.length+1),operation_id:args.p_operation_id,title:args.p_title,body:args.p_body,priority:args.p_priority,is_pinned:args.p_is_pinned,created_at:'2026-12-22T10:00:00Z'};
+            state.announcements.push(item);data=clone(item);
+          }
+        } else if(name==='pwp_planner_delete_announcement'){
+          state.announcements=state.announcements.filter(a=>a.id!==args.p_announcement_id);data={id:args.p_announcement_id,deleted:true};
+        } else if(name==='pwp_planner_revoke_participant'){
+          state.participants=state.participants.map(p=>p.id===args.p_participant_id?{...p,token:null,revoked_at:'2026-12-22T10:00:00Z'}:p);data={id:args.p_participant_id,revoked_at:'2026-12-22T10:00:00Z'};
+        } else if(name==='pwp_planner_delete_operation') data={id:args.p_operation_id,deleted:true};
+        else if(name==='pwp_participant_get_tasks'){
+          data={participant:clone(state.participants[0]),operation:{...clone(state.operation),status:state.operation.status||'published'},tasks:participantTasks(),announcements:clone(state.announcements)};
+          state.participantData=clone(data);
+        } else if(name==='pwp_participant_submit_report'){
+          const participant=state.participants[0];participant.profile_payload=clone(args.p_profile);participant.army_payload=clone(args.p_army);participant.army_updated_at='2026-12-22T10:30:00Z';data={participant_id:participant.id,updated_at:participant.army_updated_at};
         }
         return {data,error:null};
       },
-      auth: {
-        getSession: async () => ({data:{session:{user:{id:'owner-user',email:'owner@example.com'}}},error:null}),
-        signInWithPassword: async () => ({data:{session:{user:{id:'owner-user'}}},error:null}),
-        signOut: async () => ({error:null}),
-        onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}})
+      auth:{
+        getSession:async()=>({data:{session:{user:{id:'owner-user',email:'owner@example.com'}}},error:null}),
+        signInWithPassword:async()=>({data:{session:{user:{id:'owner-user'}}},error:null}),
+        signOut:async()=>({error:null}),
+        onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})
       }
     };
-    window.supabase = {createClient:() => api};
+    window.supabase={createClient:()=>api};
+    window.open=url=>{window.__pwpOpenedUrl=url;return {closed:false};};
   });
-
-  await page.route('**/*', async route => {
-    const url = new URL(route.request().url());
-    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
-    if (url.hostname === 'cdn.jsdelivr.net') {
-      return route.fulfill({status:200,contentType:'application/javascript',body:'/* Supabase mocked by test init script. */'});
-    }
+  await page.route('**/*',async route=>{
+    const url=new URL(route.request().url());
+    if(url.origin==='http://127.0.0.1:4173') return route.continue();
+    if(url.hostname==='cdn.jsdelivr.net') return route.fulfill({status:200,contentType:'application/javascript',body:'/* Supabase mocked by test init script. */'});
     return route.abort('blockedbyclient');
   });
 }
 
-test('Personal War Planner Owner can create and recover a Planner private URL', async ({page}) => {
-  await installPwpMock(page);
-  await page.goto('personal-war-planner/index.html',{waitUntil:'domcontentloaded'});
-  await expect(page.getByRole('heading',{name:'Planner 管理台'})).toBeVisible();
-  await page.locator('#createPlannerForm input[name="display_name"]').fill('Planner Alpha');
-  await page.locator('#createPlannerForm button[type="submit"]').click();
-  await expect(page.getByText('Planner Alpha',{exact:true})).toBeVisible();
-  await expect(page.locator('[data-copy]')).toHaveAttribute('data-copy',/\#planner\/[a-f0-9]{64}$/);
-  await expect(page.locator('.planner-card .pill.good')).toBeVisible();
-});
-
-test('Personal War Planner Planner can open an operation and publish participant-scoped tasks', async ({page}) => {
+test('PWP operation setup is simplified and defaults to UTC',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
   await expect(page.getByRole('heading',{name:'Planner Alpha'})).toBeVisible();
-  await page.getByRole('button',{name:'開啟作戰工作區'}).click();
-  await expect(page.getByRole('heading',{name:'Northern Gate'})).toBeVisible();
-  await expect(page.locator('#savedTargetSelect')).toBeVisible();
-
-  await page.locator('#addParticipantForm input[name="display_name"]').fill('Player Two');
-  await page.locator('#addParticipantForm button[type="submit"]').click();
-  await expect(page.locator('.planner-card .item-title').filter({hasText:'Player Two'})).toBeVisible();
-
-  await page.locator('#addTaskForm select[name="operation_target_id"]').selectOption('target-1');
-  await page.locator('#addTaskForm select[name="participant_id"]').selectOption('part-new');
-  await page.locator('#addTaskForm input[name="source_village_name"]').fill('Border Village');
-  await page.locator('#addTaskForm input[name="source_x"]').fill('-15');
-  await page.locator('#addTaskForm input[name="source_y"]').fill('25');
-  await page.locator('#addTaskForm textarea[name="troop_snapshot"]').fill('{"club1":750,"catapults":50}');
-  await page.locator('#addTaskForm input[name="arrival_at"]').fill('2026-12-23T12:00');
-  await page.locator('#addTaskForm button[data-action="preview-task-time"]').click();
-  await expect(page.locator('#taskDispatchPreview')).not.toHaveValue('');
-  await expect(page.locator('#taskTravelSummary')).toContainText('投石車');
-  await page.locator('#addTaskForm button[type="submit"]').click();
-  await expect(page.getByText('任務列已加入草稿')).toBeVisible();
-  await page.locator('[data-action="save-tasks"]').click();
-  await expect(page.getByText('已儲存 1 筆任務')).toBeVisible();
+  await expect(page.locator('#createOperationForm input[name="server_timezone"]')).toHaveValue('UTC');
+  await expect(page.locator('#createOperationForm input[name="server_label"]')).toHaveCount(0);
+  await expect(page.locator('#createOperationForm select[name="map_size"]')).toHaveCount(0);
+  await page.locator('#createOperationForm input[name="operation_name"]').fill('Northern Gate');
+  await page.locator('#createOperationForm input[name="world_speed"]').fill('3');
+  await page.locator('#createOperationForm button[type="submit"]').click();
+  await expect(page.getByText('Northern Gate',{exact:true})).toBeVisible();
+  const created=await page.evaluate(()=>window.__pwpState.calls.find(c=>c.name==='pwp_planner_create_operation').args);
+  expect(created.p_server_label).toBe('');
+  expect(created.p_map_size).toBe(401);
+  expect(created.p_server_timezone).toBe('UTC');
 });
 
-test('Personal War Planner Planner can review Participant task and army reports', async ({page}) => {
+test('PWP shared target list controls REAL / FAKE status and supports single-target deletion',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
-  await page.evaluate(() => {
-    const state = window.__pwpState;
-    state.participants[0].profile_payload = {tribe:'germanic',village_count:3};
-    state.participants[0].army_payload = {club1:1500,catapults:100};
-    state.participants[0].army_updated_at = '2026-12-22T10:30:00Z';
-    state.tasks = [{
-      id:'task-report-1',operation_id:'op-1',operation_target_id:'target-1',participant_id:'part-1',
-      task_order:1,wave_type:'real',source_village_name:'Border Camp',source_x:-20,source_y:10,
-      arena_level:20,artifact_boots:'large',troop_snapshot:{club1:500},dispatch_at:'2026-12-23T10:00:00Z',
-      arrival_at:'2026-12-23T11:00:00Z',plan_payload:{slowestUnitLabel:'Clubmen',distance:50,travelLabel:'1h'},
-      participant_payload:{notes:'Participant report synced successfully.'},
-      participant_updated_at:'2026-12-22T10:45:00Z'
-    }];
-  });
-  await page.getByRole('button',{name:'開啟作戰工作區'}).click();
-  await expect(page.locator('.report-details')).toContainText('玩家資料與兵力回報');
-  await expect(page.locator('.report-details')).toContainText('club1');
-  await expect(page.locator('.participant-task-report')).toContainText('Participant report synced successfully.');
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+  await expect(page.getByRole('heading',{name:'Shared Target List'})).toBeVisible();
+  await expect(page.locator('#addTaskForm')).toHaveCount(0);
+  await expect(page.locator('select[name="operation_target_id"]')).toHaveCount(0);
+  await page.locator('[data-target-type="target-1"]').click();
+  await expect(page.locator('[data-target-type="target-1"]')).toContainText('FAKE ATTACK');
+  await page.locator('[data-delete-target="target-2"]').click();
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  const state=await page.evaluate(()=>window.__pwpState);
+  expect(state.targets).toHaveLength(1);
+  expect(state.targets[0].is_true).toBe(false);
+  expect(state.calls.some(c=>c.name==='pwp_planner_delete_operation_target')).toBeTruthy();
 });
 
-test('Personal War Planner Planner can republish assignments without losing task reports or IDs', async ({page}) => {
+test('PWP multilingual parser extracts only the primary village from a full Travian page',async({page})=>{
   await installPwpMock(page);
-  await page.addInitScript(() => {
-    window.__pwpSeedTasks = true;
-  });
   await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
-  await page.evaluate(() => {
-    window.__pwpState.tasks = [{
-      id:'stable-task-1',operation_id:'op-1',operation_target_id:'target-1',participant_id:'part-1',
-      task_order:0,wave_type:'real',source_village_name:'Border Camp',source_x:-20,source_y:10,
-      arena_level:20,artifact_boots:'large',troop_snapshot:{club1:500},dispatch_at:'2026-12-23T10:00:00Z',
-      arrival_at:'2026-12-23T11:00:00Z',plan_payload:{slowestUnitLabel:'Clubmen',distance:50,travelLabel:'1h'},
-      participant_payload:{notes:'Keep this Participant report after republish.'},
-      participant_updated_at:'2026-12-22T10:45:00Z'
-    }];
+  const parsed=await page.evaluate(()=>{
+    const raw=[
+      'Privacy settings',
+      '02. Fufobija (Main Village) (11|24)',
+      'Map',
+      'Village report',
+      'Owner: BETONS',
+      'Alliance: WarZ',
+      'Population: 877',
+      'Tribe: Germanic',
+      'Other villages',
+      'Nvidia (-59|82)',
+      'Lumentum (-58|82)',
+      'Sivers (-59|83)'
+    ].join('\\n');
+    return window.PWPParser.parseVillageTargets(raw);
   });
-  await page.getByRole('button',{name:'開啟作戰工作區'}).click();
-  await expect(page.locator('.participant-task-report')).toContainText('Keep this Participant report after republish.');
-  await page.locator('[data-action="save-tasks"]').click();
-  await expect(page.locator('.participant-task-report')).toContainText('Keep this Participant report after republish.');
-  const persisted = await page.evaluate(() => window.__pwpState.tasks[0]);
-  expect(persisted.id).toBe('stable-task-1');
-  expect(persisted.participant_updated_at).toBe('2026-12-22T10:45:00Z');
+  expect(parsed.label).toBe('Fufobija');
+  expect(parsed.x).toBe(11);
+  expect(parsed.y).toBe(24);
+  expect(parsed.player_name).toBe('BETONS');
+  expect(parsed.alliance_name).toBe('WarZ');
+  expect(parsed.population).toBe(877);
+  expect(parsed.tribe).toBe('Germanic');
+  const arabic=await page.evaluate(()=>window.PWPParser.parseVillageTargets('٢. قرية القلعة (١١|٢٤)\\nالمالك: لاعب\\nالتحالف: WarZ\\nعدد السكان: ٨٧٧\\n(−٥٩|٨٢)'));
+  expect(arabic.x).toBe(11);
+  expect(arabic.y).toBe(24);
+  expect(arabic.population).toBe(877);
 });
 
-test('Personal War Planner Participant sees only assigned tasks and can submit a task report on mobile', async ({page}) => {
-  await page.setViewportSize({width:390,height:844});
+test('Planner generates every active participant against the shared target list and publishes target-level attack types',async({page})=>{
   await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+  await page.locator('#planArrivalForm input[name="target_arrival_at"]').fill('2026-12-23T12:00');
+  await page.locator('[data-action="generate-plans"]').click();
+  await expect(page.locator('.planner-generated-card')).toHaveCount(2);
+  await page.locator('[data-action="publish-plans"]').click();
+  const state=await page.evaluate(()=>window.__pwpState);
+  expect(state.tasks).toHaveLength(2);
+  expect(state.tasks.map(t=>t.wave_type).sort()).toEqual(['fake','real']);
+  expect(new Set(state.tasks.map(t=>t.participant_id))).toEqual(new Set(['part-1']));
+  expect(new Set(state.tasks.map(t=>t.operation_target_id))).toEqual(new Set(['target-1','target-2']));
+  expect(state.operation.status).toBe('published');
+});
+
+test('Planner can publish, pin, edit and delete operation-wide announcements',async({page})=>{
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Open Operation Workspace'}).click();
+  await page.locator('#announcementForm input[name="title"]').fill('Wall breakers — read first');
+  await page.locator('#announcementForm select[name="priority"]').selectOption('urgent');
+  await page.locator('#announcementForm textarea[name="body"]').fill('Arrive five minutes before the main wave.');
+  await page.locator('#announcementForm input[name="is_pinned"]').check();
+  await page.locator('#announcementForm button[type="submit"]').click();
+  await expect(page.getByText('Wall breakers — read first')).toBeVisible();
+  await page.locator('[data-edit-announcement="announcement-1"]').click();
+  await page.locator('#announcementForm textarea[name="body"]').fill('Updated: arrive five minutes early.');
+  await page.locator('#announcementForm button[type="submit"]').click();
+  await expect(page.getByText('Updated: arrive five minutes early.')).toBeVisible();
+  await page.locator('[data-delete-announcement="announcement-1"]').click();
+  await expect(page.getByText('No announcements yet.')).toBeVisible();
+});
+
+test('Participant page uses Alliance Operations plan cards, countdowns, announcements and no task-comment form',async({page})=>{
+  await installPwpMock(page);
+  await page.addInitScript(()=>{
+    const state=window.__pwpState;
+    state.operation.status='published';
+    state.tasks=[{
+      id:'task-real',operation_id:'op-1',operation_target_id:'target-1',participant_id:'part-1',
+      task_order:1,wave_type:'real',source_village_name:'Border Camp',source_x:0,source_y:0,
+      arena_level:20,artifact_boots:'large',troop_snapshot:{club1:500,catapults:50},
+      dispatch_at:'2026-12-23T09:38:35Z',arrival_at:'2026-12-23T12:00:00Z',
+      plan_payload:{slowestUnitLabel:'Catapults',travelLabel:'02:21:25',travelSeconds:8485,distance:14.142}
+    }];
+    state.announcements=[{id:'announcement-1',title:'Important timing update',body:'Refresh your personal plan before launch.',priority:'urgent',is_pinned:true,created_at:'2026-12-22T10:00:00Z'}];
+    localStorage.setItem('travianServerBase','https://ts21.x2.asia.travian.com');
+  });
   await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
   await expect(page.getByRole('heading',{name:'Player One'})).toBeVisible();
-  await expect(page.getByText('Assigned Fortress')).toBeVisible();
-  await expect(page.getByText('Private Target B')).toHaveCount(0);
-  const report = page.locator('[data-task-report-form="task-1"] textarea[name="notes"]');
-  await report.fill('Army report checked; GT refreshed.');
-  await page.locator('[data-task-report-form="task-1"] button[type="submit"]').click();
-  await expect(page.getByText('Army report checked; GT refreshed.')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Operation Announcements'})).toBeVisible();
+  await expect(page.getByText('Important timing update')).toBeVisible();
+  await expect(page.locator('.ops-plan-task.is-real-wave')).toHaveCount(1);
+  await expect(page.getByText('REAL WAVE')).toBeVisible();
+  await expect(page.getByText('OPEN TRAVIAN SEND FORM')).toBeVisible();
+  await expect(page.locator('[data-task-report-form]')).toHaveCount(0);
+  await expect(page.getByText('TIME UNTIL SEND')).toBeVisible();
+  await page.locator('[data-send-task="0"]').click();
+  const opened=await page.evaluate(()=>window.__pwpOpenedUrl);
+  expect(opened).toContain('gid=16');
+  expect(opened).toContain('x=12');
+  expect(opened).toContain('y=-34');
 });
 
-test('Personal War Planner movement matches Alliance Operations map, unit, world, boots and Arena rules', async ({page}) => {
+test('PWP Participant can update profile and army information without a task comment workflow',async({page})=>{
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html#participant/'+ 'c'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.locator('#participantReportForm textarea[name="profile_json"]').fill('{"tribe":"germanic","home_village":"Border Camp","x":0,"y":0}');
+  await page.locator('#participantReportForm textarea[name="army_json"]').fill('{"club1":700,"catapults":100}');
+  await page.locator('#participantReportForm button[type="submit"]').click();
+  const participant=await page.evaluate(()=>window.__pwpState.participants[0]);
+  expect(participant.profile_payload.home_village).toBe('Border Camp');
+  expect(participant.army_payload.catapults).toBe(100);
+  await expect(page.locator('[data-task-report-form]')).toHaveCount(0);
+});
+
+test('PWP movement matches Alliance Operations map, world speed, boots and Arena rules',async({page})=>{
   await installPwpMock(page);
   await page.goto('personal-war-planner/index.html',{waitUntil:'domcontentloaded'});
-  const result = await page.evaluate(() => window.PWPMovement.calculate({
-    source:{x:0,y:0},
-    target:{x:30,y:40},
-    mapSize:401,
-    worldSpeed:3,
-    tribe:'germanic',
-    troopCounts:{club1:500,catapults:10},
-    arenaLevel:20,
-    artifactBoots:'large'
+  const result=await page.evaluate(()=>window.PWPMovement.calculate({
+    source:{x:0,y:0},target:{x:30,y:40},mapSize:401,worldSpeed:3,tribe:'germanic',
+    troopCounts:{club1:500,catapults:10},arenaLevel:20,artifactBoots:'large'
   }));
   expect(result.distance).toBe(50);
   expect(result.slowestUnitKey).toBe('catapults');
   expect(result.worldMultiplier).toBe(2);
   expect(result.bootsMultiplier).toBe(1.5);
   expect(result.travelSeconds).toBe(10400);
-  const wrapDistance = await page.evaluate(() => window.PWPMovement.mapDistance(
-    {x:190,y:0},{x:-190,y:0},401
-  ));
+  const wrapDistance=await page.evaluate(()=>window.PWPMovement.mapDistance({x:190,y:0},{x:-190,y:0},401));
   expect(wrapDistance).toBe(21);
 });
