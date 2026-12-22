@@ -29,9 +29,12 @@ test('opens the local site with local styles and blocks live services', async ({
   const favicon = page.locator('link[rel="icon"]');
   await expect(favicon).toHaveAttribute('type', 'image/webp');
   expect(await favicon.getAttribute('href')).toContain('nt-untouchable-watermark-v656.webp');
-  const faviconResponse = await page.request.get('assets/images/nt-untouchable-watermark-v656.webp');
-  expect(faviconResponse.status()).toBe(200);
-  expect(faviconResponse.headers()['content-type']).toContain('image/webp');
+  const faviconAsset = await page.evaluate(async () => {
+    const response = await fetch(document.querySelector('link[rel="icon"]').href, { cache: 'no-store' });
+    return { status: response.status, contentType: response.headers.get('content-type') };
+  });
+  expect(faviconAsset.status).toBe(200);
+  expect(faviconAsset.contentType).toContain('image/webp');
   await expect(page.locator('#trainBuildingLevelPanel')).toBeVisible();
   for (const id of ['greatBarracks','greatStable','barracks','stable','workshop']) {
     await expect(page.locator('#trainLevel_' + id)).toBeVisible();
