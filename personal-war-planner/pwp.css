@@ -978,3 +978,51 @@ html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.atta
 }
 .gentle-reminder-list li{padding-left:2px}
 .gentle-reminder-list strong{color:var(--gold-bright)}
+
+/* Participant report first-submit lock and Planner-approved one-time edit workflow. */
+.ops-report-lock-notice{
+  margin:10px 0;
+  padding:10px 12px;
+  border:1px solid var(--line-strong);
+  border-left:4px solid var(--warn);
+  border-radius:9px;
+  color:var(--text);
+  background:rgba(226,187,120,.08);
+  font-size:12px;
+  line-height:1.55;
+}
+.ops-report-lock-notice.is-pending{
+  border-left-color:var(--warn);
+  background:rgba(226,187,120,.1);
+}
+.ops-report-lock-notice.is-approved{
+  border-left-color:var(--good);
+  background:rgba(145,187,150,.1);
+}
+.ops-report-lock-notice.is-rejected{
+  border-left-color:var(--bad);
+  background:rgba(225,139,121,.1);
+}
+.ops-report-lock-notice.is-locked{color:var(--muted)}
+#participantReportForm :disabled{cursor:not-allowed;opacity:.58}
+#requestParticipantReportEdit{margin-top:2px}
+.ops-report-edit-review{
+  display:grid;
+  gap:8px;
+  margin:10px 0 12px;
+  padding:10px 12px;
+  border:1px solid var(--warn);
+  border-radius:10px;
+  background:rgba(226,187,120,.08);
+}
+.ops-report-edit-review small,.ops-report-edit-state{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
+.ops-report-edit-review>div{display:flex;flex-wrap:wrap;gap:8px}
+.ops-report-edit-review button{min-height:34px}
+.ops-report-edit-review button[data-review-report-edit="approve"]{border-color:var(--good)}
+.ops-report-edit-state.is-approved{color:var(--good)}
+.ops-report-edit-state.is-rejected{color:var(--bad)}
