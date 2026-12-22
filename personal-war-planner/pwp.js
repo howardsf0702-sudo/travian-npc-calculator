@@ -12,6 +12,7 @@
   let currentPlanner = null;
   let currentOperationId = '';
   let currentOperation = null;
+  let selectedCommanderTargetIds = new Set();
   let isPublishingPlans = false;
   let participantToken = '';
   let currentParticipantReport = null;
@@ -284,24 +285,37 @@
     const activeParticipants = participants.filter(p=>!p.revoked_at);
     const announcements = currentOperation.announcements || [];
     const tasks = currentOperation.tasks || [];
-    const defaultArrival = window.PWPMovement?.isoToServerDateTime(op.target_arrival_at,op.server_timezone||'UTC') || '';
-    const arrivalParts = arrivalDateTimeParts(defaultArrival);
-    const targetRows = targets.length ? targets.map(t=>
-      '<tr>'+
+    const commanderPlan=commanderPlanFromOperation();
+    const validTargetIds=new Set(targets.map(target=>String(target.id)));
+    const savedSelection=Array.isArray(commanderPlan.selected_target_ids)?commanderPlan.selected_target_ids.map(String):[];
+    if(!selectedCommanderTargetIds.size)selectedCommanderTargetIds=new Set(savedSelection.filter(id=>validTargetIds.has(id)));
+    else selectedCommanderTargetIds=new Set([...selectedCommanderTargetIds].filter(id=>validTargetIds.has(id)));
+    const commanderSources=Array.isArray(commanderPlan.sources)?commanderPlan.sources:[];
+    const commanderTasks=(Array.isArray(commanderPlan.tasks)?commanderPlan.tasks:[]).filter(task=>validTargetIds.has(String(task.target_id)));
+    const commanderTaskHtml=commanderTasks.map((task,index)=>commanderTaskCard(task,index,op.server_timezone||'UTC')).join('');
+    window.__pwpCommanderTasks=commanderTasks.map(task=>({...task,target:targets.find(target=>String(target.id)===String(task.target_id))||null}));
+    const defaultArrival=window.PWPMovement?.isoToServerDateTime(op.target_arrival_at,op.server_timezone||'UTC')||'';
+    const arrivalParts=arrivalDateTimeParts(defaultArrival);
+    const targetRows=targets.length?targets.map(t=>{
+      const selected=selectedCommanderTargetIds.has(String(t.id));
+      return '<tr>'+
+        '<td><input type="checkbox" class="commander-target-checkbox" data-commander-target-select="'+esc(t.id)+'" aria-label="Select '+esc(t.label||t.village_name||'target')+' for Commander plan" '+(selected?'checked':'')+'></td>'+
         '<td><b>'+esc(t.label||t.village_name||'Target')+'</b><small>'+esc(t.player_name||'')+'</small></td>'+
         '<td class="mono">('+t.x+'|'+t.y+')</td>'+
         '<td>'+esc(t.player_name||'—')+(t.alliance_name?'<small>Alliance: '+esc(t.alliance_name)+'</small>':'')+'</td>'+
         '<td>'+(t.tribe?esc(t.tribe):'—')+'</td>'+
         '<td>'+(t.population??'—')+'</td>'+
         '<td><button type="button" class="ops-plan-type-badge target-type-button '+(t.is_true===false?'is-fake':'is-real')+'" data-target-type="'+esc(t.id)+'" data-is-true="'+(t.is_true===false?'false':'true')+'" aria-pressed="'+(t.is_true===false?'false':'true')+'" title="Click to switch REAL WAVE / FAKE ATTACK"><b>'+(t.is_true===false?'⚠ FAKE ATTACK':'⚔ REAL WAVE')+'</b></button></td>'+
-        '<td class="target-actions-cell"><button type="button" class="ops-plan-send-btn target-send-btn" data-send-target="'+esc(t.id)+'" '+(!window.PWPMovement.coordinate(t.x+'|'+t.y)?'disabled':'')+'>🚀 OPEN TRAVIAN SEND FORM</button><button type="button" class="danger" data-delete-target="'+esc(t.id)+'">Delete</button></td>'+
-      '</tr>').join('') : '<tr><td colspan="7">No targets added yet.</td></tr>';
+        '<td class="target-actions-cell"><button type="button" class="danger" data-delete-target="'+esc(t.id)+'">Delete</button></td>'+
+      '</tr>';
+    }).join(''):'<tr><td colspan="8">No targets added yet.</td></tr>';
     shell('PLANNER · OPERATION', op.operation_name, 'Shared target list · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+'. Every active participant receives the same targets and attack types.', 
       '<div class="form-actions"><button class="secondary" data-action="planner-dashboard">← Back to Operations</button></div>'+
       '<section class="stats">'+
         '<div class="stat-card"><span>Shared Targets</span><b>'+targets.length+'</b></div>'+
         '<div class="stat-card"><span>Active Participants</span><b>'+activeParticipants.length+'</b></div>'+
         '<div class="stat-card"><span>Published Assignments</span><b>'+tasks.length+'</b></div>'+
+        '<div class="stat-card"><span>My Assignments</span><b>'+commanderTasks.length+'</b></div>'+
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Shared Target List</h2><p class="panel-sub">Add each target once. Set REAL or FAKE directly in this list; the selection applies to every participant.</p></div></div>'+
@@ -323,7 +337,18 @@
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Target List</h2><p class="panel-sub">Use the attack-type control to switch each shared target between REAL and FAKE. Deleting a target also removes its generated assignment rows.</p></div><span class="pill">'+targets.length+' TARGETS</span></div>'+
-        '<div class="table-wrap"><table><thead><tr><th>Target</th><th>Coordinates</th><th>Player / Alliance</th><th>Tribe</th><th>Population</th><th>Attack Type</th><th>Action</th></tr></thead><tbody>'+targetRows+'</tbody></table></div>'+
+        '<div class="table-wrap"><table><thead><tr><th>Select</th><th>Target</th><th>Coordinates</th><th>Player / Alliance</th><th>Tribe</th><th>Population</th><th>Attack Type</th><th>Action</th></tr></thead><tbody>'+targetRows+'</tbody></table></div>'+
+        '<small class="item-meta" id="commanderSelectedTargetCount">'+selectedCommanderTargetIds.size+' targets selected for your personal plan.</small>'+
+      '</section>'+
+      '<section class="panel commander-source-panel">'+
+        '<div class="panel-head"><div><h2>Commander Source Villages</h2><p class="panel-sub">Enter your own village coordinates, Tournament Square level, Hero Boots, tribe, troops and siege engines. This data is private to your Planner workspace and is never sent to participants.</p></div></div>'+
+        '<div id="commanderSourceVillages" class="participant-source-list">'+renderCommanderSourceCards(commanderSources)+'</div>'+
+        '<div class="form-actions"><button type="button" class="secondary" data-action="add-commander-source-village">＋ Add Source Village</button></div>'+
+      '</section>'+
+      '<section class="panel commander-personal-plan-panel">'+
+        '<div class="panel-head"><div><h2>My Personal Operation Plan</h2><p class="panel-sub">Confirm the selected targets to calculate your own departure times. These assignments remain private to the Planner and are not published to participants.</p></div><span class="pill">'+commanderTasks.length+' ASSIGNMENTS</span></div>'+
+        '<div class="form-actions"><button type="button" data-action="confirm-commander-targets" '+(!targets.length?'disabled':'')+'>CONFIRM SELECTED TARGETS &amp; BUILD MY PLAN</button></div>'+
+        '<div id="commanderPlanTaskList">'+(commanderTaskHtml?'<div class="ops-plan-list">'+commanderTaskHtml+'</div>':'<div class="empty">Select targets above, enter your source-village army data, and confirm to build your private task cards.</div>')+'</div>'+
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Participants</h2><p class="panel-sub">Each participant receives a private page. Their submitted village and army data is used to generate their personal schedule for every shared target.</p></div></div>'+
@@ -666,8 +691,8 @@
     return participantReportRows(profile,army).map((row,index)=>participantSourceVillageCard(index,row)).join('');
   }
 
-  function readParticipantReport() {
-    const cards=[...app.querySelectorAll('#participantSourceVillages [data-participant-source-card]')];
+  function readParticipantReport(containerSelector='#participantSourceVillages') {
+    const cards=[...app.querySelectorAll(containerSelector+' [data-participant-source-card]')];
     if (!cards.length) throw new Error('Add at least one source village.');
     const villages=cards.map((card,index)=>{
       const coordText=card.querySelector('[data-report-coord]')?.value.trim()||'';
@@ -692,6 +717,65 @@
       seen.add(village.coord);
     }
     return villages;
+  }
+
+  function commanderPlanFromOperation() {
+    const plan=currentOperation?.operation?.settings_payload?.commander_plan;
+    return plan&&typeof plan==='object'?plan:{sources:[],selected_target_ids:[],tasks:[]};
+  }
+
+  function renderCommanderSourceCards(sources=[]) {
+    const rows=Array.isArray(sources)?sources:[];
+    const profile={villages:rows.map(source=>({coord:source.coord,x:source.x,y:source.y,tribe:source.tribe,arenaLevel:source.arenaLevel,artifactBoots:source.artifactBoots}))};
+    const army={villages:rows.map(source=>({coord:source.coord,tribe:source.tribe,attackTroops:source.attackTroops||{},rams:source.rams||0,catapults:source.catapults||0}))};
+    return renderParticipantSourceCards(profile,army);
+  }
+
+  function buildCommanderTasks(selectedTargets,sources) {
+    if(!window.PWPMovement)throw new Error('The movement calculator is unavailable. Refresh this page and try again.');
+    if(!selectedTargets.length)throw new Error('Select at least one target in the Target List.');
+    if(!sources.length)throw new Error('Add at least one Commander source village with troops before confirming targets.');
+    const timezone=currentOperation.operation.server_timezone||'UTC';
+    const arrivalInput=readArrivalDateTime($('#planArrivalForm'));
+    const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(arrivalInput,timezone);
+    if(!arrivalIso)throw new Error('Set a valid shared arrival time before confirming your personal plan.');
+    const tasks=[];
+    sources.forEach((source,sourceIndex)=>{
+      selectedTargets.forEach((target,targetIndex)=>{
+        const schedule=window.PWPMovement.schedule({
+          source:{x:source.x,y:source.y},target:{x:target.x,y:target.y},
+          mapSize:currentOperation.operation.map_size||401,
+          worldSpeed:currentOperation.operation.world_speed,tribe:source.tribe,
+          troopCounts:source.attackTroops,arenaLevel:source.arenaLevel,
+          artifactBoots:source.artifactBoots,arrivalAt:arrivalIso,timezone
+        });
+        tasks.push({
+          task_order:tasks.length,target_id:target.id,
+          wave_type:target.is_true===false?'fake':'real',
+          source_village_name:'Source Village '+(sourceIndex+1),
+          source_x:source.x,source_y:source.y,arena_level:source.arenaLevel,
+          artifact_boots:source.artifactBoots,troop_snapshot:source.attackTroops,
+          dispatch_at:schedule.dispatchAt,arrival_at:schedule.arrivalAt,
+          plan_payload:{
+            slowestUnitKey:schedule.slowestUnitKey,slowestUnitLabel:schedule.slowestUnitLabel,
+            travelLabel:schedule.travelLabel,travelSeconds:schedule.travelSeconds,
+            distance:schedule.distance,unitSpeed:schedule.unitSpeed,
+            worldMultiplier:schedule.worldMultiplier,bootsMultiplier:schedule.bootsMultiplier,
+            arenaLevel:schedule.arenaLevel,sourceOrder:sourceIndex+1,targetOrder:targetIndex+1
+          }
+        });
+      });
+    });
+    return {tasks,arrivalIso};
+  }
+
+  function commanderTaskCard(task,index,timezone) {
+    const target=(currentOperation?.targets||[]).find(item=>String(item.id)===String(task.target_id));
+    if(!target)return '';
+    const cardTask={...task,participant_id:null,target:{...target},wave_type:target.is_true===false?'fake':'real'};
+    return participantTaskCard(cardTask,index,timezone)
+      .replace('data-participant-plan-task=','data-commander-plan-task=')
+      .replace('data-send-task=','data-send-commander-task=');
   }
 
   function updateParticipantTribeFields(select) {
