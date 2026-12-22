@@ -6,7 +6,7 @@ Product boundary: standalone application and PWP-only data model. The production
 
 ## 1. Product purpose
 
-Personal War Planner is a standalone tool for coordinating Travian operations between an Owner, a Planner, and invited Participants. Owner controls Planner workspaces; each Planner manages its own operation; all active Participants in one operation receive the same shared target list and Planner announcements, while each Participant sees only their own generated source-village schedules.
+Personal War Planner is a standalone tool for coordinating Travian operations between an Owner, a Planner, and invited Participants. Owner controls Planner workspaces; each Planner manages its own operations; all active Participants in one operation receive the same shared target list and Planner announcements, while each Participant sees only their own generated source-village schedules.
 
 ## 2. Roles and access model
 
@@ -25,20 +25,22 @@ There is no Commander role and no regular account registration for Planner or Pa
 
 ### Planner
 1. Open the private Planner URL.
-2. Create an operation with its name, world speed, server time zone (default UTC), and optional shared target arrival time. Server label is not required; map size is an internal setting and is not displayed in the standard setup form.
+2. Create an operation using only **Operation Name** and **World Speed**. Server time zone is set internally to UTC; map size is an internal setting (current default: 401×401). No server label, map-size, timezone, or arrival-time fields appear in the creation form.
 3. Add each Travian target once, either by pasting the full village information page, entering the target manually, or selecting a Planner-scoped Saved Target.
-4. Set each target's attack type in the shared target list: REAL WAVE or FAKE ATTACK. This setting applies to every Participant.
-5. Invite Participants and send each Participant their own private URL.
-6. Collect Participant village, tribe, Arena, artifact-boots, and troop data.
-7. Generate each Participant's schedule automatically across all shared targets and all eligible reported source villages. Review the derived send/arrival times, then publish or update the personal plans.
-8. Publish, edit, pin, and delete operation-wide announcements. Announcements are read-only for Participants.
-9. Delete an individual target when needed; the target's generated schedule rows are removed with it. Revoke one Participant without affecting anyone else.
+4. Manual target entry asks only for **Village Name**, **X Coordinate**, and **Y Coordinate**. Player, alliance, tribe, and population metadata are optional imported fields and are not required for manual entry.
+5. Set each target's attack type in the shared target list: REAL WAVE or FAKE ATTACK. This setting applies to every Participant. Switching the type updates the target row and local preview without reloading the entire operation page.
+6. Invite Participants and send each Participant their own private URL.
+7. Collect Participant source-village coordinates, Tournament Square level, Hero Boots, tribe, and unit counts using an Alliance Operations-style form. Multiple source-village cards are supported. Troop types are selected by tribe, with Rams and Catapults entered separately.
+8. Set one shared target arrival time using the locale-independent English text format `YYYY-MM-DD HH:MM`, interpreted in the operation's internal UTC time zone.
+9. Generate each Participant's schedule automatically across all shared targets and all eligible reported source villages. Review derived send/arrival times, then publish or update personal plans.
+10. Publish, edit, pin, and delete operation-wide announcements. Announcements are read-only for Participants.
+11. Delete an individual target when needed; its generated schedule rows are removed with it. Revoke one Participant without affecting anyone else.
 
 ### Participant
 1. Open their private URL without a regular account login.
-2. Submit or update their player/village and army/GetterTools data.
+2. Submit or update one or more source-village reports using visual fields: coordinates, Tournament Square level, Hero Boots, tribe, tribe-specific attack troops, Rams, and Catapults. No JSON editing is required.
 3. Read the Planner's operation-wide announcements.
-4. View only their own generated schedule cards, including attack type, target and source coordinates, slowest unit, travel duration, server-time send/arrival, live send countdown, and a link to the Travian send form.
+4. View only their own generated schedule cards, including attack type, target/source coordinates, slowest unit, travel duration, server-time send/arrival, live send countdown, and a link to the Travian send form.
 5. No task-comment or per-wave reply workflow is required.
 
 ## 4. Shared targets and multilingual import
@@ -59,9 +61,11 @@ There is no Commander role and no regular account registration for Planner or Pa
 - Do not replace Travian map wraparound geometry with ordinary Euclidean distance.
 - World speed, source/target coordinates, tribe and troop speeds, Arena level, artifact boots, and server time zone are calculation inputs.
 - The normal setup UI hides map-size selection; map size remains an internal operation setting. The current hidden default is 401×401.
+- Participant report data is normalized to the same logical fields used by Alliance Operations: per-village coordinates, tribe, Arena level, Hero Boots, tribe-specific attack troop counts, Rams, and Catapults.
 - GetterTools army data and TS information are manually entered/refreshed; V1.1 does not claim a live GetterTools integration.
-- Participant plans use a consistent server-time arrival target. Display send/arrival in the operation's configured time zone and update the send countdown every second.
-- The Travian send action opens the normal attack send form with the target coordinates; the final in-game Rally Point remains authoritative.
+- Participant plans use a consistent shared arrival target. Display send/arrival in the operation's configured time zone and update the send countdown every second.
+- Date/time inputs use text fields with fixed English formatting rather than browser-native locale-sensitive date controls.
+- The Travian send action opens the normal attack send form with target coordinates; the final in-game Rally Point remains authoritative.
 
 ## 6. Operation announcements
 
@@ -72,7 +76,7 @@ There is no Commander role and no regular account registration for Planner or Pa
 
 ## 7. Language and interface
 
-- All application UI, buttons, field labels, help copy, status text, error messages, empty states, and confirmation prompts are English.
+- All application UI, buttons, field labels, help copy, status text, error messages, empty states, confirmation prompts, and date/time formatting are English.
 - User-entered names and imported Travian values remain in their original language.
 - The paste parser remains multilingual; local-language source labels are accepted as input but never displayed as translated interface labels.
 
@@ -94,12 +98,12 @@ Dedicated `pwp` schema:
 - `planners`
 - `operations`
 - `saved_targets`
-- `operation_targets` (including the shared REAL / FAKE target setting and imported alliance/tribe metadata)
+- `operation_targets` (including shared REAL / FAKE setting and imported alliance/tribe metadata)
 - `operation_participants`
 - `tasks` (generated Participant × source-village × shared-target schedule rows)
 - `announcements`
 
-The versioned SQL migrations define the authoritative column set, RPC signatures, grants, and relationships. All child rows retain verifiable Planner or Operation scope.
+Participant source-village data is stored in the existing JSON profile/army payloads with normalized `villages[]` arrays; no direct browser table access is introduced. The versioned SQL migrations define the authoritative column set, RPC signatures, grants, and relationships. All child rows retain verifiable Planner or Operation scope.
 
 ## 10. Acceptance tests
 
@@ -110,14 +114,15 @@ The versioned SQL migrations define the authoritative column set, RPC signatures
 5. Revoking one Participant does not affect other Participants; revoking a Planner invalidates every URL below it.
 6. Saved Targets are Planner-scoped and retain imported alliance/tribe metadata.
 7. Full Travian page import supports multiple languages and Arabic/RTL/Unicode digits, and selects only the primary viewed village.
-8. Manual target entry, paste import, and Saved Targets produce the same normalized target shape.
-9. REAL / FAKE is stored on the shared target and is consistent for every Participant.
+8. Manual target entry accepts only village name and coordinates; paste import extracts optional metadata.
+9. REAL / FAKE is stored on the shared target and is consistent for every Participant; changing a target type does not reload the whole Planner page.
 10. Plan generation covers every eligible active Participant source village against every shared target; movement uses wraparound map geometry and unit/world/boots/Arena settings.
-11. Participant cards display attack type, source/target, slowest unit, travel duration, send/arrival server time, live countdown, and the Travian send-form action.
-12. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only.
-13. Republishing assignments preserves task IDs and Participant task report data where applicable; task comments are no longer part of the V1.1 Participant workflow.
-14. All PWP UI is English on Owner, Planner, Participant, and invalid-link pages.
-15. Production Toolkit V661 and existing Alliance Operations regression tests remain unchanged and green.
+11. Participant source-village forms support multiple source villages, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
+12. Participant cards display attack type, source/target, slowest unit, travel duration, send/arrival server time, live countdown, and the Travian send-form action.
+13. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only.
+14. All PWP UI and date/time input formats are English on Owner, Planner, Participant, and invalid-link pages.
+15. Republishing assignments preserves task IDs and unchanged task data; per-task comments are not part of the V1.1 Participant workflow.
+16. Production Toolkit V661 and existing Alliance Operations regression tests remain unchanged and green.
 
 ## 11. Explicit non-goals for V1.1
 
