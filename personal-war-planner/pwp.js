@@ -487,7 +487,7 @@
         '<form id="createOperationForm" class="stack">'+
           '<div class="grid">'+
             '<div class="field"><label>Operation Name</label><input name="operation_name" maxlength="100" required placeholder="e.g. Northern Border Operation"></div>'+
-            '<div class="field"><label>World Speed</label><input name="world_speed" type="number" min="0.1" max="100" step="0.1" value="3" required></div>'+
+            '<div class="field"><label>World Speed</label><input name="world_speed" type="number" min="0.1" max="100" step="0.1" value="2" required></div>'+
           '</div>'+
           '<div class="form-actions"><button type="submit">Create Operation</button></div>'+
         '</form>'+
@@ -1405,7 +1405,7 @@
           p_token:currentPlannerToken,
           p_operation_name:String(fd.get('operation_name')||'').trim(),
           p_server_label:'',
-          p_world_speed:number(fd.get('world_speed'),1),
+          p_world_speed:number(fd.get('world_speed'),2),
           p_map_size:401,
           p_server_timezone:'UTC',
           p_target_arrival_at:null
