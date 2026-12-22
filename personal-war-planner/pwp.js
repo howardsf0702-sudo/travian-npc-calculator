@@ -151,7 +151,7 @@
         </form>
       </section>
       <section class="panel">
-        <div class="panel-head"><div><h2>Planner Workspaces</h2><p class="panel-sub">Revoking a Planner URL immediately blocks access without affecting other Planners.</p></div><button class="secondary" data-action="owner-refresh">更新</button></div>
+        <div class="panel-head"><div><h2>Planner Workspaces</h2><p class="panel-sub">Revoking a Planner URL immediately blocks access without affecting other Planners.</p></div><button class="secondary" data-action="owner-refresh">Refresh</button></div>
         <div class="stack">
           ${planners.length ? planners.map(plannerCard).join('') : '<div class="empty">No Planner workspaces have been created yet.</div>'}
         </div>
@@ -603,7 +603,7 @@
         return c&&c.x===coord.x&&c.y===coord.y;
       })||armyRows[index]||{};
       const troopSource=armyRow.troops||armyRow.units||armyRow.army||(
-        profileRows.length===0&&armyRows.length===0?army.troops||army.units||army.attackTroops||army:{});
+        armyRows.length===0&&(profileRows.length===0||profileRows.length===1)?army.troops||army.units||army.attackTroops||army:{});
       const troops={};
       Object.keys(knownUnits).forEach(key=>{
         const count=Number(troopSource?.[key]??0);
@@ -699,6 +699,8 @@
     if (!generated.length) throw new Error('No schedules could be generated. Ask participants to submit valid source village coordinates and troop counts first.');
     return {tasks:generated,warnings:warnings,arrivalIso:arrivalIso};
   }
+
+  window.PWPParser = Object.freeze({parseVillageTargets, normalizeDigits, coordinateFrom, normalizeTribe});
 
   app.addEventListener('submit', async event => {
     event.preventDefault();
