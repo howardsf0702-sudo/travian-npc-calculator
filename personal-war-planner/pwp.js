@@ -36,11 +36,11 @@
   const pad2 = value => String(value).padStart(2,'0');
   function readArrivalDateTime(form) {
     if (!form) return '';
-    const date = form.elements.arrival_date?.value || '';
+    const date = form.querySelector('[name="arrival_date"]')?.value || '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
-    const hour = pad2(number(form.elements.arrival_hour?.value,0));
-    const minute = pad2(number(form.elements.arrival_minute?.value,0));
-    const second = pad2(number(form.elements.arrival_second?.value,0));
+    const hour = pad2(number(form.querySelector('[name="arrival_hour"]')?.value,0));
+    const minute = pad2(number(form.querySelector('[name="arrival_minute"]')?.value,0));
+    const second = pad2(number(form.querySelector('[name="arrival_second"]')?.value,0));
     return date+'T'+hour+':'+minute+':'+second;
   }
   function timeSelectOptions(max, selected) {
@@ -331,7 +331,7 @@
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Shared Arrival Time</h2><p class="panel-sub">One server-time arrival target is used for every participant and every shared target.</p></div><span class="pill">'+esc(op.server_timezone||'UTC')+'</span></div>'+
-        '<form id="planArrivalForm" class="arrival-picker-form">'+
+        '<div id="planArrivalForm" class="arrival-picker-form">'+
           '<div class="arrival-date-time-controls">'+
             '<div class="field arrival-date-field"><label>Arrival Date</label><input name="arrival_date" type="date" value="'+esc(arrivalParts.date)+'" required></div>'+
             '<div class="arrival-time-selectors">'+
@@ -341,9 +341,8 @@
             '</div>'+
           '</div>'+
           '<div id="arrivalSelectionPreview" class="arrival-selection-preview" aria-live="polite"></div>'+
-          '<div class="arrival-picker-actions"><button type="submit">Save Arrival Time</button></div>'+
           '<small class="item-meta">Choose the exact arrival date and time, including seconds. All schedules use '+esc(op.server_timezone||'UTC')+'.</small>'+
-        '</form>'+
+        '</div>'+
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Personal Plan Publishing</h2><p class="panel-sub">Calculate every eligible source village against every shared target and publish each participant’s personal plan in one step.</p></div><span class="pill">'+tasks.length+' PUBLISHED ASSIGNMENTS</span></div>'+
@@ -467,7 +466,7 @@
       '</section>'+
       '<section class="panel participant-plan-panel">'+
         '<div class="panel-head"><div><h2>My Personal Operation Plan</h2><p class="panel-sub">Only assignments created for this private participant link are visible here.</p></div><span class="pill">'+tasks.length+' ASSIGNMENTS</span></div>'+
-        '<div id="participantPlanList" class="ops-plan-list">'+(tasks.length?tasks.map((task,index)=>participantTaskCard(task,index,operation.server_timezone||'UTC')).join(''):'<div class="empty">Your Planner has not published your personal plan yet. Refresh this page after the plan is published.</div>')+'</div>'+
+        '<div id="participantPlanList">'+(tasks.length?'<div class="ops-plan-list">'+tasks.map((task,index)=>participantTaskCard(task,index,operation.server_timezone||'UTC')).join('')+'</div>':'<div class="empty">Your Planner has not published your personal plan yet. Refresh this page after the plan is published.</div>')+'</div>'+
       '</section>');
     if (tasks.length) {
       countdownInterval=setInterval(updateParticipantCountdowns,1000);
@@ -983,16 +982,7 @@
         });
         await loadParticipant();
         showStatus('Your player and army data has been saved.','good');
-      } else if (form.id==='planArrivalForm') {
-        const timezone=currentOperation.operation.server_timezone||'UTC';
-        const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(readArrivalDateTime(form),timezone);
-        if (!arrivalIso) throw new Error('Enter a valid target arrival time in '+timezone+'.');
-        await rpc('pwp_planner_set_operation_arrival',{
-          p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target_arrival_at:arrivalIso
-        });
-        currentOperation.operation.target_arrival_at=arrivalIso;
-        showStatus('Shared target arrival time saved.','good');
-      } else if (form.id==='announcementForm') {
+      } else if (form.id==='announcementForm') {      } else if (form.id==='announcementForm') {
         const announcementId=String(fd.get('announcement_id')||'').trim()||null;
         await rpc('pwp_planner_upsert_announcement',{
           p_token:currentPlannerToken,
