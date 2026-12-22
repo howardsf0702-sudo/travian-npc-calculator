@@ -245,6 +245,7 @@
   function renderOperation() {
     const op = currentOperation.operation;
     const targets = currentOperation.targets || [];
+    const savedTargets = currentOperation.saved_targets || [];
     const participants = currentOperation.participants || [];
     const tasks = currentOperation.tasks || [];
     shell('PLANNER · OPERATION', op.operation_name, `${op.server_label || 'Server not set'} · x${op.world_speed} · Map ${op.map_size} · ${op.server_timezone}. 這個頁面只會載入目前 Planner 的資料。`, `
@@ -267,6 +268,15 @@
           <div class="field"><label>人口</label><input name="population" type="number" min="0" placeholder="Optional"></div>
           <div class="form-actions"><button type="submit">加入作戰目標</button><button class="secondary" type="button" data-action="save-target">加入並存入 Saved Targets</button></div>
         </form>
+        <hr>
+        <div class="grid">
+          <div class="field"><label>從 Saved Targets 加入既有目標</label>
+            <select id="savedTargetSelect">
+              ${savedTargets.map(t=>`<option value="${esc(t.id)}">${esc(t.label)} (${t.x}|${t.y})</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>&nbsp;</label><button class="secondary" type="button" data-action="add-saved-target" ${savedTargets.length ? '' : 'disabled'}>加入選取目標</button></div>
+        </div>
         <hr>
         <div class="field"><label>貼上 Travian village information</label><textarea id="targetPaste" placeholder="貼上 Travian 玩家／村莊資訊全文，包含座標，例如 (12|34)…"></textarea></div>
         <div class="form-actions"><button class="secondary" data-action="parse-target-paste">解析貼上內容</button></div>
@@ -296,6 +306,8 @@
             <div class="field"><label>出兵村 Y</label><input name="source_y" type="number" min="-400" max="400"></div>
             <div class="field"><label>競技場等級</label><input name="arena_level" type="number" min="0" max="20" value="0"></div>
             <div class="field"><label>神器靴</label><select name="artifact_boots"><option value="none">無</option><option value="large">大型 ×1.5</option><option value="small_unique">小型／唯一 ×2</option><option value="unspecified">未指定</option></select></div>
+            <div class="field"><label>預定發兵時間（伺服器時間）</label><input name="dispatch_at" type="datetime-local"></div>
+            <div class="field"><label>預定抵達時間（伺服器時間）</label><input name="arrival_at" type="datetime-local"></div>
             <div class="field"><label>兵力 JSON</label><textarea name="troop_snapshot" rows="2">{}</textarea></div>
             <div class="field"><label>計畫備註 JSON</label><textarea name="plan_payload" rows="2">{}</textarea></div>
           </div>
@@ -478,6 +490,8 @@
           arena_level:number(fd.get('arena_level'),0),
           artifact_boots:String(fd.get('artifact_boots')||'none'),
           troop_snapshot:snapshot,
+          dispatch_at:fd.get('dispatch_at') ? new Date(String(fd.get('dispatch_at'))).toISOString() : null,
+          arrival_at:fd.get('arrival_at') ? new Date(String(fd.get('arrival_at'))).toISOString() : null,
           plan_payload:plan
         });
         renderOperation();
@@ -557,6 +571,27 @@
         await openOperation(currentOperationId);
         showStatus('已解析並加入 ' + parsed.length + ' 個目標。請核對名稱與座標。','good');
       }
+      if (action === 'add-saved-target') {
+        const id = $('#savedTargetSelect')?.value;
+        const saved = (currentOperation.saved_targets || []).find(item=>item.id===id);
+        if (!saved) throw new Error('請先選擇已儲存的目標。');
+        await rpc('pwp_planner_add_operation_target',{
+          p_token:currentPlannerToken,
+          p_operation_id:currentOperationId,
+          p_target:{
+            saved_target_id:saved.id,
+            label:saved.label,
+            player_name:saved.player_name,
+            village_name:saved.village_name,
+            x:saved.x,
+            y:saved.y,
+            population:saved.population,
+            source_type:'saved_target'
+          }
+        });
+        await openOperation(currentOperationId);
+        showStatus('已從 Saved Targets 複用目標。','good');
+      }
       if (action === 'save-target') {
         const form = $('#addTargetForm');
         if (!form.reportValidity()) return;
@@ -564,7 +599,8 @@
         const target = Object.fromEntries(fd.entries());
         target.x = number(target.x); target.y = number(target.y);
         target.population = target.population === '' ? null : number(target.population);
-        await rpc('pwp_planner_create_saved_target',{p_token:currentPlannerToken,p_target:target});
+        const saved = await rpc('pwp_planner_create_saved_target',{p_token:currentPlannerToken,p_target:target});
+        target.saved_target_id = saved.id;
         target.source_type='saved_target';
         await rpc('pwp_planner_add_operation_target',{
           p_token:currentPlannerToken,p_operation_id:currentOperationId,p_target:target
