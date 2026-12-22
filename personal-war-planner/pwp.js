@@ -279,7 +279,7 @@
         '<div class="panel-head"><div><h2>Shared Target List</h2><p class="panel-sub">Add each target once. Set REAL or FAKE directly in this list; the selection applies to every participant.</p></div></div>'+
         '<form id="addTargetForm" class="grid manual-target-form">'+
           '<div class="field"><label>Village Name</label><input name="village_name" maxlength="120" placeholder="Village name" required></div>'+
-          '<div class="field"><label>Travian Coordinates (x|y)</label><input name="coordinates" dir="ltr" inputmode="text" placeholder="(-35|-4)"><small>Paste coordinates in the same format shown in Travian.</small></div>'+
+          '<div class="field"><label>Travian Coordinates (x|y or x/y)</label><input name="coordinates" dir="ltr" inputmode="text" placeholder="53/5 or 53|5"><small>Paste coordinates using either separator.</small></div>'+
           '<div class="grid coordinate-fields"><div class="field"><label>X Coordinate</label><input name="x" type="number" min="-400" max="400"></div><div class="field"><label>Y Coordinate</label><input name="y" type="number" min="-400" max="400"></div></div>'+
           '<div class="form-actions"><button type="submit">Add Shared Target</button><button class="secondary" type="button" data-action="save-target">Add and Save Target</button></div>'+
         '</form>'+
@@ -397,7 +397,7 @@
       '<section class="panel participant-report-panel">'+
         '<div class="panel-head"><div><h2>My Player and Army Data</h2><p class="panel-sub">Enter the source village coordinates, Tournament Square level, Hero Boots, tribe, and troop counts used to calculate your personal plan.</p></div></div>'+
         '<div class="source-coordinate-import">'+
-          '<div class="field"><label for="sourceVillageCoordinatePaste">Paste Source Village Coordinates</label><textarea id="sourceVillageCoordinatePaste" rows="3" dir="auto" placeholder="SFS (-35|-4)&#10;Border Village (12|20)"></textarea><small>Paste one or more Travian village lines. Every unique x|y coordinate will be added as a source village; existing entries are kept.</small></div>'+
+          '<div class="field"><label for="sourceVillageCoordinatePaste">Paste Source Village Coordinates</label><textarea id="sourceVillageCoordinatePaste" rows="3" dir="auto" placeholder="SFS (-35|-4)&#10;Border Village 12/20"></textarea><small>Paste one or more Travian village lines. Both x|y and x/y formats are accepted; existing entries are kept.</small></div>'+
           '<div class="form-actions"><button type="button" class="secondary" data-action="parse-source-coordinates">Read Coordinates</button></div>'+
         '</div>'+
         '<form id="participantReportForm" class="stack">'+
@@ -458,7 +458,7 @@
       (index>0?'<button class="danger secondary" type="button" data-remove-source-village>Remove</button>':'')+
       '</div>'+
       '<div class="grid participant-source-fields">'+
-        '<div class="field"><label>Attack Village Coordinates (x|y)</label><input data-report-coord value="'+esc(coord)+'" placeholder="-20|35" required></div>'+
+        '<div class="field"><label>Attack Village Coordinates</label><input data-report-coord value="'+esc(coord)+'" placeholder="-20|35 or -20/35" required></div>'+
         '<div class="field"><label>Tournament Square Level</label><input data-report-arena type="number" min="0" max="20" step="1" inputmode="numeric" value="'+esc(arena)+'"></div>'+
         '<div class="field"><label>Hero Boots</label><select data-report-boots>'+
           '<option value="none" '+(boots==='none'?'selected':'')+'>No Boots</option>'+
@@ -709,7 +709,7 @@
         if (!match) continue;
         const inline=String(match[1]||'').replace(/^[\s:：|\-–]+/,'').trim();
         if (inline) return inline.replace(/[\u200B-\u200F\u202A-\u202E]/g,'').trim();
-        if (lines[i+1]&&!/^-?\d{1,4}\s*[|｜]\s*-?\d{1,4}$/.test(lines[i+1])) return lines[i+1].trim();
+        if (lines[i+1]&&!/^-?\d{1,4}\s*[|｜/／]\s*-?\d{1,4}$/.test(lines[i+1])) return lines[i+1].trim();
       }
       return '';
     }
