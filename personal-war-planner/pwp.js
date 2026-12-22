@@ -12,7 +12,6 @@
   let currentPlanner = null;
   let currentOperationId = '';
   let currentOperation = null;
-  let selectedCommanderTargetIds = null;
   let isPublishingPlans = false;
   let participantToken = '';
   let currentParticipantReport = null;
@@ -269,7 +268,6 @@
   async function openOperation(id) {
     loading('Loading operation data…');
     try {
-      selectedCommanderTargetIds=null;
       currentOperationId = id;
       currentOperation = await rpc('pwp_planner_get_operation', { p_token: currentPlannerToken, p_operation_id: id });
       renderOperation();
@@ -288,9 +286,6 @@
     const tasks = currentOperation.tasks || [];
     const commanderPlan=commanderPlanFromOperation();
     const validTargetIds=new Set(targets.map(target=>String(target.id)));
-    const savedSelection=Array.isArray(commanderPlan.selected_target_ids)?commanderPlan.selected_target_ids.map(String):[];
-    if(!(selectedCommanderTargetIds instanceof Set))selectedCommanderTargetIds=new Set(savedSelection.filter(id=>validTargetIds.has(id)));
-    else selectedCommanderTargetIds=new Set([...selectedCommanderTargetIds].filter(id=>validTargetIds.has(id)));
     const commanderSources=Array.isArray(commanderPlan.sources)?commanderPlan.sources:[];
     const commanderTasks=(Array.isArray(commanderPlan.tasks)?commanderPlan.tasks:[]).filter(task=>validTargetIds.has(String(task.target_id)));
     const commanderTaskHtml=commanderTasks.map((task,index)=>commanderTaskCard(task,index,op.server_timezone||'UTC')).join('');
@@ -298,9 +293,7 @@
     const defaultArrival=window.PWPMovement?.isoToServerDateTime(op.target_arrival_at,op.server_timezone||'UTC')||'';
     const arrivalParts=arrivalDateTimeParts(defaultArrival);
     const targetRows=targets.length?targets.map(t=>{
-      const selected=selectedCommanderTargetIds.has(String(t.id));
       return '<tr>'+
-        '<td><input type="checkbox" class="commander-target-checkbox" data-commander-target-select="'+esc(t.id)+'" aria-label="Select '+esc(t.label||t.village_name||'target')+' for Commander plan" '+(selected?'checked':'')+'></td>'+
         '<td><b>'+esc(t.label||t.village_name||'Target')+'</b><small>'+esc(t.player_name||'')+'</small></td>'+
         '<td class="mono">('+t.x+'|'+t.y+')</td>'+
         '<td>'+esc(t.player_name||'—')+(t.alliance_name?'<small>Alliance: '+esc(t.alliance_name)+'</small>':'')+'</td>'+
@@ -309,7 +302,7 @@
         '<td><button type="button" class="ops-plan-type-badge target-type-button '+(t.is_true===false?'is-fake':'is-real')+'" data-target-type="'+esc(t.id)+'" data-is-true="'+(t.is_true===false?'false':'true')+'" aria-pressed="'+(t.is_true===false?'false':'true')+'" title="Click to switch REAL WAVE / FAKE ATTACK"><b>'+(t.is_true===false?'⚠ FAKE ATTACK':'⚔ REAL WAVE')+'</b></button></td>'+
         '<td class="target-actions-cell"><button type="button" class="danger" data-delete-target="'+esc(t.id)+'">Delete</button></td>'+
       '</tr>';
-    }).join(''):'<tr><td colspan="8">No targets added yet.</td></tr>';
+    }).join(''):'<tr><td colspan="7">No targets added yet.</td></tr>';
     shell('PLANNER · OPERATION', op.operation_name, 'Shared target list · x'+op.world_speed+' · '+(op.server_timezone||'UTC')+'. Every active participant receives the same targets and attack types.', 
       '<div class="form-actions"><button class="secondary" data-action="planner-dashboard">← Back to Operations</button></div>'+
       '<section class="stats">'+
@@ -338,8 +331,8 @@
       '</section>'+
       '<section class="panel">'+
         '<div class="panel-head"><div><h2>Target List</h2><p class="panel-sub">Use the attack-type control to switch each shared target between REAL and FAKE. Deleting a target also removes its generated assignment rows.</p></div><span class="pill">'+targets.length+' TARGETS</span></div>'+
-        '<div class="table-wrap"><table><thead><tr><th>Select</th><th>Target</th><th>Coordinates</th><th>Player / Alliance</th><th>Tribe</th><th>Population</th><th>Attack Type</th><th>Action</th></tr></thead><tbody>'+targetRows+'</tbody></table></div>'+
-        '<small class="item-meta" id="commanderSelectedTargetCount">'+selectedCommanderTargetIds.size+' targets selected for your personal plan.</small>'+
+        '<div class="table-wrap"><table><thead><tr><th>Target</th><th>Coordinates</th><th>Player / Alliance</th><th>Tribe</th><th>Population</th><th>Attack Type</th><th>Action</th></tr></thead><tbody>'+targetRows+'</tbody></table></div>'+
+        '<small class="item-meta">Every target in this list is automatically included in your Commander personal plan when you confirm.</small>'+
       '</section>'+
       '<section class="panel commander-source-panel">'+
         '<div class="panel-head"><div><h2>Commander Source Villages</h2><p class="panel-sub">Enter your own village coordinates, Tournament Square level, Hero Boots, tribe, troops and siege engines. This data is private to your Planner workspace and is never sent to participants.</p></div></div>'+
@@ -369,7 +362,7 @@
       '</section>'+
       '<section class="panel commander-personal-plan-panel">'+
         '<div class="panel-head"><div><h2>My Personal Operation Plan</h2><p class="panel-sub">Confirm the selected targets to calculate your own departure times. These assignments remain private to the Planner and are not published to participants.</p></div><span class="pill">'+commanderTasks.length+' ASSIGNMENTS</span></div>'+
-        '<div class="form-actions"><button type="button" data-action="confirm-commander-targets" '+(!targets.length?'disabled':'')+'>CONFIRM SELECTED TARGETS &amp; BUILD MY PLAN</button></div>'+
+        '<div class="form-actions"><button type="button" data-action="confirm-commander-targets" '+(!targets.length?'disabled':'')+'>CONFIRM TARGET LIST &amp; BUILD MY PLAN</button></div>'+
         '<div id="commanderPlanTaskList">'+(commanderTaskHtml?'<div class="ops-plan-list">'+commanderTaskHtml+'</div>':'<div class="empty">Select targets above, enter your source-village army data, and confirm to build your private task cards.</div>')+'</div>'+
       '</section>'+
       '<section class="panel">'+
@@ -1283,19 +1276,6 @@
       return;
     }
 
-    const commanderTargetSelect=event.target.closest('[data-commander-target-select]');
-    if(commanderTargetSelect){
-      if(!(selectedCommanderTargetIds instanceof Set))selectedCommanderTargetIds=new Set();
-      const id=String(commanderTargetSelect.getAttribute('data-commander-target-select'));
-      if(commanderTargetSelect.checked)selectedCommanderTargetIds.add(id);
-      else selectedCommanderTargetIds.delete(id);
-      const count=$('#commanderSelectedTargetCount');
-      if(count)count.textContent=selectedCommanderTargetIds.size+' targets selected for your personal plan.';
-      const buildButton=$('[data-action="confirm-commander-targets"]');
-      if(buildButton)buildButton.disabled=(currentOperation?.targets||[]).length===0;
-      return;
-    }
-
     const targetType=event.target.closest('[data-target-type]');
     if (targetType) {
       const id=targetType.getAttribute('data-target-type');
@@ -1406,9 +1386,9 @@
       }
 
       if (action==='confirm-commander-targets') {
-        const selectedIds=[...(selectedCommanderTargetIds instanceof Set?selectedCommanderTargetIds:new Set())];
-        if(!selectedIds.length)throw new Error('Select at least one target in the Target List.');
-        const selectedTargets=(currentOperation.targets||[]).filter(target=>selectedIds.includes(String(target.id)));
+        const selectedTargets=[...(currentOperation.targets||[])];
+        const selectedIds=selectedTargets.map(target=>String(target.id));
+        if(!selectedIds.length)throw new Error('Add at least one target to the Target List before building your personal plan.');
         const sources=readParticipantReport('#commanderSourceVillages');
         const generated=buildCommanderTasks(selectedTargets,sources);
         const commanderPlan={
@@ -1422,7 +1402,6 @@
           p_target_arrival_at:generated.arrivalIso,
           p_commander_plan:commanderPlan
         });
-        selectedCommanderTargetIds=new Set(selectedIds);
         await openOperation(currentOperationId);
         showStatus('Your private plan is ready: '+(result?.assignment_count??generated.tasks.length)+' Commander assignments across '+selectedTargets.length+' selected targets. Nothing was published to participants.','good');
       }
