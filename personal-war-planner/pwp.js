@@ -644,7 +644,7 @@
       '<div class="ops-plan-target-block"><small>TARGET VILLAGE</small><strong>'+esc(targetName)+'</strong><b class="ops-plan-target-coordinate">'+esc(targetCoord||'—')+'</b></div>'+
       '<div class="ops-plan-route-block">'+
         '<div class="ops-plan-source-block"><small>SOURCE VILLAGE</small><b>'+esc(sourceCoord)+'</b></div>'+
-        '<div class="ops-plan-unit-block"><small class="ops-plan-unit-label">'+esc(slowestTimeLabel)+'</small><b>'+esc(plan.travelLabel||'—')+'</b></div>'+
+        '<div class="ops-plan-unit-block"><small class="ops-plan-unit-label">'+esc(slowestTimeLabel)+'</small><b class="ops-plan-unit-time">'+esc(plan.travelLabel||'—')+'</b></div>'+
       '</div>'+
       '<div class="ops-plan-times">'+
         '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
