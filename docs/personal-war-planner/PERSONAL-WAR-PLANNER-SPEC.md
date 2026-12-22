@@ -32,10 +32,11 @@ There is no separate Commander role or regular account registration for Planner 
 6. Optionally select one or more targets in the Target List for the Planner’s own personal plan. Target List rows do not contain a direct send button; the Planner confirms selected targets in the Commander plan section.
 7. Invite Participants and send each Participant their own private URL.
 8. Collect Participant source-village coordinates, Tournament Square level, Hero Boots, tribe, and unit counts using an Alliance Operations-style form. Multiple source-village cards are supported. Troop types are selected by tribe, with Rams and Catapults entered separately.
-9. Set one shared target arrival time with a calendar date picker and selectable hour, minute, and second fields (24-hour clock), interpreted in the operation's internal UTC time zone. The selected time is previewed immediately; it is saved together with the plans when the Planner publishes.
-10. Press **Calculate & Publish Plans for All Participants** once. The system calculates each active Participant's schedule across all shared targets and eligible reported source villages, saves the shared arrival time, and publishes the resulting personal plans directly. There is no intermediate generated-plan preview or separate publish step.
-11. Publish, edit, pin, and delete operation-wide announcements. Announcements are read-only for Participants.
-12. Delete an individual target when needed; its generated schedule rows are removed with it. Revoke one Participant without affecting anyone else.
+9. Set one shared target arrival time with a calendar date picker and selectable hour, minute, and second fields (24-hour clock), interpreted in the operation's internal UTC time zone. The selected time is previewed immediately.
+10. Enter the Planner's own source-village and troop data in **Commander Source Villages**, select one or more shared targets, then press **CONFIRM SELECTED TARGETS & BUILD MY PLAN**. This creates private Commander task cards using the same exact arrival timestamp.
+11. Press **Calculate & Publish Plans for All Participants** once. The system calculates each active Participant's schedule across all shared targets and eligible reported source villages, saves the shared arrival time, and publishes the resulting personal plans directly. There is no intermediate generated-plan preview or separate publish step.
+12. Publish, edit, pin, and delete operation-wide announcements. Announcements are read-only for Participants.
+13. Delete an individual target when needed; its generated schedule rows are removed with it. Revoke one Participant without affecting anyone else.
 
 ### Participant
 1. Open their private URL without a regular account login.
@@ -131,16 +132,16 @@ Participant source-village data is stored in the existing JSON profile/army payl
 9. REAL / FAKE is stored on the shared target and is consistent for every Participant; the Planner Target List uses the same badge design as Participant task cards, changes without reloading the whole Planner page, and offers selection checkboxes without direct send buttons.
 10. Participant plan generation covers every eligible active Participant source village against every shared target; movement uses wraparound map geometry and unit/world/boots/Arena settings.
 11. The Planner can enter private Commander source villages, select shared targets, and confirm a private personal plan. Commander task cards use the Alliance Operations layout and the same movement calculator. Commander assignments are stored separately from Participant tasks and are not exposed by Participant RPCs.
-11. Participant source-village forms support multiple manually added source villages, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
-12. The first participant report submission locks all report fields. Later changes require an explicit request and Planner approval. Approval is consumed by exactly one successful resubmission, after which the report locks again.
-13. Participant task cards reuse the Alliance Operations participant layout and responsive grid, including REAL WAVE / FAKE ATTACK emphasis, target-coordinate badge, source village, slowest-unit time, send/arrival timestamps, live countdown, and matching dispatch button.
-14. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only. The permanent Gentle Reminder always appears before database-backed announcements and cannot be removed through Planner controls.
-15. Planner participant reports are shown as readable village cards (coordinates, tribe, Tournament Square, boots, attack troops, Rams and Catapults); raw JSON and expandable JSON editors are not shown.
-16. All PWP UI and date/time input formats are English on Owner, Planner, Participant, and invalid-link pages.
-17. Republishing assignments preserves task IDs and unchanged task data; per-task comments are not part of the V1.1 Participant workflow.
-18. Planner calculates and publishes every eligible assignment from one action; no intermediate schedule preview is shown.
-19. The Participant task layout is visually aligned with the latest Alliance Operations compact task-card implementation on desktop and mobile.
-20. Production Toolkit V661 and existing Alliance Operations regression tests remain unchanged and green.
+12. Participant source-village forms support multiple manually added source villages, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
+13. The first participant report submission locks all report fields. Later changes require an explicit request and Planner approval. Approval is consumed by exactly one successful resubmission, after which the report locks again.
+14. Participant task cards reuse the Alliance Operations participant layout and responsive grid, including REAL WAVE / FAKE ATTACK emphasis, target-coordinate badge, source village, slowest-unit time, send/arrival timestamps, live countdown, and matching dispatch button.
+15. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only. The permanent Gentle Reminder always appears before database-backed announcements and cannot be removed through Planner controls.
+16. Planner participant reports are shown as readable village cards (coordinates, tribe, Tournament Square, boots, attack troops, Rams and Catapults); raw JSON and expandable JSON editors are not shown.
+17. All PWP UI and date/time input formats are English on Owner, Planner, Participant, and invalid-link pages.
+18. Republishing assignments preserves task IDs and unchanged task data; per-task comments are not part of the V1.1 Participant workflow.
+19. Planner calculates and publishes every eligible assignment from one action; no intermediate schedule preview is shown.
+20. The Participant task layout is visually aligned with the latest Alliance Operations compact task-card implementation on desktop and mobile.
+21. Production Toolkit V661 and existing Alliance Operations regression tests remain unchanged and green.
 
 ## 11. Explicit non-goals for V1.1
 
