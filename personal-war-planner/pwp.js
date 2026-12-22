@@ -560,7 +560,7 @@
       const tribe=normalizeTribe(row.tribe||matchingArmy.tribe||profile.tribe||army.tribe||'germanic');
       const normalizedCoord=coord?coord.x+'|'+coord.y:'';
       return {
-        name:String(row.name||row.village_name||row.label||'Source Village '+(index+1)),
+        name:String(row.name||row.village_name||row.label||profile.home_village||profile.village_name||'Source Village '+(index+1)),
         coord:normalizedCoord,x:coord?.x??null,y:coord?.y??null,tribe,
         arenaLevel:number(row.arenaLevel??row.arena_level??matchingArmy.arenaLevel??matchingArmy.arena_level,0),
         artifactBoots:row.artifactBoots||row.artifact_boots||matchingArmy.artifactBoots||matchingArmy.artifact_boots||'none',
