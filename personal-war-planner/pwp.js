@@ -357,144 +357,344 @@
   }
 
   async function loadParticipant() {
-    loading('正在驗證 Participant 私人網址…');
+    loading('Verifying your private participant link…');
     try {
       const data = await rpc('pwp_participant_get_tasks', { p_token: participantToken });
       renderParticipant(data);
     } catch (error) {
-      shell('PRIVATE PARTICIPANT','私人任務網址無法使用','此網址可能已撤銷或輸入錯誤。只有作戰 Planner 可以重新邀請。', `
-        <section class="panel"><div class="empty">${esc(error.message)}</div></section>`);
+      shell('PRIVATE PARTICIPANT','Private Link Unavailable','This link may have been revoked, entered incorrectly, or expired. Ask your Planner for a new invitation.',
+        '<section class="panel"><div class="empty">'+esc(error.message)+'</div></section>');
     }
   }
 
   function renderParticipant(data) {
-    const participant = data.participant;
-    const operation = data.operation;
+    const participant = data.participant || {};
+    const operation = data.operation || {};
     const tasks = data.tasks || [];
-    shell('PARTICIPANT PORTAL', participant.display_name, `${operation.operation_name} · ${operation.server_label || ''} · x${operation.world_speed} · ${operation.server_timezone}. 你只會看到指派給你的任務。`, `
-      <section class="stats">
-        <div class="stat-card"><span>我的任務</span><b>${tasks.length}</b></div>
-        <div class="stat-card"><span>作戰狀態</span><b style="font-size:16px">${esc(operation.status)}</b></div>
-        <div class="stat-card"><span>世界速度</span><b>x${esc(operation.world_speed)}</b></div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>我的玩家資料與兵力回報</h2><p class="panel-sub">GT 兵力及 TS 資訊由你手動更新；此版本不會自動登入 GetterTools。</p></div></div>
-        <form id="participantReportForm" class="stack">
-          <div class="grid">
-            <div class="field"><label>部族</label><select name="tribe"><option value="germanic">日耳曼</option><option value="gaul">高盧</option><option value="roman">羅馬</option></select></div>
-            <div class="field"><label>目前出兵村數量</label><input type="number" name="village_count" min="0" value="1"></div>
-          </div>
-          <div class="field"><label>玩家／出兵村資料 JSON</label><textarea name="profile_json" rows="3">${esc(JSON.stringify(participant.profile_payload || {},null,2))}</textarea></div>
-          <div class="field"><label>GT 兵力／TS 資料 JSON</label><textarea name="army_json" rows="4">${esc(JSON.stringify(participant.army_payload || {},null,2))}</textarea></div>
-          <div class="form-actions"><button type="submit">儲存我的回報</button></div>
-        </form>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><div><h2>我的作戰任務</h2><p class="panel-sub">以下只列出指派給此私人網址的任務。</p></div></div>
-        <div class="task-list">
-          ${tasks.length ? tasks.map(task=>participantTaskCard(task,operation.server_timezone)).join('') : '<div class="empty">目前尚未收到任務。Planner 發布任務後，重新整理此頁即可查看。</div>'}
-        </div>
-      </section>`);
+    const announcements = data.announcements || [];
+    if (countdownInterval) { clearInterval(countdownInterval); countdownInterval=null; }
+    shell('PARTICIPANT PORTAL', participant.display_name || 'Participant',
+      (operation.operation_name||'Operation')+' · x'+operation.world_speed+' · '+(operation.server_timezone||'UTC')+'. Your personal plan and shared operation announcements are shown below.',
+      '<section class="stats">'+
+        '<div class="stat-card"><span>My Assignments</span><b>'+tasks.length+'</b></div>'+
+        '<div class="stat-card"><span>Operation Status</span><b style="font-size:16px">'+esc(operation.status||'draft')+'</b></div>'+
+        '<div class="stat-card"><span>World Speed</span><b>x'+esc(operation.world_speed)+'</b></div>'+
+      '</section>'+
+      '<section class="panel participant-report-panel">'+
+        '<div class="panel-head"><div><h2>My Player and Army Data</h2><p class="panel-sub">Submit your village coordinates, tribe, Arena level, artifact boots, and current army data. GetterTools data is entered manually.</p></div></div>'+
+        '<form id="participantReportForm" class="stack">'+
+          '<div class="grid">'+
+            '<div class="field"><label>Tribe</label><select name="tribe">'+
+              '<option value="germanic">Germanic</option><option value="gaul">Gaul</option><option value="roman">Roman</option>'+
+            '</select></div>'+
+            '<div class="field"><label>Number of Source Villages</label><input type="number" name="village_count" min="0" value="'+esc(participant.profile_payload?.village_count??1)+'"></div>'+
+          '</div>'+
+          '<div class="field"><label>Player / Village Data (JSON)</label><textarea name="profile_json" rows="5" spellcheck="false">'+esc(JSON.stringify(participant.profile_payload||{},null,2))+'</textarea><small class="item-meta">For multiple villages, use a villages array with name, coord (x|y), tribe, arena_level, and artifact_boots.</small></div>'+
+          '<div class="field"><label>GT Army / TS Data (JSON)</label><textarea name="army_json" rows="5" spellcheck="false">'+esc(JSON.stringify(participant.army_payload||{},null,2))+'</textarea><small class="item-meta">For multiple villages, use a villages array with coord and troops, for example {"villages":[{"coord":"0|0","troops":{"club1":500,"catapults":100}}]}.</small></div>'+
+          '<div class="form-actions"><button type="submit">Save Player and Army Data</button></div>'+
+          '<small class="item-meta">'+(participant.army_updated_at?'Last submitted: '+esc(new Date(participant.army_updated_at).toLocaleString('en-US')):'No report submitted yet.')+'</small>'+
+        '</form>'+
+      '</section>'+
+      '<section class="panel announcements-panel">'+
+        '<div class="panel-head"><div><h2>Operation Announcements</h2><p class="panel-sub">Updates and instructions from your Planner. This board is read-only.</p></div><span class="pill">'+announcements.length+' POSTS</span></div>'+
+        '<div class="stack announcement-list">'+(announcements.length?announcements.map(participantAnnouncementCard).join(''):'<div class="empty">There are no announcements yet.</div>')+'</div>'+
+      '</section>'+
+      '<section class="panel participant-plan-panel">'+
+        '<div class="panel-head"><div><h2>My Personal Operation Plan</h2><p class="panel-sub">Only assignments created for this private participant link are visible here.</p></div><span class="pill">'+tasks.length+' ASSIGNMENTS</span></div>'+
+        '<div id="participantPlanList" class="ops-plan-list">'+(tasks.length?tasks.map((task,index)=>participantTaskCard(task,index,operation.server_timezone||'UTC')).join(''):'<div class="empty">Your Planner has not published your personal plan yet. Refresh this page after the plan is published.</div>')+'</div>'+
+      '</section>');
     const tribe = participant.profile_payload?.tribe;
-    if (tribe && $('select[name="tribe"]')) $('select[name="tribe"]').value = tribe;
-  }
-
-  function participantTaskCard(task,timezone) {
-    const target = task.target || {};
-    const payload = task.participant_payload || {};
-    return `
-      <article class="task-card">
-        <div>
-          <h3>${esc(target.label || target.village_name || 'Target')} <span class="pill ${task.wave_type==='real'?'good':''}">${esc(task.wave_type)}</span></h3>
-          <p>${esc(target.player_name || '')} · ${esc(target.village_name || '')} · (${target.x}|${target.y}) · POP ${target.population ?? '—'}</p>
-          <p class="task-meta">出兵村：${esc(task.source_village_name || '待回報')} (${task.source_x ?? '—'}|${task.source_y ?? '—'})</p>
-          <p>發兵（${esc(timezone || 'UTC')}）：${task.dispatch_at ? esc(window.PWPMovement.formatServerDateTime(task.dispatch_at,timezone)) : '尚未設定'}<br>抵達：${task.arrival_at ? esc(window.PWPMovement.formatServerDateTime(task.arrival_at,timezone)) : '尚未設定'}</p>
-          <p>競技場 Lv.${task.arena_level ?? '—'} · 神器靴：${esc(task.artifact_boots)}</p>
-          <p>兵力快照：<code>${esc(JSON.stringify(task.troop_snapshot || {}))}</code></p>
-        </div>
-        <div class="task-report">
-          <form data-task-report-form="${esc(task.id)}" class="stack">
-            <div class="field"><label>此任務回報／備註</label><textarea name="notes" rows="2" placeholder="回報已確認、GT 更新時間或其他事項…">${esc(payload.notes || '')}</textarea></div>
-            <div class="form-actions"><button type="submit">儲存任務回報</button></div>
-            ${task.participant_updated_at ? '<small class="item-meta">上次更新：'+esc(new Date(task.participant_updated_at).toLocaleString())+'</small>' : ''}
-          </form>
-        </div>
-      </article>`;
-  }
-
-  function buildTaskSchedule(fd,snapshot,plan) {
-    if (!window.PWPMovement) throw new Error('行軍計算模組未載入，請重新整理頁面。');
-    const op = currentOperation?.operation || {};
-    const target = (currentOperation?.targets || []).find(item=>item.id===String(fd.get('operation_target_id')||''));
-    if (!target) throw new Error('請先選擇有效的目標。');
-    const source = {
-      x: number(fd.get('source_x'),NaN),
-      y: number(fd.get('source_y'),NaN)
-    };
-    if (!Number.isFinite(source.x) || !Number.isFinite(source.y)) {
-      throw new Error('請填寫出兵村 X、Y 座標。');
+    if (tribe && $('select[name="tribe"]')) $('select[name="tribe"]').value = normalizeTribe(tribe);
+    if (tasks.length) {
+      countdownInterval=setInterval(updateParticipantCountdowns,1000);
+      updateParticipantCountdowns();
     }
-    const arrivalLocal = String(fd.get('arrival_at') || '');
-    const arrivalAt = window.PWPMovement.serverLocalDateTimeToIso(arrivalLocal,op.server_timezone || 'UTC');
-    if (!arrivalAt) throw new Error('請填寫有效的伺服器抵達時間。');
+  }
 
-    const troopCounts = snapshot.attackTroops && typeof snapshot.attackTroops === 'object'
-      ? {...snapshot.attackTroops}
-      : (snapshot.units && typeof snapshot.units === 'object' ? {...snapshot.units} : {...snapshot});
-    if (snapshot.rams != null) troopCounts.rams = snapshot.rams;
-    if (snapshot.catapults != null) troopCounts.catapults = snapshot.catapults;
+  function participantAnnouncementCard(item) {
+    const priority=item.priority||'normal';
+    return '<article class="announcement-card priority-'+esc(priority)+'">'+
+      '<div class="announcement-topline"><span class="pill '+(priority==='urgent'?'danger-pill':priority==='important'?'warn':'')+'">'+esc(priority.toUpperCase())+'</span>'+(item.is_pinned?'<span class="pill good">PINNED</span>':'')+'</div>'+
+      '<h3>'+esc(item.title)+'</h3><p class="announcement-body">'+esc(item.body)+'</p>'+
+      '<small class="item-meta">Posted '+esc(new Date(item.created_at).toLocaleString('en-US'))+' · Planner</small>'+
+      '</article>';
+  }
 
-    const schedule = window.PWPMovement.schedule({
-      source,
-      target:{x:target.x,y:target.y},
-      mapSize:op.map_size,
-      worldSpeed:op.world_speed,
-      tribe:String(fd.get('tribe') || 'germanic'),
-      troopCounts,
-      arenaLevel:number(fd.get('arena_level'),0),
-      artifactBoots:String(fd.get('artifact_boots') || 'none'),
-      arrivalAt,
-      timezone:op.server_timezone || 'UTC'
+  function participantTaskCard(task,index,timezone) {
+    const target=task.target||{};
+    const plan=task.plan_payload||{};
+    const fake=task.wave_type==='fake'||target.is_true===false;
+    const sendIso=task.dispatch_at||'';
+    const arrivalIso=task.arrival_at||'';
+    const sendLabel=sendIso?window.PWPMovement.formatServerDateTime(sendIso,timezone):'Not scheduled';
+    const arrivalLabel=arrivalIso?window.PWPMovement.formatServerDateTime(arrivalIso,timezone):'Not scheduled';
+    const sendEpoch=sendIso?Math.floor(Date.parse(sendIso)/1000):'';
+    const sendParts=sendLabel.split(' ');
+    const arrivalParts=arrivalLabel.split(' ');
+    const targetName=target.label||target.village_name||'Attack Target';
+    const targetCoord=target.x+'|'+target.y;
+    const sourceCoord=(task.source_x??'—')+'|'+(task.source_y??'—');
+    const slowest=plan.slowestUnitLabel||'—';
+    return '<article class="ops-plan-task '+(fake?'is-fake-attack':'is-real-wave')+'" data-participant-plan-task="'+index+'">'+
+      '<div class="ops-plan-card-topline">'+
+        '<span class="ops-plan-type-badge '+(fake?'is-fake':'is-real')+'"><b>'+(fake?'⚠ FAKE ATTACK':'⚔ REAL WAVE')+'</b></span>'+
+      '</div>'+
+      '<div class="ops-plan-target-block"><small>TARGET VILLAGE</small><strong>'+esc(targetName)+'</strong><b class="ops-plan-target-coordinate">'+esc(targetCoord)+'</b></div>'+
+      '<div class="ops-plan-route-block">'+
+        '<div class="ops-plan-source-block"><small>SOURCE VILLAGE</small><b>'+esc(task.source_village_name||'—')+' · '+esc(sourceCoord)+'</b></div>'+
+        '<div class="ops-plan-unit-block"><small class="ops-plan-unit-label">'+esc(slowest).toUpperCase()+'</small><b class="ops-plan-unit-time">'+esc(plan.travelLabel||'—')+'</b><small>TRAVEL TIME</small></div>'+
+      '</div>'+
+      '<div class="ops-plan-times">'+
+        '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
+        '<div class="ops-plan-time-cell is-arrival"><small>🏁 ARRIVE AT · SERVER TIME</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong></div>'+
+      '</div>'+
+      '<div class="ops-plan-countdown-row"><div><small>TIME UNTIL SEND</small><span>SERVER CLOCK</span></div><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
+      '<div class="ops-plan-send-actions"><button type="button" class="ops-plan-send-btn" data-send-task="'+index+'" '+(!window.PWPMovement.coordinate(targetCoord)?'disabled':'')+'>🚀 OPEN TRAVIAN SEND FORM</button></div>'+
+      '</article>';
+  }
+
+  function participantCountdownText(epochMs) {
+    const remaining=Math.ceil((epochMs-Date.now())/1000);
+    if (remaining<=0) return 'Send time reached';
+    const safe=Math.max(0,remaining);
+    const days=Math.floor(safe/86400),hours=Math.floor(safe%86400/3600),minutes=Math.floor(safe%3600/60),seconds=safe%60;
+    const clock=[hours,minutes,seconds].map(v=>String(v).padStart(2,'0')).join(':');
+    return days>0?days+'d '+clock:clock;
+  }
+
+  function updateParticipantCountdowns() {
+    const host=$('#participantPlanList');
+    if (!host) return;
+    host.querySelectorAll('[data-plan-send-countdown]').forEach(node=>{
+      const raw=node.dataset.sendEpoch;
+      const epoch=Number(raw);
+      if (raw===''||!Number.isFinite(epoch)) { node.textContent='Not scheduled'; return; }
+      const remaining=Math.ceil(epoch-Date.now()/1000);
+      node.textContent=participantCountdownText(epoch*1000);
+      node.classList.toggle('is-imminent',remaining>0&&remaining<=300);
+      node.classList.toggle('is-reached',remaining<=0);
     });
-    return {
-      ...schedule,
-      dispatchAt:schedule.dispatchAt,
-      arrivalAt:schedule.arrivalAt,
-      dispatchLabel:schedule.dispatchLabel,
-      arrivalLabel:schedule.arrivalLabel,
-      movement:{
-        distance:schedule.distance,
-        slowestUnitKey:schedule.slowestUnitKey,
-        slowestUnitLabel:schedule.slowestUnitLabel,
-        unitSpeed:schedule.unitSpeed,
-        worldMultiplier:schedule.worldMultiplier,
-        bootsMultiplier:schedule.bootsMultiplier,
-        effectiveSpeed:schedule.effectiveSpeed,
-        travelSeconds:schedule.travelSeconds,
-        travelLabel:schedule.travelLabel
-      }
-    };
+  }
+
+  function openParticipantSendPage(index) {
+    const task=(window.__pwpParticipantTasks||[])[Number(index)];
+    if (!task) { showStatus('This assignment is unavailable.','bad'); return; }
+    const target=window.PWPMovement.coordinate(task.target?.x+'|'+task.target?.y);
+    if (!target) { showStatus('The target coordinates are invalid. Contact your Planner.','bad'); return; }
+    let base='';
+    try { base=localStorage.getItem('travianServerBase')||''; } catch {}
+    if (!base) base='https://ts21.x2.asia.travian.com';
+    try {
+      const urlBase=new URL(base);
+      if (urlBase.protocol!=='https:'||!(urlBase.hostname==='travian.com'||urlBase.hostname.endsWith('.travian.com'))) throw new Error('Invalid game server URL');
+      const params=new URLSearchParams();
+      params.set('gid','16'); params.set('tt','2');
+      params.set('x',String(target.x)); params.set('y',String(target.y));
+      params.set('c','3'); params.set('eventType','3');
+      localStorage.setItem('travianServerBase',urlBase.origin);
+      const popup=window.open(urlBase.origin+'/build.php?'+params.toString(),'_blank');
+      if (!popup) showStatus('Your browser blocked the Travian send form. Allow pop-ups and try again.','bad');
+    } catch {
+      showStatus('Set a valid Travian server in your Toolkit settings, then try again.','bad');
+    }
+  }
+
+  function normalizeDigits(value) {
+    const arabic='٠١٢٣٤٥٦٧٨٩',persian='۰۱۲۳۴۵۶۷۸۹',full='０１２３４５６７８９';
+    return String(value??'')
+      .normalize('NFKC')
+      .replace(/[٠-٩]/g,ch=>String(arabic.indexOf(ch)))
+      .replace(/[۰-۹]/g,ch=>String(persian.indexOf(ch)))
+      .replace(/[０-９]/g,ch=>String(full.indexOf(ch)))
+      .replace(/[\\u2212\\u2012\\u2013\\u2014]/g,'-')
+      .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF]/g,'')
+      .replace(/\\u00A0/g,' ');
+  }
+
+  function normalizeTribe(value) {
+    const raw=String(value||'').trim().toLowerCase();
+    if (/gaul|gallic|高盧|高卢|高盧人|高卢人|gaulois|گال/.test(raw)) return 'gaul';
+    if (/roman|romano|羅馬|罗马|romain|romer|روم/.test(raw)) return 'roman';
+    return 'germanic';
+  }
+
+  function coordinateFrom(value) {
+    if (value&&typeof value==='object'&&Number.isFinite(Number(value.x))&&Number.isFinite(Number(value.y))) return {x:Number(value.x),y:Number(value.y)};
+    const raw=normalizeDigits(value).replace(/[()（）]/g,' ');
+    const match=raw.match(/(-?\\d{1,4})\\s*[|｜]\\s*(-?\\d{1,4})/);
+    if (match) return {x:Number(match[1]),y:Number(match[2])};
+    return null;
   }
 
   function parseVillageTargets(raw) {
-    const lines = String(raw || '').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-    const results = [];
-    const seen = new Set();
-    const coordPattern = /\(?\s*(-?\d{1,3})\s*[|,]\s*(-?\d{1,3})\s*\)?/g;
-    for (const line of lines) {
-      coordPattern.lastIndex = 0;
-      const match = coordPattern.exec(line);
+    const normalized=normalizeDigits(raw);
+    const lines=normalized.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+    const coordinatePattern=/\\(?\\s*(-?\\d{1,4})\\s*[|｜]\\s*(-?\\d{1,4})\\s*\\)?/;
+    let selected=null;
+    let selectedIndex=-1;
+    for (let i=0;i<Math.min(lines.length,40);i++) {
+      const match=coordinatePattern.exec(lines[i]);
       if (!match) continue;
-      const x = Number(match[1]), y = Number(match[2]);
-      if (x < -400 || x > 400 || y < -400 || y > 400) continue;
-      const key = x + '|' + y;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const before = line.slice(0, match.index).replace(/[|,:\-]+$/,'').trim();
-      const label = before.replace(/^(village|村莊|村落)\s*/i,'').trim();
-      results.push({label:label || 'Target ' + (results.length+1),village_name:label,player_name:'',x,y,source_type:'travian_paste'});
+      const x=Number(match[1]),y=Number(match[2]);
+      if (Math.abs(x)>400||Math.abs(y)>400) continue;
+      selected={x,y,line:lines[i],match};
+      selectedIndex=i;
+      break;
     }
-    return results;
+    if (!selected) return null;
+
+    let before=selected.line.slice(0,selected.match.index).trim();
+    if (!before&&selectedIndex>0) before=lines[selectedIndex-1];
+    before=before.replace(/^\\s*#?\\d+\\s*[.)、-]?\\s*/,'')
+      .replace(/\\((?:main village|capital|chief village|主村|首都|hauptdorf|capitale|العاصمة)[^)]*\\)/ig,'')
+      .replace(/\\((?:主村|主村莊|主村庄)[^)]*\\)/g,'')
+      .replace(/[|:：,，\\-–—]+$/,'').trim();
+    const label=before||'Target ('+selected.x+'|'+selected.y+')';
+
+    function labelledValue(pattern) {
+      for (let i=0;i<lines.length;i++) {
+        const match=lines[i].match(pattern);
+        if (!match) continue;
+        const inline=String(match[1]||'').replace(/^[\\s:：|\\-–]+/,'').trim();
+        if (inline) return inline.replace(/[\\u200B-\\u200F\\u202A-\\u202E]/g,'').trim();
+        if (lines[i+1]&&!/^-?\\d{1,4}\\s*[|｜]\\s*-?\\d{1,4}$/.test(lines[i+1])) return lines[i+1].trim();
+      }
+      return '';
+    }
+
+    const player=labelledValue(/(?:持有人|持有者|玩家|owner|player|inhaber|besitzer|propri[eé]taire|proprietario|propriet[aà]rio|владелец|مالك|صاحب\\s*القرية)\\s*[:：]?\\s*(.*)$/i);
+    const alliance=labelledValue(/(?:公會|公会|聯盟|联盟|alliance|guild|allianz|alliance|альянс|التحالف|klan|birlik)\\s*[:：]?\\s*(.*)$/i);
+    const populationRaw=labelledValue(/(?:人口|population|einwohner|habitants|abitanti|nüfus|население|السكان|عدد\\s*السكان)\\s*[:：]?\\s*(.*)$/i);
+    const tribe=labelledValue(/(?:種族|种族|tribe|race|volk|peuple|tribu|fazione|племя|القبيلة)\\s*[:：]?\\s*(.*)$/i);
+    const populationDigits=normalizeDigits(populationRaw).replace(/[^0-9]/g,'');
+    const population=populationDigits?Number(populationDigits):null;
+
+    return {
+      label:label,
+      village_name:label,
+      player_name:player,
+      alliance_name:alliance,
+      tribe:tribe,
+      x:selected.x,
+      y:selected.y,
+      population:Number.isFinite(population)?population:null,
+      source_type:'travian_paste',
+      source_payload:{parser_version:'pwp-multilingual-v1',header_line:selected.line}
+    };
+  }
+
+  function getParticipantSources(participant) {
+    const profile=participant.profile_payload||{};
+    const army=participant.army_payload||{};
+    const profileRows=Array.isArray(profile.villages)?profile.villages:[];
+    const armyRows=Array.isArray(army.villages)?army.villages:[];
+    const knownUnits=window.PWPMovement?.UNIT_SPEEDS||{};
+    const rows=profileRows.length?profileRows:(armyRows.length?armyRows:[profile]);
+    const sources=[];
+
+    rows.forEach((row,index)=>{
+      const coord=coordinateFrom(row.coord||row.coordinates||row);
+      if (!coord) return;
+      const armyRow=armyRows.find(v=>{
+        const c=coordinateFrom(v.coord||v.coordinates||v);
+        return c&&c.x===coord.x&&c.y===coord.y;
+      })||armyRows[index]||{};
+      const troopSource=armyRow.troops||armyRow.units||armyRow.army||(
+        profileRows.length===0&&armyRows.length===0?army.troops||army.units||army.attackTroops||army:{});
+      const troops={};
+      Object.keys(knownUnits).forEach(key=>{
+        const count=Number(troopSource?.[key]??0);
+        if (Number.isFinite(count)&&count>0) troops[key]=Math.floor(count);
+      });
+      if (!Object.keys(troops).length) return;
+      const tribe=normalizeTribe(row.tribe||profile.tribe||armyRow.tribe||'germanic');
+      const bootsRaw=String(row.artifact_boots||row.artifactBoots||armyRow.artifact_boots||'none').toLowerCase();
+      const boots=/large|大/.test(bootsRaw)?'large':/small|unique|小|唯一/.test(bootsRaw)?'small_unique':'none';
+      const arena=Math.max(0,Math.min(20,number(row.arena_level??row.arenaLevel??armyRow.arena_level,0)));
+      sources.push({
+        name:String(row.name||row.village_name||row.label||profile.home_village||profile.village_name||'Source Village'),
+        x:coord.x,y:coord.y,coord:coord.x+'|'+coord.y,
+        tribe,artifact_boots:boots,arena_level:arena,troops:troops
+      });
+    });
+
+    const unique=new Map();
+    sources.forEach(source=>unique.set(source.coord,source));
+    return [...unique.values()];
+  }
+
+  function generateParticipantTasks() {
+    if (!window.PWPMovement) throw new Error('The movement calculator is unavailable. Refresh this page and try again.');
+    const targets=currentOperation.targets||[];
+    const participants=(currentOperation.participants||[]).filter(p=>!p.revoked_at);
+    if (!targets.length) throw new Error('Add at least one shared target first.');
+    const arrivalInput=$('#planArrivalForm input[name="target_arrival_at"]')?.value||'';
+    const timezone=currentOperation.operation.server_timezone||'UTC';
+    const arrivalIso=window.PWPMovement.serverLocalDateTimeToIso(arrivalInput,timezone);
+    if (!arrivalIso) throw new Error('Set a valid shared arrival time in '+timezone+'.');
+
+    const existing=currentOperation.tasks||[];
+    const existingByKey=new Map();
+    existing.forEach(task=>{
+      const key=[task.participant_id,task.operation_target_id,task.source_x,task.source_y].join('|');
+      existingByKey.set(key,task);
+    });
+    const generated=[];
+    const warnings=[];
+    participants.forEach(participant=>{
+      const sources=getParticipantSources(participant);
+      if (!sources.length) {
+        warnings.push(participant.display_name+': no valid source village coordinates and troop data were found in the submitted report.');
+        return;
+      }
+      sources.forEach(source=>{
+        targets.forEach((target,targetIndex)=>{
+          const schedule=window.PWPMovement.schedule({
+            source:{x:source.x,y:source.y},
+            target:{x:target.x,y:target.y},
+            mapSize:currentOperation.operation.map_size||401,
+            worldSpeed:currentOperation.operation.world_speed,
+            tribe:source.tribe,
+            troopCounts:source.troops,
+            arenaLevel:source.arena_level,
+            artifactBoots:source.artifact_boots,
+            arrivalAt:arrivalIso,
+            timezone:timezone
+          });
+          const key=[participant.id,target.id,source.x,source.y].join('|');
+          const previous=existingByKey.get(key);
+          generated.push({
+            ...(previous?{id:previous.id}:{}),
+            operation_target_id:target.id,
+            participant_id:participant.id,
+            task_order:generated.length,
+            wave_type:target.is_true===false?'fake':'real',
+            source_village_name:source.name,
+            source_x:source.x,
+            source_y:source.y,
+            arena_level:source.arena_level,
+            artifact_boots:source.artifact_boots,
+            troop_snapshot:source.troops,
+            dispatch_at:schedule.dispatchAt,
+            arrival_at:schedule.arrivalAt,
+            plan_payload:{
+              slowestUnitKey:schedule.slowestUnitKey,
+              slowestUnitLabel:schedule.slowestUnitLabel,
+              travelLabel:schedule.travelLabel,
+              travelSeconds:schedule.travelSeconds,
+              distance:schedule.distance,
+              unitSpeed:schedule.unitSpeed,
+              worldMultiplier:schedule.worldMultiplier,
+              bootsMultiplier:schedule.bootsMultiplier,
+              arenaLevel:schedule.arenaLevel,
+              targetOrder:targetIndex+1
+            }
+          });
+        });
+      });
+    });
+    if (!generated.length) throw new Error('No schedules could be generated. Ask participants to submit valid source village coordinates and troop counts first.');
+    return {tasks:generated,warnings:warnings,arrivalIso:arrivalIso};
   }
 
   app.addEventListener('submit', async event => {
