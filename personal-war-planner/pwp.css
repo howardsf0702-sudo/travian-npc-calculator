@@ -113,3 +113,76 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .participant-task-report p{margin:6px 0;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
 
 @media(max-width:700px){.report-grid{grid-template-columns:1fr}}
+
+
+/* PWP V1.1 — shared target planning, announcements and Alliance Operations participant cards. */
+.mono,.ops-plan-target-coordinate{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.check-field{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.check-field input{width:auto;accent-color:var(--gold)}
+.target-type-button{min-width:118px;font-size:10px;letter-spacing:.04em}
+.target-type-button.is-real{color:#d7ecd9;border-color:rgba(145,187,150,.45);background:linear-gradient(180deg,#34533b,#203426)}
+.target-type-button.is-fake{color:#f4d49b;border-color:rgba(226,187,120,.5);background:linear-gradient(180deg,#654829,#3a2818)}
+.danger-pill{color:#ffe9e3!important;border-color:rgba(225,139,121,.55)!important;background:rgba(129,70,56,.25)}
+.parsed-target-preview{margin-top:12px;border-color:var(--line-strong)}
+.parsed-target-preview h3{margin:12px 0 4px;font-size:17px}
+.parsed-target-preview p{margin:4px 0;color:var(--muted);font-size:12px}
+.parsed-target-preview small{color:var(--muted)}
+.parsed-target-preview .grid>div{min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:rgba(0,0,0,.12)}
+.parsed-target-preview .grid p{overflow-wrap:anywhere;color:var(--text)}
+.planner-generated-card{grid-template-columns:1fr}
+.planner-generated-card .row{margin-bottom:8px}
+.announcement-list{margin-top:14px}
+.announcement-card{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(22,17,13,.64)}
+.announcement-card.priority-important{border-color:rgba(226,187,120,.58);background:linear-gradient(145deg,rgba(85,60,34,.38),rgba(29,22,17,.9))}
+.announcement-card.priority-urgent{border-color:rgba(225,139,121,.64);background:linear-gradient(145deg,rgba(111,55,43,.35),rgba(29,22,17,.92))}
+.announcement-card h3{margin:9px 0 6px;font-size:14px}
+.announcement-topline{display:flex;gap:6px;align-items:center;margin-bottom:7px}
+.announcement-body{margin:7px 0;color:var(--text);font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.participant-report-panel textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;direction:ltr;text-align:left}
+.ops-plan-list{display:grid;gap:13px}
+.ops-plan-task{overflow:hidden;border:1px solid rgba(217,161,110,.34);border-radius:15px;background:linear-gradient(150deg,rgba(45,34,26,.98),rgba(21,17,14,.98));box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.ops-plan-task.is-real-wave{border-left:4px solid #79a9a0}
+.ops-plan-task.is-fake-attack{border-left:4px solid #d5a45e}
+.ops-plan-card-topline{display:flex;align-items:center;gap:8px;padding:12px 15px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.16)}
+.ops-plan-type-badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.08em}
+.ops-plan-type-badge.is-real{color:#c7e5dc;background:rgba(70,126,111,.25);border:1px solid rgba(121,169,160,.45)}
+.ops-plan-type-badge.is-fake{color:#f1d29b;background:rgba(152,105,44,.22);border:1px solid rgba(213,164,94,.5)}
+.ops-plan-target-block{display:grid;gap:4px;padding:15px 16px 10px}
+.ops-plan-target-block small,.ops-plan-source-block small,.ops-plan-unit-block small{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.14em}
+.ops-plan-target-block strong{font-size:19px;line-height:1.3}
+.ops-plan-target-coordinate{color:var(--gold-bright);font-size:22px;font-weight:900}
+.ops-plan-route-block{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.55fr);gap:10px;padding:10px 16px 14px}
+.ops-plan-source-block,.ops-plan-unit-block{display:grid;gap:5px;min-width:0}
+.ops-plan-source-block b{font-size:13px;overflow-wrap:anywhere}
+.ops-plan-unit-time{color:var(--gold-bright);font-size:18px;font-variant-numeric:tabular-nums}
+.ops-plan-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(0,0,0,.2)}
+.ops-plan-time-cell{display:grid;gap:5px;padding:13px 15px;min-width:0}
+.ops-plan-time-cell+div{border-left:1px solid var(--line)}
+.ops-plan-time-cell small{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.05em}
+.ops-plan-time-cell b{font-size:16px;color:var(--gold-bright);font-variant-numeric:tabular-nums}
+.ops-plan-time-cell strong{font-size:19px;font-variant-numeric:tabular-nums}
+.ops-plan-countdown-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:rgba(0,0,0,.25)}
+.ops-plan-countdown-row>div{display:grid;gap:3px}
+.ops-plan-countdown-row small{font-size:9px;color:var(--muted);font-weight:900;letter-spacing:.1em}
+.ops-plan-countdown-row span{font-size:9px;color:var(--muted)}
+.ops-plan-countdown-row strong{font-size:clamp(18px,3.5vw,24px);font-variant-numeric:tabular-nums;color:var(--good)}
+.ops-plan-countdown-row strong.is-imminent{color:var(--warn)}
+.ops-plan-countdown-row strong.is-reached{color:var(--bad)}
+.ops-plan-send-actions{padding:12px 15px}
+.ops-plan-send-btn{display:block;width:100%;padding:13px 16px;color:#211810;border:1px solid rgba(240,205,164,.65);background:linear-gradient(180deg,#f3d5b1,#ce9560);font-size:12px;font-weight:950;letter-spacing:.05em}
+.participant-plan-panel{background:linear-gradient(145deg,rgba(52,39,29,.98),rgba(22,17,14,.99))}
+.report-details{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.14)}
+.report-details summary{cursor:pointer;color:var(--gold-bright);font-size:11px;font-weight:800}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.report-grid>div{min-width:0}
+.report-grid b{color:var(--gold);font-size:11px}
+.report-grid pre{overflow:auto;max-height:220px;margin:7px 0 0;padding:9px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:#17120f;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:700px){
+  .report-grid{grid-template-columns:1fr}
+  .ops-plan-route-block{grid-template-columns:1fr}
+  .ops-plan-times{grid-template-columns:1fr}
+  .ops-plan-time-cell+div{border-left:0;border-top:1px solid var(--line)}
+  .announcement-card .item-head{flex-direction:column}
+  .announcement-card .item-head .row{width:100%}
+  .announcement-card .item-head .row button{flex:1}
+}
