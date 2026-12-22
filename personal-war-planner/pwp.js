@@ -279,7 +279,8 @@
         '<div class="panel-head"><div><h2>Shared Target List</h2><p class="panel-sub">Add each target once. Set REAL or FAKE directly in this list; the selection applies to every participant.</p></div></div>'+
         '<form id="addTargetForm" class="grid manual-target-form">'+
           '<div class="field"><label>Village Name</label><input name="village_name" maxlength="120" placeholder="Village name" required></div>'+
-          '<div class="grid coordinate-fields"><div class="field"><label>X Coordinate</label><input name="x" type="number" min="-400" max="400" required></div><div class="field"><label>Y Coordinate</label><input name="y" type="number" min="-400" max="400" required></div></div>'+
+          '<div class="field"><label>Travian Coordinates (x|y)</label><input name="coordinates" dir="ltr" inputmode="text" placeholder="(-35|-4)"><small>Paste coordinates in the same format shown in Travian.</small></div>'+
+          '<div class="grid coordinate-fields"><div class="field"><label>X Coordinate</label><input name="x" type="number" min="-400" max="400"></div><div class="field"><label>Y Coordinate</label><input name="y" type="number" min="-400" max="400"></div></div>'+
           '<div class="form-actions"><button type="submit">Add Shared Target</button><button class="secondary" type="button" data-action="save-target">Add and Save Target</button></div>'+
         '</form>'+
         '<hr>'+
@@ -395,6 +396,10 @@
       '</section>'+
       '<section class="panel participant-report-panel">'+
         '<div class="panel-head"><div><h2>My Player and Army Data</h2><p class="panel-sub">Enter the source village coordinates, Tournament Square level, Hero Boots, tribe, and troop counts used to calculate your personal plan.</p></div></div>'+
+        '<div class="source-coordinate-import">'+
+          '<div class="field"><label for="sourceVillageCoordinatePaste">Paste Source Village Coordinates</label><textarea id="sourceVillageCoordinatePaste" rows="3" dir="auto" placeholder="SFS (-35|-4)&#10;Border Village (12|20)"></textarea><small>Paste one or more Travian village lines. Every unique x|y coordinate will be added as a source village; existing entries are kept.</small></div>'+
+          '<div class="form-actions"><button type="button" class="secondary" data-action="parse-source-coordinates">Read Coordinates</button></div>'+
+        '</div>'+
         '<form id="participantReportForm" class="stack">'+
           '<div id="participantSourceVillages" class="participant-source-list">'+renderParticipantSourceCards(participant.profile_payload||{},participant.army_payload||{})+'</div>'+
           '<div class="form-actions"><button type="button" class="secondary" data-action="add-source-village">＋ Add Source Village</button><button type="submit">Save Player and Army Data</button></div>'+
@@ -656,10 +661,21 @@
 
   function coordinateFrom(value) {
     if (value&&typeof value==='object'&&Number.isFinite(Number(value.x))&&Number.isFinite(Number(value.y))) return {x:Number(value.x),y:Number(value.y)};
-    const raw=normalizeDigits(value).replace(/[()（）]/g,' ');
-    const match=raw.match(/(-?\d{1,4})\s*[|｜]\s*(-?\d{1,4})/);
-    if (match) return {x:Number(match[1]),y:Number(match[2])};
-    return null;
+    return coordinateListFrom(value)[0]||null;
+  }
+
+  function coordinateListFrom(value) {
+    const raw=normalizeDigits(value);
+    const pattern=/\(?\s*(-?\d{1,4})\s*[|｜]\s*(-?\d{1,4})\s*\)?/g;
+    const unique=new Map();
+    let match;
+    while((match=pattern.exec(raw))!==null){
+      const x=Number(match[1]),y=Number(match[2]);
+      if(!Number.isInteger(x)||!Number.isInteger(y)||Math.abs(x)>400||Math.abs(y)>400) continue;
+      const coord=x+'|'+y;
+      if(!unique.has(coord)) unique.set(coord,{x,y,coord});
+    }
+    return [...unique.values()];
   }
 
   function parseVillageTargets(raw) {
@@ -837,7 +853,7 @@
     return {tasks:generated,warnings:warnings,arrivalIso:arrivalIso};
   }
 
-  window.PWPParser = Object.freeze({parseVillageTargets, normalizeDigits, coordinateFrom, normalizeTribe});
+  window.PWPParser = Object.freeze({parseVillageTargets, normalizeDigits, coordinateFrom, coordinateListFrom, normalizeTribe});
 
   app.addEventListener('submit', async event => {
     event.preventDefault();
@@ -870,7 +886,12 @@
         showStatus('Operation created. Add the shared target list and invite participants.','good');
       } else if (form.id==='addTargetForm') {
         const villageName=String(fd.get('village_name')||'').trim();
-        const target={label:villageName,village_name:villageName,player_name:'',alliance_name:'',tribe:'',population:null,x:number(fd.get('x')),y:number(fd.get('y')),source_type:'manual'};
+        const pastedCoordinates=coordinateFrom(fd.get('coordinates'));
+        const rawX=String(fd.get('x')??'').trim(),rawY=String(fd.get('y')??'').trim();
+        if(!pastedCoordinates&&(!rawX||!rawY)) throw new Error('Paste Travian coordinates such as (-35|-4), or enter both X and Y.');
+        const x=pastedCoordinates?pastedCoordinates.x:number(rawX),y=pastedCoordinates?pastedCoordinates.y:number(rawY);
+        if(!Number.isInteger(x)||!Number.isInteger(y)||Math.abs(x)>400||Math.abs(y)>400) throw new Error('Coordinates must be whole numbers between -400 and 400.');
+        const target={label:villageName,village_name:villageName,player_name:'',alliance_name:'',tribe:'',population:null,x,y,source_type:'manual'};
         await rpc('pwp_planner_add_operation_target',{
           p_token:currentPlannerToken,p_operation_id:currentOperationId,
           p_target:{...target,source_type:'manual'}
@@ -1081,6 +1102,44 @@
         const host=$('#participantSourceVillages');
         const count=host?.querySelectorAll('[data-participant-source-card]').length||0;
         host?.insertAdjacentHTML('beforeend',participantSourceVillageCard(count,{}));
+      }
+
+      if (action==='parse-source-coordinates') {
+        const paste=$('#sourceVillageCoordinatePaste');
+        const parsed=coordinateListFrom(paste?.value||'');
+        if(!parsed.length) throw new Error('No Travian coordinates found. Paste village rows such as SFS (-35|-4).');
+        const host=$('#participantSourceVillages');
+        if(!host) throw new Error('The source-village list is unavailable. Refresh this page and try again.');
+        const cards=[...host.querySelectorAll('[data-participant-source-card]')];
+        const existing=new Set();
+        let emptyCard=cards.find(card=>!(card.querySelector('[data-report-coord]')?.value||'').trim())||null;
+        cards.forEach(card=>{
+          const coord=coordinateFrom(card.querySelector('[data-report-coord]')?.value||'');
+          if(coord) existing.add(coord.x+'|'+coord.y);
+        });
+        let added=0,duplicates=0;
+        parsed.forEach(coord=>{
+          if(existing.has(coord.coord)){duplicates++;return;}
+          if(emptyCard){
+            emptyCard.querySelector('[data-report-coord]').value=coord.coord;
+            emptyCard=null;
+          } else {
+            const count=host.querySelectorAll('[data-participant-source-card]').length;
+            host.insertAdjacentHTML('beforeend',participantSourceVillageCard(count,{coord:coord.coord}));
+          }
+          existing.add(coord.coord);
+          added++;
+        });
+        [...host.querySelectorAll('[data-participant-source-card]')].forEach((card,index)=>{
+          const heading=card.querySelector('.participant-source-head b');
+          if(heading) heading.textContent='Source Village '+(index+1);
+          const remove=card.querySelector('[data-remove-source-village]');
+          if(remove) remove.hidden=index===0;
+        });
+        if(paste) paste.value='';
+        showStatus(added
+          ? 'Read '+added+' source-village coordinate'+(added===1?'':'s')+'. Add Tournament Square, boots, tribe and troop counts for each village.'+(duplicates?' Skipped '+duplicates+' duplicate'+(duplicates===1?'':'s')+'.':'')
+          : 'All detected coordinates are already in your source-village list.','good');
       }
 
       if (action==='parse-target-paste') {
