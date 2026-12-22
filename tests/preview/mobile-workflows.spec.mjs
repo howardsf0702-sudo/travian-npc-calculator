@@ -19,7 +19,7 @@ async function dispatchPaste(locator, value) {
 test('mobile village import pairs multiple villages and calculates a manual troop plan', async ({ page, context }) => {
   await openMobileToolkit(page, context, 390);
   const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
-  expect(buildVersion).toMatch(/^\\d+$/);
+  expect(buildVersion).toMatch(/^\d+$/);
   await expect(page).toHaveTitle(new RegExp('Travian Toolkit V' + buildVersion, 'i'));
   await expect(page.locator('#brandVersion')).toHaveText('V' + buildVersion);
   await page.locator('.tool-tab[data-page="npcPage"]').click();
