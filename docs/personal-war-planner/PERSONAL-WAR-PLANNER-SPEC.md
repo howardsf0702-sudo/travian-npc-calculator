@@ -75,7 +75,9 @@ There is no Commander role and no regular account registration for Planner or Pa
 - Announcements belong to one operation and are visible to all active Participants in that operation.
 - Planner can create, edit, pin announcements to the top, set priority (Normal / Important / Urgent), and delete announcements. The control is labelled **Pin to Top** and explains that pinned posts appear before other announcements.
 - Participant announcement access is read-only. There is no shared chat or Participant reply feature.
-- Announcements include title, body, priority, pinned state, and timestamps.
+- A built-in **Gentle Reminder** card is permanently rendered at the top of the Participant announcement list, before every Planner-authored post. It is not a database announcement and cannot be edited, unpinned, or deleted through announcement management.
+- The fixed reminder covers Hero Boots, Tournament Square level, hiding troops before a real attack, and keeping the Teuton Brewery active until arrival.
+- Planner-authored announcements include title, body, priority, pinned state, and timestamps.
 
 ## 7. Language and interface
 
@@ -122,7 +124,7 @@ Participant source-village data is stored in the existing JSON profile/army payl
 10. Plan generation covers every eligible active Participant source village against every shared target; movement uses wraparound map geometry and unit/world/boots/Arena settings.
 11. Participant source-village forms support multiple source villages, bulk-pasted Travian coordinates, tribe-specific troops, Rams, Catapults, TS level, and Hero Boots without requiring JSON input.
 12. Participant task cards reuse the Alliance Operations participant layout and responsive grid, including REAL WAVE / FAKE ATTACK emphasis, target-coordinate badge, source village, slowest-unit time, send/arrival timestamps, live countdown, and matching dispatch button.
-13. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only.
+13. Planner announcements can be created, edited, pinned, prioritized, and deleted; Participant view is read-only. The permanent Gentle Reminder always appears before database-backed announcements and cannot be removed through Planner controls.
 14. Planner participant reports are shown as readable village cards (coordinates, tribe, Tournament Square, boots, attack troops, Rams and Catapults); raw JSON and expandable JSON editors are not shown.
 15. All PWP UI and date/time input formats are English on Owner, Planner, Participant, and invalid-link pages.
 16. Republishing assignments preserves task IDs and unchanged task data; per-task comments are not part of the V1.1 Participant workflow.
