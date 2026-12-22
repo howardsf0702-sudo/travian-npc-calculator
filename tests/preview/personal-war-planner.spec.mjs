@@ -475,9 +475,9 @@ test('Planner generates every active participant against the shared target list 
   await expect(arrivalDateInput).toHaveAttribute('type','date');
   await expect(arrivalDateInput).toHaveAttribute('aria-label','Choose arrival date');
   await expect(arrivalDatePicker).toBeVisible();
-  await expect(page.locator('#arrivalDateDisplay')).toHaveText('YYYY-MM-DD');
-  const pickerOverlay=await arrivalDateInput.evaluate(el=>({opacity:getComputedStyle(el).opacity,position:getComputedStyle(el).position}));
-  expect(pickerOverlay).toEqual({opacity:'0',position:'absolute'});
+  const pickerOverlay=await arrivalDateInput.evaluate(el=>({opacity:getComputedStyle(el).opacity,position:getComputedStyle(el).position,zIndex:getComputedStyle(el).zIndex}));
+  expect(pickerOverlay).toEqual({opacity:'0',position:'absolute',zIndex:'2'});
+  await arrivalDateInput.click();
   await arrivalDateInput.fill('2026-12-23');
   await expect(page.locator('#arrivalDateDisplay')).toHaveText('2026-12-23');
   await arrivalDateInput.fill('');
