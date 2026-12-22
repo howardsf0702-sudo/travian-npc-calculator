@@ -46,3 +46,10 @@ jobs:
           name: v660-participant-portal-visual
           path: artifacts/playwright-results/**/v660-participant-portal.png
           if-no-files-found: warn
+      - name: Upload V662 Planner visual proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v662-planner-visual-proof
+          path: artifacts/playwright-results/**/v662-*.png
+          if-no-files-found: warn
