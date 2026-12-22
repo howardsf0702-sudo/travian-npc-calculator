@@ -88,7 +88,7 @@ test('commander restores encrypted participant links from cloud on a new device'
     cloudLinks: [{ participant_id: 'participant-cloud-1', display_name: 'Cloud Ally', token }]
   };
   const memberRow = await openCommanderOperation(page, context, fixture);
-  const originalUrl = 'http://127.0.0.1:4173/#alliance/' + token;
+  const originalUrl = 'http://127.0.0.1:4173/travian-toolkit/#alliance/' + token;
 
   await expect(memberRow.locator('[data-view-participant-link="participant-cloud-1"]')).toBeVisible();
   await expect(memberRow.locator('[data-register-original-link]')).toHaveCount(0);
@@ -124,7 +124,7 @@ test('commander automatically migrates a valid legacy token cached on the old de
     cloudLinks: []
   };
   const memberRow = await openCommanderOperation(page, context, fixture);
-  const originalUrl = 'http://127.0.0.1:4173/#alliance/' + token;
+  const originalUrl = 'http://127.0.0.1:4173/travian-toolkit/#alliance/' + token;
 
   await expect(memberRow.locator('[data-view-participant-link="participant-legacy-auto"]')).toBeVisible();
   await expect(memberRow.locator('[data-register-original-link]')).toHaveCount(0);
