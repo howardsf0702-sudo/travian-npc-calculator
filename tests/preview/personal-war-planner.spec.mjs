@@ -241,18 +241,21 @@ test('Planner generates every active participant against the shared target list 
   await expect(page.locator('#planArrivalForm select[name="arrival_hour"] option')).toHaveCount(24);
   await expect(page.locator('#planArrivalForm select[name="arrival_minute"] option')).toHaveCount(60);
   await expect(page.locator('#planArrivalForm select[name="arrival_second"] option')).toHaveCount(60);
+  await expect(page.locator('#planArrivalForm button')).toHaveCount(0);
   await page.locator('#planArrivalForm input[name="arrival_date"]').fill('2026-12-23');
   await page.locator('#planArrivalForm select[name="arrival_hour"]').selectOption('12');
   await page.locator('#planArrivalForm select[name="arrival_minute"]').selectOption('00');
   await page.locator('#planArrivalForm select[name="arrival_second"]').selectOption('47');
   await expect(page.locator('#arrivalSelectionPreview')).toContainText('Selected arrival: 2026-12-23 12:00:47 UTC');
-  await page.locator('#planArrivalForm button[type="submit"]').click();
-  const savedArrival=await page.evaluate(()=>window.__pwpState.calls.filter(call=>call.name==='pwp_planner_set_operation_arrival').at(-1).args.p_target_arrival_at);
-  expect(savedArrival).toBe('2026-12-23T12:00:47.000Z');
-  await page.locator('[data-action="generate-plans"]').click();
-  await expect(page.locator('.planner-generated-card')).toHaveCount(2);
-  await page.locator('[data-action="publish-plans"]').click();
+  await expect(page.locator('[data-action="calculate-publish-plans"]')).toBeVisible();
+  await expect(page.locator('[data-action="generate-plans"],[data-action="publish-plans"]')).toHaveCount(0);
+  await expect(page.locator('#generatedPlanPreview,.planner-generated-card')).toHaveCount(0);
+  await page.locator('[data-action="calculate-publish-plans"]').click();
+  await expect(page.getByText('2 PUBLISHED ASSIGNMENTS')).toBeVisible();
   const state=await page.evaluate(()=>window.__pwpState);
+  expect(state.calls.filter(call=>call.name==='pwp_planner_set_operation_arrival')).toHaveLength(1);
+  expect(state.calls.filter(call=>call.name==='pwp_planner_replace_tasks')).toHaveLength(1);
+  expect(state.calls.find(call=>call.name==='pwp_planner_set_operation_arrival').args.p_target_arrival_at).toBe('2026-12-23T12:00:47.000Z');
   expect(state.tasks).toHaveLength(2);
   expect(state.tasks.every(task=>task.arrival_at==='2026-12-23T12:00:47.000Z')).toBeTruthy();
   expect(state.tasks.map(t=>t.wave_type).sort()).toEqual(['fake','real']);
@@ -303,7 +306,7 @@ test('Participant page uses Alliance Operations plan cards, countdowns, announce
       task_order:1,wave_type:'real',source_village_name:'Border Camp',source_x:0,source_y:0,
       arena_level:20,artifact_boots:'large',troop_snapshot:{club1:500,catapults:50},
       dispatch_at:'2026-12-23T09:38:35Z',arrival_at:'2026-12-23T12:00:00Z',
-      plan_payload:{slowestUnitLabel:'Catapults',travelLabel:'02:21:25',travelSeconds:8485,distance:14.142}
+      plan_payload:{slowestUnitKey:'catapults',slowestUnitLabel:'Catapults',travelLabel:'02:21:25',travelSeconds:8485,distance:14.142}
     }],
     announcements:[{id:'announcement-1',title:'Important timing update',body:'Refresh your personal plan before launch.',priority:'urgent',is_pinned:true,created_at:'2026-12-22T10:00:00Z'}],
     travianServerBase:'https://ts21.x2.asia.travian.com'
@@ -313,10 +316,29 @@ test('Participant page uses Alliance Operations plan cards, countdowns, announce
   await expect(page.getByRole('heading',{name:'Operation Announcements'})).toBeVisible();
   await expect(page.getByText('Important timing update')).toBeVisible();
   await expect(page.locator('.ops-plan-task.is-real-wave')).toHaveCount(1);
-  await expect(page.getByText('REAL WAVE')).toBeVisible();
+  await expect(page.locator('#participantPlanList .ops-plan-list')).toHaveCount(1);
+  await expect(page.locator('.ops-plan-card-topline')).toContainText('REAL WAVE');
+  await expect(page.locator('.ops-plan-target-block')).toContainText('Capital A');
+  await expect(page.locator('.ops-plan-target-coordinate')).toHaveText('12|-34');
+  await expect(page.locator('.ops-plan-source-block')).toContainText('0|0');
+  await expect(page.locator('.ops-plan-unit-label')).toHaveText('CATA TIME');
+  await expect(page.locator('.ops-plan-unit-time')).toHaveText('02:21:25');
+  await expect(page.locator('.ops-plan-time-cell.is-send')).toContainText('2026-12-23');
+  await expect(page.locator('.ops-plan-time-cell.is-send')).toContainText('09:38:35');
+  await expect(page.locator('.ops-plan-time-cell.is-arrival')).toContainText('12:00:00');
   await expect(page.getByText('OPEN TRAVIAN SEND FORM')).toBeVisible();
   await expect(page.locator('[data-task-report-form]')).toHaveCount(0);
   await expect(page.getByText('TIME UNTIL SEND')).toBeVisible();
+  const desktopGrid=await page.locator('.ops-plan-task').evaluate(el=>({
+    areas:getComputedStyle(el).gridTemplateAreas,
+    sendArea:getComputedStyle(el.querySelector('.ops-plan-send-actions')).gridArea
+  }));
+  expect(desktopGrid.areas).toContain('"top target route times"');
+  expect(desktopGrid.areas).toContain('"countdown countdown actions actions"');
+  expect(desktopGrid.sendArea).toBe('actions');
+  await page.setViewportSize({width:390,height:844});
+  const mobileAreas=await page.locator('.ops-plan-task').evaluate(el=>getComputedStyle(el).gridTemplateAreas);
+  expect(mobileAreas).toContain('"top" "target" "route" "times" "countdown" "notes" "actions"');
   await page.locator('[data-send-task="0"]').click();
   const opened=await page.evaluate(()=>window.__pwpOpenedUrl);
   expect(opened).toContain('gid=16');
