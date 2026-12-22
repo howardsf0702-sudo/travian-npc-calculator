@@ -6,22 +6,23 @@ Product boundary: standalone application and PWP-only data model. The production
 
 ## 1. Product purpose
 
-Personal War Planner is a standalone tool for coordinating Travian operations between an Owner, a Planner, and invited Participants. Owner controls Planner workspaces; each Planner manages its own operations, can create a private Commander personal plan from every target in the shared Target List and their own source-village army data, and publishes separate schedules to invited Participants. All active Participants receive the same shared target list and Planner announcements, while each Participant sees only their own generated source-village schedules.
+Personal War Planner is a standalone tool for coordinating Travian operations between an Owner, a Planner, and invited Participants. Owner controls Planner workspaces, can inspect every Planner's operations and Participant reports through a read-only management view, and permanently deletes a Planner workspace when removing it; each Planner manages its own operations, can create a private Commander personal plan from every target in the shared Target List and their own source-village army data, and publishes separate schedules to invited Participants. All active Participants receive the same shared target list and Planner announcements, while each Participant sees only their own generated source-village schedules.
 
 ## 2. Roles and access model
 
-- **Owner** — signs in with the existing Howard Supabase account; creates, lists, and revokes Planner workspaces.
+- **Owner** — signs in with the existing Howard Supabase account; creates and lists Planner workspaces, directly inspects all Planner operations and Participant reports, and permanently deletes unwanted workspaces.
 - **Planner** — uses a private URL to manage operations, shared targets, Participant invitations, a private Commander personal plan, generated Participant schedules, and operation-wide announcements inside their own workspace.
 - **Participant** — uses a separate operation-scoped private URL; submits player/village and army data, reads operation announcements, and sees only their own schedule cards.
 
-There is no separate Commander role or regular account registration for Planner or Participant. The Planner can create a personal plan inside their own workspace without inviting themselves as a Participant. Every private URL is an independent revocable capability. Revoking one Participant does not affect other Participants. Revoking a Planner invalidates its own URL and cascades to all Participant URLs below that Planner.
+There is no separate Commander role or regular account registration for Planner or Participant. The Planner can create a personal plan inside their own workspace without inviting themselves as a Participant. Every private URL is an independent capability. Revoking one Participant does not affect other Participants. Deleting a Planner permanently removes its workspace, operations, saved targets, participants, announcements, task assignments, Commander data, and all private URLs below that Planner.
 
 ## 3. Core workflows
 
 ### Owner
 1. Sign in with the existing Howard Owner account.
 2. Create a Planner workspace and copy its private URL.
-3. Review Planner workspaces and revoke a workspace when necessary.
+3. Select **View Plans** beside any Planner to inspect its operations and open a read-only detail view containing targets, Participant reports, assignments, announcements, and Commander personal plan data.
+4. Select **Delete Planner** to permanently remove an unwanted workspace and all of its child records. Deleted workspaces do not remain in a Revoked list.
 
 ### Planner
 1. Open the private Planner URL.
@@ -121,11 +122,11 @@ Participant source-village data is stored in the existing JSON profile/army payl
 
 ## 10. Acceptance tests
 
-1. Owner can sign in, create/list/revoke Planner workspaces.
+1. Owner can sign in, create/list Planner workspaces, open each Planner's operations and read-only operation details, and permanently delete a Planner with all cascading records.
 2. Planner A cannot access Planner B's workspace, operations, targets, participants, tokens, or schedules.
 3. A Participant can access only their own generated assignments and the shared operation announcements.
 4. The same Participant name invited by two Planners produces separate identities and data.
-5. Revoking one Participant does not affect other Participants; revoking a Planner invalidates every URL below it.
+5. Revoking one Participant does not affect other Participants. Deleting a Planner permanently cascades to its operations, saved targets, Participants, announcements, assignments, Commander data, and every private URL below it; deleted workspaces are not retained as Revoked entries.
 6. Saved Targets are Planner-scoped and retain imported alliance/tribe metadata.
 7. Full Travian page import supports multiple languages and Arabic/RTL/Unicode digits, and selects only the primary viewed village.
 8. Manual target entry accepts village name plus either a pasted Travian coordinate pair using `|` or `/`, or separate X/Y values; both Add Shared Target and Add and Save Target use the same parser.
