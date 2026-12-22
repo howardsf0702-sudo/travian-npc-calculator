@@ -59,7 +59,20 @@ async function installPwpMock(page) {
         } else if (name === 'pwp_planner_create_saved_target') {
           const target = {id:'saved-new',...args.p_target}; state.saved_targets.push(target); data = clone(target);
         } else if (name === 'pwp_planner_replace_tasks') {
-          state.tasks = args.p_tasks.map((task,i)=>({id:'task-'+(i+1),...clone(task)}));
+          state.tasks = args.p_tasks.map((task,i)=>{
+            const previous = state.tasks.find(item=>item.id===task.id);
+            const assignmentChanged = previous && (
+              previous.operation_target_id !== task.operation_target_id
+              || previous.participant_id !== task.participant_id
+            );
+            return {
+              ...(previous || {}),
+              ...clone(task),
+              id:task.id || 'task-'+(i+1),
+              participant_payload:assignmentChanged ? {} : clone(previous?.participant_payload || task.participant_payload || {}),
+              participant_updated_at:assignmentChanged ? null : (previous?.participant_updated_at || task.participant_updated_at || null)
+            };
+          });
           data = {count:state.tasks.length,tasks:clone(state.tasks)};
         } else if (name === 'pwp_planner_revoke_participant') {
           state.participants = state.participants.map(p=>p.id===args.p_participant_id?{...p,token:null,revoked_at:'2026-12-22T10:00:00Z'}:p);
@@ -155,6 +168,31 @@ test('Personal War Planner Planner can review Participant task and army reports'
   await expect(page.locator('.report-details')).toContainText('玩家資料與兵力回報');
   await expect(page.locator('.report-details')).toContainText('club1');
   await expect(page.locator('.participant-task-report')).toContainText('Participant report synced successfully.');
+});
+
+test('Personal War Planner Planner can republish assignments without losing task reports or IDs', async ({page}) => {
+  await installPwpMock(page);
+  await page.addInitScript(() => {
+    window.__pwpSeedTasks = true;
+  });
+  await page.goto('personal-war-planner/index.html#planner/'+ 'b'.repeat(64),{waitUntil:'domcontentloaded'});
+  await page.evaluate(() => {
+    window.__pwpState.tasks = [{
+      id:'stable-task-1',operation_id:'op-1',operation_target_id:'target-1',participant_id:'part-1',
+      task_order:0,wave_type:'real',source_village_name:'Border Camp',source_x:-20,source_y:10,
+      arena_level:20,artifact_boots:'large',troop_snapshot:{club1:500},dispatch_at:'2026-12-23T10:00:00Z',
+      arrival_at:'2026-12-23T11:00:00Z',plan_payload:{slowestUnitLabel:'Clubmen',distance:50,travelLabel:'1h'},
+      participant_payload:{notes:'Keep this Participant report after republish.'},
+      participant_updated_at:'2026-12-22T10:45:00Z'
+    }];
+  });
+  await page.getByRole('button',{name:'開啟作戰工作區'}).click();
+  await expect(page.locator('.participant-task-report')).toContainText('Keep this Participant report after republish.');
+  await page.locator('[data-action="save-tasks"]').click();
+  await expect(page.locator('.participant-task-report')).toContainText('Keep this Participant report after republish.');
+  const persisted = await page.evaluate(() => window.__pwpState.tasks[0]);
+  expect(persisted.id).toBe('stable-task-1');
+  expect(persisted.participant_updated_at).toBe('2026-12-22T10:45:00Z');
 });
 
 test('Personal War Planner Participant sees only assigned tasks and can submit a task report on mobile', async ({page}) => {
