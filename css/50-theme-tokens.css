@@ -778,6 +778,8 @@
   /* V682: feature checkbox accent and shared Oasis action-control edge roles. */
   --tt-theme-feature-checkbox-accent: #55dff6;
   --tt-theme-oasis-action-edge: #6b8c70;
+  /* V686: shared secondary-copy color for NPC history details and compact Battle Memoir report metadata. */
+  --tt-theme-report-secondary-copy: #9eb8ca;
 }
 
 html body:not(.light-mode) {
