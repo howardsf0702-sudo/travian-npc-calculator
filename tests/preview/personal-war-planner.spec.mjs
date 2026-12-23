@@ -224,6 +224,24 @@ test('Owner can view a Planner\'s operations, Participant reports, assignments a
   await page.screenshot({path:testInfo.outputPath('v662-owner-management.png'),fullPage:true});
 });
 
+test('Owner portal header provides a direct return to the Toolkit on desktop and mobile',async({page})=>{
+  await installPwpMock(page);
+  await page.goto('personal-war-planner/index.html',{waitUntil:'domcontentloaded'});
+  await expect(page.getByRole('heading',{name:'Planner Dashboard'})).toBeVisible();
+  const back=page.getByRole('link',{name:'Back to Travian Toolkit'});
+  await expect(back).toBeVisible();
+  await expect(back).toHaveAttribute('href','../index.html');
+  await page.setViewportSize({width:390,height:844});
+  await expect(back).toBeVisible();
+  const bounds=await back.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x+bounds.width).toBeLessThanOrEqual(390);
+  await back.click();
+  await expect(page.locator('.v494-feature-grid a.v494-owner-card')).toBeVisible();
+  await expect(page).toHaveURL(/\\/index\\.html$/);
+});
+
 test('Owner Delete Planner permanently removes its workspace instead of retaining a Revoked entry',async({page})=>{
   page.on('dialog',dialog=>dialog.accept());
   await installPwpMock(page,{planners:[{
