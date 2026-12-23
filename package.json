@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "667.0.0",
-  "description": "Travian Toolkit V667: centralize repeated feature component colors",
+  "version": "668.0.0",
+  "description": "Travian Toolkit V668: centralize Oasis stat-total semantic colors",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
