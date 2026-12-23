@@ -1,5 +1,5 @@
 {
-  "version": 669,
+  "version": 670,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -21,7 +21,8 @@
     "V666: centralized the three repeated #edf4f8 uses in light-mode page, card and alternating table-row surfaces into one light-mode semantic token. Resolved color and existing gradients/selectors are unchanged. !important remains 6610; scattered HEX falls from 2623 to 2620. Existing debt caps remain unchanged.",
     "V667: centralized 12 repeated component-role color literals in css/40-latest-feature-overrides.css into six semantic tokens for Oasis card surfaces, net labels, dispatch-button edges and Battle Memoir headings. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2620 to 2608. Existing debt caps remain unchanged.",
     "V668: centralized 10 repeated Oasis stat-total color literals in css/40-latest-feature-overrides.css into five role-specific tokens for total tile surface, gradient stops, label and plan-stat numeric values. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2608 to 2598. Existing debt caps remain unchanged.",
-    "V669: centralized 10 repeated component-role HEX uses in css/40-latest-feature-overrides.css into five semantic tokens for Oasis comparison dispatch gradients, Oasis stat gradient start, Oasis recommendation progress fill and feature-card shortcut arrow copy. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2598 to 2588. Existing debt caps remain unchanged."
+    "V669: centralized 10 repeated component-role HEX uses in css/40-latest-feature-overrides.css into five semantic tokens for Oasis comparison dispatch gradients, Oasis stat gradient start, Oasis recommendation progress fill and feature-card shortcut arrow copy. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2598 to 2588. Existing debt caps remain unchanged.",
+    "V670: centralized 18 repeated component-role HEX uses in css/40-latest-feature-overrides.css into nine semantic tokens for Oasis dispatch/options and Attack Wave action/control/true-state UI. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2588 to 2570. Existing debt caps remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -112,6 +113,14 @@
     "scatteredHexColorLiterals": 2588
   },
   "maxV669": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV670": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2570
+  },
+  "maxV670": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }
