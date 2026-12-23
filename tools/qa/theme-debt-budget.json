@@ -1,5 +1,5 @@
 {
-  "version": 671,
+  "version": 672,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -23,7 +23,8 @@
     "V668: centralized 10 repeated Oasis stat-total color literals in css/40-latest-feature-overrides.css into five role-specific tokens for total tile surface, gradient stops, label and plan-stat numeric values. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2608 to 2598. Existing debt caps remain unchanged.",
     "V669: centralized 10 repeated component-role HEX uses in css/40-latest-feature-overrides.css into five semantic tokens for Oasis comparison dispatch gradients, Oasis stat gradient start, Oasis recommendation progress fill and feature-card shortcut arrow copy. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2598 to 2588. Existing debt caps remain unchanged.",
     "V670: centralized 18 repeated component-role HEX uses in css/40-latest-feature-overrides.css into nine semantic tokens for Oasis dispatch/options and Attack Wave action/control/true-state UI. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2588 to 2570. Existing debt caps remain unchanged.",
-    "V671: centralized 12 repeated navigation-tab color literals in css/30-responsive-and-surface-overrides.css into six semantic tokens for inactive tab border/copy and active-tab gradient/edge roles. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2570 to 2558. Existing debt caps remain unchanged."
+    "V671: centralized 12 repeated navigation-tab color literals in css/30-responsive-and-surface-overrides.css into six semantic tokens for inactive tab border/copy and active-tab gradient/edge roles. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2570 to 2558. Existing debt caps remain unchanged.",
+    "V672: centralized 12 repeated component-role color literals in css/30-responsive-and-surface-overrides.css into six semantic tokens for primary-tab gradient, Oasis field hints and muted copy, positive status text, and table body copy. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2558 to 2546. Existing debt caps remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -130,6 +131,14 @@
     "scatteredHexColorLiterals": 2558
   },
   "maxV671": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV672": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2546
+  },
+  "maxV672": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }

@@ -1362,7 +1362,7 @@ body:not(.light-mode) .oasis-plan-recommended .oasis-plan-stat:nth-child(3) .v {
 body:not(.light-mode) .oasis-plan-badges .oasis-good {
   background:linear-gradient(180deg,#173b2b,#10291f) !important;
   border:1px solid rgba(65,164,112,.55) !important;
-  color:#8de0b0 !important;
+  color:var(--tt-theme-positive-status-copy) !important;
   box-shadow:0 0 9px rgba(57,174,112,.10) !important;
 }
 body:not(.light-mode) .oasis-plan-recommended .oasis-plan-badges .oasis-good {
@@ -1617,7 +1617,7 @@ body:not(.light-mode) .oasis-good,
 body:not(.light-mode) .enemy-up,
 body:not(.light-mode) .status-success,
 body:not(.light-mode) .success,
-body:not(.light-mode) .growth-positive { color:#8de0b0 !important; }
+body:not(.light-mode) .growth-positive { color:var(--tt-theme-positive-status-copy) !important; }
 body:not(.light-mode) .oasis-bad,
 body:not(.light-mode) .enemy-down,
 body:not(.light-mode) .status-danger,
@@ -1721,7 +1721,7 @@ body:not(.light-mode) .tool-tabs > button.tool-tab,
 body:not(.light-mode) .tool-tabs > .tool-tab,
 body:not(.light-mode) .tool-tabs > button.tool-tab:first-child,
 body:not(.light-mode) .tool-tabs > .tool-tab:first-child {
-  background:linear-gradient(180deg,#352629 0%,#282022 56%,var(--tt-raw-color-201a1c) 100%) !important;
+  background:linear-gradient(180deg,var(--tt-theme-tool-tab-primary-gradient-top) 0%,var(--tt-theme-tool-tab-primary-gradient-mid) 56%,var(--tt-raw-color-201a1c) 100%) !important;
   border:1px solid #75464a !important;
   color:#e2d5d0 !important;
   box-shadow:inset 0 1px 0 rgba(255,226,218,.075),0 2px 5px rgba(0,0,0,.22) !important;
@@ -1732,7 +1732,7 @@ body:not(.light-mode) .tool-tabs > .tool-tab.active,
 body:not(.light-mode) .tool-tabs > button.tool-tab[aria-selected="true"],
 body:not(.light-mode) .tool-tabs > button.tool-tab:first-child.active,
 body:not(.light-mode) .tool-tabs > .tool-tab:first-child.active {
-  background:linear-gradient(180deg,#352629 0%,#282022 56%,var(--tt-raw-color-201a1c) 100%) !important;
+  background:linear-gradient(180deg,var(--tt-theme-tool-tab-primary-gradient-top) 0%,var(--tt-theme-tool-tab-primary-gradient-mid) 56%,var(--tt-raw-color-201a1c) 100%) !important;
   border:1px solid var(--tt-raw-color-bd7774) !important;
   color:var(--tt-raw-color-fff0eb) !important;
   box-shadow:
@@ -1929,7 +1929,7 @@ body:not(.light-mode) #oasisPage .oasis-card > .title {
   color:var(--tt-raw-color-f2e9e5) !important;
 }
 body:not(.light-mode) #oasisPage .oasis-card > .small {
-  color:#b9aaa5 !important;
+  color:var(--tt-theme-oasis-muted-copy) !important;
 }
 body:not(.light-mode) #oasisPage .oasis-card > .small strong {
   color:#d69b87 !important;
@@ -1956,7 +1956,7 @@ body:not(.light-mode) #oasisPage .oasis-safety-control select {
   box-shadow:inset 0 1px 3px rgba(0,0,0,.42) !important;
 }
 body:not(.light-mode) #oasisPage .oasis-safety-control .small {
-  color:#a99b96 !important;
+  color:var(--tt-theme-oasis-field-hint-copy) !important;
 }
 
 /* Paste module: distinct inset surface, red dashed perimeter, readable placeholder. */
@@ -1991,7 +1991,7 @@ body:not(.light-mode) #oasisPage .oasis-direct-paste-input::placeholder {
   opacity:1 !important;
 }
 body:not(.light-mode) #oasisPage .oasis-paste-hint {
-  color:#a99b96 !important;
+  color:var(--tt-theme-oasis-field-hint-copy) !important;
 }
 
 /* Clipboard read is a secondary action; clear stays quiet and compact. */
@@ -2261,7 +2261,7 @@ body:not(.light-mode) .pp-village-table thead th {
 }
 body:not(.light-mode) .pp-village-table td {
   background:transparent !important;
-  color:#e6ded9 !important;
+  color:var(--tt-theme-table-body-copy) !important;
   border-color:rgba(132,78,76,.30) !important;
 }
 body:not(.light-mode) .resource-field,
@@ -2308,7 +2308,7 @@ body:not(.light-mode) .oasis-plan-stat {
 body:not(.light-mode) .metric .k,
 body:not(.light-mode) .obd-metric .k,
 body:not(.light-mode) .oasis-plan-stat .k {
-  color:#b9aaa5 !important;
+  color:var(--tt-theme-oasis-muted-copy) !important;
 }
 body:not(.light-mode) .metric .v,
 body:not(.light-mode) .obd-metric .v,
@@ -2465,7 +2465,7 @@ body:not(.light-mode) .tool-page th:not(:where(#allianceOpsPage *)) {
 }
 body:not(.light-mode) .tool-page table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) td {
   background:transparent !important;
-  color:#e6ded9 !important;
+  color:var(--tt-theme-table-body-copy) !important;
   border-color:rgba(133,79,78,.25) !important;
 }
 body:not(.light-mode) .tool-page .pp-status,

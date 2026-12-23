@@ -728,6 +728,13 @@
   --tt-theme-tool-tab-active-gradient-mid: #81383d;
   --tt-theme-tool-tab-active-gradient-deep: #5a292e;
   --tt-theme-tool-tab-active-edge: #c16b6b;
+  /* V672: primary tab, Oasis supporting copy, positive status and table body roles. */
+  --tt-theme-tool-tab-primary-gradient-top: #352629;
+  --tt-theme-tool-tab-primary-gradient-mid: #282022;
+  --tt-theme-oasis-field-hint-copy: #a99b96;
+  --tt-theme-positive-status-copy: #8de0b0;
+  --tt-theme-table-body-copy: #e6ded9;
+  --tt-theme-oasis-muted-copy: #b9aaa5;
 }
 
 html body:not(.light-mode) {
