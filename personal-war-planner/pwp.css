@@ -1272,3 +1272,59 @@ button:disabled{
 @media(prefers-reduced-motion:reduce){
   button:not(:disabled){transition:none}
 }
+
+/* Clear route back to the Toolkit from the standalone Planner workspace. */
+.topbar-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:12px;
+  min-width:0;
+}
+.back-to-toolkit{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:36px;
+  padding:8px 12px;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  color:var(--gold-bright);
+  background:linear-gradient(180deg,rgba(72,53,41,.96),rgba(44,33,26,.96));
+  box-shadow:0 3px 0 rgba(0,0,0,.28),0 6px 12px rgba(0,0,0,.16);
+  font-size:11px;
+  font-weight:850;
+  line-height:1;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:transform .13s cubic-bezier(.2,.8,.2,1),box-shadow .13s ease,filter .13s ease;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.back-to-toolkit:hover{
+  transform:translateY(-1px);
+  filter:brightness(1.08);
+  box-shadow:0 4px 0 rgba(0,0,0,.24),0 8px 15px rgba(0,0,0,.2);
+}
+.back-to-toolkit:active{
+  transform:translateY(2px) scale(.985);
+  filter:brightness(.93);
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.38),0 1px 1px rgba(0,0,0,.14);
+  transition-duration:.055s;
+}
+.back-to-toolkit:focus-visible{
+  outline:2px solid var(--gold-bright);
+  outline-offset:3px;
+}
+.back-to-toolkit-mobile{display:none}
+@media(max-width:700px){
+  .topbar-actions{gap:8px}
+  .topbar-meta{display:none}
+  .back-to-toolkit{min-height:34px;padding:7px 10px;font-size:10px}
+  .back-to-toolkit-desktop{display:none}
+  .back-to-toolkit-mobile{display:inline}
+}
+@media(prefers-reduced-motion:reduce){
+  .back-to-toolkit{transition:none}
+}
