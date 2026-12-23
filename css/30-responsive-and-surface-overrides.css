@@ -1651,8 +1651,8 @@ body:not(.light-mode) .brand-title span {
 body:not(.light-mode) .tool-tabs > button.tool-tab,
 body:not(.light-mode) .tool-tabs > .tool-tab {
   background:linear-gradient(180deg,var(--tt-raw-color-302326) 0%,var(--tt-raw-color-21191b) 58%,var(--tt-raw-color-191719) 100%) !important;
-  border:1px solid #674044 !important;
-  color:#d8c8c3 !important;
+  border:1px solid var(--tt-theme-tool-tab-border) !important;
+  color:var(--tt-theme-tool-tab-copy) !important;
   box-shadow:inset 0 1px 0 rgba(255,226,218,.07),0 2px 5px rgba(0,0,0,.22) !important;
   text-shadow:0 1px 2px rgba(0,0,0,.45) !important;
 }
@@ -1661,8 +1661,8 @@ body:not(.light-mode) .tool-tabs > .tool-tab.active,
 body:not(.light-mode) .tool-tabs > button.tool-tab[aria-selected="true"] {
   background:
     radial-gradient(ellipse at 50% 0%,rgba(255,190,176,.17),transparent 72%),
-    linear-gradient(180deg,#a34b4e 0%,#81383d 52%,#5a292e 100%) !important;
-  border:1px solid #c16b6b !important;
+    linear-gradient(180deg,var(--tt-theme-tool-tab-active-gradient-top) 0%,var(--tt-theme-tool-tab-active-gradient-mid) 52%,var(--tt-theme-tool-tab-active-gradient-deep) 100%) !important;
+  border:1px solid var(--tt-theme-tool-tab-active-edge) !important;
   color:var(--tt-raw-color-fff2ed) !important;
   box-shadow:
     inset 0 1px 0 rgba(255,235,228,.22),
@@ -1689,15 +1689,15 @@ body:not(.light-mode) .tool-tabs > .tool-tab:focus-visible {
 body:not(.light-mode) .tool-tabs > button.tool-tab:first-child,
 body:not(.light-mode) .tool-tabs > .tool-tab:first-child {
   background:linear-gradient(180deg,var(--tt-raw-color-302326) 0%,var(--tt-raw-color-21191b) 58%,var(--tt-raw-color-191719) 100%) !important;
-  border-color:#674044 !important;
-  color:#d8c8c3 !important;
+  border-color:var(--tt-theme-tool-tab-border) !important;
+  color:var(--tt-theme-tool-tab-copy) !important;
 }
 body:not(.light-mode) .tool-tabs > button.tool-tab:first-child.active,
 body:not(.light-mode) .tool-tabs > .tool-tab:first-child.active {
   background:
     radial-gradient(ellipse at 50% 0%,rgba(255,190,176,.17),transparent 72%),
-    linear-gradient(180deg,#a34b4e 0%,#81383d 52%,#5a292e 100%) !important;
-  border-color:#c16b6b !important;
+    linear-gradient(180deg,var(--tt-theme-tool-tab-active-gradient-top) 0%,var(--tt-theme-tool-tab-active-gradient-mid) 52%,var(--tt-theme-tool-tab-active-gradient-deep) 100%) !important;
+  border-color:var(--tt-theme-tool-tab-active-edge) !important;
   color:var(--tt-raw-color-fff2ed) !important;
 }
 

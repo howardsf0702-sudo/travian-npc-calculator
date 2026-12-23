@@ -721,6 +721,13 @@
   --tt-theme-attack-type-true-gradient-top: #d45a43;
   --tt-theme-attack-type-true-gradient-mid: #a9362d;
   --tt-theme-attack-type-true-indicator: #ffd18a;
+  /* V671: shared inactive and active navigation-tab component color roles. */
+  --tt-theme-tool-tab-border: #674044;
+  --tt-theme-tool-tab-copy: #d8c8c3;
+  --tt-theme-tool-tab-active-gradient-top: #a34b4e;
+  --tt-theme-tool-tab-active-gradient-mid: #81383d;
+  --tt-theme-tool-tab-active-gradient-deep: #5a292e;
+  --tt-theme-tool-tab-active-edge: #c16b6b;
 }
 
 html body:not(.light-mode) {
