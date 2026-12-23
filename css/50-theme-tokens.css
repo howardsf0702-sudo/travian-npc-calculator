@@ -692,6 +692,13 @@
   --tt-theme-getter-import-edge: #65cce9;
   /* V666: one shared light-mode soft surface used by page, cards and alternating table rows. */
   --tt-theme-light-mode-surface-soft: #edf4f8;
+  /* V667: shared component-role colors for Oasis dispatch, cards and Battle Memoir headings. */
+  --tt-theme-oasis-card-surface-deep: #261a13;
+  --tt-theme-oasis-net-label: #b8d9e9;
+  --tt-theme-oasis-dispatch-edge: #63cbea;
+  --tt-theme-memoir-heading-top: #173d59;
+  --tt-theme-memoir-heading-deep: #0d2237;
+  --tt-theme-memoir-heading-edge: #58d4f0;
 }
 
 html body:not(.light-mode) {
