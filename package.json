@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "671.0.0",
-  "description": "Travian Toolkit V671: centralize navigation tab semantic colors",
+  "version": "672.0.0",
+  "description": "Travian Toolkit V672: centralize surface copy and primary tab semantic colors",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
