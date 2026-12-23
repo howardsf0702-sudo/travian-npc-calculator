@@ -690,6 +690,8 @@
   --tt-theme-training-resource-enough: #a6e3b5;
   --tt-theme-getter-import-hint: #a9d9ec;
   --tt-theme-getter-import-edge: #65cce9;
+  /* V666: one shared light-mode soft surface used by page, cards and alternating table rows. */
+  --tt-theme-light-mode-surface-soft: #edf4f8;
 }
 
 html body:not(.light-mode) {
