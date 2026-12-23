@@ -293,11 +293,11 @@ function oasisPasteHasCompleteDispatchData(raw){
 
   input.addEventListener("input",(event)=>{
     if(event.inputType==="insertFromPaste")pastePending=true;
-    if(pastePending)scheduleParse(100);
+    if(pastePending)scheduleParse(0);
   });
   input.addEventListener("paste",()=>{
     pastePending=true;
-    scheduleParse(120);
+    scheduleParse(0);
   });
   window.__ttEnqueueOasisPaste=enqueuePaste;
 })();
