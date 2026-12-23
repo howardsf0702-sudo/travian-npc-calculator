@@ -14,14 +14,14 @@ async function openOasisTool(page, context) {
   });
 }
 
-async function pasteOasis(page, coord) {
+async function pasteOasis(page, coord, expectedCount) {
   await page.evaluate((target) => {
     const input = document.getElementById('oasisPaste');
     input.value = `綠洲（${target}）\n老鼠 1\n蜘蛛 1\n毒蛇 1\n蝙蝠 1\n野豬 1`;
     input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }, coord);
-  await expect.poll(() => page.evaluate(() => window.__ttOasisPendingDispatches?.length || 0)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.__ttOasisPendingDispatches?.length || 0)).toBe(expectedCount);
 }
 
 test('complete oasis pastes are queued without opening Travian pages', async ({ page, context }) => {
@@ -31,9 +31,9 @@ test('complete oasis pastes are queued without opening Travian pages', async ({ 
     window.open = (url) => { window.__ttOasisOpenedUrls.push(url); return null; };
   });
 
-  await pasteOasis(page, '15|20');
+  await pasteOasis(page, '15|20', 1);
   await expect(page.locator('#oasisPendingDispatchCount')).toHaveText('1 筆待發兵');
-  await pasteOasis(page, '16|21');
+  await pasteOasis(page, '16|21', 2);
 
   const state = await page.evaluate(() => ({
     count: window.__ttOasisPendingDispatches.length,
@@ -103,7 +103,7 @@ test('popup blocking preserves remaining queue entries for individual opening', 
   });
   await pasteOasis(page, '15|20');
   await pasteOasis(page, '16|21');
-  await pasteOasis(page, '17|22');
+  await pasteOasis(page, '17|22', 3);
 
   await page.locator('#oasisConfirmDispatch').click();
   await expect.poll(() => page.evaluate(() => window.__ttOasisOpenAttempts.length)).toBe(2);
