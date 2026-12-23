@@ -3947,16 +3947,16 @@ html body:not(.light-mode) .unitrow .check,
 html body:not(.light-mode) .npc-unit-memory input{accent-color:#75ad83!important}
 html body:not(.light-mode) .npc-production-heading .title{color:var(--tt-raw-color-eee9dc)!important}
 html body:not(.light-mode) .npc-select-action{
- background:linear-gradient(180deg,#304a38,#203629)!important;
- border:1px solid #6b8a70!important;color:var(--tt-raw-color-eee9dc)!important;
+ background:linear-gradient(180deg,var(--tt-theme-npc-action-gradient-top),var(--tt-theme-npc-action-gradient-bottom))!important;
+ border:1px solid var(--tt-theme-npc-action-button-edge)!important;color:var(--tt-raw-color-eee9dc)!important;
 }
 
 /* Consistent neutral actions and primary controls across these sections. */
 html body:not(.light-mode) #ttCommandCenter button,
 html body:not(.light-mode) #npcPage button,
 html body:not(.light-mode) .npc-production-actions button{
- background:linear-gradient(180deg,#304a38,#203629)!important;
- border:1px solid #6b8a70!important;color:var(--tt-raw-color-f0ecdf)!important;
+ background:linear-gradient(180deg,var(--tt-theme-npc-action-gradient-top),var(--tt-theme-npc-action-gradient-bottom))!important;
+ border:1px solid var(--tt-theme-npc-action-button-edge)!important;color:var(--tt-raw-color-f0ecdf)!important;
 }
 html body:not(.light-mode) #ttCommandCenter button:hover,
 html body:not(.light-mode) #npcPage button:hover{border-color:var(--tt-raw-color-c9ad70)!important;filter:brightness(1.08)!important}
