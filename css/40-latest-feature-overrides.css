@@ -467,19 +467,19 @@ html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-stat-total .k {
 }
 html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-plan-stat .v,
 html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-stat-total .v {
-  color:#f2faff !important;
+  color:var(--tt-theme-oasis-plan-stat-value) !important;
   text-shadow:0 1px 2px rgba(0,0,0,.28) !important;
 }
 
 /* Efficiency tile: match the other stat tiles, with a restrained cyan accent. */
 html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-plan-stat.oasis-stat-total,
 html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-stat-total {
-  background-color:#103149 !important;
+  background-color:var(--tt-theme-oasis-stat-total-surface) !important;
   background-image:linear-gradient(145deg,#19435d 0%,#102c43 100%) !important;
   border:1px solid rgba(91,193,224,.78) !important;
   box-shadow:inset 0 1px 0 rgba(224,249,255,.08),0 0 9px rgba(49,163,199,.08) !important;
 }
-html body #oasisTopResult .oasis-plan .oasis-stat-total .k { color:#b5d7e6 !important; }
+html body #oasisTopResult .oasis-plan .oasis-stat-total .k { color:var(--tt-theme-oasis-stat-total-label) !important; }
 html body #oasisTopResult .oasis-plan .oasis-stat-total .v { color:var(--tt-raw-color-e9faff) !important; }
 
 
@@ -542,7 +542,7 @@ html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan-stats > .oasis-plan-stat .v,
 html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan .oasis-plan-stats > .oasis-plan-stat .v {
-  color:#f2faff !important;
+  color:var(--tt-theme-oasis-plan-stat-value) !important;
   text-shadow:0 1px 2px rgba(0,0,0,.28) !important;
 }
 /* Efficiency score tile has its own emerald override in old styles. */
@@ -551,15 +551,15 @@ html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan-stats > .oasis-stat-total,
 html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan .oasis-plan-stats > .oasis-stat-total {
-  background:linear-gradient(145deg,#194660 0%,#102f48 100%) !important;
-  background-color:#103149 !important;
-  background-image:linear-gradient(145deg,#194660 0%,#102f48 100%) !important;
+  background:linear-gradient(145deg,var(--tt-theme-oasis-stat-total-gradient-start) 0%,var(--tt-theme-oasis-stat-total-gradient-end) 100%) !important;
+  background-color:var(--tt-theme-oasis-stat-total-surface) !important;
+  background-image:linear-gradient(145deg,var(--tt-theme-oasis-stat-total-gradient-start) 0%,var(--tt-theme-oasis-stat-total-gradient-end) 100%) !important;
   border:1px solid rgba(111,213,240,.82) !important;
   color:var(--tt-raw-color-e9faff) !important;
   box-shadow:inset 0 1px 0 rgba(224,249,255,.09),0 0 10px rgba(49,163,199,.10) !important;
 }
 html body:not(.light-mode) #oasisPage #oasisTopResult
-.oasis-plan .oasis-stat-total .k { color:#b5d7e6 !important; }
+.oasis-plan .oasis-stat-total .k { color:var(--tt-theme-oasis-stat-total-label) !important; }
 html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan .oasis-stat-total .v { color:var(--tt-raw-color-f0fbff) !important; }
 
