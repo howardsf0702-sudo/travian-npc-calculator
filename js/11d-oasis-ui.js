@@ -277,7 +277,7 @@ function oasisPasteHasCompleteDispatchData(raw){
     setTimeout(()=>{
       autoCalcQueued=false;
       runOasisCalculation({autoDispatchTab,autoDispatchRequested});
-    },180);
+    },40);
   };
   const scheduleParse=(delay=220)=>{
     clearTimeout(parseTimer);
@@ -313,11 +313,12 @@ function oasisPasteHasCompleteDispatchData(raw){
   };
   input.addEventListener("input",(event)=>{
     // Safari/iOS 有時以 inputType=insertFromPaste 回報原生貼上。
+    const isPasteInput=event.inputType==="insertFromPaste"||pastePending;
     if(event.inputType==="insertFromPaste"){
       pastePending=true;
       prepareDispatchTab();
     }
-    scheduleParse(260);
+    scheduleParse(isPasteInput?100:260);
   });
   // 在原生貼上事件當下同步建立分頁，避免計算結束後才開窗遭瀏覽器封鎖。
   input.addEventListener("paste",()=>{
@@ -359,7 +360,7 @@ document.getElementById("oasisClipboardPaste").addEventListener("click", async (
         ? "✅ 已貼上並解析完成，正在計算並準備自動開啟派兵頁…"
         : "✅ 已貼上並解析完成，正在自動計算最佳派兵方案…";
       handedOff=complete;
-      setTimeout(()=>runOasisCalculation({autoDispatchTab:complete?autoDispatchTab:null,autoDispatchRequested:complete}),180);
+      setTimeout(()=>runOasisCalculation({autoDispatchTab:complete?autoDispatchTab:null,autoDispatchRequested:complete}),40);
     }
   }catch(err){
     const msg=String(err && err.name || "");

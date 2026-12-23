@@ -23,14 +23,15 @@ function troopUrlKey(tribe,key){
 
 // Open a placeholder synchronously from the user's paste/click gesture so the
 // later calculation can navigate it without being blocked as an unsolicited popup.
+// Reuse the latest dispatch window after its first successful navigation.
+// Only close a newly-created blank tab when parsing or safety checks reject the paste.
 window.prepareOasisAutoDispatchTab=function(){
   const existing=window.__ttOasisAutoDispatchTab;
-  if(existing&&!existing.closed){
-    try{existing.close();}catch(error){}
-  }
+  if(existing&&!existing.closed)return existing;
   let tab=null;
   try{tab=window.open("about:blank","_blank");}catch(error){tab=null;}
   window.__ttOasisAutoDispatchTab=tab||null;
+  window.__ttOasisAutoDispatchTabNeedsCleanup=!!tab;
   if(tab){
     try{tab.document.title="Travian Toolkit — preparing oasis dispatch";}catch(error){}
   }
@@ -39,10 +40,15 @@ window.prepareOasisAutoDispatchTab=function(){
 
 window.closeOasisAutoDispatchTab=function(tab){
   const target=tab||window.__ttOasisAutoDispatchTab;
-  if(target){
+  const isCurrent=!!(target&&target===window.__ttOasisAutoDispatchTab);
+  const shouldClose=!!target&&(!isCurrent||window.__ttOasisAutoDispatchTabNeedsCleanup===true);
+  if(target&&shouldClose){
     try{if(!target.closed)target.close();}catch(error){}
   }
-  if(!tab||window.__ttOasisAutoDispatchTab===tab)window.__ttOasisAutoDispatchTab=null;
+  if(isCurrent){
+    window.__ttOasisAutoDispatchTabNeedsCleanup=false;
+    if(shouldClose)window.__ttOasisAutoDispatchTab=null;
+  }
 };
 
 // V662：3 小時 30 分鐘綠洲防重複攻擊提醒。
@@ -272,6 +278,8 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   try{
     if(preopenedTab&&!preopenedTab.closed){
       try{preopenedTab.opener=null;}catch(error){}
+      // Focus the reused tab so the user sees the updated send form, not a background page.
+      try{preopenedTab.focus();}catch(error){}
       preopenedTab.location.href=url;
       sendTab=preopenedTab;
     }else{
@@ -294,7 +302,7 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
     return;
   }
 
-  if(preopenedTab&&window.__ttOasisAutoDispatchTab===preopenedTab)window.__ttOasisAutoDispatchTab=null;
+  if(preopenedTab&&window.__ttOasisAutoDispatchTab===preopenedTab)window.__ttOasisAutoDispatchTabNeedsCleanup=false;
 
   if(reservation.recordId&&inventory){
     const opened=inventory.markOpened(reservation.recordId);
