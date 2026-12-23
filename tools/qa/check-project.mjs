@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 662) fail(`Expected version.json version 662, found ${version.version}`);
+  if (version.version !== 663) fail(`Expected version.json version 662, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '662.0.0') fail(`Expected package.json version 662.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V662');
+  if (packageMeta && packageMeta.version !== '663.0.0') fail(`Expected package.json version 662.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V663');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="662"') || !html.includes('V662')) fail('index.html version markers are not consistently set to V662');
+  if (!html.includes('content="663"') || !html.includes('V663')) fail('index.html version markers are not consistently set to V662');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -890,15 +890,15 @@ function checkCss() {
   info.push(`CSS files: ${cssFiles.length}; !important declarations: ${importantCount}; scattered HEX literals: ${scatteredHexCount}; central token HEX values: ${centralTokenHexCount}`);
 
   const debtBudget = JSON.parse(read('tools/qa/theme-debt-budget.json'));
-  if (importantCount > debtBudget.maxV592.importantDeclarations) {
-    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV592.importantDeclarations}`);
+  if (importantCount > debtBudget.maxV663.importantDeclarations) {
+    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV663.importantDeclarations}`);
   } else {
-    pass(`!important debt within V592 budget (${importantCount}/${debtBudget.maxV592.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
+    pass(`!important debt within V663 budget (${importantCount}/${debtBudget.maxV663.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
   }
-  if (scatteredHexCount > debtBudget.maxV592.scatteredHexColorLiterals) {
-    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV592.scatteredHexColorLiterals}`);
+  if (scatteredHexCount > debtBudget.maxV663.scatteredHexColorLiterals) {
+    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV663.scatteredHexColorLiterals}`);
   } else {
-    pass(`Scattered color literals within V592 budget (${scatteredHexCount}/${debtBudget.maxV592.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
+    pass(`Scattered color literals within V663 budget (${scatteredHexCount}/${debtBudget.maxV663.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
   }
 
   const tokenSource = read('css/50-theme-tokens.css');
@@ -2487,7 +2487,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V662 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V663 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
