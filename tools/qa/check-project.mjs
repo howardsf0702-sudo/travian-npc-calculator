@@ -690,8 +690,8 @@ function checkVersion() {
   ].every(token => semanticTokensCss.includes(token)) &&
     ['#55dff6','#6b8c70'].every(color => !responsiveSurfaceCss.toLowerCase().includes(color)) &&
     ['--tt-theme-feature-checkbox-accent','--tt-theme-oasis-action-edge'].every(name => responsiveSurfaceCss.split('var(' + name + ')').length - 1 === 2);
-  if (v682FeatureCheckboxAndOasisActionTokens) pass('V683 feature checkbox accents and Oasis action-control edges use two exact component-role semantic tokens');
-  else fail('V683 repeated feature checkbox and Oasis action-edge colors must use two exact semantic tokens');
+  if (v682FeatureCheckboxAndOasisActionTokens) pass('V682 feature checkbox accents and Oasis action-control edges use two exact component-role semantic tokens');
+  else fail('V682 repeated feature checkbox and Oasis action-edge colors must use two exact semantic tokens');
 
   const v665FeatureSemanticTokens = [
     '--tt-theme-oasis-metric-label: #a9c8da;',
@@ -2182,9 +2182,9 @@ function checkTrainingImportPunchUx() {
   const oasisCalcButtonRemoved = !html.includes('id="oasisCalcTop"') &&
     !html.includes('class="oasis-top-actions"') &&
     !oasisUi.includes('oasisCalcTop') &&
-    oasisUi.includes('function runOasisCalculation()') &&
+    oasisUi.includes('function runOasisCalculation(options={})') &&
     oasisUi.includes('setTimeout(runOasisCalculation,180)') &&
-    oasisUi.includes('runOasisCalculation();');
+    oasisUi.includes('runOasisCalculation({autoDispatchTab,autoDispatchRequested})');
   if (oasisCalcButtonRemoved) pass('Redundant Oasis calculate button is removed and paste/import paths call automatic calculation directly');
   else fail('Oasis calculate button must be removed while automatic paste/import calculation remains available');
 
