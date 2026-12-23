@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "681.0.0",
-  "description": "Travian Toolkit V681: centralize table grid edge semantic color",
+  "version": "682.0.0",
+  "description": "Travian Toolkit V682: centralize checkbox and Oasis action semantic colors",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
