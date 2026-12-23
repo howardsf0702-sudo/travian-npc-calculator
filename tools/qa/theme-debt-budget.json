@@ -1,5 +1,5 @@
 {
-  "version": 667,
+  "version": 668,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -19,7 +19,8 @@
     "V664: centralized 16 repeated HEX uses from css/30-responsive-and-surface-overrides.css into eight role-specific semantic tokens (CTA gradient, disabled button, focus edge and feature note roles). Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2657 to 2641. Existing debt caps remain unchanged.",
     "V665: centralized 18 repeated feature UI color literals in css/40-latest-feature-overrides.css into nine component-role tokens. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2641 to 2623. Existing debt caps remain unchanged.",
     "V666: centralized the three repeated #edf4f8 uses in light-mode page, card and alternating table-row surfaces into one light-mode semantic token. Resolved color and existing gradients/selectors are unchanged. !important remains 6610; scattered HEX falls from 2623 to 2620. Existing debt caps remain unchanged.",
-    "V667: centralized 12 repeated component-role color literals in css/40-latest-feature-overrides.css into six semantic tokens for Oasis card surfaces, net labels, dispatch-button edges and Battle Memoir headings. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2620 to 2608. Existing debt caps remain unchanged."
+    "V667: centralized 12 repeated component-role color literals in css/40-latest-feature-overrides.css into six semantic tokens for Oasis card surfaces, net labels, dispatch-button edges and Battle Memoir headings. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2620 to 2608. Existing debt caps remain unchanged.",
+    "V668: centralized 10 repeated Oasis stat-total color literals in css/40-latest-feature-overrides.css into five role-specific tokens for total tile surface, gradient stops, label and plan-stat numeric values. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2608 to 2598. Existing debt caps remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -94,6 +95,14 @@
     "scatteredHexColorLiterals": 2608
   },
   "maxV667": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV668": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2598
+  },
+  "maxV668": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }
