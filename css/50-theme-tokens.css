@@ -756,6 +756,12 @@
   --tt-theme-command-latest-copy: #bdcbbb;
   --tt-theme-command-achievement-label-copy: #d9d0ad;
   --tt-theme-command-achievement-detail-copy: #afc1b1;
+  /* V677: feature-panel surfaces/captions, secondary-action edges and separate attack-result marker/focus roles. */
+  --tt-theme-feature-panel-gradient-deep: #0d2236;
+  --tt-theme-feature-caption-copy: #cceeff;
+  --tt-theme-secondary-action-edge: #5795b5;
+  --tt-theme-attack-type-true-marker-glow: #ffd18b;
+  --tt-theme-attack-type-focus-outline: #ffd18b;
 }
 
 html body:not(.light-mode) {
