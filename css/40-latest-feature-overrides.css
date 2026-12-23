@@ -495,9 +495,9 @@ html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan button.oasis-send-link:not(.oasis-rec-send) {
   appearance:none !important;
   -webkit-appearance:none !important;
-  background:linear-gradient(180deg,#2d8bb7 0%,#1b6388 56%,var(--tt-theme-oasis-comparison-send-deep) 100%) !important;
+  background:linear-gradient(180deg,var(--tt-theme-oasis-plan-dispatch-gradient-top) 0%,var(--tt-theme-oasis-plan-dispatch-gradient-mid) 56%,var(--tt-theme-oasis-comparison-send-deep) 100%) !important;
   background-color:var(--tt-raw-color-164b6a) !important;
-  background-image:linear-gradient(180deg,#2d8bb7 0%,#1b6388 56%,var(--tt-theme-oasis-comparison-send-deep) 100%) !important;
+  background-image:linear-gradient(180deg,var(--tt-theme-oasis-plan-dispatch-gradient-top) 0%,var(--tt-theme-oasis-plan-dispatch-gradient-mid) 56%,var(--tt-theme-oasis-comparison-send-deep) 100%) !important;
   border:1px solid #72d9f3 !important;
   color:var(--tt-raw-color-f3fbff) !important;
   box-shadow:inset 0 1px 0 rgba(224,249,255,.2),0 3px 9px rgba(0,0,0,.24) !important;
@@ -523,9 +523,9 @@ html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan-stats > .oasis-plan-stat,
 html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan .oasis-plan-stats > .oasis-plan-stat {
-  background:linear-gradient(145deg,#1a3e59 0%,var(--tt-raw-color-102b42) 58%,var(--tt-raw-color-0b2033) 100%) !important;
+  background:linear-gradient(145deg,var(--tt-theme-oasis-plan-stat-gradient-start) 0%,var(--tt-raw-color-102b42) 58%,var(--tt-raw-color-0b2033) 100%) !important;
   background-color:var(--tt-raw-color-102b41) !important;
-  background-image:linear-gradient(145deg,#1a3e59 0%,var(--tt-theme-oasis-stat-surface-mid) 58%,var(--tt-theme-oasis-stat-surface-deep) 100%) !important;
+  background-image:linear-gradient(145deg,var(--tt-theme-oasis-plan-stat-gradient-start) 0%,var(--tt-theme-oasis-stat-surface-mid) 58%,var(--tt-theme-oasis-stat-surface-deep) 100%) !important;
   border:1px solid rgba(90,188,225,.72) !important;
   color:var(--tt-raw-color-e8f6ff) !important;
   box-shadow:inset 0 1px 0 rgba(220,245,255,.08),0 2px 7px rgba(0,0,0,.16) !important;
@@ -605,8 +605,8 @@ html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385
   section.oasis-recommendation-v385
   div.oasis-rec-breakdown.oasis-rec-single > div.oasis-rec-metric .oasis-rec-track > i {
-  background-color:#55c4e8 !important;
-  background-image:linear-gradient(90deg,#238ab8 0%,#55c4e8 58%,#b6efff 100%) !important;
+  background-color:var(--tt-theme-oasis-recommendation-progress-fill) !important;
+  background-image:linear-gradient(90deg,#238ab8 0%,var(--tt-theme-oasis-recommendation-progress-fill) 58%,#b6efff 100%) !important;
   box-shadow:0 0 8px rgba(73,197,233,.24) !important;
 }
 
@@ -2830,7 +2830,7 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
   border-radius:50%;border:1px solid #55d8fa;color:#8beaff;font-size:25px;line-height:1;
   box-shadow:0 0 11px rgba(65,203,245,.28)
 }
-.v494-cloud-card .v494-feature-arrow{border-color:var(--tt-theme-feature-card-arrow-edge);color:#f2d99e;box-shadow:0 0 11px rgba(215,174,91,.25)}
+.v494-cloud-card .v494-feature-arrow{border-color:var(--tt-theme-feature-card-arrow-edge);color:var(--tt-theme-feature-card-arrow-copy);box-shadow:0 0 11px rgba(215,174,91,.25)}
 .v494-feature-card:active{transform:translateY(1px);filter:brightness(1.12)}
 #ttCommandCenter{display:none!important;margin:0 0 14px!important}
 #ttCommandCenter.v494-open{display:block!important}
@@ -2852,7 +2852,7 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
   text-decoration:none;
 }
 .v494-owner-card .v494-feature-copy small{color:var(--tt-theme-feature-card-copy-muted)}
-.v494-owner-card .v494-feature-arrow{border-color:var(--tt-theme-feature-card-arrow-edge);color:#f2d99e}
+.v494-owner-card .v494-feature-arrow{border-color:var(--tt-theme-feature-card-arrow-edge);color:var(--tt-theme-feature-card-arrow-copy)}
 
 /* V661 preview — anchor shortcut must use the same neutral Punch surface as Toolkit buttons.
    Explicit link-state styling prevents browser/global anchor rules from changing the card surface. */
