@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "685.0.0",
-  "description": "Travian Toolkit V685: keep Toolkit visible after desktop oasis paste",
+  "version": "686.0.0",
+  "description": "Travian Toolkit V686: centralize report secondary-copy color without changing selectors",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
