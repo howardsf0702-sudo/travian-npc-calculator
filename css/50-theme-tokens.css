@@ -775,6 +775,9 @@
   --tt-theme-attack-countdown-imminent-copy: #ffad83;
   /* V681: shared table and header grid-line edge role. */
   --tt-theme-table-grid-edge: #35536b;
+  /* V682: feature checkbox accent and shared Oasis action-control edge roles. */
+  --tt-theme-feature-checkbox-accent: #55dff6;
+  --tt-theme-oasis-action-edge: #6b8c70;
 }
 
 html body:not(.light-mode) {
