@@ -31,16 +31,10 @@ function restoreOasisToolkitFocus(dispatchTab=null){
   try{window.focus();}catch(error){}
 }
 
-// Open a placeholder synchronously from the user's paste/click gesture so the
-// later calculation can navigate it without being blocked as an unsolicited popup.
-// Reuse the latest dispatch window after its first successful navigation.
-// Only close a newly-created blank tab when parsing or safety checks reject the paste.
+// Open one distinct placeholder synchronously for every complete oasis paste.
+// This preserves one Travian send tab per oasis; previous send tabs are never reused.
+// Only the new blank tab is closed if its own paste fails validation.
 window.prepareOasisAutoDispatchTab=function(){
-  const existing=window.__ttOasisAutoDispatchTab;
-  if(existing&&!existing.closed){
-    restoreOasisToolkitFocus(existing);
-    return existing;
-  }
   let tab=null;
   try{tab=window.open("about:blank","_blank");}catch(error){tab=null;}
   window.__ttOasisAutoDispatchTab=tab||null;
