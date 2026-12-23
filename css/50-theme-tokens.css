@@ -705,6 +705,12 @@
   --tt-theme-oasis-stat-total-gradient-start: #194660;
   --tt-theme-oasis-stat-total-gradient-end: #102f48;
   --tt-theme-oasis-plan-stat-value: #f2faff;
+  /* V669: supporting Oasis dispatch/stat and shortcut-arrow component roles. */
+  --tt-theme-oasis-plan-dispatch-gradient-top: #2d8bb7;
+  --tt-theme-oasis-plan-dispatch-gradient-mid: #1b6388;
+  --tt-theme-feature-card-arrow-copy: #f2d99e;
+  --tt-theme-oasis-plan-stat-gradient-start: #1a3e59;
+  --tt-theme-oasis-recommendation-progress-fill: #55c4e8;
 }
 
 html body:not(.light-mode) {
