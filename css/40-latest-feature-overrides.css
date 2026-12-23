@@ -1320,7 +1320,7 @@ html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) 
   color:#fff3e8 !important;
   background:var(--tt-theme-attack-type-true-gradient-mid) !important;
   background-image:linear-gradient(180deg,#e06b4f 0%,#b53b30 52%,#76241f 100%) !important;
-  border:1px solid #ffad83 !important;
+  border:1px solid var(--tt-theme-attack-type-true-edge) !important;
   box-shadow:inset 0 1px 0 rgba(255,240,220,.35),0 0 10px rgba(232,79,48,.35) !important;
 }
 html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) button.attack-type-btn.false {
@@ -2618,7 +2618,7 @@ html body #atkResult .attack-countdown-time {
   font-variant-numeric:tabular-nums !important;
 }
 html body #atkResult .attack-send-countdown.is-imminent .attack-countdown-time {
-  color:#ffad83 !important;
+  color:var(--tt-theme-attack-countdown-imminent-copy) !important;
 }
 @media(max-width:760px) {
   html body #atkResult .attack-countdown-date {font-size:9px !important}
