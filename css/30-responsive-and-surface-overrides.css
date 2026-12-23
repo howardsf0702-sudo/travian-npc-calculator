@@ -3193,7 +3193,7 @@ body:not(.light-mode) [role="tab"],body:not(.light-mode) .tab,body:not(.light-mo
 body:not(.light-mode) .tool-tab.active,body:not(.light-mode) .tool-tabs button.active,
 body:not(.light-mode) [role="tab"][aria-selected="true"],body:not(.light-mode) .tab.active,
 body:not(.light-mode) .nav-tab.active{
- background:linear-gradient(180deg,#80643A,#5C472B)!important;color:#FFF4DF!important;border-color:var(--tt-raw-color-d2b477)!important;
+ background:linear-gradient(180deg,var(--tt-theme-navigation-active-gradient-top),var(--tt-theme-navigation-active-gradient-bottom))!important;color:var(--tt-theme-navigation-active-copy)!important;border-color:var(--tt-raw-color-d2b477)!important;
 }
 body:not(.light-mode) button:hover,body:not(.light-mode) [role="button"]:hover,
 body:not(.light-mode) .btn:hover{filter:brightness(1.08);border-color:var(--tt-raw-color-c9a66b)!important}
@@ -3204,7 +3204,7 @@ body:not(.light-mode) textarea,body:not(.light-mode) select{
 body:not(.light-mode) input[type=checkbox],body:not(.light-mode) input[type=radio]{accent-color:var(--tt-raw-color-c9a66b)!important}
 body:not(.light-mode) table:not(:where(#allianceOpsPage *)) th{background:var(--tt-raw-color-302d28)!important;color:var(--tt-raw-color-e8d1a0)!important}
 body:not(.light-mode) table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) td{background:var(--tt-raw-color-22211f)!important;color:var(--tt-raw-color-f3ebdd)!important;border-color:rgba(201,166,107,.18)!important}
-body:not(.light-mode) a{color:#E0C38D!important}
+body:not(.light-mode) a{color:var(--tt-theme-body-link-copy)!important}
 body:not(.light-mode) .muted,body:not(.light-mode) .small,body:not(.light-mode) .pp-muted{color:var(--tt-raw-color-b9afa1)!important}
 
 
@@ -3300,7 +3300,7 @@ html body:not(.light-mode) #v288-cloud-bar .tool-tab{
  background:linear-gradient(180deg,var(--tt-raw-color-38342e),var(--tt-raw-color-2b2925) 58%,var(--tt-raw-color-242321))!important;color:var(--dw-text)!important;border:1px solid var(--tt-raw-color-806b49)!important;
 }
 html body:not(.light-mode) #v288-cloud-bar .tool-tab.active{
- background:linear-gradient(180deg,#80643A,#5C472B)!important;color:#FFF4DF!important;border-color:var(--tt-raw-color-d2b477)!important;
+ background:linear-gradient(180deg,var(--tt-theme-navigation-active-gradient-top),var(--tt-theme-navigation-active-gradient-bottom))!important;color:var(--tt-theme-navigation-active-copy)!important;border-color:var(--tt-raw-color-d2b477)!important;
 }
 /* All feature page fields, paste areas and selects */
 html body:not(.light-mode) #npcPage input:not([type=checkbox]):not([type=radio]),
@@ -3326,7 +3326,7 @@ html body:not(.light-mode) #playerProfilePage textarea,html body:not(.light-mode
 html body:not(.light-mode) input[type=checkbox],html body:not(.light-mode) input[type=radio]{accent-color:var(--tt-raw-color-c9a66b)!important}
 html body:not(.light-mode) table:not(:where(#allianceOpsPage *)) th{}
 html body:not(.light-mode) table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.enemy-village-table):not(.enemy-table) td{}
-html body:not(.light-mode) a{color:#E0C38D!important}
+html body:not(.light-mode) a{color:var(--tt-theme-body-link-copy)!important}
 html body:not(.light-mode) .enemy-alert.red{background:var(--tt-raw-color-302d28)!important;color:var(--tt-raw-color-e8d1a0)!important;border-color:var(--tt-raw-color-806b49)!important}
 
 
@@ -3404,7 +3404,7 @@ html body:not(.light-mode) #v288-cloud-bar #v288-account-label{
 }
 html body:not(.light-mode) #v288-cloud-bar #v288-cloud-status,
 html body:not(.light-mode) #v288-cloud-bar #v305-sync-stats{
- color:#D8CDBB!important;background:#292622!important;
+ color:var(--tt-theme-cloud-sync-panel-copy)!important;background:var(--tt-theme-cloud-sync-panel-surface)!important;
  border:1px solid rgba(201,166,107,.30)!important;
 }
 html body:not(.light-mode) #v288-cloud-bar > #v288-login-open,
@@ -3425,7 +3425,7 @@ html body:not(.light-mode) #v288-cloud-bar > #v288-logout{
  border-color:var(--tt-raw-color-806b49)!important;
 }
 html body:not(.light-mode) #v288-cloud-bar > #v306-auto-sync-wrap{
- background:#292622!important;color:#D8CDBB!important;
+ background:var(--tt-theme-cloud-sync-panel-surface)!important;color:var(--tt-theme-cloud-sync-panel-copy)!important;
  border:1px solid rgba(201,166,107,.38)!important;
 }
 /* Strip legacy crimson inset glows and rails from the cloud center and its immediate cards */
@@ -4402,7 +4402,7 @@ html body:not(.light-mode) textarea{
 }
 html body:not(.light-mode) input::placeholder,html body:not(.light-mode) textarea::placeholder{color:#7892a8!important;opacity:1!important}
 html body:not(.light-mode) input:focus,html body:not(.light-mode) select:focus,html body:not(.light-mode) textarea:focus{
-  outline:1px solid #5ce5ff!important;border-color:#5ce5ff!important;
+  outline:1px solid var(--tt-theme-control-focus-outline)!important;border-color:var(--tt-theme-control-focus-outline)!important;
   box-shadow:0 0 0 3px rgba(62,205,255,.14),inset 0 2px 6px rgba(0,0,0,.24)!important;
 }
 html body:not(.light-mode) input[type="checkbox"],html body:not(.light-mode) input[type="radio"]{accent-color:#50d9f4!important}
@@ -4872,7 +4872,7 @@ html body:not(.light-mode) #ttCommandCenter #ttAchievements{
   box-shadow:inset 0 1px 0 rgba(190,235,255,.06),0 0 12px rgba(34,157,207,.07)!important;
 }
 html body:not(.light-mode) #ttCommandCenter #ttAchievements .tt-achievements-heading{
-  background:transparent!important;border:0!important;color:#d5f3ff!important;
+  background:transparent!important;border:0!important;color:var(--tt-theme-command-achievements-heading-copy)!important;
 }
 html body:not(.light-mode) #ttCommandCenter #ttAchievements .tt-achievements-heading small{color:var(--tt-raw-color-9bbbd0)!important}
 html body:not(.light-mode) #ttCommandCenter #ttAchievements .tt-achievement-grid{background:transparent!important}
@@ -4948,7 +4948,7 @@ html body #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements {
 html body #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievements-heading {
   background: transparent !important;
   border: 0 !important;
-  color: #d5f3ff !important;
+  color: var(--tt-theme-command-achievements-heading-copy) !important;
 }
 html body #ttCommandCenter.tt-command > div#ttAchievements.tt-achievements > .tt-achievements-heading small {
   color: #9fc4d8 !important;
