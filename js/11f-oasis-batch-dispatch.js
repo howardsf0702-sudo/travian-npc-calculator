@@ -21,7 +21,7 @@
     if(count)count.textContent=queue.length+" 筆待發兵";
     confirmButton.disabled=queue.length===0||isLaunching;
     confirmButton.textContent=queue.length
-      ?(isLaunching?"⏳ 正在開啟…":"🚀 確認發兵並嘗試批次開啟（"+queue.length+"）")
+      ?(isLaunching?"⏳ 正在開啟…":"🚀 確認發兵（開啟 "+queue.length+" 個發兵頁）")
       :"🚀 確認發兵";
     clearButton.disabled=queue.length===0||isLaunching;
     list.innerHTML=queue.map((entry,index)=>{
