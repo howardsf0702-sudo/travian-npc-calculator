@@ -21,6 +21,30 @@ function troopUrlKey(tribe,key){
   return (map[tribe]||{})[key]||null;
 }
 
+// Open a placeholder synchronously from the user's paste/click gesture so the
+// later calculation can navigate it without being blocked as an unsolicited popup.
+window.prepareOasisAutoDispatchTab=function(){
+  const existing=window.__ttOasisAutoDispatchTab;
+  if(existing&&!existing.closed){
+    try{existing.close();}catch(error){}
+  }
+  let tab=null;
+  try{tab=window.open("about:blank","_blank");}catch(error){tab=null;}
+  window.__ttOasisAutoDispatchTab=tab||null;
+  if(tab){
+    try{tab.document.title="Travian Toolkit — preparing oasis dispatch";}catch(error){}
+  }
+  return tab;
+};
+
+window.closeOasisAutoDispatchTab=function(tab){
+  const target=tab||window.__ttOasisAutoDispatchTab;
+  if(target){
+    try{if(!target.closed)target.close();}catch(error){}
+  }
+  if(!tab||window.__ttOasisAutoDispatchTab===tab)window.__ttOasisAutoDispatchTab=null;
+};
+
 // V662：3 小時 30 分鐘綠洲防重複攻擊提醒。
 // 使用同網域 localStorage，兩個村莊／多個工具分頁共用同一份座標紀錄。
 const OASIS_DISPATCH_LOG_KEY = "travianOasisDispatchLogV1";
@@ -128,18 +152,22 @@ function refreshOasisDispatchAvailability(){
 }
 window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability;
 
-function openTravianSendPage(plan,candidatePlans=[]){
+function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
+  const closePreparedTab=()=>{
+    if(preopenedTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(preopenedTab);
+  };
   // V546：攔截短時間重複點擊，避免連開兩個相同派兵頁。
   const dispatchAttemptNow=Date.now();
   const previousDispatchAttempt=Number(window.__ttOasisLastDispatchAttemptAt||0);
   if(dispatchAttemptNow-previousDispatchAttempt<1200){
+    closePreparedTab();
     alert("偵測到短時間重複點擊，這次操作已阻擋。請確認上一趟派兵頁後再繼續。");
-    return;
+    return false;
   }
   window.__ttOasisLastDispatchAttemptAt=dispatchAttemptNow;
 
   const coord=parseOasisCoord();
-  if(!coord){alert("請先輸入綠洲 X、Y 座標。");return;}
+  if(!coord){closePreparedTab();alert("請先輸入綠洲 X、Y 座標。");return false;}
 
   // 同座標在最近 3 小時 30 分鐘內已開啟過派兵頁：只提醒，不鎖定。
   const previous=findRecentOasisDispatch(coord);
@@ -148,7 +176,7 @@ function openTravianSendPage(plan,candidatePlans=[]){
     const remaining=Math.max(1,Math.ceil((OASIS_DISPATCH_BLOCK_MS-elapsed)/60000));
     const when=new Date(Number(previous.ts)).toLocaleTimeString("zh-TW",{hour12:false});
     const proceed=confirm(`⚠️ 這座綠洲最近已經開啟過派兵頁！\n\n座標：(${coord.x}|${coord.y})\n上次開啟：${when}\n距離上次操作：約 ${Math.floor(elapsed/60000)} 分鐘\n紀錄剩餘時間：約 ${remaining} 分鐘\n\n可能是另一個村莊已經安排攻擊。\n\n要仍然繼續前往派兵嗎？\n\n【確定】繼續派兵　【取消】返回工具`);
-    if(!proceed)return;
+    if(!proceed){closePreparedTab();return false;}
   }
 
   const tribe=oasisSelectedTribe();
@@ -192,10 +220,11 @@ function openTravianSendPage(plan,candidatePlans=[]){
   }
 
   if(!reservation.ok){
+    closePreparedTab();
     if(inventory)inventory.setStatus(reservation.message);
     refreshOasisDispatchAvailability();
     alert(reservation.message);
-    return;
+    return false;
   }
 
   const base="https://ts21.x2.asia.travian.com";
@@ -208,8 +237,9 @@ function openTravianSendPage(plan,candidatePlans=[]){
   if(selectedPlan.mixed){
     if(tribe!=="germanic"){
       if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
+      closePreparedTab();
       alert("混合方案目前僅支援日耳曼人。");
-      return;
+      return false;
     }
     params.set("troop[t1]",String(selectedPlan.clubswingers));
     params.set("troop[t6]",String(selectedPlan.teutonicKnights));
@@ -217,8 +247,9 @@ function openTravianSendPage(plan,candidatePlans=[]){
     const tk=troopUrlKey(tribe,selectedPlan.u.k);
     if(!tk){
       if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
+      closePreparedTab();
       alert("找不到這個兵種的 Travian URL 代碼。");
-      return;
+      return false;
     }
     params.set(`troop[${tk}]`,String(selectedPlan.n));
   }
@@ -238,8 +269,17 @@ function openTravianSendPage(plan,candidatePlans=[]){
   }
 
   let sendTab=null;
-  try{sendTab=window.open(url,"_blank");}catch(error){sendTab=null;}
+  try{
+    if(preopenedTab&&!preopenedTab.closed){
+      try{preopenedTab.opener=null;}catch(error){}
+      preopenedTab.location.href=url;
+      sendTab=preopenedTab;
+    }else{
+      sendTab=window.open(url,"_blank");
+    }
+  }catch(error){sendTab=null;}
   if(!sendTab){
+    closePreparedTab();
     if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
     const message="瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有扣除兵力，也沒有寫入 3 小時 30 分鐘紀錄。";
     if(inventory)inventory.setStatus(message);
@@ -253,6 +293,8 @@ function openTravianSendPage(plan,candidatePlans=[]){
     alert(message);
     return;
   }
+
+  if(preopenedTab&&window.__ttOasisAutoDispatchTab===preopenedTab)window.__ttOasisAutoDispatchTab=null;
 
   if(reservation.recordId&&inventory){
     const opened=inventory.markOpened(reservation.recordId);
@@ -271,4 +313,5 @@ function openTravianSendPage(plan,candidatePlans=[]){
     if(pasteTarget)pasteTarget.scrollIntoView({behavior:"smooth",block:"start"});
     else window.scrollTo({top:0,behavior:"smooth"});
   },120);
+  return true;
 }

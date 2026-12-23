@@ -32,6 +32,7 @@ function formatPct(v){
 }
 
 window.calcOasis = function(){
+  window.__ttOasisDispatchCandidatePlans=[];
   const plan=findBestOasisPlan();
   const pasteBox=$("#oasisPaste"); if(pasteBox) pasteBox.value="";
   const result=$("#oasisTopResult");
@@ -203,6 +204,14 @@ function parsePastedOasisInfo(){
   return false;
 }
 
+// Automatic dispatch is permitted only when this paste contains both a coordinate
+// and at least one successfully parsed beast count; never reuse stale form values.
+function oasisPasteHasCompleteDispatchData(raw){
+  const normalized=String(raw||"").replace(/[\u202d\u202c\u200e\u200f]/g,"").replace(/[−－]/g,"-");
+  const hasCoordinate=/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/.test(normalized);
+  return hasCoordinate&&!!parseOasisCoord()&&oasisReadBeastData().length>0;
+}
+
 // V149：Userscript 綠洲一鍵匯入。
 // 只把抓到的「座標＋野怪文字」放進原本的貼上框。
 // 不自動分析、不自動計算、不自動派兵。
@@ -236,8 +245,7 @@ function parsePastedOasisInfo(){
   }
 })();
 
-// V396：貼上後自動解析，且辨識成功時自動執行最佳派兵計算。
-// 僅在「貼上」動作後自動計算；手動逐字輸入時仍只解析、不自動計算，避免半成品誤觸。
+// V683：貼上完整綠洲資訊後，先保留使用者手勢建立的分頁，計算完成再導向 Travian。
 (function bindOasisAutoParse(){
   const input=document.getElementById("oasisPaste");
   if(!input) return;
@@ -245,37 +253,79 @@ function parsePastedOasisInfo(){
   let lastParsedText="";
   let pastePending=false;
   let autoCalcQueued=false;
-  const runAutoCalculation=()=>{
-    if(autoCalcQueued) return;
+  let pendingDispatchTab=null;
+
+  const prepareDispatchTab=()=>{
+    if(pendingDispatchTab&&!pendingDispatchTab.closed)return pendingDispatchTab;
+    pendingDispatchTab=typeof window.prepareOasisAutoDispatchTab==="function"
+      ? window.prepareOasisAutoDispatchTab()
+      : null;
+    return pendingDispatchTab;
+  };
+  const discardDispatchTab=()=>{
+    if(pendingDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function"){
+      window.closeOasisAutoDispatchTab(pendingDispatchTab);
+    }
+    pendingDispatchTab=null;
+  };
+  const runAutoCalculation=(autoDispatchTab=null,autoDispatchRequested=false)=>{
+    if(autoCalcQueued){
+      if(autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(autoDispatchTab);
+      return;
+    }
     autoCalcQueued=true;
     setTimeout(()=>{
       autoCalcQueued=false;
-      runOasisCalculation();
+      runOasisCalculation({autoDispatchTab,autoDispatchRequested});
     },180);
   };
   const scheduleParse=(delay=220)=>{
     clearTimeout(parseTimer);
     parseTimer=setTimeout(()=>{
       const raw=input.value||"";
-      if(!raw.trim() || raw===lastParsedText){pastePending=false;return;}
+      if(!raw.trim() || raw===lastParsedText){
+        if(pastePending)discardDispatchTab();
+        pastePending=false;
+        return;
+      }
       // 只有看起來包含座標或野怪資料時才解析，避免輸入中的半成品造成錯誤提示。
       const normalized=raw.replace(/[−－]/g,"-");
       const hasCoord=/[（(]\s*[+-]?\d+\s*[|｜]\s*[+-]?\d+\s*[）)]/.test(normalized);
       const hasBeast=BEASTS.some(b=>[b.n,...({rat:["老鼠","野鼠"],spider:["蜘蛛","野蜘蛛"],snake:["毒蛇","蛇","野蛇"],bat:["蝙蝠","野蝙蝠"],boar:["野豬"],wolf:["野狼"],bear:["灰熊"],croc:["鱷魚","鳄鱼"],tiger:["老虎"],elephant:["大象"]}[b.k]||[])].some(name=>raw.includes(name)));
-      if(!hasCoord && !hasBeast){pastePending=false;return;}
+      if(!hasCoord && !hasBeast){
+        discardDispatchTab();
+        pastePending=false;
+        return;
+      }
       lastParsedText=raw;
       const parsed=parsePastedOasisInfo();
-      if(parsed && pastePending) runAutoCalculation();
+      if(parsed && pastePending){
+        const complete=oasisPasteHasCompleteDispatchData(raw);
+        const tab=complete?pendingDispatchTab:null;
+        if(!complete)discardDispatchTab();
+        else pendingDispatchTab=null;
+        runAutoCalculation(tab,complete);
+      }else if(!parsed){
+        discardDispatchTab();
+      }
       pastePending=false;
     },delay);
   };
   input.addEventListener("input",(event)=>{
     // Safari/iOS 有時以 inputType=insertFromPaste 回報原生貼上。
-    if(event.inputType==="insertFromPaste") pastePending=true;
+    if(event.inputType==="insertFromPaste"){
+      pastePending=true;
+      prepareDispatchTab();
+    }
     scheduleParse(260);
   });
-  // 原生貼上事件先標記意圖；後續 input 事件會觸發解析與自動計算。
-  input.addEventListener("paste",()=>{pastePending=true;scheduleParse(100);});
+  // 在原生貼上事件當下同步建立分頁，避免計算結束後才開窗遭瀏覽器封鎖。
+  input.addEventListener("paste",()=>{
+    pastePending=true;
+    lastParsedText="";
+    prepareDispatchTab();
+    scheduleParse(100);
+  });
 })();
 
 // V283：由使用者主動點擊後讀取剪貼簿，填入綠洲欄並沿用原本解析流程。
@@ -286,6 +336,11 @@ document.getElementById("oasisClipboardPaste").addEventListener("click", async (
     status.textContent="⚠️ 目前瀏覽器不支援一鍵讀取剪貼簿；請點輸入框，使用 iPhone 原生「貼上」。";
     return;
   }
+  // Must happen synchronously in this click handler, before awaiting readText().
+  const autoDispatchTab=typeof window.prepareOasisAutoDispatchTab==="function"
+    ? window.prepareOasisAutoDispatchTab()
+    : null;
+  let handedOff=false;
   const oldLabel=btn.textContent;
   btn.disabled=true;
   btn.textContent="⏳ 正在讀取剪貼簿…";
@@ -299,8 +354,12 @@ document.getElementById("oasisClipboardPaste").addEventListener("click", async (
     $("#oasisPaste").dispatchEvent(new Event("input",{bubbles:true}));
     const ok=parsePastedOasisInfo();
     if(ok){
-      status.textContent="✅ 已貼上並解析完成，正在自動計算最佳派兵方案…";
-      setTimeout(runOasisCalculation,180);
+      const complete=oasisPasteHasCompleteDispatchData(text);
+      status.textContent=complete
+        ? "✅ 已貼上並解析完成，正在計算並準備自動開啟派兵頁…"
+        : "✅ 已貼上並解析完成，正在自動計算最佳派兵方案…";
+      handedOff=complete;
+      setTimeout(()=>runOasisCalculation({autoDispatchTab:complete?autoDispatchTab:null,autoDispatchRequested:complete}),180);
     }
   }catch(err){
     const msg=String(err && err.name || "");
@@ -310,12 +369,16 @@ document.getElementById("oasisClipboardPaste").addEventListener("click", async (
       status.textContent="⚠️ 讀取剪貼簿失敗，請改用輸入框的原生貼上。";
     }
   }finally{
+    if(!handedOff&&autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function"){
+      window.closeOasisAutoDispatchTab(autoDispatchTab);
+    }
     btn.disabled=false;
     btn.textContent=oldLabel;
   }
 });
 
 document.getElementById("oasisClearPaste").addEventListener("click",()=>{
+  if(typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab();
   $("#oasisPaste").value="";
   $("#oasisParseStatus").textContent="已清除目前貼上資料。";
   $("#oasisTopResult").innerHTML="";
@@ -330,8 +393,13 @@ document.getElementById("clearBeastsBtn").onclick=()=>{
 };
 
 let oasisCalculationInProgress = false;
-function runOasisCalculation(){
-  if(oasisCalculationInProgress) return;
+function runOasisCalculation(options={}){
+  const autoDispatchTab=options.autoDispatchTab||null;
+  const autoDispatchRequested=options.autoDispatchRequested===true;
+  if(oasisCalculationInProgress){
+    if(autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(autoDispatchTab);
+    return;
+  }
   const result=$("#oasisTopResult");
   if(!result) return;
 
@@ -340,6 +408,27 @@ function runOasisCalculation(){
   setTimeout(()=>{
     try{
       calcOasis();
+      if(autoDispatchRequested){
+        const coordinate=parseOasisCoord();
+        const beasts=oasisReadBeastData();
+        const candidates=Array.isArray(window.__ttOasisDispatchCandidatePlans)?window.__ttOasisDispatchCandidatePlans:[];
+        const recommended=candidates[0]||null;
+        const hasCurrentRecommendation=!!(recommended&&recommended.safe&&result.querySelector(".oasis-rec-send"));
+        if(!coordinate||!beasts.length||!hasCurrentRecommendation){
+          if(autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(autoDispatchTab);
+          const message=!coordinate||!beasts.length
+            ? "貼上的座標或野怪數量不完整，已停止自動派兵。請檢查資料後使用手動派兵按鈕。"
+            : "本次沒有符合安全條件的推薦方案，沒有自動跳轉。";
+          $("#oasisParseStatus").textContent=message;
+          if(window.OasisTroopInventory)window.OasisTroopInventory.setStatus(message);
+        }else if(!autoDispatchTab||autoDispatchTab.closed){
+          const message="已完成清野計算，但瀏覽器封鎖了自動分頁。請點擊「使用推薦方案，直接前往派兵」。";
+          $("#oasisParseStatus").textContent=message;
+          if(window.OasisTroopInventory)window.OasisTroopInventory.setStatus(message);
+        }else{
+          openTravianSendPage(recommended,candidates,autoDispatchTab);
+        }
+      }
       // 計算完成後將推薦派兵按鈕置於視窗中央偏下，方便直接操作。
       setTimeout(()=>{
         const recommendedSend=result.querySelector('.oasis-rec-send');
@@ -354,6 +443,7 @@ function runOasisCalculation(){
       },120);
     }
     catch(err){
+      if(autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(autoDispatchTab);
       console.error(err);
       result.innerHTML='<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ 計算發生錯誤：'+escHtml(String(err.message||err))+'</div></div>';
     }
