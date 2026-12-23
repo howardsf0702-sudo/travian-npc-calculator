@@ -18,6 +18,10 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
       opener: window,
       document: { title: '' },
       location: {},
+      blurCalls: 0,
+      blur() { this.blurCalls += 1; },
+      focusCalls: 0,
+      focus() { this.focusCalls += 1; },
       close() { this.closed = true; }
     };
     Object.defineProperty(fakeTab.location, 'href', {
@@ -112,6 +116,7 @@ test('reuses the same dispatch tab across complete pastes', async ({ page, conte
   const state = await page.evaluate(() => ({
     openCount: window.__ttOasisAutoDispatchOpenCount,
     focusCalls: window.__ttOasisAutoDispatchFakeTab.focusCalls,
+    blurCalls: window.__ttOasisAutoDispatchFakeTab.blurCalls,
     closed: window.__ttOasisAutoDispatchFakeTab.closed,
     sameHandle: window.__ttOasisAutoDispatchTab === window.__ttOasisAutoDispatchFakeTab,
     coordinates: window.__ttOasisAutoDispatchUrls.map(value => {
@@ -120,10 +125,61 @@ test('reuses the same dispatch tab across complete pastes', async ({ page, conte
     })
   }));
   expect(state.openCount).toBe(1);
-  expect(state.focusCalls).toBe(2);
+  expect(state.focusCalls).toBe(0);
+  expect(state.blurCalls).toBeGreaterThan(0);
   expect(state.closed).toBe(false);
   expect(state.sameHandle).toBe(true);
   expect(state.coordinates).toEqual(['15|20', '16|21']);
+});
+
+test('desktop paste asks the browser to keep Toolkit focused while opening the Travian tab', async ({ page, context }) => {
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const focus = await page.evaluate(() => {
+    const seeded = window.OasisTroopInventory.syncFromManual('100000', '100000');
+    if (!seeded.ok) throw new Error(seeded.message);
+    const originalMatchMedia = window.matchMedia.bind(window);
+    window.matchMedia = (query) => query === '(hover: hover) and (pointer: fine)'
+      ? { matches: true }
+      : originalMatchMedia(query);
+    window.__ttToolkitFocusRequests = 0;
+    window.focus = () => { window.__ttToolkitFocusRequests += 1; };
+    const fakeTab = {
+      closed: false,
+      opener: window,
+      document: { title: '' },
+      location: {},
+      blurCalls: 0,
+      blur() { this.blurCalls += 1; },
+      focusCalls: 0,
+      focus() { this.focusCalls += 1; },
+      close() { this.closed = true; }
+    };
+    Object.defineProperty(fakeTab.location, 'href', { set(value) { window.__ttOasisFocusTestUrl = value; } });
+    window.open = () => fakeTab;
+    const input = document.getElementById('oasisPaste');
+    input.value = '綠洲（15|20）\\n老鼠 1\\n蜘蛛 1\\n毒蛇 1\\n蝙蝠 1\\n野豬 1';
+    input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return { desktopQuery: window.matchMedia('(hover: hover) and (pointer: fine)').matches };
+  });
+
+  await expect.poll(() => page.evaluate(() => window.__ttOasisFocusTestUrl || '')).toContain('/building?');
+  const state = await page.evaluate(() => ({
+    toolkitFocusRequests: window.__ttToolkitFocusRequests,
+    gameTabFocusCalls: window.__ttOasisAutoDispatchTab?.focusCalls || 0,
+    gameTabBlurCalls: window.__ttOasisAutoDispatchTab?.blurCalls || 0
+  }));
+  expect(focus.desktopQuery).toBe(true);
+  expect(state.toolkitFocusRequests).toBeGreaterThan(0);
+  expect(state.gameTabFocusCalls).toBe(0);
+  expect(state.gameTabBlurCalls).toBeGreaterThan(0);
 });
 
 test('incomplete follow-up paste keeps the previously opened dispatch tab open', async ({ page, context }) => {
