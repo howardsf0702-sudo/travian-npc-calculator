@@ -7,8 +7,8 @@
 
 /* 1) Dashboard refresh: replace the remaining woodland-green control. */
 html body:not(.light-mode) #ttCommandCenter.tt-command button#ttDashboardRefresh.tt-refresh {
-  background:linear-gradient(180deg,#1d83b4 0%,#145779 56%,#0d3a58 100%) !important;
-  background-color:#145779 !important;
+  background:linear-gradient(180deg,#1d83b4 0%,var(--tt-theme-command-refresh-surface-mid) 56%,#0d3a58 100%) !important;
+  background-color:var(--tt-theme-command-refresh-surface-mid) !important;
   border:1px solid #65dfff !important;
   color:#effbff !important;
   box-shadow:inset 0 1px 0 rgba(220,248,255,.22),0 0 12px rgba(52,190,229,.19) !important;
@@ -69,8 +69,8 @@ html body:not(.light-mode) #oasisPage .oasis-plan-stats {
 html body:not(.light-mode) #oasisPage .oasis-plan-stat,
 html body:not(.light-mode) #oasisPage .oasis-rec-metric,
 html body:not(.light-mode) #oasisPage .metric {
-  background:linear-gradient(145deg,var(--tt-raw-color-102a40) 0%,#0a1d30 100%) !important;
-  background-color:#0a1d30 !important;
+  background:linear-gradient(145deg,var(--tt-raw-color-102a40) 0%,var(--tt-theme-oasis-metric-surface-deep) 100%) !important;
+  background-color:var(--tt-theme-oasis-metric-surface-deep) !important;
   border:1px solid rgba(66,143,181,.58) !important;
   color:var(--tt-raw-color-e4f4ff) !important;
   box-shadow:inset 0 1px 0 rgba(190,235,255,.035) !important;
@@ -252,7 +252,7 @@ html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wa
 }
 html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wave-rule {
   background-color:#12344e !important;
-  background-image:linear-gradient(90deg,#174665,#102b43) !important;
+  background-image:linear-gradient(90deg,#174665,var(--tt-theme-fake-wave-rule-mid)) !important;
   border:1px solid rgba(75,172,210,.5) !important;
   color:#bfeeff !important;
 }
@@ -434,7 +434,7 @@ html body #oasisTopResult .oasis-plan button[class~="oasis-send-link"]:not(.oasi
   appearance:none !important;
   -webkit-appearance:none !important;
   background-color:var(--tt-raw-color-164b6a) !important;
-  background-image:linear-gradient(180deg,#2b82ad 0%,#1b6387 54%,#10435f 100%) !important;
+  background-image:linear-gradient(180deg,#2b82ad 0%,#1b6387 54%,var(--tt-theme-oasis-comparison-send-deep) 100%) !important;
   border:1px solid #70d4ef !important;
   color:var(--tt-raw-color-f3fbff) !important;
   box-shadow:inset 0 1px 0 rgba(224,249,255,.19),0 3px 9px rgba(0,0,0,.24) !important;
@@ -456,7 +456,7 @@ html body #oasisTopResult .oasis-plan button[class~="oasis-send-link"]:not(.oasi
 html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-plan-stat,
 html body #oasisTopResult .oasis-plan .oasis-plan-stats > .oasis-stat-total {
   background-color:var(--tt-raw-color-102b41) !important;
-  background-image:linear-gradient(145deg,#1a3b54 0%,#102a40 56%,#0b2033 100%) !important;
+  background-image:linear-gradient(145deg,#1a3b54 0%,#102a40 56%,var(--tt-theme-oasis-stat-surface-deep) 100%) !important;
   border:1px solid rgba(83,171,210,.72) !important;
   color:var(--tt-raw-color-e8f6ff) !important;
   box-shadow:inset 0 1px 0 rgba(220,245,255,.07),0 2px 7px rgba(0,0,0,.14) !important;
@@ -495,9 +495,9 @@ html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan button.oasis-send-link:not(.oasis-rec-send) {
   appearance:none !important;
   -webkit-appearance:none !important;
-  background:linear-gradient(180deg,#2d8bb7 0%,#1b6388 56%,#10435f 100%) !important;
+  background:linear-gradient(180deg,#2d8bb7 0%,#1b6388 56%,var(--tt-theme-oasis-comparison-send-deep) 100%) !important;
   background-color:var(--tt-raw-color-164b6a) !important;
-  background-image:linear-gradient(180deg,#2d8bb7 0%,#1b6388 56%,#10435f 100%) !important;
+  background-image:linear-gradient(180deg,#2d8bb7 0%,#1b6388 56%,var(--tt-theme-oasis-comparison-send-deep) 100%) !important;
   border:1px solid #72d9f3 !important;
   color:var(--tt-raw-color-f3fbff) !important;
   box-shadow:inset 0 1px 0 rgba(224,249,255,.2),0 3px 9px rgba(0,0,0,.24) !important;
@@ -525,7 +525,7 @@ html body:not(.light-mode) #oasisPage #oasisTopResult
 .oasis-plan .oasis-plan-stats > .oasis-plan-stat {
   background:linear-gradient(145deg,#1a3e59 0%,var(--tt-raw-color-102b42) 58%,var(--tt-raw-color-0b2033) 100%) !important;
   background-color:var(--tt-raw-color-102b41) !important;
-  background-image:linear-gradient(145deg,#1a3e59 0%,#102b42 58%,#0b2033 100%) !important;
+  background-image:linear-gradient(145deg,#1a3e59 0%,var(--tt-theme-oasis-stat-surface-mid) 58%,var(--tt-theme-oasis-stat-surface-deep) 100%) !important;
   border:1px solid rgba(90,188,225,.72) !important;
   color:var(--tt-raw-color-e8f6ff) !important;
   box-shadow:inset 0 1px 0 rgba(220,245,255,.08),0 2px 7px rgba(0,0,0,.16) !important;
@@ -811,7 +811,7 @@ html body:not(.light-mode) div#oasisPage div#oasisTopResult
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 .oasis-plans-grid > .oasis-plan .oasis-stat-total {
   background-color:var(--tt-raw-color-0d263b) !important;
-  background-image:linear-gradient(145deg,#173951 0%,#102b42 58%,#0b2033 100%) !important;
+  background-image:linear-gradient(145deg,#173951 0%,var(--tt-theme-oasis-stat-surface-mid) 58%,var(--tt-theme-oasis-stat-surface-deep) 100%) !important;
   border:1px solid var(--plan-stat-border) !important;
   border-radius:9px !important;
   color:var(--tt-raw-color-e7f3fc) !important;
@@ -1287,7 +1287,7 @@ html body #atkResultCard .attack-table td button.attack-type-btn.false,
 html body #atkResultCard .attack-table td .attack-type-btn.false {
   color:var(--tt-raw-color-effaff) !important;
   background:#164e70 !important;
-  background-image:linear-gradient(180deg,#347fa5 0%,#205b7d 48%,#123b58 100%) !important;
+  background-image:linear-gradient(180deg,var(--tt-theme-attack-fake-button-blue) 0%,#205b7d 48%,#123b58 100%) !important;
   border:1px solid var(--tt-raw-color-79d8f4) !important;
   box-shadow:inset 0 1px 0 rgba(230,250,255,.30),0 0 0 1px rgba(85,205,242,.18),0 0 13px rgba(61,190,235,.22) !important;
   text-shadow:0 1px 2px rgba(2,19,31,.85) !important;
@@ -1308,8 +1308,8 @@ html body.light-mode #atkResultCard .attack-table td button.attack-type-btn.true
 }
 html body.light-mode #atkResultCard .attack-table td button.attack-type-btn.false {
   color:var(--tt-raw-color-fff) !important;
-  background-image:linear-gradient(180deg,#347fa5,#174765) !important;
-  border-color:#347fa5 !important;
+  background-image:linear-gradient(180deg,var(--tt-theme-attack-fake-button-blue),#174765) !important;
+  border-color:var(--tt-theme-attack-fake-button-blue) !important;
 }
 
 
@@ -1902,7 +1902,7 @@ html body:not(.light-mode) #npcHistory.npc-history-card > .npc-history-head {
   border-radius:9px !important;
   background:linear-gradient(100deg,var(--tt-raw-color-102b42) 0%,var(--tt-raw-color-0b1d2e) 100%) !important;
   background-color:var(--tt-raw-color-0b1d2e) !important;
-  background-image:linear-gradient(100deg,#102b42 0%,#0b1d2e 100%) !important;
+  background-image:linear-gradient(100deg,var(--tt-theme-npc-history-head-mid) 0%,#0b1d2e 100%) !important;
   box-shadow:inset 0 1px 0 rgba(190,235,255,.045) !important;
 }
 html body:not(.light-mode) #npcPage #npcHistory.npc-history-card > .npc-history-head > div,
@@ -1970,7 +1970,7 @@ html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head 
   border-radius:8px !important;
   background:var(--tt-raw-color-102b43) !important;
   background-color:var(--tt-raw-color-102b43) !important;
-  background-image:linear-gradient(90deg,#173d59 0%,#102b43 68%,#0d2237 100%) !important;
+  background-image:linear-gradient(90deg,#173d59 0%,var(--tt-theme-memoir-campaign-head-mid) 68%,#0d2237 100%) !important;
   color:var(--tt-raw-color-d9f4ff) !important;
   box-shadow:inset 0 1px 0 rgba(210,244,255,.06) !important;
 }
