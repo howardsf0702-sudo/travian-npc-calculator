@@ -671,6 +671,15 @@
   --tt-theme-fake-wave-rule-mid: var(--tt-raw-color-102b43);
   --tt-theme-memoir-campaign-head-mid: var(--tt-raw-color-102b43);
   --tt-theme-attack-fake-button-blue: #347fa5;
+  /* V664: repeated responsive Punch colors grouped by UI role without changing their resolved values. */
+  --tt-theme-ui-button-mid: #86683c;
+  --tt-theme-ui-button-deep: #554329;
+  --tt-theme-button-disabled-top: #514737;
+  --tt-theme-button-disabled-mid: #393229;
+  --tt-theme-button-disabled-text: #d8cdb8;
+  --tt-theme-control-focus-edge: #d2b16e;
+  --tt-theme-feature-note-surface-top: #30271f;
+  --tt-theme-feature-note-copy: #cbbda5;
 }
 
 html body:not(.light-mode) {

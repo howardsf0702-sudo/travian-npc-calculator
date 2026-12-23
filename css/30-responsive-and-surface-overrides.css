@@ -114,7 +114,7 @@ body:not(.light-mode) #fakeWaveCalc,
 body:not(.light-mode) #enemyParse,
 body:not(.light-mode) #v288-cloud-bar > button,
 body:not(.light-mode) button:not(.tool-tab):not(.secondary):not(.oasis-mini-btn):not(.npc-select-action):not(.npc-history-clear):not(.npc-history-restore):not(.train-qty-preset):not(.train-remove):not(.enemy-mini) {
-  background:linear-gradient(180deg,var(--tt-raw-color-b29359) 0%,#86683c 48%,#554329 100%) !important;
+  background:linear-gradient(180deg,var(--tt-raw-color-b29359) 0%,var(--tt-theme-ui-button-mid) 48%,var(--tt-theme-ui-button-deep) 100%) !important;
   border:1px solid #d8bb7b !important;
   color:#fff5df !important;
   text-shadow:0 1px 4px rgba(35,23,7,.75) !important;
@@ -131,7 +131,7 @@ body:not(.light-mode) #calc {
   letter-spacing:.4px !important;
   background:
     radial-gradient(ellipse at 50% 0%,rgba(255,239,190,.30),transparent 65%),
-    linear-gradient(180deg,var(--tt-raw-color-b29359) 0%,#86683c 48%,#554329 100%) !important;
+    linear-gradient(180deg,var(--tt-raw-color-b29359) 0%,var(--tt-theme-ui-button-mid) 48%,var(--tt-theme-ui-button-deep) 100%) !important;
   border-color:#e2c17b !important;
   box-shadow:
     inset 0 1px 0 rgba(255,248,221,.55),
@@ -533,7 +533,7 @@ body:not(.light-mode) input::placeholder {
 body:not(.light-mode) textarea:focus,
 body:not(.light-mode) input:not([type=checkbox]):not([type=radio]):focus,
 body:not(.light-mode) select:focus {
-  border-color:#d2b16e !important;
+  border-color:var(--tt-theme-control-focus-edge) !important;
   outline:1px solid rgba(210,177,110,.52) !important;
   box-shadow:0 0 0 3px rgba(195,157,83,.12),0 0 17px rgba(204,165,91,.14),inset 0 2px 7px rgba(0,0,0,.4) !important;
 }
@@ -634,7 +634,7 @@ body:not(.light-mode) .useful-link-card {
   
 }
 body:not(.light-mode) .useful-link-card:hover {
-  border-color:#d2b16e !important;
+  border-color:var(--tt-theme-control-focus-edge) !important;
   box-shadow:0 0 18px rgba(204,165,91,.18),0 8px 20px rgba(0,0,0,.3) !important;
 }
 
@@ -676,9 +676,9 @@ body:not(.light-mode) #v288-cloud-bar > #v288-pull:disabled,
 body:not(.light-mode) #v288-cloud-bar > #v288-logout:disabled {
   opacity:.72 !important;
   filter:saturate(.72) brightness(.82) !important;
-  background:linear-gradient(180deg,#514737 0%,#393229 55%,var(--tt-raw-color-29251f) 100%) !important;
+  background:linear-gradient(180deg,var(--tt-theme-button-disabled-top) 0%,var(--tt-theme-button-disabled-mid) 55%,var(--tt-raw-color-29251f) 100%) !important;
   border-color:rgba(165,143,105,.55) !important;
-  color:#d8cdb8 !important;
+  color:var(--tt-theme-button-disabled-text) !important;
 }
 body:not(.light-mode) #v288-cloud-bar > #v301-export-all {
   
@@ -842,9 +842,9 @@ body:not(.light-mode) .useful-link-arrow {
 body:not(.light-mode) button:disabled,
 body:not(.light-mode) input[type=button]:disabled,
 body:not(.light-mode) input[type=submit]:disabled {
-  background:linear-gradient(180deg,#514737,#393229 55%,var(--tt-raw-color-29251f)) !important;
+  background:linear-gradient(180deg,var(--tt-theme-button-disabled-top),var(--tt-theme-button-disabled-mid) 55%,var(--tt-raw-color-29251f)) !important;
   border-color:rgba(165,143,105,.52) !important;
-  color:#d8cdb8 !important;
+  color:var(--tt-theme-button-disabled-text) !important;
   opacity:.78 !important;
   filter:none !important;
 }
@@ -958,9 +958,9 @@ body:not(.light-mode) .brand-credit .powered {
 
 /* Remove the remaining cool-blue report database notice (inline styles included). */
 body:not(.light-mode) .obd-compact-note {
-  background:linear-gradient(145deg,#30271f 0%,var(--tt-raw-color-211d19) 100%) !important;
+  background:linear-gradient(145deg,var(--tt-theme-feature-note-surface-top) 0%,var(--tt-raw-color-211d19) 100%) !important;
   border:1px solid rgba(174,139,84,.52) !important;
-  color:#cbbda5 !important;
+  color:var(--tt-theme-feature-note-copy) !important;
   box-shadow:inset 0 1px 0 rgba(255,231,184,.06),0 3px 12px rgba(0,0,0,.22) !important;
 }
 
@@ -999,9 +999,9 @@ body:not(.light-mode) .attack-time-card input[type=checkbox] {
 
 /* The explanatory note below the time controls also had a blue fill. */
 body:not(.light-mode) .attack-formula {
-  background:linear-gradient(145deg,#30271f 0%,var(--tt-raw-color-211d19) 100%) !important;
+  background:linear-gradient(145deg,var(--tt-theme-feature-note-surface-top) 0%,var(--tt-raw-color-211d19) 100%) !important;
   border:1px solid rgba(174,139,84,.46) !important;
-  color:#cbbda5 !important;
+  color:var(--tt-theme-feature-note-copy) !important;
   box-shadow:inset 0 1px 0 rgba(255,231,184,.045) !important;
 }
 
