@@ -78,6 +78,8 @@ test('reuses the same dispatch tab across complete pastes', async ({ page, conte
     if (!seeded.ok) throw new Error(seeded.message);
     const fakeTab = {
       closed: false, opener: window, document: { title: '' }, location: {},
+      focusCalls: 0,
+      focus() { this.focusCalls += 1; },
       close() { this.closed = true; }
     };
     window.__ttOasisAutoDispatchUrls = [];
@@ -109,6 +111,7 @@ test('reuses the same dispatch tab across complete pastes', async ({ page, conte
   await expect.poll(() => page.evaluate(() => window.__ttOasisAutoDispatchUrls.length)).toBe(2);
   const state = await page.evaluate(() => ({
     openCount: window.__ttOasisAutoDispatchOpenCount,
+    focusCalls: window.__ttOasisAutoDispatchFakeTab.focusCalls,
     closed: window.__ttOasisAutoDispatchFakeTab.closed,
     sameHandle: window.__ttOasisAutoDispatchTab === window.__ttOasisAutoDispatchFakeTab,
     coordinates: window.__ttOasisAutoDispatchUrls.map(value => {
@@ -117,6 +120,7 @@ test('reuses the same dispatch tab across complete pastes', async ({ page, conte
     })
   }));
   expect(state.openCount).toBe(1);
+  expect(state.focusCalls).toBe(2);
   expect(state.closed).toBe(false);
   expect(state.sameHandle).toBe(true);
   expect(state.coordinates).toEqual(['15|20', '16|21']);
