@@ -1893,7 +1893,7 @@ body:not(.light-mode) #ttCommandCenter .tt-section-kicker {
 body:not(.light-mode) #ttCommandCenter .tt-command-title,
 body:not(.light-mode) #ttCommandCenter .tt-stat-value,
 body:not(.light-mode) #ttCommandCenter .tt-kpi-value {
-  color:#f4eeea !important;
+  color:var(--tt-theme-kpi-value-copy) !important;
 }
 body:not(.light-mode) #ttCommandCenter .tt-command button {
   background:linear-gradient(180deg,#3a292b,#241b1d) !important;
@@ -2057,7 +2057,7 @@ body:not(.light-mode) #oasisPage .oasis-plan-stat {
   color:var(--tt-raw-color-eee9e4) !important;
 }
 body:not(.light-mode) #oasisPage .oasis-plan-stat .k {color:var(--tt-raw-color-b8aaa5) !important}
-body:not(.light-mode) #oasisPage .oasis-plan-stat .v {color:#f4eeea !important}
+body:not(.light-mode) #oasisPage .oasis-plan-stat .v {color:var(--tt-theme-kpi-value-copy) !important}
 body:not(.light-mode) #oasisPage .oasis-plan-head > span:first-child {color:var(--tt-raw-color-f0e5df) !important}
 
 /* Champagne gold is reserved for tiny labels and secondary emphasis. */
@@ -2257,7 +2257,7 @@ body:not(.light-mode) .pp-status {
 body:not(.light-mode) .pp-village-table th,
 body:not(.light-mode) .pp-village-table thead th {
   background:var(--tt-raw-color-302326) !important;
-  color:#e0c3b6 !important;
+  color:var(--tt-theme-data-table-heading-copy) !important;
 }
 body:not(.light-mode) .pp-village-table td {
   background:transparent !important;
@@ -2322,7 +2322,7 @@ body:not(.light-mode) .npc-unit-scroll {
 }
 body:not(.light-mode) .npc-unit-header {
   background:var(--tt-raw-color-302326) !important;
-  color:#e0c3b6 !important;
+  color:var(--tt-theme-data-table-heading-copy) !important;
 }
 
 /* ── Battle memoir / battle report archive ── */
@@ -3475,7 +3475,7 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 #oasisPage .oasis-rec-send{
   display:block!important;width:100%!important;min-height:52px!important;margin-top:12px!important;
   border:1px solid #82c99a!important;border-radius:11px!important;
-  background:linear-gradient(180deg,#31945c 0%,#247447 58%,#195637 100%)!important;
+  background:linear-gradient(180deg,var(--tt-theme-oasis-positive-gradient-start) 0%,#247447 58%,#195637 100%)!important;
   color:#f2fff5!important;font-size:15px!important;font-weight:950!important;
   text-shadow:0 1px 2px rgba(0,35,15,.55)!important;
   box-shadow:inset 0 1px 0 rgba(235,255,240,.30),0 3px 0 #103d27,0 6px 14px rgba(0,0,0,.28)!important;
@@ -3756,7 +3756,7 @@ html body #oasisPage .oasis-rec-label{font-size:11px!important;color:#c8d5ca!imp
 html body #oasisPage .oasis-rec-label b{color:#d8c18e!important}
 html body #oasisPage .oasis-rec-value{font-size:21px!important;color:#f4fff6!important}
 html body #oasisPage .oasis-rec-track{height:5px!important;background:rgba(255,255,255,.13)!important;border-radius:99px!important;overflow:hidden!important}
-html body #oasisPage .oasis-rec-track i{background:linear-gradient(90deg,#31945c,#9be0ad)!important;border-radius:99px!important}
+html body #oasisPage .oasis-rec-track i{background:linear-gradient(90deg,var(--tt-theme-oasis-positive-gradient-start),#9be0ad)!important;border-radius:99px!important}
 html body #oasisPage .oasis-recommendation-v385 .oasis-rec-send{
   display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
   width:100%!important;min-height:54px!important;margin:13px 0 0!important;padding:12px 16px!important;
@@ -4405,8 +4405,8 @@ html body:not(.light-mode) input:focus,html body:not(.light-mode) select:focus,h
   outline:1px solid var(--tt-theme-control-focus-outline)!important;border-color:var(--tt-theme-control-focus-outline)!important;
   box-shadow:0 0 0 3px rgba(62,205,255,.14),inset 0 2px 6px rgba(0,0,0,.24)!important;
 }
-html body:not(.light-mode) input[type="checkbox"],html body:not(.light-mode) input[type="radio"]{accent-color:#50d9f4!important}
-html body:not(.light-mode) input[type="range"]{accent-color:#50d9f4!important}
+html body:not(.light-mode) input[type="checkbox"],html body:not(.light-mode) input[type="radio"]{accent-color:var(--tt-theme-control-accent)!important}
+html body:not(.light-mode) input[type="range"]{accent-color:var(--tt-theme-control-accent)!important}
 html body:not(.light-mode) .resource-field,
 html body:not(.light-mode) .tribe-select,
 html body:not(.light-mode) .train-current-resource,
@@ -4603,7 +4603,7 @@ html body.light-mode button,html body.light-mode .button,html body.light-mode in
 html body.light-mode .tool-tabs .tool-tab.active{background:linear-gradient(180deg,#2796c4,#17658e)!important;border-color:#4bbfe2!important;color:var(--tt-raw-color-fff)!important}
 html body.light-mode #oasisPage .oasis-plan-net,html body.light-mode #oasisPage .oasis-rec-net{background:#e3f5f2!important;border-color:#83cdbf!important}
 html body.light-mode #oasisPage .oasis-plan-net .v,html body.light-mode #oasisPage .oasis-rec-net .value{color:#087d70!important}
-html body.light-mode table{color:#203b4d!important}html body.light-mode th{background:#dceaf1!important;color:#245b78!important}html body.light-mode td{background:#f8fbfd!important;color:#203b4d!important;border-color:#d5e3ea!important}html body.light-mode tbody tr:nth-child(even) td{background:var(--tt-theme-light-mode-surface-soft)!important}
+html body.light-mode table{color:var(--tt-theme-light-mode-table-copy)!important}html body.light-mode th{background:#dceaf1!important;color:#245b78!important}html body.light-mode td{background:#f8fbfd!important;color:var(--tt-theme-light-mode-table-copy)!important;border-color:#d5e3ea!important}html body.light-mode tbody tr:nth-child(even) td{background:var(--tt-theme-light-mode-surface-soft)!important}
 
 @media(max-width:700px){
   html body:not(.light-mode){background-attachment:scroll!important}
