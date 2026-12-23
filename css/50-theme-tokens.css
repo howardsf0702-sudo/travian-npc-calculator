@@ -751,6 +751,11 @@
   --tt-theme-npc-action-gradient-top: #304a38;
   --tt-theme-npc-action-gradient-bottom: #203629;
   --tt-theme-npc-action-button-edge: #6b8a70;
+  /* V676: Command Center achievement card surface and copy roles, shared by base and Cloud Bar rules. */
+  --tt-theme-command-achievement-card-surface-top: #234331;
+  --tt-theme-command-latest-copy: #bdcbbb;
+  --tt-theme-command-achievement-label-copy: #d9d0ad;
+  --tt-theme-command-achievement-detail-copy: #afc1b1;
 }
 
 html body:not(.light-mode) {
