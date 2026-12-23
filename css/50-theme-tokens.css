@@ -762,6 +762,12 @@
   --tt-theme-secondary-action-edge: #5795b5;
   --tt-theme-attack-type-true-marker-glow: #ffd18b;
   --tt-theme-attack-type-focus-outline: #ffd18b;
+  /* V678: light table copy, data-table headings, KPI values, Oasis positive fill and input-control accent roles. */
+  --tt-theme-light-mode-table-copy: #203b4d;
+  --tt-theme-data-table-heading-copy: #e0c3b6;
+  --tt-theme-kpi-value-copy: #f4eeea;
+  --tt-theme-oasis-positive-gradient-start: #31945c;
+  --tt-theme-control-accent: #50d9f4;
 }
 
 html body:not(.light-mode) {
