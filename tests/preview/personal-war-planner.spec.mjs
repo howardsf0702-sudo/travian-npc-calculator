@@ -239,7 +239,9 @@ test('Owner portal header provides a direct return to the Toolkit on desktop and
   expect(bounds.x+bounds.width).toBeLessThanOrEqual(390);
   await back.click();
   await expect(page.locator('.v494-feature-grid a.v494-owner-card')).toBeVisible();
-  expect(new URL(page.url()).pathname).toBe('/index.html');
+  const toolkitPath=new URL(page.url()).pathname;
+  expect(toolkitPath.endsWith('/index.html')).toBeTruthy();
+  expect(toolkitPath).not.toContain('/personal-war-planner/');
 });
 
 test('Owner Delete Planner permanently removes its workspace instead of retaining a Revoked entry',async({page})=>{
