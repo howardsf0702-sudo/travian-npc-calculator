@@ -90,7 +90,7 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 688) fail(`Expected version.json version 689, found ${version.version}`);
+  if (version.version !== 689) fail(`Expected version.json version 689, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
@@ -98,7 +98,7 @@ function checkVersion() {
   else if (packageMeta) pass('package.json version metadata matches V689');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="689"') || !html.includes('V688')) fail('index.html version markers are not consistently set to V689');
+  if (!html.includes('content="689"') || !html.includes('V689')) fail('index.html version markers are not consistently set to V689');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
