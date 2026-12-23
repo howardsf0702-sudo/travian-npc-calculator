@@ -1,5 +1,5 @@
 {
-  "version": 678,
+  "version": 679,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -30,7 +30,8 @@
     "V675: centralized six repeated NPC action-button HEX uses in css/30-responsive-and-surface-overrides.css into three component-role tokens for the shared NPC select/production action gradient and edge. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2528 to 2525. Existing debt caps remain unchanged.",
     "V676: centralized eight repeated Command Center achievement component color literals in css/30-responsive-and-surface-overrides.css into four semantic tokens for achievement-card surface, latest-update copy, achievement-label copy and detail copy. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2525 to 2521. Existing debt caps remain unchanged.",
     "V677: centralized eight repeated feature-panel, caption, secondary-action edge and attack-result marker/focus color literals in css/40-latest-feature-overrides.css into five role-specific semantic tokens. The repeated #ffd18b value remains two separate tokens for true-state marker and keyboard focus roles. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2521 to 2517. Existing debt caps remain unchanged.",
-    "V678: centralized 10 repeated color literals in css/30-responsive-and-surface-overrides.css into five semantic tokens for light-mode table copy, data-table heading copy, KPI value copy, Oasis positive gradient fill and input-control accent. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2517 to 2512. Existing debt caps remain unchanged."
+    "V678: centralized 10 repeated color literals in css/30-responsive-and-surface-overrides.css into five semantic tokens for light-mode table copy, data-table heading copy, KPI value copy, Oasis positive gradient fill and input-control accent. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2517 to 2512. Existing debt caps remain unchanged.",
+    "V679: centralized the two repeated #3d1b19 Oasis dispatch-button shadow-edge uses in css/30-responsive-and-surface-overrides.css into one component-role token shared by normal and pressed states. Exact resolved color, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2512 to 2511. Existing debt caps remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -193,6 +194,14 @@
     "scatteredHexColorLiterals": 2512
   },
   "maxV678": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV679": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2511
+  },
+  "maxV679": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }
