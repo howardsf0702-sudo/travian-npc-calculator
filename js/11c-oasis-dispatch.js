@@ -154,7 +154,7 @@ function openTravianSendPage(plan,candidatePlans=[],dispatchContext={}){
     const elapsed=Math.max(0,Date.now()-Number(previous.ts));
     const remaining=Math.max(1,Math.ceil((OASIS_DISPATCH_BLOCK_MS-elapsed)/60000));
     const when=new Date(Number(previous.ts)).toLocaleTimeString("zh-TW",{hour12:false});
-    const proceed=confirm("⚠️ 這座綠洲最近已經開啟過派兵頁！\\n\\n座標：("+coord.x+"|"+coord.y+")\\n上次開啟："+when+"\\n距離上次操作：約 "+Math.floor(elapsed/60000)+" 分鐘\\n紀錄剩餘時間：約 "+remaining+" 分鐘\\n\\n可能是另一個村莊已經安排攻擊。\\n\\n要仍然繼續前往派兵嗎？\\n\\n【確定】繼續派兵　【取消】返回工具");
+    const proceed=confirm("⚠️ 這座綠洲最近已經開啟過派兵頁！\n\n座標：("+coord.x+"|"+coord.y+")\n上次開啟："+when+"\n距離上次操作：約 "+Math.floor(elapsed/60000)+" 分鐘\n紀錄剩餘時間：約 "+remaining+" 分鐘\n\n可能是另一個村莊已經安排攻擊。\n\n要仍然繼續前往派兵嗎？\n\n【確定】繼續派兵　【取消】返回工具");
     if(!proceed)return {ok:false,reason:"duplicate-cancelled"};
   }
 
@@ -188,9 +188,9 @@ function openTravianSendPage(plan,candidatePlans=[],dispatchContext={}){
       }
       if(!reservation.ok&&shortageFailures.length===queue.length&&queue.length){
         const detail=shortageFailures.map(item=>
-          describeOasisDispatchPlan(item.plan)+"："+String(item.result.message||"兵力不足").replace(/^兵力不足，這趟派兵已被阻擋。\\n?/,"").replace(/\\n/g,"；")
-        ).join("\\n");
-        reservation.message="⚠️ 本輪剩餘兵力不足，所有完整安全方案都無法派出，已停止派兵。\\n"+detail;
+          describeOasisDispatchPlan(item.plan)+"："+String(item.result.message||"兵力不足").replace(/^兵力不足，這趟派兵已被阻擋。\n?/,"").replace(/\n/g,"；")
+        ).join("\n");
+        reservation.message="⚠️ 本輪剩餘兵力不足，所有完整安全方案都無法派出，已停止派兵。\n"+detail;
       }
     }
   }else if(inventory){
