@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 669) fail(`Expected version.json version 669, found ${version.version}`);
+  if (version.version !== 670) fail(`Expected version.json version 670, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '669.0.0') fail(`Expected package.json version 669.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V669');
+  if (packageMeta && packageMeta.version !== '670.0.0') fail(`Expected package.json version 670.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V670');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="669"') || !html.includes('V669')) fail('index.html version markers are not consistently set to V669');
+  if (!html.includes('content="670"') || !html.includes('V670')) fail('index.html version markers are not consistently set to V670');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -340,7 +340,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('cardNonUnitTransforms.length).toBe(0') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
-    read('index.html').includes('50-theme-tokens.css?v=669-oasis-dispatch-and-feature-semantic-colors') &&
+    read('index.html').includes('50-theme-tokens.css?v=670-oasis-options-attack-wave-semantic-colors') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
     read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap:not([hidden])') &&
@@ -532,6 +532,23 @@ function checkVersion() {
   if (v669OasisFeatureSupportingTokens) pass('V669 Oasis dispatch gradients, stat-card surface, recommendation progress and shortcut arrow use five role-specific semantic tokens');
   else fail('V669 repeated Oasis dispatch/stat and feature-arrow colors must use five exact role-specific semantic tokens');
 
+
+  const v670OasisOptionsAndAttackWaveTokens = [
+    '--tt-theme-oasis-dispatch-gradient-top: #287fa8;',
+    '--tt-theme-oasis-option-one-accent: #55baf0;',
+    '--tt-theme-oasis-option-two-accent: #52d5c8;',
+    '--tt-theme-oasis-option-three-accent: #9aa8f5;',
+    '--tt-theme-attack-wave-action-copy: #f1fcff;',
+    '--tt-theme-attack-wave-control-edge: #4a7892;',
+    '--tt-theme-attack-type-true-gradient-top: #d45a43;',
+    '--tt-theme-attack-type-true-gradient-mid: #a9362d;',
+    '--tt-theme-attack-type-true-indicator: #ffd18a;'
+  ].every(token => semanticTokensCss.includes(token)) &&
+    ['#287fa8','#55baf0','#52d5c8','#9aa8f5','#f1fcff','#4a7892','#d45a43','#a9362d','#ffd18a'].every(color => !attackOverridesCss.toLowerCase().includes(color)) &&
+    ['--tt-theme-oasis-dispatch-gradient-top','--tt-theme-oasis-option-one-accent','--tt-theme-oasis-option-two-accent','--tt-theme-oasis-option-three-accent','--tt-theme-attack-wave-action-copy','--tt-theme-attack-wave-control-edge','--tt-theme-attack-type-true-gradient-top','--tt-theme-attack-type-true-gradient-mid','--tt-theme-attack-type-true-indicator'].every(name => attackOverridesCss.split('var(' + name + ')').length - 1 === 2);
+  if (v670OasisOptionsAndAttackWaveTokens) pass('V670 Oasis dispatch/options and Attack Wave action/control/true-state colors use nine role-specific semantic tokens');
+  else fail('V670 repeated Oasis option and Attack Wave component colors must use nine exact semantic tokens');
+
   const v665FeatureSemanticTokens = [
     '--tt-theme-oasis-metric-label: #a9c8da;',
     '--tt-theme-attack-timer-edge: #52c6e7;',
@@ -559,7 +576,7 @@ function checkVersion() {
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
   const warmCanvasGuard = hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('50-theme-tokens.css?v=669-oasis-dispatch-and-feature-semantic-colors') &&
+    html.includes('50-theme-tokens.css?v=670-oasis-options-attack-wave-semantic-colors') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
@@ -716,7 +733,7 @@ function checkVersion() {
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
-  if (!html.includes('50-theme-tokens.css?v=669-oasis-dispatch-and-feature-semantic-colors') ||
+  if (!html.includes('50-theme-tokens.css?v=670-oasis-options-attack-wave-semantic-colors') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
@@ -885,7 +902,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
     html.includes('30-responsive-and-surface-overrides.css?v=666-light-mode-semantic-surface-token') &&
-    html.includes('40-latest-feature-overrides.css?v=669-oasis-dispatch-and-feature-semantic-colors') &&
+    html.includes('40-latest-feature-overrides.css?v=670-oasis-options-attack-wave-semantic-colors') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
   else fail('V650 Player Dossier must not retain legacy cyan-blue surface or heading accents');
@@ -969,15 +986,15 @@ function checkCss() {
   info.push(`CSS files: ${cssFiles.length}; !important declarations: ${importantCount}; scattered HEX literals: ${scatteredHexCount}; central token HEX values: ${centralTokenHexCount}`);
 
   const debtBudget = JSON.parse(read('tools/qa/theme-debt-budget.json'));
-  if (importantCount > debtBudget.maxV669.importantDeclarations) {
-    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV669.importantDeclarations}`);
+  if (importantCount > debtBudget.maxV670.importantDeclarations) {
+    fail(`!important debt budget exceeded: ${importantCount} > ${debtBudget.maxV670.importantDeclarations}`);
   } else {
-    pass(`!important debt within V669 budget (${importantCount}/${debtBudget.maxV669.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
+    pass(`!important debt within V670 budget (${importantCount}/${debtBudget.maxV670.importantDeclarations}; reduced from ${debtBudget.baselineV537.importantDeclarations})`);
   }
-  if (scatteredHexCount > debtBudget.maxV669.scatteredHexColorLiterals) {
-    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV669.scatteredHexColorLiterals}`);
+  if (scatteredHexCount > debtBudget.maxV670.scatteredHexColorLiterals) {
+    fail(`Scattered color literal budget exceeded: ${scatteredHexCount} > ${debtBudget.maxV670.scatteredHexColorLiterals}`);
   } else {
-    pass(`Scattered color literals within V669 budget (${scatteredHexCount}/${debtBudget.maxV669.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
+    pass(`Scattered color literals within V670 budget (${scatteredHexCount}/${debtBudget.maxV670.scatteredHexColorLiterals}; recurring colors moved to central tokens)`);
   }
 
   const tokenSource = read('css/50-theme-tokens.css');
@@ -2000,7 +2017,7 @@ function checkTrainingImportPunchUx() {
   if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
-  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=669-oasis-dispatch-and-feature-semantic-colors') &&
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=670-oasis-options-attack-wave-semantic-colors') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
@@ -2566,7 +2583,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V669 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V670 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

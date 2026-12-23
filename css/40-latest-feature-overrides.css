@@ -208,7 +208,7 @@ html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-badges .oasi
 }
 html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-send-link {
   background-color:var(--tt-raw-color-164b6a) !important;
-  background-image:linear-gradient(180deg,#287fa8 0%,#185779 58%,#103951 100%) !important;
+  background-image:linear-gradient(180deg,var(--tt-theme-oasis-dispatch-gradient-top) 0%,#185779 58%,#103951 100%) !important;
   border:1px solid #66ccea !important;
   color:var(--tt-raw-color-f3fbff) !important;
   box-shadow:inset 0 1px 0 rgba(220,248,255,.16),0 3px 8px rgba(0,0,0,.22) !important;
@@ -405,7 +405,7 @@ html body:not(.light-mode) #oasisPage .oasis-plans-grid button.oasis-send-link,
 html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan button.oasis-send-link,
 html body:not(.light-mode) #oasisPage .oasis-result-card .oasis-plan button.oasis-send-link {
   appearance:none !important;
-  background:linear-gradient(180deg,#287fa8 0%,#1a5f83 58%,#113e5c 100%) !important;
+  background:linear-gradient(180deg,var(--tt-theme-oasis-dispatch-gradient-top) 0%,#1a5f83 58%,#113e5c 100%) !important;
   background-color:var(--tt-raw-color-185b7e) !important;
   border:1px solid #6bcfeb !important;
   color:var(--tt-raw-color-f2fbff) !important;
@@ -1202,7 +1202,7 @@ html body #atkResultCard .attack-table .attack-type-btn.true {
 }
 html body #atkResultCard .attack-table button.attack-type-btn.true::before,
 html body #atkResultCard .attack-table .attack-type-btn.true::before {
-  background: #ffd18a !important;
+  background: var(--tt-theme-attack-type-true-indicator) !important;
   box-shadow: 0 0 0 2px rgba(255, 209, 138, .18), 0 0 8px rgba(255, 177, 87, .85) !important;
 }
 html body #atkResultCard .attack-table button.attack-type-btn.false,
@@ -1273,7 +1273,7 @@ html body #atkResultCard .attack-table td button.attack-type-btn.true,
 html body #atkResultCard .attack-table td .attack-type-btn.true {
   color:#fff7ed !important;
   background:#9f352b !important;
-  background-image:linear-gradient(180deg,#d45a43 0%,#a9362d 48%,#70221f 100%) !important;
+  background-image:linear-gradient(180deg,var(--tt-theme-attack-type-true-gradient-top) 0%,var(--tt-theme-attack-type-true-gradient-mid) 48%,#70221f 100%) !important;
   border:1px solid #ff9a72 !important;
   box-shadow:inset 0 1px 0 rgba(255,235,220,.34),0 0 0 1px rgba(255,118,78,.20),0 0 13px rgba(255,79,53,.24) !important;
   text-shadow:0 1px 2px rgba(35,5,3,.8) !important;
@@ -1303,7 +1303,7 @@ html body #atkResultCard .attack-table td button.attack-type-btn.false:hover {
 }
 html body.light-mode #atkResultCard .attack-table td button.attack-type-btn.true {
   color:var(--tt-raw-color-fff) !important;
-  background-image:linear-gradient(180deg,#d45a43,#8f2924) !important;
+  background-image:linear-gradient(180deg,var(--tt-theme-attack-type-true-gradient-top),#8f2924) !important;
   border-color:#c84b37 !important;
 }
 html body.light-mode #atkResultCard .attack-table td button.attack-type-btn.false {
@@ -1318,7 +1318,7 @@ html body.light-mode #atkResultCard .attack-table td button.attack-type-btn.fals
 /* V486: force true/false button colors above the global button theme */
 html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) button.attack-type-btn.true {
   color:#fff3e8 !important;
-  background:#a9362d !important;
+  background:var(--tt-theme-attack-type-true-gradient-mid) !important;
   background-image:linear-gradient(180deg,#e06b4f 0%,#b53b30 52%,#76241f 100%) !important;
   border:1px solid #ffad83 !important;
   box-shadow:inset 0 1px 0 rgba(255,240,220,.35),0 0 10px rgba(232,79,48,.35) !important;
@@ -1332,7 +1332,7 @@ html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) 
 }
 html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) button.attack-type-btn.true::before {
   background:#ffe0a8 !important;
-  box-shadow:0 0 8px #ffd18a !important;
+  box-shadow:0 0 8px var(--tt-theme-attack-type-true-indicator) !important;
 }
 html body #atkResultCard #atkResult table.attack-table tbody tr td:nth-child(2) button.attack-type-btn.false::before {
   background:#b9f2ff !important;
@@ -2062,7 +2062,7 @@ html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head 
 #atkResult #attackWaveCalculate{
   flex:1 1 220px;min-height:42px;padding:8px 12px;border-radius:9px;
   border:1px solid #77d8f2;background:linear-gradient(180deg,#2c89ad,#165775);
-  color:#f1fcff;font-size:12px;font-weight:950;
+  color:var(--tt-theme-attack-wave-action-copy);font-size:12px;font-weight:950;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 8px rgba(0,0,0,.15);
 }
 #atkResult #atkWaveAllocationStatus{color:var(--tt-raw-color-9fc9dc);font-size:10px;font-weight:800}
@@ -2092,12 +2092,12 @@ html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head 
 #atkResult .attack-row-wave-plan small{display:block;margin-top:3px;color:#a4c5d7;font-size:9px;font-weight:650}
 #atkResult .attack-row-send-actions{gap:5px}
 #atkResult .attack-wave-stage{
-  flex:1;min-width:0;height:31px;padding:3px 5px;border:1px solid #4a7892;border-radius:6px;
+  flex:1;min-width:0;height:31px;padding:3px 5px;border:1px solid var(--tt-theme-attack-wave-control-edge);border-radius:6px;
   background:var(--tt-raw-color-0a1b2b);color:var(--tt-raw-color-d9f3ff);font-size:9px;font-weight:800;
 }
 #atkResult .attack-send-row-btn{
   flex:none;min-height:32px;padding:5px 10px;border:1px solid #6fd2ed;border-radius:7px;
-  background:linear-gradient(180deg,#2a84a5,#164d69);color:#f1fcff;font-size:10px;font-weight:950;
+  background:linear-gradient(180deg,#2a84a5,#164d69);color:var(--tt-theme-attack-wave-action-copy);font-size:10px;font-weight:950;
 }
 #atkResult .attack-send-row-btn:disabled{
   opacity:.42;filter:grayscale(.7);cursor:not-allowed;box-shadow:none;
@@ -2652,7 +2652,7 @@ html body #atkResult .attack-send-countdown.is-imminent .attack-countdown-time {
   min-height:36px;
   box-sizing:border-box;
   padding:6px 8px;
-  border:1px solid #4a7892;
+  border:1px solid var(--tt-theme-attack-wave-control-edge);
   border-radius:7px;
   background:#091a29;
   color:var(--tt-raw-color-e7f6ff);
@@ -2904,32 +2904,32 @@ html body:not(.light-mode) .v494-feature-grid > a.v494-owner-card:focus-visible 
    Presentation only: no calculation, ranking, dispatch or storage logic changes. */
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-1 {
-  --plan-accent:#55baf0;
+  --plan-accent:var(--tt-theme-oasis-option-one-accent);
   --plan-accent-soft:rgba(85,186,240,.22);
   background-color:var(--tt-raw-color-0b1d30) !important;
   background-image:linear-gradient(145deg,#15364f 0%,#10283d 48%,#091b2c 100%) !important;
   border:1px solid rgba(85,186,240,.78) !important;
-  border-left:3px solid #55baf0 !important;
+  border-left:3px solid var(--tt-theme-oasis-option-one-accent) !important;
   box-shadow:inset 0 1px 0 rgba(212,244,255,.08),0 0 13px rgba(61,168,222,.10),0 5px 15px rgba(0,0,0,.24) !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-2 {
-  --plan-accent:#52d5c8;
+  --plan-accent:var(--tt-theme-oasis-option-two-accent);
   --plan-accent-soft:rgba(82,213,200,.20);
   background-color:var(--tt-raw-color-0b1d30) !important;
   background-image:linear-gradient(145deg,#143b40 0%,#102c35 48%,#091b2b 100%) !important;
   border:1px solid rgba(82,213,200,.78) !important;
-  border-left:3px solid #52d5c8 !important;
+  border-left:3px solid var(--tt-theme-oasis-option-two-accent) !important;
   box-shadow:inset 0 1px 0 rgba(210,255,248,.07),0 0 13px rgba(54,190,179,.10),0 5px 15px rgba(0,0,0,.24) !important;
 }
 html body:not(.light-mode) div#oasisPage div#oasisTopResult
   div.oasis-result-card.oasis-result-v385 div.oasis-plans-grid > div.oasis-plan.oasis-plan-option-3 {
-  --plan-accent:#9aa8f5;
+  --plan-accent:var(--tt-theme-oasis-option-three-accent);
   --plan-accent-soft:rgba(154,168,245,.20);
   background-color:var(--tt-raw-color-0b1d30) !important;
   background-image:linear-gradient(145deg,#202e4b 0%,#16243d 48%,#0a1b2d 100%) !important;
   border:1px solid rgba(154,168,245,.76) !important;
-  border-left:3px solid #9aa8f5 !important;
+  border-left:3px solid var(--tt-theme-oasis-option-three-accent) !important;
   box-shadow:inset 0 1px 0 rgba(231,235,255,.07),0 0 13px rgba(126,143,225,.10),0 5px 15px rgba(0,0,0,.24) !important;
 }
 
