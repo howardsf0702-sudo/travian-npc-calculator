@@ -711,6 +711,16 @@
   --tt-theme-feature-card-arrow-copy: #f2d99e;
   --tt-theme-oasis-plan-stat-gradient-start: #1a3e59;
   --tt-theme-oasis-recommendation-progress-fill: #55c4e8;
+  /* V670: Oasis option accents and Attack Wave true-state/control UI roles. */
+  --tt-theme-oasis-dispatch-gradient-top: #287fa8;
+  --tt-theme-oasis-option-one-accent: #55baf0;
+  --tt-theme-oasis-option-two-accent: #52d5c8;
+  --tt-theme-oasis-option-three-accent: #9aa8f5;
+  --tt-theme-attack-wave-action-copy: #f1fcff;
+  --tt-theme-attack-wave-control-edge: #4a7892;
+  --tt-theme-attack-type-true-gradient-top: #d45a43;
+  --tt-theme-attack-type-true-gradient-mid: #a9362d;
+  --tt-theme-attack-type-true-indicator: #ffd18a;
 }
 
 html body:not(.light-mode) {
