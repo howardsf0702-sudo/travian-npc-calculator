@@ -75,7 +75,7 @@ window.calcOasis = function(){
     }
 
     // 指定野怪組合優先純 TK；仍須先通過完整安全條件，兵力不足時由下方既有機制切換。
-    const tkPriorityApplies=shouldPrioritizeTKForOasisBeasts(plan.beasts);
+    const tkPriorityApplies=oasisSelectedTribe()==="germanic"&&shouldPrioritizeTKForOasisBeasts(plan.beasts);
     if(tkPriorityApplies&&p2?.safe){
       recommended=p2;
       recommendedIndex=1;
