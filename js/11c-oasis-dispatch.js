@@ -21,19 +21,27 @@ function troopUrlKey(tribe,key){
   return (map[tribe]||{})[key]||null;
 }
 
-// Open a placeholder synchronously from the user's paste/click gesture so the
-// later calculation can navigate it without being blocked as an unsolicited popup.
-// Reuse the latest dispatch window after its first successful navigation.
-// Only close a newly-created blank tab when parsing or safety checks reject the paste.
+// On desktop, ask the browser to keep Toolkit in front while the Travian form
+// opens in its own tab. Browsers may ignore focus requests, so this is best-effort.
+function restoreOasisToolkitFocus(dispatchTab=null){
+  const desktopPointer=typeof window.matchMedia!=="function"||
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if(!desktopPointer)return;
+  try{if(dispatchTab&&!dispatchTab.closed&&typeof dispatchTab.blur==="function")dispatchTab.blur();}catch(error){}
+  try{window.focus();}catch(error){}
+}
+
+// Open one distinct placeholder synchronously for every complete oasis paste.
+// This preserves one Travian send tab per oasis; previous send tabs are never reused.
+// Only the new blank tab is closed if its own paste fails validation.
 window.prepareOasisAutoDispatchTab=function(){
-  const existing=window.__ttOasisAutoDispatchTab;
-  if(existing&&!existing.closed)return existing;
   let tab=null;
   try{tab=window.open("about:blank","_blank");}catch(error){tab=null;}
   window.__ttOasisAutoDispatchTab=tab||null;
   window.__ttOasisAutoDispatchTabNeedsCleanup=!!tab;
   if(tab){
     try{tab.document.title="Travian Toolkit — preparing oasis dispatch";}catch(error){}
+    restoreOasisToolkitFocus(tab);
   }
   return tab;
 };
@@ -278,10 +286,9 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   try{
     if(preopenedTab&&!preopenedTab.closed){
       try{preopenedTab.opener=null;}catch(error){}
-      // Focus the reused tab so the user sees the updated send form, not a background page.
-      try{preopenedTab.focus();}catch(error){}
       preopenedTab.location.href=url;
       sendTab=preopenedTab;
+      restoreOasisToolkitFocus(preopenedTab);
     }else{
       sendTab=window.open(url,"_blank");
     }

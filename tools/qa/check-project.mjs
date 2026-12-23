@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 684) fail(`Expected version.json version 684, found ${version.version}`);
+  if (version.version !== 685) fail(`Expected version.json version 685, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '684.0.0') fail(`Expected package.json version 684.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V684');
+  if (packageMeta && packageMeta.version !== '685.0.0') fail(`Expected package.json version 685.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V685');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="684"') || !html.includes('V684')) fail('index.html version markers are not consistently set to V684');
+  if (!html.includes('content="685"') || !html.includes('V685')) fail('index.html version markers are not consistently set to V685');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1257,10 +1257,11 @@ function checkScriptOrderAndRegressionInvariants() {
   ];
   invariants.push([
     read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('complete oasis paste automatically redirects the pre-opened tab') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('reuses the same dispatch tab across complete pastes') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete follow-up paste keeps the previously opened dispatch tab open') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('desktop paste asks the browser to keep Toolkit focused while opening the Travian tab') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('opens a distinct dispatch tab for each complete paste and keeps earlier send tabs open') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete follow-up paste closes only its own new placeholder and preserves earlier Travian tabs') &&
     read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete oasis paste closes the placeholder tab and never dispatches'),
-    'V684 browser regression tests cover tab reuse, faster paste dispatch, and safe incomplete-input handling'
+    'V685 browser regression tests cover separate send tabs per paste and desktop Toolkit focus handback'
   ]);
   invariants.push([
     oasisUi.includes('const attackPower=Number(p.e?.attack)||0;') &&
@@ -2736,7 +2737,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V684 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V685 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

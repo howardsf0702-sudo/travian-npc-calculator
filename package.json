@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "684.0.0",
-  "description": "Travian Toolkit V684: reusable fast oasis dispatch tab",
+  "version": "685.0.0",
+  "description": "Travian Toolkit V685: keep Toolkit visible after desktop oasis paste",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
