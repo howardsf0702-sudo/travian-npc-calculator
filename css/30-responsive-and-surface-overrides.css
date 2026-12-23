@@ -4151,7 +4151,7 @@ html body #ttCommandCenter .tt-achievements {
 }
 html body #ttCommandCenter .tt-command-metric,
 html body #ttCommandCenter .tt-achievement-card {
-  background: linear-gradient(145deg, #234331, var(--tt-raw-color-172d21)) !important;
+  background: linear-gradient(145deg, var(--tt-theme-command-achievement-card-surface-top), var(--tt-raw-color-172d21)) !important;
   border: 1px solid var(--tt-raw-color-5e8065) !important;
   border-top: 1px solid var(--tt-raw-color-5e8065) !important;
   box-shadow: inset 0 1px 0 rgba(235,245,225,.07) !important;
@@ -4164,11 +4164,11 @@ html body #ttCommandCenter .tt-command-metric b,
 html body #ttCommandCenter .tt-achievement-card b { color: var(--tt-raw-color-f2eddf) !important; }
 html body #ttCommandCenter .tt-command-sub,
 html body #ttCommandCenter .tt-command-foot,
-html body #ttCommandCenter .tt-latest { color: #bdcbbb !important; }
+html body #ttCommandCenter .tt-latest { color: var(--tt-theme-command-latest-copy) !important; }
 html body #ttCommandCenter .tt-command-metric span,
-html body #ttCommandCenter .tt-achievement-card span { color: #d9d0ad !important; }
+html body #ttCommandCenter .tt-achievement-card span { color: var(--tt-theme-command-achievement-label-copy) !important; }
 html body #ttCommandCenter .tt-command-metric small,
-html body #ttCommandCenter .tt-achievement-card small { color: #afc1b1 !important; }
+html body #ttCommandCenter .tt-achievement-card small { color: var(--tt-theme-command-achievement-detail-copy) !important; }
 html body #ttCommandCenter .tt-latest-label { color: var(--tt-raw-color-d5bd83) !important; }
 html body #ttCommandCenter .tt-latest b { color: var(--tt-raw-color-f0ecdf) !important; }
 html body #ttCommandCenter button,
@@ -4205,7 +4205,7 @@ html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-achievements {
 }
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-command-metric,
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-achievement-card {
-  background: linear-gradient(145deg, #234331, var(--tt-raw-color-172d21)) !important;
+  background: linear-gradient(145deg, var(--tt-theme-command-achievement-card-surface-top), var(--tt-raw-color-172d21)) !important;
   border: 1px solid var(--tt-raw-color-5e8065) !important;
   border-top: 1px solid var(--tt-raw-color-5e8065) !important;
   box-shadow: inset 0 1px 0 rgba(235,245,225,.07) !important;
@@ -4218,11 +4218,11 @@ html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-command-metric b
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-achievement-card b { color: var(--tt-raw-color-f2eddf) !important; }
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-command-sub,
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-command-foot,
-html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-latest { color: #bdcbbb !important; }
+html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-latest { color: var(--tt-theme-command-latest-copy) !important; }
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-command-metric span,
-html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-achievement-card span { color: #d9d0ad !important; }
+html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-achievement-card span { color: var(--tt-theme-command-achievement-label-copy) !important; }
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-command-metric small,
-html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-achievement-card small { color: #afc1b1 !important; }
+html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-achievement-card small { color: var(--tt-theme-command-achievement-detail-copy) !important; }
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-latest-label { color: var(--tt-raw-color-d5bd83) !important; }
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter .tt-latest b { color: var(--tt-raw-color-f0ecdf) !important; }
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter button,
