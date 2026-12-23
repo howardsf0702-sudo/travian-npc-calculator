@@ -697,8 +697,8 @@ function checkVersion() {
     semanticTokensCss.includes('--tt-theme-report-secondary-copy: #9eb8ca;') &&
     !responsiveSurfaceCss.toLowerCase().includes('#9eb8ca') &&
     responsiveSurfaceCss.split('var(--tt-theme-report-secondary-copy)').length - 1 === 2 &&
-    responsiveSurfaceCss.includes('html body:not(.light-mode) #npcPage .npc-history-detail,\\nhtml body:not(.light-mode) #npcHistory .npc-history-detail{background:rgba(5,15,26,.68);border-top-color:#31536b;color:var(--tt-theme-report-secondary-copy)}') &&
-    responsiveSurfaceCss.includes('html body:not(.light-mode) #battleMemoirPage .memoir-meta,\\nhtml body:not(.light-mode) #battleMemoirPage .memoir-report-mini{color:var(--tt-theme-report-secondary-copy)!important}');
+    responsiveSurfaceCss.includes('html body:not(.light-mode) #npcPage .npc-history-detail,\nhtml body:not(.light-mode) #npcHistory .npc-history-detail{background:rgba(5,15,26,.68);border-top-color:#31536b;color:var(--tt-theme-report-secondary-copy)}') &&
+    responsiveSurfaceCss.includes('html body:not(.light-mode) #battleMemoirPage .memoir-meta,\nhtml body:not(.light-mode) #battleMemoirPage .memoir-report-mini{color:var(--tt-theme-report-secondary-copy)!important}');
   if (v686ReportSecondaryCopyToken) pass('V686 NPC history and compact Battle Memoir secondary copy share one semantic token with original selector groups preserved');
   else fail('V686 report secondary-copy token must retain both original grouped selector blocks');
 
