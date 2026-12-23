@@ -1258,10 +1258,10 @@ function checkScriptOrderAndRegressionInvariants() {
   invariants.push([
     read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('complete oasis paste automatically redirects the pre-opened tab') &&
     read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('desktop paste asks the browser to keep Toolkit focused while opening the Travian tab') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('reuses the same dispatch tab across complete pastes') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete follow-up paste keeps the previously opened dispatch tab open') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('opens a distinct dispatch tab for each complete paste and keeps earlier send tabs open') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete follow-up paste closes only its own new placeholder and preserves earlier Travian tabs') &&
     read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete oasis paste closes the placeholder tab and never dispatches'),
-    'V685 browser regression tests cover desktop Toolkit focus handback and reusable dispatch tab behavior'
+    'V685 browser regression tests cover separate send tabs per paste and desktop Toolkit focus handback'
   ]);
   invariants.push([
     oasisUi.includes('const attackPower=Number(p.e?.attack)||0;') &&
