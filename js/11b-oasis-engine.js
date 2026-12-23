@@ -17,6 +17,12 @@ const BEASTS=[
   {k:"elephant", n:"大象", icon:"🐘",di:440,dc:520,reward:200}
 ];
 
+// 指定野怪組合優先純 TK：只有以下種類、且沒有其他野怪時才適用。
+const TK_PRIORITY_OASIS_BEAST_KEYS=["spider","bat","rat","boar","snake"];
+function shouldPrioritizeTKForOasisBeasts(beasts){
+  return Array.isArray(beasts)&&beasts.length>0&&beasts.every(beast=>TK_PRIORITY_OASIS_BEAST_KEYS.includes(beast.k));
+}
+
 const OASIS_UNIT_KEYS={
   germanic:["club1","knight1"],
   gaul:["swordsman","theutates"],
