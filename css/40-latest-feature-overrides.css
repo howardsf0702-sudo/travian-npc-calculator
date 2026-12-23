@@ -77,7 +77,7 @@ html body:not(.light-mode) #oasisPage .metric {
 }
 html body:not(.light-mode) #oasisPage .oasis-plan-stat .k,
 html body:not(.light-mode) #oasisPage .oasis-rec-label {
-  color:#a9c8da !important;
+  color:var(--tt-theme-oasis-metric-label) !important;
 }
 html body:not(.light-mode) #oasisPage .oasis-plan-stat .v,
 html body:not(.light-mode) #oasisPage .oasis-rec-value {
@@ -188,7 +188,7 @@ html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-stat-total {
   color:var(--tt-raw-color-e7f5ff) !important;
   box-shadow:inset 0 1px 0 rgba(190,231,249,.045) !important;
 }
-html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-stat .k { color:#a9c8da !important; }
+html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-stat .k { color:var(--tt-theme-oasis-metric-label) !important; }
 html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-stat .v { color:#f1f9ff !important; }
 html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-net {
   background-color:#10334c !important;
@@ -264,7 +264,7 @@ html body:not(.light-mode) div#attackTimerPage .attack-source .attack-label-row 
   background-color:var(--tt-raw-color-0d263b) !important;
   background-image:linear-gradient(90deg,rgba(30,105,145,.42) 0%,rgba(11,31,48,.88) 100%) !important;
   border:1px solid rgba(71,157,197,.48) !important;
-  border-left:2px solid #52c6e7 !important;
+  border-left:2px solid var(--tt-theme-attack-timer-edge) !important;
   border-radius:7px !important;
   padding:5px 7px !important;
   color:var(--tt-raw-color-d8f3ff) !important;
@@ -274,7 +274,7 @@ html body:not(.light-mode) div#attackTimerPage .attack-time-pair .attack-time-pa
   background-color:var(--tt-raw-color-0d263b) !important;
   background-image:linear-gradient(90deg,rgba(30,105,145,.42) 0%,rgba(11,31,48,.88) 100%) !important;
   border:1px solid rgba(71,157,197,.48) !important;
-  border-left:2px solid #52c6e7 !important;
+  border-left:2px solid var(--tt-theme-attack-timer-edge) !important;
   border-radius:7px !important;
   padding:5px 8px !important;
   color:var(--tt-raw-color-d8f3ff) !important;
@@ -337,7 +337,7 @@ html body:not(.light-mode) #battleMemoirPage .memoir-report-title span {
 }
 html body:not(.light-mode) #battleMemoirPage .memoir-card-head .memoir-meta,
 html body:not(.light-mode) #battleMemoirPage .memoir-report-title + .memoir-meta {
-  color:#9fc3d8 !important;
+  color:var(--tt-theme-memoir-meta) !important;
 }
 
 /* V650 — Player Dossier population bar: use the Punch bronze inset. */
@@ -1253,7 +1253,7 @@ html body.light-mode #atkResultCard .attack-table .attack-type-btn.false {
 }
 #getterTaskImport #getterTaskImportBtn{
   background:linear-gradient(145deg,#23617b,#12384f)!important;
-  border:1px solid #65cce9!important;
+  border:1px solid var(--tt-theme-getter-import-edge)!important;
   color:var(--tt-raw-color-e9faff)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 12px rgba(65,190,226,.14)!important;
 }
@@ -1401,7 +1401,7 @@ html body #atkResultCard #atkResult .attack-type-btn {
 
 /* Preserved source style block 140 of 168. */
 
-#getterTaskImport .getter-arrival-hint{color:#a9d9ec;font-size:11px;line-height:1.45}
+#getterTaskImport .getter-arrival-hint{color:var(--tt-theme-getter-import-hint);font-size:11px;line-height:1.45}
 #atkResultCard .attack-time-cell .taiwan-time{color:#8ee4c0}
 
 
@@ -1488,9 +1488,9 @@ html body #atkResultCard #atkResult .attack-type-btn {
 #getterTaskImport .getter-isolation-note{
   margin:0 0 8px;
   padding:7px 9px;
-  border-left:3px solid #65cce9;
+  border-left:3px solid var(--tt-theme-getter-import-edge);
   border-radius:5px;
-  color:#a9d9ec;
+  color:var(--tt-theme-getter-import-hint);
   background:rgba(20,58,79,.42);
   font-size:10px;
   line-height:1.45;
@@ -2007,7 +2007,7 @@ html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head 
 }
 html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head .memoir-meta {
   margin-top:3px !important;
-  color:#9fc3d8 !important;
+  color:var(--tt-theme-memoir-meta) !important;
 }
 
 /* 移除舊樣式在標題列內層可能產生的偽元素底色。 */
@@ -2806,7 +2806,7 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
   border-radius:19px!important;
   text-align:left!important;
   cursor:pointer!important;
-  color:#f3f7fb!important;
+  color:var(--tt-theme-feature-card-copy)!important;
   background:
     radial-gradient(ellipse at 50% 110%,rgba(41,167,222,.25),transparent 65%),
     linear-gradient(145deg,#12344b 0%,#0b1c2c 65%,#10283a 100%)!important;
@@ -2824,13 +2824,13 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
 .v494-feature-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
 .v494-feature-copy strong{font-size:16px!important;font-weight:950!important;line-height:1.2!important;white-space:nowrap}
 .v494-feature-copy small{font-size:8px!important;letter-spacing:1px!important;color:#a9dff4!important;white-space:nowrap}
-.v494-cloud-card .v494-feature-copy small{color:#e5c98d!important}
+.v494-cloud-card .v494-feature-copy small{color:var(--tt-theme-feature-card-copy-muted)!important}
 .v494-feature-arrow{
   display:flex;flex:0 0 27px;width:27px;height:27px;align-items:center;justify-content:center;
   border-radius:50%;border:1px solid #55d8fa;color:#8beaff;font-size:25px;line-height:1;
   box-shadow:0 0 11px rgba(65,203,245,.28)
 }
-.v494-cloud-card .v494-feature-arrow{border-color:#e5c47c;color:#f2d99e;box-shadow:0 0 11px rgba(215,174,91,.25)}
+.v494-cloud-card .v494-feature-arrow{border-color:var(--tt-theme-feature-card-arrow-edge);color:#f2d99e;box-shadow:0 0 11px rgba(215,174,91,.25)}
 .v494-feature-card:active{transform:translateY(1px);filter:brightness(1.12)}
 #ttCommandCenter{display:none!important;margin:0 0 14px!important}
 #ttCommandCenter.v494-open{display:block!important}
@@ -2848,11 +2848,11 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
   .v494-owner-card .v494-feature-arrow{margin-left:auto!important}
 }
 .v494-owner-card{
-  color:#f3f7fb;
+  color:var(--tt-theme-feature-card-copy);
   text-decoration:none;
 }
-.v494-owner-card .v494-feature-copy small{color:#e5c98d}
-.v494-owner-card .v494-feature-arrow{border-color:#e5c47c;color:#f2d99e}
+.v494-owner-card .v494-feature-copy small{color:var(--tt-theme-feature-card-copy-muted)}
+.v494-owner-card .v494-feature-arrow{border-color:var(--tt-theme-feature-card-arrow-edge);color:#f2d99e}
 
 /* V661 preview — anchor shortcut must use the same neutral Punch surface as Toolkit buttons.
    Explicit link-state styling prevents browser/global anchor rules from changing the card surface. */
@@ -3118,7 +3118,7 @@ html body:not(.light-mode) #trainingPage .train-actions .train-calc-action{
 #trainingPage .train-resource-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:9px}
 #trainingPage .train-resource-top span{font-size:12px;font-weight:900;color:inherit}
 #trainingPage .train-resource-top em{font-size:9px;font-style:normal;font-weight:850;padding:3px 6px;border-radius:999px;white-space:nowrap}
-#trainingPage .train-current-resource.is-enough .train-resource-top em{background:rgba(66,157,94,.16);color:#a6e3b5}
+#trainingPage .train-current-resource.is-enough .train-resource-top em{background:rgba(66,157,94,.16);color:var(--tt-theme-training-resource-enough)}
 #trainingPage .train-current-resource.is-short .train-resource-top em{background:rgba(201,75,67,.17);color:var(--tt-raw-color-ffaaa0)}
 #trainingPage .train-resource-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #trainingPage .train-resource-stats div{min-width:0;padding:7px 8px;border-radius:8px;background:rgba(7,15,24,.22)}
@@ -3130,7 +3130,7 @@ html body:not(.light-mode) #trainingPage .train-actions .train-calc-action{
 #trainingPage .train-resource-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;font-size:10px}
 #trainingPage .train-resource-footer span{opacity:.75}
 #trainingPage .train-resource-footer strong{font-size:13px;font-weight:950;font-variant-numeric:tabular-nums}
-#trainingPage .train-current-resource.is-enough .train-resource-footer strong{color:#a6e3b5}
+#trainingPage .train-current-resource.is-enough .train-resource-footer strong{color:var(--tt-theme-training-resource-enough)}
 #trainingPage .train-current-resource.is-short .train-resource-footer strong{color:var(--tt-raw-color-ffaaa0)}
 #trainingPage .train-current-grand{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;padding:10px 12px}
 #trainingPage .train-current-grand .train-grand-note{font-size:11px;font-weight:900}
