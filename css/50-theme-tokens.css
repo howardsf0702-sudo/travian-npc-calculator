@@ -770,6 +770,9 @@
   --tt-theme-control-accent: #50d9f4;
   /* V679: deep shadow edge shared by the Oasis dispatch button normal and pressed states. */
   --tt-theme-oasis-send-shadow-edge: #3d1b19;
+  /* V680: separate attack-type true-state edge and imminent countdown copy roles. */
+  --tt-theme-attack-type-true-edge: #ffad83;
+  --tt-theme-attack-countdown-imminent-copy: #ffad83;
 }
 
 html body:not(.light-mode) {

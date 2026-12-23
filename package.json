@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "679.0.0",
-  "description": "Travian Toolkit V679: centralize Oasis dispatch button shadow edge",
+  "version": "680.0.0",
+  "description": "Travian Toolkit V680: centralize attack edge and countdown copy colors",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
