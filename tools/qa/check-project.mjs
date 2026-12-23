@@ -480,7 +480,7 @@ function checkVersion() {
     '--tt-theme-feature-note-copy: #cbbda5;'
   ].every(token => semanticTokensCss.includes(token)) &&
     ['#86683c','#554329','#514737','#393229','#d8cdb8','#d2b16e','#30271f','#cbbda5'].every(color => !responsiveSurfaceCss.toLowerCase().includes(color)) &&
-    ['--tt-theme-ui-button-mid','--tt-theme-ui-button-deep','--tt-theme-button-disabled-top','--tt-theme-button-disabled-mid','--tt-theme-button-disabled-text','--tt-theme-control-focus-edge','--tt-theme-feature-note-surface-top','--tt-theme-feature-note-copy'].every(name => (responsiveSurfaceCss.match(new RegExp('var\\(' + name + '\\)','g')) || []).length === 2);
+    ['--tt-theme-ui-button-mid','--tt-theme-ui-button-deep','--tt-theme-button-disabled-top','--tt-theme-button-disabled-mid','--tt-theme-button-disabled-text','--tt-theme-control-focus-edge','--tt-theme-feature-note-surface-top','--tt-theme-feature-note-copy'].every(name => (responsiveSurfaceCss.split('var(' + name + ')').length - 1 === 2);
   if (v664ResponsiveSemanticTokens) pass('V664 responsive Punch buttons, disabled states, focus edges and feature notes use eight role-specific semantic tokens');
   else fail('V664 repeated CSS30 button, disabled, focus and note colors must use exact role-specific semantic tokens');
 
