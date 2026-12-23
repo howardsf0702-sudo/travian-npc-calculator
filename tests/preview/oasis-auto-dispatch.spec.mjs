@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('complete oasis paste automatically redirects the pre-opened tab to the Travian send page', async ({ page, context }) => {
+async function openOasisTool(page, context) {
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -8,265 +8,144 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
   });
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="oasisPage"]').click();
-
   await page.evaluate(() => {
     const seeded = window.OasisTroopInventory.syncFromManual('100000', '100000');
     if (!seeded.ok) throw new Error(seeded.message);
-
-    const fakeTab = {
-      closed: false,
-      opener: window,
-      document: { title: '' },
-      location: {},
-      blurCalls: 0,
-      blur() { this.blurCalls += 1; },
-      focusCalls: 0,
-      focus() { this.focusCalls += 1; },
-      close() { this.closed = true; }
-    };
-    Object.defineProperty(fakeTab.location, 'href', {
-      set(value) {
-        window.__ttOasisAutoDispatchCapturedUrl = value;
-      }
-    });
-    window.open = (url) => {
-      if (url !== 'about:blank') throw new Error('Dispatch must reuse the gesture-authorized tab.');
-      window.__ttOasisAutoDispatchFakeTab = fakeTab;
-      return fakeTab;
-    };
-
-    const paste = document.getElementById('oasisPaste');
-    paste.value = '綠洲（15|20）\n老鼠 1\n蜘蛛 1\n毒蛇 1\n蝙蝠 1\n野豬 1';
-    paste.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
-    paste.dispatchEvent(new Event('input', { bubbles: true }));
   });
+}
 
-  await expect.poll(() => page.evaluate(() => window.__ttOasisAutoDispatchCapturedUrl || '')).toContain('/building?');
-  const sent = await page.evaluate(() => {
-    const url = new URL(window.__ttOasisAutoDispatchCapturedUrl);
-    const state = window.OasisTroopInventory.getSnapshot();
-    return {
-      host: url.host,
-      id: url.searchParams.get('id'),
-      eventType: url.searchParams.get('eventType'),
-      x: url.searchParams.get('x'),
-      y: url.searchParams.get('y'),
-      tk: url.searchParams.get('troop[t6]'),
-      club: url.searchParams.get('troop[t1]'),
-      fakeTabClosed: window.__ttOasisAutoDispatchFakeTab.closed,
-      reserved: state.used.club1 + state.used.knight1
-    };
-  });
-
-  expect(sent.host).toBe('ts21.x2.asia.travian.com');
-  expect(sent.id).toBe('16');
-  expect(sent.eventType).toBe('4');
-  expect(sent.x).toBe('15');
-  expect(sent.y).toBe('20');
-  expect(Number(sent.tk) + Number(sent.club)).toBeGreaterThan(0);
-  expect(sent.fakeTabClosed).toBe(false);
-  expect(sent.reserved).toBeGreaterThan(0);
-});
-
-test('opens a distinct dispatch tab for each complete paste and keeps earlier send tabs open', async ({ page, context }) => {
-  await context.route('**/*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
-    return route.abort('blockedbyclient');
-  });
-  await page.goto('', { waitUntil: 'domcontentloaded' });
-  await page.locator('.tool-tab[data-page="oasisPage"]').click();
-
-  await page.evaluate(() => {
-    const seeded = window.OasisTroopInventory.syncFromManual('100000', '100000');
-    if (!seeded.ok) throw new Error(seeded.message);
-    window.__ttOasisAutoDispatchTabs = [];
-    window.__ttOasisAutoDispatchUrls = [];
-    window.__ttOasisAutoDispatchOpenCount = 0;
-    window.confirm = () => true;
-    window.open = (url) => {
-      window.__ttOasisAutoDispatchOpenCount += 1;
-      if (url !== 'about:blank') throw new Error('Each paste should synchronously create its own placeholder tab.');
-      const fakeTab = {
-        closed: false,
-        opener: window,
-        document: { title: '' },
-        location: {},
-        blurCalls: 0,
-        focusCalls: 0,
-        blur() { this.blurCalls += 1; },
-        focus() { this.focusCalls += 1; },
-        close() { this.closed = true; }
-      };
-      Object.defineProperty(fakeTab.location, 'href', {
-        set(value) { window.__ttOasisAutoDispatchUrls.push(value); }
-      });
-      window.__ttOasisAutoDispatchTabs.push(fakeTab);
-      return fakeTab;
-    };
-    const paste = (coord) => {
-      const input = document.getElementById('oasisPaste');
-      input.value = `綠洲（${coord}）\n老鼠 1\n蜘蛛 1\n毒蛇 1\n蝙蝠 1\n野豬 1`;
-      input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    paste('15|20');
-  });
-
-  await expect.poll(() => page.evaluate(() => window.__ttOasisAutoDispatchUrls.length)).toBe(1);
-  await page.evaluate(() => {
-    window.__ttOasisLastDispatchAttemptAt = 0;
+async function pasteOasis(page, coord) {
+  await page.evaluate((target) => {
     const input = document.getElementById('oasisPaste');
-    input.value = '綠洲（16|21）\n老鼠 1\n蜘蛛 1\n毒蛇 1\n蝙蝠 1\n野豬 1';
+    input.value = `綠洲（${target}）\n老鼠 1\n蜘蛛 1\n毒蛇 1\n蝙蝠 1\n野豬 1`;
     input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
     input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, coord);
+  await expect.poll(() => page.evaluate(() => window.__ttOasisPendingDispatches?.length || 0)).toBeGreaterThan(0);
+}
+
+test('complete oasis pastes are queued without opening Travian pages', async ({ page, context }) => {
+  await openOasisTool(page, context);
+  await page.evaluate(() => {
+    window.__ttOasisOpenedUrls = [];
+    window.open = (url) => { window.__ttOasisOpenedUrls.push(url); return null; };
   });
-  await expect.poll(() => page.evaluate(() => window.__ttOasisAutoDispatchUrls.length)).toBe(2);
+
+  await pasteOasis(page, '15|20');
+  await expect(page.locator('#oasisPendingDispatchCount')).toHaveText('1 筆待發兵');
+  await pasteOasis(page, '16|21');
+
   const state = await page.evaluate(() => ({
-    openCount: window.__ttOasisAutoDispatchOpenCount,
-    tabs: window.__ttOasisAutoDispatchTabs.map(tab => ({
-      closed: tab.closed,
-      focusCalls: tab.focusCalls,
-      blurCalls: tab.blurCalls
-    })),
-    distinctHandles: window.__ttOasisAutoDispatchTabs[0] !== window.__ttOasisAutoDispatchTabs[1],
-    coordinates: window.__ttOasisAutoDispatchUrls.map(value => {
+    count: window.__ttOasisPendingDispatches.length,
+    coords: window.__ttOasisPendingDispatches.map(item => `${item.coord.x}|${item.coord.y}`),
+    hasPlans: window.__ttOasisPendingDispatches.every(item => item.plan?.safe && item.candidatePlans.length > 0),
+    openedUrls: window.__ttOasisOpenedUrls
+  }));
+  expect(state.count).toBe(2);
+  expect(state.coords).toEqual(['15|20', '16|21']);
+  expect(state.hasPlans).toBe(true);
+  expect(state.openedUrls).toEqual([]);
+  await expect(page.locator('#oasisPendingDispatchPanel')).toBeVisible();
+  await expect(page.locator('#oasisConfirmDispatch')).toBeEnabled();
+});
+
+test('confirmation click opens queued coordinates and troops in separate pages', async ({ page, context }) => {
+  await openOasisTool(page, context);
+  await page.evaluate(() => {
+    window.__ttOasisOpenedUrls = [];
+    window.confirm = () => true;
+    window.open = (url) => {
+      window.__ttOasisOpenedUrls.push(url);
+      return { opener: window };
+    };
+  });
+  await pasteOasis(page, '15|20');
+  await pasteOasis(page, '16|21');
+
+  await page.locator('#oasisConfirmDispatch').click();
+  await expect.poll(() => page.evaluate(() => window.__ttOasisPendingDispatches.length)).toBe(0);
+  const state = await page.evaluate(() => ({
+    urls: window.__ttOasisOpenedUrls.map(value => {
+      const url = new URL(value);
+      return {
+        host: url.host,
+        id: url.searchParams.get('id'),
+        eventType: url.searchParams.get('eventType'),
+        x: url.searchParams.get('x'),
+        y: url.searchParams.get('y'),
+        troopOne: url.searchParams.get('troop[t1]'),
+        troopSix: url.searchParams.get('troop[t6]')
+      };
+    }),
+    status: document.getElementById('oasisDispatchQueueStatus').textContent
+  }));
+  expect(state.urls).toHaveLength(2);
+  expect(state.urls.map(item => `${item.x}|${item.y}`)).toEqual(['15|20', '16|21']);
+  for (const item of state.urls) {
+    expect(item.host).toBe('ts21.x2.asia.travian.com');
+    expect(item.id).toBe('16');
+    expect(item.eventType).toBe('4');
+    expect(Number(item.troopOne || 0) + Number(item.troopSix || 0)).toBeGreaterThan(0);
+  }
+  expect(state.status).toContain('已成功開啟 2 個');
+});
+
+test('popup blocking preserves remaining queue entries for individual opening', async ({ page, context }) => {
+  await openOasisTool(page, context);
+  await page.evaluate(() => {
+    window.__ttOasisOpenAttempts = [];
+    window.confirm = () => true;
+    window.open = (url) => {
+      window.__ttOasisOpenAttempts.push(url);
+      if (window.__ttOasisOpenAttempts.length === 2) return null;
+      return { opener: window };
+    };
+  });
+  await pasteOasis(page, '15|20');
+  await pasteOasis(page, '16|21');
+  await pasteOasis(page, '17|22');
+
+  await page.locator('#oasisConfirmDispatch').click();
+  await expect.poll(() => page.evaluate(() => window.__ttOasisOpenAttempts.length)).toBe(2);
+  let state = await page.evaluate(() => ({
+    coords: window.__ttOasisPendingDispatches.map(item => `${item.coord.x}|${item.coord.y}`),
+    blocked: window.__ttOasisPendingDispatches.map(item => item.blocked),
+    used: window.OasisTroopInventory.getSnapshot().used,
+    status: document.getElementById('oasisDispatchQueueStatus').textContent
+  }));
+  expect(state.coords).toEqual(['16|21', '17|22']);
+  expect(state.blocked).toEqual([true, true]);
+  expect(state.status).toContain('封鎖了後續分頁');
+  const usedAfterOneOpen = state.used.club1 + state.used.knight1;
+  expect(usedAfterOneOpen).toBeGreaterThan(0);
+
+  await page.locator('[data-open-pending]').first().click();
+  await expect.poll(() => page.evaluate(() => window.__ttOasisPendingDispatches.length)).toBe(1);
+  state = await page.evaluate(() => ({
+    coords: window.__ttOasisPendingDispatches.map(item => `${item.coord.x}|${item.coord.y}`),
+    used: window.OasisTroopInventory.getSnapshot().used,
+    attempts: window.__ttOasisOpenAttempts.map(value => {
       const url = new URL(value);
       return `${url.searchParams.get('x')}|${url.searchParams.get('y')}`;
     })
   }));
-  expect(state.openCount).toBe(2);
-  expect(state.distinctHandles).toBe(true);
-  expect(state.tabs).toHaveLength(2);
-  expect(state.tabs.every(tab => !tab.closed)).toBe(true);
-  expect(state.tabs.every(tab => tab.focusCalls === 0)).toBe(true);
-  expect(state.tabs.every(tab => tab.blurCalls > 0)).toBe(true);
-  expect(state.coordinates).toEqual(['15|20', '16|21']);
+  expect(state.coords).toEqual(['17|22']);
+  expect(state.used.club1 + state.used.knight1).toBeGreaterThan(usedAfterOneOpen);
+  expect(state.attempts).toEqual(['15|20', '16|21', '16|21']);
 });
 
-test('desktop paste asks the browser to keep Toolkit focused while opening the Travian tab', async ({ page, context }) => {
-  await context.route('**/*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
-    return route.abort('blockedbyclient');
-  });
-  await page.goto('', { waitUntil: 'domcontentloaded' });
-  await page.locator('.tool-tab[data-page="oasisPage"]').click();
-
-  const focus = await page.evaluate(() => {
-    const seeded = window.OasisTroopInventory.syncFromManual('100000', '100000');
-    if (!seeded.ok) throw new Error(seeded.message);
-    const originalMatchMedia = window.matchMedia.bind(window);
-    window.matchMedia = (query) => query === '(hover: hover) and (pointer: fine)'
-      ? { matches: true }
-      : originalMatchMedia(query);
-    window.__ttToolkitFocusRequests = 0;
-    window.focus = () => { window.__ttToolkitFocusRequests += 1; };
-    const fakeTab = {
-      closed: false,
-      opener: window,
-      document: { title: '' },
-      location: {},
-      blurCalls: 0,
-      blur() { this.blurCalls += 1; },
-      focusCalls: 0,
-      focus() { this.focusCalls += 1; },
-      close() { this.closed = true; }
-    };
-    Object.defineProperty(fakeTab.location, 'href', { set(value) { window.__ttOasisFocusTestUrl = value; } });
-    window.open = () => fakeTab;
-    const input = document.getElementById('oasisPaste');
-    input.value = '綠洲（15|20）\\n老鼠 1\\n蜘蛛 1\\n毒蛇 1\\n蝙蝠 1\\n野豬 1';
-    input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    return { desktopQuery: window.matchMedia('(hover: hover) and (pointer: fine)').matches };
-  });
-
-  await expect.poll(() => page.evaluate(() => window.__ttOasisFocusTestUrl || '')).toContain('/building?');
-  const state = await page.evaluate(() => ({
-    toolkitFocusRequests: window.__ttToolkitFocusRequests,
-    gameTabFocusCalls: window.__ttOasisAutoDispatchTab?.focusCalls || 0,
-    gameTabBlurCalls: window.__ttOasisAutoDispatchTab?.blurCalls || 0
-  }));
-  expect(focus.desktopQuery).toBe(true);
-  expect(state.toolkitFocusRequests).toBeGreaterThan(0);
-  expect(state.gameTabFocusCalls).toBe(0);
-  expect(state.gameTabBlurCalls).toBeGreaterThan(0);
-});
-
-test('incomplete follow-up paste closes only its own new placeholder and preserves earlier Travian tabs', async ({ page, context }) => {
-  await context.route('**/*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
-    return route.abort('blockedbyclient');
-  });
-  await page.goto('', { waitUntil: 'domcontentloaded' });
-  await page.locator('.tool-tab[data-page="oasisPage"]').click();
-
+test('incomplete oasis paste is not queued and does not open a page', async ({ page, context }) => {
+  await openOasisTool(page, context);
   await page.evaluate(() => {
-    const seeded = window.OasisTroopInventory.syncFromManual('100000', '100000');
-    if (!seeded.ok) throw new Error(seeded.message);
-    window.__ttOasisAutoDispatchTabs = [];
-    window.__ttOasisAutoDispatchUrls = [];
-    window.open = () => {
-      const fakeTab = {
-        closed: false, opener: window, document: { title: '' }, location: {},
-        blur() {}, close() { this.closed = true; }
-      };
-      Object.defineProperty(fakeTab.location, 'href', {
-        set(value) { window.__ttOasisAutoDispatchUrls.push(value); }
-      });
-      window.__ttOasisAutoDispatchTabs.push(fakeTab);
-      return fakeTab;
-    };
+    window.__ttOasisOpenedUrls = [];
+    window.open = (url) => { window.__ttOasisOpenedUrls.push(url); return null; };
     const input = document.getElementById('oasisPaste');
-    input.value = '綠洲（15|20）\n老鼠 1\n蜘蛛 1\n毒蛇 1\n蝙蝠 1\n野豬 1';
+    input.value = '綠洲（15|20）';
     input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
-
-  await expect.poll(() => page.evaluate(() => window.__ttOasisAutoDispatchUrls.length)).toBe(1);
-  await page.evaluate(() => {
-    const input = document.getElementById('oasisPaste');
-    input.value = '綠洲（16|21）';
-    input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await page.waitForTimeout(450);
-  const state = await page.evaluate(() => ({
-    firstTabClosed: window.__ttOasisAutoDispatchTabs[0].closed,
-    secondTabClosed: window.__ttOasisAutoDispatchTabs[1].closed,
-    openedUrlCount: window.__ttOasisAutoDispatchUrls.length,
-    newTabCount: window.__ttOasisAutoDispatchTabs.length
-  }));
-  expect(state.newTabCount).toBe(2);
-  expect(state.firstTabClosed).toBe(false);
-  expect(state.secondTabClosed).toBe(true);
-  expect(state.openedUrlCount).toBe(1);
-});
-
-test('incomplete oasis paste closes the placeholder tab and never dispatches', async ({ page, context }) => {
-  await context.route('**/*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
-    return route.abort('blockedbyclient');
-  });
-  await page.goto('', { waitUntil: 'domcontentloaded' });
-  await page.locator('.tool-tab[data-page="oasisPage"]').click();
-
-  await page.evaluate(() => {
-    const fakeTab = { closed: false, document: { title: '' }, close() { this.closed = true; } };
-    window.open = () => {
-      window.__ttOasisAutoDispatchFakeTab = fakeTab;
-      return fakeTab;
-    };
-    const paste = document.getElementById('oasisPaste');
-    paste.value = '綠洲（15|20）';
-    paste.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
-    paste.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-
-  await expect.poll(() => page.evaluate(() => window.__ttOasisAutoDispatchFakeTab?.closed)).toBe(true);
-  await expect(page.locator('.oasis-rec-send')).toHaveCount(0);
-  expect(await page.evaluate(() => window.__ttOasisAutoDispatchCapturedUrl || '')).toBe('');
+  await expect(page.locator('#oasisParseStatus')).toContainText('資料不完整');
+  expect(await page.evaluate(() => window.__ttOasisPendingDispatches.length)).toBe(0);
+  expect(await page.evaluate(() => window.__ttOasisOpenedUrls)).toEqual([]);
+  await expect(page.locator('#oasisPendingDispatchPanel')).toBeHidden();
 });
