@@ -21,32 +21,60 @@ function troopUrlKey(tribe,key){
   return (map[tribe]||{})[key]||null;
 }
 
-// On desktop, ask the browser to keep Toolkit in front while the Travian form
-// opens in its own tab. Browsers may ignore focus requests, so this is best-effort.
-function restoreOasisToolkitFocus(dispatchTab=null){
-  const desktopPointer=typeof window.matchMedia!=="function"||
+const OASIS_BACKGROUND_BRIDGE_CHANNEL="TT_OASIS_BACKGROUND_DISPATCH_V1";
+const oasisBackgroundRequests=new Map();
+let oasisBackgroundRequestSequence=0;
+
+function isDesktopOasisBrowser(){
+  return typeof window.matchMedia==="function" &&
     window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if(!desktopPointer)return;
-  try{if(dispatchTab&&!dispatchTab.closed&&typeof dispatchTab.blur==="function")dispatchTab.blur();}catch(error){}
-  try{window.focus();}catch(error){}
 }
 
-// Open one distinct placeholder synchronously for every complete oasis paste.
-// This preserves one Travian send tab per oasis; previous send tabs are never reused.
-// Only the new blank tab is closed if its own paste fails validation.
+window.addEventListener("message",event=>{
+  if(event.source!==window||event.origin!==window.location.origin)return;
+  const data=event.data;
+  if(!data||data.channel!==OASIS_BACKGROUND_BRIDGE_CHANNEL||data.type!=="RESULT")return;
+  const pending=oasisBackgroundRequests.get(String(data.id||""));
+  if(!pending)return;
+  clearTimeout(pending.timeout);
+  oasisBackgroundRequests.delete(String(data.id));
+  pending.resolve(data.ok===true);
+});
+
+function openOasisBackgroundTravianTab(url){
+  const id="oasis-"+Date.now()+"-"+(++oasisBackgroundRequestSequence);
+  return new Promise(resolve=>{
+    const timeout=setTimeout(()=>{
+      oasisBackgroundRequests.delete(id);
+      resolve(false);
+    },1400);
+    oasisBackgroundRequests.set(id,{resolve,timeout});
+    window.postMessage({
+      channel:OASIS_BACKGROUND_BRIDGE_CHANNEL,
+      type:"OPEN",
+      id,
+      url:String(url)
+    },window.location.origin);
+  });
+}
+
+// Desktop requires the companion userscript because a normal page cannot request
+// a new background tab. Do not call window.open here: that activates the new tab.
+// Touch/mobile browsers keep the existing gesture-authorized placeholder flow.
 window.prepareOasisAutoDispatchTab=function(){
+  if(isDesktopOasisBrowser())return {__ttOasisBackgroundDispatch:true};
   let tab=null;
   try{tab=window.open("about:blank","_blank");}catch(error){tab=null;}
   window.__ttOasisAutoDispatchTab=tab||null;
   window.__ttOasisAutoDispatchTabNeedsCleanup=!!tab;
   if(tab){
     try{tab.document.title="Travian Toolkit — preparing oasis dispatch";}catch(error){}
-    restoreOasisToolkitFocus(tab);
   }
   return tab;
 };
 
 window.closeOasisAutoDispatchTab=function(tab){
+  if(tab&&tab.__ttOasisBackgroundDispatch===true)return;
   const target=tab||window.__ttOasisAutoDispatchTab;
   const isCurrent=!!(target&&target===window.__ttOasisAutoDispatchTab);
   const shouldClose=!!target&&(!isCurrent||window.__ttOasisAutoDispatchTabNeedsCleanup===true);
@@ -166,7 +194,7 @@ function refreshOasisDispatchAvailability(){
 }
 window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability;
 
-function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
+async function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   const closePreparedTab=()=>{
     if(preopenedTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(preopenedTab);
   };
@@ -283,12 +311,15 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   }
 
   let sendTab=null;
+  const backgroundRequested=!!(preopenedTab&&preopenedTab.__ttOasisBackgroundDispatch===true);
   try{
-    if(preopenedTab&&!preopenedTab.closed){
+    if(backgroundRequested){
+      const opened=await openOasisBackgroundTravianTab(url);
+      if(opened)sendTab={background:true};
+    }else if(preopenedTab&&!preopenedTab.closed){
       try{preopenedTab.opener=null;}catch(error){}
       preopenedTab.location.href=url;
       sendTab=preopenedTab;
-      restoreOasisToolkitFocus(preopenedTab);
     }else{
       sendTab=window.open(url,"_blank");
     }
@@ -296,7 +327,9 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   if(!sendTab){
     closePreparedTab();
     if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
-    const message="瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有扣除兵力，也沒有寫入 3 小時 30 分鐘紀錄。";
+    const message=backgroundRequested
+      ? "⚠️ 尚未安裝或啟用「Travian Toolkit 背景派兵助手」，所以這次沒有開啟派兵頁，也已復原兵力預扣。請先安裝 Tampermonkey 助手後再貼上。"
+      : "瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有扣除兵力，也沒有寫入 3 小時 30 分鐘紀錄。";
     if(inventory)inventory.setStatus(message);
     if(feedback){
       feedback.dataset.fallbackActive="";
@@ -305,18 +338,20 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
       feedback.textContent="";
     }
     refreshOasisDispatchAvailability();
+    const parseStatus=document.getElementById("oasisParseStatus");
+    if(parseStatus)parseStatus.textContent=message;
     alert(message);
-    return;
+    return false;
   }
 
-  if(preopenedTab&&window.__ttOasisAutoDispatchTab===preopenedTab)window.__ttOasisAutoDispatchTabNeedsCleanup=false;
+  if(preopenedTab&&!backgroundRequested&&window.__ttOasisAutoDispatchTab===preopenedTab)window.__ttOasisAutoDispatchTabNeedsCleanup=false;
 
   if(reservation.recordId&&inventory){
     const opened=inventory.markOpened(reservation.recordId);
     if(!opened.ok){
       inventory.setStatus("派兵頁已開啟，但紀錄狀態更新失敗；兵力仍保留扣除以避免超額。請檢查帳本後再操作。");
     }else{
-      inventory.setStatus("第 "+reservation.sequence+" 趟派兵頁已開啟，"+(fallbackUsed?("已由 "+describeOasisDispatchPlan(plan)+" 自動切換為 "+describeOasisDispatchPlan(selectedPlan)+"；"):"")+"兵力已從本輪可用額度扣除。若遊戲內未實際送出，請使用「復原上一趟扣除」。");
+      inventory.setStatus("第 "+reservation.sequence+" 趟派兵頁已"+(backgroundRequested?"在背景分頁開啟":"開啟")+", "+(fallbackUsed?("已由 "+describeOasisDispatchPlan(plan)+" 自動切換為 "+describeOasisDispatchPlan(selectedPlan)+"；"):"")+"兵力已從本輪可用額度扣除。若遊戲內未實際送出，請使用「復原上一趟扣除」。");
     }
   }
 
