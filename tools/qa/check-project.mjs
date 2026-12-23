@@ -77,7 +77,7 @@ function checkRequiredFiles() {
   const required = [
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
-    'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
+    'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js', 'js/11f-oasis-batch-dispatch.js',
     'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
     'data/oasis-battle-reports-v287.js', 'tests/preview/oasis-auto-dispatch.spec.mjs', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 687) fail(`Expected version.json version 687, found ${version.version}`);
+  if (version.version !== 688) fail(`Expected version.json version 688, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '687.0.0') fail(`Expected package.json version 687.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V687');
+  if (packageMeta && packageMeta.version !== '688.0.0') fail(`Expected package.json version 688.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V688');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="687"') || !html.includes('V687')) fail('index.html version markers are not consistently set to V687');
+  if (!html.includes('content="688"') || !html.includes('V688')) fail('index.html version markers are not consistently set to V687');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1252,7 +1252,7 @@ function checkScriptOrderAndRegressionInvariants() {
   const srcs = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map((m) => m[1].split(/[?#]/, 1)[0]);
   const requiredOrder = [
     './js/11-toolkit-core.js', './js/11b-oasis-engine.js', './js/11c-oasis-dispatch.js',
-    './js/11d-oasis-ui.js', './js/11e-oasis-troop-inventory.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js', './js/26-travian-village-paste-parser.js', './js/27-training-village-import.js', './js/28-training-queue-optimizer.js'
+    './js/11d-oasis-ui.js', './js/11e-oasis-troop-inventory.js', './js/11f-oasis-batch-dispatch.js', './js/12-enemy-population-monitor.js', './js/17-attack-timer.js', './js/26-travian-village-paste-parser.js', './js/27-training-village-import.js', './js/28-training-queue-optimizer.js'
   ];
   const positions = requiredOrder.map((src) => srcs.indexOf(src));
   if (positions.some((p) => p < 0) || positions.some((p, i) => i > 0 && p <= positions[i - 1])) {
@@ -1271,22 +1271,21 @@ function checkScriptOrderAndRegressionInvariants() {
     [engine.includes('options.requireZeroTKDeaths===true') && engine.includes('e.knightDeaths===0') && engine.includes('requireZeroDeaths:true') && !engine.includes('TK_LOW_REWARD_CAP') && !engine.includes('maxTK'), 'Low-hero-reward TK zero-death safety retained without a troop-count cap'],
     [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 3.5 * 60 * 60 * 1000') && dispatch.includes('最近 3 小時 30 分鐘內已開啟過派兵頁') && dispatch.includes('3 小時 30 分鐘紀錄'), 'Oasis duplicate-dispatch reminder window (3.5 hours)'],
     [dispatch.includes('attempt.reason==="insufficient"') && dispatch.includes('selectedPlan=candidate') && dispatch.includes('window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability'), 'Oasis dispatch auto-selects a complete available fallback plan'],
-    [dispatch.includes('button.disabled=false') && dispatch.includes('⚠️ 點擊查看不足原因') && dispatch.includes('alert(reservation.message)'), 'Oasis no-troop actions remain clickable and alert with the exact shortage details'],
-    [dispatch.includes('window.prepareOasisAutoDispatchTab=function()') && dispatch.includes('preopenedTab.location.href=url') && dispatch.includes('closePreparedTab()'), 'Oasis automatic dispatch reuses a gesture-authorized tab and closes it on blocked paths'],
-    [oasisUi.includes('oasisPasteHasCompleteDispatchData(raw)') && oasisUi.includes('runOasisCalculation({autoDispatchTab,autoDispatchRequested})') && oasisUi.includes('openTravianSendPage(recommended,candidates,autoDispatchTab)') && oasisUi.includes('瀏覽器封鎖了自動分頁'), 'Complete oasis paste auto-dispatches after calculation while preserving the manual fallback'],
-    [inventory.includes('reason: "insufficient"') && oasisUi.includes('dispatchPlanOrder') && oasisUi.includes('openTravianSendPage(p,dispatchPlanOrder)'), 'Oasis UI passes ranked complete candidates to the dispatch guard'],
+    [dispatch.includes('if(!context.silent)alert(reservation.message);') && dispatch.includes('return {ok:false,reason:"inventory",message:reservation.message};'), 'Oasis inventory failures remain visible and do not open or charge an invalid dispatch'],
+    [!dispatch.includes('prepareOasisAutoDispatchTab') && dispatch.includes('function openTravianSendPage(plan,candidatePlans=[],dispatchContext={})') && dispatch.includes('window.open(url,"_blank")') && dispatch.includes('dispatchContext.batchMode'), 'Oasis dispatch accepts stored target snapshots and opens only from an explicit confirmation click'],
+    [oasisUi.includes('runOasisCalculation({queueDispatch:true,onComplete') && oasisUi.includes('window.__ttEnqueueOasisPaste=enqueuePaste;') && !oasisUi.includes('autoDispatchTab') && !oasisUi.includes('prepareOasisAutoDispatchTab'), 'Oasis paste serializes calculation and stores each result without opening a Travian page'],
+    [inventory.includes('reason: "insufficient"') && oasisUi.includes('const dispatchPlanOrder=recommended') && read('js/11f-oasis-batch-dispatch.js').includes('candidatePlans:candidates'), 'Oasis queued dispatch retains ranked complete candidates for troop-inventory fallback'],
     [oasisUi.includes('本次沒有符合完整安全條件的方案，無法安全派兵') && oasisUi.includes('無法提供安全派兵方案'), 'Oasis UI visibly explains when no safe troop plan can be generated'],
     [enemy.includes("const KEY='travianEnemyPopulationV99'") && enemy.includes('localStorage.setItem(KEY,serialized)'), 'Enemy village monitor storage key/save path'],
     [battleDb.includes('TravianOasisBattleDB') && battleDb.includes("createObjectStore('reports'"), 'IndexedDB battle-report database/store'],
     [cloud.includes('toolkit_sync_data') && cloud.includes('SYNCABLE_KEYS'), 'Supabase sync table and explicit sync allowlist']
   ];
   invariants.push([
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('complete oasis paste automatically redirects the pre-opened tab') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('desktop paste asks the browser to keep Toolkit focused while opening the Travian tab') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('opens a distinct dispatch tab for each complete paste and keeps earlier send tabs open') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete follow-up paste closes only its own new placeholder and preserves earlier Travian tabs') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete oasis paste closes the placeholder tab and never dispatches'),
-    'V685 browser regression tests cover separate send tabs per paste and desktop Toolkit focus handback'
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('complete oasis pastes are queued without opening Travian pages') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('confirmation click opens queued coordinates and troops in separate pages') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('popup blocking preserves remaining queue entries for individual opening') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete oasis paste is not queued and does not open a page'),
+    'V688 browser regression tests cover deferred oasis queueing, coordinate isolation and popup-blocked fallback'
   ]);
   invariants.push([
     oasisUi.includes('const attackPower=Number(p.e?.attack)||0;') &&
@@ -2211,10 +2210,11 @@ function checkTrainingImportPunchUx() {
     !html.includes('class="oasis-top-actions"') &&
     !oasisUi.includes('oasisCalcTop') &&
     oasisUi.includes('function runOasisCalculation(options={})') &&
-    oasisUi.includes('setTimeout(runOasisCalculation,180)') &&
-    oasisUi.includes('runOasisCalculation({autoDispatchTab,autoDispatchRequested})');
-  if (oasisCalcButtonRemoved) pass('Redundant Oasis calculate button is removed and paste/import paths call automatic calculation directly');
-  else fail('Oasis calculate button must be removed while automatic paste/import calculation remains available');
+    oasisUi.includes('runOasisCalculation({queueDispatch:true,onComplete') &&
+    oasisUi.includes('window.__ttEnqueueOasisPaste=enqueuePaste;') &&
+    !oasisUi.includes('autoDispatchTab');
+  if (oasisCalcButtonRemoved) pass('Redundant Oasis calculate button stays removed; pasted targets are calculated and queued before explicit dispatch');
+  else fail('Oasis should keep automatic paste calculation but defer every Travian page until the batch confirmation action');
 
   const optimizerInfoHidden =
     !optimizer.includes('train-queue-optimizer-resource') &&
@@ -2762,7 +2762,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V687 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V688 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
