@@ -1,5 +1,5 @@
 {
-  "version": 592,
+  "version": 663,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -14,7 +14,8 @@
     "V588 semantic-role check: the shared #241a14 value has separate attack-country-panel and Enemy-table tokens so distinct component roles do not alias each other.",
     "V589: audited css/30-responsive-and-surface-overrides.css; removed one provably redundant declaration while retaining the later identical computed alignment. Selector and color inventories are report-only; no HEX or !important budget change.",
     "V590: audited css/40-latest-feature-overrides.css with selector, repeated HEX and fully shadowed declaration reporting; removed 40 declarations, including eight !important flags and five HEX literals, all superseded by later same-selector/same-context declarations. No computed values or Punch colors changed.",
-    "V592: css/30-responsive-and-surface-overrides.css removed 35 exact same-selector/same-context declarations whose property/value remained identical in a later winning declaration (2 !important flags and 7 HEX literals). Punch theme adds a mode-independent display:none rule with matching Punch selector specificity to hide raw import diagnostics while preserving the queue planner."
+    "V592: css/30-responsive-and-surface-overrides.css removed 35 exact same-selector/same-context declarations whose property/value remained identical in a later winning declaration (2 !important flags and 7 HEX literals). Punch theme adds a mode-independent display:none rule with matching Punch selector specificity to hide raw import diagnostics while preserving the queue planner.",
+    "V663: centralized 18 repeated CSS 40 feature color literals into nine component-role tokens in CSS 50; colors and cascade values are unchanged. The 6610 !important count is unchanged; scattered HEX falls from 2675 to 2657. Duplicate-selector and same-value shadowed-declaration audits found no safe declaration deletions in CSS 30 or CSS 40. Existing debt caps remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -49,6 +50,14 @@
     "scatteredHexColorLiterals": 2782
   },
   "maxV592": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV663": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2657
+  },
+  "maxV663": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }

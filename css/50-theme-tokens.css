@@ -661,6 +661,16 @@
   --tt-raw-color-fff1e4: #fff1e4;
   --tt-raw-color-fff2ed: #fff2ed;
   --tt-raw-color-fff7e6: #fff7e6;
+  /* V663: repeated feature colors centralized by component role; same hues remain separately named when semantics differ. */
+  --tt-theme-command-refresh-surface-mid: #145779;
+  --tt-theme-oasis-comparison-send-deep: #10435f;
+  --tt-theme-oasis-stat-surface-mid: var(--tt-raw-color-102b42);
+  --tt-theme-oasis-stat-surface-deep: var(--tt-raw-color-0b2033);
+  --tt-theme-oasis-metric-surface-deep: #0a1d30;
+  --tt-theme-npc-history-head-mid: var(--tt-raw-color-102b42);
+  --tt-theme-fake-wave-rule-mid: var(--tt-raw-color-102b43);
+  --tt-theme-memoir-campaign-head-mid: var(--tt-raw-color-102b43);
+  --tt-theme-attack-fake-button-blue: #347fa5;
 }
 
 html body:not(.light-mode) {
