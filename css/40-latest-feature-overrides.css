@@ -143,7 +143,7 @@ html body:not(.light-mode) #oasisPage .oasis-plan-unit-art img {
 html body:not(.light-mode) #oasisPage .oasis-section-caption {
   background:linear-gradient(90deg,rgba(27,73,101,.62),rgba(12,32,51,.18)) !important;
   border-top:1px solid rgba(76,163,201,.34) !important;
-  color:#cceeff !important;
+  color:var(--tt-theme-feature-caption-copy) !important;
 }
 html body:not(.light-mode) #oasisPage .oasis-section-caption span { color:#93b5c9 !important; }
 
@@ -183,7 +183,7 @@ html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-stats {
 html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-plan-stat,
 html body:not(.light-mode) div#oasisPage div.oasis-plan .oasis-stat-total {
   background-color:var(--tt-raw-color-102a40) !important;
-  background-image:linear-gradient(145deg,#17364e 0%,#0d2236 100%) !important;
+  background-image:linear-gradient(145deg,#17364e 0%,var(--tt-theme-feature-panel-gradient-deep) 100%) !important;
   border:1px solid rgba(74,156,196,.62) !important;
   color:var(--tt-raw-color-e7f5ff) !important;
   box-shadow:inset 0 1px 0 rgba(190,231,249,.045) !important;
@@ -246,7 +246,7 @@ html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wa
 }
 html body:not(.light-mode) div#fakeWavePage section.card.fake-wave-card .fake-wave-field {
   background-color:var(--tt-raw-color-0d263b) !important;
-  background-image:linear-gradient(145deg,#15354d 0%,#0d2236 100%) !important;
+  background-image:linear-gradient(145deg,#15354d 0%,var(--tt-theme-feature-panel-gradient-deep) 100%) !important;
   border:1px solid rgba(71,151,190,.58) !important;
   color:var(--tt-theme-page-text) !important;
 }
@@ -943,7 +943,7 @@ html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true {
   box-shadow:inset 0 1px 0 rgba(255,218,176,.28),0 0 0 1px rgba(232,91,57,.18),0 3px 10px rgba(0,0,0,.34) !important;
 }
 html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.true::before {
-  background:#ffd18b !important;
+  background:var(--tt-theme-attack-type-true-marker-glow) !important;
   box-shadow:0 0 7px rgba(255,157,75,.95) !important;
 }
 html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false {
@@ -963,7 +963,7 @@ html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn.false:h
   filter:brightness(1.16) !important;
 }
 html body:not(.light-mode) #atkResultCard .attack-table .attack-type-btn:focus-visible {
-  outline:2px solid #ffd18b !important;
+  outline:2px solid var(--tt-theme-attack-type-focus-outline) !important;
   outline-offset:2px !important;
 }
 @media(max-width:650px){
@@ -1793,7 +1793,7 @@ html body:not(.light-mode) #trainingPage .train-template-save button,
 html body:not(.light-mode) #trainingPage .train-template-apply,
 html body:not(.light-mode) #trainingPage .train-template-delete {
   background:linear-gradient(180deg,#285a78,#16344d) !important;
-  border:1px solid #5795b5 !important;
+  border:1px solid var(--tt-theme-secondary-action-edge) !important;
   color:#e9f8ff !important;
 }
 html body:not(.light-mode) #trainingPage .train-template-save button:hover,
@@ -1851,7 +1851,7 @@ html body:not(.light-mode) #npcPage > #npcHistory .npc-history-detail {
 html body:not(.light-mode) #npcPage > #npcHistory .npc-history-restore,
 html body:not(.light-mode) #npcPage > #npcHistory .npc-history-clear {
   background:linear-gradient(180deg,#2b607d 0%,#17374f 100%) ;
-  border:1px solid #5795b5 ;
+  border:1px solid var(--tt-theme-secondary-action-edge) ;
   color:var(--tt-raw-color-e6f6ff) ;
   box-shadow:inset 0 1px 0 rgba(210,241,255,.08) ;
 }
@@ -2162,7 +2162,7 @@ html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head 
   display:flex;
   flex-direction:column;
   gap:6px;
-  color:#cceeff;
+  color:var(--tt-theme-feature-caption-copy);
   font-size:11px;
   font-weight:900;
 }
