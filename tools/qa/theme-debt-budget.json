@@ -1,5 +1,5 @@
 {
-  "version": 673,
+  "version": 674,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -25,7 +25,8 @@
     "V670: centralized 18 repeated component-role HEX uses in css/40-latest-feature-overrides.css into nine semantic tokens for Oasis dispatch/options and Attack Wave action/control/true-state UI. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2588 to 2570. Existing debt caps remain unchanged.",
     "V671: centralized 12 repeated navigation-tab color literals in css/30-responsive-and-surface-overrides.css into six semantic tokens for inactive tab border/copy and active-tab gradient/edge roles. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2570 to 2558. Existing debt caps remain unchanged.",
     "V672: centralized 12 repeated component-role color literals in css/30-responsive-and-surface-overrides.css into six semantic tokens for primary-tab gradient, Oasis field hints and muted copy, positive status text, and table body copy. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2558 to 2546. Existing debt caps remain unchanged.",
-    "V673: centralized four repeated Oasis gradient color literals in css/30-responsive-and-surface-overrides.css into two role-specific tokens for the Oasis stat-tile gradient start and dispatch CTA gradient deep endpoint. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2546 to 2544. Existing debt caps remain unchanged."
+    "V673: centralized four repeated Oasis gradient color literals in css/30-responsive-and-surface-overrides.css into two role-specific tokens for the Oasis stat-tile gradient start and dispatch CTA gradient deep endpoint. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2546 to 2544. Existing debt caps remain unchanged.",
+    "V674: centralized 16 repeated navigation, Command Center heading, global link, focus-outline and Cloud Sync panel color literals in css/30-responsive-and-surface-overrides.css into eight role-specific semantic tokens. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2544 to 2528. Existing debt caps remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -148,6 +149,14 @@
     "scatteredHexColorLiterals": 2544
   },
   "maxV673": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV674": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2528
+  },
+  "maxV674": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }
