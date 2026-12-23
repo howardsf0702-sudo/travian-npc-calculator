@@ -1,5 +1,5 @@
 {
-  "version": 686,
+  "version": 687,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -36,7 +36,8 @@
     "V681: centralized the two repeated #35536b data-table and table-header grid-edge literals in css/30-responsive-and-surface-overrides.css into one table-role semantic token. Exact resolved color, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2510 to 2509. Existing debt caps remain unchanged.",
     "V682: centralized four repeated color literals in css/30-responsive-and-surface-overrides.css into two role-specific tokens for feature checkbox accent-color and the shared Oasis action-control border edge. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2509 to 2507. Existing debt caps remain unchanged.",
     "V683: complete oasis paste reserves a gesture-authorized placeholder tab, validates that the pasted text contains both coordinate and beast data, calculates the current safe recommendation, and redirects the placeholder to the prefilled Travian send page. The existing manual dispatch button remains available when popups are blocked or data/army checks fail. No CSS or color debt changes.",
-    "V686: centralized the two #9eb8ca report secondary-copy literals in css/30-responsive-and-surface-overrides.css into one semantic token in css/50-theme-tokens.css. Both original grouped selector blocks, declaration importance, and cascade are preserved byte-for-byte apart from the color value. !important remains 6610; scattered HEX falls from 2484 to 2482. Existing debt caps remain unchanged."
+    "V686: centralized the two #9eb8ca report secondary-copy literals in css/30-responsive-and-surface-overrides.css into one semantic token in css/50-theme-tokens.css. Both original grouped selector blocks, declaration importance, and cascade are preserved byte-for-byte apart from the color value. !important remains 6610; scattered HEX falls from 2484 to 2482. Existing debt caps remain unchanged.",
+    "V687: centralized four repeated CSS40 blue literals into four component-role tokens for the Attack Type false-state gradient endpoint, Attack Wave command-panel gradient start, and NPC resource-mode active gradient start/end. Similar source values remain separate where their UI roles differ. Exact resolved colors, selectors, gradients and declaration order are unchanged. !important remains 6610; scattered HEX falls from 2482 to 2478. Existing debt caps remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -247,6 +248,14 @@
     "scatteredHexColorLiterals": 2482
   },
   "maxV686": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV687": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2478
+  },
+  "maxV687": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }
