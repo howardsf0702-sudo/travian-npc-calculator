@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "688.0.0",
-  "description": "Travian Toolkit V688: deferred oasis dispatch queue and popup-safe batch launch",
+  "version": "689.0.0",
+  "description": "Travian Toolkit V689: one user click per oasis dispatch tab with real browser popup regression coverage",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

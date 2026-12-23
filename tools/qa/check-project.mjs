@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 688) fail(`Expected version.json version 688, found ${version.version}`);
+  if (version.version !== 689) fail(`Expected version.json version 689, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '688.0.0') fail(`Expected package.json version 688.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V688');
+  if (packageMeta && packageMeta.version !== '689.0.0') fail(`Expected package.json version 689.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V689');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="688"') || !html.includes('V688')) fail('index.html version markers are not consistently set to V688');
+  if (!html.includes('content="689"') || !html.includes('V689')) fail('index.html version markers are not consistently set to V689');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1272,7 +1272,7 @@ function checkScriptOrderAndRegressionInvariants() {
     [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 3.5 * 60 * 60 * 1000') && dispatch.includes('最近 3 小時 30 分鐘內已開啟過派兵頁'), 'Oasis duplicate-dispatch reminder window (3.5 hours)'],
     [dispatch.includes('attempt.reason==="insufficient"') && dispatch.includes('selectedPlan=candidate') && dispatch.includes('window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability'), 'Oasis dispatch auto-selects a complete available fallback plan'],
     [dispatch.includes('if(!context.silent)alert(reservation.message);') && dispatch.includes('return {ok:false,reason:"inventory",message:reservation.message};'), 'Oasis inventory failures remain visible and do not open or charge an invalid dispatch'],
-    [!dispatch.includes('prepareOasisAutoDispatchTab') && dispatch.includes('function openTravianSendPage(plan,candidatePlans=[],dispatchContext={})') && dispatch.includes('window.open(url,"_blank")') && dispatch.includes('context.batchMode'), 'Oasis dispatch accepts stored target snapshots and opens only from an explicit confirmation click'],
+    [!dispatch.includes('prepareOasisAutoDispatchTab') && dispatch.includes('function openTravianSendPage(plan,candidatePlans=[],dispatchContext={})') && dispatch.includes('window.open(url,"_blank")') && dispatch.includes('context.batchMode') && read('js/11f-oasis-batch-dispatch.js').includes('launchEntry(queue[0])') && !read('js/11f-oasis-batch-dispatch.js').includes('for(const entry of attempted)'), 'Oasis dispatch accepts stored target snapshots and opens one page per independent user click'],
     [oasisUi.includes('runOasisCalculation({queueDispatch:true,onComplete') && oasisUi.includes('window.__ttEnqueueOasisPaste=enqueuePaste;') && !oasisUi.includes('autoDispatchTab') && !oasisUi.includes('prepareOasisAutoDispatchTab'), 'Oasis paste serializes calculation and stores each result without opening a Travian page'],
     [inventory.includes('reason: "insufficient"') && oasisUi.includes('const dispatchPlanOrder=recommended') && read('js/11f-oasis-batch-dispatch.js').includes('candidatePlans:candidates'), 'Oasis queued dispatch retains ranked complete candidates for troop-inventory fallback'],
     [oasisUi.includes('本次沒有符合完整安全條件的方案，無法安全派兵') && oasisUi.includes('無法提供安全派兵方案'), 'Oasis UI visibly explains when no safe troop plan can be generated'],
@@ -1282,10 +1282,10 @@ function checkScriptOrderAndRegressionInvariants() {
   ];
   invariants.push([
     read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('complete oasis pastes are queued without opening Travian pages') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('confirmation click opens queued coordinates and troops in separate pages') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('popup blocking preserves remaining queue entries for individual opening') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('each separate user click opens exactly one queued oasis in its own browser tab') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('popup blocking preserves a queued oasis for a later individual click') &&
     read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('incomplete oasis paste is not queued and does not open a page'),
-    'V688 browser regression tests cover deferred oasis queueing, coordinate isolation and popup-blocked fallback'
+    'V689 browser regression tests cover deferred oasis queueing and real one-click-per-popup coordinate isolation'
   ]);
   invariants.push([
     oasisUi.includes('const attackPower=Number(p.e?.attack)||0;') &&
@@ -2762,7 +2762,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V688 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V689 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
