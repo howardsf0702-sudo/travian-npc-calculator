@@ -253,6 +253,20 @@ test('Toolkit homepage exposes only a private Owner Portal shortcut, not an ally
   await expect(ownerLink).not.toHaveAttribute('data-page');
   await expect(ownerLink).not.toHaveClass(/tool-tab/);
   await expect(page.locator('.tool-tabs .v494-owner-card')).toHaveCount(0);
+
+  await page.setViewportSize({width:390,height:844});
+  const grid=page.locator('.v494-feature-grid');
+  const cardBox=await ownerLink.boundingBox();
+  const gridBox=await grid.boundingBox();
+  const titleBox=await ownerLink.locator('.v494-feature-copy strong').boundingBox();
+  const arrowBox=await ownerLink.locator('.v494-feature-arrow').boundingBox();
+  expect(cardBox).not.toBeNull();
+  expect(gridBox).not.toBeNull();
+  expect(titleBox).not.toBeNull();
+  expect(arrowBox).not.toBeNull();
+  expect(cardBox.width).toBeGreaterThan(gridBox.width*.9);
+  expect(titleBox.x+titleBox.width).toBeLessThan(arrowBox.x);
+  expect(arrowBox.x+arrowBox.width).toBeLessThanOrEqual(cardBox.x+cardBox.width);
 });
 
 test('PWP operation setup is simplified, defaults to UTC and starts at world speed x2',async({page})=>{
