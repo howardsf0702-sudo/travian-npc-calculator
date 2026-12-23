@@ -1,5 +1,5 @@
 {
-  "version": 682,
+  "version": 683,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -34,7 +34,8 @@
     "V679: centralized the two repeated #3d1b19 Oasis dispatch-button shadow-edge uses in css/30-responsive-and-surface-overrides.css into one component-role token shared by normal and pressed states. Exact resolved color, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2512 to 2511. Existing debt caps remain unchanged.",
     "V680: centralized the two repeated #ffad83 literals in css/40-latest-feature-overrides.css into two distinct semantic tokens: attack-type true-state border edge and imminent attack countdown copy. Separate tokens are retained because the component roles differ. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2511 to 2510. Existing debt caps remain unchanged.",
     "V681: centralized the two repeated #35536b data-table and table-header grid-edge literals in css/30-responsive-and-surface-overrides.css into one table-role semantic token. Exact resolved color, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2510 to 2509. Existing debt caps remain unchanged.",
-    "V682: centralized four repeated color literals in css/30-responsive-and-surface-overrides.css into two role-specific tokens for feature checkbox accent-color and the shared Oasis action-control border edge. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2509 to 2507. Existing debt caps remain unchanged."
+    "V682: centralized four repeated color literals in css/30-responsive-and-surface-overrides.css into two role-specific tokens for feature checkbox accent-color and the shared Oasis action-control border edge. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2509 to 2507. Existing debt caps remain unchanged.",
+    "V683: complete oasis paste reserves a gesture-authorized placeholder tab, validates that the pasted text contains both coordinate and beast data, calculates the current safe recommendation, and redirects the placeholder to the prefilled Travian send page. The existing manual dispatch button remains available when popups are blocked or data/army checks fail. No CSS or color debt changes."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -229,6 +230,14 @@
     "scatteredHexColorLiterals": 2507
   },
   "maxV682": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV683": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2507
+  },
+  "maxV683": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }
