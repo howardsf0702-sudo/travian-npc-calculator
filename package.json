@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "676.0.0",
-  "description": "Travian Toolkit V676: centralize Command Center achievement semantic colors",
+  "version": "677.0.0",
+  "description": "Travian Toolkit V677: centralize feature panel and attack indicator semantic colors",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
