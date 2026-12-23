@@ -2839,6 +2839,13 @@ html body #fakeWavePage, html body .tool-page#fakeWavePage {
 #v288-cloud-bar.v495-open{display:block!important}
 @media(max-width:700px){
   .v494-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  /* The lone Owner shortcut gets a full mobile row, keeping its label clear of the arrow. */
+  .v494-feature-grid > a.v494-owner-card{
+    grid-column:1 / -1!important;
+    width:100%!important;
+  }
+  .v494-owner-card .v494-feature-copy{flex:1 1 auto!important;min-width:0!important}
+  .v494-owner-card .v494-feature-arrow{margin-left:auto!important}
 }
 .v494-owner-card{
   color:#f3f7fb;
