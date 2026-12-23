@@ -526,7 +526,7 @@ function checkVersion() {
   const oasisPunchShellGuard =
     attackOverridesCss.includes('Punch walnut surfaces with copper edges') &&
     attackOverridesCss.includes('border:1px solid var(--punch-v531-line-strong) !important;') &&
-    attackOverridesCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-3b2a20),#261a13) !important;') &&
+    attackOverridesCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-3b2a20),var(--tt-theme-oasis-card-surface-deep)) !important;') &&
     !attackOverridesCss.includes('background:linear-gradient(145deg,#0a1d2e 0%,#071523 58%,#0b2032 100%) !important;') &&
     !attackOverridesCss.includes('border:1px solid rgba(63,151,191,.72) !important;');
   if (oasisPunchShellGuard) pass('V637 Oasis shell uses Punch walnut/copper surfaces and removes the legacy Cybernetic blue frame');
