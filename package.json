@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "682.0.0",
-  "description": "Travian Toolkit V682: centralize checkbox and Oasis action semantic colors",
+  "version": "683.0.0",
+  "description": "Travian Toolkit V683: centralize report secondary copy semantic color",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
