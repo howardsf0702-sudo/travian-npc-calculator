@@ -699,6 +699,12 @@
   --tt-theme-memoir-heading-top: #173d59;
   --tt-theme-memoir-heading-deep: #0d2237;
   --tt-theme-memoir-heading-edge: #58d4f0;
+  /* V668: Oasis total-stat card surface, gradient, label and numeric-value roles. */
+  --tt-theme-oasis-stat-total-surface: #103149;
+  --tt-theme-oasis-stat-total-label: #b5d7e6;
+  --tt-theme-oasis-stat-total-gradient-start: #194660;
+  --tt-theme-oasis-stat-total-gradient-end: #102f48;
+  --tt-theme-oasis-plan-stat-value: #f2faff;
 }
 
 html body:not(.light-mode) {
