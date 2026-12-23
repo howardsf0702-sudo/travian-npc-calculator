@@ -59,8 +59,8 @@ test('confirmation click opens queued coordinates and troops in separate pages',
       return { opener: window };
     };
   });
-  await pasteOasis(page, '15|20');
-  await pasteOasis(page, '16|21');
+  await pasteOasis(page, '15|20', 1);
+  await pasteOasis(page, '16|21', 2);
 
   await page.locator('#oasisConfirmDispatch').click();
   await expect.poll(() => page.evaluate(() => window.__ttOasisPendingDispatches.length)).toBe(0);
@@ -101,8 +101,8 @@ test('popup blocking preserves remaining queue entries for individual opening', 
       return { opener: window };
     };
   });
-  await pasteOasis(page, '15|20');
-  await pasteOasis(page, '16|21');
+  await pasteOasis(page, '15|20', 1);
+  await pasteOasis(page, '16|21', 2);
   await pasteOasis(page, '17|22', 3);
 
   await page.locator('#oasisConfirmDispatch').click();
