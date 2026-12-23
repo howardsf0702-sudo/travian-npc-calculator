@@ -780,6 +780,11 @@
   --tt-theme-oasis-action-edge: #6b8c70;
   /* V686: shared secondary-copy color for NPC history details and compact Battle Memoir report metadata. */
   --tt-theme-report-secondary-copy: #9eb8ca;
+  /* V687: keep visually similar Attack Wave and NPC resource-mode gradients role-specific. */
+  --tt-theme-attack-type-false-gradient-deep: #17445f;
+  --tt-theme-npc-resource-mode-active-gradient-start: #17445f;
+  --tt-theme-attack-wave-command-panel-gradient-start: #102d45;
+  --tt-theme-npc-resource-mode-active-gradient-end: #102d45;
 }
 
 html body:not(.light-mode) {
