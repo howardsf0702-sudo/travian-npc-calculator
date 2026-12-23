@@ -57,6 +57,7 @@ window.calcOasis = function(){
   };
   let recommendedIndex=-1,recommended=null;
   let clubFallbackApplied=false;
+  let tkPriorityApplied=false;
   if(candidates.length){
     const yields=candidates.map(x=>x.s.rewardPerAttack);
     candidates.forEach(x=>{
@@ -71,6 +72,14 @@ window.calcOasis = function(){
       recommended=p1;
       recommendedIndex=0;
       clubFallbackApplied=true;
+    }
+
+    // 指定野怪組合優先純 TK；仍須先通過完整安全條件，兵力不足時由下方既有機制切換。
+    const tkPriorityApplies=oasisSelectedTribe()==="germanic"&&shouldPrioritizeTKForOasisBeasts(plan.beasts);
+    if(tkPriorityApplies&&p2?.safe){
+      recommended=p2;
+      recommendedIndex=1;
+      tkPriorityApplied=true;
     }
 
     candidates.forEach(x=>{x.p.scoreDetail=x.s;});
@@ -97,8 +106,8 @@ window.calcOasis = function(){
   window.__ttOasisDispatchCandidatePlans=dispatchPlanOrder;
   const recommendationHtml=recommended?`<section class="oasis-recommendation-v385">
     <div class="oasis-rec-heading"><span>🏆 本次最佳方案</span><span class="oasis-rec-emblem oasis-rec-info" aria-label="推薦依據">
-      <strong>${inventoryFallbackApplied?'兵力不足自動切換':clubFallbackApplied?'棍棒兵備援':'攻擊效率最佳'}</strong>
-      <small>${inventoryFallbackApplied?'原推薦方案超出本輪可用兵力':clubFallbackApplied?'TK 未通過零陣亡／兵損安全條件':'所有安全方案依攻擊效率排序'}</small>
+      <strong>${inventoryFallbackApplied?'兵力不足自動切換':tkPriorityApplied?'指定野怪優先 TK':clubFallbackApplied?'棍棒兵備援':'攻擊效率最佳'}</strong>
+      <small>${inventoryFallbackApplied?'原推薦方案超出本輪可用兵力':tkPriorityApplied?'本次野怪僅包含蜘蛛、蝙蝠、老鼠、野豬、毒蛇':clubFallbackApplied?'TK 未通過零陣亡／兵損安全條件':'所有安全方案依攻擊效率排序'}</small>
     </span></div>
     <div class="oasis-rec-unit-row">${oasisPlanArt(recommended,true)}<div class="oasis-rec-unit-copy"><div class="oasis-rec-name">${recommended.mixed?`混合兵種：${fmt(recommended.clubswingers)} 棍棒＋${fmt(recommended.teutonicKnights)} TK`:`${recommended.u.n} ${fmt(recommended.n)} 隻`}</div></div></div>
     <div class="oasis-rec-net ${oasisPlanNet(recommended).value<0?'negative':''}"><div><div class="label">預期本次出擊淨收益</div><div class="value">${oasisPlanNet(recommended).display}</div><div class="note">英雄資源獎勵 − 預測兵損成本</div></div><div class="oasis-rec-net-mark">✦</div></div>
