@@ -735,6 +735,9 @@
   --tt-theme-positive-status-copy: #8de0b0;
   --tt-theme-table-body-copy: #e6ded9;
   --tt-theme-oasis-muted-copy: #b9aaa5;
+  /* V673: Oasis statistic tile and dispatch CTA gradient endpoint roles. */
+  --tt-theme-oasis-stat-tile-gradient-start: #252326;
+  --tt-theme-oasis-dispatch-gradient-deep: #59272d;
 }
 
 html body:not(.light-mode) {
