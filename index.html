@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="687"/>
+<meta name="tt-build-version" content="688"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V687｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V688｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -59,7 +59,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=686-report-secondary-copy-token"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=687-attack-wave-npc-surface-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=660-private-participant-data-gate"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=688-oasis-batch-dispatch-queue"/>
 
 
 
@@ -266,7 +266,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V687</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V688</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -599,6 +599,18 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 </div>
 
 <div class="small" id="oasisParseStatus" style="margin-top:5px"></div>
+<section class="oasis-pending-panel card" id="oasisPendingDispatchPanel" hidden aria-label="待發兵清單">
+  <div class="oasis-pending-header">
+    <div><div class="title">📋 待發兵清單</div><div class="small">貼上時只計算與暫存；確認後才開啟 Travian 發兵頁。</div></div>
+    <strong id="oasisPendingDispatchCount">0 筆待發兵</strong>
+  </div>
+  <div class="oasis-pending-list" id="oasisPendingDispatchList"></div>
+  <div class="oasis-pending-controls">
+    <button id="oasisConfirmDispatch" type="button">🚀 確認發兵</button>
+    <button id="oasisClearDispatchQueue" class="secondary" type="button">清空待發兵</button>
+  </div>
+  <div class="small" id="oasisDispatchQueueStatus" role="status" aria-live="polite"></div>
+</section>
 <div class="oasis-top-result" id="oasisTopResult"></div>
 </div>
 
@@ -731,9 +743,10 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 </div>
 <script id="v565-training-unit-selector" src="./js/11-toolkit-core.js?v=591-germanic-scout-unit-data"></script>
 <script id="v549-oasis-tk-policy" src="./js/11b-oasis-engine.js?v=549"></script>
-<script id="v600-oasis-dispatch" src="./js/11c-oasis-dispatch.js?v=685-restore-toolkit-focus"></script>
-<script id="v554-oasis-ui-policy" src="./js/11d-oasis-ui.js?v=684-fast-paste-dispatch"></script>
+<script id="v600-oasis-dispatch" src="./js/11c-oasis-dispatch.js?v=688-deferred-oasis-batch-dispatch"></script>
+<script id="v554-oasis-ui-policy" src="./js/11d-oasis-ui.js?v=688-deferred-oasis-batch-dispatch"></script>
 <script id="v553-oasis-troop-inventory" src="./js/11e-oasis-troop-inventory.js?v=562-oasis-paste-flow"></script>
+<script id="v688-oasis-batch-dispatch" src="./js/11f-oasis-batch-dispatch.js?v=688-deferred-oasis-batch-dispatch"></script>
 
 <div class="tool-page" id="allianceOpsPage">
   <section class="card attack-timer-card ops-main-heading">
