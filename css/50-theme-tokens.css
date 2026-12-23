@@ -738,6 +738,15 @@
   /* V673: Oasis statistic tile and dispatch CTA gradient endpoint roles. */
   --tt-theme-oasis-stat-tile-gradient-start: #252326;
   --tt-theme-oasis-dispatch-gradient-deep: #59272d;
+  /* V674: navigation selection, command heading, links, focus and cloud-sync panel roles. */
+  --tt-theme-navigation-active-gradient-top: #80643A;
+  --tt-theme-navigation-active-gradient-bottom: #5C472B;
+  --tt-theme-navigation-active-copy: #FFF4DF;
+  --tt-theme-command-achievements-heading-copy: #d5f3ff;
+  --tt-theme-body-link-copy: #E0C38D;
+  --tt-theme-control-focus-outline: #5ce5ff;
+  --tt-theme-cloud-sync-panel-copy: #D8CDBB;
+  --tt-theme-cloud-sync-panel-surface: #292622;
 }
 
 html body:not(.light-mode) {
