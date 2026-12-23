@@ -115,10 +115,10 @@ window.calcOasis = function(){
     <div class="oasis-rec-breakdown oasis-rec-single">
       <div class="oasis-rec-metric"><div class="oasis-rec-label">效率分數</div><div class="oasis-rec-value">${Math.round(recommended.scoreDetail.scores.yield)}</div><div class="oasis-rec-track"><i style="width:${recommended.scoreDetail.scores.yield}%"></i></div></div>
     </div>
-    <div class="oasis-send-note">✅ 本次計算結果會先加入待發兵清單，不會立即開啟 Travian 分頁。</div>
+    <button type="button" class="oasis-send-link oasis-rec-send" data-plan="${recommendedIndex}">🚀 使用推薦方案，直接前往派兵</button>
     <div id="oasisDispatchFallbackStatus" class="small oasis-warn" role="status" aria-live="polite" hidden></div>
   </section>`:`<div class="small oasis-warn" role="status" aria-live="polite" style="margin-bottom:8px;padding:12px 14px;border:1px solid var(--tt-theme-border-strong);border-radius:10px;background:var(--tt-theme-surface);font-weight:700">⚠️ 本次沒有符合完整安全條件的方案，無法安全派兵。<br><span style="font-weight:500">請確認野怪數量或重新計算；系統不會產生不安全派兵連結。</span></div>`;
-  const row=(label,p,idx)=>p?`<div class="oasis-plan oasis-plan-option-${idx+1} ${idx===0?'oasis-plan-primary':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><div class="oasis-plan-title-wrap">${oasisPlanArt(p)}<span class="oasis-plan-title-text">${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span></div><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div>${p.safe?`<div class="oasis-plan-send-note">已納入待發兵清單</div>`:' '}<div class="oasis-plan-stats">
+  const row=(label,p,idx)=>p?`<div class="oasis-plan oasis-plan-option-${idx+1} ${idx===0?'oasis-plan-primary':''} ${p.unsafe?'oasis-plan-unsafe':''} "><div class="oasis-plan-head"><div class="oasis-plan-title-wrap">${oasisPlanArt(p)}<span class="oasis-plan-title-text">${p.mixed?`${label}：${fmt(p.clubswingers)} 棍棒＋${fmt(p.teutonicKnights)} TK`:`${label}：${p.u.n} ${fmt(p.n)} 隻`}</span></div><span class="oasis-plan-badges"><span class="oasis-badge ${p.unsafe?'oasis-warn':'oasis-good'}">${p.unsafe?'⚠️ 未達安全標準':'安全'}</span></span></div>${p.mixed?`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`:(p.unsafe?'':`<button type="button" class="oasis-send-link" data-plan="${idx}">🚀 直接前往派兵</button>`)}<div class="oasis-plan-stats">
     <div class="oasis-plan-stat oasis-stat-primary"><div class="k">攻擊力／收益</div><div class="v">${p.metricDetail?p.metricDetail.rewardPerAttack.toFixed(2):'—'}</div></div>
     <div class="oasis-plan-stat"><div class="k">預測兵損成本（安全檢查）</div><div class="v">${fmt(p.e.deathCost)}</div></div>
     <div class="oasis-plan-net ${oasisPlanNet(p).value<0?'negative':''}"><span class="k">預期本次出擊淨收益</span><span class="v">${oasisPlanNet(p).display}</span></div>
@@ -245,100 +245,141 @@ function oasisPasteHasCompleteDispatchData(raw){
   }
 })();
 
-// V688：貼上先進入序列化解析／計算流程，不預開空白頁或直接跳轉 Travian。
+// V683：貼上完整綠洲資訊後，先保留使用者手勢建立的分頁，計算完成再導向 Travian。
 (function bindOasisAutoParse(){
   const input=document.getElementById("oasisPaste");
-  if(!input)return;
+  if(!input) return;
   let parseTimer=null;
+  let lastParsedText="";
   let pastePending=false;
-  const pendingRawPastes=[];
-  let processing=false;
+  let autoCalcQueued=false;
+  let pendingDispatchTab=null;
 
-  const processNextPaste=()=>{
-    if(processing||!pendingRawPastes.length)return;
-    processing=true;
-    const raw=pendingRawPastes.shift();
-    input.value=raw;
-    const parsed=parsePastedOasisInfo();
-    if(!parsed||!oasisPasteHasCompleteDispatchData(raw)){
-      const status=document.getElementById("oasisParseStatus");
-      if(status)status.textContent="⚠️ 座標或野怪資料不完整，未加入待發兵清單。";
-      processing=false;
-      processNextPaste();
+  const prepareDispatchTab=()=>{
+    if(pendingDispatchTab&&!pendingDispatchTab.closed)return pendingDispatchTab;
+    pendingDispatchTab=typeof window.prepareOasisAutoDispatchTab==="function"
+      ? window.prepareOasisAutoDispatchTab()
+      : null;
+    return pendingDispatchTab;
+  };
+  const discardDispatchTab=()=>{
+    if(pendingDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function"){
+      window.closeOasisAutoDispatchTab(pendingDispatchTab);
+    }
+    pendingDispatchTab=null;
+  };
+  const runAutoCalculation=(autoDispatchTab=null,autoDispatchRequested=false)=>{
+    if(autoCalcQueued){
+      if(autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(autoDispatchTab);
       return;
     }
-    const status=document.getElementById("oasisParseStatus");
-    if(status)status.textContent="✅ 已解析，正在計算並暫存這筆綠洲…";
-    runOasisCalculation({queueDispatch:true,onComplete:()=>{
-      processing=false;
-      setTimeout(processNextPaste,0);
-    }});
+    autoCalcQueued=true;
+    setTimeout(()=>{
+      autoCalcQueued=false;
+      runOasisCalculation({autoDispatchTab,autoDispatchRequested});
+    },40);
   };
-
-  const enqueuePaste=(raw)=>{
-    if(!String(raw||"").trim())return;
-    pendingRawPastes.push(String(raw));
-    processNextPaste();
-  };
-
-  const scheduleParse=(delay=120)=>{
+  const scheduleParse=(delay=220)=>{
     clearTimeout(parseTimer);
     parseTimer=setTimeout(()=>{
       const raw=input.value||"";
-      if(!pastePending||!raw.trim()){pastePending=false;return;}
+      if(!raw.trim() || raw===lastParsedText){
+        if(pastePending)discardDispatchTab();
+        pastePending=false;
+        return;
+      }
+      // 只有看起來包含座標或野怪資料時才解析，避免輸入中的半成品造成錯誤提示。
+      const normalized=raw.replace(/[−－]/g,"-");
+      const hasCoord=/[（(]\s*[+-]?\d+\s*[|｜]\s*[+-]?\d+\s*[）)]/.test(normalized);
+      const hasBeast=BEASTS.some(b=>[b.n,...({rat:["老鼠","野鼠"],spider:["蜘蛛","野蜘蛛"],snake:["毒蛇","蛇","野蛇"],bat:["蝙蝠","野蝙蝠"],boar:["野豬"],wolf:["野狼"],bear:["灰熊"],croc:["鱷魚","鳄鱼"],tiger:["老虎"],elephant:["大象"]}[b.k]||[])].some(name=>raw.includes(name)));
+      if(!hasCoord && !hasBeast){
+        discardDispatchTab();
+        pastePending=false;
+        return;
+      }
+      lastParsedText=raw;
+      const parsed=parsePastedOasisInfo();
+      if(parsed && pastePending){
+        const complete=oasisPasteHasCompleteDispatchData(raw);
+        const tab=complete?pendingDispatchTab:null;
+        if(!complete)discardDispatchTab();
+        else pendingDispatchTab=null;
+        runAutoCalculation(tab,complete);
+      }else if(!parsed){
+        discardDispatchTab();
+      }
       pastePending=false;
-      enqueuePaste(raw);
     },delay);
   };
-
   input.addEventListener("input",(event)=>{
-    if(event.inputType==="insertFromPaste")pastePending=true;
-    if(pastePending)scheduleParse(0);
+    // Safari/iOS 有時以 inputType=insertFromPaste 回報原生貼上。
+    const isPasteInput=event.inputType==="insertFromPaste"||pastePending;
+    if(event.inputType==="insertFromPaste"){
+      pastePending=true;
+      prepareDispatchTab();
+    }
+    scheduleParse(isPasteInput?100:260);
   });
+  // 在原生貼上事件當下同步建立分頁，避免計算結束後才開窗遭瀏覽器封鎖。
   input.addEventListener("paste",()=>{
     pastePending=true;
-    scheduleParse(0);
+    lastParsedText="";
+    prepareDispatchTab();
+    scheduleParse(100);
   });
-  window.__ttEnqueueOasisPaste=enqueuePaste;
 })();
 
 // V283：由使用者主動點擊後讀取剪貼簿，填入綠洲欄並沿用原本解析流程。
-document.getElementById("oasisClipboardPaste").addEventListener("click",async()=>{
-  const status=document.getElementById("oasisParseStatus");
-  const btn=document.getElementById("oasisClipboardPaste");
-  if(!navigator.clipboard||typeof navigator.clipboard.readText!=="function"){
-    status.textContent="⚠️ 目前瀏覽器不支援一鍵讀取剪貼簿；請改用輸入框原生貼上。";
+document.getElementById("oasisClipboardPaste").addEventListener("click", async ()=>{
+  const status=$("#oasisParseStatus");
+  const btn=$("#oasisClipboardPaste");
+  if(!navigator.clipboard || typeof navigator.clipboard.readText!=="function"){
+    status.textContent="⚠️ 目前瀏覽器不支援一鍵讀取剪貼簿；請點輸入框，使用 iPhone 原生「貼上」。";
     return;
   }
+  // Must happen synchronously in this click handler, before awaiting readText().
+  const autoDispatchTab=typeof window.prepareOasisAutoDispatchTab==="function"
+    ? window.prepareOasisAutoDispatchTab()
+    : null;
+  let handedOff=false;
   const oldLabel=btn.textContent;
   btn.disabled=true;
   btn.textContent="⏳ 正在讀取剪貼簿…";
   try{
     const text=await navigator.clipboard.readText();
-    if(!text||!text.trim()){
+    if(!text || !text.trim()){
       status.textContent="⚠️ 剪貼簿目前是空的。請先在 Travian 複製綠洲資料，再試一次。";
       return;
     }
-    document.getElementById("oasisPaste").value=text;
-    if(typeof window.__ttEnqueueOasisPaste==="function"){
-      window.__ttEnqueueOasisPaste(text);
-    }else{
-      status.textContent="⚠️ 綠洲解析器尚未就緒，請重新整理 Toolkit。";
+    $("#oasisPaste").value=text;
+    $("#oasisPaste").dispatchEvent(new Event("input",{bubbles:true}));
+    const ok=parsePastedOasisInfo();
+    if(ok){
+      const complete=oasisPasteHasCompleteDispatchData(text);
+      status.textContent=complete
+        ? "✅ 已貼上並解析完成，正在計算並準備自動開啟派兵頁…"
+        : "✅ 已貼上並解析完成，正在自動計算最佳派兵方案…";
+      handedOff=complete;
+      setTimeout(()=>runOasisCalculation({autoDispatchTab:complete?autoDispatchTab:null,autoDispatchRequested:complete}),40);
     }
   }catch(err){
-    const msg=String(err&&err.name||"");
-    if(msg==="NotAllowedError"||msg==="SecurityError"){
-      status.textContent="⚠️ 瀏覽器未允許讀取剪貼簿。請確認使用 HTTPS 並允許剪貼簿存取；也可改用輸入框原生貼上。";
+    const msg=String(err && err.name || "");
+    if(msg==="NotAllowedError" || msg==="SecurityError"){
+      status.textContent="⚠️ 瀏覽器未允許讀取剪貼簿。請確認使用 HTTPS，並允許剪貼簿存取；也可改用輸入框的原生貼上。";
     }else{
-      status.textContent="⚠️ 讀取剪貼簿失敗，請改用輸入框原生貼上。";
+      status.textContent="⚠️ 讀取剪貼簿失敗，請改用輸入框的原生貼上。";
     }
   }finally{
+    if(!handedOff&&autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function"){
+      window.closeOasisAutoDispatchTab(autoDispatchTab);
+    }
     btn.disabled=false;
     btn.textContent=oldLabel;
   }
 });
 
 document.getElementById("oasisClearPaste").addEventListener("click",()=>{
+  if(typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab();
   $("#oasisPaste").value="";
   $("#oasisParseStatus").textContent="已清除目前貼上資料。";
   $("#oasisTopResult").innerHTML="";
@@ -354,44 +395,61 @@ document.getElementById("clearBeastsBtn").onclick=()=>{
 
 let oasisCalculationInProgress = false;
 function runOasisCalculation(options={}){
-  const queueDispatch=options.queueDispatch===true;
-  const onComplete=typeof options.onComplete==="function"?options.onComplete:null;
+  const autoDispatchTab=options.autoDispatchTab||null;
+  const autoDispatchRequested=options.autoDispatchRequested===true;
   if(oasisCalculationInProgress){
-    if(onComplete)setTimeout(()=>runOasisCalculation(options),50);
+    if(autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(autoDispatchTab);
     return;
   }
   const result=$("#oasisTopResult");
-  if(!result)return;
+  if(!result) return;
 
   oasisCalculationInProgress=true;
   result.innerHTML='<div class="oasis-result-card"><div class="oasis-badge">⏳ 正在自動比較兵種與最低派兵量…</div></div>';
   setTimeout(()=>{
     try{
       calcOasis();
-      if(queueDispatch){
-        const queued=typeof window.queueCurrentOasisCalculation==="function"
-          ?window.queueCurrentOasisCalculation():false;
-        if(!queued){
-          const status=document.getElementById("oasisParseStatus");
-          if(status&&!status.textContent.includes("待發兵清單")){
-            status.textContent="⚠️ 本次沒有符合完整安全條件的方案，未加入待發兵清單。";
-          }
+      if(autoDispatchRequested){
+        const coordinate=parseOasisCoord();
+        const beasts=oasisReadBeastData();
+        const candidates=Array.isArray(window.__ttOasisDispatchCandidatePlans)?window.__ttOasisDispatchCandidatePlans:[];
+        const recommended=candidates[0]||null;
+        const hasCurrentRecommendation=!!(recommended&&recommended.safe&&result.querySelector(".oasis-rec-send"));
+        if(!coordinate||!beasts.length||!hasCurrentRecommendation){
+          if(autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(autoDispatchTab);
+          const message=!coordinate||!beasts.length
+            ? "貼上的座標或野怪數量不完整，已停止自動派兵。請檢查資料後使用手動派兵按鈕。"
+            : "本次沒有符合安全條件的推薦方案，沒有自動跳轉。";
+          $("#oasisParseStatus").textContent=message;
+          if(window.OasisTroopInventory)window.OasisTroopInventory.setStatus(message);
+        }else if(!autoDispatchTab||autoDispatchTab.closed){
+          const message="已完成清野計算，但瀏覽器封鎖了自動分頁。請點擊「使用推薦方案，直接前往派兵」。";
+          $("#oasisParseStatus").textContent=message;
+          if(window.OasisTroopInventory)window.OasisTroopInventory.setStatus(message);
+        }else{
+          openTravianSendPage(recommended,candidates,autoDispatchTab);
         }
       }
+      // 計算完成後將推薦派兵按鈕置於視窗中央偏下，方便直接操作。
       setTimeout(()=>{
-        const panel=document.getElementById("oasisPendingDispatchPanel");
-        if(queueDispatch&&panel&&!panel.hidden){
-          panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+        const recommendedSend=result.querySelector('.oasis-rec-send');
+        if(recommendedSend){
+          recommendedSend.focus({preventScroll:true});
+          const rect=recommendedSend.getBoundingClientRect();
+          const targetTop=window.scrollY+rect.top-(window.innerHeight*0.58);
+          window.scrollTo({top:Math.max(0,targetTop),behavior:'smooth'});
         }else{
-          result.scrollIntoView({behavior:"smooth",block:"start",inline:"nearest"});
+          result.scrollIntoView({behavior:'smooth',block:'start',inline:'nearest'});
         }
       },120);
-    }catch(err){
+    }
+    catch(err){
+      if(autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(autoDispatchTab);
       console.error(err);
       result.innerHTML='<div class="oasis-result-card"><div class="oasis-badge oasis-warn">⚠️ 計算發生錯誤：'+escHtml(String(err.message||err))+'</div></div>';
-    }finally{
+    }
+    finally{
       oasisCalculationInProgress=false;
-      if(onComplete)onComplete();
     }
   },30);
 }
