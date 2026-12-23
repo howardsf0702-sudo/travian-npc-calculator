@@ -21,44 +21,6 @@ function troopUrlKey(tribe,key){
   return (map[tribe]||{})[key]||null;
 }
 
-// On desktop, ask the browser to keep Toolkit in front while the Travian form
-// opens in its own tab. Browsers may ignore focus requests, so this is best-effort.
-function restoreOasisToolkitFocus(dispatchTab=null){
-  const desktopPointer=typeof window.matchMedia!=="function"||
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if(!desktopPointer)return;
-  try{if(dispatchTab&&!dispatchTab.closed&&typeof dispatchTab.blur==="function")dispatchTab.blur();}catch(error){}
-  try{window.focus();}catch(error){}
-}
-
-// Open one distinct placeholder synchronously for every complete oasis paste.
-// This preserves one Travian send tab per oasis; previous send tabs are never reused.
-// Only the new blank tab is closed if its own paste fails validation.
-window.prepareOasisAutoDispatchTab=function(){
-  let tab=null;
-  try{tab=window.open("about:blank","_blank");}catch(error){tab=null;}
-  window.__ttOasisAutoDispatchTab=tab||null;
-  window.__ttOasisAutoDispatchTabNeedsCleanup=!!tab;
-  if(tab){
-    try{tab.document.title="Travian Toolkit — preparing oasis dispatch";}catch(error){}
-    restoreOasisToolkitFocus(tab);
-  }
-  return tab;
-};
-
-window.closeOasisAutoDispatchTab=function(tab){
-  const target=tab||window.__ttOasisAutoDispatchTab;
-  const isCurrent=!!(target&&target===window.__ttOasisAutoDispatchTab);
-  const shouldClose=!!target&&(!isCurrent||window.__ttOasisAutoDispatchTabNeedsCleanup===true);
-  if(target&&shouldClose){
-    try{if(!target.closed)target.close();}catch(error){}
-  }
-  if(isCurrent){
-    window.__ttOasisAutoDispatchTabNeedsCleanup=false;
-    if(shouldClose)window.__ttOasisAutoDispatchTab=null;
-  }
-};
-
 // V662：3 小時 30 分鐘綠洲防重複攻擊提醒。
 // 使用同網域 localStorage，兩個村莊／多個工具分頁共用同一份座標紀錄。
 const OASIS_DISPATCH_LOG_KEY = "travianOasisDispatchLogV1";
@@ -166,22 +128,25 @@ function refreshOasisDispatchAvailability(){
 }
 window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability;
 
-function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
-  const closePreparedTab=()=>{
-    if(preopenedTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(preopenedTab);
-  };
-  // V546：攔截短時間重複點擊，避免連開兩個相同派兵頁。
+function openTravianSendPage(plan,candidatePlans=[],dispatchContext={}){
+  const context=dispatchContext&&typeof dispatchContext==="object"?dispatchContext:{};
+  const coord=context.coord||parseOasisCoord();
+  const tribe=context.tribe||oasisSelectedTribe();
+  if(!coord){
+    const message="請先確認綠洲 X、Y 座標。";
+    if(!context.silent)alert(message);
+    return {ok:false,reason:"invalid-coordinate",message};
+  }
+
+  // 單筆手動操作保留快速連點防護；佇列批次由確認按鈕統一控管。
   const dispatchAttemptNow=Date.now();
   const previousDispatchAttempt=Number(window.__ttOasisLastDispatchAttemptAt||0);
-  if(dispatchAttemptNow-previousDispatchAttempt<1200){
-    closePreparedTab();
-    alert("偵測到短時間重複點擊，這次操作已阻擋。請確認上一趟派兵頁後再繼續。");
-    return false;
+  if(!context.batchMode&&dispatchAttemptNow-previousDispatchAttempt<1200){
+    const message="偵測到短時間重複點擊，這次操作已阻擋。";
+    if(!context.silent)alert(message);
+    return {ok:false,reason:"throttled",message};
   }
   window.__ttOasisLastDispatchAttemptAt=dispatchAttemptNow;
-
-  const coord=parseOasisCoord();
-  if(!coord){closePreparedTab();alert("請先輸入綠洲 X、Y 座標。");return false;}
 
   // 同座標在最近 3 小時 30 分鐘內已開啟過派兵頁：只提醒，不鎖定。
   const previous=findRecentOasisDispatch(coord);
@@ -189,11 +154,10 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
     const elapsed=Math.max(0,Date.now()-Number(previous.ts));
     const remaining=Math.max(1,Math.ceil((OASIS_DISPATCH_BLOCK_MS-elapsed)/60000));
     const when=new Date(Number(previous.ts)).toLocaleTimeString("zh-TW",{hour12:false});
-    const proceed=confirm(`⚠️ 這座綠洲最近已經開啟過派兵頁！\n\n座標：(${coord.x}|${coord.y})\n上次開啟：${when}\n距離上次操作：約 ${Math.floor(elapsed/60000)} 分鐘\n紀錄剩餘時間：約 ${remaining} 分鐘\n\n可能是另一個村莊已經安排攻擊。\n\n要仍然繼續前往派兵嗎？\n\n【確定】繼續派兵　【取消】返回工具`);
-    if(!proceed){closePreparedTab();return false;}
+    const proceed=confirm("⚠️ 這座綠洲最近已經開啟過派兵頁！\n\n座標：("+coord.x+"|"+coord.y+")\n上次開啟："+when+"\n距離上次操作：約 "+Math.floor(elapsed/60000)+" 分鐘\n紀錄剩餘時間：約 "+remaining+" 分鐘\n\n可能是另一個村莊已經安排攻擊。\n\n要仍然繼續前往派兵嗎？\n\n【確定】繼續派兵　【取消】返回工具");
+    if(!proceed)return {ok:false,reason:"duplicate-cancelled"};
   }
 
-  const tribe=oasisSelectedTribe();
   const inventory=window.OasisTroopInventory;
   const queue=[];
   [plan].concat(Array.isArray(candidatePlans)?candidatePlans:[]).forEach(candidate=>{
@@ -234,11 +198,10 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   }
 
   if(!reservation.ok){
-    closePreparedTab();
     if(inventory)inventory.setStatus(reservation.message);
     refreshOasisDispatchAvailability();
-    alert(reservation.message);
-    return false;
+    if(!context.silent)alert(reservation.message);
+    return {ok:false,reason:"inventory",message:reservation.message};
   }
 
   const base="https://ts21.x2.asia.travian.com";
@@ -251,9 +214,9 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   if(selectedPlan.mixed){
     if(tribe!=="germanic"){
       if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
-      closePreparedTab();
-      alert("混合方案目前僅支援日耳曼人。");
-      return false;
+      const message="混合方案目前僅支援日耳曼人。";
+      if(!context.silent)alert(message);
+      return {ok:false,reason:"unsupported-plan",message};
     }
     params.set("troop[t1]",String(selectedPlan.clubswingers));
     params.set("troop[t6]",String(selectedPlan.teutonicKnights));
@@ -261,56 +224,27 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
     const tk=troopUrlKey(tribe,selectedPlan.u.k);
     if(!tk){
       if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
-      closePreparedTab();
-      alert("找不到這個兵種的 Travian URL 代碼。");
-      return false;
+      const message="找不到這個兵種的 Travian URL 代碼。";
+      if(!context.silent)alert(message);
+      return {ok:false,reason:"unsupported-unit",message};
     }
-    params.set(`troop[${tk}]`,String(selectedPlan.n));
+    params.set("troop["+tk+"]",String(selectedPlan.n));
   }
   params.set("eventType","4");
-  const url=`${base}/building?${params.toString()}`;
-
-  const fallbackUsed=selectedPlan!==plan;
-  const fallbackMessage=fallbackUsed
-    ? "原方案 "+describeOasisDispatchPlan(plan)+" 兵力不足，已自動切換為 "+describeOasisDispatchPlan(selectedPlan)
-    : "";
-  const feedback=document.getElementById("oasisDispatchFallbackStatus");
-  if(feedback){
-    feedback.dataset.fallbackActive=fallbackUsed?"true":"";
-    feedback.dataset.fallbackMessage=fallbackMessage;
-    feedback.hidden=!fallbackUsed;
-    feedback.textContent=fallbackUsed?"⚠️ "+fallbackMessage+"。":"";
-  }
+  const url=base+"/building?"+params.toString();
 
   let sendTab=null;
-  try{
-    if(preopenedTab&&!preopenedTab.closed){
-      try{preopenedTab.opener=null;}catch(error){}
-      preopenedTab.location.href=url;
-      sendTab=preopenedTab;
-      restoreOasisToolkitFocus(preopenedTab);
-    }else{
-      sendTab=window.open(url,"_blank");
-    }
-  }catch(error){sendTab=null;}
+  try{sendTab=window.open(url,"_blank");}catch(error){sendTab=null;}
   if(!sendTab){
-    closePreparedTab();
     if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
-    const message="瀏覽器可能封鎖了派兵頁面，請允許開啟彈出式視窗。\n本次沒有扣除兵力，也沒有寫入 3 小時 30 分鐘紀錄。";
+    const message="瀏覽器封鎖了這個發兵分頁；兵力扣除已復原，請逐筆使用「單獨開啟此派兵頁」。";
     if(inventory)inventory.setStatus(message);
-    if(feedback){
-      feedback.dataset.fallbackActive="";
-      feedback.dataset.fallbackMessage="";
-      feedback.hidden=true;
-      feedback.textContent="";
-    }
     refreshOasisDispatchAvailability();
-    alert(message);
-    return;
+    return {ok:false,reason:"blocked",url,selectedPlan,message};
   }
 
-  if(preopenedTab&&window.__ttOasisAutoDispatchTab===preopenedTab)window.__ttOasisAutoDispatchTabNeedsCleanup=false;
-
+  try{sendTab.opener=null;}catch(error){}
+  const fallbackUsed=selectedPlan!==plan;
   if(reservation.recordId&&inventory){
     const opened=inventory.markOpened(reservation.recordId);
     if(!opened.ok){
@@ -322,11 +256,5 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
 
   saveOasisDispatch(coord);
   refreshOasisDispatchAvailability();
-
-  setTimeout(()=>{
-    const pasteTarget=$("#oasisPaste");
-    if(pasteTarget)pasteTarget.scrollIntoView({behavior:"smooth",block:"start"});
-    else window.scrollTo({top:0,behavior:"smooth"});
-  },120);
-  return true;
+  return {ok:true,url,selectedPlan,coord,tribe};
 }

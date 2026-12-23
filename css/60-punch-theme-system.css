@@ -7564,3 +7564,45 @@ html.alliance-participant-portal body #allianceOpsPage .ops-participant-emblem {
     max-height:75px;
   }
 }
+
+/* V688 — staged oasis dispatch queue, matching the existing Punch surface system. */
+#oasisPendingDispatchPanel[hidden] { display:none; }
+#oasisPendingDispatchPanel {
+  margin-top:12px;
+  padding:14px;
+  border:1px solid var(--tt-theme-border-strong);
+  border-radius:14px;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
+}
+#oasisPendingDispatchPanel .oasis-pending-header,
+#oasisPendingDispatchPanel .oasis-pending-item,
+#oasisPendingDispatchPanel .oasis-pending-controls {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+#oasisPendingDispatchPanel .oasis-pending-header { flex-wrap:wrap; }
+#oasisPendingDispatchPanel .oasis-pending-list { display:grid; gap:8px; margin:12px 0; }
+#oasisPendingDispatchPanel .oasis-pending-item {
+  flex-wrap:wrap;
+  padding:10px 12px;
+  border:1px solid var(--tt-theme-border);
+  border-radius:10px;
+  background:var(--tt-theme-surface);
+}
+#oasisPendingDispatchPanel .oasis-pending-main { display:grid; gap:3px; min-width:0; }
+#oasisPendingDispatchPanel .oasis-pending-actions,
+#oasisPendingDispatchPanel .oasis-pending-controls { display:flex; flex-wrap:wrap; gap:7px; }
+#oasisPendingDispatchPanel .oasis-pending-error { color:var(--tt-theme-danger); }
+#oasisPendingDispatchPanel #oasisDispatchQueueStatus { margin-top:8px; }
+#oasisTopResult .oasis-send-note,
+#oasisTopResult .oasis-plan-send-note {
+  margin:8px 0;
+  padding:8px 10px;
+  border:1px solid var(--tt-theme-border);
+  border-radius:9px;
+  color:var(--tt-theme-muted);
+  font-size:12px;
+  font-weight:700;
+}
