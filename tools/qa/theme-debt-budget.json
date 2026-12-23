@@ -1,5 +1,5 @@
 {
-  "version": 680,
+  "version": 681,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -32,7 +32,8 @@
     "V677: centralized eight repeated feature-panel, caption, secondary-action edge and attack-result marker/focus color literals in css/40-latest-feature-overrides.css into five role-specific semantic tokens. The repeated #ffd18b value remains two separate tokens for true-state marker and keyboard focus roles. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2521 to 2517. Existing debt caps remain unchanged.",
     "V678: centralized 10 repeated color literals in css/30-responsive-and-surface-overrides.css into five semantic tokens for light-mode table copy, data-table heading copy, KPI value copy, Oasis positive gradient fill and input-control accent. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2517 to 2512. Existing debt caps remain unchanged.",
     "V679: centralized the two repeated #3d1b19 Oasis dispatch-button shadow-edge uses in css/30-responsive-and-surface-overrides.css into one component-role token shared by normal and pressed states. Exact resolved color, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2512 to 2511. Existing debt caps remain unchanged.",
-    "V680: centralized the two repeated #ffad83 literals in css/40-latest-feature-overrides.css into two distinct semantic tokens: attack-type true-state border edge and imminent attack countdown copy. Separate tokens are retained because the component roles differ. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2511 to 2510. Existing debt caps remain unchanged."
+    "V680: centralized the two repeated #ffad83 literals in css/40-latest-feature-overrides.css into two distinct semantic tokens: attack-type true-state border edge and imminent attack countdown copy. Separate tokens are retained because the component roles differ. Exact resolved colors, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2511 to 2510. Existing debt caps remain unchanged.",
+    "V681: centralized the two repeated #35536b data-table and table-header grid-edge literals in css/30-responsive-and-surface-overrides.css into one table-role semantic token. Exact resolved color, selectors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2510 to 2509. Existing debt caps remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -211,6 +212,14 @@
     "scatteredHexColorLiterals": 2510
   },
   "maxV680": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV681": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2509
+  },
+  "maxV681": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }
