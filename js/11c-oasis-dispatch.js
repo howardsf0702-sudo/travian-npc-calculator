@@ -278,6 +278,8 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   try{
     if(preopenedTab&&!preopenedTab.closed){
       try{preopenedTab.opener=null;}catch(error){}
+      // Focus the reused tab so the user sees the updated send form, not a background page.
+      try{preopenedTab.focus();}catch(error){}
       preopenedTab.location.href=url;
       sendTab=preopenedTab;
     }else{
