@@ -680,6 +680,16 @@
   --tt-theme-control-focus-edge: #d2b16e;
   --tt-theme-feature-note-surface-top: #30271f;
   --tt-theme-feature-note-copy: #cbbda5;
+  /* V665: repeated feature UI colors centralized by component role; resolved colors and selectors are unchanged. */
+  --tt-theme-oasis-metric-label: #a9c8da;
+  --tt-theme-attack-timer-edge: #52c6e7;
+  --tt-theme-memoir-meta: #9fc3d8;
+  --tt-theme-feature-card-copy-muted: #e5c98d;
+  --tt-theme-feature-card-arrow-edge: #e5c47c;
+  --tt-theme-feature-card-copy: #f3f7fb;
+  --tt-theme-training-resource-enough: #a6e3b5;
+  --tt-theme-getter-import-hint: #a9d9ec;
+  --tt-theme-getter-import-edge: #65cce9;
 }
 
 html body:not(.light-mode) {
