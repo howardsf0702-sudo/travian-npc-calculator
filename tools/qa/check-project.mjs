@@ -1016,8 +1016,11 @@ function checkScriptOrderAndRegressionInvariants() {
   invariants.push([
     oasisUi.includes('const attackPower=Number(p.e?.attack)||0;') &&
     oasisUi.includes('candidates.sort((a,b)=>b.s.total-a.s.total)') &&
-    !/tkPriorityBeastKeys|isTKPriorityOasis|tkPriorityApplied|白名單命中|TK 優先/.test(oasisUi),
-    'Oasis safe plans rank by modeled attack efficiency without beast-specific priority'
+    oasisUi.includes('oasisSelectedTribe()==="germanic"&&shouldPrioritizeTKForOasisBeasts(plan.beasts)') &&
+    oasisUi.includes('if(tkPriorityApplies&&p2?.safe){') &&
+    engine.includes('const TK_PRIORITY_OASIS_BEAST_KEYS=["spider","bat","rat","boar","snake"];') &&
+    engine.includes('beasts.every(beast=>TK_PRIORITY_OASIS_BEAST_KEYS.includes(beast.k))'),
+    'Only the five designated beast types prioritize safe pure TK plans for Germanic players'
   ]);
   for (const [ok, label] of invariants) if (!ok) fail(`Regression invariant missing: ${label}`); else pass(`Regression invariant: ${label}`);
 }
