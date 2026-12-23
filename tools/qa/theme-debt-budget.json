@@ -1,5 +1,5 @@
 {
-  "version": 665,
+  "version": 666,
   "baselineV537": {
     "importantDeclarations": 6947,
     "scatteredHexColorLiterals": 4294
@@ -17,7 +17,8 @@
     "V592: css/30-responsive-and-surface-overrides.css removed 35 exact same-selector/same-context declarations whose property/value remained identical in a later winning declaration (2 !important flags and 7 HEX literals). Punch theme adds a mode-independent display:none rule with matching Punch selector specificity to hide raw import diagnostics while preserving the queue planner.",
     "V663: centralized 18 repeated CSS 40 feature color literals into nine component-role tokens in CSS 50; colors and cascade values are unchanged. The 6610 !important count is unchanged; scattered HEX falls from 2675 to 2657. Duplicate-selector and same-value shadowed-declaration audits found no safe declaration deletions in CSS 30 or CSS 40. Existing debt caps remain unchanged.",
     "V664: centralized 16 repeated HEX uses from css/30-responsive-and-surface-overrides.css into eight role-specific semantic tokens (CTA gradient, disabled button, focus edge and feature note roles). Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2657 to 2641. Existing debt caps remain unchanged.",
-    "V665: centralized 18 repeated feature UI color literals in css/40-latest-feature-overrides.css into nine component-role tokens. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2641 to 2623. Existing debt caps remain unchanged."
+    "V665: centralized 18 repeated feature UI color literals in css/40-latest-feature-overrides.css into nine component-role tokens. Exact resolved colors and cascade are unchanged. !important remains 6610; scattered HEX falls from 2641 to 2623. Existing debt caps remain unchanged.",
+    "V666: centralized the three repeated #edf4f8 uses in light-mode page, card and alternating table-row surfaces into one light-mode semantic token. Resolved color and existing gradients/selectors are unchanged. !important remains 6610; scattered HEX falls from 2623 to 2620. Existing debt caps remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -76,6 +77,14 @@
     "scatteredHexColorLiterals": 2623
   },
   "maxV665": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2833
+  },
+  "measuredV666": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2620
+  },
+  "maxV666": {
     "importantDeclarations": 6627,
     "scatteredHexColorLiterals": 2833
   }

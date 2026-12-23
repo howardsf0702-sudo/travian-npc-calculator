@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "665.0.0",
-  "description": "Travian Toolkit V665: centralize repeated feature UI colors by semantic role",
+  "version": "666.0.0",
+  "description": "Travian Toolkit V666: centralize repeated light-mode surface color",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

@@ -4579,7 +4579,7 @@ html body:not(.light-mode) .negative,html body:not(.light-mode) .loss{color:#ff9
 /* Light mode: cool silver-blue instead of the previous woodland-paper green. */
 html body.light-mode{
   color:var(--tt-raw-color-1a2d3d)!important;background:#e8f0f6!important;
-  background-image:radial-gradient(ellipse at 50% 0%,rgba(66,178,220,.16),transparent 44%),linear-gradient(145deg,#edf4f8,#e3edf4)!important;
+  background-image:radial-gradient(ellipse at 50% 0%,rgba(66,178,220,.16),transparent 44%),linear-gradient(145deg,var(--tt-theme-light-mode-surface-soft),#e3edf4)!important;
   background-attachment:scroll!important;
 }
 html body.light-mode .wrap{background:rgba(238,246,250,.8)!important;border-color:#b7cfdd!important;box-shadow:0 12px 40px rgba(32,80,110,.1)!important;color:var(--tt-raw-color-1a2d3d)!important}
@@ -4591,7 +4591,7 @@ html body.light-mode .oasis-plan,html body.light-mode .oasis-result-card,
 html body.light-mode .memoir-intro,html body.light-mode .memoir-input-card,
 html body.light-mode .attack-timer-card,html body.light-mode .fake-wave-card,
 html body.light-mode .player-profile-hero{
-  background:linear-gradient(145deg,#fbfdff,#edf4f8)!important;border-color:#b8cfdd!important;color:var(--tt-raw-color-1a2d3d)!important;box-shadow:0 4px 14px rgba(31,80,107,.08)!important;
+  background:linear-gradient(145deg,#fbfdff,var(--tt-theme-light-mode-surface-soft))!important;border-color:#b8cfdd!important;color:var(--tt-raw-color-1a2d3d)!important;box-shadow:0 4px 14px rgba(31,80,107,.08)!important;
 }
 html body.light-mode .title,html body.light-mode h2,html body.light-mode h3,
 html body.light-mode .section-title,html body.light-mode .card-title{color:#155b7c!important;text-shadow:none!important}
@@ -4603,7 +4603,7 @@ html body.light-mode button,html body.light-mode .button,html body.light-mode in
 html body.light-mode .tool-tabs .tool-tab.active{background:linear-gradient(180deg,#2796c4,#17658e)!important;border-color:#4bbfe2!important;color:var(--tt-raw-color-fff)!important}
 html body.light-mode #oasisPage .oasis-plan-net,html body.light-mode #oasisPage .oasis-rec-net{background:#e3f5f2!important;border-color:#83cdbf!important}
 html body.light-mode #oasisPage .oasis-plan-net .v,html body.light-mode #oasisPage .oasis-rec-net .value{color:#087d70!important}
-html body.light-mode table{color:#203b4d!important}html body.light-mode th{background:#dceaf1!important;color:#245b78!important}html body.light-mode td{background:#f8fbfd!important;color:#203b4d!important;border-color:#d5e3ea!important}html body.light-mode tbody tr:nth-child(even) td{background:#edf4f8!important}
+html body.light-mode table{color:#203b4d!important}html body.light-mode th{background:#dceaf1!important;color:#245b78!important}html body.light-mode td{background:#f8fbfd!important;color:#203b4d!important;border-color:#d5e3ea!important}html body.light-mode tbody tr:nth-child(even) td{background:var(--tt-theme-light-mode-surface-soft)!important}
 
 @media(max-width:700px){
   html body:not(.light-mode){background-attachment:scroll!important}
