@@ -4659,7 +4659,7 @@ html body:not(.light-mode) #npcHistory .npc-history-item{
 html body:not(.light-mode) #npcPage .npc-history-units,
 html body:not(.light-mode) #npcHistory .npc-history-units{background:linear-gradient(100deg,#153a55,var(--tt-raw-color-10283d));border:1px solid rgba(79,174,213,.35);border-radius:8px;padding:6px 8px;color:var(--tt-raw-color-c9efff)}
 html body:not(.light-mode) #npcPage .npc-history-detail,
-html body:not(.light-mode) #npcHistory .npc-history-detail{background:rgba(5,15,26,.68);border-top-color:#31536b;color:#9eb8ca}
+html body:not(.light-mode) #npcHistory .npc-history-detail{background:rgba(5,15,26,.68);border-top-color:#31536b;color:var(--tt-theme-report-secondary-copy)}
 html body:not(.light-mode) #npcPage .npc-history-meta,
 html body:not(.light-mode) #npcHistory .npc-history-meta{color:var(--tt-raw-color-e8f7ff)}
 html body:not(.light-mode) #npcPage .npc-history-time,
@@ -4775,7 +4775,7 @@ html body:not(.light-mode) #battleMemoirPage .memoir-report-title,
 html body:not(.light-mode) #battleMemoirPage .memoir-card-title,
 html body:not(.light-mode) #battleMemoirPage .memoir-troop-title{color:var(--tt-raw-color-c9efff)!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-meta,
-html body:not(.light-mode) #battleMemoirPage .memoir-report-mini{color:#9eb8ca!important}
+html body:not(.light-mode) #battleMemoirPage .memoir-report-mini{color:var(--tt-theme-report-secondary-copy)!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-troop-chip{background:linear-gradient(145deg,#173b55,var(--tt-raw-color-10283d))!important;border:1px solid #3d7898!important;color:#dff5ff!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-enemy-loss-chip{background:linear-gradient(145deg,#3b2936,#241e2c)!important;border-color:#81536d!important;color:#ffdce7!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-building-chip{background:linear-gradient(145deg,#3b3442,#222638)!important;border:1px solid #75648a!important;color:#e9e2ff!important}
