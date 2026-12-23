@@ -422,7 +422,7 @@ function runOasisCalculation(options={}){
             : "本次沒有符合安全條件的推薦方案，沒有自動跳轉。";
           $("#oasisParseStatus").textContent=message;
           if(window.OasisTroopInventory)window.OasisTroopInventory.setStatus(message);
-        }else if(!autoDispatchTab||autoDispatchTab.closed){
+        }else if(!(autoDispatchTab&&autoDispatchTab.__ttOasisBackgroundDispatch===true)&&(!autoDispatchTab||autoDispatchTab.closed)){
           const message="已完成清野計算，但瀏覽器封鎖了自動分頁。請點擊「使用推薦方案，直接前往派兵」。";
           $("#oasisParseStatus").textContent=message;
           if(window.OasisTroopInventory)window.OasisTroopInventory.setStatus(message);
