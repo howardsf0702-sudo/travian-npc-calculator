@@ -773,6 +773,11 @@
   /* V680: separate attack-type true-state edge and imminent countdown copy roles. */
   --tt-theme-attack-type-true-edge: #ffad83;
   --tt-theme-attack-countdown-imminent-copy: #ffad83;
+  /* V681: keep attack-result and NPC resource-mode blue surfaces component-specific. */
+  --tt-theme-attack-type-false-gradient-deep: #17445f;
+  --tt-theme-npc-resource-mode-active-gradient-start: #17445f;
+  --tt-theme-attack-wave-command-panel-gradient-start: #102d45;
+  --tt-theme-npc-resource-mode-active-gradient-end: #102d45;
 }
 
 html body:not(.light-mode) {
