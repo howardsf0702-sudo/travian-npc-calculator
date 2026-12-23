@@ -57,6 +57,7 @@ window.calcOasis = function(){
   };
   let recommendedIndex=-1,recommended=null;
   let clubFallbackApplied=false;
+  let tkPriorityApplied=false;
   if(candidates.length){
     const yields=candidates.map(x=>x.s.rewardPerAttack);
     candidates.forEach(x=>{
@@ -75,7 +76,6 @@ window.calcOasis = function(){
 
     // 指定野怪組合優先純 TK；仍須先通過完整安全條件，兵力不足時由下方既有機制切換。
     const tkPriorityApplies=shouldPrioritizeTKForOasisBeasts(plan.beasts);
-    let tkPriorityApplied=false;
     if(tkPriorityApplies&&p2?.safe){
       recommended=p2;
       recommendedIndex=1;
