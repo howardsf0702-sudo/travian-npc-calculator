@@ -747,6 +747,10 @@
   --tt-theme-control-focus-outline: #5ce5ff;
   --tt-theme-cloud-sync-panel-copy: #D8CDBB;
   --tt-theme-cloud-sync-panel-surface: #292622;
+  /* V675: shared NPC select/production action button gradient and edge roles. */
+  --tt-theme-npc-action-gradient-top: #304a38;
+  --tt-theme-npc-action-gradient-bottom: #203629;
+  --tt-theme-npc-action-button-edge: #6b8a70;
 }
 
 html body:not(.light-mode) {
