@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 704) fail(`Expected version.json version 704, found ${version.version}`);
+  if (version.version !== 705) fail(`Expected version.json version 705, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '704.0.0') fail(`Expected package.json version 704.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V704');
+  if (packageMeta && packageMeta.version !== '705.0.0') fail(`Expected package.json version 705.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V705');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="704"') || !html.includes('V704')) fail('index.html version markers are not consistently set to V704');
+  if (!html.includes('content="704"') || !html.includes('V705')) fail('index.html version markers are not consistently set to V705');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -107,11 +107,24 @@ function checkVersion() {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
   const v704StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=704-player-report-collapse-v2') &&
-    html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color');
-  if (v704StylesheetCacheKeys) pass('V704 responsive surface and retained V702 theme-token cache keys are synchronized');
-  else fail('V704 responsive surface and V702 theme-token cache keys must match their respective current files');
+    html.includes('30-responsive-and-surface-overrides.css?v=705-refresh-ally-reports-placement') &&
+    html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
+    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement');
+  if (v704StylesheetCacheKeys) pass('V705 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
+  else fail('V705 responsive surface, alliance operation script and V702 theme-token cache keys must match their respective current files');
 
+
+  const refreshButtonPosition = html.indexOf('id="opsRefreshDashboard"');
+  const reportsStepPosition = html.indexOf('id="opsReportsStep"');
+  const plannerPosition = html.indexOf('id="opsPlannerPanel"');
+  const dashboardPanelPosition = html.indexOf('id="opsDashboardPanel"');
+  const refreshButtonPlacement =
+    refreshButtonPosition > reportsStepPosition &&
+    refreshButtonPosition < plannerPosition &&
+    html.indexOf('id="opsRefreshDashboard"') === html.lastIndexOf('id="opsRefreshDashboard"') &&
+    dashboardPanelPosition < reportsStepPosition;
+  if (refreshButtonPlacement) pass('V705 ally report refresh button is placed in the reports section');
+  else fail('V705 ally report refresh button must appear inside the reports section, not the dashboard header');
 
   const frequentRosterClient = read('js/29-alliance-operations.js');
   const frequentRosterMigration = read('supabase/migrations/20261224144248_travian_owner_frequent_roster.sql');
@@ -159,13 +172,13 @@ function checkVersion() {
     fixedPlayerPortalMigration.includes('unique (owner_user_id, roster_player_id)') &&
     fixedPlayerPortalMigration.includes('auth.uid()') &&
     fixedPlayerPortalMigration.includes('SECURITY INVOKER');
-  if (fixedPlayerPortalGuard) pass('V704 fixed player portal uses owner-scoped identities, separate operation reports and legacy-link compatibility');
-  else fail('V704 fixed player portal must preserve owner isolation and per-operation report boundaries');
+  if (fixedPlayerPortalGuard) pass('V705 fixed player portal uses owner-scoped identities, separate operation reports and legacy-link compatibility');
+  else fail('V705 fixed player portal must preserve owner isolation and per-operation report boundaries');
   const operationsClient = read('js/29-alliance-operations.js');
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=704-player-report-collapse-v2') &&
+    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -351,7 +364,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=704-player-report-collapse-v2"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=705-refresh-ally-reports-placement"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -867,7 +880,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=704-player-report-collapse-v2');
+    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -878,7 +891,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=704-player-report-collapse-v2');
+    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -891,7 +904,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=704-player-report-collapse-v2');
+    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
@@ -1164,7 +1177,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=704-player-report-collapse-v2') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=705-refresh-ally-reports-placement') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
