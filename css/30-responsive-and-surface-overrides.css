@@ -1373,71 +1373,11 @@ body:not(.light-mode) .oasis-send-link:active {
    Red/black are the structural colors. Champagne gold is a restrained highlight only.
    Visual CSS only: no application logic, calculations, data or handlers are changed. */
 :root {
-  --tt-obsidian:#111214;
-  --tt-graphite:#191a1d;
-  --tt-panel:#1d1b1c;
-  --tt-panel-red:#251719;
-  --tt-crimson:#8f373b;
-  --tt-crimson-bright:#b65355;
-  --tt-crimson-edge:#713238;
-  --tt-gold:var(--tt-raw-color-c7a461);
-  --tt-gold-soft:#a98b58;
-  --tt-text:var(--tt-raw-color-eee9e4);
-  --tt-muted:#b7aaa5;
-
-  
-  /* V696: nine legacy palette groups consolidated; exact values and declaration order retained. */
-
---dawho-ink:var(--tt-raw-color-171717);
-  --dawho-panel:var(--tt-raw-color-242321);
-  --dawho-panel-soft:var(--tt-raw-color-302d28);
-  --dawho-gold:var(--tt-raw-color-c9a66b);
-  --dawho-gold-light:var(--tt-raw-color-e8d1a0);
-  --dawho-gold-deep:#9C7740;
-  --dawho-cream:var(--tt-raw-color-f3ebdd);
-  --dawho-muted:#BDB3A3;
-
-  
-
---dw-panel:var(--tt-raw-color-242321);--dw-panel-soft:var(--tt-raw-color-302d28);--dw-gold-hi:var(--tt-raw-color-e8d1a0);--dw-cream:var(--tt-raw-color-f3ebdd);--dw-edge:var(--tt-raw-color-806b49);
-
---dw-bg:var(--tt-raw-color-171717);--dw-surface:var(--tt-raw-color-242321);--dw-surface2:var(--tt-raw-color-302d28);--dw-input:var(--tt-raw-color-151514);--dw-gold:var(--tt-raw-color-c9a66b);--dw-gold2:var(--tt-raw-color-e8d1a0);--dw-text:var(--tt-raw-color-f3ebdd);--dw-muted:var(--tt-raw-color-b9afa1);--dw-border:rgba(201,166,107,.38);
-
---v393-bg:var(--tt-raw-color-17191c);--v393-panel:#222529;--v393-panel2:#282c30;--v393-inset:#1b1e21;
-  --v393-line:rgba(190,195,202,.16);--v393-line-strong:rgba(190,195,202,.25);
-  --v393-gold:var(--tt-raw-color-c6a36b);--v393-gold-hi:#e0c38f;--v393-text:#eeeae2;
-  --v393-red:var(--tt-raw-color-a94343);--v393-red-hi:#c45b5b;
-
-  
-
---elf-night:#0b1513;--elf-deep:#10211d;--elf-panel2:#1d3029;--elf-gold-hi:#f0dba5;--elf-green:#2d7658;--elf-green-hi:#4a9b73;
-
-  
-
---elven-bg:#0b1713;--elven-bg2:#101e18;--elven-panel:#17251e;--elven-panel2:#1b2b22;
- --elven-line:var(--tt-raw-color-496653);--elven-line-soft:#344b3d;--elven-gold:#c9aa68;--elven-gold-soft:#e2c98f;
- --elven-silver:#9eafa7;--elven-text:var(--tt-raw-color-eee9dc);--elven-muted:#b4b9a9;--elven-green:#3c8a65;--elven-green2:#245b43;
-
-  
-
---elf-bg:#0b1713;--elf-panel:#14251d;--elf-panel-hi:#1b3025;
- --elf-line:var(--tt-raw-color-496b56);--elf-line-soft:#344e40;--elf-gold:var(--tt-raw-color-c9ad70);
- --elf-silver:#9eafa7;--elf-text:var(--tt-raw-color-eee9dc);--elf-muted:#b8c4b8;
- --elf-emerald:#397b59;--elf-emerald-hi:var(--tt-raw-color-4b936b);
-
-  
-
-color-scheme:dark;
---cy-bg2:#091625;
-
-
---cy-red:#ff7888;
-
-  
-
---cy-bg:var(--tt-raw-color-060d17);--cy-panel:var(--tt-raw-color-0d1b2b);--cy-panel2:#112338;--cy-panel3:#172d43;
-  --cy-line:#294c67;--cy-line2:var(--tt-raw-color-3a7898);--cy-cyan:var(--tt-raw-color-65e7ff);--cy-blue:#268bd0;
-  --cy-gold:var(--tt-raw-color-d8bd79);--cy-text:var(--tt-raw-color-e7f3fc);--cy-muted:#9bb3c6;--cy-green:#65dfbd;
+  /* V699: retain only CSS30-specific compatibility hooks not owned by the later CSS50 Punch token root. */
+  --dw-panel:var(--tt-raw-color-242321);
+  --dw-panel-soft:var(--tt-raw-color-302d28);
+  --dw-cream:var(--tt-raw-color-f3ebdd);
+  --elf-panel-hi:#1b3025;
 }
 
 
