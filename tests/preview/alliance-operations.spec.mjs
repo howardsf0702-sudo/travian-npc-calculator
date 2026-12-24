@@ -1494,6 +1494,11 @@ test('Owner can select a saved frequent ally and villages, then create one priva
 
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await expect(page.locator('#opsFrequentRosterBody')).toBeHidden();
+  await expect(page.locator('#opsFrequentRosterToggle')).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#opsFrequentRosterToggle').click();
+  await expect(page.locator('#opsFrequentRosterBody')).toBeVisible();
+  await expect(page.locator('#opsFrequentRosterToggle')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#opsFrequentRosterList')).toContainText('Howard');
   await page.locator('[data-open-operation="operation-roster-test"]').click();
   await expect(page.locator('#opsDashboardPanel')).toBeVisible();
@@ -1505,6 +1510,10 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await expect(page.locator('#opsNewParticipantNames')).toHaveValue('Howard');
   await expect(page.locator('#opsFrequentRosterSummary')).toContainText('1 位玩家');
   await expect(page.locator('#opsFrequentRosterSummary')).toContainText('2 個出兵村');
+  await page.locator('#opsFrequentRosterToggle').click();
+  await expect(page.locator('#opsFrequentRosterBody')).toBeHidden();
+  await page.locator('#opsFrequentRosterToggle').click();
+  await expect(page.locator('[data-roster-player-choice="roster-howard"]')).toBeChecked();
 
   await page.setViewportSize({ width: 390, height: 844 });
   const rosterLayout = await page.locator('#opsFrequentRoster').evaluate(el => {
@@ -1744,6 +1753,8 @@ test('V704 fixed player portal shows only current operations and latest synchron
   await expect(cardA.locator('[data-village-card]')).toHaveCount(2);
   await expect(cardA.locator('[data-player-plan]')).toContainText('Enemy Beta - Latest Sync');
   await expect(cardA.locator('[data-player-plan]')).not.toContainText('Enemy Alpha');
+  await expect(cardA.locator('[data-player-plan] .ops-plan-task').first()).toHaveCSS('display', 'grid');
+  await expect(cardA.locator('[data-player-plan] .ops-plan-target-block').first()).toHaveCSS('display', 'grid');
   await expect(historyCard).toHaveCount(0);
   await expect(submittedCard.locator('[data-player-report-heading]')).toBeHidden();
   await expect(submittedCard.locator('[data-player-report-editor]')).toBeHidden();
