@@ -183,7 +183,7 @@ body:not(.light-mode) input[type="radio"] {  }
 
 /* V320: 全站表單、清單、表格與資訊卡統一黑曜石／香檳金。僅深色模式。 */
 body:not(.light-mode) {
-  --obsidian-bg:#11110f;
+  --obsidian-bg:var(--tt-theme-legacy-obsidian-bg);
   --obsidian-panel:var(--tt-raw-color-211f1a);
   --obsidian-panel-deep:var(--tt-raw-color-171715);
   --obsidian-field:var(--tt-raw-color-171715);
@@ -270,7 +270,7 @@ body:not(.light-mode) .pp-village-wrap,
 body:not(.light-mode) .pp-input-card {
   background:linear-gradient(145deg,rgba(48,43,34,.96),rgba(25,24,21,.98)) !important;
   border-color:rgba(158,133,88,.43) !important;
-  color:#e9e0d1 !important;
+  color:var(--tt-theme-legacy-panel-copy) !important;
   box-shadow:inset 0 1px 0 rgba(255,235,190,.045),0 4px 13px rgba(0,0,0,.18) !important;
 }
 body:not(.light-mode) .oasis-safety-control {
@@ -365,7 +365,7 @@ body:not(.light-mode) .memoir-record,
 body:not(.light-mode) .train-history-item {
   background:linear-gradient(145deg,var(--tt-raw-color-29261f),var(--tt-raw-color-191917)) !important;
   border-color:rgba(157,132,87,.42) !important;
-  color:#e9e0d1 !important;
+  color:var(--tt-theme-legacy-panel-copy) !important;
 }
 body:not(.light-mode) .npc-history-item hr,
 body:not(.light-mode) .obd-record hr { border-color:rgba(157,132,87,.3) !important; }
@@ -409,7 +409,7 @@ body:not(.light-mode) .warning { color:#e4bd70 !important; }
 /* V321 · Full surface pass: extend Obsidian / Champagne Gold to remaining panels.
    Dark mode only. Preserve semantic status colors and all application behavior. */
 body:not(.light-mode) {
-  --v321-bg:#11110f;
+  --v321-bg:var(--tt-theme-legacy-obsidian-bg);
   --v321-panel:var(--tt-raw-color-211f1a);
   --v321-panel-hi:#2b261e;
   --v321-inset:#151513;
