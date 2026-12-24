@@ -595,10 +595,13 @@ function playerOperationCardHtml(item,scratch,members,contexts){
  const reportTime=item.report_updated_at?'Last submitted: '+new Date(item.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
  return '<article class="card ops-player-operation-card" data-player-operation-card="'+esc(participantId)+'" data-operation-closed="'+(closed?'true':'false')+'">'+
   '<div class="ops-dashboard-heading"><div><div class="title">'+esc(item.operation_name||'Alliance Operation')+'</div><div class="small">'+esc(operationServerLabel(item))+' · '+esc(item.server_timezone||'UTC')+'</div></div><span class="ops-muted">'+(closed?'HISTORY':'ACTIVE')+'</span></div>'+
-  '<div class="ops-dashboard-heading"><div><div class="title">Report Your Village & Troops</div><div class="small">Each operation keeps its own village and troop report.</div></div><span class="ops-muted" data-player-report-time>'+esc(reportTime)+'</span></div>'+
-  '<div class="ops-report-lock-notice" data-player-report-notice role="status" aria-live="polite"></div>'+
-  '<div data-player-villages="'+esc(participantId)+'">'+villageMarkup+'</div>'+
-  '<div class="ops-form-actions"><button type="button" data-player-submit-report="'+esc(participantId)+'">Submit Report</button><button type="button" class="secondary" data-player-request-report-edit="'+esc(participantId)+'" hidden>Request Permission to Edit</button></div>'+
+  '<div class="ops-dashboard-heading" data-player-report-heading><div><div class="title">Report Your Village & Troops</div><div class="small">Enter your village and troop details for this operation.</div></div><span class="ops-muted" data-player-report-time>'+esc(reportTime)+'</span></div>'+
+  '<div data-player-report-editor>'+
+   '<div class="ops-report-lock-notice" data-player-report-notice role="status" aria-live="polite"></div>'+
+   '<div data-player-villages="'+esc(participantId)+'">'+villageMarkup+'</div>'+
+   '<div class="ops-form-actions"><button type="button" data-player-submit-report="'+esc(participantId)+'">Submit Report</button></div>'+
+  '</div>'+
+  '<div class="ops-player-report-compact" data-player-report-compact hidden><span class="ops-player-report-compact-status" data-player-report-compact-status>Report submitted · locked</span><button type="button" class="secondary" data-player-request-report-edit="'+esc(participantId)+'" hidden>Request Permission to Edit</button></div>'+
   '<div class="ops-dashboard-heading"><div class="title">Personal Operation Plan</div></div>'+
   '<div class="ops-player-plan" data-player-plan="'+esc(participantId)+'">'+planMarkup+'</div>'+
  '</article>';
@@ -609,14 +612,25 @@ function setPlayerOperationReportAccess(card,member){
  const submitted=!!member.report_updated_at;
  const editState=String(member.report_edit_status||'none');
  const canEdit=!closed&&(!submitted||editState==='approved');
+ const collapsed=submitted&&editState!=='approved'&&!closed;
  const villageHost=card.querySelector('[data-player-villages]');
  villageHost?.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=!canEdit});
+ const reportHeading=card.querySelector('[data-player-report-heading]');
+ const reportEditor=card.querySelector('[data-player-report-editor]');
+ const compact=card.querySelector('[data-player-report-compact]');
+ const compactStatus=card.querySelector('[data-player-report-compact-status]');
  const submit=card.querySelector('[data-player-submit-report]');
  const request=card.querySelector('[data-player-request-report-edit]');
  const notice=card.querySelector('[data-player-report-notice]');
- if(submit){submit.hidden=closed;submit.disabled=!canEdit;submit.textContent=!submitted?'Submit Report':editState==='approved'?'Submit Approved Changes':'Report Locked'}
+ if(reportHeading)reportHeading.hidden=collapsed;
+ if(reportEditor)reportEditor.hidden=collapsed;
+ if(compact)compact.hidden=!collapsed;
+ if(compactStatus)compactStatus.textContent=editState==='pending'
+  ?'Change request pending approval'
+  :editState==='rejected'?'Previous edit request declined':'Report submitted · locked';
+ if(submit){submit.hidden=closed;submit.disabled=!canEdit;submit.textContent=!submitted?'Submit Report':'Submit Approved Changes'}
  if(request){
-  request.hidden=closed||!submitted||!['none','rejected'].includes(editState);
+  request.hidden=closed||!collapsed||!['none','rejected'].includes(editState);
   request.textContent=editState==='rejected'?'Request Another Edit Approval':'Request Permission to Edit';
  }
  if(notice){
