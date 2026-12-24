@@ -99,6 +99,10 @@ async function saveFrequentRoster(){
 }
 const rosterKey=(playerId,villageId)=>String(playerId)+'::'+String(villageId);
 function selectedFrequentRoster(){return frequentRoster.filter(p=>selectedFrequentPlayers.has(p.id)).map(p=>({...p,villages:p.villages.filter(v=>selectedFrequentVillages.has(rosterKey(p.id,v.id)))}))}
+function setFrequentRosterExpanded(expanded){
+ const disclosure=$('opsFrequentRosterDisclosure');
+ if(disclosure)disclosure.open=!!expanded;
+}
 function updateFrequentRosterSummary(){
  const selected=selectedFrequentRoster(),villageCount=selected.reduce((n,p)=>n+p.villages.length,0);
  const summary=$('opsFrequentRosterSummary');if(summary)summary.textContent='已選 '+selected.length+' 位玩家 · '+villageCount+' 個出兵村';
@@ -136,6 +140,7 @@ function captureFrequentRosterEditor(){
  });
 }
 function openFrequentRosterEditor(playerId=''){
+ setFrequentRosterExpanded(true);
  const current=frequentRoster.find(p=>p.id===playerId);
  rosterDraft=current?JSON.parse(JSON.stringify(current)):{id:'',name:'',villages:[{id:'',name:'主村',coord:'',arenaLevel:0,artifactBoots:'none',tribe:'germanic'}]};
  renderFrequentRosterEditor();

@@ -4979,3 +4979,91 @@ html body #npcPage > div#npcHistory.npc-history-card .npc-history-clear:hover {
     min-height: 42px;
   }
 }
+
+
+/* V705 — keep the ally report refresh action beside the report section heading. */
+html body #allianceOpsPage .ops-report-heading-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  margin-left:auto;
+  flex:0 0 auto;
+  min-width:0;
+}
+html body #allianceOpsPage #opsRefreshDashboard {
+  min-height:35px;
+  padding:7px 13px;
+  font-size:11px;
+  white-space:nowrap;
+}
+@media (max-width:850px) {
+  html body #allianceOpsPage .ops-report-heading-actions {
+    flex:1 0 100%;
+    justify-content:space-between;
+    margin-left:46px;
+  }
+  html body #allianceOpsPage #opsRefreshDashboard {
+    min-height:40px;
+  }
+}
+
+
+/* V705 — native disclosure keeps the frequent ally roster closed until requested. */
+html body #allianceOpsPage .ops-roster-disclosure {
+  flex:1 1 auto;
+  min-width:0;
+}
+html body #allianceOpsPage .ops-roster-disclosure > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  cursor:pointer;
+  list-style:none;
+}
+html body #allianceOpsPage .ops-roster-disclosure > summary::-webkit-details-marker {
+  display:none;
+}
+html body #allianceOpsPage .ops-roster-disclosure-copy {
+  display:grid;
+  gap:2px;
+  min-width:0;
+}
+html body #allianceOpsPage .ops-roster-disclosure-state {
+  flex:0 0 auto;
+  padding:6px 9px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:8px;
+  color:var(--tt-theme-page-accent-bright);
+  background:var(--tt-theme-page-inset);
+  font-size:10px;
+  font-weight:900;
+  white-space:nowrap;
+}
+html body #allianceOpsPage .ops-roster-disclosure[open] .ops-roster-expand-label,
+html body #allianceOpsPage .ops-roster-disclosure:not([open]) .ops-roster-collapse-label {
+  display:none;
+}
+html body #allianceOpsPage #opsFrequentRosterBody {
+  display:grid;
+  gap:10px;
+  padding-top:10px;
+}
+html body #allianceOpsPage #opsFrequentRosterDisclosure:not([open]) #opsFrequentRosterBody {
+  display:none;
+}
+@media (max-width:700px) {
+  html body #allianceOpsPage .ops-roster-heading {
+    align-items:stretch;
+    flex-direction:column;
+  }
+  html body #allianceOpsPage .ops-roster-disclosure > summary {
+    min-height:42px;
+  }
+  html body #allianceOpsPage #opsFrequentRosterAdd {
+    width:100%;
+    min-height:42px;
+  }
+}
