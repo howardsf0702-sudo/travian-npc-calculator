@@ -1610,3 +1610,120 @@ test('Private participant report renders and submits every prefilled source vill
   await expect(villages.nth(0).locator('input[data-village="coord"]')).toBeDisabled();
   await expect(villages.nth(1).locator('input[data-village="coord"]')).toBeDisabled();
 });
+
+
+test('V704 fixed player portal keeps reports and plans separate for each operation', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  const activeA = '11111111-1111-4111-8111-111111111111';
+  const activeB = '22222222-2222-4222-8222-222222222222';
+  const historyId = '33333333-3333-4333-8333-333333333333';
+  await page.addInitScript(({ activeA, activeB, historyId }) => {
+    const calls = [];
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: null }, error: null }),
+        getSession: async () => ({ data: { session: null }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name, args = {}) => {
+        calls.push({ name, args });
+        if (name === 'get_travian_player_portal') return { data: {
+          player: { player_portal_id: '44444444-4444-4444-8444-444444444444', display_name: 'Howard QA' },
+          operations: [
+            {
+              participant_id: activeA, operation_id: '55555555-5555-4555-8555-555555555555',
+              operation_name: 'Winter Offensive', server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401,
+              server_timezone: 'UTC', status: 'published', created_at: '2026-12-24T10:00:00.000Z',
+              profile_payload: { villages: [
+                { villageName: 'Main Village', coord: '-20|35', arenaLevel: 20, artifactBoots: 'large', hasArtifactBoots: true },
+                { villageName: 'East Village', coord: '-18|31', arenaLevel: 10, artifactBoots: 'none', hasArtifactBoots: false }
+              ] },
+              army_payload: { villages: [
+                { villageName: 'Main Village', coord: '-20|35', tribe: 'germanic', attackTroops: { club1: 0, axeman: 0, knight1: 0 }, rams: 0, catapults: 0 },
+                { villageName: 'East Village', coord: '-18|31', tribe: 'gaul', attackTroops: { swordsman: 0, theutates: 0, haeduan: 0 }, rams: 0, catapults: 0 }
+              ] },
+              plan_payload: { tasks: [
+                { attackType: '真波', role: '主攻', targetName: 'Enemy Alpha', targetCoord: '-40|50', sourceCoord: '-20|35', slowestUnitLabel: '棍棒兵', estimated: true, travelLabel: '01:20:00', sendAtIso: '2026-12-25T10:00:00.000Z', arrivalAtIso: '2026-12-25T11:20:00.000Z' }
+              ] },
+              report_updated_at: null, report_edit_status: 'none'
+            },
+            {
+              participant_id: activeB, operation_id: '66666666-6666-4666-8666-666666666666',
+              operation_name: 'Spring Defense', server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401,
+              server_timezone: 'UTC', status: 'collecting', created_at: '2026-12-23T10:00:00.000Z',
+              profile_payload: { villages: [
+                { villageName: 'Roman Outpost', coord: '-5|8', arenaLevel: 4, artifactBoots: 'none', hasArtifactBoots: false }
+              ] },
+              army_payload: { villages: [
+                { villageName: 'Roman Outpost', coord: '-5|8', tribe: 'roman', attackTroops: { imperian: 0, imperatoris: 0, caesaris: 0 }, rams: 0, catapults: 0 }
+              ] },
+              plan_payload: { tasks: [] },
+              report_updated_at: null, report_edit_status: 'none'
+            },
+            {
+              participant_id: historyId, operation_id: '77777777-7777-4777-8777-777777777777',
+              operation_name: 'Autumn Campaign', server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401,
+              server_timezone: 'UTC', status: 'closed', created_at: '2026-11-20T10:00:00.000Z',
+              profile_payload: { villages: [{ villageName: 'Old Main', coord: '-10|10', arenaLevel: 5, artifactBoots: 'none', hasArtifactBoots: false }] },
+              army_payload: { villages: [{ villageName: 'Old Main', coord: '-10|10', tribe: 'germanic', attackTroops: { club1: 500 }, rams: 0, catapults: 0 }] },
+              plan_payload: { tasks: [] },
+              report_updated_at: '2026-11-21T12:00:00.000Z', report_edit_status: 'none'
+            }
+          ]
+        }, error: null };
+        if (name === 'submit_travian_player_portal_report') {
+          window.__fixedPortalSubmissions = window.__fixedPortalSubmissions || [];
+          window.__fixedPortalSubmissions.push(args);
+          return { data: { saved: true, participant_id: args.p_participant_id, updated_at: '2026-12-24T14:00:00.000Z', report_edit_status: 'none' }, error: null };
+        }
+        return { data: null, error: null };
+      }
+    };
+    window.__fixedPortalCalls = calls;
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  }, { activeA, activeB, historyId });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => { location.hash = 'player/' + 'e'.repeat(64); });
+  await expect(page.locator('html')).toHaveClass(/alliance-participant-portal/);
+  await expect(page.locator('#opsParticipantContent')).toBeVisible();
+  await expect(page.locator('#opsParticipantTitle')).toHaveText('Howard QA');
+  await expect(page.locator('#opsParticipantMeta')).toHaveText('Personal Mission Hub');
+  await expect(page.locator('#opsParticipantContent')).toContainText('Active Operations');
+  await expect(page.locator('#opsParticipantContent')).toContainText('Operation History');
+  await expect(page.locator('#opsParticipantContent')).toContainText('Winter Offensive');
+  await expect(page.locator('#opsParticipantContent')).toContainText('Spring Defense');
+  await expect(page.locator('#opsParticipantContent')).toContainText('Autumn Campaign');
+
+  const cardA = page.locator('[data-player-operation-card="' + activeA + '"]');
+  const cardB = page.locator('[data-player-operation-card="' + activeB + '"]');
+  const historyCard = page.locator('[data-player-operation-card="' + historyId + '"]');
+  await expect(cardA.locator('[data-village-card]')).toHaveCount(2);
+  await expect(cardA.locator('[data-player-plan]')).toContainText('Enemy Alpha');
+  await expect(historyCard.locator('input[data-village="coord"]')).toBeDisabled();
+  await expect(historyCard.locator('[data-player-submit-report]')).toBeHidden();
+
+  await cardA.locator('[data-attack-unit="club1"]').fill('12000');
+  await cardA.locator('input[data-village="rams"]').first().fill('240');
+  await cardA.locator('[data-player-submit-report]').click();
+  await cardB.locator('[data-attack-unit="imperian"]').fill('3200');
+  await cardB.locator('[data-player-submit-report]').click();
+
+  const submissions = await page.evaluate(() => window.__fixedPortalSubmissions);
+  expect(submissions).toHaveLength(2);
+  expect(submissions.map(x => x.p_participant_id)).toEqual([activeA, activeB]);
+  expect(submissions[0].p_profile.villages).toHaveLength(2);
+  expect(submissions[0].p_army.villages[0].attackTroops.club1).toBe(12000);
+  expect(submissions[0].p_army.villages[0].rams).toBe(240);
+  expect(submissions[1].p_profile.villages).toHaveLength(1);
+  expect(submissions[1].p_army.villages[0].attackTroops.imperian).toBe(3200);
+  await expect(cardA.locator('input[data-village="coord"]').first()).toBeDisabled();
+  await expect(cardB.locator('input[data-village="coord"]').first()).toBeDisabled();
+  expect(await page.evaluate(() => window.__fixedPortalCalls.filter(x => x.name === 'get_travian_player_portal').length)).toBe(1);
+});

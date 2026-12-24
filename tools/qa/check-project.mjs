@@ -78,7 +78,7 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'supabase/migrations/20261224144248_travian_owner_frequent_roster.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'supabase/migrations/20261224144248_travian_owner_frequent_roster.sql', 'supabase/migrations/20261224170000_travian_fixed_player_portals.sql', 'supabase/migrations/20261224173000_travian_player_portal_backfill_and_stable_upsert.sql', 'supabase/migrations/20261224174000_travian_player_portal_operation_name_readback.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
     'data/oasis-battle-reports-v287.js', 'tests/preview/oasis-auto-dispatch.spec.mjs', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 703) fail(`Expected version.json version 703, found ${version.version}`);
+  if (version.version !== 704) fail(`Expected version.json version 704, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '703.0.0') fail(`Expected package.json version 703.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V703');
+  if (packageMeta && packageMeta.version !== '704.0.0') fail(`Expected package.json version 704.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V704');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="703"') || !html.includes('V703')) fail('index.html version markers are not consistently set to V703');
+  if (!html.includes('content="704"') || !html.includes('V704')) fail('index.html version markers are not consistently set to V704');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,11 +106,11 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v702StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=702-css30-shadowed-country-zone-color') &&
+  const v704StylesheetCacheKeys =
+    html.includes('30-responsive-and-surface-overrides.css?v=704-fixed-player-operation-hub') &&
     html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color');
-  if (v702StylesheetCacheKeys) pass('V702 CSS30 and CSS50 cache keys are synchronized');
-  else fail('V702 CSS30 and CSS50 cache keys must both use the current CSS30 cleanup version');
+  if (v704StylesheetCacheKeys) pass('V704 responsive surface and retained V702 theme-token cache keys are synchronized');
+  else fail('V704 responsive surface and V702 theme-token cache keys must match their respective current files');
 
 
   const frequentRosterClient = read('js/29-alliance-operations.js');
@@ -119,7 +119,7 @@ function checkVersion() {
     html.includes('id="opsFrequentRoster"') &&
     frequentRosterClient.includes("const FREQUENT_ROSTER_DATA_KEY='travian_alliance_frequent_roster_v1'") &&
     frequentRosterClient.includes("client.from('toolkit_sync_data')") &&
-    frequentRosterClient.includes("add_travian_operation_participant_with_profile") &&
+    frequentRosterClient.includes("add_travian_operation_player") &&
     frequentRosterClient.includes("selectedFrequentRoster()") &&
     frequentRosterClient.includes("function captureFrequentRosterEditor()") &&
     frequentRosterClient.includes("function saveFrequentRosterEditor()") &&
@@ -131,11 +131,28 @@ function checkVersion() {
     !frequentRosterMigration.includes('to anon');
   if (frequentRosterOwnerGuard) pass('V703 owner-scoped frequent roster uses per-user cloud sync, owner-checked participant creation and multi-village report payloads');
   else fail('V703 frequent roster must remain owner-only, use the user-scoped sync row and seed only validated multi-village metadata');
+  const fixedPlayerPortalMigration = read('supabase/migrations/20261224170000_travian_fixed_player_portals.sql');
+  const fixedPlayerPortalGuard =
+    frequentRosterClient.includes("rpc('add_travian_operation_player'") &&
+    frequentRosterClient.includes("rpc('get_travian_player_portal'") &&
+    frequentRosterClient.includes("rpc('submit_travian_player_portal_report'") &&
+    frequentRosterClient.includes("rpc('request_travian_player_portal_report_edit'") &&
+    frequentRosterClient.includes("rpc('owner_get_or_create_travian_player_portal'") &&
+    frequentRosterClient.includes("rpc('owner_revoke_travian_player_portal'") &&
+    frequentRosterClient.includes('function loadPlayerPortal') &&
+    frequentRosterClient.includes('function submitPlayerPortalReport') &&
+    frequentRosterClient.includes('function playerToken') &&
+    fixedPlayerPortalMigration.includes('owner_player_portal_id') &&
+    fixedPlayerPortalMigration.includes('unique (owner_user_id, roster_player_id)') &&
+    fixedPlayerPortalMigration.includes('auth.uid()') &&
+    fixedPlayerPortalMigration.includes('SECURITY INVOKER');
+  if (fixedPlayerPortalGuard) pass('V704 fixed player portal uses owner-scoped identities, separate operation reports and legacy-link compatibility');
+  else fail('V704 fixed player portal must preserve owner isolation and per-operation report boundaries');
   const operationsClient = read('js/29-alliance-operations.js');
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=703-owner-frequent-player-roster') &&
+    html.includes('js/29-alliance-operations.js?v=704-fixed-player-operation-hub') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [

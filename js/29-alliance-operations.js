@@ -7,6 +7,7 @@
 const $=id=>document.getElementById(id),page=$('allianceOpsPage');
 if(!page)return;
 const client=window.__travianSupabaseClient||null;
+let legacyParticipantContentHtml=$('opsParticipantContent')?.innerHTML||'';
 let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planningAssignments=[],plannedArrivalAt='',legacyPlanningImported=false,planningCalculated=false,commanderUserId='',linkActionBusy=false;
 let participantPlanTasks=[],participantPlanOperation={},participantPlanCountdownInterval=null;
 let participantReportRecord={};
@@ -54,7 +55,9 @@ function operationServerLabel(op={}){
 const num=v=>Math.max(0,Math.floor(Number(v)||0));
 const coordOf=v=>{const m=String(v||'').trim().match(/^(-?\d+)\s*[|,/]\s*(-?\d+)$/);return m?{x:+m[1],y:+m[2]}:null};
 const token=()=>{const m=location.hash.match(/^#alliance\/([0-9a-f]{64})$/i);return m?m[1]:''};
+const playerToken=()=>{const m=location.hash.match(/^#player\/([0-9a-f]{64})$/i);return m?m[1]:''};
 const makeUrl=t=>location.origin+location.pathname+location.search+'#alliance/'+t;
+const makePlayerUrl=t=>location.origin+location.pathname+location.search+'#player/'+t;
 const obj=d=>Array.isArray(d)?d[0]||{}:d||{};
 function status(s,error=false){const n=$('opsStatus');if(!n)return;n.textContent=s||'';n.classList.toggle('is-error',!!error);n.classList.toggle('is-success',!!s&&!error)}
 function mode(m){$('opsGate').hidden=m!=='gate';$('opsCommanderPanel').hidden=m!=='commander';$('opsParticipantPanel').hidden=m!=='participant'}
@@ -110,7 +113,7 @@ function renderFrequentRoster(){
    const checked=selectedFrequentVillages.has(rosterKey(p.id,v.id));
    return '<label class="ops-roster-village"><input type="checkbox" data-roster-village="'+esc(v.id)+'" data-roster-player="'+esc(p.id)+'" '+(checked?'checked':'')+'/><span><b>'+esc(v.name)+'</b><small>'+esc(v.coord)+' · 競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(TRIBE_UNITS[v.tribe]?.label||'日耳曼')+'</small></span></label>';
   }).join(''):'<div class="ops-roster-empty-villages">尚未保存村莊資料，仍可先邀請玩家。</div>';
-  return '<article class="ops-roster-player" data-roster-player-card="'+esc(p.id)+'"><div class="ops-roster-player-head"><label class="ops-roster-player-choice"><input type="checkbox" data-roster-player-choice="'+esc(p.id)+'" '+(selectedFrequentPlayers.has(p.id)?'checked':'')+'/><span><b>'+esc(p.name)+'</b><small>'+p.villages.length+' 個常用村莊</small></span></label><div class="ops-roster-player-actions"><button type="button" class="secondary" data-roster-edit="'+esc(p.id)+'">編輯</button><button type="button" class="secondary" data-roster-delete="'+esc(p.id)+'">刪除</button></div></div>'+
+  return '<article class="ops-roster-player" data-roster-player-card="'+esc(p.id)+'"><div class="ops-roster-player-head"><label class="ops-roster-player-choice"><input type="checkbox" data-roster-player-choice="'+esc(p.id)+'" '+(selectedFrequentPlayers.has(p.id)?'checked':'')+'/><span><b>'+esc(p.name)+'</b><small>'+p.villages.length+' 個常用村莊</small></span></label><div class="ops-roster-player-actions"><button type="button" class="secondary" data-roster-portal="'+esc(p.id)+'">建立／複製固定網址</button><button type="button" class="secondary" data-roster-edit="'+esc(p.id)+'">編輯</button><button type="button" class="secondary" data-roster-delete="'+esc(p.id)+'">刪除</button></div></div>'+
    (p.villages.length?'<div class="ops-roster-villages">'+villages+'</div>':villages)+'</article>';
  }).join(''):'<div class="ops-roster-empty">'+(frequentRoster.length?'沒有符合搜尋條件的玩家。':'尚未建立常用玩家，按「新增玩家」開始保存。')+'</div>';
  updateFrequentRosterSummary();
@@ -162,6 +165,18 @@ async function saveFrequentRosterEditor(){
  try{await saveFrequentRoster();closeFrequentRosterEditor();renderFrequentRoster();status('已保存「'+name+'」的常用玩家與 '+villages.length+' 個村莊。')}
  catch(error){frequentRoster=previous;renderFrequentRoster();status('保存常用名單失敗：'+(error.message||error),true)}
 }
+async function createOrCopyFixedPlayerPortal(playerId,button){
+ const player=frequentRoster.find(p=>p.id===playerId);if(!player)return;
+ if(button)button.disabled=true;
+ try{
+  const result=obj(await rpc('owner_get_or_create_travian_player_portal',{p_roster_player_id:player.id,p_display_name:player.name}));
+  const tokenValue=String(result.token||'');
+  if(!/^[0-9a-f]{64}$/i.test(tokenValue))throw Error('固定個人網址建立失敗，請重試。');
+  await copy(makePlayerUrl(tokenValue));
+  status('已複製「'+player.name+'」的固定個人任務網址；之後每場作戰都沿用同一條網址。');
+ }catch(error){status('固定個人網址建立失敗：'+(error.message||error),true)}
+ finally{if(button)button.disabled=false}
+}
 function makeRosterId(){return window.crypto?.randomUUID?window.crypto.randomUUID():'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 function applySelectedFrequentRoster(){
  const selected=selectedFrequentRoster();
@@ -173,9 +188,16 @@ function applySelectedFrequentRoster(){
 }
 async function copy(v){try{await navigator.clipboard.writeText(v);status('已複製專屬網址。')}catch{const t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();status(ok?'已複製專屬網址。':'複製失敗，請手動選取網址。',!ok)}}
 function linkList(rows,persist=true){
- const valid=(rows||[]).filter(p=>p&&(p.participant_id||p.id)&&/^[0-9a-f]{64}$/i.test(String(p.token||'')));
- const stored=!persist||!valid.length||rememberPrivateLinks(valid,operationId);
- $('opsGeneratedLinks').innerHTML=valid.map(p=>{const u=makeUrl(p.token);return '<div class="ops-link-row"><div><b>'+esc(p.display_name)+'</b><small>'+esc(u)+'</small></div><button type="button" class="secondary" data-copy-link="'+esc(u)+'">複製網址</button></div>'}).join('');
+ const valid=(rows||[]).filter(p=>p&&(p.participant_id||p.id)&&(
+  /^[0-9a-f]{64}$/i.test(String(p.player_token||''))||/^[0-9a-f]{64}$/i.test(String(p.token||''))
+ ));
+ const legacy=valid.filter(p=>!p.player_token&&p.token);
+ const stored=!persist||!legacy.length||rememberPrivateLinks(legacy,operationId);
+ $('opsGeneratedLinks').innerHTML=valid.map(p=>{
+  const url=p.player_token?makePlayerUrl(p.player_token):makeUrl(p.token);
+  const label=p.player_token?'固定個人網址':'舊版單場網址';
+  return '<div class="ops-link-row"><div><b>'+esc(p.display_name)+'</b><small>'+label+' · '+esc(url)+'</small></div><button type="button" class="secondary" data-copy-link="'+esc(url)+'">複製網址</button></div>';
+ }).join('');
  $('opsGeneratedLinksWrap').hidden=!valid.length;
  return stored;
 }
@@ -188,11 +210,13 @@ function revealGeneratedLinksOnMobile(){
 }
 async function restorePrivateLinks(participants){
  const restoreOperationId=operationId;
- const live=(participants||[]).filter(p=>!p.revoked);
+ const all=(participants||[]).filter(p=>!p.revoked);
+ const live=all.filter(p=>!p.owner_player_portal_id);
+ const legacyIds=new Set(live.map(p=>String(p.participant_id)));
  try{
   const rows=await rpc('get_travian_operation_private_links',{p_operation_id:restoreOperationId});
   if(restoreOperationId!==operationId)return;
-  const valid=(Array.isArray(rows)?rows:[]).filter(p=>p&&p.participant_id&&/^[0-9a-f]{64}$/i.test(String(p.token||'')));
+  const valid=(Array.isArray(rows)?rows:[]).filter(p=>p&&p.participant_id&&legacyIds.has(String(p.participant_id))&&/^[0-9a-f]{64}$/i.test(String(p.token||'')));
   rememberPrivateLinks(valid,restoreOperationId);
   cloudPrivateLinkIds=new Set(valid.map(p=>String(p.participant_id)));
   const cloudIds=new Set(valid.map(p=>p.participant_id));
@@ -208,14 +232,14 @@ async function restorePrivateLinks(participants){
   if(restoreOperationId!==operationId)return;
   migrated.filter(Boolean).forEach(id=>cloudPrivateLinkIds.add(id));
   linkList([...valid,...legacy],false);
-  refreshParticipantAccessCells(live);
+  refreshParticipantAccessCells(all);
   if(migrated.filter(Boolean).length<legacy.length)status('部分私人網址仍只保存在這台裝置；可按「同步至雲端」重試。',true);
  }catch(e){
   if(restoreOperationId!==operationId)return;
   cloudPrivateLinkIds=new Set();
   const local=live.map(p=>({...p,token:savedPrivateToken(p.participant_id,restoreOperationId)})).filter(p=>p.token);
   linkList(local,false);
-  refreshParticipantAccessCells(live);
+  refreshParticipantAccessCells(all);
   if(live.length&&!local.length)status('無法從雲端載入私人網址：'+(e.message||'請重新整理後再試。'),true);
  }
 }
@@ -226,10 +250,15 @@ function savedPrivateUrl(participantId,opId=operationId){
 }
 function participantAccessHtml(p){
  if(p.revoked)return '—';
- const id=esc(p.participant_id),url=savedPrivateUrl(p.participant_id),cloudSaved=cloudPrivateLinkIds.has(String(p.participant_id));
+ const id=esc(p.participant_id);
+ if(p.owner_player_portal_id){
+  const portalId=esc(p.owner_player_portal_id);
+  return '<div class="ops-participant-access"><button class="secondary" type="button" data-copy-player-portal-id="'+portalId+'">複製固定個人網址</button><button class="secondary" type="button" data-revoke-player-portal="'+portalId+'">停用固定入口</button><button class="secondary" type="button" data-revoke="'+id+'">撤銷此場作戰</button></div>';
+ }
+ const url=savedPrivateUrl(p.participant_id),cloudSaved=cloudPrivateLinkIds.has(String(p.participant_id));
  const linkControl=url
   ?'<button class="secondary" type="button" data-view-participant-link="'+id+'">查看原始網址</button><div class="ops-participant-link-detail" data-private-link-detail hidden><code>'+esc(url)+'</code><button class="secondary" type="button" data-copy-original-link="'+id+'">複製網址</button></div><small>'+(cloudSaved?'原始網址已加密同步至雲端':'原始網址目前只保存在這台裝置')+'</small>'+(cloudSaved?'':'<button class="secondary" type="button" data-sync-private-link="'+id+'">同步至雲端</button>')
-  :'<button class="secondary" type="button" data-register-original-link="'+id+'" data-participant-name="'+esc(p.display_name)+'">登錄原始網址</button><small>貼上當初傳給盟友的網址；不會更換或撤銷舊網址</small>';
+  :'<button class="secondary" type="button" data-register-original-link="'+id+'" data-participant-name="'+esc(p.display_name)+'">登錄原始網址</button><small>舊版單場私人網址；新邀請請改用固定個人入口。</small>';
  return '<div class="ops-participant-access">'+linkControl+'<button class="secondary" type="button" data-revoke="'+id+'">撤銷網址</button></div>';
 }
 function refreshParticipantAccessCells(participants){
@@ -252,6 +281,25 @@ async function copyOriginalParticipantLink(id){
  const url=savedPrivateUrl(id);
  if(!url){status('這台裝置尚未保存該參與者的原始網址。',true);return}
  await copy(url);
+}
+async function copyFixedPlayerPortalLink(id,button){
+ if(linkActionBusy)return;
+ linkActionBusy=true;if(button)button.disabled=true;
+ try{
+  const result=obj(await rpc('owner_get_travian_player_portal_link',{p_player_portal_id:id}));
+  const value=String(result.token||'');
+  if(!/^[0-9a-f]{64}$/i.test(value))throw Error('固定個人網址無效。');
+  await copy(makePlayerUrl(value));
+  status('已複製「'+(result.display_name||'玩家')+'」的固定個人任務網址。');
+ }catch(error){status('無法取得固定個人網址：'+(error.message||error)+'。如入口已停用，請從常用玩家名單重新建立／複製。',true)}
+ finally{linkActionBusy=false;if(button)button.disabled=false}
+}
+async function revokeFixedPlayerPortal(id,button){
+ if(!confirm('確定停用這位玩家的固定個人入口？\n\n停用後，這條固定網址會立即失效；原有作戰回報資料仍會保留。'))return;
+ if(button)button.disabled=true;
+ try{await rpc('owner_revoke_travian_player_portal',{p_player_portal_id:id});status('已停用固定個人入口；原有作戰資料與歷史紀錄仍保留。')}
+ catch(error){status('停用固定入口失敗：'+(error.message||error),true)}
+ finally{if(button)button.disabled=false}
 }
 async function syncParticipantPrivateLinkToCloud(id,button){
  if(linkActionBusy)return;
@@ -338,9 +386,13 @@ arenaLevel:Math.min(20,num(g('arena')?.value)),artifactBoots:g('artifactBoots')?
 hasArtifactBoots:g('artifactBoots')?.value!=='none'&&g('artifactBoots')?.value!=='unspecified',
 tribe,attackTroops,rams:num(g('rams')?.value),catapults:num(g('catapults')?.value)};
 }
-function readVillages(){
-return [...document.querySelectorAll('#opsVillageCards [data-village-card]')].map(cardValues)
+function readVillagesFromHost(host){
+if(!host)return [];
+return [...host.querySelectorAll('[data-village-card]')].map(cardValues)
 .filter(v=>v.coord||v.arenaLevel||v.hasArtifactBoots||Object.values(v.attackTroops).some(Boolean)||v.rams||v.catapults);
+}
+function readVillages(){
+return readVillagesFromHost($('opsVillageCards'));
 }
 function showVillages(rows){
 const host=$('opsVillageCards');
@@ -406,8 +458,7 @@ function participantCountdownText(epochMs){
  return days>0?days+'d '+clock:clock;
 }
 function updateParticipantPlanCountdowns(){
- const host=$('opsParticipantPlan');if(!host)return;
- host.querySelectorAll('[data-plan-send-countdown]').forEach(node=>{
+ document.querySelectorAll('#opsParticipantPlan [data-plan-send-countdown], [data-player-plan] [data-plan-send-countdown]').forEach(node=>{
   const rawEpoch=node.dataset.sendEpoch;
   const epoch=Number(rawEpoch);
   if(rawEpoch===''||!Number.isFinite(epoch)){node.textContent='Not scheduled';node.classList.remove('is-imminent','is-reached');return}
@@ -446,13 +497,14 @@ function openParticipantPlanSendPage(index){
  const popup=window.open(url,'_blank');
  if(!popup)status('The browser blocked the game send page. Allow pop-ups and press Send again.',true);
 }
-function renderPlan(plan,operation={},fallbackSourceCoord=''){
+function renderPlan(plan,operation={},fallbackSourceCoord='',targetHostId='opsParticipantPlan'){
  if(participantPlanCountdownInterval){clearInterval(participantPlanCountdownInterval);participantPlanCountdownInterval=null}
  participantPlanTasks=Array.isArray(plan?.tasks)?plan.tasks:[];
  participantPlanOperation=operation||{};
  const timezone=operation?.server_timezone||'UTC';
  const tasks=participantPlanTasks;
- $('opsParticipantPlan').innerHTML=tasks.length?'<div class="ops-plan-list">'+tasks.map((t,index)=>{
+ const planHost=$(targetHostId);
+ if(planHost)planHost.innerHTML=tasks.length?'<div class="ops-plan-list">'+tasks.map((t,index)=>{
   const isFake=t.attackType==='假攻';
   const attackType=isFake?'FAKE ATTACK':'REAL WAVE';
   const role=EN_ROLE_LABELS[t.role]||EN_ROLE_LABELS[t.taskType]||t.role||t.taskType||'Unassigned';
@@ -497,6 +549,7 @@ function renderPlan(plan,operation={},fallbackSourceCoord=''){
  }
 }
 async function loadPortal(t){
+if($('opsParticipantContent')&&!$('opsParticipantContent').querySelector('#opsVillageCards'))$('opsParticipantContent').innerHTML=legacyParticipantContentHtml;
 const bootstrap=$('opsPortalBootstrap');
 mode('gate');
 if(bootstrap){bootstrap.hidden=false;bootstrap.removeAttribute('data-state');bootstrap.textContent='Loading your private alliance portal…'}
@@ -525,6 +578,168 @@ if(bootstrap){bootstrap.hidden=false;bootstrap.dataset.state='error';bootstrap.t
 status(e.message,true)
 }
 }
+
+function playerOperationCardHtml(item,scratch,members,contexts){
+ const participantId=String(item.participant_id||'');
+ const closed=String(item.status||'')==='closed';
+ const profile=item.profile_payload||{},army=item.army_payload||{};
+ const profileVillages=Array.isArray(profile.villages)?profile.villages:[];
+ const armyVillages=Array.isArray(army.villages)?army.villages:[];
+ const sourceVillages=profileVillages.length?profileVillages:armyVillages;
+ const mergedVillages=sourceVillages.map((v,i)=>({...v,...(armyVillages.find(a=>a.coord&&a.coord===v.coord)||armyVillages[i]||{})}));
+ const sourceCoord=sourceVillages[0]?.coord||'';
+ const villageMarkup=(mergedVillages.length?mergedVillages:[{}]).map(villageCard).join('');
+ renderPlan(item.plan_payload||{},item,sourceCoord,scratch.id);
+ const planMarkup=scratch.innerHTML;
+ members[participantId]=item;
+ contexts[participantId]={operation:item,plan_payload:item.plan_payload||{}};
+ const reportTime=item.report_updated_at?'Last submitted: '+new Date(item.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
+ return '<article class="card ops-player-operation-card" data-player-operation-card="'+esc(participantId)+'" data-operation-closed="'+(closed?'true':'false')+'">'+
+  '<div class="ops-dashboard-heading"><div><div class="title">'+esc(item.operation_name||'Alliance Operation')+'</div><div class="small">'+esc(operationServerLabel(item))+' · '+esc(item.server_timezone||'UTC')+'</div></div><span class="ops-muted">'+(closed?'HISTORY':'ACTIVE')+'</span></div>'+
+  '<div class="ops-dashboard-heading"><div><div class="title">Report Your Village & Troops</div><div class="small">Each operation keeps its own village and troop report.</div></div><span class="ops-muted" data-player-report-time>'+esc(reportTime)+'</span></div>'+
+  '<div class="ops-report-lock-notice" data-player-report-notice role="status" aria-live="polite"></div>'+
+  '<div data-player-villages="'+esc(participantId)+'">'+villageMarkup+'</div>'+
+  '<div class="ops-form-actions"><button type="button" data-player-submit-report="'+esc(participantId)+'">Submit Report</button><button type="button" class="secondary" data-player-request-report-edit="'+esc(participantId)+'" hidden>Request Permission to Edit</button></div>'+
+  '<div class="ops-dashboard-heading"><div class="title">Personal Operation Plan</div></div>'+
+  '<div class="ops-player-plan" data-player-plan="'+esc(participantId)+'">'+planMarkup+'</div>'+
+ '</article>';
+}
+function setPlayerOperationReportAccess(card,member){
+ if(!card||!member)return;
+ const closed=card.dataset.operationClosed==='true';
+ const submitted=!!member.report_updated_at;
+ const editState=String(member.report_edit_status||'none');
+ const canEdit=!closed&&(!submitted||editState==='approved');
+ const villageHost=card.querySelector('[data-player-villages]');
+ villageHost?.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=!canEdit});
+ const submit=card.querySelector('[data-player-submit-report]');
+ const request=card.querySelector('[data-player-request-report-edit]');
+ const notice=card.querySelector('[data-player-report-notice]');
+ if(submit){submit.hidden=closed;submit.disabled=!canEdit;submit.textContent=!submitted?'Submit Report':editState==='approved'?'Submit Approved Changes':'Report Locked'}
+ if(request){
+  request.hidden=closed||!submitted||!['none','rejected'].includes(editState);
+  request.textContent=editState==='rejected'?'Request Another Edit Approval':'Request Permission to Edit';
+ }
+ if(notice){
+  notice.hidden=false;
+  notice.classList.toggle('is-pending',editState==='pending');
+  notice.classList.toggle('is-approved',editState==='approved');
+  notice.classList.toggle('is-locked',closed||(submitted&&editState!=='approved'));
+  if(closed)notice.textContent='This operation is closed. Your report and task history are kept here for reference.';
+  else if(!submitted)notice.textContent='You can submit your village and troop report once. After submission, it will be locked. Any change requires your commander’s approval.';
+  else if(editState==='pending')notice.textContent='Your report is locked. Your request to change it is waiting for your commander’s approval.';
+  else if(editState==='approved')notice.textContent='Your commander approved one change. You may edit and submit once; the report will lock again after submission.';
+  else if(editState==='rejected')notice.textContent='Your report remains locked. Your previous request was declined; you may request permission again.';
+  else notice.textContent='Your report has been submitted and is locked. Request your commander’s approval before editing.';
+ }
+}
+async function loadPlayerPortal(t){
+ const bootstrap=$('opsPortalBootstrap');
+ mode('gate');
+ if(bootstrap){bootstrap.hidden=false;bootstrap.removeAttribute('data-state');bootstrap.textContent='Loading your personal mission hub…'}
+ $('opsParticipantLoading').hidden=false;$('opsParticipantContent').hidden=true;
+ status('');
+ try{
+  const data=obj(await rpc('get_travian_player_portal',{p_token:t}));
+  const player=data.player||{},operations=Array.isArray(data.operations)?data.operations:[];
+  const active=operations.filter(o=>String(o.status||'')!=='closed');
+  const history=operations.filter(o=>String(o.status||'')==='closed');
+  $('opsParticipantTitle').textContent=player.display_name||'Alliance Member';
+  $('opsParticipantMeta').textContent='Personal Mission Hub';
+  $('opsParticipantServerMeta').textContent=active.length+' active operation'+(active.length===1?'':'s')+' · '+history.length+' in history';
+  const scratch=document.createElement('div');scratch.id='opsPlayerPlanScratch';scratch.hidden=true;
+  $('opsParticipantPanel').appendChild(scratch);
+  const members={},contexts={};
+  const renderRows=rows=>rows.map(item=>playerOperationCardHtml(item,scratch,members,contexts)).join('');
+  const activeMarkup=active.length?renderRows(active):'<div class="ops-empty">No active operation has been assigned to you yet.</div>';
+  const historyMarkup=history.length?renderRows(history):'';
+  scratch.remove();
+  if(participantPlanCountdownInterval){clearInterval(participantPlanCountdownInterval);participantPlanCountdownInterval=null}
+  $('opsParticipantContent').innerHTML=
+   '<section class="ops-player-portal-section"><div class="ops-dashboard-heading"><div class="title">Active Operations</div><span class="ops-muted">'+active.length+'</span></div>'+activeMarkup+'</section>'+
+   (history.length?'<section class="ops-player-portal-section"><div class="ops-dashboard-heading"><div class="title">Operation History</div><span class="ops-muted">'+history.length+'</span></div>'+historyMarkup+'</section>':'')+
+   (!operations.length?'<div class="ops-empty">Your fixed personal link is ready. New operations assigned by your commander will appear here.</div>':'');
+  window.__opsPlayerPortalMembers=members;
+  window.__opsPlayerPortalContexts=contexts;
+  Object.keys(members).forEach(id=>{
+   const card=[...document.querySelectorAll('[data-player-operation-card]')].find(node=>node.dataset.playerOperationCard===id);
+   setPlayerOperationReportAccess(card,members[id]);
+  });
+  if(operations.some(o=>Array.isArray(o.plan_payload?.tasks)&&o.plan_payload.tasks.length)){
+   participantPlanCountdownInterval=setInterval(updateParticipantPlanCountdowns,1000);
+   updateParticipantPlanCountdowns();
+  }
+  $('opsParticipantLoading').hidden=true;$('opsParticipantContent').hidden=false;
+  mode('participant');
+  if(bootstrap)bootstrap.hidden=true;
+  status('Your personal mission hub is ready. Each operation has its own report, plan and history.');
+ }catch(error){
+  const message='This personal link is invalid, revoked, or unavailable. Please contact your commander.';
+  if(bootstrap){bootstrap.hidden=false;bootstrap.dataset.state='error';bootstrap.textContent=message}
+  status(error.message||message,true);
+ }
+}
+async function submitPlayerPortalReport(participantId,button){
+ if(busy)return;
+ const members=window.__opsPlayerPortalMembers||{},member=members[participantId];
+ const card=[...document.querySelectorAll('[data-player-operation-card]')].find(node=>node.dataset.playerOperationCard===participantId);
+ const host=card?.querySelector('[data-player-villages]');
+ if(!member||!card||!host||card.dataset.operationClosed==='true')return;
+ const submitted=!!member.report_updated_at,editState=String(member.report_edit_status||'none');
+ if(submitted&&editState!=='approved'){
+  status('Your report is locked. Request your commander’s approval before changing it.',true);
+  setPlayerOperationReportAccess(card,member);return;
+ }
+ const rows=readVillagesFromHost(host);
+ if(!rows.length){status('Please enter your village information.',true);return}
+ for(let i=0;i<rows.length;i++){
+  const v=rows[i];
+  if(!coordOf(v.coord)){status('Enter valid coordinates for village '+(i+1)+', for example -20|35.',true);return}
+  if(v.artifactBoots==='unspecified'){status('Please select Hero Boots for village '+(i+1)+'.',true);return}
+ }
+ busy=true;if(button)button.disabled=true;
+ try{
+  const profile={villages:rows.map(v=>({...(v.villageName?{villageName:v.villageName}:{}),coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}))};
+  const army={villages:rows.map(v=>({...(v.villageName?{villageName:v.villageName}:{}),coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults})),submittedAt:new Date().toISOString()};
+  const saved=obj(await rpc('submit_travian_player_portal_report',{p_token:playerToken(),p_participant_id:participantId,p_profile:profile,p_army:army}));
+  member.profile_payload=profile;member.army_payload=army;
+  member.report_updated_at=saved.updated_at||new Date().toISOString();
+  member.report_edit_status='none';member.report_edit_requested_at=null;member.report_edit_reviewed_at=null;
+  const stamp=card.querySelector('[data-player-report-time]');
+  if(stamp)stamp.textContent='Last submitted: '+new Date(member.report_updated_at).toLocaleString('en-US');
+  setPlayerOperationReportAccess(card,member);
+  status(submitted?'Your approved changes have been submitted. This operation report is locked again.':'Your report for this operation has been submitted successfully and is now locked.');
+ }catch(error){status(error.message||'Report submission failed.',true);if(button)button.disabled=false}
+ finally{busy=false;setPlayerOperationReportAccess(card,member)}
+}
+async function requestPlayerPortalReportEdit(participantId,button){
+ if(busy)return;
+ const members=window.__opsPlayerPortalMembers||{},member=members[participantId];
+ const card=[...document.querySelectorAll('[data-player-operation-card]')].find(node=>node.dataset.playerOperationCard===participantId);
+ if(!member||!card||card.dataset.operationClosed==='true')return;
+ if(!member.report_updated_at){status('Submit your first report before requesting a change.',true);return}
+ busy=true;if(button)button.disabled=true;
+ try{
+  const result=obj(await rpc('request_travian_player_portal_report_edit',{p_token:playerToken(),p_participant_id:participantId}));
+  member.report_edit_status=result.status||'pending';
+  member.report_edit_requested_at=result.requested_at||new Date().toISOString();
+  member.report_edit_reviewed_at=null;
+  setPlayerOperationReportAccess(card,member);
+  status('Your edit request has been sent. Your report remains locked until your commander approves it.');
+ }catch(error){status(error.message||'Edit request failed.',true);if(button)button.disabled=false}
+ finally{busy=false;setPlayerOperationReportAccess(card,member)}
+}
+function handlePlayerPortalVillageChange(e){
+ const tribeSelect=e.target.closest('[data-village="tribe"]');
+ if(!tribeSelect||!tribeSelect.closest('[data-player-villages]'))return;
+ const card=tribeSelect.closest('[data-village-card]'),previous=card.dataset.currentTribe||'germanic';
+ let saved={};try{saved=JSON.parse(card.dataset.tribeTroops||'{}')}catch{}
+ saved[previous]=Object.fromEntries([...card.querySelectorAll('[data-attack-unit]')].map(input=>[input.dataset.attackUnit,num(input.value)]));
+ const next=tribeSelect.value,host=card.querySelector('[data-attack-grid]');
+ host.innerHTML=attackFields(next,saved[next]||{});
+ card.dataset.tribeTroops=JSON.stringify(saved);card.dataset.currentTribe=next;
+}
+
 async function submitReport(){
 if(busy)return;
 const isExistingReport=!!participantReportRecord.report_updated_at;
@@ -1284,33 +1499,40 @@ async function addParticipants(){
 if(busy)return;
 if(!operationId){status('請先建立並開啟一份作戰計畫。',true);return}
 const raw=$('opsNewParticipantNames')?.value||'';
-const typedNames=[...new Set(raw.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean))];
+const typedNames=[...new Map(raw.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean).map(name=>[name.toLocaleLowerCase(),name])).values()];
 const selectedPlayers=selectedFrequentRoster();
-const names=[...new Set([...typedNames,...selectedPlayers.map(p=>p.name)])].slice(0,100);
+const names=[...new Map([...typedNames,...selectedPlayers.map(p=>p.name)].map(name=>[name.toLocaleLowerCase(),name])).values()].slice(0,100);
 if(!names.length){status('請先勾選常用玩家，或輸入至少一位盟友名稱。',true);return}
-const existing=new Set((dashboardSnapshot?.participants||[]).filter(p=>!p.revoked).map(p=>String(p.display_name||'').trim().toLocaleLowerCase()));
-const addNames=names.filter(name=>!existing.has(name.toLocaleLowerCase()));
-if(!addNames.length){status('這些盟友都已在本場名單中，沒有重複建立連結。',true);return}
 busy=true;$('opsAddParticipants').disabled=true;
-const created=[];
+const created=[],previousRoster=frequentRoster;
 try{
-for(const name of addNames){
- const favorite=selectedPlayers.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase());
- const villages=(favorite?.villages||[]).map(v=>({villageName:v.name,coord:v.coord,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.artifactBoots!=='none',tribe:v.tribe}));
- const participant=villages.length
-  ?obj(await rpc('add_travian_operation_participant_with_profile',{p_operation_id:operationId,p_display_name:name,p_profile:{villages}}))
-  :obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));
- created.push(participant);
-}
-const linksStored=linkList(created);
-$('opsNewParticipantNames').value='';
-selectedFrequentPlayers.clear();selectedFrequentVillages.clear();renderFrequentRoster();
-await dashboard(operationId,{preservePlanning:true});
-status(linksStored?'已新增 '+created.length+' 位盟友並產生專屬連結；請複製各自連結發送。':'已新增盟友，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
+ const selectedByName=new Map(selectedPlayers.map(p=>[p.name.toLocaleLowerCase(),p]));
+ let rosterChanged=false;
+ for(const name of names){
+  if(!frequentRoster.some(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase())){
+   frequentRoster=[...frequentRoster,{id:makeRosterId(),name,villages:[]}];
+   rosterChanged=true;
+  }
+ }
+ if(rosterChanged)await saveFrequentRoster();
+ const rosterByName=new Map(frequentRoster.map(p=>[p.name.toLocaleLowerCase(),p]));
+ for(const name of names){
+  const savedPlayer=rosterByName.get(name.toLocaleLowerCase());
+  const favorite=selectedByName.get(name.toLocaleLowerCase())||savedPlayer;
+  const villages=(favorite?.villages||[]).map(v=>({villageName:v.name,coord:v.coord,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.artifactBoots!=='none',tribe:v.tribe}));
+  const participant=obj(await rpc('add_travian_operation_player',{p_operation_id:operationId,p_roster_player_id:favorite.id,p_display_name:name,p_profile:{villages}}));
+  created.push(participant);
+ }
+ $('opsNewParticipantNames').value='';
+ selectedFrequentPlayers.clear();selectedFrequentVillages.clear();renderFrequentRoster();
+ await dashboard(operationId,{preservePlanning:true});
+ linkList(created);
+ status('已加入／更新 '+created.length+' 位盟友；每位玩家都使用固定個人網址，往後新增作戰會自動累積到同一個入口。');
  revealGeneratedLinksOnMobile();
 }catch(e){
+ if(!created.length&&frequentRoster!==previousRoster){frequentRoster=previousRoster;renderFrequentRoster()}
  if(created.length)linkList(created);
- status('已成功建立 '+created.length+' 位盟友；後續新增失敗：'+e.message,true);
+ status((created.length?'已成功處理 '+created.length+' 位盟友；後續處理失敗：':'固定個人名單建立失敗：')+e.message,true);
  if(created.length)await dashboard(operationId,{preservePlanning:true});
  if(created.length)revealGeneratedLinksOnMobile();
 }finally{busy=false;$('opsAddParticipants').disabled=false}
@@ -1341,17 +1563,17 @@ status('整場作戰「'+label+'」已永久刪除。');
 finally{busy=false}
 }
 async function initCommander(){
- if(token())return;
- if(!client){if(token())return;mode('gate');$('opsGateMessage').textContent='雲端服務尚未載入，請重新整理頁面。';return}
+ if(token()||playerToken())return;
+ if(!client){if(token()||playerToken())return;mode('gate');$('opsGateMessage').textContent='雲端服務尚未載入，請重新整理頁面。';return}
  try{
   const u=await user();
   // A participant may open a private URL while commander auth is still resolving.
   // Never let a late auth response overwrite that participant portal.
-  if(token())return;
+  if(token()||playerToken())return;
   if(!u){mode('gate');$('opsGateMessage').textContent='請先使用頁面上方「雲端同步」登入。參與者不需要登入，使用個人專屬網址即可。';return}
   commanderUserId=u.id||'';mode('commander');await loadFrequentRoster({silent:true});await refreshOps();
  }catch(e){
-  if(token())return;
+  if(token()||playerToken())return;
   mode('gate');$('opsGateMessage').textContent=e.message;
  }
 }
@@ -1372,6 +1594,8 @@ $('opsFrequentRosterList')?.addEventListener('change',e=>{
  }
 });
 $('opsFrequentRosterList')?.addEventListener('click',async e=>{
+ const portal=e.target.closest('[data-roster-portal]');
+ if(portal){await createOrCopyFixedPlayerPortal(portal.dataset.rosterPortal,portal);return}
  const edit=e.target.closest('[data-roster-edit]'),remove=e.target.closest('[data-roster-delete]');
  if(edit){openFrequentRosterEditor(edit.dataset.rosterEdit);return}
  if(remove){const player=frequentRoster.find(p=>p.id===remove.dataset.rosterDelete);if(!player)return;if(!confirm('從常用名單刪除「'+player.name+'」及其保存的村莊？不會影響已建立的作戰或私人連結。'))return;const previous=frequentRoster;frequentRoster=frequentRoster.filter(p=>p.id!==player.id);selectedFrequentPlayers.delete(player.id);player.villages.forEach(v=>selectedFrequentVillages.delete(rosterKey(player.id,v.id)));try{await saveFrequentRoster();status('已從常用名單刪除「'+player.name+'」。')}catch(error){frequentRoster=previous;renderFrequentRoster();status('刪除常用玩家失敗：'+error.message,true)}}
@@ -1382,6 +1606,15 @@ $('opsFrequentRosterEditor')?.addEventListener('click',async e=>{
  const remove=e.target.closest('[data-roster-remove-village]');if(remove&&rosterDraft){captureFrequentRosterEditor();rosterDraft.villages.splice(Number(remove.dataset.rosterRemoveVillage),1);renderFrequentRosterEditor();return}
  if(e.target.closest('#opsRosterSave'))await saveFrequentRosterEditor();
 });
+$('opsParticipantContent')?.addEventListener('click',async e=>{
+ const submit=e.target.closest('[data-player-submit-report]');
+ if(submit){await submitPlayerPortalReport(submit.dataset.playerSubmitReport,submit);return}
+ const request=e.target.closest('[data-player-request-report-edit]');
+ if(request){await requestPlayerPortalReportEdit(request.dataset.playerRequestReportEdit,request);return}
+ const send=e.target.closest('[data-participant-plan-send]'),planHost=send?.closest('[data-player-plan]');
+ if(send&&planHost){const context=window.__opsPlayerPortalContexts?.[planHost.dataset.playerPlan];if(!context)return;participantPlanTasks=Array.isArray(context.plan_payload?.tasks)?context.plan_payload.tasks:[];participantPlanOperation=context.operation||{};openParticipantPlanSendPage(send.dataset.participantPlanSend)}
+});
+$('opsParticipantContent')?.addEventListener('change',handlePlayerPortalVillageChange);
 $('opsCalculatePlan')?.addEventListener('click',calculatePlanning);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
 $('opsRequestReportEdit')?.addEventListener('click',requestParticipantReportEdit);
@@ -1408,6 +1641,10 @@ card.dataset.tribeTroops=JSON.stringify(saved);card.dataset.currentTribe=next;
 $('opsOperationsList')?.addEventListener('click',e=>{const remove=e.target.closest('[data-delete-operation]');if(remove){deleteOperation(remove.dataset.deleteOperation,remove.dataset.operationName,remove);return}const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
 $('opsGeneratedLinks')?.addEventListener('click',e=>{const b=e.target.closest('[data-copy-link]');if(b)copy(b.dataset.copyLink)});
 $('opsParticipantsTable')?.addEventListener('click',e=>{
+ const fixedCopy=e.target.closest('[data-copy-player-portal-id]');
+ if(fixedCopy){copyFixedPlayerPortalLink(fixedCopy.dataset.copyPlayerPortalId,fixedCopy);return}
+ const fixedRevoke=e.target.closest('[data-revoke-player-portal]');
+ if(fixedRevoke){revokeFixedPlayerPortal(fixedRevoke.dataset.revokePlayerPortal,fixedRevoke);return}
  const review=e.target.closest('[data-review-report-edit]');
  if(review){reviewParticipantReportEdit(review.dataset.participantId,review.dataset.reviewReportEdit==='approve',review);return}
  const view=e.target.closest('[data-view-participant-link]');
@@ -1485,7 +1722,7 @@ function setParticipantPortalShell(enabled){
   else node.style.removeProperty('display');
  }));
 }
-function boot(){const t=token();setParticipantPortalShell(!!t);if(t){activate();loadPortal(t)}else initCommander()}
-window.addEventListener('hashchange',()=>{const t=token();setParticipantPortalShell(!!t);if(t){activate();loadPortal(t)}else initCommander()});
+function boot(){const t=token(),p=playerToken(),portal=!!(t||p);setParticipantPortalShell(portal);if(p){activate();loadPlayerPortal(p)}else if(t){activate();loadPortal(t)}else initCommander()}
+window.addEventListener('hashchange',()=>{const t=token(),p=playerToken(),portal=!!(t||p);setParticipantPortalShell(portal);if(p){activate();loadPlayerPortal(p)}else if(t){activate();loadPortal(t)}else initCommander()});
 boot();
 })();

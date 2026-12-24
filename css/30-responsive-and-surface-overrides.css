@@ -4919,3 +4919,22 @@ html body #npcPage > div#npcHistory.npc-history-card .npc-history-clear:hover {
 }
 
 /* V657 maintenance: removed 134 declarations shadowed by later declarations on the same selector and at-rule path. Winning values and responsive contexts are preserved. */
+
+
+/* V704 fixed personal mission hub: keep each operation report distinct and compact. */
+#opsParticipantContent .ops-player-portal-section {
+  display: grid;
+  gap: 14px;
+  margin-block: 14px;
+}
+#opsParticipantContent .ops-player-operation-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#opsParticipantContent .ops-player-plan {
+  min-width: 0;
+}
+#opsFrequentRosterList .ops-roster-player-actions {
+  flex-wrap: wrap;
+}
