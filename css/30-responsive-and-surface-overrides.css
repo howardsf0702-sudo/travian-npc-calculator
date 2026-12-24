@@ -4979,3 +4979,31 @@ html body #npcPage > div#npcHistory.npc-history-card .npc-history-clear:hover {
     min-height: 42px;
   }
 }
+
+
+/* V705 — keep the ally report refresh action beside the report section heading. */
+html body #allianceOpsPage .ops-report-heading-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  margin-left:auto;
+  flex:0 0 auto;
+  min-width:0;
+}
+html body #allianceOpsPage #opsRefreshDashboard {
+  min-height:35px;
+  padding:7px 13px;
+  font-size:11px;
+  white-space:nowrap;
+}
+@media (max-width:850px) {
+  html body #allianceOpsPage .ops-report-heading-actions {
+    flex:1 0 100%;
+    justify-content:space-between;
+    margin-left:46px;
+  }
+  html body #allianceOpsPage #opsRefreshDashboard {
+    min-height:40px;
+  }
+}
