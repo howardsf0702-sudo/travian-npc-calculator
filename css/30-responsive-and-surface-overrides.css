@@ -1575,7 +1575,7 @@ body:not(.light-mode) .oasis-compact-note,
 body:not(.light-mode) .obd-compact-note {
   background:linear-gradient(145deg,var(--tt-raw-color-211b1d),var(--tt-raw-color-171719)) !important;
   border-color:rgba(143,70,72,.42) !important;
-  color:#d9cfca !important;
+  color:var(--tt-theme-legacy-status-copy) !important;
 }
 body:not(.light-mode) .oasis-plan-recommended {
   
@@ -2340,7 +2340,7 @@ body:not(.light-mode) .memoir-metrics > div {
 }
 body:not(.light-mode) .memoir-section-head,
 body:not(.light-mode) .memoir-filter-row {
-  color:#e9dfda !important;
+  color:var(--tt-theme-legacy-section-heading-copy) !important;
 }
 body:not(.light-mode) .memoir-total-win-banner:not(.memoir-defense-success) {
   background:
@@ -2477,7 +2477,7 @@ body:not(.light-mode) .tool-page .oasis-compact-note,
 body:not(.light-mode) .tool-page .fake-wave-results {
   background:linear-gradient(145deg,var(--tt-raw-color-211b1d),var(--tt-raw-color-171719)) !important;
   border-color:rgba(143,70,72,.42) !important;
-  color:#d9cfca !important;
+  color:var(--tt-theme-legacy-status-copy) !important;
 }
 
 /* Keep meaning-based feedback colors intact: success green, danger red, warnings amber. */
@@ -2661,7 +2661,7 @@ body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan::before {
   content:none !important;
 }
 body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan-head {
-  color:#e9dfda !important;
+  color:var(--tt-theme-legacy-section-heading-copy) !important;
   font-weight:850 !important;
 }
 body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan-head > span:first-child {
