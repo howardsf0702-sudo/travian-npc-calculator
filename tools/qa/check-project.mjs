@@ -94,7 +94,7 @@ function checkVersion() {
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '694.0.0') fail(`Expected package.json version 693.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '694.0.0') fail(`Expected package.json version 694.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V694');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
