@@ -98,7 +98,7 @@ function checkVersion() {
   else if (packageMeta) pass('package.json version metadata matches V705');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="704"') || !html.includes('V705')) fail('index.html version markers are not consistently set to V705');
+  if (!html.includes('content="705"') || !html.includes('V705')) fail('index.html version markers are not consistently set to V705');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,11 +106,11 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v704StylesheetCacheKeys =
+  const v705StylesheetCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=705-refresh-ally-reports-placement') &&
     html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
     html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement');
-  if (v704StylesheetCacheKeys) pass('V705 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
+  if (v705StylesheetCacheKeys) pass('V705 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
   else fail('V705 responsive surface, alliance operation script and V702 theme-token cache keys must match their respective current files');
 
 
