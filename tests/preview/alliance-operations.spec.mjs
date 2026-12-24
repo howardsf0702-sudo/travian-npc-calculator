@@ -1640,6 +1640,7 @@ test('V704 fixed player portal shows only current operations and latest synchron
   });
   const activeA = '11111111-1111-4111-8111-111111111111';
   const activeB = '22222222-2222-4222-8222-222222222222';
+  const submittedId = '88888888-8888-4888-8888-888888888888';
   const historyId = '33333333-3333-4333-8333-333333333333';
   await page.addInitScript(({ activeA, activeB, historyId }) => {
     const calls = [];
@@ -1685,6 +1686,15 @@ test('V704 fixed player portal shows only current operations and latest synchron
               report_updated_at: null, report_edit_status: 'none'
             },
             {
+              participant_id: submittedId, operation_id: '99999999-9999-4999-8999-999999999999',
+              operation_name: 'Fortress Defense', server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401,
+              server_timezone: 'UTC', status: 'published', created_at: '2026-12-22T10:00:00.000Z',
+              profile_payload: { villages: [{ villageName: 'Fortress', coord: '-8|18', arenaLevel: 15, artifactBoots: 'none', hasArtifactBoots: false }] },
+              army_payload: { villages: [{ villageName: 'Fortress', coord: '-8|18', tribe: 'germanic', attackTroops: { club1: 8000, axeman: 2500, knight1: 400 }, rams: 40, catapults: 12 }] },
+              plan_payload: { tasks: [{ taskLabel: 'Latest Synced Target', targetName: 'Enemy Gamma', targetCoord: '-30|40', sourceCoord: '-8|18', estimated: true, sendAtIso: '2026-12-25T10:00:00.000Z', arrivalAtIso: '2026-12-25T11:00:00.000Z' }] },
+              report_updated_at: '2026-12-24T15:29:37.000Z', report_edit_status: 'none'
+            },
+            {
               participant_id: historyId, operation_id: '77777777-7777-4777-8777-777777777777',
               operation_name: 'Autumn Campaign', server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401,
               server_timezone: 'UTC', status: 'closed', created_at: '2026-11-20T10:00:00.000Z',
@@ -1718,21 +1728,31 @@ test('V704 fixed player portal shows only current operations and latest synchron
   await expect(page.locator('#opsParticipantContent')).not.toContainText('Operation History');
   await expect(page.locator('#opsParticipantContent')).toContainText('Winter Offensive');
   await expect(page.locator('#opsParticipantContent')).toContainText('Spring Defense');
+  await expect(page.locator('#opsParticipantContent')).toContainText('Fortress Defense');
   await expect(page.locator('#opsParticipantContent')).not.toContainText('Autumn Campaign');
 
   const cardA = page.locator('[data-player-operation-card="' + activeA + '"]');
   const cardB = page.locator('[data-player-operation-card="' + activeB + '"]');
+  const submittedCard = page.locator('[data-player-operation-card="' + submittedId + '"]');
   const historyCard = page.locator('[data-player-operation-card="' + historyId + '"]');
   await expect(cardA.locator('[data-village-card]')).toHaveCount(2);
   await expect(cardA.locator('[data-player-plan]')).toContainText('Enemy Beta - Latest Sync');
   await expect(cardA.locator('[data-player-plan]')).not.toContainText('Enemy Alpha');
   await expect(historyCard).toHaveCount(0);
+  await expect(submittedCard.locator('[data-player-report-heading]')).toBeHidden();
+  await expect(submittedCard.locator('[data-player-report-editor]')).toBeHidden();
+  await expect(submittedCard.locator('[data-player-villages]')).toBeHidden();
+  await expect(submittedCard.locator('[data-player-report-compact]')).toBeVisible();
+  await expect(submittedCard.locator('[data-player-request-report-edit]')).toBeVisible();
 
   await cardA.locator('[data-attack-unit="club1"]').fill('12000');
   await cardA.locator('input[data-village="rams"]').first().fill('240');
   await cardA.locator('[data-player-submit-report]').click();
   await cardB.locator('[data-attack-unit="imperian"]').fill('3200');
   await cardB.locator('[data-player-submit-report]').click();
+  await submittedCard.locator('[data-player-request-report-edit]').click();
+  await expect(submittedCard.locator('[data-player-report-compact-status]')).toHaveText('Change request pending approval');
+  await expect(submittedCard.locator('[data-player-request-report-edit]')).toBeHidden();
 
   const submissions = await page.evaluate(() => window.__fixedPortalSubmissions);
   expect(submissions).toHaveLength(2);
