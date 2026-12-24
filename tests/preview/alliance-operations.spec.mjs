@@ -945,6 +945,7 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
 
   await expect(page.locator('#allianceOpsPage')).toBeVisible();
   await expect(page.locator('#opsDashboardPanel')).toBeVisible();
+  console.log('[roster QA] operation opened');
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('匯入 1 個共同目標');
   const createdArgs = await page.evaluate(() => window.__createdOperationArgs);
   expect(createdArgs.p_operation_name).toContain('突襲計畫');
@@ -969,6 +970,7 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#opsNewParticipantNames').fill('阿勇\nHoward\n盟友 C');
   await page.locator('#opsAddParticipants').click();
+  console.log('[roster QA] participants created');
   await expect(page.locator('#opsParticipantsTable tr')).toHaveCount(3);
   await expect(page.locator('#opsGeneratedLinksWrap')).toBeVisible();
   await expect(page.locator('#opsGeneratedLinksWrap')).toContainText('盟友專屬連結');
@@ -1495,9 +1497,11 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
   await expect(page.locator('#opsFrequentRosterBody')).toBeHidden();
+  console.log('[roster QA] initial collapsed');
   await expect(page.locator('#opsFrequentRosterToggle')).toHaveAttribute('aria-expanded', 'false');
   await page.locator('#opsFrequentRosterToggle').click();
   await expect(page.locator('#opsFrequentRosterBody')).toBeVisible();
+  console.log('[roster QA] expanded by toggle');
   await expect(page.locator('#opsFrequentRosterToggle')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#opsFrequentRosterList')).toContainText('Howard');
   await page.locator('[data-open-operation="operation-roster-test"]').click();
@@ -1507,6 +1511,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await expect(page.locator('[data-roster-village="village-main"]')).toBeChecked();
   await expect(page.locator('[data-roster-village="village-east"]')).toBeChecked();
   await page.locator('#opsFrequentRosterApply').click();
+  console.log('[roster QA] roster applied');
   await expect(page.locator('#opsNewParticipantNames')).toHaveValue('Howard');
   await expect(page.locator('#opsFrequentRosterSummary')).toContainText('1 位玩家');
   await expect(page.locator('#opsFrequentRosterSummary')).toContainText('2 個出兵村');
@@ -1538,6 +1543,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toContainText('Howard');
 
   await page.locator('#opsFrequentRosterAdd').click();
+  console.log('[roster QA] add-player editor opened');
   await page.locator('#opsRosterPlayerName').fill('Ally B');
   let editorVillages = page.locator('#opsRosterVillageEdits [data-roster-village-row]');
   await editorVillages.nth(0).locator('[data-roster-village-field="name"]').fill('西方主村');
@@ -1556,6 +1562,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await editorVillages.nth(1).locator('[data-roster-village-field="artifactBoots"]').selectOption('none');
   await editorVillages.nth(1).locator('[data-roster-village-field="tribe"]').selectOption('gaul');
   await page.locator('#opsRosterSave').click();
+  console.log('[roster QA] player saved');
   await expect(page.locator('#opsFrequentRosterList')).toContainText('Ally B');
   const savedRoster = await page.evaluate(() => window.__savedFrequentRoster);
   const savedAlly = savedRoster.players.find(p => p.name === 'Ally B');
