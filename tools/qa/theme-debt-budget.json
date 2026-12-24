@@ -43,7 +43,7 @@
     "V693: centralized two identical CSS30 Oasis recommendation foreground-copy uses (#f0ede7) into --tt-theme-legacy-oasis-recommendation-copy. The recommendation name and plan-stat value retain the exact resolved color, selector groups, rule order, importance and UI behavior. !important remains 6610; scattered HEX falls from 2470 to 2468; central token HEX rises from 472 to 473. CSS30 repeated HEX groups fall from 57 to 56; repeated selectors remain 75, exact duplicate declarations remain 0, and two shadowed candidates remain report-only.",
     "V694: centralized the two CSS30 Oasis recommendation-label color literals (#aaa69e) into --tt-theme-legacy-oasis-recommendation-label-copy. Removed the unreferenced --v393-muted:#aaa69e declaration and replaced the active Oasis label/stat-key copy with the exact same resolved color. !important remains 6610; scattered HEX falls from 2468 to 2466; central token HEX rises from 473 to 474. CSS30 repeated HEX groups fall from 56 to 55; repeated selectors remain 75, exact duplicate declarations remain 0, and two shadowed candidates remain report-only.",
     "V695: removed 39 CSS30 rule blocks that contained only whitespace and no declarations or nested rules. These empty rules have no rendered style effect; no active declarations, selector behavior, at-rule contexts, source order between active declarations, or Punch colors were changed. Added a permanent PostCSS QA guard requiring CSS30 to contain no empty rule blocks. !important remains 6610; scattered HEX remains 2466; central token HEX remains 474; CSS30 repeated HEX groups remain 55; exact duplicate declarations remain 0; shadowed candidates remain 2.",
-    "V696: consolidated 10 global CSS30 :root blocks into one shared global :root rule. All 89 root declarations (88 custom properties plus color-scheme) retain exact names, values and relative declaration order; no duplicate property names existed across the source blocks. All 10 groups were global and outside media contexts. No component selectors, active declarations, !important flags or Punch colors changed. Added a PostCSS QA guard requiring one CSS30 global :root rule and unique custom-property names. CSS30 repeated selector groups are expected to fall from 48 to 39; !important remains 6610; scattered HEX remains 2466; central token HEX remains 474."
+    "V696: consolidated 10 global CSS30 :root blocks into one shared global :root rule. All 89 root declarations (88 custom properties plus color-scheme) retain exact names, values and relative declaration order; no duplicate property names existed across the source blocks. All 10 groups were global and outside media contexts. No component selectors, active declarations, !important flags or Punch colors changed. Added a PostCSS QA guard requiring one CSS30 global :root rule and unique custom-property names. CSS30 repeated selector groups fell from 48 to 47; !important remains 6610; scattered HEX remains 2466; central token HEX remains 474."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -308,13 +308,17 @@
     "css30RepeatedHexColorGroups": 55,
     "css30ExactDuplicateDeclarationGroups": 0,
     "css30ShadowedDeclarationCandidates": 2,
-    "css30EmptyRuleBlocks": 0
+    "css30EmptyRuleBlocks": 0,
+    "css30RepeatedSelectorGroups": 48,
+    "css30GlobalRootRuleCount": 10,
+    "css30UniqueRootProperties": 88,
+    "css30RootDeclarations": 89
   },
   "measuredV696": {
     "importantDeclarations": 6610,
     "scatteredHexColorLiterals": 2466,
     "centralTokenHexValues": 474,
-    "css30RepeatedSelectorGroups": 39,
+    "css30RepeatedSelectorGroups": 47,
     "css30RepeatedHexColorGroups": 55,
     "css30ExactDuplicateDeclarationGroups": 0,
     "css30ShadowedDeclarationCandidates": 2,
