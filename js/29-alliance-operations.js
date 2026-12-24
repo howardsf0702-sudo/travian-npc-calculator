@@ -539,8 +539,8 @@ if(!rows.length){status('Please enter your village information.',true);return}
 for(let i=0;i<rows.length;i++){const v=rows[i];if(!coordOf(v.coord)){status('Enter valid coordinates for village '+(i+1)+', for example -20|35.',true);return}if(v.artifactBoots==='unspecified'){status('Please select Hero Boots for village '+(i+1)+'.',true);return}}
 busy=true;$('opsSubmitReport').disabled=true;
 try{
- const profile={villages:rows.map(v=>({villageName:v.villageName||'',coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}))};
- const army={villages:rows.map(v=>({villageName:v.villageName||'',coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults})),submittedAt:new Date().toISOString()};
+ const profile={villages:rows.map(v=>({...(v.villageName?{villageName:v.villageName}:{}),coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}))};
+ const army={villages:rows.map(v=>({...(v.villageName?{villageName:v.villageName}:{}),coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults})),submittedAt:new Date().toISOString()};
  const saved=obj(await rpc('submit_travian_operation_participant_report',{p_token:token(),p_profile:profile,p_army:army}));
  const updatedAt=saved.updated_at||new Date().toISOString();
  $('opsParticipantReportTime').textContent='Last submitted: '+new Date(updatedAt).toLocaleString('en-US');
