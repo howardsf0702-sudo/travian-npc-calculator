@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 706) fail(`Expected version.json version 706, found ${version.version}`);
+  if (version.version !== 707) fail(`Expected version.json version 707, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '706.0.0') fail(`Expected package.json version 706.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V706');
+  if (packageMeta && packageMeta.version !== '707.0.0') fail(`Expected package.json version 707.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V707');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="706"') || !html.includes('V706')) fail('index.html version markers are not consistently set to V706');
+  if (!html.includes('content="707"') || !html.includes('V707')) fail('index.html version markers are not consistently set to V707');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -108,11 +108,19 @@ function checkVersion() {
   } else pass('All five formal version markers match the same release number');
   const v706StylesheetCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=706-frequent-roster-layout') &&
-    html.includes('60-punch-theme-system.css?v=705-fixed-portal-plan-style') &&
+    html.includes('60-punch-theme-system.css?v=707-remove-unused-operation-nav') &&
     html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
-    html.includes('js/29-alliance-operations.js?v=705-roster-native-disclosure-v3');
-  if (v706StylesheetCacheKeys) pass('V706 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
-  else fail('V706 responsive surface, alliance operation script and V702 theme-token cache keys must match their respective current files');
+    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
+  const removedNavigationControls =
+    !html.includes('id="opsRefreshOperations"') &&
+    !html.includes('class="ops-workflow-steps"') &&
+    !html.includes('data-ops-jump=') &&
+    !read('js/29-alliance-operations.js').includes('opsRefreshOperations') &&
+    !read('js/29-alliance-operations.js').includes('data-ops-jump');
+  if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
+  else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
+  if (v706StylesheetCacheKeys) pass('V707 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
+  else fail('V707 responsive surface, alliance operation script and V702 theme-token cache keys must match their respective current files');
 
 
   const refreshButtonPosition = html.indexOf('id="opsRefreshDashboard"');
@@ -124,8 +132,8 @@ function checkVersion() {
     refreshButtonPosition < plannerPosition &&
     html.indexOf('id="opsRefreshDashboard"') === html.lastIndexOf('id="opsRefreshDashboard"') &&
     dashboardPanelPosition < reportsStepPosition;
-  if (refreshButtonPlacement) pass('V706 ally report refresh button is placed in the reports section');
-  else fail('V706 ally report refresh button must appear inside the reports section, not the dashboard header');
+  if (refreshButtonPlacement) pass('V707 ally report refresh button is placed in the reports section');
+  else fail('V707 ally report refresh button must appear inside the reports section, not the dashboard header');
 
   const frequentRosterClient = read('js/29-alliance-operations.js');
   const rosterMarkupGuard =
@@ -135,8 +143,8 @@ function checkVersion() {
     frequentRosterClient.includes('function setFrequentRosterExpanded(expanded)') &&
     frequentRosterClient.includes('disclosure.open=!!expanded') &&
     frequentRosterClient.includes("setFrequentRosterExpanded(true)");
-  if (rosterMarkupGuard) pass('V706 frequent ally roster is collapsed by default and expands for editing');
-  else fail('V706 frequent ally roster must stay hidden by default and expand when opened or edited');
+  if (rosterMarkupGuard) pass('V707 frequent ally roster is collapsed by default and expands for editing');
+  else fail('V707 frequent ally roster must stay hidden by default and expand when opened or edited');
 
   const rosterLayoutCss = read('css/30-responsive-and-surface-overrides.css');
   const rosterHeaderLayout =
@@ -144,13 +152,13 @@ function checkVersion() {
     rosterLayoutCss.includes('grid-template-columns:minmax(0,1fr) auto') &&
     rosterLayoutCss.includes('#opsFrequentRoster #opsFrequentRosterAdd') &&
     rosterLayoutCss.includes('width:190px');
-  if (rosterHeaderLayout) pass('V706 frequent roster uses a balanced full-width desktop heading and compact add action');
-  else fail('V706 frequent roster heading must remain full-width with a compact add-player action');
+  if (rosterHeaderLayout) pass('V707 frequent roster uses a balanced full-width desktop heading and compact add action');
+  else fail('V707 frequent roster heading must remain full-width with a compact add-player action');
 
   const participantPlanTheme = read('css/60-punch-theme-system.css')
     .includes(':is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan)');
-  if (participantPlanTheme) pass('V706 fixed player portal reuses the original private-portal attack plan styling');
-  else fail('V706 fixed player portal must reuse the original private-portal attack plan styling');
+  if (participantPlanTheme) pass('V707 fixed player portal reuses the original private-portal attack plan styling');
+  else fail('V707 fixed player portal must reuse the original private-portal attack plan styling');
 
   const frequentRosterMigration = read('supabase/migrations/20261224144248_travian_owner_frequent_roster.sql');
   const frequentRosterOwnerGuard =
@@ -197,13 +205,13 @@ function checkVersion() {
     fixedPlayerPortalMigration.includes('unique (owner_user_id, roster_player_id)') &&
     fixedPlayerPortalMigration.includes('auth.uid()') &&
     fixedPlayerPortalMigration.includes('SECURITY INVOKER');
-  if (fixedPlayerPortalGuard) pass('V706 fixed player portal uses owner-scoped identities, separate operation reports and legacy-link compatibility');
-  else fail('V706 fixed player portal must preserve owner isolation and per-operation report boundaries');
+  if (fixedPlayerPortalGuard) pass('V707 fixed player portal uses owner-scoped identities, separate operation reports and legacy-link compatibility');
+  else fail('V707 fixed player portal must preserve owner isolation and per-operation report boundaries');
   const operationsClient = read('js/29-alliance-operations.js');
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=705-roster-native-disclosure-v3') &&
+    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -389,7 +397,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=705-roster-native-disclosure-v3"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=707-remove-unused-operation-nav"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -905,7 +913,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=705-roster-native-disclosure-v3');
+    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -916,7 +924,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=705-roster-native-disclosure-v3');
+    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -929,7 +937,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=705-roster-native-disclosure-v3');
+    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
