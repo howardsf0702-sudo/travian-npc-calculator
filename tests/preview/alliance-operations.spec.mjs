@@ -892,17 +892,18 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
           return { data: { saved: true }, error: null };
         }
         if (name === 'get_travian_operation_dashboard') return { data: { operation, planning_payload: planningPayload, participants }, error: null };
-        if (name === 'add_travian_operation_participant') {
+        if (name === 'add_travian_operation_player') {
           inviteIndex += 1;
           const participant = {
             participant_id: 'export-invite-' + inviteIndex,
+            owner_player_portal_id: 'export-portal-' + inviteIndex,
             display_name: args.p_display_name,
             revoked: false,
             report_updated_at: null,
-            profile_payload: { villages: [] },
+            profile_payload: args.p_profile || { villages: [] },
             army_payload: { villages: [] },
             plan_payload: { tasks: [] },
-            token: String(inviteIndex).repeat(64)
+            player_token: String(inviteIndex).repeat(64)
           };
           participants.push(participant);
           return { data: participant, error: null };
@@ -971,11 +972,11 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
   expect(mobileLinkLayout.rows.every(row=>row.buttonWidth>=200&&row.buttonHeight>=44)).toBe(true);
   const savedLinks = await page.locator('#opsGeneratedLinks .ops-link-row small').allTextContents();
   expect(new Set(savedLinks).size).toBe(3);
-  expect(savedLinks.every(url => url.includes('#alliance/'))).toBe(true);
+  expect(savedLinks.every(url => url.includes('#player/'))).toBe(true);
 
   const calls = await page.evaluate(() => window.__opsExportCalls);
   expect(calls.filter(call => call.name === 'create_travian_operation')).toHaveLength(1);
-  expect(calls.filter(call => call.name === 'add_travian_operation_participant').map(call => call.args.p_display_name))
+  expect(calls.filter(call => call.name === 'add_travian_operation_player').map(call => call.args.p_display_name))
     .toEqual(['阿勇', 'Howard', '盟友 C']);
   await expect(page.locator('#opsPublishExportedPlanWrap')).toBeVisible();
   await expect(page.locator('#opsPublishExportedPlan')).toBeDisabled();
@@ -1447,23 +1448,24 @@ test('Owner can select a saved frequent ally and villages, then create one priva
           return { data: { operation, planning_payload: { source: 'attackTimerExport', tasks: [] }, participants }, error: null };
         }
         if (name === 'get_travian_operation_private_links') return { data: [], error: null };
-        if (name === 'add_travian_operation_participant_with_profile') {
+        if (name === 'add_travian_operation_player') {
           inviteIndex += 1;
           participantCalls.push(args);
           const participant = {
             participant_id: 'roster-invite-' + inviteIndex,
+            owner_player_portal_id: 'roster-portal-' + inviteIndex,
             display_name: args.p_display_name,
             revoked: false,
             report_updated_at: null,
             profile_payload: args.p_profile,
             army_payload: { villages: [] },
             plan_payload: { tasks: [] },
-            token: String(inviteIndex).repeat(64)
+            player_token: String(inviteIndex).repeat(64)
           };
           participants.push(participant);
           return { data: participant, error: null };
         }
-        if (name === 'add_travian_operation_participant') throw new Error('Expected the profile-seeding RPC for saved villages.');
+        if (name === 'add_travian_operation_participant_with_profile' || name === 'add_travian_operation_participant') throw new Error('Expected the stable player-portal assignment RPC for saved villages.');
         return { data: null, error: null };
       }
     };
@@ -1505,8 +1507,8 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   expect(seeded[0].p_profile.villages.map(v => v.arenaLevel)).toEqual([20, 12]);
   expect(seeded[0].p_profile.villages.map(v => v.tribe)).toEqual(['germanic', 'gaul']);
   const rpcNames = await page.evaluate(() => window.__rosterCalls.map(x => x.name));
-  expect(rpcNames.filter(name => name === 'add_travian_operation_participant_with_profile')).toHaveLength(1);
-  expect(rpcNames.filter(name => name === 'add_travian_operation_participant')).toHaveLength(0);
+  expect(rpcNames.filter(name => name === 'add_travian_operation_player')).toHaveLength(1);
+  expect(rpcNames.filter(name => name === 'add_travian_operation_participant_with_profile' || name === 'add_travian_operation_participant')).toHaveLength(0);
   await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toContainText('Howard');
 
   await page.locator('#opsFrequentRosterAdd').click();
