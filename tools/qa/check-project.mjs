@@ -123,8 +123,8 @@ function checkVersion() {
       responsiveRootVariableNames.add(decl.prop);
     });
   });
-  if (responsiveRootRules.length === 1 && duplicateResponsiveRootVariables.length === 0) pass('V696 CSS30 legacy variables share one global :root rule with unique custom-property names');
-  else fail(`V696 CSS30 must keep one global :root rule and unique custom-property names (roots: ${responsiveRootRules.length}; duplicates: ${duplicateResponsiveRootVariables.join(', ') || 'none'})`);
+  if (responsiveRootRules.length === 1 && responsiveRootVariableNames.size === 88 && duplicateResponsiveRootVariables.length === 0) pass('V696 CSS30 keeps one global :root rule with all 88 unique custom-property names');
+  else fail(`V696 CSS30 must keep one global :root rule and all 88 unique custom-property names (roots: ${responsiveRootRules.length}; vars: ${responsiveRootVariableNames.size}; duplicates: ${duplicateResponsiveRootVariables.join(', ') || 'none'})`);
 
 
   const operationsClient = read('js/29-alliance-operations.js');
