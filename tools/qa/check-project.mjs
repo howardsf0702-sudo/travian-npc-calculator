@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 701) fail(`Expected version.json version 701, found ${version.version}`);
+  if (version.version !== 702) fail(`Expected version.json version 702, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '701.0.0') fail(`Expected package.json version 701.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V701');
+  if (packageMeta && packageMeta.version !== '702.0.0') fail(`Expected package.json version 702.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V702');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="701"') || !html.includes('V701')) fail('index.html version markers are not consistently set to V701');
+  if (!html.includes('content="702"') || !html.includes('V702')) fail('index.html version markers are not consistently set to V702');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,11 +106,11 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v701StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=701-shared-metadata-accent-token') &&
-    html.includes('50-theme-tokens.css?v=701-shared-metadata-accent-token');
-  if (v701StylesheetCacheKeys) pass('V701 CSS30 and CSS50 cache keys are synchronized');
-  else fail('V701 CSS30 and CSS50 cache keys must both use the current semantic metadata accent version');
+  const v702StylesheetCacheKeys =
+    html.includes('30-responsive-and-surface-overrides.css?v=702-css30-shadowed-country-zone-color') &&
+    html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color');
+  if (v702StylesheetCacheKeys) pass('V702 CSS30 and CSS50 cache keys are synchronized');
+  else fail('V702 CSS30 and CSS50 cache keys must both use the current CSS30 cleanup version');
 
 
   const operationsClient = read('js/29-alliance-operations.js');
@@ -345,7 +345,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('cardNonUnitTransforms.length).toBe(0') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
-    read('index.html').includes('50-theme-tokens.css?v=701-shared-metadata-accent-token') &&
+    read('index.html').includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
     read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap:not([hidden])') &&
@@ -785,7 +785,7 @@ function checkVersion() {
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
   const warmCanvasGuard = hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('50-theme-tokens.css?v=701-shared-metadata-accent-token') &&
+    html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
@@ -942,7 +942,7 @@ function checkVersion() {
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
-  if (!html.includes('50-theme-tokens.css?v=701-shared-metadata-accent-token') ||
+  if (!html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
@@ -1110,7 +1110,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=701-shared-metadata-accent-token') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=702-css30-shadowed-country-zone-color') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
@@ -1207,6 +1207,13 @@ function checkCss() {
   const v701MetadataAccentIsCentralized = metadataAccentDefinitionCount === 1 && metadataAccentReferenceCount === 2 && oldMetadataAccentLiteralCount === 0;
   if (v701MetadataAccentIsCentralized) pass('V701 centralizes the exact shared metadata accent color in one Punch token with two CSS30 references');
   else fail(`V701 metadata accent token must be defined once and referenced twice (definitions: ${metadataAccentDefinitionCount}; references: ${metadataAccentReferenceCount}; old literals: ${oldMetadataAccentLiteralCount})`);
+  const v702SupersededCountryZoneColorRemoved =
+    !responsiveFocusCleanupSource.includes('html body:not(.light-mode) #attackTimerPage .attack-country-group-zone{color:#e2ce98!important}') &&
+    punchThemeSource.includes('html body:not(.light-mode) #attackTimerPage .attack-country-group-zone,') &&
+    punchThemeSource.includes('html body:not(.light-mode) #attackTimerPage :is(.attack-time-zone, .attack-country-sub, .attack-hint, .attack-country-group-zone, .attack-country-group-names, .getter-timezone-hint, .getter-isolation-note, .attack-formula)') &&
+    punchThemeSource.includes('color: var(--punch-muted) !important;');
+  if (v702SupersededCountryZoneColorRemoved) pass('V702 removes the superseded CSS30 country-zone color while preserving the later Punch muted-copy owner');
+  else fail('V702 must remove only the overridden CSS30 country-zone color and preserve the final Punch muted-copy rules');
   const themeTokensAst = postcss.parse(read('css/50-theme-tokens.css'));
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
@@ -2304,7 +2311,7 @@ function checkTrainingImportPunchUx() {
   if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
-  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=701-shared-metadata-accent-token') &&
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
@@ -2870,7 +2877,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V701 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V702 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

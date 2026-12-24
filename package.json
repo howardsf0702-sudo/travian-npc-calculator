@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "701.0.0",
-  "description": "Travian Toolkit V701: centralize shared metadata accent color",
+  "version": "702.0.0",
+  "description": "Travian Toolkit V702: remove superseded CSS30 country-zone color declaration",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

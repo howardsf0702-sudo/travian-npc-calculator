@@ -4639,7 +4639,7 @@ html body:not(.light-mode) #attackTimerPage .attack-country-title{color:var(--tt
 html body:not(.light-mode) #attackTimerPage .attack-time-zone,
 html body:not(.light-mode) #attackTimerPage .attack-country-sub,
 html body:not(.light-mode) #attackTimerPage .attack-country-group-names{color:#9bb8ca!important}
-html body:not(.light-mode) #attackTimerPage .attack-country-group-zone{color:#e2ce98!important}
+
 html body:not(.light-mode) #attackTimerPage .attack-country-group:has(input:checked){background:linear-gradient(145deg,#174766,#0d2b43)!important;border-color:#5bd7f2!important;box-shadow:0 0 13px rgba(67,198,232,.16)!important}
 html body:not(.light-mode) #attackTimerPage .attack-country-group input,
 html body:not(.light-mode) #attackTimerPage input[type="checkbox"]{accent-color:var(--tt-theme-feature-checkbox-accent)!important}
