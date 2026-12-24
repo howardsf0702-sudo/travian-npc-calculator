@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 699) fail(`Expected version.json version 699, found ${version.version}`);
+  if (version.version !== 700) fail(`Expected version.json version 700, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '699.0.0') fail(`Expected package.json version 699.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V699');
+  if (packageMeta && packageMeta.version !== '700.0.0') fail(`Expected package.json version 700.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V700');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="699"') || !html.includes('V699')) fail('index.html version markers are not consistently set to V699');
+  if (!html.includes('content="700"') || !html.includes('V700')) fail('index.html version markers are not consistently set to V700');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,11 +106,11 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v699StylesheetCacheKeys =
+  const v700StylesheetCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=699-css30-shadowed-theme-root-aliases') &&
     html.includes('50-theme-tokens.css?v=699-css30-shadowed-theme-root-aliases');
-  if (v699StylesheetCacheKeys) pass('V699 CSS30 and CSS50 cache keys are synchronized');
-  else fail('V699 CSS30 and CSS50 cache keys must both use the current shared-root ownership version');
+  if (v700StylesheetCacheKeys) pass('V700 CSS30 and CSS50 cache keys are synchronized');
+  else fail('V700 CSS30 and CSS50 cache keys must both use the current secondary-button override cleanup version');
 
 
   const operationsClient = read('js/29-alliance-operations.js');
@@ -1191,6 +1191,16 @@ function checkCss() {
     responsiveFocusCleanupSource.includes('#v288-cloud-bar{gap:6px !important;padding:8px !important}');
   if (v698MobileCloudBarShadowCleanup) pass('V698 removes the two shadowed mobile Cloud Bar declarations and keeps later important values');
   else fail('V698 must remove only the overridden mobile Cloud Bar gap/padding declarations');
+  const punchThemeSource = read('css/60-punch-theme-system.css');
+  const v700LegacySecondaryButtonRulesRemoved =
+    !responsiveFocusCleanupSource.includes('.npc-history-clear{background:linear-gradient(180deg,#34483a,#24372b)!important;border:1px solid #71836a!important;color:var(--tt-raw-color-eee9dc)!important}') &&
+    !responsiveFocusCleanupSource.includes('.obd-btn-secondary,.obd-save-btn,.obd-import-label{background:linear-gradient(180deg,#34483a,#24372b)!important;color:var(--tt-raw-color-eee9dc)!important;border:1px solid #71836a!important}') &&
+    punchThemeSource.includes('html body:not(.light-mode) #npcPage > #npcHistory .npc-history-clear') &&
+    punchThemeSource.includes('background: linear-gradient(180deg,var(--tt-theme-ui-button-secondary),var(--tt-theme-ui-button-secondary-deep)) !important;') &&
+    punchThemeSource.includes('html body:not(.light-mode) #oasisDatabasePage :is(.obd-btn-secondary, .obd-import-label, .obd-save-btn)') &&
+    punchThemeSource.includes('background: linear-gradient(180deg, var(--tt-raw-color-604735), var(--tt-raw-color-38291f)) !important;');
+  if (v700LegacySecondaryButtonRulesRemoved) pass('V700 removes the six superseded green NPC History and Oasis DB button declarations while later Punch overrides remain');
+  else fail('V700 must remove only the overridden legacy NPC History and Oasis DB secondary-button rules and preserve later Punch overrides');
   const themeTokensAst = postcss.parse(read('css/50-theme-tokens.css'));
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
@@ -2854,7 +2864,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V699 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V700 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

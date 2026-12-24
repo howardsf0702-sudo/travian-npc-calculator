@@ -3568,7 +3568,7 @@ html,body{background-color:var(--tt-theme-bg-deep)!important;color:var(--elven-t
 .npc-history-time,.npc-history-sub,.npc-history-detail{color:#b7bba9!important}
 .npc-history-meta,.npc-history-units{color:var(--tt-raw-color-eee9dc)!important}
 .npc-history-units{background:rgba(71,108,78,.16)!important;border-left:2px solid var(--elven-gold)!important;padding:5px 8px!important;border-radius:4px!important}
-.npc-history-clear{background:linear-gradient(180deg,#34483a,#24372b)!important;border:1px solid #71836a!important;color:var(--tt-raw-color-eee9dc)!important}
+
 .npc-history-restore{background:linear-gradient(180deg,#365f49,#234632)!important;border:1px solid #789274!important;color:#f5f0e4!important}
 /* Battle report database */
 .obd-record,.obd-metric,.obd-preview,.obd-preview-item,.obd-filters input,.obd-filters select{
@@ -3577,7 +3577,7 @@ html,body{background-color:var(--tt-theme-bg-deep)!important;color:var(--elven-t
 .obd-record-title,.obd-metric .v,.obd-preview h4{color:var(--tt-raw-color-f1eadb)!important}
 .obd-metric .k,.obd-preview-item .k,.obd-preview-sub{color:#b4b9a9!important}
 .obd-btn-primary{background:linear-gradient(180deg,#d9c184,#a9894e)!important;color:#1c241b!important;border:1px solid #ead49e!important}
-.obd-btn-secondary,.obd-save-btn,.obd-import-label{background:linear-gradient(180deg,#34483a,#24372b)!important;color:var(--tt-raw-color-eee9dc)!important;border:1px solid #71836a!important}
+
 /* NPC history and report tables */
 table:not(:where(#allianceOpsPage *)){border-color:var(--tt-raw-color-496653)!important}
 th:not(:where(#allianceOpsPage *)){background:#263a2d!important;color:var(--tt-raw-color-e0c98f)!important;border-bottom:1px solid #6d805e!important}
