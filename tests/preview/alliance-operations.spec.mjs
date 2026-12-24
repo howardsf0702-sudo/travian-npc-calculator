@@ -1628,6 +1628,12 @@ test('Private participant report renders and submits every prefilled source vill
   expect(submitted.p_army.villages[1].catapults).toBe(0);
   await expect(villages.nth(0).locator('input[data-village="coord"]')).toBeDisabled();
   await expect(villages.nth(1).locator('input[data-village="coord"]')).toBeDisabled();
+  await expect(page.locator('#opsParticipantReportEditor')).toBeHidden();
+  await expect(page.locator('#opsParticipantReportCompact')).toBeVisible();
+  await expect(page.locator('#opsRequestReportEdit')).toBeVisible();
+  await page.locator('#opsRequestReportEdit').click();
+  await expect(page.locator('#opsParticipantReportCompactStatus')).toHaveText('Change request pending approval');
+  await expect(page.locator('#opsRequestReportEdit')).toBeHidden();
 });
 
 
