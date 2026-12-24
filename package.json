@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "697.0.0",
-  "description": "Travian Toolkit V697: remove shadowed CSS30 focus declarations",
+  "version": "698.0.0",
+  "description": "Travian Toolkit V698: remove shadowed mobile Cloud Bar CSS declarations",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

@@ -44,7 +44,8 @@
     "V694: centralized the two CSS30 Oasis recommendation-label color literals (#aaa69e) into --tt-theme-legacy-oasis-recommendation-label-copy. Removed the unreferenced --v393-muted:#aaa69e declaration and replaced the active Oasis label/stat-key copy with the exact same resolved color. !important remains 6610; scattered HEX falls from 2468 to 2466; central token HEX rises from 473 to 474. CSS30 repeated HEX groups fall from 56 to 55; repeated selectors remain 75, exact duplicate declarations remain 0, and two shadowed candidates remain report-only.",
     "V695: removed 39 CSS30 rule blocks that contained only whitespace and no declarations or nested rules. These empty rules have no rendered style effect; no active declarations, selector behavior, at-rule contexts, source order between active declarations, or Punch colors were changed. Added a permanent PostCSS QA guard requiring CSS30 to contain no empty rule blocks. !important remains 6610; scattered HEX remains 2466; central token HEX remains 474; CSS30 repeated HEX groups remain 55; exact duplicate declarations remain 0; shadowed candidates remain 2.",
     "V696: consolidated 10 global CSS30 :root blocks into one shared global :root rule. All 89 root declarations (88 custom properties plus color-scheme) retain exact names, values and relative declaration order; no duplicate property names existed across the source blocks. All 10 groups were global and outside media contexts. No component selectors, active declarations, !important flags or Punch colors changed. Added a PostCSS QA guard requiring one CSS30 global :root rule and unique custom-property names. CSS30 repeated selector groups fell from 48 to 47; !important remains 6610; scattered HEX remains 2466; central token HEX remains 474.",
-    "V697: removed one legacy CSS30 form-focus rule with two !important declarations after checking the later form-focus rule that supplies the final shared Punch focus token. Removed two !important declarations (6610 -> 6608) and reduced CSS30 repeated selector groups from 47 to 46. The formal CSS30 shadowed-declaration audit still reports two candidates elsewhere; their exact source locations remain under review and are not claimed as cleared. Scattered HEX remains 2466; central token HEX remains 474."
+    "V697: removed one legacy CSS30 form-focus rule with two !important declarations after checking the later form-focus rule that supplies the final shared Punch focus token. Removed two !important declarations (6610 -> 6608) and reduced CSS30 repeated selector groups from 47 to 46. The formal CSS30 shadowed-declaration audit still reports two candidates elsewhere; their exact source locations remain under review and are not claimed as cleared. Scattered HEX remains 2466; central token HEX remains 474.",
+    "V698: removed the two non-important CSS30 mobile Cloud Bar declarations gap:8px and padding:12px under @media(max-width:600px). The exact same selector and media context later sets gap:6px !important and padding:8px !important, so computed mobile layout is unchanged. Official shadowed-declaration candidates fall from 2 to 0; CSS30 repeated selector groups remain 46; total CSS declarations fall from 15040 to 15038. !important remains 6608; scattered HEX remains 2466; central token HEX remains 474. Added a PostCSS source guard preserving the later important values."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -336,6 +337,20 @@
     "css30RepeatedHexColorGroups": 55,
     "css30ExactDuplicateDeclarationGroups": 0,
     "css30ShadowedDeclarationCandidates": 2,
+    "css30EmptyRuleBlocks": 0,
+    "css30GlobalRootRuleCount": 1,
+    "css30UniqueRootProperties": 88,
+    "css30RootDeclarations": 89
+  },
+  "measuredV698": {
+    "importantDeclarations": 6608,
+    "scatteredHexColorLiterals": 2466,
+    "centralTokenHexValues": 474,
+    "totalCssDeclarations": 15038,
+    "css30RepeatedSelectorGroups": 46,
+    "css30RepeatedHexColorGroups": 55,
+    "css30ExactDuplicateDeclarationGroups": 0,
+    "css30ShadowedDeclarationCandidates": 0,
     "css30EmptyRuleBlocks": 0,
     "css30GlobalRootRuleCount": 1,
     "css30UniqueRootProperties": 88,
