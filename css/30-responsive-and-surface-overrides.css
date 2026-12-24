@@ -1386,6 +1386,54 @@ body:not(.light-mode) .oasis-send-link:active {
   --tt-gold-soft:#a98b58;
   --tt-text:var(--tt-raw-color-eee9e4);
   --tt-muted:#b7aaa5;
+
+  /* V696: legacy palette aliases consolidated into the shared CSS30 root scope. */
+--dawho-ink:var(--tt-raw-color-171717);
+  --dawho-panel:var(--tt-raw-color-242321);
+  --dawho-panel-soft:var(--tt-raw-color-302d28);
+  --dawho-gold:var(--tt-raw-color-c9a66b);
+  --dawho-gold-light:var(--tt-raw-color-e8d1a0);
+  --dawho-gold-deep:#9C7740;
+  --dawho-cream:var(--tt-raw-color-f3ebdd);
+  --dawho-muted:#BDB3A3;
+
+  /* V696: legacy palette aliases consolidated into the shared CSS30 root scope. */
+--dw-panel:var(--tt-raw-color-242321);--dw-panel-soft:var(--tt-raw-color-302d28);--dw-gold-hi:var(--tt-raw-color-e8d1a0);--dw-cream:var(--tt-raw-color-f3ebdd);--dw-edge:var(--tt-raw-color-806b49)
+
+  /* V696: legacy palette aliases consolidated into the shared CSS30 root scope. */
+--dw-bg:var(--tt-raw-color-171717);--dw-surface:var(--tt-raw-color-242321);--dw-surface2:var(--tt-raw-color-302d28);--dw-input:var(--tt-raw-color-151514);--dw-gold:var(--tt-raw-color-c9a66b);--dw-gold2:var(--tt-raw-color-e8d1a0);--dw-text:var(--tt-raw-color-f3ebdd);--dw-muted:var(--tt-raw-color-b9afa1);--dw-border:rgba(201,166,107,.38)
+
+  /* V696: legacy palette aliases consolidated into the shared CSS30 root scope. */
+--v393-bg:var(--tt-raw-color-17191c);--v393-panel:#222529;--v393-panel2:#282c30;--v393-inset:#1b1e21;
+  --v393-line:rgba(190,195,202,.16);--v393-line-strong:rgba(190,195,202,.25);
+  --v393-gold:var(--tt-raw-color-c6a36b);--v393-gold-hi:#e0c38f;--v393-text:#eeeae2;
+  --v393-red:var(--tt-raw-color-a94343);--v393-red-hi:#c45b5b;
+
+  /* V696: legacy palette aliases consolidated into the shared CSS30 root scope. */
+--elf-night:#0b1513;--elf-deep:#10211d;--elf-panel2:#1d3029;--elf-gold-hi:#f0dba5;--elf-green:#2d7658;--elf-green-hi:#4a9b73;
+
+  /* V696: legacy palette aliases consolidated into the shared CSS30 root scope. */
+--elven-bg:#0b1713;--elven-bg2:#101e18;--elven-panel:#17251e;--elven-panel2:#1b2b22;
+ --elven-line:var(--tt-raw-color-496653);--elven-line-soft:#344b3d;--elven-gold:#c9aa68;--elven-gold-soft:#e2c98f;
+ --elven-silver:#9eafa7;--elven-text:var(--tt-raw-color-eee9dc);--elven-muted:#b4b9a9;--elven-green:#3c8a65;--elven-green2:#245b43;
+
+  /* V696: legacy palette aliases consolidated into the shared CSS30 root scope. */
+--elf-bg:#0b1713;--elf-panel:#14251d;--elf-panel-hi:#1b3025;
+ --elf-line:var(--tt-raw-color-496b56);--elf-line-soft:#344e40;--elf-gold:var(--tt-raw-color-c9ad70);
+ --elf-silver:#9eafa7;--elf-text:var(--tt-raw-color-eee9dc);--elf-muted:#b8c4b8;
+ --elf-emerald:#397b59;--elf-emerald-hi:var(--tt-raw-color-4b936b);
+
+  /* V696: legacy palette aliases consolidated into the shared CSS30 root scope. */
+color-scheme:dark;
+--cy-bg2:#091625;
+
+
+--cy-red:#ff7888;
+
+  /* V696: legacy palette aliases consolidated into the shared CSS30 root scope. */
+--cy-bg:var(--tt-raw-color-060d17);--cy-panel:var(--tt-raw-color-0d1b2b);--cy-panel2:#112338;--cy-panel3:#172d43;
+  --cy-line:#294c67;--cy-line2:var(--tt-raw-color-3a7898);--cy-cyan:var(--tt-raw-color-65e7ff);--cy-blue:#268bd0;
+  --cy-gold:var(--tt-raw-color-d8bd79);--cy-text:var(--tt-raw-color-e7f3fc);--cy-muted:#9bb3c6;--cy-green:#65dfbd;
 }
 
 
@@ -3003,16 +3051,7 @@ body.light-mode #trainingPage .train-template-item{background:var(--tt-raw-color
 
 
 /* V370：DAWHO-inspired champagne / charcoal theme preview. CSS-only; calculation logic unchanged. */
-:root{
-  --dawho-ink:var(--tt-raw-color-171717);
-  --dawho-panel:var(--tt-raw-color-242321);
-  --dawho-panel-soft:var(--tt-raw-color-302d28);
-  --dawho-gold:var(--tt-raw-color-c9a66b);
-  --dawho-gold-light:var(--tt-raw-color-e8d1a0);
-  --dawho-gold-deep:#9C7740;
-  --dawho-cream:var(--tt-raw-color-f3ebdd);
-  --dawho-muted:#BDB3A3;
-}
+
 body:not(.light-mode){
   background:radial-gradient(ellipse at 50% -12%,rgba(201,166,107,.18),transparent 42%),linear-gradient(180deg,#101010 0%,#1a1917 55%,#101010 100%) !important;
   color:var(--dawho-cream) !important;
@@ -3082,7 +3121,7 @@ body:not(.light-mode) .divider{border-color:rgba(201,166,107,.24) !important}
 /* Preserved source style block 098 of 168. */
 
 /* DAWHO final sweep: replace residual legacy red/blue styling throughout dark UI */
-:root{--dw-panel:var(--tt-raw-color-242321);--dw-panel-soft:var(--tt-raw-color-302d28);--dw-gold-hi:var(--tt-raw-color-e8d1a0);--dw-cream:var(--tt-raw-color-f3ebdd);--dw-edge:var(--tt-raw-color-806b49)}
+
 html,body,body:not(.light-mode){background:var(--tt-raw-color-171717)!important;color:var(--tt-raw-color-f3ebdd)!important}
 body:not(.light-mode) [class*="card"],body:not(.light-mode) [class*="panel"],
 body:not(.light-mode) [class*="section"],body:not(.light-mode) [class*="result"],
@@ -3155,7 +3194,7 @@ body:not(.light-mode) .muted,body:not(.light-mode) .small,body:not(.light-mode) 
 /* Preserved source style block 099 of 168. */
 
 /* V370: DAWHO palette applied to every feature page and its legacy component classes */
-:root{--dw-bg:var(--tt-raw-color-171717);--dw-surface:var(--tt-raw-color-242321);--dw-surface2:var(--tt-raw-color-302d28);--dw-input:var(--tt-raw-color-151514);--dw-gold:var(--tt-raw-color-c9a66b);--dw-gold2:var(--tt-raw-color-e8d1a0);--dw-text:var(--tt-raw-color-f3ebdd);--dw-muted:var(--tt-raw-color-b9afa1);--dw-border:rgba(201,166,107,.38)}
+
 
 html body:not(.light-mode) #npcPage,
 html body:not(.light-mode) #oasisPage,
@@ -3433,12 +3472,7 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 /* Preserved source style block 104 of 168. */
 
 /* V393: unified restrained obsidian + champagne palette; red reserved for the primary recommendation action. */
-:root{
-  --v393-bg:var(--tt-raw-color-17191c);--v393-panel:#222529;--v393-panel2:#282c30;--v393-inset:#1b1e21;
-  --v393-line:rgba(190,195,202,.16);--v393-line-strong:rgba(190,195,202,.25);
-  --v393-gold:var(--tt-raw-color-c6a36b);--v393-gold-hi:#e0c38f;--v393-text:#eeeae2;
-  --v393-red:var(--tt-raw-color-a94343);--v393-red-hi:#c45b5b;
-}
+
 html body:not(.light-mode){background:var(--v393-bg)!important;}
 
 html body:not(.light-mode) .card,
@@ -3542,7 +3576,7 @@ html body:not(.light-mode) .oasis-section-caption{color:#e4dfd6!important}
 /* Preserved source style block 105 of 168. */
 
 /* V406 · Legolas / Elven realm: forest emerald, mithril silver, ancient gold. Visual-only override. */
-:root{--elf-night:#0b1513;--elf-deep:#10211d;--elf-panel2:#1d3029;--elf-gold-hi:#f0dba5;--elf-green:#2d7658;--elf-green-hi:#4a9b73;}
+
 html body:not(.light-mode){background-position:center top!important;background-size:cover!important;}
 
 html body:not(.light-mode) .card:not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="card"]:not(.enemy-player-card):not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="section"]:not(:where(#allianceOpsPage *)){background:linear-gradient(145deg,rgba(28,48,40,.96),rgba(17,31,26,.97))!important;color:var(--elf-text)!important;border-color:var(--elf-line)!important;box-shadow:inset 0 1px 0 rgba(232,242,231,.045),0 5px 16px rgba(0,0,0,.22)!important;}
@@ -3579,11 +3613,7 @@ html body:not(.light-mode) .danger,html body:not(.light-mode) [class*="danger"]{
 /* Preserved source style block 106 of 168. */
 
 /* V406 · Rivendell / Lothlorien: coherent palette across secondary modules */
-:root{
- --elven-bg:#0b1713;--elven-bg2:#101e18;--elven-panel:#17251e;--elven-panel2:#1b2b22;
- --elven-line:var(--tt-raw-color-496653);--elven-line-soft:#344b3d;--elven-gold:#c9aa68;--elven-gold-soft:#e2c98f;
- --elven-silver:#9eafa7;--elven-text:var(--tt-raw-color-eee9dc);--elven-muted:#b4b9a9;--elven-green:#3c8a65;--elven-green2:#245b43;
-}
+
 html,body{background-color:var(--tt-theme-bg-deep)!important;color:var(--elven-text)!important}
 .card,.panel,.tool-section,.npc-history-card,.pp-section,.memoir-section,.obd-section{
  background:linear-gradient(145deg,rgba(29,45,35,.97),rgba(17,29,23,.98))!important;
@@ -3807,12 +3837,7 @@ html body #oasisPage .oasis-rec-emblem svg{display:block!important;width:100%!im
 
 /* V408 — Correct the two visibly unchanged areas: NPC production and command center.
    Palette: Lothlorien forest green, mithril, restrained antique gold. No wine-red accents. */
-:root{
- --elf-bg:#0b1713;--elf-panel:#14251d;--elf-panel-hi:#1b3025;
- --elf-line:var(--tt-raw-color-496b56);--elf-line-soft:#344e40;--elf-gold:var(--tt-raw-color-c9ad70);
- --elf-silver:#9eafa7;--elf-text:var(--tt-raw-color-eee9dc);--elf-muted:#b8c4b8;
- --elf-emerald:#397b59;--elf-emerald-hi:var(--tt-raw-color-4b936b);
-}
+
 html body:not(.light-mode) #ttCommandCenter,
 html body:not(.light-mode) .tt-command,
 html body:not(.light-mode) .tt-achievements,
@@ -4195,13 +4220,7 @@ html body #oasisPage .oasis-rec-emblem.oasis-rec-info small{
 /* Preserved source style block 117 of 168. */
 
 /* V439 — full-site Cybernetic Command system. Presentation only; no layout, calculation, storage or app logic changes. */
-:root{
-  color-scheme:dark;
---cy-bg2:#091625;
 
-
---cy-red:#ff7888;
-}
 html{background:var(--tt-theme-bg-deep)!important;color-scheme:dark!important}
 html body:not(.light-mode){
   color:var(--cy-text)!important;
@@ -4553,11 +4572,7 @@ html body.light-mode table{color:var(--tt-theme-light-mode-table-copy)!important
 /* Preserved source style block 118 of 168. */
 
 /* V440 — finish the exact legacy components missed by V439. Visual-only overrides. */
-:root{
-  --cy-bg:var(--tt-raw-color-060d17);--cy-panel:var(--tt-raw-color-0d1b2b);--cy-panel2:#112338;--cy-panel3:#172d43;
-  --cy-line:#294c67;--cy-line2:var(--tt-raw-color-3a7898);--cy-cyan:var(--tt-raw-color-65e7ff);--cy-blue:#268bd0;
-  --cy-gold:var(--tt-raw-color-d8bd79);--cy-text:var(--tt-raw-color-e7f3fc);--cy-muted:#9bb3c6;--cy-green:#65dfbd;
-}
+
 
 /* NPC production line: actual generated row class is .unitrow. */
 html body:not(.light-mode) #npcPage .npc-production-heading,
