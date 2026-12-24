@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "690.0.0",
-  "description": "Travian Toolkit V690: restore immediate oasis auto-dispatch on paste",
+  "version": "691.0.0",
+  "description": "Travian Toolkit V691: consolidate repeated CSS30 legacy surface colors into Punch semantic tokens",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
