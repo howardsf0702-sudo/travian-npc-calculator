@@ -3508,9 +3508,7 @@ html body:not(.light-mode) textarea{
   background:var(--tt-raw-color-191c1f)!important;color:var(--v393-text)!important;
   border:1px solid var(--v393-line-strong)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.22)!important;
 }
-html body:not(.light-mode) input:focus,
-html body:not(.light-mode) select:focus,
-html body:not(.light-mode) textarea:focus{border-color:rgba(198,163,107,.72)!important;outline:2px solid rgba(198,163,107,.13)!important}
+
 html body:not(.light-mode) button,
 html body:not(.light-mode) .tool-tab,
 html body:not(.light-mode) [role="button"]{
