@@ -100,9 +100,8 @@ async function saveFrequentRoster(){
 const rosterKey=(playerId,villageId)=>String(playerId)+'::'+String(villageId);
 function selectedFrequentRoster(){return frequentRoster.filter(p=>selectedFrequentPlayers.has(p.id)).map(p=>({...p,villages:p.villages.filter(v=>selectedFrequentVillages.has(rosterKey(p.id,v.id)))}))}
 function setFrequentRosterExpanded(expanded){
- const body=$('opsFrequentRosterBody'),toggle=$('opsFrequentRosterToggle');
- if(body)body.hidden=!expanded;
- if(toggle){toggle.setAttribute('aria-expanded',String(!!expanded));toggle.textContent=expanded?'收合名單':'展開名單'}
+ const disclosure=$('opsFrequentRosterDisclosure');
+ if(disclosure)disclosure.open=!!expanded;
 }
 function updateFrequentRosterSummary(){
  const selected=selectedFrequentRoster(),villageCount=selected.reduce((n,p)=>n+p.villages.length,0);
@@ -1607,10 +1606,6 @@ async function initCommander(){
 }
 // 作戰資料只能由突襲計畫匯出建立；此頁不再提供獨立建立計畫入口。
 $('opsAddParticipants')?.addEventListener('click',addParticipants);
-$('opsFrequentRosterToggle')?.addEventListener('click',e=>{
- const toggle=e.currentTarget;
- setFrequentRosterExpanded(toggle?.getAttribute('aria-expanded')!=='true');
-});
 $('opsFrequentRosterAdd')?.addEventListener('click',()=>openFrequentRosterEditor());
 $('opsFrequentRosterSearch')?.addEventListener('input',renderFrequentRoster);
 $('opsFrequentRosterApply')?.addEventListener('click',applySelectedFrequentRoster);
