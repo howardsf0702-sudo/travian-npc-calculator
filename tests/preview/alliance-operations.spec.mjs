@@ -1496,6 +1496,8 @@ test('Owner can select a saved frequent ally and villages, then create one priva
 
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await page.locator('[data-open-operation="operation-roster-test"]').click();
+  await expect(page.locator('#opsDashboardPanel')).toBeVisible();
   const rosterDisclosure = page.locator('#opsFrequentRosterDisclosure');
   await expect(rosterDisclosure).not.toHaveAttribute('open');
   await expect(page.locator('#opsFrequentRosterBody')).toBeHidden();
@@ -1504,8 +1506,6 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await expect(page.locator('#opsFrequentRosterBody')).toBeVisible();
   console.log('[roster QA] native disclosure expanded');
   await expect(page.locator('#opsFrequentRosterList')).toContainText('Howard');
-  await page.locator('[data-open-operation="operation-roster-test"]').click();
-  await expect(page.locator('#opsDashboardPanel')).toBeVisible();
 
   await page.locator('[data-roster-player-choice="roster-howard"]').check();
   await expect(page.locator('[data-roster-village="village-main"]')).toBeChecked();
