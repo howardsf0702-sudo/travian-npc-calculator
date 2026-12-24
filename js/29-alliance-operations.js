@@ -231,14 +231,13 @@ async function restorePrivateLinks(participants){
   }));
   if(restoreOperationId!==operationId)return;
   migrated.filter(Boolean).forEach(id=>cloudPrivateLinkIds.add(id));
-  linkList([...valid,...legacy],false);
+  // The invite-link panel belongs to the current create action. Restored legacy links are shown in the participant table below.
   refreshParticipantAccessCells(all);
   if(migrated.filter(Boolean).length<legacy.length)status('部分私人網址仍只保存在這台裝置；可按「同步至雲端」重試。',true);
  }catch(e){
   if(restoreOperationId!==operationId)return;
   cloudPrivateLinkIds=new Set();
   const local=live.map(p=>({...p,token:savedPrivateToken(p.participant_id,restoreOperationId)})).filter(p=>p.token);
-  linkList(local,false);
   refreshParticipantAccessCells(all);
   if(live.length&&!local.length)status('無法從雲端載入私人網址：'+(e.message||'請重新整理後再試。'),true);
  }

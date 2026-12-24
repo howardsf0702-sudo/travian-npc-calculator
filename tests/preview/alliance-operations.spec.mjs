@@ -864,8 +864,25 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
     let planningPayload = { schemaVersion: 1, tasks: [] };
     const participants = [];
     let inviteIndex = 0;
+    let savedRoster = null;
     const fakeClient = {
       auth: { getUser: async () => ({ data: { user: { id: 'commander-export-test' } }, error: null }) },
+      from(table) {
+        if (table !== 'toolkit_sync_data') throw new Error('Unexpected table: ' + table);
+        const chain = {
+          select() { return chain; },
+          eq() { return chain; },
+          maybeSingle: async () => ({ data: savedRoster ? { payload: savedRoster } : null, error: null }),
+          upsert(row) {
+            savedRoster = row.payload;
+            return {
+              select() { return this; },
+              single: async () => ({ data: { payload: row.payload }, error: null })
+            };
+          }
+        };
+        return chain;
+      },
       rpc: async (name, args = {}) => {
         calls.push({ name, args });
         if (name === 'list_travian_operations') return { data: operation ? [{ ...operation, participant_count: participants.length }] : [], error: null };
