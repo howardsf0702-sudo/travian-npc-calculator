@@ -78,7 +78,7 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'supabase/migrations/20261224143500_travian_owner_frequent_roster.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
     'data/oasis-battle-reports-v287.js', 'tests/preview/oasis-auto-dispatch.spec.mjs', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 702) fail(`Expected version.json version 702, found ${version.version}`);
+  if (version.version !== 703) fail(`Expected version.json version 703, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '702.0.0') fail(`Expected package.json version 702.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V702');
+  if (packageMeta && packageMeta.version !== '703.0.0') fail(`Expected package.json version 703.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V703');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="702"') || !html.includes('V702')) fail('index.html version markers are not consistently set to V702');
+  if (!html.includes('content="703"') || !html.includes('V703')) fail('index.html version markers are not consistently set to V703');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -113,11 +113,26 @@ function checkVersion() {
   else fail('V702 CSS30 and CSS50 cache keys must both use the current CSS30 cleanup version');
 
 
+  const frequentRosterClient = read('js/29-alliance-operations.js');
+  const frequentRosterMigration = read('supabase/migrations/20261224143500_travian_owner_frequent_roster.sql');
+  const frequentRosterOwnerGuard =
+    html.includes('id="opsFrequentRoster"') &&
+    frequentRosterClient.includes("const FREQUENT_ROSTER_DATA_KEY='travian_alliance_frequent_roster_v1'") &&
+    frequentRosterClient.includes("client.from('toolkit_sync_data')") &&
+    frequentRosterClient.includes("add_travian_operation_participant_with_profile") &&
+    frequentRosterClient.includes("selectedFrequentRoster()") &&
+    frequentRosterClient.includes("villages:rows.map") &&
+    frequentRosterMigration.includes('v_user uuid := auth.uid()') &&
+    frequentRosterMigration.includes('owner_user_id=v_user') &&
+    frequentRosterMigration.includes('to authenticated') &&
+    !frequentRosterMigration.includes('to anon');
+  if (frequentRosterOwnerGuard) pass('V703 owner-scoped frequent roster uses per-user cloud sync, owner-checked participant creation and multi-village report payloads');
+  else fail('V703 frequent roster must remain owner-only, use the user-scoped sync row and seed only validated multi-village metadata');
   const operationsClient = read('js/29-alliance-operations.js');
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=660-private-participant-data-gate') &&
+    html.includes('js/29-alliance-operations.js?v=703-owner-frequent-player-roster') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -303,7 +318,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=660-private-participant-data-gate"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=703-owner-frequent-player-roster"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -813,7 +828,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=660-private-participant-data-gate');
+    html.includes('js/29-alliance-operations.js?v=703-owner-frequent-player-roster');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -824,7 +839,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=660-private-participant-data-gate');
+    html.includes('js/29-alliance-operations.js?v=703-owner-frequent-player-roster');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -837,7 +852,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=660-private-participant-data-gate');
+    html.includes('js/29-alliance-operations.js?v=703-owner-frequent-player-roster');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
@@ -2877,7 +2892,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V702 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V703 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

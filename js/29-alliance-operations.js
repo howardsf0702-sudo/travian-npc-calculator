@@ -124,6 +124,14 @@ function renderFrequentRosterEditor(){
  host.hidden=false;
  host.innerHTML='<div class="ops-roster-editor-head"><b>'+(rosterDraft.id?'編輯常用玩家':'新增常用玩家')+'</b><button type="button" class="secondary" id="opsRosterEditorClose">關閉</button></div><label>玩家名稱<input id="opsRosterPlayerName" maxlength="80" value="'+esc(rosterDraft.name||'')+'" placeholder="輸入 Travian 玩家名稱"/></label><div class="ops-roster-editor-villages-head"><b>常用出兵村莊</b><button type="button" class="secondary" id="opsRosterAddVillage">＋ 新增村莊</button></div><div id="opsRosterVillageEdits">'+(rosterDraft.villages||[]).map(rosterVillageEditorHtml).join('')+'</div><div class="ops-roster-editor-actions"><button type="button" class="secondary" id="opsRosterCancel">取消</button><button type="button" id="opsRosterSave">保存玩家</button></div><div class="ops-roster-editor-hint">村莊資料會預填至盟友私人回報頁；兵力仍由盟友當次確認。</div>';
 }
+function captureFrequentRosterEditor(){
+ if(!rosterDraft)return;
+ rosterDraft.name=String($('opsRosterPlayerName')?.value||rosterDraft.name||'');
+ rosterDraft.villages=[...document.querySelectorAll('#opsRosterVillageEdits [data-roster-village-row]')].map(row=>{
+  const get=k=>row.querySelector('[data-roster-village-field="'+k+'"]')?.value;
+  return {id:row.dataset.villageId||'',name:String(get('name')||''),coord:String(get('coord')||''),arenaLevel:Number(get('arenaLevel')||0),artifactBoots:String(get('artifactBoots')||'none'),tribe:String(get('tribe')||'germanic')};
+ });
+}
 function openFrequentRosterEditor(playerId=''){
  const current=frequentRoster.find(p=>p.id===playerId);
  rosterDraft=current?JSON.parse(JSON.stringify(current)):{id:'',name:'',villages:[{id:'',name:'主村',coord:'',arenaLevel:0,artifactBoots:'none',tribe:'germanic'}]};
@@ -1355,7 +1363,13 @@ $('opsFrequentRosterApply')?.addEventListener('click',applySelectedFrequentRoste
 $('opsFrequentRosterList')?.addEventListener('change',e=>{
  const player=e.target.closest('[data-roster-player-choice]');
  if(player){const id=player.dataset.rosterPlayerChoice;if(player.checked){selectedFrequentPlayers.add(id);const person=frequentRoster.find(p=>p.id===id);(person?.villages||[]).forEach(v=>selectedFrequentVillages.add(rosterKey(id,v.id)))}else{selectedFrequentPlayers.delete(id);const person=frequentRoster.find(p=>p.id===id);(person?.villages||[]).forEach(v=>selectedFrequentVillages.delete(rosterKey(id,v.id)))}renderFrequentRoster();return}
- const village=e.target.closest('[data-roster-village]');if(village){const key=rosterKey(village.dataset.rosterPlayer,village.dataset.rosterVillage);if(village.checked)selectedFrequentVillages.add(key);else selectedFrequentVillages.delete(key);updateFrequentRosterSummary()}
+ const village=e.target.closest('[data-roster-village]');
+ if(village){
+  const playerId=village.dataset.rosterPlayer,key=rosterKey(playerId,village.dataset.rosterVillage);
+  if(village.checked){selectedFrequentVillages.add(key);selectedFrequentPlayers.add(playerId)}
+  else{selectedFrequentVillages.delete(key);if(![...selectedFrequentVillages].some(k=>k.startsWith(playerId+'::')))selectedFrequentPlayers.delete(playerId)}
+  renderFrequentRoster();
+ }
 });
 $('opsFrequentRosterList')?.addEventListener('click',async e=>{
  const edit=e.target.closest('[data-roster-edit]'),remove=e.target.closest('[data-roster-delete]');
@@ -1364,8 +1378,8 @@ $('opsFrequentRosterList')?.addEventListener('click',async e=>{
 });
 $('opsFrequentRosterEditor')?.addEventListener('click',async e=>{
  if(e.target.closest('#opsRosterEditorClose')||e.target.closest('#opsRosterCancel')){closeFrequentRosterEditor();return}
- if(e.target.closest('#opsRosterAddVillage')){if(!rosterDraft)return;rosterDraft.villages.push({id:'',name:'',coord:'',arenaLevel:0,artifactBoots:'none',tribe:'germanic'});renderFrequentRosterEditor();return}
- const remove=e.target.closest('[data-roster-remove-village]');if(remove&&rosterDraft){rosterDraft.villages.splice(Number(remove.dataset.rosterRemoveVillage),1);renderFrequentRosterEditor();return}
+ if(e.target.closest('#opsRosterAddVillage')){if(!rosterDraft)return;captureFrequentRosterEditor();rosterDraft.villages.push({id:'',name:'',coord:'',arenaLevel:0,artifactBoots:'none',tribe:'germanic'});renderFrequentRosterEditor();return}
+ const remove=e.target.closest('[data-roster-remove-village]');if(remove&&rosterDraft){captureFrequentRosterEditor();rosterDraft.villages.splice(Number(remove.dataset.rosterRemoveVillage),1);renderFrequentRosterEditor();return}
  if(e.target.closest('#opsRosterSave'))await saveFrequentRosterEditor();
 });
 $('opsCalculatePlan')?.addEventListener('click',calculatePlanning);

@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="702"/>
+<meta name="tt-build-version" content="703"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V702｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V703｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -59,7 +59,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=702-css30-shadowed-country-zone-color"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=702-css30-shadowed-country-zone-color"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=660-private-participant-data-gate"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=703-owner-frequent-player-roster"/>
 
 
 
@@ -266,7 +266,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V702</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V703</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -806,7 +806,23 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
       </div>
 
       <section class="ops-step-section" id="opsInviteStep">
-        <div class="ops-step-heading"><div class="ops-step-number">01</div><div><div class="title">邀請參加作戰的盟友</div><div class="small">輸入盟友名稱，每行一位。系統會為每個人建立獨立私人連結，複製後傳給對應盟友。</div></div></div>
+        <div class="ops-step-heading"><div class="ops-step-number">01</div><div><div class="title">邀請參加作戰的盟友</div><div class="small">可以從常用發兵名單勾選玩家與村莊，也能直接輸入新盟友。每位玩家只會建立一條私人連結。</div></div></div>
+        <section class="ops-frequent-roster" id="opsFrequentRoster" aria-label="常用發兵名單">
+          <div class="ops-roster-heading">
+            <div><b>常用發兵名單</b><div class="small">保存常用玩家與出兵村，僅你的帳號可讀取。</div></div>
+            <button type="button" class="secondary" id="opsFrequentRosterAdd">＋ 新增玩家</button>
+          </div>
+          <div class="ops-roster-toolbar">
+            <input id="opsFrequentRosterSearch" type="search" placeholder="搜尋玩家、村莊或座標……" aria-label="搜尋常用發兵名單"/>
+            <span class="ops-roster-cloud-label">☁ 個人雲端保存</span>
+          </div>
+          <div class="ops-roster-list" id="opsFrequentRosterList"><div class="ops-roster-empty">讀取常用名單中……</div></div>
+          <div class="ops-roster-selection">
+            <small id="opsFrequentRosterSummary">已選 0 位玩家 · 0 個出兵村</small>
+            <button type="button" id="opsFrequentRosterApply" disabled>套用勾選名單</button>
+          </div>
+          <div id="opsFrequentRosterEditor" class="ops-roster-editor" hidden></div>
+        </section>
         <label>盟友名稱清單<textarea id="opsNewParticipantNames" rows="3" placeholder="阿勇&#10;Howard&#10;盟友 C"></textarea></label>
         <div class="ops-form-actions"><button id="opsAddParticipants" type="button">建立盟友名單並產生專屬連結</button></div>
         <div id="opsGeneratedLinksWrap" hidden>
@@ -1059,7 +1075,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 </div>
 <script src="./js/16-button-feedback.js"></script>
 <script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=638-real-wave-cyan-frame"></script>
-<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=660-private-participant-data-gate"></script>
+<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=703-owner-frequent-player-roster"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>
