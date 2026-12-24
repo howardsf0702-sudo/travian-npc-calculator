@@ -5007,3 +5007,35 @@ html body #allianceOpsPage #opsRefreshDashboard {
     min-height:40px;
   }
 }
+
+
+/* V705 — keep the saved ally roster collapsed until the commander needs it. */
+html body #allianceOpsPage .ops-roster-heading-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex:0 0 auto;
+  flex-wrap:wrap;
+  gap:8px;
+}
+html body #allianceOpsPage #opsFrequentRosterBody {
+  display:grid;
+  gap:10px;
+}
+html body #allianceOpsPage #opsFrequentRosterBody[hidden] {
+  display:none;
+}
+@media (max-width:700px) {
+  html body #allianceOpsPage .ops-roster-heading {
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  html body #allianceOpsPage .ops-roster-heading-actions {
+    flex:1 0 100%;
+    justify-content:flex-start;
+  }
+  html body #allianceOpsPage .ops-roster-heading-actions button {
+    flex:1 1 auto;
+    min-height:40px;
+  }
+}
