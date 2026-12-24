@@ -121,6 +121,9 @@ function checkVersion() {
     frequentRosterClient.includes("client.from('toolkit_sync_data')") &&
     frequentRosterClient.includes("add_travian_operation_participant_with_profile") &&
     frequentRosterClient.includes("selectedFrequentRoster()") &&
+    frequentRosterClient.includes("function captureFrequentRosterEditor()") &&
+    frequentRosterClient.includes("function saveFrequentRosterEditor()") &&
+    frequentRosterClient.includes("data-roster-remove-village") &&
     frequentRosterClient.includes("villages:rows.map") &&
     frequentRosterMigration.includes('v_user uuid := auth.uid()') &&
     frequentRosterMigration.includes('owner_user_id=v_user') &&

@@ -1508,6 +1508,33 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   expect(rpcNames.filter(name => name === 'add_travian_operation_participant_with_profile')).toHaveLength(1);
   expect(rpcNames.filter(name => name === 'add_travian_operation_participant')).toHaveLength(0);
   await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toContainText('Howard');
+
+  await page.locator('#opsFrequentRosterAdd').click();
+  await page.locator('#opsRosterPlayerName').fill('Ally B');
+  let editorVillages = page.locator('#opsRosterVillageEdits [data-roster-village-row]');
+  await editorVillages.nth(0).locator('[data-roster-village-field="name"]').fill('西方主村');
+  await editorVillages.nth(0).locator('[data-roster-village-field="coord"]').fill('-10|20');
+  await editorVillages.nth(0).locator('[data-roster-village-field="arenaLevel"]').fill('10');
+  await editorVillages.nth(0).locator('[data-roster-village-field="artifactBoots"]').selectOption('large');
+  await editorVillages.nth(0).locator('[data-roster-village-field="tribe"]').selectOption('germanic');
+  await page.locator('#opsRosterAddVillage').click();
+  editorVillages = page.locator('#opsRosterVillageEdits [data-roster-village-row]');
+  await expect(editorVillages).toHaveCount(2);
+  await expect(editorVillages.nth(0).locator('[data-roster-village-field="name"]')).toHaveValue('西方主村');
+  await expect(editorVillages.nth(0).locator('[data-roster-village-field="coord"]')).toHaveValue('-10|20');
+  await editorVillages.nth(1).locator('[data-roster-village-field="name"]').fill('南方分村');
+  await editorVillages.nth(1).locator('[data-roster-village-field="coord"]').fill('-12|18');
+  await editorVillages.nth(1).locator('[data-roster-village-field="arenaLevel"]').fill('5');
+  await editorVillages.nth(1).locator('[data-roster-village-field="artifactBoots"]').selectOption('none');
+  await editorVillages.nth(1).locator('[data-roster-village-field="tribe"]').selectOption('gaul');
+  await page.locator('#opsRosterSave').click();
+  await expect(page.locator('#opsFrequentRosterList')).toContainText('Ally B');
+  const savedRoster = await page.evaluate(() => window.__savedFrequentRoster);
+  const savedAlly = savedRoster.players.find(p => p.name === 'Ally B');
+  expect(savedAlly.villages).toHaveLength(2);
+  expect(savedAlly.villages.map(v => v.coord)).toEqual(['-10|20', '-12|18']);
+  expect(savedAlly.villages[0].artifactBoots).toBe('large');
+  expect(savedAlly.villages[1].tribe).toBe('gaul');
 });
 
 test('Private participant report renders and submits every prefilled source village', async ({ page, context }) => {
