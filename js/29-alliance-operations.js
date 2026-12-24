@@ -404,11 +404,23 @@ function setParticipantReportAccess(member={}){
  const hasApprovalState=Object.prototype.hasOwnProperty.call(member,'report_edit_status');
  const editState=hasApprovalState?String(member.report_edit_status||'none'):(submitted?'migration-required':'none');
  const canEdit=!submitted||editState==='approved';
+ const collapsed=submitted&&editState!=='approved';
+ const editor=$('opsParticipantReportEditor'),heading=$('opsParticipantReportHeading'),compact=$('opsParticipantReportCompact');
+ const compactStatus=$('opsParticipantReportCompactStatus');
+ if(editor)editor.hidden=collapsed;
+ if(heading)heading.hidden=collapsed;
+ if(compact)compact.hidden=!collapsed;
+ if(compactStatus){
+  compactStatus.hidden=!(editState==='pending'||!hasApprovalState);
+  compactStatus.textContent=editState==='pending'
+   ?'Change request pending approval'
+   :'Report submitted · locked';
+ }
  document.querySelectorAll('#opsVillageCards input,#opsVillageCards select,#opsVillageCards textarea').forEach(control=>{control.disabled=!canEdit});
  const submit=$('opsSubmitReport'),request=$('opsRequestReportEdit'),notice=$('opsParticipantReportNotice');
- if(submit){submit.disabled=!canEdit;submit.textContent=!submitted?'Submit Report':editState==='approved'?'Submit Approved Changes':'Report Locked'}
+ if(submit){submit.disabled=!canEdit;submit.textContent=!submitted?'Submit Report':'Submit Approved Changes'}
  if(request){
-  request.hidden=!submitted||!hasApprovalState||editState==='pending'||editState==='approved';
+  request.hidden=!collapsed||!hasApprovalState||editState==='pending'||editState==='approved';
   request.disabled=false;
   request.textContent=editState==='rejected'?'Request Another Edit Approval':'Request Permission to Edit';
  }
