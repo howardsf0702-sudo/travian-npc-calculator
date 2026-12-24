@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 705) fail(`Expected version.json version 705, found ${version.version}`);
+  if (version.version !== 706) fail(`Expected version.json version 706, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '705.0.0') fail(`Expected package.json version 705.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V705');
+  if (packageMeta && packageMeta.version !== '706.0.0') fail(`Expected package.json version 706.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V706');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="705"') || !html.includes('V705')) fail('index.html version markers are not consistently set to V705');
+  if (!html.includes('content="706"') || !html.includes('V706')) fail('index.html version markers are not consistently set to V706');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,13 +106,13 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v705StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=705-roster-native-disclosure-v3') &&
+  const v706StylesheetCacheKeys =
+    html.includes('30-responsive-and-surface-overrides.css?v=706-frequent-roster-layout') &&
     html.includes('60-punch-theme-system.css?v=705-fixed-portal-plan-style') &&
     html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
     html.includes('js/29-alliance-operations.js?v=705-roster-native-disclosure-v3');
-  if (v705StylesheetCacheKeys) pass('V705 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
-  else fail('V705 responsive surface, alliance operation script and V702 theme-token cache keys must match their respective current files');
+  if (v706StylesheetCacheKeys) pass('V706 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
+  else fail('V706 responsive surface, alliance operation script and V702 theme-token cache keys must match their respective current files');
 
 
   const refreshButtonPosition = html.indexOf('id="opsRefreshDashboard"');
@@ -124,8 +124,8 @@ function checkVersion() {
     refreshButtonPosition < plannerPosition &&
     html.indexOf('id="opsRefreshDashboard"') === html.lastIndexOf('id="opsRefreshDashboard"') &&
     dashboardPanelPosition < reportsStepPosition;
-  if (refreshButtonPlacement) pass('V705 ally report refresh button is placed in the reports section');
-  else fail('V705 ally report refresh button must appear inside the reports section, not the dashboard header');
+  if (refreshButtonPlacement) pass('V706 ally report refresh button is placed in the reports section');
+  else fail('V706 ally report refresh button must appear inside the reports section, not the dashboard header');
 
   const frequentRosterClient = read('js/29-alliance-operations.js');
   const rosterMarkupGuard =
@@ -135,13 +135,22 @@ function checkVersion() {
     frequentRosterClient.includes('function setFrequentRosterExpanded(expanded)') &&
     frequentRosterClient.includes('disclosure.open=!!expanded') &&
     frequentRosterClient.includes("setFrequentRosterExpanded(true)");
-  if (rosterMarkupGuard) pass('V705 frequent ally roster is collapsed by default and expands for editing');
-  else fail('V705 frequent ally roster must stay hidden by default and expand when opened or edited');
+  if (rosterMarkupGuard) pass('V706 frequent ally roster is collapsed by default and expands for editing');
+  else fail('V706 frequent ally roster must stay hidden by default and expand when opened or edited');
+
+  const rosterLayoutCss = read('css/30-responsive-and-surface-overrides.css');
+  const rosterHeaderLayout =
+    rosterLayoutCss.includes('#opsFrequentRoster > .ops-roster-heading') &&
+    rosterLayoutCss.includes('grid-template-columns:minmax(0,1fr) auto') &&
+    rosterLayoutCss.includes('#opsFrequentRoster #opsFrequentRosterAdd') &&
+    rosterLayoutCss.includes('width:190px');
+  if (rosterHeaderLayout) pass('V706 frequent roster uses a balanced full-width desktop heading and compact add action');
+  else fail('V706 frequent roster heading must remain full-width with a compact add-player action');
 
   const participantPlanTheme = read('css/60-punch-theme-system.css')
     .includes(':is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan)');
-  if (participantPlanTheme) pass('V705 fixed player portal reuses the original private-portal attack plan styling');
-  else fail('V705 fixed player portal must reuse the original private-portal attack plan styling');
+  if (participantPlanTheme) pass('V706 fixed player portal reuses the original private-portal attack plan styling');
+  else fail('V706 fixed player portal must reuse the original private-portal attack plan styling');
 
   const frequentRosterMigration = read('supabase/migrations/20261224144248_travian_owner_frequent_roster.sql');
   const frequentRosterOwnerGuard =
@@ -188,8 +197,8 @@ function checkVersion() {
     fixedPlayerPortalMigration.includes('unique (owner_user_id, roster_player_id)') &&
     fixedPlayerPortalMigration.includes('auth.uid()') &&
     fixedPlayerPortalMigration.includes('SECURITY INVOKER');
-  if (fixedPlayerPortalGuard) pass('V705 fixed player portal uses owner-scoped identities, separate operation reports and legacy-link compatibility');
-  else fail('V705 fixed player portal must preserve owner isolation and per-operation report boundaries');
+  if (fixedPlayerPortalGuard) pass('V706 fixed player portal uses owner-scoped identities, separate operation reports and legacy-link compatibility');
+  else fail('V706 fixed player portal must preserve owner isolation and per-operation report boundaries');
   const operationsClient = read('js/29-alliance-operations.js');
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
@@ -1193,7 +1202,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=705-roster-native-disclosure-v3') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=706-frequent-roster-layout') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
