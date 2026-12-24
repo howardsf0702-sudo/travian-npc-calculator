@@ -1631,7 +1631,7 @@ test('Private participant report renders and submits every prefilled source vill
 });
 
 
-test('V704 fixed player portal keeps reports and plans separate for each operation', async ({ page, context }) => {
+test('V704 fixed player portal shows only current operations and latest synchronized plans', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -1667,7 +1667,7 @@ test('V704 fixed player portal keeps reports and plans separate for each operati
                 { villageName: 'East Village', coord: '-18|31', tribe: 'gaul', attackTroops: { swordsman: 0, theutates: 0, haeduan: 0 }, rams: 0, catapults: 0 }
               ] },
               plan_payload: { tasks: [
-                { attackType: '真波', role: '主攻', targetName: 'Enemy Alpha', targetCoord: '-40|50', sourceCoord: '-20|35', slowestUnitLabel: '棍棒兵', estimated: true, travelLabel: '01:20:00', sendAtIso: '2026-12-25T10:00:00.000Z', arrivalAtIso: '2026-12-25T11:20:00.000Z' }
+                { attackType: '真波', role: '主攻', targetName: 'Enemy Beta - Latest Sync', targetCoord: '-42|52', sourceCoord: '-20|35', slowestUnitLabel: '棍棒兵', estimated: true, travelLabel: '01:20:00', sendAtIso: '2026-12-25T10:00:00.000Z', arrivalAtIso: '2026-12-25T11:20:00.000Z' }
               ] },
               report_updated_at: null, report_edit_status: 'none'
             },
@@ -1714,19 +1714,19 @@ test('V704 fixed player portal keeps reports and plans separate for each operati
   await expect(page.locator('#opsParticipantContent')).toBeVisible();
   await expect(page.locator('#opsParticipantTitle')).toHaveText('Howard QA');
   await expect(page.locator('#opsParticipantMeta')).toHaveText('Personal Mission Hub');
-  await expect(page.locator('#opsParticipantContent')).toContainText('Active Operations');
-  await expect(page.locator('#opsParticipantContent')).toContainText('Operation History');
+  await expect(page.locator('#opsParticipantContent')).toContainText('Current Missions');
+  await expect(page.locator('#opsParticipantContent')).not.toContainText('Operation History');
   await expect(page.locator('#opsParticipantContent')).toContainText('Winter Offensive');
   await expect(page.locator('#opsParticipantContent')).toContainText('Spring Defense');
-  await expect(page.locator('#opsParticipantContent')).toContainText('Autumn Campaign');
+  await expect(page.locator('#opsParticipantContent')).not.toContainText('Autumn Campaign');
 
   const cardA = page.locator('[data-player-operation-card="' + activeA + '"]');
   const cardB = page.locator('[data-player-operation-card="' + activeB + '"]');
   const historyCard = page.locator('[data-player-operation-card="' + historyId + '"]');
   await expect(cardA.locator('[data-village-card]')).toHaveCount(2);
-  await expect(cardA.locator('[data-player-plan]')).toContainText('Enemy Alpha');
-  await expect(historyCard.locator('input[data-village="coord"]')).toBeDisabled();
-  await expect(historyCard.locator('[data-player-submit-report]')).toBeHidden();
+  await expect(cardA.locator('[data-player-plan]')).toContainText('Enemy Beta - Latest Sync');
+  await expect(cardA.locator('[data-player-plan]')).not.toContainText('Enemy Alpha');
+  await expect(historyCard).toHaveCount(0);
 
   await cardA.locator('[data-attack-unit="club1"]').fill('12000');
   await cardA.locator('input[data-village="rams"]').first().fill('240');
