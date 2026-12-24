@@ -641,37 +641,33 @@ async function loadPlayerPortal(t){
  try{
   const data=obj(await rpc('get_travian_player_portal',{p_token:t}));
   const player=data.player||{},operations=Array.isArray(data.operations)?data.operations:[];
-  const active=operations.filter(o=>String(o.status||'')!=='closed');
-  const history=operations.filter(o=>String(o.status||'')==='closed');
+  // The personal page is a live mission inbox: show only current operations, never closed-operation history.
+  const current=operations.filter(o=>String(o.status||'')!=='closed');
   $('opsParticipantTitle').textContent=player.display_name||'Alliance Member';
   $('opsParticipantMeta').textContent='Personal Mission Hub';
-  $('opsParticipantServerMeta').textContent=active.length+' active operation'+(active.length===1?'':'s')+' · '+history.length+' in history';
+  $('opsParticipantServerMeta').textContent=current.length+' current operation'+(current.length===1?'':'s');
   const scratch=document.createElement('div');scratch.id='opsPlayerPlanScratch';scratch.hidden=true;
   $('opsParticipantPanel').appendChild(scratch);
   const members={},contexts={};
-  const renderRows=rows=>rows.map(item=>playerOperationCardHtml(item,scratch,members,contexts)).join('');
-  const activeMarkup=active.length?renderRows(active):'<div class="ops-empty">No active operation has been assigned to you yet.</div>';
-  const historyMarkup=history.length?renderRows(history):'';
+  const currentMarkup=current.length?current.map(item=>playerOperationCardHtml(item,scratch,members,contexts)).join(''):'<div class="ops-empty">No current mission has been assigned to you yet.</div>';
   scratch.remove();
   if(participantPlanCountdownInterval){clearInterval(participantPlanCountdownInterval);participantPlanCountdownInterval=null}
   $('opsParticipantContent').innerHTML=
-   '<section class="ops-player-portal-section"><div class="ops-dashboard-heading"><div class="title">Active Operations</div><span class="ops-muted">'+active.length+'</span></div>'+activeMarkup+'</section>'+
-   (history.length?'<section class="ops-player-portal-section"><div class="ops-dashboard-heading"><div class="title">Operation History</div><span class="ops-muted">'+history.length+'</span></div>'+historyMarkup+'</section>':'')+
-   (!operations.length?'<div class="ops-empty">Your fixed personal link is ready. New operations assigned by your commander will appear here.</div>':'');
+   '<section class="ops-player-portal-section"><div class="ops-dashboard-heading"><div class="title">Current Missions</div><span class="ops-muted">'+current.length+'</span></div>'+currentMarkup+'</section>';
   window.__opsPlayerPortalMembers=members;
   window.__opsPlayerPortalContexts=contexts;
   Object.keys(members).forEach(id=>{
    const card=[...document.querySelectorAll('[data-player-operation-card]')].find(node=>node.dataset.playerOperationCard===id);
    setPlayerOperationReportAccess(card,members[id]);
   });
-  if(operations.some(o=>Array.isArray(o.plan_payload?.tasks)&&o.plan_payload.tasks.length)){
+  if(current.some(o=>Array.isArray(o.plan_payload?.tasks)&&o.plan_payload.tasks.length)){
    participantPlanCountdownInterval=setInterval(updateParticipantPlanCountdowns,1000);
    updateParticipantPlanCountdowns();
   }
   $('opsParticipantLoading').hidden=true;$('opsParticipantContent').hidden=false;
   mode('participant');
   if(bootstrap)bootstrap.hidden=true;
-  status('Your personal mission hub is ready. Each operation has its own report, plan and history.');
+  status('Your personal mission hub is ready. Only current operations and the latest synchronized plan for each operation are shown.');
  }catch(error){
   const message='This personal link is invalid, revoked, or unavailable. Please contact your commander.';
   if(bootstrap){bootstrap.hidden=false;bootstrap.dataset.state='error';bootstrap.textContent=message}
