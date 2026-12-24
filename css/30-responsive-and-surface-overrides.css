@@ -4919,3 +4919,63 @@ html body #npcPage > div#npcHistory.npc-history-card .npc-history-clear:hover {
 }
 
 /* V657 maintenance: removed 134 declarations shadowed by later declarations on the same selector and at-rule path. Winning values and responsive contexts are preserved. */
+
+
+/* V704 fixed personal mission hub: keep each operation report distinct and compact. */
+#opsParticipantContent .ops-player-portal-section {
+  display: grid;
+  gap: 14px;
+  margin-block: 14px;
+}
+#opsParticipantContent .ops-player-operation-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#opsParticipantContent .ops-player-plan {
+  min-width: 0;
+}
+#opsFrequentRosterList .ops-roster-player-actions {
+  flex-wrap: wrap;
+}
+
+
+/* V704 participant report: collapse submitted and locked forms into one compact action row. */
+#opsParticipantContent .ops-player-report-compact,
+#opsParticipantReportCompact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--tt-theme-page-line);
+  border-radius: 10px;
+  background: var(--tt-theme-page-inset);
+}
+#opsParticipantContent .ops-player-report-compact-status,
+#opsParticipantReportCompact .ops-player-report-compact-status {
+  color: var(--tt-theme-page-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+#opsParticipantContent [data-player-report-heading][hidden],
+#opsParticipantContent [data-player-report-editor][hidden],
+#opsParticipantContent .ops-player-report-compact[hidden],
+#opsParticipantReportEditor[hidden],
+#opsParticipantReportHeading[hidden],
+#opsParticipantReportCompact[hidden] {
+  display: none;
+}
+@media (max-width: 700px) {
+  #opsParticipantContent .ops-player-report-compact,
+  #opsParticipantReportCompact {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  #opsParticipantContent .ops-player-report-compact button,
+  #opsParticipantReportCompact button {
+    width: 100%;
+    min-height: 42px;
+  }
+}
