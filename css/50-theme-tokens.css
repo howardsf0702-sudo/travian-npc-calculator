@@ -167,6 +167,8 @@
   /* V691: exact legacy CSS30 background and panel-copy roles. */
   --tt-theme-legacy-obsidian-bg: #11110f;
   --tt-theme-legacy-panel-copy: #e9e0d1;
+  --tt-theme-legacy-status-copy: #d9cfca;
+  --tt-theme-legacy-section-heading-copy: #e9dfda;
 
   --me-gold: var(--tt-theme-accent);
   --me-gold-light: var(--tt-theme-accent-bright);
