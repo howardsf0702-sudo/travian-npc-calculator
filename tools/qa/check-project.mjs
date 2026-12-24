@@ -132,7 +132,11 @@ function checkVersion() {
   if (frequentRosterOwnerGuard) pass('V703 owner-scoped frequent roster uses per-user cloud sync, owner-checked participant creation and multi-village report payloads');
   else fail('V703 frequent roster must remain owner-only, use the user-scoped sync row and seed only validated multi-village metadata');
   const fixedPlayerPortalMigration = read('supabase/migrations/20261224170000_travian_fixed_player_portals.sql');
+  const currentMissionPortalMigration = read('supabase/migrations/20261224180000_travian_player_portal_current_operations_only.sql');
   const fixedPlayerPortalGuard =
+    frequentRosterClient.includes("const current=operations.filter(o=>String(o.status||'')!=='closed')") &&
+    currentMissionPortalMigration.includes("and o.status <> 'closed'") &&
+    !frequentRosterClient.includes("Operation History") &&
     frequentRosterClient.includes("rpc('add_travian_operation_player'") &&
     frequentRosterClient.includes("rpc('get_travian_player_portal'") &&
     frequentRosterClient.includes("rpc('submit_travian_player_portal_report'") &&
