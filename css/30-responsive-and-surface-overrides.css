@@ -3560,7 +3560,7 @@ html body:not(.light-mode) #oasisPage .oasis-recommendation-v385{
 }
 html body:not(.light-mode) #oasisPage .oasis-rec-heading>span:first-child{}
 html body:not(.light-mode) #oasisPage .oasis-rec-total{}
-html body:not(.light-mode) #oasisPage .oasis-rec-name{color:#f0ede7!important}
+html body:not(.light-mode) #oasisPage .oasis-rec-name{color:var(--tt-theme-legacy-oasis-recommendation-copy)!important}
 html body:not(.light-mode) #oasisPage .oasis-rec-metric,
 html body:not(.light-mode) #oasisPage .oasis-plan-stat{
   background:#1b1f22!important;border:1px solid rgba(190,195,202,.16)!important;
@@ -3569,7 +3569,7 @@ html body:not(.light-mode) #oasisPage .oasis-rec-label,
 html body:not(.light-mode) #oasisPage .oasis-plan-stat .k{color:#aaa69e!important}
 html body:not(.light-mode) #oasisPage .oasis-rec-label b{color:#d7bd8c!important}
 html body:not(.light-mode) #oasisPage .oasis-rec-value,
-html body:not(.light-mode) #oasisPage .oasis-plan-stat .v{color:#f0ede7!important}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .v{color:var(--tt-theme-legacy-oasis-recommendation-copy)!important}
 html body:not(.light-mode) #oasisPage .oasis-rec-track{background:rgba(255,255,255,.10)!important}
 html body:not(.light-mode) #oasisPage .oasis-rec-track i{}
 html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan{
