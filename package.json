@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "692.0.0",
-  "description": "Travian Toolkit V692: centralize repeated CSS30 status and section-heading colors",
+  "version": "693.0.0",
+  "description": "Travian Toolkit V693: centralize Oasis recommendation foreground copy token",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
