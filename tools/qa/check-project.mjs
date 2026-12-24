@@ -98,7 +98,7 @@ function checkVersion() {
   else if (packageMeta) pass('package.json version metadata matches V695');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="694"') || !html.includes('V695')) fail('index.html version markers are not consistently set to V695');
+  if (!html.includes('content="695"') || !html.includes('V695')) fail('index.html version markers are not consistently set to V695');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -750,8 +750,8 @@ function checkVersion() {
     !responsiveSurfaceCss.toLowerCase().includes('#aaa69e') &&
     responsiveSurfaceCss.includes('var(--tt-theme-legacy-oasis-recommendation-label-copy)') &&
     !responsiveSurfaceCss.includes('--v393-muted:#aaa69e;');
-  if (v694OasisRecommendationLabelCopyToken) pass('V695 Oasis recommendation labels use the exact centralized legacy muted-copy token with computed color preserved');
-  else fail('V695 Oasis recommendation label copy must use the exact shared semantic token and remove the unused legacy variable');
+  if (v694OasisRecommendationLabelCopyToken) pass('V694 Oasis recommendation labels use the exact centralized legacy muted-copy token with computed color preserved');
+  else fail('V694 Oasis recommendation label copy must use the exact shared semantic token and remove the unused legacy variable');
 
   const v665FeatureSemanticTokens = [
     '--tt-theme-oasis-metric-label: #a9c8da;',
