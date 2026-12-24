@@ -106,7 +106,7 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v706StylesheetCacheKeys =
+  const v707StylesheetCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=706-frequent-roster-layout') &&
     html.includes('60-punch-theme-system.css?v=707-remove-unused-operation-nav') &&
     html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
@@ -119,7 +119,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v706StylesheetCacheKeys) pass('V707 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
+  if (v707StylesheetCacheKeys) pass('V707 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
   else fail('V707 responsive surface, alliance operation script and V702 theme-token cache keys must match their respective current files');
 
 
