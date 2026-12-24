@@ -1387,3 +1387,226 @@ test('Commander can view the exact original private link and keep it available a
   await expect(restoredRow.locator('[data-private-link-detail]')).toContainText(originalUrl);
 });
 
+
+
+test('Owner can select a saved frequent ally and villages, then create one private link with prefilled village metadata', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    const calls = [];
+    const roster = {
+      schemaVersion: 1,
+      players: [{
+        id: 'roster-howard',
+        name: 'Howard',
+        villages: [
+          { id: 'village-main', name: '主村', coord: '-20|35', arenaLevel: 20, artifactBoots: 'large', tribe: 'germanic' },
+          { id: 'village-east', name: '東部分村', coord: '-18|31', arenaLevel: 12, artifactBoots: 'none', tribe: 'gaul' }
+        ]
+      }]
+    };
+    const operation = {
+      id: 'operation-roster-test',
+      operation_name: 'Roster QA',
+      server_label: 'Asia 21 ×2',
+      world_speed: 2,
+      map_size: 401,
+      server_timezone: 'UTC',
+      status: 'collecting'
+    };
+    const participants = [];
+    const participantCalls = [];
+    let savedRoster = null;
+    let inviteIndex = 0;
+    const fakeClient = {
+      auth: { getUser: async () => ({ data: { user: { id: 'owner-roster-test' } }, error: null }) },
+      from(table) {
+        if (table !== 'toolkit_sync_data') throw new Error('Unexpected table: ' + table);
+        const chain = {
+          select() { return chain; },
+          eq() { return chain; },
+          maybeSingle: async () => ({ data: { payload: savedRoster || roster }, error: null }),
+          upsert(row) {
+            savedRoster = row.payload;
+            window.__savedFrequentRoster = row.payload;
+            return {
+              select() { return this; },
+              single: async () => ({ data: { payload: row.payload }, error: null })
+            };
+          }
+        };
+        return chain;
+      },
+      rpc: async (name, args = {}) => {
+        calls.push({ name, args });
+        if (name === 'list_travian_operations') return { data: [{ ...operation, participant_count: participants.length }], error: null };
+        if (name === 'get_travian_operation_dashboard') {
+          return { data: { operation, planning_payload: { source: 'attackTimerExport', tasks: [] }, participants }, error: null };
+        }
+        if (name === 'get_travian_operation_private_links') return { data: [], error: null };
+        if (name === 'add_travian_operation_participant_with_profile') {
+          inviteIndex += 1;
+          participantCalls.push(args);
+          const participant = {
+            participant_id: 'roster-invite-' + inviteIndex,
+            display_name: args.p_display_name,
+            revoked: false,
+            report_updated_at: null,
+            profile_payload: args.p_profile,
+            army_payload: { villages: [] },
+            plan_payload: { tasks: [] },
+            token: String(inviteIndex).repeat(64)
+          };
+          participants.push(participant);
+          return { data: participant, error: null };
+        }
+        if (name === 'add_travian_operation_participant') throw new Error('Expected the profile-seeding RPC for saved villages.');
+        return { data: null, error: null };
+      }
+    };
+    window.__rosterCalls = calls;
+    window.__rosterParticipantCalls = participantCalls;
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await expect(page.locator('#opsFrequentRosterList')).toContainText('Howard');
+  await page.locator('[data-open-operation="operation-roster-test"]').click();
+  await expect(page.locator('#opsDashboardPanel')).toBeVisible();
+
+  await page.locator('[data-roster-player-choice="roster-howard"]').check();
+  await expect(page.locator('[data-roster-village="village-main"]')).toBeChecked();
+  await expect(page.locator('[data-roster-village="village-east"]')).toBeChecked();
+  await page.locator('#opsFrequentRosterApply').click();
+  await expect(page.locator('#opsNewParticipantNames')).toHaveValue('Howard');
+  await expect(page.locator('#opsFrequentRosterSummary')).toContainText('1 位玩家');
+  await expect(page.locator('#opsFrequentRosterSummary')).toContainText('2 個出兵村');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const rosterLayout = await page.locator('#opsFrequentRoster').evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return { width: rect.width, right: rect.right, viewport: document.documentElement.clientWidth };
+  });
+  expect(rosterLayout.width).toBeGreaterThan(0);
+  expect(rosterLayout.right).toBeLessThanOrEqual(rosterLayout.viewport + 1);
+
+  await page.locator('#opsAddParticipants').click();
+  await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toHaveCount(1);
+  const seeded = await page.evaluate(() => window.__rosterParticipantCalls);
+  expect(seeded).toHaveLength(1);
+  expect(seeded[0].p_display_name).toBe('Howard');
+  expect(seeded[0].p_profile.villages).toHaveLength(2);
+  expect(seeded[0].p_profile.villages.map(v => v.coord)).toEqual(['-20|35', '-18|31']);
+  expect(seeded[0].p_profile.villages.map(v => v.arenaLevel)).toEqual([20, 12]);
+  expect(seeded[0].p_profile.villages.map(v => v.tribe)).toEqual(['germanic', 'gaul']);
+  const rpcNames = await page.evaluate(() => window.__rosterCalls.map(x => x.name));
+  expect(rpcNames.filter(name => name === 'add_travian_operation_participant_with_profile')).toHaveLength(1);
+  expect(rpcNames.filter(name => name === 'add_travian_operation_participant')).toHaveLength(0);
+  await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toContainText('Howard');
+
+  await page.locator('#opsFrequentRosterAdd').click();
+  await page.locator('#opsRosterPlayerName').fill('Ally B');
+  let editorVillages = page.locator('#opsRosterVillageEdits [data-roster-village-row]');
+  await editorVillages.nth(0).locator('[data-roster-village-field="name"]').fill('西方主村');
+  await editorVillages.nth(0).locator('[data-roster-village-field="coord"]').fill('-10|20');
+  await editorVillages.nth(0).locator('[data-roster-village-field="arenaLevel"]').fill('10');
+  await editorVillages.nth(0).locator('[data-roster-village-field="artifactBoots"]').selectOption('large');
+  await editorVillages.nth(0).locator('[data-roster-village-field="tribe"]').selectOption('germanic');
+  await page.locator('#opsRosterAddVillage').click();
+  editorVillages = page.locator('#opsRosterVillageEdits [data-roster-village-row]');
+  await expect(editorVillages).toHaveCount(2);
+  await expect(editorVillages.nth(0).locator('[data-roster-village-field="name"]')).toHaveValue('西方主村');
+  await expect(editorVillages.nth(0).locator('[data-roster-village-field="coord"]')).toHaveValue('-10|20');
+  await editorVillages.nth(1).locator('[data-roster-village-field="name"]').fill('南方分村');
+  await editorVillages.nth(1).locator('[data-roster-village-field="coord"]').fill('-12|18');
+  await editorVillages.nth(1).locator('[data-roster-village-field="arenaLevel"]').fill('5');
+  await editorVillages.nth(1).locator('[data-roster-village-field="artifactBoots"]').selectOption('none');
+  await editorVillages.nth(1).locator('[data-roster-village-field="tribe"]').selectOption('gaul');
+  await page.locator('#opsRosterSave').click();
+  await expect(page.locator('#opsFrequentRosterList')).toContainText('Ally B');
+  const savedRoster = await page.evaluate(() => window.__savedFrequentRoster);
+  const savedAlly = savedRoster.players.find(p => p.name === 'Ally B');
+  expect(savedAlly.villages).toHaveLength(2);
+  expect(savedAlly.villages.map(v => v.coord)).toEqual(['-10|20', '-12|18']);
+  expect(savedAlly.villages[0].artifactBoots).toBe('large');
+  expect(savedAlly.villages[1].tribe).toBe('gaul');
+});
+
+test('Private participant report renders and submits every prefilled source village', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    const calls = [];
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: null }, error: null }),
+        getSession: async () => ({ data: { session: null }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name, args = {}) => {
+        calls.push({ name, args });
+        if (name === 'get_travian_operation_participant') return { data: {
+          operation: { operation_name: 'Multi Village QA', server_label: 'Asia 21 ×2', world_speed: 2, map_size: 401, server_timezone: 'UTC' },
+          participant: {
+            display_name: 'Howard',
+            profile_payload: { villages: [
+              { villageName: '主村', coord: '-20|35', x: -20, y: 35, arenaLevel: 20, artifactBoots: 'large', hasArtifactBoots: true, tribe: 'germanic' },
+              { villageName: '東部分村', coord: '-18|31', x: -18, y: 31, arenaLevel: 12, artifactBoots: 'none', hasArtifactBoots: false, tribe: 'gaul' }
+            ] },
+            army_payload: { villages: [
+              { villageName: '主村', coord: '-20|35', tribe: 'germanic', attackTroops: { club1: 0, axeman: 0, knight1: 0 }, rams: 0, catapults: 0 },
+              { villageName: '東部分村', coord: '-18|31', tribe: 'gaul', attackTroops: { swordsman: 0, theutates: 0, haeduan: 0 }, rams: 0, catapults: 0 }
+            ] },
+            plan_payload: {},
+            report_updated_at: null,
+            report_edit_status: 'none'
+          }
+        }, error: null };
+        if (name === 'submit_travian_operation_participant_report') {
+          window.__multiVillageSubmission = args;
+          return { data: { updated_at: '2026-12-24T14:00:00.000Z' }, error: null };
+        }
+        return { data: null, error: null };
+      }
+    };
+    window.__multiVillageCalls = calls;
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => { location.hash = 'alliance/' + 'd'.repeat(64); });
+  await expect(page.locator('#opsParticipantContent')).toBeVisible();
+  await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(2);
+  await expect(page.locator('#opsVillageCards')).toContainText('主村');
+  await expect(page.locator('#opsVillageCards')).toContainText('東部分村');
+
+  const villages = page.locator('#opsVillageCards [data-village-card]');
+  await villages.nth(0).locator('[data-attack-unit="club1"]').fill('12000');
+  await villages.nth(0).locator('input[data-village="rams"]').fill('240');
+  await villages.nth(0).locator('input[data-village="catapults"]').fill('60');
+  await villages.nth(1).locator('[data-attack-unit="swordsman"]').fill('6000');
+  await villages.nth(1).locator('[data-attack-unit="theutates"]').fill('1200');
+  await villages.nth(1).locator('input[data-village="rams"]').fill('80');
+  await page.locator('#opsSubmitReport').click();
+
+  const submitted = await page.evaluate(() => window.__multiVillageSubmission);
+  expect(submitted.p_profile.villages).toHaveLength(2);
+  expect(submitted.p_army.villages).toHaveLength(2);
+  expect(submitted.p_profile.villages.map(v => v.coord)).toEqual(['-20|35', '-18|31']);
+  expect(submitted.p_profile.villages.map(v => v.villageName)).toEqual(['主村', '東部分村']);
+  expect(submitted.p_army.villages[0].attackTroops.club1).toBe(12000);
+  expect(submitted.p_army.villages[1].attackTroops.swordsman).toBe(6000);
+  expect(submitted.p_army.villages[0].rams).toBe(240);
+  expect(submitted.p_army.villages[1].catapults).toBe(0);
+  await expect(villages.nth(0).locator('input[data-village="coord"]')).toBeDisabled();
+  await expect(villages.nth(1).locator('input[data-village="coord"]')).toBeDisabled();
+});

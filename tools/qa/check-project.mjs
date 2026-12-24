@@ -78,7 +78,7 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
+    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'supabase/migrations/20261224144248_travian_owner_frequent_roster.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
     'data/oasis-battle-reports-v287.js', 'tests/preview/oasis-auto-dispatch.spec.mjs', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 692) fail(`Expected version.json version 692, found ${version.version}`);
+  if (version.version !== 703) fail(`Expected version.json version 703, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '692.0.0') fail(`Expected package.json version 692.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V692');
+  if (packageMeta && packageMeta.version !== '703.0.0') fail(`Expected package.json version 703.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V703');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="692"') || !html.includes('V692')) fail('index.html version markers are not consistently set to V692');
+  if (!html.includes('content="703"') || !html.includes('V703')) fail('index.html version markers are not consistently set to V703');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,13 +106,36 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
+  const v702StylesheetCacheKeys =
+    html.includes('30-responsive-and-surface-overrides.css?v=702-css30-shadowed-country-zone-color') &&
+    html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color');
+  if (v702StylesheetCacheKeys) pass('V702 CSS30 and CSS50 cache keys are synchronized');
+  else fail('V702 CSS30 and CSS50 cache keys must both use the current CSS30 cleanup version');
 
 
+  const frequentRosterClient = read('js/29-alliance-operations.js');
+  const frequentRosterMigration = read('supabase/migrations/20261224144248_travian_owner_frequent_roster.sql');
+  const frequentRosterOwnerGuard =
+    html.includes('id="opsFrequentRoster"') &&
+    frequentRosterClient.includes("const FREQUENT_ROSTER_DATA_KEY='travian_alliance_frequent_roster_v1'") &&
+    frequentRosterClient.includes("client.from('toolkit_sync_data')") &&
+    frequentRosterClient.includes("add_travian_operation_participant_with_profile") &&
+    frequentRosterClient.includes("selectedFrequentRoster()") &&
+    frequentRosterClient.includes("function captureFrequentRosterEditor()") &&
+    frequentRosterClient.includes("function saveFrequentRosterEditor()") &&
+    frequentRosterClient.includes("data-roster-remove-village") &&
+    frequentRosterClient.includes("villages:rows.map") &&
+    frequentRosterMigration.includes('v_user uuid := auth.uid()') &&
+    frequentRosterMigration.includes('owner_user_id=v_user') &&
+    frequentRosterMigration.includes('to authenticated') &&
+    !frequentRosterMigration.includes('to anon');
+  if (frequentRosterOwnerGuard) pass('V703 owner-scoped frequent roster uses per-user cloud sync, owner-checked participant creation and multi-village report payloads');
+  else fail('V703 frequent roster must remain owner-only, use the user-scoped sync row and seed only validated multi-village metadata');
   const operationsClient = read('js/29-alliance-operations.js');
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=660-private-participant-data-gate') &&
+    html.includes('js/29-alliance-operations.js?v=703-owner-frequent-player-roster') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -298,7 +321,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=660-private-participant-data-gate"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=703-owner-frequent-player-roster"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -340,7 +363,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('cardNonUnitTransforms.length).toBe(0') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
-    read('index.html').includes('50-theme-tokens.css?v=692-css30-status-heading-copy-tokens') &&
+    read('index.html').includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
     read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap:not([hidden])') &&
@@ -350,14 +373,18 @@ function checkVersion() {
   else fail('V636 requires clear participant-plan text, compact Send controls, and the existing real/fake visual distinction');
   if (operationsParticipantPortalShell && participantPortalRegression) pass('V607 participant private URLs open a focused reporting shell with the Toolkit hub, cloud sync, navigation and unrelated tools hidden');
   else fail('V607 participant URLs must hide the Toolkit hub, cloud sync and unrelated tools before the page is shown, with browser regression coverage');
-  const participantSingleVillageEnglish =
+  const participantMultiVillageEnglish =
     !html.includes('id="opsAddVillage"') &&
     !operationsClient.includes('opsAddVillage') &&
     !operationsClient.includes('syncVillageCardControls') &&
     !operationsClient.includes('data-village-card-title') &&
     !operationsClient.includes('data-remove-village') &&
     operationsClient.includes("function villageCard(v={})") &&
-    operationsClient.includes("host.innerHTML=villageCard((rows||[])[0]||{})") &&
+    operationsClient.includes('const items=Array.isArray(rows)&&rows.length?rows:[{}]') &&
+    operationsClient.includes('host.innerHTML=items.map(villageCard).join(\'\')') &&
+    operationsClient.includes('villageName:String(card.dataset.villageName||\'\')') &&
+    operationsClient.includes('const profile={villages:rows.map') &&
+    operationsClient.includes('const army={villages:rows.map') &&
     operationsClient.includes('Attack Village Coordinates (x|y)') &&
     operationsClient.includes('Tournament Square Level') &&
     operationsClient.includes('Hero Boots') &&
@@ -371,9 +398,11 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsAddVillage')).toHaveCount(0)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('html')).toHaveAttribute('lang','en')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(village.locator('[data-village-card-title]')).toHaveCount(0)") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsSubmitReport')).toHaveText('Submit Report')");
-  if (participantSingleVillageEnglish) pass('V609 participant portal is English-only, contains one village form, and has no add-row, index or remove controls');
-  else fail('V609 participant portal must be fully English and limited to one village form without add-row, index or remove controls');
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsSubmitReport')).toHaveText('Submit Report')") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('Private participant report renders and submits every prefilled source village') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(2)");
+  if (participantMultiVillageEnglish) pass('V609/V703 participant portal remains English-only, supports all prefilled village cards, and has no add-row, index or remove controls');
+  else fail('V609/V703 participant portal must stay English-only, render all prefilled villages, and avoid add-row, index or remove controls');
   const attackTargetParser = read('js/17-attack-timer.js');
   const operationsAttackPlanExport =
     attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
@@ -445,7 +474,7 @@ function checkVersion() {
     !exists('docs/ops/SUPABASE-RAID-ROOM-SETUP.md') &&
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
-  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && operationsAttackPlanExport && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
+  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantMultiVillageEnglish && operationsAttackPlanExport && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
     pass('V636 automatic all-target ally assignments, individual send-time recalculation and private plan readability are guarded');
   } else {
     fail('V636 requires a compact in-card Send action, readable real/fake labels, and visible mobile ally private links');
@@ -738,6 +767,21 @@ function checkVersion() {
   if (v692Css30StatusAndHeadingTokens) pass('V692 CSS30 status copy and section-heading copy use two exact semantic tokens with resolved colors unchanged');
   else fail('V692 CSS30 repeated status and heading colors must use the two exact semantic tokens');
 
+  const v693OasisRecommendationCopyToken =
+    semanticTokensCss.includes('--tt-theme-legacy-oasis-recommendation-copy: #f0ede7;') &&
+    !responsiveSurfaceCss.toLowerCase().includes('#f0ede7') &&
+    responsiveSurfaceCss.split('var(--tt-theme-legacy-oasis-recommendation-copy)').length - 1 === 2;
+  if (v693OasisRecommendationCopyToken) pass('V693 Oasis recommendation name and plan values share one exact component-role copy token');
+  else fail('V693 Oasis recommendation foreground copy must use the exact shared semantic token');
+
+  const v694OasisRecommendationLabelCopyToken =
+    semanticTokensCss.includes('--tt-theme-legacy-oasis-recommendation-label-copy: #aaa69e;') &&
+    !responsiveSurfaceCss.toLowerCase().includes('#aaa69e') &&
+    responsiveSurfaceCss.includes('var(--tt-theme-legacy-oasis-recommendation-label-copy)') &&
+    !responsiveSurfaceCss.includes('--v393-muted:#aaa69e;');
+  if (v694OasisRecommendationLabelCopyToken) pass('V694 Oasis recommendation labels use the exact centralized legacy muted-copy token with computed color preserved');
+  else fail('V694 Oasis recommendation label copy must use the exact shared semantic token and remove the unused legacy variable');
+
   const v665FeatureSemanticTokens = [
     '--tt-theme-oasis-metric-label: #a9c8da;',
     '--tt-theme-attack-timer-edge: #52c6e7;',
@@ -765,7 +809,7 @@ function checkVersion() {
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
   const warmCanvasGuard = hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('50-theme-tokens.css?v=692-css30-status-heading-copy-tokens') &&
+    html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
@@ -793,7 +837,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=660-private-participant-data-gate');
+    html.includes('js/29-alliance-operations.js?v=703-owner-frequent-player-roster');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -804,7 +848,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=660-private-participant-data-gate');
+    html.includes('js/29-alliance-operations.js?v=703-owner-frequent-player-roster');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -817,7 +861,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=660-private-participant-data-gate');
+    html.includes('js/29-alliance-operations.js?v=703-owner-frequent-player-roster');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
@@ -922,7 +966,7 @@ function checkVersion() {
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
-  if (!html.includes('50-theme-tokens.css?v=692-css30-status-heading-copy-tokens') ||
+  if (!html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
@@ -1090,7 +1134,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=692-css30-status-heading-copy-tokens') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=702-css30-shadowed-country-zone-color') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
@@ -1138,6 +1182,81 @@ function stripCssCommentsAndStrings(source) {
 
 function checkCss() {
   checkCssFileRegistry();
+  const responsiveSurfaceAst = postcss.parse(read('css/30-responsive-and-surface-overrides.css'));
+  const emptyResponsiveRules = [];
+  responsiveSurfaceAst.walkRules((rule) => {
+    if (!rule.nodes || rule.nodes.length === 0) emptyResponsiveRules.push(rule.source?.start?.line ?? '?');
+  });
+  if (emptyResponsiveRules.length) fail(`CSS30 contains empty rule blocks at lines: ${emptyResponsiveRules.join(', ')}`);
+  else pass('CSS30 contains no empty rule blocks; all retained rules have declarations or nested rules');
+  const responsiveRootRules = [];
+  const responsiveRootVariableNames = new Set();
+  const duplicateResponsiveRootVariables = [];
+  responsiveSurfaceAst.walkRules((rule) => {
+    if (rule.selector.trim() !== ':root') return;
+    responsiveRootRules.push(rule);
+    rule.walkDecls((decl) => {
+      if (!decl.prop.startsWith('--')) return;
+      if (responsiveRootVariableNames.has(decl.prop)) duplicateResponsiveRootVariables.push(decl.prop);
+      responsiveRootVariableNames.add(decl.prop);
+    });
+  });
+  if (responsiveRootRules.length === 1 && duplicateResponsiveRootVariables.length === 0) pass('V696 CSS30 retains one global :root rule with unique custom-property names');
+  else fail(`V696 CSS30 must keep one global :root rule with unique custom-property names (roots: ${responsiveRootRules.length}; duplicates: ${duplicateResponsiveRootVariables.join(', ') || 'none'})`);
+  const responsiveFocusCleanupSource = read('css/30-responsive-and-surface-overrides.css');
+  const v697ShadowedFocusDeclarationsRemoved =
+    !responsiveFocusCleanupSource.includes('border-color:rgba(198,163,107,.72)!important') &&
+    !responsiveFocusCleanupSource.includes('outline:2px solid rgba(198,163,107,.13)!important') &&
+    responsiveFocusCleanupSource.includes('var(--tt-theme-control-focus-outline)');
+  if (v697ShadowedFocusDeclarationsRemoved) pass('V697 removes the two shadowed CSS30 focus declarations while retaining the later shared Punch focus token');
+  else fail('V697 must remove only the superseded focus border/outline declarations and keep the final Punch focus token');
+  const v698MobileCloudBarShadowCleanup =
+    !responsiveFocusCleanupSource.includes('    gap:8px;\n    margin:10px 0 13px !important;\n    padding:12px;') &&
+    responsiveFocusCleanupSource.includes('#v288-cloud-bar{gap:6px !important;padding:8px !important}');
+  if (v698MobileCloudBarShadowCleanup) pass('V698 removes the two shadowed mobile Cloud Bar declarations and keeps later important values');
+  else fail('V698 must remove only the overridden mobile Cloud Bar gap/padding declarations');
+  const punchThemeSource = read('css/60-punch-theme-system.css');
+  const v700LegacySecondaryButtonRulesRemoved =
+    !responsiveFocusCleanupSource.includes('.npc-history-clear{background:linear-gradient(180deg,#34483a,#24372b)!important;border:1px solid #71836a!important;color:var(--tt-raw-color-eee9dc)!important}') &&
+    !responsiveFocusCleanupSource.includes('.obd-btn-secondary,.obd-save-btn,.obd-import-label{background:linear-gradient(180deg,#34483a,#24372b)!important;color:var(--tt-raw-color-eee9dc)!important;border:1px solid #71836a!important}') &&
+    punchThemeSource.includes('html body:not(.light-mode) #npcPage > #npcHistory .npc-history-clear') &&
+    punchThemeSource.includes('background: linear-gradient(180deg,var(--tt-theme-ui-button-secondary),var(--tt-theme-ui-button-secondary-deep)) !important;') &&
+    punchThemeSource.includes('html body:not(.light-mode) #oasisDatabasePage :is(.obd-btn-secondary, .obd-import-label, .obd-save-btn)') &&
+    punchThemeSource.includes('background: linear-gradient(180deg, var(--tt-raw-color-604735), var(--tt-raw-color-38291f)) !important;');
+  if (v700LegacySecondaryButtonRulesRemoved) pass('V700 removes the six superseded green NPC History and Oasis DB button declarations while later Punch overrides remain');
+  else fail('V700 must remove only the overridden legacy NPC History and Oasis DB secondary-button rules and preserve later Punch overrides');
+  const metadataAccentDefinitionCount = read('css/50-theme-tokens.css').split('--tt-theme-metadata-accent: #cda66d;').length - 1;
+  const metadataAccentReferenceCount = responsiveFocusCleanupSource.split('var(--tt-theme-metadata-accent)').length - 1;
+  const oldMetadataAccentLiteralCount = (responsiveFocusCleanupSource.match(/#cda66d/gi) || []).length;
+  const v701MetadataAccentIsCentralized = metadataAccentDefinitionCount === 1 && metadataAccentReferenceCount === 2 && oldMetadataAccentLiteralCount === 0;
+  if (v701MetadataAccentIsCentralized) pass('V701 centralizes the exact shared metadata accent color in one Punch token with two CSS30 references');
+  else fail(`V701 metadata accent token must be defined once and referenced twice (definitions: ${metadataAccentDefinitionCount}; references: ${metadataAccentReferenceCount}; old literals: ${oldMetadataAccentLiteralCount})`);
+  const v702SupersededCountryZoneColorRemoved =
+    !responsiveFocusCleanupSource.includes('html body:not(.light-mode) #attackTimerPage .attack-country-group-zone{color:#e2ce98!important}') &&
+    punchThemeSource.includes('html body:not(.light-mode) #attackTimerPage .attack-country-group-zone,') &&
+    punchThemeSource.includes('html body:not(.light-mode) #attackTimerPage :is(.attack-time-zone, .attack-country-sub, .attack-hint, .attack-country-group-zone, .attack-country-group-names, .getter-timezone-hint, .getter-isolation-note, .attack-formula)') &&
+    punchThemeSource.includes('color: var(--punch-muted) !important;');
+  if (v702SupersededCountryZoneColorRemoved) pass('V702 removes the superseded CSS30 country-zone color while preserving the later Punch muted-copy owner');
+  else fail('V702 must remove only the overridden CSS30 country-zone color and preserve the final Punch muted-copy rules');
+  const themeTokensAst = postcss.parse(read('css/50-theme-tokens.css'));
+  const themeTokenRootProperties = new Set();
+  themeTokensAst.walkRules((rule) => {
+    if (rule.selector.trim() !== ':root') return;
+    rule.walkDecls((decl) => themeTokenRootProperties.add(decl.prop));
+  });
+  const css30OnlyRootProperties = [...responsiveRootVariableNames].sort();
+  const expectedCss30OnlyRootProperties = ['--dw-cream', '--dw-panel', '--dw-panel-soft', '--elf-panel-hi'];
+  const css30RootOverlapsThemeTokens = css30OnlyRootProperties.filter((property) => themeTokenRootProperties.has(property));
+  const css30HasColorScheme = responsiveRootRules.some((rule) => (rule.nodes || []).some((node) => node.type === 'decl' && node.prop === 'color-scheme'));
+  const htmlForStylesheetOrder = read('index.html');
+  const css30LinkPosition = htmlForStylesheetOrder.indexOf('./css/30-responsive-and-surface-overrides.css');
+  const css50LinkPosition = htmlForStylesheetOrder.indexOf('./css/50-theme-tokens.css');
+  const css50LoadsAfterCss30 = css30LinkPosition >= 0 && css50LinkPosition > css30LinkPosition;
+  const v699RootOwnershipIsClean = css30OnlyRootProperties.length === 4 &&
+    expectedCss30OnlyRootProperties.every((property) => css30OnlyRootProperties.includes(property)) &&
+    css30RootOverlapsThemeTokens.length === 0 && !css30HasColorScheme && css50LoadsAfterCss30;
+  if (v699RootOwnershipIsClean) pass('V699 CSS30 keeps only four CSS30-only compatibility properties; all shared legacy palette aliases and color-scheme are owned by later CSS50 root tokens');
+  else fail(`V699 CSS30 must keep only the four unique compatibility properties and leave shared aliases to later CSS50 (root props: ${css30OnlyRootProperties.join(', ')}; overlaps: ${css30RootOverlapsThemeTokens.join(', ') || 'none'}; color-scheme: ${css30HasColorScheme}; CSS50 after CSS30: ${css50LoadsAfterCss30})`);
   const cssFiles = cssAuditFiles;
   let importantCount = 0;
   let scatteredHexCount = 0;
@@ -2216,7 +2335,7 @@ function checkTrainingImportPunchUx() {
   if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
-  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=692-css30-status-heading-copy-tokens') &&
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
@@ -2782,7 +2901,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V692 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V703 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

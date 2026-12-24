@@ -288,8 +288,18 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`Exact duplicate declaration groups (report only): ${report.duplicateGroups.length}`);
     console.log(`CSS 30 repeated selector groups (same selector + at-rule context): ${report.responsiveSurfaceAudit.selectorRepeatGroups.length}`);
     console.log(`CSS 30 repeated HEX color values (report only): ${report.responsiveSurfaceAudit.repeatedHexColorGroups.length}`);
+    for (const group of report.responsiveSurfaceAudit.repeatedHexColorGroups) {
+      const locations = group.occurrences.map((occurrence) => {
+        const selector = occurrence.selector.replace(/\\s+/g, ' ').slice(0, 140);
+        return `L${occurrence.line} ${occurrence.property} [${selector}]`;
+      }).join(' | ');
+      console.log(`CSS 30 repeated HEX detail: ${group.color} x${group.count} | ${locations}`);
+    }
     console.log(`CSS 30 exact duplicate declaration groups: ${report.responsiveSurfaceAudit.exactDuplicateDeclarationGroups.length}`);
     console.log(`CSS 30 shadowed declaration candidates (same selector/context, winning importance): ${report.responsiveSurfaceAudit.shadowedDeclarationCandidates.length}`);
+    for (const candidate of report.responsiveSurfaceAudit.shadowedDeclarationCandidates) {
+      console.log(`CSS 30 shadowed candidate detail: ${candidate.property} | ${candidate.selector} | line ${candidate.earlier.line}: ${candidate.earlier.value}${candidate.earlier.important ? ' !important' : ''} -> line ${candidate.later.line}: ${candidate.later.value}${candidate.later.important ? ' !important' : ''} | atRules=${JSON.stringify(candidate.atRules)} | sameValue=${candidate.sameValue}`);
+    }
     console.log(`CSS 40 repeated selector groups (same selector + at-rule context): ${report.featureOverrideAudit.selectorRepeatGroups.length}`);
     console.log(`CSS 40 repeated HEX color values (report only): ${report.featureOverrideAudit.repeatedHexColorGroups.length}`);
     console.log(`CSS 40 exact duplicate declaration groups: ${report.featureOverrideAudit.exactDuplicateDeclarationGroups.length}`);
