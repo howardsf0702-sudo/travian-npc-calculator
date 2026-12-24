@@ -106,6 +106,11 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
+  const v695StylesheetCacheKeys =
+    html.includes('30-responsive-and-surface-overrides.css?v=695-css30-empty-rule-cleanup') &&
+    html.includes('50-theme-tokens.css?v=695-css30-empty-rule-cleanup');
+  if (v695StylesheetCacheKeys) pass('V695 CSS30 and CSS50 cache keys are synchronized');
+  else fail('V695 CSS30 and CSS50 cache keys must both use the current cleanup version');
 
 
   const operationsClient = read('js/29-alliance-operations.js');
