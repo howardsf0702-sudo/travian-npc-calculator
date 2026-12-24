@@ -625,9 +625,10 @@ function setPlayerOperationReportAccess(card,member){
  if(reportHeading)reportHeading.hidden=collapsed;
  if(reportEditor)reportEditor.hidden=collapsed;
  if(compact)compact.hidden=!collapsed;
- if(compactStatus)compactStatus.textContent=editState==='pending'
-  ?'Change request pending approval'
-  :editState==='rejected'?'Previous edit request declined':'Report submitted · locked';
+ if(compactStatus){
+  compactStatus.hidden=editState!=='pending';
+  compactStatus.textContent='Change request pending approval';
+ }
  if(submit){submit.hidden=closed;submit.disabled=!canEdit;submit.textContent=!submitted?'Submit Report':'Submit Approved Changes'}
  if(request){
   request.hidden=closed||!collapsed||!['none','rejected'].includes(editState);
