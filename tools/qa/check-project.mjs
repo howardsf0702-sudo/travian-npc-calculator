@@ -1201,8 +1201,8 @@ function checkCss() {
     punchThemeSource.includes('background: linear-gradient(180deg, var(--tt-raw-color-604735), var(--tt-raw-color-38291f)) !important;');
   if (v700LegacySecondaryButtonRulesRemoved) pass('V700 removes the six superseded green NPC History and Oasis DB button declarations while later Punch overrides remain');
   else fail('V700 must remove only the overridden legacy NPC History and Oasis DB secondary-button rules and preserve later Punch overrides');
-  const metadataAccentDefinitionCount = (read('css/50-theme-tokens.css').match(/--tt-theme-metadata-accent\\s*:\\s*#cda66d\\s*;/g) || []).length;
-  const metadataAccentReferenceCount = (responsiveFocusCleanupSource.match(/var\\(\\s*--tt-theme-metadata-accent\\s*\\)/g) || []).length;
+  const metadataAccentDefinitionCount = read('css/50-theme-tokens.css').split('--tt-theme-metadata-accent: #cda66d;').length - 1;
+  const metadataAccentReferenceCount = responsiveFocusCleanupSource.split('var(--tt-theme-metadata-accent)').length - 1;
   const oldMetadataAccentLiteralCount = (responsiveFocusCleanupSource.match(/#cda66d/gi) || []).length;
   const v701MetadataAccentIsCentralized = metadataAccentDefinitionCount === 1 && metadataAccentReferenceCount === 2 && oldMetadataAccentLiteralCount === 0;
   if (v701MetadataAccentIsCentralized) pass('V701 centralizes the exact shared metadata accent color in one Punch token with two CSS30 references');
