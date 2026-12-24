@@ -107,7 +107,7 @@ function checkVersion() {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
   const v704StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=704-fixed-player-operation-hub') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=704-player-report-collapse') &&
     html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color');
   if (v704StylesheetCacheKeys) pass('V704 responsive surface and retained V702 theme-token cache keys are synchronized');
   else fail('V704 responsive surface and V702 theme-token cache keys must match their respective current files');
@@ -136,6 +136,10 @@ function checkVersion() {
   const fixedPlayerPortalGuard =
     frequentRosterClient.includes("const current=operations.filter(o=>String(o.status||'')!=='closed')") &&
     currentMissionPortalMigration.includes("and o.status <> 'closed'") &&
+    frequentRosterClient.includes('data-player-report-editor') &&
+    frequentRosterClient.includes('data-player-report-compact') &&
+    frequentRosterClient.includes("const collapsed=submitted&&editState!=='approved'&&!closed") &&
+    frequentRosterClient.includes('request.hidden=closed||!collapsed') &&
     !frequentRosterClient.includes("Operation History") &&
     frequentRosterClient.includes("rpc('add_travian_operation_player'") &&
     frequentRosterClient.includes("rpc('get_travian_player_portal'") &&
@@ -156,7 +160,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=704-fixed-player-operation-hub') &&
+    html.includes('js/29-alliance-operations.js?v=704-player-report-collapse') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -342,7 +346,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=704-fixed-player-operation-hub"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=704-player-report-collapse"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -858,7 +862,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=704-fixed-player-operation-hub');
+    html.includes('js/29-alliance-operations.js?v=704-player-report-collapse');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -869,7 +873,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=704-fixed-player-operation-hub');
+    html.includes('js/29-alliance-operations.js?v=704-player-report-collapse');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -882,7 +886,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=704-fixed-player-operation-hub');
+    html.includes('js/29-alliance-operations.js?v=704-player-report-collapse');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
@@ -1155,7 +1159,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=704-fixed-player-operation-hub') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=704-player-report-collapse') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
