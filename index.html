@@ -809,22 +809,24 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
         <div class="ops-step-heading"><div class="ops-step-number">01</div><div><div class="title">邀請參加作戰的盟友</div><div class="small">可以從常用發兵名單勾選玩家與村莊，也能直接輸入新盟友。每位玩家只會建立一條私人連結。</div></div></div>
         <section class="ops-frequent-roster" id="opsFrequentRoster" aria-label="常用發兵名單">
           <div class="ops-roster-heading">
-            <div><b>常用發兵名單</b><div class="small">保存常用玩家與出兵村，僅你的帳號可讀取。</div></div>
-            <div class="ops-roster-heading-actions">
-              <button type="button" class="secondary" id="opsFrequentRosterToggle" aria-expanded="false" aria-controls="opsFrequentRosterBody">展開名單</button>
-              <button type="button" class="secondary" id="opsFrequentRosterAdd">＋ 新增玩家</button>
-            </div>
-          </div>
-          <div id="opsFrequentRosterBody" hidden>
-            <div class="ops-roster-toolbar">
-              <input id="opsFrequentRosterSearch" type="search" placeholder="搜尋玩家、村莊或座標……" aria-label="搜尋常用發兵名單"/>
-              <span class="ops-roster-cloud-label">☁ 個人雲端保存</span>
-            </div>
-            <div class="ops-roster-list" id="opsFrequentRosterList"><div class="ops-roster-empty">讀取常用名單中……</div></div>
-            <div class="ops-roster-selection">
-              <small id="opsFrequentRosterSummary">已選 0 位玩家 · 0 個出兵村</small>
-              <button type="button" id="opsFrequentRosterApply" disabled>套用勾選名單</button>
-            </div>
+            <details class="ops-roster-disclosure" id="opsFrequentRosterDisclosure">
+              <summary>
+                <span class="ops-roster-disclosure-copy"><b>常用發兵名單</b><span class="small">保存常用玩家與出兵村，僅你的帳號可讀取。</span></span>
+                <span class="ops-roster-disclosure-state"><span class="ops-roster-expand-label">展開名單</span><span class="ops-roster-collapse-label">收合名單</span></span>
+              </summary>
+              <div id="opsFrequentRosterBody">
+                <div class="ops-roster-toolbar">
+                  <input id="opsFrequentRosterSearch" type="search" placeholder="搜尋玩家、村莊或座標……" aria-label="搜尋常用發兵名單"/>
+                  <span class="ops-roster-cloud-label">☁ 個人雲端保存</span>
+                </div>
+                <div class="ops-roster-list" id="opsFrequentRosterList"><div class="ops-roster-empty">讀取常用名單中……</div></div>
+                <div class="ops-roster-selection">
+                  <small id="opsFrequentRosterSummary">已選 0 位玩家 · 0 個出兵村</small>
+                  <button type="button" id="opsFrequentRosterApply" disabled>套用勾選名單</button>
+                </div>
+              </div>
+            </details>
+            <button type="button" class="secondary" id="opsFrequentRosterAdd">＋ 新增玩家</button>
           </div>
           <div id="opsFrequentRosterEditor" class="ops-roster-editor" hidden></div>
         </section>
