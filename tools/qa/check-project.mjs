@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 700) fail(`Expected version.json version 700, found ${version.version}`);
+  if (version.version !== 701) fail(`Expected version.json version 701, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '700.0.0') fail(`Expected package.json version 700.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V700');
+  if (packageMeta && packageMeta.version !== '701.0.0') fail(`Expected package.json version 701.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V701');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="700"') || !html.includes('V700')) fail('index.html version markers are not consistently set to V700');
+  if (!html.includes('content="701"') || !html.includes('V701')) fail('index.html version markers are not consistently set to V701');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,11 +106,11 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v700StylesheetCacheKeys =
+  const v701StylesheetCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=700-css30-overridden-secondary-buttons') &&
     html.includes('50-theme-tokens.css?v=700-css30-overridden-secondary-buttons');
-  if (v700StylesheetCacheKeys) pass('V700 CSS30 and CSS50 cache keys are synchronized');
-  else fail('V700 CSS30 and CSS50 cache keys must both use the current secondary-button override cleanup version');
+  if (v701StylesheetCacheKeys) pass('V701 CSS30 and CSS50 cache keys are synchronized');
+  else fail('V701 CSS30 and CSS50 cache keys must both use the current semantic metadata accent version');
 
 
   const operationsClient = read('js/29-alliance-operations.js');
@@ -1201,6 +1201,12 @@ function checkCss() {
     punchThemeSource.includes('background: linear-gradient(180deg, var(--tt-raw-color-604735), var(--tt-raw-color-38291f)) !important;');
   if (v700LegacySecondaryButtonRulesRemoved) pass('V700 removes the six superseded green NPC History and Oasis DB button declarations while later Punch overrides remain');
   else fail('V700 must remove only the overridden legacy NPC History and Oasis DB secondary-button rules and preserve later Punch overrides');
+  const metadataAccentDefinitionCount = (read('css/50-theme-tokens.css').match(/--tt-theme-metadata-accent\\s*:\\s*#cda66d\\s*;/g) || []).length;
+  const metadataAccentReferenceCount = (responsiveFocusCleanupSource.match(/var\\(\\s*--tt-theme-metadata-accent\\s*\\)/g) || []).length;
+  const oldMetadataAccentLiteralCount = (responsiveFocusCleanupSource.match(/#cda66d/gi) || []).length;
+  const v701MetadataAccentIsCentralized = metadataAccentDefinitionCount === 1 && metadataAccentReferenceCount === 2 && oldMetadataAccentLiteralCount === 0;
+  if (v701MetadataAccentIsCentralized) pass('V701 centralizes the exact shared metadata accent color in one Punch token with two CSS30 references');
+  else fail(`V701 metadata accent token must be defined once and referenced twice (definitions: ${metadataAccentDefinitionCount}; references: ${metadataAccentReferenceCount}; old literals: ${oldMetadataAccentLiteralCount})`);
   const themeTokensAst = postcss.parse(read('css/50-theme-tokens.css'));
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
@@ -2864,7 +2870,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V700 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V701 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();

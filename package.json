@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "700.0.0",
-  "description": "Travian Toolkit V700: remove overridden CSS30 secondary-button styles",
+  "version": "701.0.0",
+  "description": "Travian Toolkit V701: centralize shared metadata accent color",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
