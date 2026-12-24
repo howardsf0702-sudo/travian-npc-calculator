@@ -370,14 +370,18 @@ function checkVersion() {
   else fail('V636 requires clear participant-plan text, compact Send controls, and the existing real/fake visual distinction');
   if (operationsParticipantPortalShell && participantPortalRegression) pass('V607 participant private URLs open a focused reporting shell with the Toolkit hub, cloud sync, navigation and unrelated tools hidden');
   else fail('V607 participant URLs must hide the Toolkit hub, cloud sync and unrelated tools before the page is shown, with browser regression coverage');
-  const participantSingleVillageEnglish =
+  const participantMultiVillageEnglish =
     !html.includes('id="opsAddVillage"') &&
     !operationsClient.includes('opsAddVillage') &&
     !operationsClient.includes('syncVillageCardControls') &&
     !operationsClient.includes('data-village-card-title') &&
     !operationsClient.includes('data-remove-village') &&
     operationsClient.includes("function villageCard(v={})") &&
-    operationsClient.includes("host.innerHTML=villageCard((rows||[])[0]||{})") &&
+    operationsClient.includes('const items=Array.isArray(rows)&&rows.length?rows:[{}]') &&
+    operationsClient.includes('host.innerHTML=items.map(villageCard).join(\'\')') &&
+    operationsClient.includes('villageName:String(card.dataset.villageName||\'\')') &&
+    operationsClient.includes('const profile={villages:rows.map') &&
+    operationsClient.includes('const army={villages:rows.map') &&
     operationsClient.includes('Attack Village Coordinates (x|y)') &&
     operationsClient.includes('Tournament Square Level') &&
     operationsClient.includes('Hero Boots') &&
@@ -391,9 +395,11 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsAddVillage')).toHaveCount(0)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('html')).toHaveAttribute('lang','en')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await expect(village.locator('[data-village-card-title]')).toHaveCount(0)") &&
-    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsSubmitReport')).toHaveText('Submit Report')");
-  if (participantSingleVillageEnglish) pass('V609 participant portal is English-only, contains one village form, and has no add-row, index or remove controls');
-  else fail('V609 participant portal must be fully English and limited to one village form without add-row, index or remove controls');
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsSubmitReport')).toHaveText('Submit Report')") &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('Private participant report renders and submits every prefilled source village') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes("await expect(page.locator('#opsVillageCards [data-village-card]')).toHaveCount(2)");
+  if (participantMultiVillageEnglish) pass('V609/V703 participant portal remains English-only, supports all prefilled village cards, and has no add-row, index or remove controls');
+  else fail('V609/V703 participant portal must stay English-only, render all prefilled villages, and avoid add-row, index or remove controls');
   const attackTargetParser = read('js/17-attack-timer.js');
   const operationsAttackPlanExport =
     attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
@@ -465,7 +471,7 @@ function checkVersion() {
     !exists('docs/ops/SUPABASE-RAID-ROOM-SETUP.md') &&
     !exists('tests/preview/alliance-raid-room.spec.mjs') &&
     !read('js/17-attack-timer.js').includes('travianRaidRoom');
-  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantSingleVillageEnglish && operationsAttackPlanExport && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
+  if (operationsSeparatePage && operationsPrivatePortal && operationsCompactReport && operationsSecureSchema && operationsPlanning && operationsDeleteGuard && operationsDeleteConfirmation && operationsOriginalPrivateLinks && operationsParticipantPortalShell && participantPortalRegression && participantMultiVillageEnglish && operationsAttackPlanExport && operationsDeletePunch && operationsNoInventoryMath && oldRoomRemoved) {
     pass('V636 automatic all-target ally assignments, individual send-time recalculation and private plan readability are guarded');
   } else {
     fail('V636 requires a compact in-card Send action, readable real/fake labels, and visible mobile ally private links');
