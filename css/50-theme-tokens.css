@@ -164,6 +164,10 @@
   /* Backward-compatible aliases for historic feature palettes.
      Existing feature selectors can keep their local variable names while
      drawing from this one theme source. */
+  /* V691: exact legacy CSS30 background and panel-copy roles. */
+  --tt-theme-legacy-obsidian-bg: #11110f;
+  --tt-theme-legacy-panel-copy: #e9e0d1;
+
   --me-gold: var(--tt-theme-accent);
   --me-gold-light: var(--tt-theme-accent-bright);
   --me-stone: var(--tt-theme-surface);
