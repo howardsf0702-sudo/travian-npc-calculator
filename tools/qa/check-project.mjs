@@ -107,9 +107,10 @@ function checkVersion() {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
   const v705StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=705-refresh-ally-reports-placement') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=705-roster-collapse-and-portal-style') &&
+    html.includes('60-punch-theme-system.css?v=705-fixed-portal-plan-style') &&
     html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
-    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement');
+    html.includes('js/29-alliance-operations.js?v=705-roster-collapse-and-portal-style');
   if (v705StylesheetCacheKeys) pass('V705 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
   else fail('V705 responsive surface, alliance operation script and V702 theme-token cache keys must match their respective current files');
 
@@ -127,6 +128,19 @@ function checkVersion() {
   else fail('V705 ally report refresh button must appear inside the reports section, not the dashboard header');
 
   const frequentRosterClient = read('js/29-alliance-operations.js');
+  const rosterMarkupGuard =
+    html.includes('id="opsFrequentRosterBody" hidden') &&
+    html.includes('id="opsFrequentRosterToggle" aria-expanded="false"') &&
+    frequentRosterClient.includes('function setFrequentRosterExpanded(expanded)') &&
+    frequentRosterClient.includes("setFrequentRosterExpanded(true)");
+  if (rosterMarkupGuard) pass('V705 frequent ally roster is collapsed by default and expands for editing');
+  else fail('V705 frequent ally roster must stay hidden by default and expand when opened or edited');
+
+  const participantPlanTheme = read('css/60-punch-theme-system.css')
+    .includes(':is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan)');
+  if (participantPlanTheme) pass('V705 fixed player portal reuses the original private-portal attack plan styling');
+  else fail('V705 fixed player portal must reuse the original private-portal attack plan styling');
+
   const frequentRosterMigration = read('supabase/migrations/20261224144248_travian_owner_frequent_roster.sql');
   const frequentRosterOwnerGuard =
     html.includes('id="opsFrequentRoster"') &&
@@ -178,7 +192,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement') &&
+    html.includes('js/29-alliance-operations.js?v=705-roster-collapse-and-portal-style') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -364,7 +378,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=705-refresh-ally-reports-placement"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=705-roster-collapse-and-portal-style"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -880,7 +894,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement');
+    html.includes('js/29-alliance-operations.js?v=705-roster-collapse-and-portal-style');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -891,7 +905,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement');
+    html.includes('js/29-alliance-operations.js?v=705-roster-collapse-and-portal-style');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -904,7 +918,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=705-refresh-ally-reports-placement');
+    html.includes('js/29-alliance-operations.js?v=705-roster-collapse-and-portal-style');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
@@ -1177,7 +1191,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=705-refresh-ally-reports-placement') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=705-roster-collapse-and-portal-style') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
