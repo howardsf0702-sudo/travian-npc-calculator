@@ -169,6 +169,7 @@
   --tt-theme-legacy-panel-copy: #e9e0d1;
   --tt-theme-legacy-status-copy: #d9cfca;
   --tt-theme-legacy-section-heading-copy: #e9dfda;
+  --tt-theme-legacy-oasis-recommendation-copy: #f0ede7;
 
   --me-gold: var(--tt-theme-accent);
   --me-gold-light: var(--tt-theme-accent-bright);
