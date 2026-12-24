@@ -40,7 +40,8 @@
     "V687: centralized four repeated CSS40 blue literals into four component-role tokens for the Attack Type false-state gradient endpoint, Attack Wave command-panel gradient start, and NPC resource-mode active gradient start/end. Similar source values remain separate where their UI roles differ. Exact resolved colors, selectors, gradients and declaration order are unchanged. !important remains 6610; scattered HEX falls from 2482 to 2478. Existing debt caps remain unchanged.",
     "V691: centralized two repeated CSS30 legacy surface colors into exact role-specific Punch tokens (#11110f deep Obsidian background; #e9e0d1 panel copy). Replaced four scattered HEX uses with two CSS50 token definitions; exact resolved colors, selectors, rule order, declaration importance and UI behavior are unchanged. !important remains 6610; scattered HEX falls from 2478 to 2474; central token HEX rises from 468 to 470. CSS30 repeated HEX groups fall from 61 to 59; repeated selector groups remain 75, exact duplicate declarations remain 0, and two shadowed candidates remain report-only.",
     "V692: centralized two repeated CSS30 status-copy literals (#d9cfca) and two section-heading-copy literals (#e9dfda) into separate exact-role Punch tokens. Exact resolved colors, selector groups, declaration order, importance and UI behavior are unchanged. !important remains 6610; scattered HEX falls from 2474 to 2470; central token HEX rises from 470 to 472. CSS30 repeated HEX groups fall from 59 to 57; repeated selector groups remain 75, exact duplicate declarations remain 0, and two shadowed candidates remain report-only.",
-    "V693: centralized two identical CSS30 Oasis recommendation foreground-copy uses (#f0ede7) into --tt-theme-legacy-oasis-recommendation-copy. The recommendation name and plan-stat value retain the exact resolved color, selector groups, rule order, importance and UI behavior. !important remains 6610; scattered HEX falls from 2470 to 2468; central token HEX rises from 472 to 473. CSS30 repeated HEX groups fall from 57 to 56; repeated selectors remain 75, exact duplicate declarations remain 0, and two shadowed candidates remain report-only."
+    "V693: centralized two identical CSS30 Oasis recommendation foreground-copy uses (#f0ede7) into --tt-theme-legacy-oasis-recommendation-copy. The recommendation name and plan-stat value retain the exact resolved color, selector groups, rule order, importance and UI behavior. !important remains 6610; scattered HEX falls from 2470 to 2468; central token HEX rises from 472 to 473. CSS30 repeated HEX groups fall from 57 to 56; repeated selectors remain 75, exact duplicate declarations remain 0, and two shadowed candidates remain report-only.",
+    "V694: centralized the two CSS30 Oasis recommendation-label color literals (#aaa69e) into --tt-theme-legacy-oasis-recommendation-label-copy. Removed the unreferenced --v393-muted:#aaa69e declaration and replaced the active Oasis label/stat-key copy with the exact same resolved color. !important remains 6610; scattered HEX falls from 2468 to 2466; central token HEX rises from 473 to 474. CSS30 repeated HEX groups fall from 56 to 55; repeated selectors remain 75, exact duplicate declarations remain 0, and two shadowed candidates remain report-only."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -286,6 +287,15 @@
     "centralTokenHexValues": 473,
     "css30RepeatedSelectorGroups": 75,
     "css30RepeatedHexColorGroups": 56,
+    "css30ExactDuplicateDeclarationGroups": 0,
+    "css30ShadowedDeclarationCandidates": 2
+  },
+  "measuredV694": {
+    "importantDeclarations": 6610,
+    "scatteredHexColorLiterals": 2466,
+    "centralTokenHexValues": 474,
+    "css30RepeatedSelectorGroups": 75,
+    "css30RepeatedHexColorGroups": 55,
     "css30ExactDuplicateDeclarationGroups": 0,
     "css30ShadowedDeclarationCandidates": 2
   }

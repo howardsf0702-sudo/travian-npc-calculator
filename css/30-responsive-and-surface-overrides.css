@@ -3492,7 +3492,7 @@ html body:not(.light-mode) #v288-cloud-bar [class*="panel"]{
 :root{
   --v393-bg:var(--tt-raw-color-17191c);--v393-panel:#222529;--v393-panel2:#282c30;--v393-inset:#1b1e21;
   --v393-line:rgba(190,195,202,.16);--v393-line-strong:rgba(190,195,202,.25);
-  --v393-gold:var(--tt-raw-color-c6a36b);--v393-gold-hi:#e0c38f;--v393-text:#eeeae2;--v393-muted:#aaa69e;
+  --v393-gold:var(--tt-raw-color-c6a36b);--v393-gold-hi:#e0c38f;--v393-text:#eeeae2;
   --v393-red:var(--tt-raw-color-a94343);--v393-red-hi:#c45b5b;
 }
 html body:not(.light-mode){background:var(--v393-bg)!important;}
@@ -3566,7 +3566,7 @@ html body:not(.light-mode) #oasisPage .oasis-plan-stat{
   background:#1b1f22!important;border:1px solid rgba(190,195,202,.16)!important;
 }
 html body:not(.light-mode) #oasisPage .oasis-rec-label,
-html body:not(.light-mode) #oasisPage .oasis-plan-stat .k{color:#aaa69e!important}
+html body:not(.light-mode) #oasisPage .oasis-plan-stat .k{color:var(--tt-theme-legacy-oasis-recommendation-label-copy)!important}
 html body:not(.light-mode) #oasisPage .oasis-rec-label b{color:#d7bd8c!important}
 html body:not(.light-mode) #oasisPage .oasis-rec-value,
 html body:not(.light-mode) #oasisPage .oasis-plan-stat .v{color:var(--tt-theme-legacy-oasis-recommendation-copy)!important}
