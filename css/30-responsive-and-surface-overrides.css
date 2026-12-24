@@ -5051,6 +5051,9 @@ html body #allianceOpsPage #opsFrequentRosterBody {
   gap:10px;
   padding-top:10px;
 }
+html body #allianceOpsPage #opsFrequentRosterDisclosure:not([open]) #opsFrequentRosterBody {
+  display:none;
+}
 @media (max-width:700px) {
   html body #allianceOpsPage .ops-roster-heading {
     align-items:stretch;
