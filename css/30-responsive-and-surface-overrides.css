@@ -5009,33 +5009,58 @@ html body #allianceOpsPage #opsRefreshDashboard {
 }
 
 
-/* V705 — keep the saved ally roster collapsed until the commander needs it. */
-html body #allianceOpsPage .ops-roster-heading-actions {
+/* V705 — native disclosure keeps the frequent ally roster closed until requested. */
+html body #allianceOpsPage .ops-roster-disclosure {
+  flex:1 1 auto;
+  min-width:0;
+}
+html body #allianceOpsPage .ops-roster-disclosure > summary {
   display:flex;
   align-items:center;
-  justify-content:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  cursor:pointer;
+  list-style:none;
+}
+html body #allianceOpsPage .ops-roster-disclosure > summary::-webkit-details-marker {
+  display:none;
+}
+html body #allianceOpsPage .ops-roster-disclosure-copy {
+  display:grid;
+  gap:2px;
+  min-width:0;
+}
+html body #allianceOpsPage .ops-roster-disclosure-state {
   flex:0 0 auto;
-  flex-wrap:wrap;
-  gap:8px;
+  padding:6px 9px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:8px;
+  color:var(--tt-theme-page-accent-bright);
+  background:var(--tt-theme-page-inset);
+  font-size:10px;
+  font-weight:900;
+  white-space:nowrap;
+}
+html body #allianceOpsPage .ops-roster-disclosure[open] .ops-roster-expand-label,
+html body #allianceOpsPage .ops-roster-disclosure:not([open]) .ops-roster-collapse-label {
+  display:none;
 }
 html body #allianceOpsPage #opsFrequentRosterBody {
   display:grid;
   gap:10px;
-}
-html body #allianceOpsPage #opsFrequentRosterBody[hidden] {
-  display:none;
+  padding-top:10px;
 }
 @media (max-width:700px) {
   html body #allianceOpsPage .ops-roster-heading {
-    align-items:flex-start;
-    flex-wrap:wrap;
+    align-items:stretch;
+    flex-direction:column;
   }
-  html body #allianceOpsPage .ops-roster-heading-actions {
-    flex:1 0 100%;
-    justify-content:flex-start;
+  html body #allianceOpsPage .ops-roster-disclosure > summary {
+    min-height:42px;
   }
-  html body #allianceOpsPage .ops-roster-heading-actions button {
-    flex:1 1 auto;
-    min-height:40px;
+  html body #allianceOpsPage #opsFrequentRosterAdd {
+    width:100%;
+    min-height:42px;
   }
 }
