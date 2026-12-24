@@ -11,6 +11,8 @@ let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planning
 let participantPlanTasks=[],participantPlanOperation={},participantPlanCountdownInterval=null;
 let participantReportRecord={};
 let cloudPrivateLinkIds=new Set();
+const FREQUENT_ROSTER_DATA_KEY='travian_alliance_frequent_roster_v1';
+let frequentRoster=[],selectedFrequentPlayers=new Set(),selectedFrequentVillages=new Set(),rosterDraft=null,rosterSaving=false;
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
 const linkStoreKey=()=>commanderUserId?PRIVATE_LINK_STORE_PREFIX+commanderUserId:'';
 function readPrivateLinkStore(){
@@ -59,6 +61,108 @@ function mode(m){$('opsGate').hidden=m!=='gate';$('opsCommanderPanel').hidden=m!
 function activate(){document.querySelector('.tool-tab[data-page="allianceOpsPage"]')?.click()}
 async function rpc(name,args={}){if(!client)throw Error(token()?'Cloud service is unavailable. Please refresh this page.':'雲端服務尚未載入。');const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'Database error');return data}
 async function user(){if(!client?.auth?.getUser)return null;const {data,error}=await client.auth.getUser();if(error)throw Error(error.message);return data?.user||null}
+async function loadFrequentRoster({silent=false}={}){
+ if(!client?.from||!commanderUserId)return false;
+ try{
+  const {data,error}=await client.from('toolkit_sync_data').select('payload,updated_at').eq('user_id',commanderUserId).eq('data_key',FREQUENT_ROSTER_DATA_KEY).maybeSingle();
+  if(error)throw error;
+  const rows=Array.isArray(data?.payload?.players)?data.payload.players:[];
+  frequentRoster=rows.slice(0,100).map((p,i)=>{
+   const id=String(p?.id||('legacy-player-'+i)),name=String(p?.name||'').trim().slice(0,80);
+   const villages=(Array.isArray(p?.villages)?p.villages:[]).slice(0,20).map((v,j)=>{
+    const coord=String(v?.coord||'').trim(),parsed=coordOf(coord);
+    return {id:String(v?.id||('legacy-village-'+i+'-'+j)),name:String(v?.name||('村莊 '+(j+1))).trim().slice(0,80),coord:parsed?parsed.x+'|'+parsed.y:'',arenaLevel:Math.min(20,num(v?.arenaLevel)),artifactBoots:['none','large','small_unique'].includes(v?.artifactBoots)?v.artifactBoots:'none',tribe:TRIBE_UNITS[v?.tribe]?v.tribe:'germanic'};
+   }).filter(v=>v.coord);
+   return {id,name,villages};
+  }).filter(p=>p.name);
+  const activeIds=new Set(frequentRoster.map(p=>p.id));
+  selectedFrequentPlayers=new Set([...selectedFrequentPlayers].filter(id=>activeIds.has(id)));
+  const villageKeys=new Set(frequentRoster.flatMap(p=>p.villages.map(v=>p.id+'::'+v.id)));
+  selectedFrequentVillages=new Set([...selectedFrequentVillages].filter(key=>villageKeys.has(key)));
+  renderFrequentRoster();return true;
+ }catch(error){if(!silent)status('讀取常用發兵名單失敗：'+(error.message||error),true);return false}
+}
+async function saveFrequentRoster(){
+ if(rosterSaving)return false;
+ if(!client?.from||!commanderUserId)throw Error('請先登入雲端同步，再保存常用發兵名單。');
+ rosterSaving=true;
+ try{
+  const payload={schemaVersion:1,players:frequentRoster};
+  const {data,error}=await client.from('toolkit_sync_data').upsert({user_id:commanderUserId,data_key:FREQUENT_ROSTER_DATA_KEY,payload,updated_at:new Date().toISOString()},{onConflict:'user_id,data_key'}).select('payload').single();
+  if(error)throw error;
+  if(data?.payload&&Array.isArray(data.payload.players))frequentRoster=data.payload.players;
+  renderFrequentRoster();return true;
+ }finally{rosterSaving=false}
+}
+const rosterKey=(playerId,villageId)=>String(playerId)+'::'+String(villageId);
+function selectedFrequentRoster(){return frequentRoster.filter(p=>selectedFrequentPlayers.has(p.id)).map(p=>({...p,villages:p.villages.filter(v=>selectedFrequentVillages.has(rosterKey(p.id,v.id)))}))}
+function updateFrequentRosterSummary(){
+ const selected=selectedFrequentRoster(),villageCount=selected.reduce((n,p)=>n+p.villages.length,0);
+ const summary=$('opsFrequentRosterSummary');if(summary)summary.textContent='已選 '+selected.length+' 位玩家 · '+villageCount+' 個出兵村';
+ const apply=$('opsFrequentRosterApply');if(apply)apply.disabled=!selected.length;
+}
+function renderFrequentRoster(){
+ const host=$('opsFrequentRosterList');if(!host)return;
+ const search=String($('opsFrequentRosterSearch')?.value||'').trim().toLocaleLowerCase();
+ const visible=frequentRoster.filter(p=>!search||p.name.toLocaleLowerCase().includes(search)||p.villages.some(v=>(v.name+' '+v.coord).toLocaleLowerCase().includes(search)));
+ host.innerHTML=visible.length?visible.map(p=>{
+  const villages=p.villages.length?p.villages.map(v=>{
+   const checked=selectedFrequentVillages.has(rosterKey(p.id,v.id));
+   return '<label class="ops-roster-village"><input type="checkbox" data-roster-village="'+esc(v.id)+'" data-roster-player="'+esc(p.id)+'" '+(checked?'checked':'')+'/><span><b>'+esc(v.name)+'</b><small>'+esc(v.coord)+' · 競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(TRIBE_UNITS[v.tribe]?.label||'日耳曼')+'</small></span></label>';
+  }).join(''):'<div class="ops-roster-empty-villages">尚未保存村莊資料，仍可先邀請玩家。</div>';
+  return '<article class="ops-roster-player" data-roster-player-card="'+esc(p.id)+'"><div class="ops-roster-player-head"><label class="ops-roster-player-choice"><input type="checkbox" data-roster-player-choice="'+esc(p.id)+'" '+(selectedFrequentPlayers.has(p.id)?'checked':'')+'/><span><b>'+esc(p.name)+'</b><small>'+p.villages.length+' 個常用村莊</small></span></label><div class="ops-roster-player-actions"><button type="button" class="secondary" data-roster-edit="'+esc(p.id)+'">編輯</button><button type="button" class="secondary" data-roster-delete="'+esc(p.id)+'">刪除</button></div></div>'+
+   (p.villages.length?'<div class="ops-roster-villages">'+villages+'</div>':villages)+'</article>';
+ }).join(''):'<div class="ops-roster-empty">'+(frequentRoster.length?'沒有符合搜尋條件的玩家。':'尚未建立常用玩家，按「新增玩家」開始保存。')+'</div>';
+ updateFrequentRosterSummary();
+}
+function rosterVillageEditorHtml(v,index){
+ const boots=[['none','無神器靴'],['large','大型神器靴 ×1.5'],['small_unique','小型／唯一神器靴 ×2']],tribes=[['germanic','日耳曼'],['gaul','高盧'],['roman','羅馬']];
+ return '<div class="ops-roster-village-edit" data-roster-village-row="'+index+'" data-village-id="'+esc(v.id||'')+'"><div class="ops-roster-village-edit-head"><b>村莊 '+(index+1)+'</b><button type="button" class="secondary" data-roster-remove-village="'+index+'">移除</button></div><label>村莊名稱<input data-roster-village-field="name" maxlength="80" value="'+esc(v.name||'')+'" placeholder="例如：主村"/></label><label>座標<input data-roster-village-field="coord" value="'+esc(v.coord||'')+'" placeholder="-20|35"/></label><label>競技場等級<input data-roster-village-field="arenaLevel" type="number" min="0" max="20" value="'+esc(v.arenaLevel??0)+'"/></label><label>神器靴<select data-roster-village-field="artifactBoots">'+boots.map(x=>'<option value="'+x[0]+'" '+(v.artifactBoots===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label><label>種族<select data-roster-village-field="tribe">'+tribes.map(x=>'<option value="'+x[0]+'" '+((v.tribe||'germanic')===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label></div>';
+}
+function renderFrequentRosterEditor(){
+ const host=$('opsFrequentRosterEditor');if(!host||!rosterDraft)return;
+ host.hidden=false;
+ host.innerHTML='<div class="ops-roster-editor-head"><b>'+(rosterDraft.id?'編輯常用玩家':'新增常用玩家')+'</b><button type="button" class="secondary" id="opsRosterEditorClose">關閉</button></div><label>玩家名稱<input id="opsRosterPlayerName" maxlength="80" value="'+esc(rosterDraft.name||'')+'" placeholder="輸入 Travian 玩家名稱"/></label><div class="ops-roster-editor-villages-head"><b>常用出兵村莊</b><button type="button" class="secondary" id="opsRosterAddVillage">＋ 新增村莊</button></div><div id="opsRosterVillageEdits">'+(rosterDraft.villages||[]).map(rosterVillageEditorHtml).join('')+'</div><div class="ops-roster-editor-actions"><button type="button" class="secondary" id="opsRosterCancel">取消</button><button type="button" id="opsRosterSave">保存玩家</button></div><div class="ops-roster-editor-hint">村莊資料會預填至盟友私人回報頁；兵力仍由盟友當次確認。</div>';
+}
+function openFrequentRosterEditor(playerId=''){
+ const current=frequentRoster.find(p=>p.id===playerId);
+ rosterDraft=current?JSON.parse(JSON.stringify(current)):{id:'',name:'',villages:[{id:'',name:'主村',coord:'',arenaLevel:0,artifactBoots:'none',tribe:'germanic'}]};
+ renderFrequentRosterEditor();
+}
+function closeFrequentRosterEditor(){rosterDraft=null;const host=$('opsFrequentRosterEditor');if(host){host.hidden=true;host.innerHTML=''}}
+async function saveFrequentRosterEditor(){
+ if(!rosterDraft||rosterSaving)return;
+ const name=String($('opsRosterPlayerName')?.value||'').trim();
+ if(!name||name.length>80){status('請輸入 1–80 個字元的玩家名稱。',true);return}
+ const rows=[...document.querySelectorAll('#opsRosterVillageEdits [data-roster-village-row]')];
+ if(rows.length>20){status('每位玩家最多保存 20 個村莊。',true);return}
+ const villages=[];
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i],get=k=>row.querySelector('[data-roster-village-field="'+k+'"]')?.value;
+  const villageName=String(get('name')||'').trim(),coord=String(get('coord')||'').trim(),arena=Number(String(get('arenaLevel')??'0')),boots=String(get('artifactBoots')||'none'),tribe=String(get('tribe')||'germanic');
+  if(!villageName&&!coord)continue;
+  const parsed=coordOf(coord);
+  if(!villageName||!parsed){status('第 '+(i+1)+' 個村莊請填寫名稱及有效座標（例如 -20|35）。',true);return}
+  if(!Number.isInteger(arena)||arena<0||arena>20){status('第 '+(i+1)+' 個村莊的競技場等級必須介於 0–20。',true);return}
+  if(!['none','large','small_unique'].includes(boots)||!TRIBE_UNITS[tribe]){status('第 '+(i+1)+' 個村莊資料格式不正確。',true);return}
+  villages.push({id:row.dataset.villageId||makeRosterId(),name:villageName.slice(0,80),coord:parsed.x+'|'+parsed.y,arenaLevel:arena,artifactBoots:boots,tribe});
+ }
+ const duplicate=frequentRoster.find(p=>p.id!==rosterDraft.id&&p.name.toLocaleLowerCase()===name.toLocaleLowerCase());
+ if(duplicate){status('常用名單已經有同名玩家，請編輯原有資料。',true);return}
+ const previous=frequentRoster,player={id:rosterDraft.id||makeRosterId(),name,villages};
+ frequentRoster=rosterDraft.id?frequentRoster.map(p=>p.id===rosterDraft.id?player:p):[...frequentRoster,player];
+ try{await saveFrequentRoster();closeFrequentRosterEditor();renderFrequentRoster();status('已保存「'+name+'」的常用玩家與 '+villages.length+' 個村莊。')}
+ catch(error){frequentRoster=previous;renderFrequentRoster();status('保存常用名單失敗：'+(error.message||error),true)}
+}
+function makeRosterId(){return window.crypto?.randomUUID?window.crypto.randomUUID():'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function applySelectedFrequentRoster(){
+ const selected=selectedFrequentRoster();
+ if(!selected.length){status('請先勾選要參加作戰的玩家。',true);return}
+ const input=$('opsNewParticipantNames'),existing=String(input?.value||'').split(/[\n,，;；]+/).map(x=>x.trim()).filter(Boolean),names=[...existing];
+ selected.forEach(p=>{if(!names.some(x=>x.toLocaleLowerCase()===p.name.toLocaleLowerCase()))names.push(p.name)});
+ if(input)input.value=names.join('\n');
+ status('已帶入 '+selected.length+' 位常用玩家；建立私人連結時會一併預填勾選的村莊。');
+}
 async function copy(v){try{await navigator.clipboard.writeText(v);status('已複製專屬網址。')}catch{const t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();status(ok?'已複製專屬網址。':'複製失敗，請手動選取網址。',!ok)}}
 function linkList(rows,persist=true){
  const valid=(rows||[]).filter(p=>p&&(p.participant_id||p.id)&&/^[0-9a-f]{64}$/i.test(String(p.token||'')));
@@ -203,7 +307,8 @@ return (TRIBE_UNITS[tribe]||TRIBE_UNITS.germanic).units.map(u=>'<label>'+esc(EN_
 function villageCard(v={}){
 v=normaliseVillage(v);
 const select=(key,items,value)=>'<select data-village="'+key+'">'+items.map(a=>'<option value="'+a[0]+'" '+(String(value??a[0])===String(a[0])?'selected':'')+'>'+a[1]+'</option>').join('')+'</select>';
-return '<section class="ops-village-card" data-village-card data-current-tribe="'+esc(v.tribe)+'" data-tribe-troops="{}">'+
+return '<section class="ops-village-card" data-village-card data-village-name="'+esc(v.villageName||'')+'" data-current-tribe="'+esc(v.tribe)+'" data-tribe-troops="{}">'+
+(v.villageName?'<div class="ops-village-prefill-name">'+esc(v.villageName)+'</div>':'')+
 '<div class="ops-village-grid">'+
 '<label>Attack Village Coordinates (x|y)<input data-village="coord" value="'+esc(v.coord||'')+'" placeholder="-20|35"/></label>'+
 '<label>Tournament Square Level<input data-village="arena" type="number" min="0" max="20" inputmode="numeric" value="'+esc(v.arenaLevel??0)+'"/></label>'+
@@ -220,7 +325,7 @@ const g=k=>card.querySelector('[data-village="'+k+'"]');
 const c=coordOf(g('coord')?.value),tribe=TRIBE_UNITS[g('tribe')?.value]?g('tribe').value:'germanic';
 const attackTroops={};
 TRIBE_UNITS[tribe].units.forEach(u=>{attackTroops[u.key]=num(card.querySelector('[data-attack-unit="'+u.key+'"]')?.value)});
-return {coord:String(g('coord')?.value||'').trim(),x:c?.x??null,y:c?.y??null,
+return {villageName:String(card.dataset.villageName||''),coord:String(g('coord')?.value||'').trim(),x:c?.x??null,y:c?.y??null,
 arenaLevel:Math.min(20,num(g('arena')?.value)),artifactBoots:g('artifactBoots')?.value||'unspecified',
 hasArtifactBoots:g('artifactBoots')?.value!=='none'&&g('artifactBoots')?.value!=='unspecified',
 tribe,attackTroops,rams:num(g('rams')?.value),catapults:num(g('catapults')?.value)};
@@ -231,7 +336,8 @@ return [...document.querySelectorAll('#opsVillageCards [data-village-card]')].ma
 }
 function showVillages(rows){
 const host=$('opsVillageCards');
-host.innerHTML=villageCard((rows||[])[0]||{});
+const items=Array.isArray(rows)&&rows.length?rows:[{}];
+host.innerHTML=items.map(villageCard).join('');
 }
 function setParticipantReportAccess(member={}){
  participantReportRecord={...member};
@@ -394,9 +500,10 @@ $('opsParticipantTitle').textContent=member.display_name||'Participant';
 $('opsParticipantMeta').textContent=String(op.operation_name||'Alliance Operation').replaceAll('聯盟作戰','Alliance Operation').replaceAll('聯盟戰役','Alliance Campaign');
 $('opsParticipantServerMeta').textContent=operationServerLabel(op)+' · '+(op.server_timezone||'UTC');
 const profile=member.profile_payload||{},army=member.army_payload||{},pv=Array.isArray(profile.villages)?profile.villages:[],av=Array.isArray(army.villages)?army.villages:[];
-const firstProfile=pv[0]||{},firstArmy=av.find(v=>v.coord&&v.coord===firstProfile.coord)||av[0]||{};
-showVillages([{...firstProfile,...firstArmy}]);
-const participantSourceCoord=pv[0]?.coord||av[0]?.coord||'';
+const sourceVillages=pv.length?pv:av;
+const mergedVillages=sourceVillages.map((v,i)=>({...v,...(av.find(a=>a.coord&&a.coord===v.coord)||av[i]||{})}));
+showVillages(mergedVillages);
+const participantSourceCoord=sourceVillages[0]?.coord||'';
 $('opsParticipantReportTime').textContent=member.report_updated_at?'Last submitted: '+new Date(member.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
 setParticipantReportAccess(member);
 renderPlan(member.plan_payload,op,participantSourceCoord);
@@ -421,13 +528,11 @@ if(isExistingReport&&editState!=='approved'){
 }
 const rows=readVillages();
 if(!rows.length){status('Please enter your village information.',true);return}
-if(!coordOf(rows[0].coord)){status('Enter valid village coordinates, for example -20|35.',true);return}
-if(rows[0].artifactBoots==='unspecified'){status('Please select your Hero Boots option.',true);return}
+for(let i=0;i<rows.length;i++){const v=rows[i];if(!coordOf(v.coord)){status('Enter valid coordinates for village '+(i+1)+', for example -20|35.',true);return}if(v.artifactBoots==='unspecified'){status('Please select Hero Boots for village '+(i+1)+'.',true);return}}
 busy=true;$('opsSubmitReport').disabled=true;
 try{
- const v=rows[0];
- const profile={villages:[{coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}]};
- const army={villages:[{coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults}],submittedAt:new Date().toISOString()};
+ const profile={villages:rows.map(v=>({villageName:v.villageName||'',coord:v.coord,x:v.x,y:v.y,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.hasArtifactBoots}))};
+ const army={villages:rows.map(v=>({villageName:v.villageName||'',coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults})),submittedAt:new Date().toISOString()};
  const saved=obj(await rpc('submit_travian_operation_participant_report',{p_token:token(),p_profile:profile,p_army:army}));
  const updatedAt=saved.updated_at||new Date().toISOString();
  $('opsParticipantReportTime').textContent='Last submitted: '+new Date(updatedAt).toLocaleString('en-US');
@@ -1171,8 +1276,10 @@ async function addParticipants(){
 if(busy)return;
 if(!operationId){status('請先建立並開啟一份作戰計畫。',true);return}
 const raw=$('opsNewParticipantNames')?.value||'';
-const names=[...new Set(raw.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean))].slice(0,100);
-if(!names.length){status('請輸入至少一位盟友名稱，每行一位。',true);return}
+const typedNames=[...new Set(raw.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean))];
+const selectedPlayers=selectedFrequentRoster();
+const names=[...new Set([...typedNames,...selectedPlayers.map(p=>p.name)])].slice(0,100);
+if(!names.length){status('請先勾選常用玩家，或輸入至少一位盟友名稱。',true);return}
 const existing=new Set((dashboardSnapshot?.participants||[]).filter(p=>!p.revoked).map(p=>String(p.display_name||'').trim().toLocaleLowerCase()));
 const addNames=names.filter(name=>!existing.has(name.toLocaleLowerCase()));
 if(!addNames.length){status('這些盟友都已在本場名單中，沒有重複建立連結。',true);return}
@@ -1180,11 +1287,16 @@ busy=true;$('opsAddParticipants').disabled=true;
 const created=[];
 try{
 for(const name of addNames){
- const participant=obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));
+ const favorite=selectedPlayers.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase());
+ const villages=(favorite?.villages||[]).map(v=>({villageName:v.name,coord:v.coord,arenaLevel:v.arenaLevel,artifactBoots:v.artifactBoots,hasArtifactBoots:v.artifactBoots!=='none',tribe:v.tribe}));
+ const participant=villages.length
+  ?obj(await rpc('add_travian_operation_participant_with_profile',{p_operation_id:operationId,p_display_name:name,p_profile:{villages}}))
+  :obj(await rpc('add_travian_operation_participant',{p_operation_id:operationId,p_display_name:name}));
  created.push(participant);
 }
 const linksStored=linkList(created);
 $('opsNewParticipantNames').value='';
+selectedFrequentPlayers.clear();selectedFrequentVillages.clear();renderFrequentRoster();
 await dashboard(operationId,{preservePlanning:true});
 status(linksStored?'已新增 '+created.length+' 位盟友並產生專屬連結；請複製各自連結發送。':'已新增盟友，但瀏覽器未允許保存私人網址，請立即複製並另行保存。',!linksStored);
  revealGeneratedLinksOnMobile();
@@ -1229,7 +1341,7 @@ async function initCommander(){
   // Never let a late auth response overwrite that participant portal.
   if(token())return;
   if(!u){mode('gate');$('opsGateMessage').textContent='請先使用頁面上方「雲端同步」登入。參與者不需要登入，使用個人專屬網址即可。';return}
-  commanderUserId=u.id||'';mode('commander');await refreshOps();
+  commanderUserId=u.id||'';mode('commander');await loadFrequentRoster({silent:true});await refreshOps();
  }catch(e){
   if(token())return;
   mode('gate');$('opsGateMessage').textContent=e.message;
@@ -1237,6 +1349,25 @@ async function initCommander(){
 }
 // 作戰資料只能由突襲計畫匯出建立；此頁不再提供獨立建立計畫入口。
 $('opsAddParticipants')?.addEventListener('click',addParticipants);
+$('opsFrequentRosterAdd')?.addEventListener('click',()=>openFrequentRosterEditor());
+$('opsFrequentRosterSearch')?.addEventListener('input',renderFrequentRoster);
+$('opsFrequentRosterApply')?.addEventListener('click',applySelectedFrequentRoster);
+$('opsFrequentRosterList')?.addEventListener('change',e=>{
+ const player=e.target.closest('[data-roster-player-choice]');
+ if(player){const id=player.dataset.rosterPlayerChoice;if(player.checked){selectedFrequentPlayers.add(id);const person=frequentRoster.find(p=>p.id===id);(person?.villages||[]).forEach(v=>selectedFrequentVillages.add(rosterKey(id,v.id)))}else{selectedFrequentPlayers.delete(id);const person=frequentRoster.find(p=>p.id===id);(person?.villages||[]).forEach(v=>selectedFrequentVillages.delete(rosterKey(id,v.id)))}renderFrequentRoster();return}
+ const village=e.target.closest('[data-roster-village]');if(village){const key=rosterKey(village.dataset.rosterPlayer,village.dataset.rosterVillage);if(village.checked)selectedFrequentVillages.add(key);else selectedFrequentVillages.delete(key);updateFrequentRosterSummary()}
+});
+$('opsFrequentRosterList')?.addEventListener('click',async e=>{
+ const edit=e.target.closest('[data-roster-edit]'),remove=e.target.closest('[data-roster-delete]');
+ if(edit){openFrequentRosterEditor(edit.dataset.rosterEdit);return}
+ if(remove){const player=frequentRoster.find(p=>p.id===remove.dataset.rosterDelete);if(!player)return;if(!confirm('從常用名單刪除「'+player.name+'」及其保存的村莊？不會影響已建立的作戰或私人連結。'))return;const previous=frequentRoster;frequentRoster=frequentRoster.filter(p=>p.id!==player.id);selectedFrequentPlayers.delete(player.id);player.villages.forEach(v=>selectedFrequentVillages.delete(rosterKey(player.id,v.id)));try{await saveFrequentRoster();status('已從常用名單刪除「'+player.name+'」。')}catch(error){frequentRoster=previous;renderFrequentRoster();status('刪除常用玩家失敗：'+error.message,true)}}
+});
+$('opsFrequentRosterEditor')?.addEventListener('click',async e=>{
+ if(e.target.closest('#opsRosterEditorClose')||e.target.closest('#opsRosterCancel')){closeFrequentRosterEditor();return}
+ if(e.target.closest('#opsRosterAddVillage')){if(!rosterDraft)return;rosterDraft.villages.push({id:'',name:'',coord:'',arenaLevel:0,artifactBoots:'none',tribe:'germanic'});renderFrequentRosterEditor();return}
+ const remove=e.target.closest('[data-roster-remove-village]');if(remove&&rosterDraft){rosterDraft.villages.splice(Number(remove.dataset.rosterRemoveVillage),1);renderFrequentRosterEditor();return}
+ if(e.target.closest('#opsRosterSave'))await saveFrequentRosterEditor();
+});
 $('opsCalculatePlan')?.addEventListener('click',calculatePlanning);
 $('opsSubmitReport')?.addEventListener('click',submitReport);
 $('opsRequestReportEdit')?.addEventListener('click',requestParticipantReportEdit);
