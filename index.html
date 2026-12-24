@@ -896,10 +896,16 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
     </header>
     <div class="small" id="opsParticipantLoading">Loading your private information…</div>
     <div id="opsParticipantContent" hidden>
-      <div class="ops-dashboard-heading"><div><div class="title">Report Your Village & Troops</div><div class="small">Enter your village coordinates, Arena level, Hero Boots, tribe, troops and siege engines.</div></div><span class="ops-muted" id="opsParticipantReportTime">Not submitted yet</span></div>
-      <div class="ops-report-lock-notice" id="opsParticipantReportNotice" role="status" aria-live="polite" hidden></div>
-      <div id="opsVillageCards"></div>
-      <div class="ops-form-actions"><button type="button" id="opsSubmitReport">Submit Report</button><button type="button" class="secondary" id="opsRequestReportEdit" hidden>Request Permission to Edit</button></div>
+      <div id="opsParticipantReportEditor">
+        <div class="ops-dashboard-heading" id="opsParticipantReportHeading"><div><div class="title">Report Your Village & Troops</div><div class="small">Enter your village coordinates, Arena level, Hero Boots, tribe, troops and siege engines.</div></div><span class="ops-muted" id="opsParticipantReportTime">Not submitted yet</span></div>
+        <div class="ops-report-lock-notice" id="opsParticipantReportNotice" role="status" aria-live="polite" hidden></div>
+        <div id="opsVillageCards"></div>
+        <div class="ops-form-actions"><button type="button" id="opsSubmitReport">Submit Report</button></div>
+      </div>
+      <div id="opsParticipantReportCompact" class="ops-player-report-compact" hidden>
+        <span class="ops-player-report-compact-status" id="opsParticipantReportCompactStatus" hidden>Change request pending approval</span>
+        <button type="button" class="secondary" id="opsRequestReportEdit" hidden>Request Permission to Edit</button>
+      </div>
       <div class="ops-dashboard-heading"><div class="title">Personal Operation Plan</div></div>
       <div id="opsParticipantPlan"><div class="ops-empty">The commander has not published your personal operation plan yet.</div></div>
     </div>
