@@ -4941,7 +4941,8 @@ html body #npcPage > div#npcHistory.npc-history-card .npc-history-clear:hover {
 
 
 /* V704 participant report: collapse submitted and locked forms into one compact action row. */
-#opsParticipantContent .ops-player-report-compact {
+#opsParticipantContent .ops-player-report-compact,
+#opsParticipantReportCompact {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4952,22 +4953,28 @@ html body #npcPage > div#npcHistory.npc-history-card .npc-history-clear:hover {
   border-radius: 10px;
   background: var(--tt-theme-page-inset);
 }
-#opsParticipantContent .ops-player-report-compact-status {
+#opsParticipantContent .ops-player-report-compact-status,
+#opsParticipantReportCompact .ops-player-report-compact-status {
   color: var(--tt-theme-page-muted);
   font-size: 11px;
   line-height: 1.4;
 }
 #opsParticipantContent [data-player-report-heading][hidden],
 #opsParticipantContent [data-player-report-editor][hidden],
-#opsParticipantContent .ops-player-report-compact[hidden] {
+#opsParticipantContent .ops-player-report-compact[hidden],
+#opsParticipantReportEditor[hidden],
+#opsParticipantReportHeading[hidden],
+#opsParticipantReportCompact[hidden] {
   display: none;
 }
 @media (max-width: 700px) {
-  #opsParticipantContent .ops-player-report-compact {
+  #opsParticipantContent .ops-player-report-compact,
+  #opsParticipantReportCompact {
     align-items: stretch;
     flex-direction: column;
   }
-  #opsParticipantContent .ops-player-report-compact button {
+  #opsParticipantContent .ops-player-report-compact button,
+  #opsParticipantReportCompact button {
     width: 100%;
     min-height: 42px;
   }
