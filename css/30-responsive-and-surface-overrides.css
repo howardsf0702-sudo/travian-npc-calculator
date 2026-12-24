@@ -5067,3 +5067,38 @@ html body #allianceOpsPage #opsFrequentRosterDisclosure:not([open]) #opsFrequent
     min-height:42px;
   }
 }
+
+
+/* V706 — keep the native frequent-roster disclosure and its add action in one balanced row. */
+html body #allianceOpsPage #opsFrequentRoster > .ops-roster-heading {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  width:100%;
+  min-width:0;
+  gap:10px;
+}
+html body #allianceOpsPage #opsFrequentRoster .ops-roster-disclosure {
+  display:block;
+  width:100%;
+  min-width:0;
+}
+html body #allianceOpsPage #opsFrequentRoster #opsFrequentRosterAdd {
+  width:190px;
+  min-width:160px;
+  max-width:210px;
+  min-height:38px;
+  justify-self:end;
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+@media (max-width:700px) {
+  html body #allianceOpsPage #opsFrequentRoster > .ops-roster-heading {
+    grid-template-columns:minmax(0,1fr);
+  }
+  html body #allianceOpsPage #opsFrequentRoster #opsFrequentRosterAdd {
+    width:100%;
+    max-width:none;
+    justify-self:stretch;
+  }
+}
