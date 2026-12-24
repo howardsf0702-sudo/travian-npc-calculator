@@ -1507,6 +1507,18 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   console.log('[roster QA] native disclosure expanded');
   await expect(page.locator('#opsFrequentRosterList')).toContainText('Howard');
 
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const desktopRosterLayout = await page.locator('#opsFrequentRoster').evaluate(el => {
+    const disclosure = el.querySelector('#opsFrequentRosterDisclosure').getBoundingClientRect();
+    const add = el.querySelector('#opsFrequentRosterAdd').getBoundingClientRect();
+    const list = el.querySelector('#opsFrequentRosterList').getBoundingClientRect();
+    const card = el.querySelector('.ops-roster-player').getBoundingClientRect();
+    return { disclosureWidth: disclosure.width, addWidth: add.width, listWidth: list.width, cardWidth: card.width };
+  });
+  expect(desktopRosterLayout.disclosureWidth).toBeGreaterThan(600);
+  expect(desktopRosterLayout.addWidth).toBeLessThanOrEqual(220);
+  expect(desktopRosterLayout.cardWidth).toBeGreaterThan(desktopRosterLayout.listWidth * 0.9);
+
   await page.locator('[data-roster-player-choice="roster-howard"]').check();
   await expect(page.locator('[data-roster-village="village-main"]')).toBeChecked();
   await expect(page.locator('[data-roster-village="village-east"]')).toBeChecked();
