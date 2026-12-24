@@ -106,12 +106,12 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v705StylesheetCacheKeys =
+  const v706StylesheetCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=706-frequent-roster-layout') &&
     html.includes('60-punch-theme-system.css?v=705-fixed-portal-plan-style') &&
     html.includes('50-theme-tokens.css?v=702-css30-shadowed-country-zone-color') &&
     html.includes('js/29-alliance-operations.js?v=705-roster-native-disclosure-v3');
-  if (v705StylesheetCacheKeys) pass('V706 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
+  if (v706StylesheetCacheKeys) pass('V706 responsive surface, alliance operation script and retained V702 theme-token cache keys are synchronized');
   else fail('V706 responsive surface, alliance operation script and V702 theme-token cache keys must match their respective current files');
 
 
