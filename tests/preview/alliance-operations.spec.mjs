@@ -1642,7 +1642,7 @@ test('V704 fixed player portal shows only current operations and latest synchron
   const activeB = '22222222-2222-4222-8222-222222222222';
   const submittedId = '88888888-8888-4888-8888-888888888888';
   const historyId = '33333333-3333-4333-8333-333333333333';
-  await page.addInitScript(({ activeA, activeB, historyId }) => {
+  await page.addInitScript(({ activeA, activeB, submittedId, historyId }) => {
     const calls = [];
     const fakeClient = {
       auth: {
@@ -1716,7 +1716,7 @@ test('V704 fixed player portal shows only current operations and latest synchron
     window.__fixedPortalCalls = calls;
     window.supabase = { createClient: () => fakeClient };
     window.__travianSupabaseClient = fakeClient;
-  }, { activeA, activeB, historyId });
+  }, { activeA, activeB, submittedId, historyId });
 
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => { location.hash = 'player/' + 'e'.repeat(64); });
