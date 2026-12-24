@@ -389,7 +389,6 @@
   --plan-hover: var(--tt-theme-brand-inner-highlight);
   --plan-accent-soft: var(--tt-theme-punch-blossom-glow);
   /* V538 repeated historical color literals — transitional centralized aliases. These preserve existing rendering; gradually replace them with semantic --tt-theme-* roles. Do not add new raw literals elsewhere. */
-  --tt-raw-color-060d17: #060d17;
   --tt-raw-color-081827: #081827;
   --tt-raw-color-091522: #091522;
   --tt-raw-color-091a2a: #091a2a;
@@ -520,7 +519,6 @@
   --tt-raw-color-38342e: #38342e;
   --tt-raw-color-386b89: #386b89;
   --tt-raw-color-3a291f: #3a291f;
-  --tt-raw-color-3a7898: #3a7898;
   --tt-raw-color-3b2a20: #3b2a20;
   --tt-raw-color-3d1b20: #3d1b20;
   --tt-raw-color-403033: #403033;
