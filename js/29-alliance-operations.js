@@ -1607,9 +1607,9 @@ async function initCommander(){
 }
 // 作戰資料只能由突襲計畫匯出建立；此頁不再提供獨立建立計畫入口。
 $('opsAddParticipants')?.addEventListener('click',addParticipants);
-$('opsFrequentRoster')?.addEventListener('click',e=>{
- const toggle=e.target.closest('#opsFrequentRosterToggle');
- if(toggle)setFrequentRosterExpanded(toggle.getAttribute('aria-expanded')!=='true');
+$('opsFrequentRosterToggle')?.addEventListener('click',e=>{
+ const toggle=e.currentTarget;
+ setFrequentRosterExpanded(toggle?.getAttribute('aria-expanded')!=='true');
 });
 $('opsFrequentRosterAdd')?.addEventListener('click',()=>openFrequentRosterEditor());
 $('opsFrequentRosterSearch')?.addEventListener('input',renderFrequentRoster);
