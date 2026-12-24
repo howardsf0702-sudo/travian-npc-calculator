@@ -98,7 +98,7 @@ function checkVersion() {
   else if (packageMeta) pass('package.json version metadata matches V693');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="693"') || !html.includes('V692')) fail('index.html version markers are not consistently set to V693');
+  if (!html.includes('content="693"') || !html.includes('V693')) fail('index.html version markers are not consistently set to V693');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
