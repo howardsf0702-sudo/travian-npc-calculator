@@ -1187,7 +1187,7 @@ function checkCss() {
   if (v697ShadowedFocusDeclarationsRemoved) pass('V697 removes the two shadowed CSS30 focus declarations while retaining the later shared Punch focus token');
   else fail('V697 must remove only the superseded focus border/outline declarations and keep the final Punch focus token');
   const v698MobileCloudBarShadowCleanup =
-    !responsiveFocusCleanupSource.includes('    gap:8px;\\n    margin:10px 0 13px !important;\\n    padding:12px;') &&
+    !responsiveFocusCleanupSource.includes('    gap:8px;\n    margin:10px 0 13px !important;\n    padding:12px;') &&
     responsiveFocusCleanupSource.includes('#v288-cloud-bar{gap:6px !important;padding:8px !important}');
   if (v698MobileCloudBarShadowCleanup) pass('V698 removes the two shadowed mobile Cloud Bar declarations and keeps later important values');
   else fail('V698 must remove only the overridden mobile Cloud Bar gap/padding declarations');
