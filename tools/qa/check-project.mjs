@@ -111,20 +111,6 @@ function checkVersion() {
     html.includes('50-theme-tokens.css?v=696-css30-root-consolidation');
   if (v695StylesheetCacheKeys) pass('V696 CSS30 and CSS50 cache keys are synchronized');
   else fail('V696 CSS30 and CSS50 cache keys must both use the current root-consolidation version');
-  const responsiveRootRules = [];
-  const responsiveRootVariableNames = new Set();
-  const duplicateResponsiveRootVariables = [];
-  responsiveSurfaceAst.walkRules((rule) => {
-    if (rule.selector.trim() !== ':root') return;
-    responsiveRootRules.push(rule);
-    rule.walkDecls((decl) => {
-      if (!decl.prop.startsWith('--')) return;
-      if (responsiveRootVariableNames.has(decl.prop)) duplicateResponsiveRootVariables.push(decl.prop);
-      responsiveRootVariableNames.add(decl.prop);
-    });
-  });
-  if (responsiveRootRules.length === 1 && responsiveRootVariableNames.size === 88 && duplicateResponsiveRootVariables.length === 0) pass('V696 CSS30 keeps one global :root rule with all 88 unique custom-property names');
-  else fail(`V696 CSS30 must keep one global :root rule and all 88 unique custom-property names (roots: ${responsiveRootRules.length}; vars: ${responsiveRootVariableNames.size}; duplicates: ${duplicateResponsiveRootVariables.join(', ') || 'none'})`);
 
 
   const operationsClient = read('js/29-alliance-operations.js');
@@ -1179,6 +1165,20 @@ function checkCss() {
   });
   if (emptyResponsiveRules.length) fail(`CSS30 contains empty rule blocks at lines: ${emptyResponsiveRules.join(', ')}`);
   else pass('CSS30 contains no empty rule blocks; all retained rules have declarations or nested rules');
+  const responsiveRootRules = [];
+  const responsiveRootVariableNames = new Set();
+  const duplicateResponsiveRootVariables = [];
+  responsiveSurfaceAst.walkRules((rule) => {
+    if (rule.selector.trim() !== ':root') return;
+    responsiveRootRules.push(rule);
+    rule.walkDecls((decl) => {
+      if (!decl.prop.startsWith('--')) return;
+      if (responsiveRootVariableNames.has(decl.prop)) duplicateResponsiveRootVariables.push(decl.prop);
+      responsiveRootVariableNames.add(decl.prop);
+    });
+  });
+  if (responsiveRootRules.length === 1 && responsiveRootVariableNames.size === 88 && duplicateResponsiveRootVariables.length === 0) pass('V696 CSS30 keeps one global :root rule with all 88 unique custom-property names');
+  else fail(`V696 CSS30 must keep one global :root rule and all 88 unique custom-property names (roots: ${responsiveRootRules.length}; vars: ${responsiveRootVariableNames.size}; duplicates: ${duplicateResponsiveRootVariables.join(', ') || 'none'})`);
   const cssFiles = cssAuditFiles;
   let importantCount = 0;
   let scatteredHexCount = 0;
