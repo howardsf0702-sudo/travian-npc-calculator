@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 722) fail(`Expected version.json version 722, found ${version.version}`);
+  if (version.version !== 723) fail(`Expected version.json version 723, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '722.0.0') fail(`Expected package.json version 722.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V722');
+  if (packageMeta && packageMeta.version !== '723.0.0') fail(`Expected package.json version 722.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V723');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="722"') || !html.includes('V722')) fail('index.html version markers are not consistently set to V722');
+  if (!html.includes('content="723"') || !html.includes('V723')) fail('index.html version markers are not consistently set to V722');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -134,6 +134,21 @@ function checkVersion() {
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
   if (v722StylesheetCacheKeys) pass('V722 CSS30 and CSS50 semantic-token cache keys are synchronized; unchanged V721 Punch-system and attack-timer assets retain their cache keys');
   else fail('V722 CSS30 and CSS50 semantic-token cache keys must match their current files; unchanged V721 Punch-system and attack-timer assets retain their cache keys');
+ 
+  const v723OasisPasteCacheKeys =
+    html.includes('js/11c-oasis-dispatch.js?v=723-oasis-paste-scroll-to-inventory') &&
+    html.includes('js/11d-oasis-ui.js?v=723-oasis-paste-scroll-to-inventory');
+  if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
+  else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
+ 
+  const oasisPasteScrollToInventory =
+    read('js/11d-oasis-ui.js').includes('const scrollToInventory=options.scrollToInventory===true;') &&
+    read('js/11d-oasis-ui.js').includes("document.getElementById('oasisTroopInventory')") &&
+    read('js/11d-oasis-ui.js').includes('scrollToInventory:true') &&
+    read('js/11c-oasis-dispatch.js').includes('const inventoryTarget=$("#oasisTroopInventory");') &&
+    !read('js/11c-oasis-dispatch.js').includes('const pasteTarget=$("#oasisPaste");');
+  if (oasisPasteScrollToInventory) pass('V723 parsed oasis paste and post-dispatch handoff return the viewport to the current troop inventory panel');
+  else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const pastePurposeStyles = read('css/60-punch-theme-system.css');
   const distinctOasisPasteInputs =
