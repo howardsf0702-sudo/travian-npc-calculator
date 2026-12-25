@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "727.0.0",
-  "description": "Travian Toolkit V727: alliance participant troop overview table",
+  "version": "728.0.0",
+  "description": "Travian Toolkit V728: parse full Travian village-page pastes as attack targets",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
