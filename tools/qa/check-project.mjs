@@ -94,11 +94,11 @@ function checkVersion() {
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '724.0.0') fail(`Expected package.json version 723.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '724.0.0') fail(`Expected package.json version 724.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V724');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="724"') || !html.includes('V724')) fail('index.html version markers are not consistently set to V723');
+  if (!html.includes('content="724"') || !html.includes('V724')) fail('index.html version markers are not consistently set to V724');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -132,8 +132,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v722StylesheetCacheKeys) pass('V722 CSS30 and CSS50 semantic-token cache keys are synchronized; unchanged V721 Punch-system and attack-timer assets retain their cache keys');
-  else fail('V722 CSS30 and CSS50 semantic-token cache keys must match their current files; unchanged V721 Punch-system and attack-timer assets retain their cache keys');
+  if (v722StylesheetCacheKeys) pass('V722 CSS30 and CSS50 plus V724 Punch-system cache keys are synchronized; the unchanged V721 attack-timer script retains its cache key');
+  else fail('V722 CSS30 and CSS50 plus V724 Punch-system cache keys must match their current files; the unchanged V721 attack-timer script retains its cache key');
  
   const v723OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=723-oasis-paste-scroll-to-inventory') &&
