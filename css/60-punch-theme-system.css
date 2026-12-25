@@ -8146,3 +8146,134 @@ html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody 
 html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-real-wave .attack-target-cell strong {
   color:var(--tt-theme-attack-real-wave-accent) !important;
 }
+
+/* V739 — Cache-safe Punch surfaces for legacy feature pages.
+   The four older feature pages still inherited high-specificity blue surfaces from CSS30.
+   This final layer restores their walnut/champagne palette without changing true-wave blue
+   on the Alliance Operations participant portal or Attack Planner. */
+
+/* Page shells and the large content cards visible in the reference screenshots. */
+html body:not(.light-mode) div#battleMemoirPage > section.card,
+html body:not(.light-mode) div#oasisDatabasePage > section.card,
+html body:not(.light-mode) div#usefulLinksPage > section.card,
+html body:not(.light-mode) div#playerProfilePage > section.card {
+  color:var(--tt-theme-page-text) !important;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;
+  background-color:var(--tt-theme-page-panel) !important;
+  border-color:var(--tt-theme-page-line-strong) !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,205,.045),0 6px 18px rgba(0,0,0,.18) !important;
+}
+
+/* Battle Memoir: intro, paste/editor, report cards, metrics and section headers. */
+html body:not(.light-mode) div#battleMemoirPage :is(
+  .memoir-intro,.memoir-input-card,.memoir-preview,.memoir-list,.memoir-metrics,.memoir-metric,
+  .memoir-section-head,.memoir-export-actions,.memoir-report-item,.memoir-card,
+  .memoir-campaign-card,.memoir-campaign-section,.memoir-detail,.memoir-campaign-reports,
+  .memoir-card-buttons,.memoir-visibility-note,.memoir-highlight,.memoir-highlight-grid
+) {
+  color:var(--tt-theme-page-text) !important;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;
+  background-color:var(--tt-theme-page-panel) !important;
+  border-color:var(--tt-theme-page-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,205,.04),0 4px 13px rgba(0,0,0,.16) !important;
+}
+html body:not(.light-mode) div#battleMemoirPage :is(.memoir-section-head,.memoir-export-actions) {
+  background:linear-gradient(100deg,var(--tt-theme-page-table-head),var(--tt-theme-page-panel-raised)) !important;
+  border-color:var(--tt-theme-page-line-strong) !important;
+}
+html body:not(.light-mode) div#battleMemoirPage :is(.memoir-metric,.memoir-highlight) {
+  background:linear-gradient(145deg,var(--tt-theme-page-chip),var(--tt-theme-page-inset)) !important;
+  border-color:var(--tt-theme-page-line) !important;
+}
+
+/* Oasis Database: preview, storage status, saved records and KPI tiles. */
+html body:not(.light-mode) div#oasisDatabasePage :is(
+  .obd-input-panel,.obd-db-panel,.obd-preview,.obd-preview-grid,.obd-preview-item,
+  .obd-preview-sub,.obd-db-head,.obd-metrics,.obd-metric,.obd-record-list,
+  .obd-record,.obd-record-head,.obd-record-details,.obd-storage-status,
+  .obd-compact-note,.obd-footnote,.obd-status,.obd-table-wrap
+) {
+  color:var(--tt-theme-page-text) !important;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;
+  background-color:var(--tt-theme-page-panel) !important;
+  border-color:var(--tt-theme-page-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,205,.04),0 4px 13px rgba(0,0,0,.16) !important;
+}
+html body:not(.light-mode) div#oasisDatabasePage .obd-db-head {
+  background:linear-gradient(100deg,var(--tt-theme-page-table-head),var(--tt-theme-page-panel-raised)) !important;
+  border-color:var(--tt-theme-page-line-strong) !important;
+}
+html body:not(.light-mode) div#oasisDatabasePage :is(.obd-metric,.obd-preview-item) {
+  background:linear-gradient(145deg,var(--tt-theme-page-chip),var(--tt-theme-page-inset)) !important;
+  border-color:var(--tt-theme-page-line) !important;
+}
+
+/* Useful Links: remove blue card edges and blue tag/arrow chips. */
+html body:not(.light-mode) div#usefulLinksPage :is(.useful-links-intro,.useful-links-grid,.useful-link-card) {
+  color:var(--tt-theme-page-text) !important;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;
+  background-color:var(--tt-theme-page-panel) !important;
+  border-color:var(--tt-theme-page-line-strong) !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,205,.04),0 5px 15px rgba(0,0,0,.17) !important;
+}
+html body:not(.light-mode) div#usefulLinksPage :is(.useful-link-icon,.useful-link-tag,.useful-link-arrow) {
+  color:var(--tt-theme-page-accent-bright) !important;
+  background:var(--tt-theme-page-chip) !important;
+  border-color:var(--tt-theme-page-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,205,.035) !important;
+}
+html body:not(.light-mode) div#usefulLinksPage .useful-link-card:hover {
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-panel)) !important;
+  border-color:var(--tt-theme-page-line-strong) !important;
+}
+
+/* Player Profile: hero, sections, stats, bio, rank and village panels. */
+html body:not(.light-mode) div#playerProfilePage :is(
+  .player-profile-hero,.pp-section,.pp-history,.pp-history-item,.pp-history-values span,
+  .pp-bio-display,.pp-bio,.pp-stats-grid,.pp-stat,.pp-rank-card,.pp-village-wrap,
+  .pp-village-table,.pp-input-card,.pp-compact-paste,.pp-status,.pp-value
+) {
+  color:var(--tt-theme-page-text) !important;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;
+  background-color:var(--tt-theme-page-panel) !important;
+  border-color:var(--tt-theme-page-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,230,205,.04),0 4px 13px rgba(0,0,0,.16) !important;
+}
+html body:not(.light-mode) div#playerProfilePage :is(.pp-section-head,.pp-history-head) {
+  color:var(--tt-theme-brand-text) !important;
+  background:linear-gradient(100deg,var(--tt-theme-page-table-head),var(--tt-theme-page-panel-raised)) !important;
+  border-color:var(--tt-theme-page-line-strong) !important;
+}
+html body:not(.light-mode) div#playerProfilePage .pp-village-table thead th {
+  color:var(--tt-theme-brand-text) !important;
+  background:linear-gradient(180deg,var(--tt-theme-page-table-head),var(--tt-theme-page-panel-raised)) !important;
+  border-color:var(--tt-theme-page-line-strong) !important;
+}
+html body:not(.light-mode) div#playerProfilePage .pp-village-table tbody tr:nth-child(odd) td {
+  color:var(--tt-theme-page-text) !important;
+  background:var(--tt-theme-page-row-a) !important;
+  border-color:var(--tt-theme-page-line-soft) !important;
+}
+html body:not(.light-mode) div#playerProfilePage .pp-village-table tbody tr:nth-child(even) td {
+  color:var(--tt-theme-page-text) !important;
+  background:var(--tt-theme-page-row-b) !important;
+  border-color:var(--tt-theme-page-line-soft) !important;
+}
+
+/* Inputs and separators inside these four pages stay inset/warm, not legacy blue. */
+html body:not(.light-mode) div#battleMemoirPage :is(textarea,input,select),
+html body:not(.light-mode) div#oasisDatabasePage :is(textarea,input,select),
+html body:not(.light-mode) div#usefulLinksPage :is(textarea,input,select),
+html body:not(.light-mode) div#playerProfilePage :is(textarea,input,select) {
+  color:var(--tt-theme-page-text) !important;
+  background:linear-gradient(180deg,var(--tt-theme-page-inset),var(--tt-theme-input)) !important;
+  border-color:var(--tt-theme-page-line-strong) !important;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) div#battleMemoirPage :is(hr,.divider),
+html body:not(.light-mode) div#oasisDatabasePage :is(hr,.divider),
+html body:not(.light-mode) div#usefulLinksPage :is(hr,.divider),
+html body:not(.light-mode) div#playerProfilePage :is(hr,.divider) {
+  border-color:var(--tt-theme-page-line-soft) !important;
+  background-color:transparent !important;
+}
