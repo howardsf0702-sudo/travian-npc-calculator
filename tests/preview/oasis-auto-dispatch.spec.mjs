@@ -66,6 +66,15 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
   expect(Number(sent.tk) + Number(sent.club)).toBeGreaterThan(0);
   expect(sent.fakeTabClosed).toBe(false);
   expect(sent.reserved).toBeGreaterThan(0);
+
+  await expect.poll(() => page.evaluate(() => {
+    const inventory = document.getElementById('oasisTroopInventory');
+    return inventory ? inventory.getBoundingClientRect().top : -999;
+  })).toBeGreaterThanOrEqual(-24);
+  await expect.poll(() => page.evaluate(() => {
+    const inventory = document.getElementById('oasisTroopInventory');
+    return inventory ? inventory.getBoundingClientRect().top : 9999;
+  })).toBeLessThan(180);
 });
 
 test('opens a distinct dispatch tab for each complete paste and keeps earlier send tabs open', async ({ page, context }) => {
