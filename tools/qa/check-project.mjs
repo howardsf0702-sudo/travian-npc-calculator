@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 720) fail(`Expected version.json version 720, found ${version.version}`);
+  if (version.version !== 721) fail(`Expected version.json version 721, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '720.0.0') fail(`Expected package.json version 720.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V720');
+  if (packageMeta && packageMeta.version !== '721.0.0') fail(`Expected package.json version 721.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V721');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="720"') || !html.includes('V720')) fail('index.html version markers are not consistently set to V720');
+  if (!html.includes('content="721"') || !html.includes('V721')) fail('index.html version markers are not consistently set to V721');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,11 +106,23 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v720StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=720-redesign-attack-planner-time-layout') &&
-    html.includes('60-punch-theme-system.css?v=720-redesign-attack-planner-time-layout') &&
-    html.includes('50-theme-tokens.css?v=720-redesign-attack-planner-time-layout') &&
-    html.includes('js/17-attack-timer.js?v=720-redesign-attack-planner-time-layout') &&
+
+  const homepageRefreshScrollGuard =
+    html.includes('<script id="v721-homepage-refresh-scroll-top">') &&
+    html.includes("navigationEntry?.type === 'reload'") &&
+    html.includes("!window.location.hash") &&
+    html.includes("history.scrollRestoration = 'manual'") &&
+    html.includes("history.scrollRestoration = previousScrollRestoration || 'auto'") &&
+    html.includes("window.scrollTo(0, 0)") &&
+    html.includes("requestAnimationFrame");
+  if (homepageRefreshScrollGuard) pass('V721 homepage reload returns to scroll top while preserving normal navigation and restoring browser scroll behavior afterward');
+  else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
+
+  const v721StylesheetCacheKeys =
+    html.includes('30-responsive-and-surface-overrides.css?v=721-homepage-refresh-scroll-top') &&
+    html.includes('60-punch-theme-system.css?v=721-homepage-refresh-scroll-top') &&
+    html.includes('50-theme-tokens.css?v=721-homepage-refresh-scroll-top') &&
+    html.includes('js/17-attack-timer.js?v=721-homepage-refresh-scroll-top') &&
     html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
@@ -120,8 +132,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v720StylesheetCacheKeys) pass('V720 CSS30, CSS50, Punch-system and attack-timer cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
-  else fail('V720 CSS30, CSS50 and Punch-system cache keys must match their current files; unchanged V707 feature assets retain their cache keys');
+  if (v721StylesheetCacheKeys) pass('V721 CSS30, CSS50, Punch-system and attack-timer cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
+  else fail('V721 CSS30, CSS50 and Punch-system cache keys must match their current files; unchanged V707 feature assets retain their cache keys');
 
   const pastePurposeStyles = read('css/60-punch-theme-system.css');
   const distinctOasisPasteInputs =
@@ -454,7 +466,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('cardNonUnitTransforms.length).toBe(0') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
-    read('index.html').includes('50-theme-tokens.css?v=720-redesign-attack-planner-time-layout') &&
+    read('index.html').includes('50-theme-tokens.css?v=721-homepage-refresh-scroll-top') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
     read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap:not([hidden])') &&
@@ -938,7 +950,7 @@ function checkVersion() {
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
   const warmCanvasGuard = hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('50-theme-tokens.css?v=720-redesign-attack-planner-time-layout') &&
+    html.includes('50-theme-tokens.css?v=721-homepage-refresh-scroll-top') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
@@ -1025,7 +1037,7 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/17-attack-timer.js?v=720-redesign-attack-planner-time-layout');
+    html.includes('js/17-attack-timer.js?v=721-homepage-refresh-scroll-top');
   if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the cyan real-wave frame while fake waves retain their Punch row');
   else fail('V639 must scope the cyan real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
   if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
@@ -1094,8 +1106,8 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
-      !html.includes('js/17-attack-timer.js?v=720-redesign-attack-planner-time-layout')) fail('V610 attack timer parser and Punch theme cache-busters must match');
-  if (!html.includes('50-theme-tokens.css?v=720-redesign-attack-planner-time-layout') ||
+      !html.includes('js/17-attack-timer.js?v=721-homepage-refresh-scroll-top')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+  if (!html.includes('50-theme-tokens.css?v=721-homepage-refresh-scroll-top') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
@@ -1106,7 +1118,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=720-redesign-attack-planner-time-layout')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=721-homepage-refresh-scroll-top')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
@@ -1266,7 +1278,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=720-redesign-attack-planner-time-layout') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=721-homepage-refresh-scroll-top') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
@@ -2583,7 +2595,7 @@ function checkTrainingImportPunchUx() {
   if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
-  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=720-redesign-attack-planner-time-layout') &&
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=721-homepage-refresh-scroll-top') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
