@@ -1675,7 +1675,7 @@ const countryPresets=[
         if(allRows.length&&recalcAll())sortDistance();
       });
     });
-  document.querySelectorAll('.atk-country-check').forEach(el=>{
+  document.querySelectorAll('.atk-country-group-check').forEach(el=>{
     el.addEventListener('change',()=>{
       if($('useAtkCountry').checked && allRows.length){ recalcAll(); sortDistance(); }
       else if($('useAtkCountry').checked){ renderCountryResults(); }
