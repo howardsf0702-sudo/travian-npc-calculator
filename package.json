@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "712.0.0",
-  "description": "Travian Toolkit V712: centralize CSS30 crimson control colors",
+  "version": "713.0.0",
+  "description": "Travian Toolkit V713: centralize CSS30 secondary panel surface color",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
