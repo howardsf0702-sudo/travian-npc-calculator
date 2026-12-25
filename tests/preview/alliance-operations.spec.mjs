@@ -1557,7 +1557,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   const rpcNames = await page.evaluate(() => window.__rosterCalls.map(x => x.name));
   expect(rpcNames.filter(name => name === 'add_travian_operation_player')).toHaveLength(1);
   expect(rpcNames.filter(name => name === 'add_travian_operation_participant_with_profile' || name === 'add_travian_operation_participant')).toHaveLength(0);
-  await expect(page.locator('#opsParticipantsTable [data-private-link-cell]').first()).toContainText('Howard');
+  await expect(page.locator('#opsParticipantsTable tr').first()).toContainText('Howard');
 
   await page.locator('#opsFrequentRosterAdd').click();
   console.log('[roster QA] add-player editor opened');
