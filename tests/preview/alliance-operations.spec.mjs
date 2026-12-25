@@ -860,6 +860,9 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
   });
   await page.addInitScript(() => {
     const calls = [];
+    const copiedLinks = [];
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>copiedLinks.push(String(value))}});
+    window.__opsCopiedParticipantLinks = copiedLinks;
     let operation = null;
     let planningPayload = { schemaVersion: 1, tasks: [] };
     const participants = [];
@@ -909,6 +912,10 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
           return { data: { saved: true }, error: null };
         }
         if (name === 'get_travian_operation_dashboard') return { data: { operation, planning_payload: planningPayload, participants }, error: null };
+        if (name === 'owner_get_travian_player_portal_link') {
+          const participant = participants.find(row => row.owner_player_portal_id === args.p_player_portal_id);
+          return { data: participant ? { token: participant.player_token, display_name: participant.display_name } : null, error: null };
+        }
         if (name === 'add_travian_operation_player') {
           inviteIndex += 1;
           const participant = {
@@ -976,26 +983,14 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
   await page.locator('#opsAddParticipants').click();
   console.log('[roster QA] participants created');
   await expect(page.locator('#opsParticipantsTable tr')).toHaveCount(3);
-  await expect(page.locator('#opsGeneratedLinksWrap')).toBeVisible();
-  await expect(page.locator('#opsGeneratedLinksWrap')).toContainText('盟友專屬連結');
-  await expect(page.locator('#opsGeneratedLinksWrap')).toBeInViewport({ ratio: 0.02 });
-  await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toHaveCount(3);
-  const mobileLinkLayout=await page.evaluate(()=>{
-    const rows=[...document.querySelectorAll('#opsGeneratedLinks .ops-link-row')];
-    const viewportWidth=document.documentElement.clientWidth;
-    return {
-      rows:rows.map(row=>{
-        const r=row.getBoundingClientRect(),b=row.querySelector('button').getBoundingClientRect();
-        return {width:r.width,right:r.right,buttonWidth:b.width,buttonHeight:b.height,display:getComputedStyle(row).display};
-      }),
-      viewportWidth
-    };
-  });
-  expect(mobileLinkLayout.rows.every(row=>row.display==='grid'&&row.width>0&&row.right<=mobileLinkLayout.viewportWidth+1)).toBe(true);
-  expect(mobileLinkLayout.rows.every(row=>row.buttonWidth>=200&&row.buttonHeight>=44)).toBe(true);
-  const savedLinks = await page.locator('#opsGeneratedLinks .ops-link-row small').allTextContents();
-  expect(new Set(savedLinks).size).toBe(3);
-  expect(savedLinks.every(url => url.includes('#player/'))).toBe(true);
+  await expect(page.locator('#opsGeneratedLinksWrap')).toHaveCount(0);
+  const reportCopyButtons=page.locator('#opsParticipantsTable [data-copy-player-portal-id]');
+  await expect(reportCopyButtons).toHaveCount(3);
+  await expect(reportCopyButtons.first()).toBeVisible();
+  await reportCopyButtons.first().click();
+  await expect.poll(()=>page.evaluate(()=>window.__opsCopiedParticipantLinks.length)).toBe(1);
+  const copiedPlayerLink=await page.evaluate(()=>window.__opsCopiedParticipantLinks[0]);
+  expect(copiedPlayerLink).toContain('#player/');
 
   const calls = await page.evaluate(() => window.__opsExportCalls);
   expect(calls.filter(call => call.name === 'create_travian_operation')).toHaveLength(1);
@@ -1550,7 +1545,8 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   expect(rosterLayout.right).toBeLessThanOrEqual(rosterLayout.viewport + 1);
 
   await page.locator('#opsAddParticipants').click();
-  await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toHaveCount(1);
+  await expect(page.locator('#opsGeneratedLinksWrap')).toHaveCount(0);
+  await expect(page.locator('#opsParticipantsTable [data-copy-player-portal-id]')).toHaveCount(1);
   const seeded = await page.evaluate(() => window.__rosterParticipantCalls);
   expect(seeded).toHaveLength(1);
   expect(seeded[0].p_display_name).toBe('Howard');
@@ -1561,7 +1557,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   const rpcNames = await page.evaluate(() => window.__rosterCalls.map(x => x.name));
   expect(rpcNames.filter(name => name === 'add_travian_operation_player')).toHaveLength(1);
   expect(rpcNames.filter(name => name === 'add_travian_operation_participant_with_profile' || name === 'add_travian_operation_participant')).toHaveLength(0);
-  await expect(page.locator('#opsGeneratedLinks .ops-link-row')).toContainText('Howard');
+  await expect(page.locator('#opsParticipantsTable [data-private-link-cell]').first()).toContainText('Howard');
 
   await page.locator('#opsFrequentRosterAdd').click();
   console.log('[roster QA] add-player editor opened');
