@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 723) fail(`Expected version.json version 723, found ${version.version}`);
+  if (version.version !== 724) fail(`Expected version.json version 724, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '723.0.0') fail(`Expected package.json version 723.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V723');
+  if (packageMeta && packageMeta.version !== '724.0.0') fail(`Expected package.json version 723.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V724');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="723"') || !html.includes('V723')) fail('index.html version markers are not consistently set to V723');
+  if (!html.includes('content="724"') || !html.includes('V724')) fail('index.html version markers are not consistently set to V723');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -120,7 +120,7 @@ function checkVersion() {
 
   const v722StylesheetCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=722-css30-burgundy-control-gradient-token') &&
-    html.includes('60-punch-theme-system.css?v=721-homepage-refresh-scroll-top') &&
+    html.includes('60-punch-theme-system.css?v=724-attack-planner-form-polish') &&
     html.includes('50-theme-tokens.css?v=722-css30-burgundy-control-gradient-token') &&
     html.includes('js/17-attack-timer.js?v=721-homepage-refresh-scroll-top') &&
     html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
@@ -149,6 +149,16 @@ function checkVersion() {
     !read('js/11c-oasis-dispatch.js').includes('const pasteTarget=$("#oasisPaste");');
   if (oasisPasteScrollToInventory) pass('V723 parsed oasis paste and post-dispatch handoff return the viewport to the current troop inventory panel');
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
+
+  const attackPlannerPunchFormPolish =
+    html.includes('60-punch-theme-system.css?v=724-attack-planner-form-polish') &&
+    html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
+    html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
+    read('css/60-punch-theme-system.css').includes('height:42px;') &&
+    read('css/60-punch-theme-system.css').includes('var(--punch-surface-2), var(--punch-surface-0)') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(2,minmax(0,1fr));');
+  if (attackPlannerPunchFormPolish) pass('V724 Attack Planner uses consistent label rows, 42px inputs, warm Punch surfaces and balanced country-time controls');
+  else fail('V724 Attack Planner controls must keep unified labels, warm Punch surfaces, consistent sizing and balanced country-time layout');
 
   const pastePurposeStyles = read('css/60-punch-theme-system.css');
   const distinctOasisPasteInputs =
