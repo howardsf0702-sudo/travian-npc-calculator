@@ -1236,7 +1236,7 @@ body:not(.light-mode) .player-profile-pop span {
   .train-current-grid, .attack-settings-grid, .pp-edit-grid {
     grid-template-columns:repeat(2,minmax(0,1fr)) !important;
   }
-  .attack-settings-grid .attack-source { grid-column:1 / -1 !important; }
+  .attack-settings-grid .attack-source { grid-column:auto !important; }
   .attack-time-pair-grid { grid-template-columns:1fr !important; }
   .attack-country-list { grid-template-columns:1fr !important; }
   .attack-country-controls { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }

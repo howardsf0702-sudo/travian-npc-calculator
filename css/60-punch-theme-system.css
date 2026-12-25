@@ -7835,3 +7835,140 @@ html body #oasisPage .oasis-inventory-settings-panel {
     padding:10px;
   }
 }
+
+
+/* V720 — attack planner: one compact parameter row, three balanced time modes. */
+#attackTimerPage .attack-settings-caption {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:8px 2px 9px;
+}
+#attackTimerPage .attack-settings-caption strong {
+  color:var(--punch-gold);
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.04em;
+}
+#attackTimerPage .attack-settings-caption span {
+  color:var(--punch-muted);
+  font-size:10px;
+}
+#attackTimerPage .attack-settings-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;
+  gap:10px;
+}
+#attackTimerPage .attack-settings-grid > .attack-field {
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  min-width:0;
+  padding:11px 12px;
+}
+#attackTimerPage .attack-settings-grid > .attack-source {
+  grid-column:auto;
+}
+#attackTimerPage .attack-time-pair {
+  margin-top:13px;
+  padding:13px;
+}
+#attackTimerPage .attack-time-pair-title {
+  margin-bottom:12px;
+  padding:9px 11px;
+  border-radius:9px;
+}
+#attackTimerPage .attack-time-pair-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:11px;
+}
+#attackTimerPage .attack-time-card {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+  padding:11px;
+}
+#attackTimerPage .attack-time-card .attack-label-row {
+  align-items:center;
+  min-height:32px;
+  margin:0;
+}
+#attackTimerPage .attack-time-card .attack-time-input-row {
+  margin-top:0;
+  gap:6px;
+}
+#attackTimerPage .attack-time-card .attack-date-input-row {
+  grid-template-columns:minmax(0,1fr) minmax(128px,42%);
+  align-items:center;
+  gap:8px;
+  margin-top:2px;
+  padding:7px 8px;
+}
+#attackTimerPage .attack-time-card-note {
+  margin-top:auto;
+  padding-top:8px;
+  border-top:1px solid var(--punch-line);
+  color:var(--punch-muted);
+  font-size:10px;
+  line-height:1.45;
+}
+#attackTimerPage .attack-country-panel {
+  margin-top:13px;
+  padding:14px;
+}
+#attackTimerPage .attack-country-head {
+  align-items:center;
+  gap:14px;
+}
+#attackTimerPage .attack-country-head > div {
+  min-width:0;
+  max-width:82ch;
+}
+#attackTimerPage .attack-country-title {
+  margin-bottom:4px;
+  font-size:13px;
+}
+#attackTimerPage .attack-country-sub {
+  max-width:82ch;
+  font-size:10px;
+  line-height:1.55;
+}
+#attackTimerPage .attack-country-controls {
+  grid-template-columns:repeat(2,minmax(190px,245px));
+  gap:10px;
+  margin-top:13px;
+}
+#attackTimerPage .attack-country-controls label {
+  min-width:0;
+  padding:8px 9px;
+  border-radius:9px;
+}
+#attackTimerPage .attack-country-list {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  margin-top:12px;
+}
+@media(max-width:980px) {
+  #attackTimerPage .attack-settings-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #attackTimerPage .attack-time-pair-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #attackTimerPage .attack-country-list {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:680px) {
+  #attackTimerPage .attack-settings-caption {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:3px;
+  }
+  #attackTimerPage .attack-settings-grid > .attack-source {
+    grid-column:auto;
+  }
+}
