@@ -1516,7 +1516,7 @@ try{
  }
  if(!opId){
   const created=obj(await rpc('create_travian_operation',{
-   p_operation_name:String(plan.operationName||('突襲計畫 '+new Date().toLocaleString('zh-TW',{hour12:false}))).slice(0,100),
+   p_operation_name:String(plan.operationName||('OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false}))).slice(0,100),
    p_server_label:String(plan.serverLabel||'Asia 21 ×2').slice(0,80),
    p_world_speed:Number(plan.worldSpeed)||2,
    p_map_size:[401,801].includes(Number(plan.mapSize))?Number(plan.mapSize):401,
@@ -1529,7 +1529,7 @@ try{
  }
  const payload={
   schemaVersion:3,source:'attackTimerExport',sourcePlanId:String(plan.planId),
-  operationName:String(plan.operationName||'突襲計畫'),serverLabel:String(plan.serverLabel||''),
+  operationName:String(plan.operationName||('OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false}))),serverLabel:String(plan.serverLabel||''),
   worldSpeed:Number(plan.worldSpeed)||2,mapSize:[401,801].includes(Number(plan.mapSize))?Number(plan.mapSize):401,
   arrivalTimezone:String(plan.serverTimezone||'UTC'),assignmentMode:'allTargetsForEachReportedAlly',exportedAt:new Date().toISOString(),
   tasks:tasks.map((t,index)=>({...t,taskId:String(t.taskId||('task-'+(index+1))),attackOrder:index+1}))
