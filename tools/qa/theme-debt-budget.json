@@ -707,7 +707,7 @@
   },
   "measuredV725": {
     "importantDeclarations": 6601,
-    "scatteredHexColorLiterals": 2327,
+    "scatteredHexColorLiterals": 2325,
     "centralTokenHexValues": 491,
     "totalCssDeclarations": 15341,
     "css30RepeatedSelectorGroups": 46,
