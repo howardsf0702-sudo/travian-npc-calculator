@@ -494,6 +494,7 @@ function checkVersion() {
   if (participantMultiVillageEnglish) pass('V609/V703 participant portal remains English-only, supports all prefilled village cards, and has no add-row, index or remove controls');
   else fail('V609/V703 participant portal must stay English-only, render all prefilled villages, and avoid add-row, index or remove controls');
 
+  const attackTargetParser = read('js/17-attack-timer.js');
   const manualTargetPasteOnly =
     html.includes('id="atkTargetPaste"') &&
     !html.includes('id="atkCalculate"') &&
@@ -509,7 +510,6 @@ function checkVersion() {
     !attackTargetParser.includes("$('atkClear').addEventListener");
   if (manualTargetPasteOnly) pass('V719 manual attack targets auto-calculate on paste; redundant calculate/clear buttons are removed and successful paste still clears the draft');
   else fail('V719 manual attack target input must auto-calculate on paste without calculate/clear buttons, retaining status and success-only draft clearing');
-  const attackTargetParser = read('js/17-attack-timer.js');
   const operationsAttackPlanExport =
     attackTargetParser.includes('window.__ttParseAttackTargets=parseTargets') &&
     attackTargetParser.includes('window.__ttParseGetterTasks=parseGetterTaskTable') &&
