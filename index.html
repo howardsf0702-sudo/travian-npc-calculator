@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="718"/>
+<meta name="tt-build-version" content="719"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V718｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V719｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -56,10 +56,10 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <link rel="stylesheet" href="./css/00-foundation.css?v=599-alliance-ops-page-canvas"/>
 <link rel="stylesheet" href="./css/10-theme-and-oasis.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/20-feature-components.css"/>
-<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=718-move-smart-paste-above-unit-schedule"/>
+<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=719-remove-redundant-manual-target-buttons"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens"/>
-<link rel="stylesheet" href="./css/50-theme-tokens.css?v=718-move-smart-paste-above-unit-schedule"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=718-move-smart-paste-above-unit-schedule"/>
+<link rel="stylesheet" href="./css/50-theme-tokens.css?v=719-remove-redundant-manual-target-buttons"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=719-remove-redundant-manual-target-buttons"/>
 
 
 
@@ -266,7 +266,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V718</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V719</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -1033,12 +1033,8 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 </section>
 <section class="card">
 <div class="title">🎯 貼上攻擊目標</div>
-<div class="small" style="margin:-4px 0 8px;color:var(--tt-theme-muted)">貼上攻擊目標後會自動解析並加入下方任務，成功後清空此框；清除或單筆刪除手動任務都不會影響 GetterTools 匯入任務。</div>
+<div class="small" style="margin:-4px 0 8px;color:var(--tt-theme-muted)">貼上攻擊目標後會自動解析並加入下方任務，成功後清空此框；已加入的目標可在下方任務列逐筆刪除。</div>
 <textarea class="attack-paste" id="atkTargetPaste" placeholder="把要攻擊的敵村資料整段貼在這裡…\n例如：\n敵村 A (-80|60)\n敵村 B (120|-35)"></textarea>
-<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-<button id="atkCalculate" style="flex:1;min-width:180px" type="button">🧮 計算出兵時間</button>
-<button class="secondary" id="atkClear" style="flex:1;min-width:140px" type="button">🗑️ 清除手動目標</button>
-</div>
 <div class="small" id="atkStatus" style="margin-top:8px"></div>
 </section>
 <section class="card" id="atkResultCard" style="display:none">
@@ -1096,7 +1092,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <script id="v497-dark-only" src="./js/15-dark-mode-guard.js"></script>
 </div>
 <script src="./js/16-button-feedback.js"></script>
-<script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=638-real-wave-cyan-frame"></script>
+<script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=719-remove-redundant-manual-target-buttons"></script>
 <script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=707-remove-unused-operation-nav"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>

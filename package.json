@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "718.0.0",
-  "description": "Travian Toolkit V718: move smart paste above the training unit schedule",
+  "version": "719.0.0",
+  "description": "Travian Toolkit V719: remove redundant manual attack target buttons",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

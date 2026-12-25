@@ -938,9 +938,13 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
   await page.locator('#atkSourceCoord').fill('-20|35');
   await page.locator('#atkArrivalDate').fill('2026-12-22');
   await page.locator('#atkArrival').fill('23:00:00');
-  await page.locator('#atkTargetPaste').fill('Enemy Alpha (-40|50)');
-  await page.locator('#atkCalculate').click();
+  await expect(page.locator('#atkCalculate')).toHaveCount(0);
+  await expect(page.locator('#atkClear')).toHaveCount(0);
+  const attackTargetPaste = page.locator('#atkTargetPaste');
+  await attackTargetPaste.fill('Enemy Alpha (-40|50)');
+  await attackTargetPaste.dispatchEvent('paste');
   await expect(page.locator('#atkResultCard')).toBeVisible();
+  await expect(attackTargetPaste).toHaveValue('');
   await page.locator('#atkExportAlliancePlan').click();
 
   await expect(page.locator('#allianceOpsPage')).toBeVisible();
