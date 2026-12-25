@@ -300,7 +300,8 @@ const countryPresets=[
       .replace(/\r/g,'')
       .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'')
       .replace(/[\u2212\u2012\u2013\u2014]/g,'-')
-      .normalize('NFKC');
+      .normalize('NFKC')
+      .replace(/\p{Cf}/gu,'');
     const lines=normalisedText.split('\n');
     const out=[];
 
@@ -309,7 +310,7 @@ const countryPresets=[
     // Require the numbered heading so village-group entries lower on the page
     // (for example "Nvidia (-59|82)") can never be mistaken for attack targets.
     const readFullPageHeading=line=>{
-      const match=String(line||'').trim().match(/^#?\s*(\d{1,3})\s*[.．、]\s*(.+?)\s*\(\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*\)\s*$/);
+      const match=String(line||'').trim().match(/^#?\s*(\d{1,3})\s*[.．、]?\s+(.+?)\s*[（(]\s*(-?\d{1,3})\s*[|｜]\s*(-?\d{1,3})\s*[）)]\s*$/);
       if(!match)return null;
       const name=match[2].replace(/\s*\((?:主村|主村莊|首都|主城|Capital|Home Village)\)\s*$/i,'').trim();
       if(!name)return null;
@@ -322,10 +323,23 @@ const countryPresets=[
       if(heading)pageHeaders.push({index,...heading});
     });
 
+    // Recognise copied Travian village-page chrome independently from the title.
+    // If page chrome is present but a title is malformed or clipped, fail closed:
+    // never run the generic coordinate scanner over report dates or sidebar villages.
+    const pageChromeMarkers=new Set([
+      'privacy settings','中心地圖','顯示村莊報告','派遣部隊','派遣商人',
+      '加入掠奪清單','附近的情勢','村莊群組'
+    ]);
+    const pageChromeCount=lines.reduce((count,line)=>{
+      const key=String(line||'').trim().toLowerCase();
+      return count+(pageChromeMarkers.has(key)?1:0);
+    },0);
+    const looksLikeFullVillagePage=pageChromeCount>=2||pageHeaders.length>0;
+
     // When complete village pages are pasted, only parse their title coordinates
     // and the target's metadata before the report section. Never scan the rest
     // of the page for coordinates: it includes dates and the player's own villages.
-    if(pageHeaders.length){
+    if(looksLikeFullVillagePage){
       const seen=new Set();
       pageHeaders.forEach((page,pageIndex)=>{
         const row={
