@@ -802,6 +802,10 @@
   --tt-theme-legacy-card-surface-deep: #292724;
   --tt-theme-legacy-page-canvas-deep: #101010;
   --tt-theme-legacy-table-divider-blue: #31536b;
+  /* V711: shared editorial-card surfaces, interaction highlights and warm foreground copy. */
+  --tt-theme-legacy-editorial-card-surface-deep: #203329;
+  --tt-theme-legacy-interaction-highlight-edge: #d0b778;
+  --tt-theme-legacy-warm-foreground-copy: #f0e8e4;
 }
 
 html body:not(.light-mode) {
