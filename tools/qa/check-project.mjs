@@ -3013,7 +3013,7 @@ function checkAttackTargetParser() {
     const compactTargetDisplay = source.includes("'<div class=\"attack-village-name\">'+esc(r.name)+'</div>'") &&
       !source.includes('attack-target-meta') &&
       source.includes("targetAlliance:String(row.alliance||'')") &&
-      source.includes("targetPopulation:row.population??'');
+      source.includes("targetPopulation:row.population??''");
     if (fullPageOK && noSidebarCoordinates && legacyOK && failClosedOK && compactTargetDisplay) {
       pass('V729 full Travian village-page import captures title/owner/alliance/tribe/population/resource distance, ignores report/sidebar coordinates, preserves legacy paste formats, fails closed on malformed full-page blocks, and displays only target village names in the attack list');
     } else {
