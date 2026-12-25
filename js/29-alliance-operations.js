@@ -1343,6 +1343,67 @@ async function reviewParticipantReportEdit(participantId,approve,button){
  }catch(e){status(e.message,true)}
  finally{busy=false}
 }
+function renderTroopOverview(participants=[]){
+ const live=(participants||[]).filter(p=>!p.revoked);
+ const validReported=live.filter(p=>reportedSourceVillage(p));
+ const submitted=live.filter(p=>!!p.report_updated_at);
+ const villages=submitted.flatMap(p=>reportVillages(p).map(v=>({participant:p,village:v})));
+ const troopTotal=villages.reduce((sum,row)=>{
+  const units=TRIBE_UNITS[row.village.tribe]?.units||[];
+  return sum+units.reduce((n,u)=>n+num(row.village.attackTroops?.[u.key]),0);
+ },0);
+ const ramTotal=villages.reduce((sum,row)=>sum+num(row.village.rams),0);
+ const catapultTotal=villages.reduce((sum,row)=>sum+num(row.village.catapults),0);
+ const set=(id,value)=>{const node=$(id);if(node)node.textContent=value};
+ set('opsTroopMetricReported',validReported.length+' / '+live.length);
+ set('opsTroopMetricVillages',villages.length.toLocaleString());
+ set('opsTroopMetricArmy',troopTotal.toLocaleString());
+ set('opsTroopMetricSiege',(ramTotal+catapultTotal).toLocaleString());
+ set('opsTroopMetricSiegeDetail','衝撞車 '+ramTotal.toLocaleString()+' · 投石車 '+catapultTotal.toLocaleString());
+
+ const html=[];
+ live.forEach(participant=>{
+  const name=esc(participant.display_name||'未命名盟友');
+  if(!participant.report_updated_at){
+   html.push('<tr class="ops-troop-pending-row"><td><b>'+name+'</b></td><td colspan="8">尚未回報兵力</td></tr>');
+   return;
+  }
+  const sourceRows=reportVillages(participant);
+  if(!sourceRows.length){
+   html.push('<tr class="ops-troop-pending-row"><td><b>'+name+'</b></td><td colspan="8">已回報，但尚未填寫出兵村資料</td></tr>');
+   return;
+  }
+  sourceRows.forEach(village=>{
+   const tribe=TRIBE_UNITS[village.tribe]||TRIBE_UNITS.germanic;
+   const units=tribe.units;
+   const span=units.length||1;
+   const shared='<td rowspan="'+span+'"><b>'+esc(village.coord||'座標未填')+'</b></td>'+
+    '<td rowspan="'+span+'">'+esc(tribe.label)+'</td>';
+   const siege='<td rowspan="'+span+'" class="ops-troop-number">'+num(village.rams).toLocaleString()+'</td>'+
+    '<td rowspan="'+span+'" class="ops-troop-number">'+num(village.catapults).toLocaleString()+'</td>'+
+    '<td rowspan="'+span+'" class="ops-troop-number">Lv. '+num(village.arenaLevel)+'</td>'+
+    '<td rowspan="'+span+'">'+esc(artifactBootsLabel(village.artifactBoots))+'</td>';
+   if(!units.length){
+    html.push('<tr><td>'+name+'</td>'+shared+'<td>—</td><td class="ops-troop-number">0</td>'+siege+'</tr>');
+    return;
+   }
+   units.forEach((unit,index)=>{
+    html.push('<tr class="'+(index===0?'ops-troop-village-start':'')+'">'+
+     (index===0?'<td rowspan="'+span+'"><b>'+name+'</b></td>'+shared:'')+
+     '<td>'+esc(unit.label)+'</td>'+
+     '<td class="ops-troop-number">'+num(village.attackTroops?.[unit.key]).toLocaleString()+'</td>'+
+     (index===0?siege:'')+
+    '</tr>');
+   });
+  });
+ });
+ const body=$('opsTroopOverviewTable');
+ if(body)body.innerHTML=html.length?html.join(''):'<tr><td colspan="9">尚未新增參戰者。</td></tr>';
+ set('opsTroopTotalArmy',troopTotal.toLocaleString());
+ set('opsTroopTotalRams',ramTotal.toLocaleString());
+ set('opsTroopTotalCatapults',catapultTotal.toLocaleString());
+}
+
 function renderDashboard(data,{preservePlanning=false}={}){
 dashboardSnapshot=data||{};
 cloudPrivateLinkIds=new Set();
@@ -1373,10 +1434,10 @@ $('opsMetricAssignments').textContent=(isAttackTimerExport?exportedAssignmentCou
 $('opsMetricPending').textContent=Math.max(0,live.length-done.length).toLocaleString();
 if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
 const tribeName=v=>TRIBE_UNITS[v.tribe]?.label||'日耳曼';
-const unitSummary=v=>TRIBE_UNITS[v.tribe].units.map(u=>u.label+' '+num(v.attackTroops?.[u.key]).toLocaleString()).join(' · ');
+renderTroopOverview(ps);
 $('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{
 const rows=reportVillages(p);
-const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village"><b>'+esc(v.coord||'座標未填')+'</b><small>競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(tribeName(v))+'</small><small>'+esc(unitSummary(v))+' · 衝撞車 '+num(v.rams).toLocaleString()+' · 投石車 '+num(v.catapults).toLocaleString()+'</small></div>').join(''):'—';
+const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village-meta"><b>'+esc(v.coord||'座標未填')+'</b><small>競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(tribeName(v))+'</small></div>').join(''):'—';
 return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td data-private-link-cell data-participant-id="'+esc(p.participant_id)+'">'+participantReportEditReviewHtml(p)+participantAccessHtml(p)+'</td></tr>';
 }).join(''):'<tr><td colspan="4">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;
