@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "740.0.0",
-  "description": "Travian Toolkit V740: remove shadowed legacy priority from old blue feature-page surfaces while preserving V739 warm Punch overrides",
+  "version": "741.0.0",
+  "description": "Travian Toolkit V741: centralize repeated CSS30 legacy component colors into exact semantic tokens",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

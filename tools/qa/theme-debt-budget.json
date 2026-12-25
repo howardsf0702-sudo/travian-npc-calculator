@@ -65,7 +65,9 @@
     "V724: standardized the Attack Planner's four parameter labels and form-control geometry, aligned time/date/country inputs to a shared 42px height, balanced the two country-time control columns, and replaced near-black input fills with the existing warm Punch surface tokens. CSS color literals and !important usage are unchanged; all resolved colors are sourced from the established Punch palette. No time conversion, wave calculation, troop assignment or dispatch behavior changed.",
     "V725: add a Taiwan dispatch date to the '希望發兵時間' mode and use Asia/Taipei date-time conversion to store full send/arrival epochs. Preserve the existing first-wave arrival lock so subsequent batches align to the first batch's arrival. The dispatch date defaults to today's Taiwan date and is enabled only when send-time mode is selected. Replace legacy blue/teal Attack Planner country/time surfaces, label rows, wave panels, fake-wave controls and note strips with the existing Punch walnut/champagne/crimson palette. Light mode and non-Attack-Planner pages remain unchanged.",
     "V725 measured CSS delta versus V724 main: scattered HEX color literals 2,373 → 2,327 (−46); !important declarations unchanged at 6,601; total CSS declarations 15,335 → 15,341 (+6). No new HEX colors were introduced; legacy blue literals were replaced by existing Punch theme variables.",
-    "V726: increment release version and refresh CSS40/CSS50 cache-busting keys after the V725 Attack Planner Punch surface and warm real-wave token updates. No source styles, selectors, declarations, colors or behavior changed; V725 debt measurements are carried forward exactly."
+    "V726: increment release version and refresh CSS40/CSS50 cache-busting keys after the V725 Attack Planner Punch surface and warm real-wave token updates. No source styles, selectors, declarations, colors or behavior changed; V725 debt measurements are carried forward exactly.",
+    "V740: restored warm Punch page surfaces on Battle Memoir, Oasis Database, Useful Links and Player Profile. Removed 46 superseded !important flags from legacy CSS30 surfaces while retaining the V650 Player Dossier protections. Main CI: 269 passed, 0 failures; CSS architecture audit and Playwright browser regressions passed. Final debt: 6,627 !important, 2,325 scattered HEX, 491 central-token HEX; CSS30 had 46 repeated selector groups, 20 repeated HEX groups, 0 exact duplicate declarations and 0 shadowed candidates; CSS40 had 9 repeated selector groups and no exact duplicates or shadowed candidates.",
+    "V741: centralized seven repeated CSS30 HEX uses from five exact color groups: Command Center achievements shell, Command Center metric gradient, NPC history control gradient, and existing local Riv muted-copy / Mithril-border / V335 red-highlight aliases. Three new CSS50 tokens preserve exact source values; distinct UI roles remain distinct even where their HEX value matches. No selector, declaration importance, gradient stop, border width, order or computed color changed. !important remains 6,627; scattered HEX falls from 2,325 to 2,318; central token HEX rises from 491 to 494; total CSS declarations rise by three token declarations to 15,519. CSS30 repeated HEX groups fall from 20 to 15; repeated selector groups remain 46; exact duplicate declarations and shadowed candidates remain 0. CSS40 audit counts remain unchanged."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -735,5 +737,33 @@
     "css30UniqueRootProperties": 4,
     "css30RootDeclarations": 4,
     "unusedRawColorTokens": 0
+  },
+  "measuredV740": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2325,
+    "centralTokenHexValues": 491,
+    "totalCssDeclarations": 15516,
+    "css30RepeatedSelectorGroups": 46,
+    "css30RepeatedHexColorGroups": 20,
+    "css30ExactDuplicateDeclarationGroups": 0,
+    "css30ShadowedDeclarationCandidates": 0,
+    "css40RepeatedSelectorGroups": 9,
+    "css40RepeatedHexColorGroups": 0,
+    "css40ExactDuplicateDeclarationGroups": 0,
+    "css40ShadowedDeclarationCandidates": 0
+  },
+  "measuredV741": {
+    "importantDeclarations": 6627,
+    "scatteredHexColorLiterals": 2318,
+    "centralTokenHexValues": 494,
+    "totalCssDeclarations": 15519,
+    "css30RepeatedSelectorGroups": 46,
+    "css30RepeatedHexColorGroups": 15,
+    "css30ExactDuplicateDeclarationGroups": 0,
+    "css30ShadowedDeclarationCandidates": 0,
+    "css40RepeatedSelectorGroups": 9,
+    "css40RepeatedHexColorGroups": 0,
+    "css40ExactDuplicateDeclarationGroups": 0,
+    "css40ShadowedDeclarationCandidates": 0
   }
 }
