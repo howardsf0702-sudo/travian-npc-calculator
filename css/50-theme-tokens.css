@@ -794,6 +794,10 @@
   --tt-theme-npc-resource-mode-active-gradient-end: #102d45;
   /* V708: shared legacy utility-control frame edge for global controls and Oasis send links. */
   --tt-theme-legacy-control-frame-edge: #555b62;
+  /* V709: role-specific legacy report surfaces and control gradient/border colors. */
+  --tt-theme-legacy-report-panel-deep: #142019;
+  --tt-theme-legacy-control-gradient-deep: #172c41;
+  --tt-theme-legacy-control-edge-blue: #527b96;
 }
 
 html body:not(.light-mode) {

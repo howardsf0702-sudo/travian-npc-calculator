@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 708) fail(`Expected version.json version 708, found ${version.version}`);
+  if (version.version !== 709) fail(`Expected version.json version 709, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '708.0.0') fail(`Expected package.json version 708.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V708');
+  if (packageMeta && packageMeta.version !== '709.0.0') fail(`Expected package.json version 709.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V709');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="708"') || !html.includes('V708')) fail('index.html version markers are not consistently set to V708');
+  if (!html.includes('content="709"') || !html.includes('V709')) fail('index.html version markers are not consistently set to V709');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,10 +106,10 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v708StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=708-css30-control-frame-edge-token') &&
+  const v709StylesheetCacheKeys =
+    html.includes('30-responsive-and-surface-overrides.css?v=709-css30-report-and-control-surface-tokens') &&
     html.includes('60-punch-theme-system.css?v=707-remove-unused-operation-nav') &&
-    html.includes('50-theme-tokens.css?v=708-css30-control-frame-edge-token') &&
+    html.includes('50-theme-tokens.css?v=709-css30-report-and-control-surface-tokens') &&
     html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
@@ -119,8 +119,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v708StylesheetCacheKeys) pass('V708 CSS30 and CSS50 token cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
-  else fail('V708 CSS30 and CSS50 token cache keys must match their current files; unchanged V707 feature assets retain their cache keys');
+  if (v709StylesheetCacheKeys) pass('V709 CSS30 and CSS50 token cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
+  else fail('V709 CSS30 and CSS50 token cache keys must match their current files; unchanged V707 feature assets retain their cache keys');
 
 
   const refreshButtonPosition = html.indexOf('id="opsRefreshDashboard"');
@@ -439,7 +439,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('cardNonUnitTransforms.length).toBe(0') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
-    read('index.html').includes('50-theme-tokens.css?v=708-css30-control-frame-edge-token') &&
+    read('index.html').includes('50-theme-tokens.css?v=709-css30-report-and-control-surface-tokens') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
     read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap:not([hidden])') &&
@@ -885,7 +885,7 @@ function checkVersion() {
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
   const warmCanvasGuard = hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('50-theme-tokens.css?v=708-css30-control-frame-edge-token') &&
+    html.includes('50-theme-tokens.css?v=709-css30-report-and-control-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
@@ -1042,7 +1042,7 @@ function checkVersion() {
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
-  if (!html.includes('50-theme-tokens.css?v=708-css30-control-frame-edge-token') ||
+  if (!html.includes('50-theme-tokens.css?v=709-css30-report-and-control-surface-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
@@ -1210,7 +1210,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=708-css30-control-frame-edge-token') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=709-css30-report-and-control-surface-tokens') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
@@ -1390,6 +1390,21 @@ function checkCss() {
     pass('V708 repeated CSS30 control-frame color is centralized in one semantic token with exactly two references');
   } else {
     fail(`V708 control-frame token must be defined once, referenced twice in CSS30, and replace both #555b62 literals (definitions=${controlFrameTokenDefinitions.length}, references=${controlFrameTokenReferences.length})`);
+  }
+  const v709SemanticColorTokens = [
+    ['--tt-theme-legacy-report-panel-deep', '#142019'],
+    ['--tt-theme-legacy-control-gradient-deep', '#172c41'],
+    ['--tt-theme-legacy-control-edge-blue', '#527b96'],
+  ];
+  for (const [tokenName, expectedColor] of v709SemanticColorTokens) {
+    const definitions = [...tokenSource.matchAll(new RegExp('^\\s*' + tokenName + '\\s*:\\s*' + expectedColor + '\\s*;', 'gim'))];
+    const references = [...responsiveSurfaceSource.matchAll(new RegExp('var\\(\\s*' + tokenName + '\\s*\\)', 'g'))];
+    if (definitions.length === 1 && references.length === 2 &&
+        !new RegExp(expectedColor + '\\b', 'i').test(responsiveSurfaceSource)) {
+      pass(`V709 ${tokenName} is defined once and referenced twice in CSS30`);
+    } else {
+      fail(`V709 ${tokenName} must be defined once, referenced twice, and replace both ${expectedColor} literals (definitions=${definitions.length}, references=${references.length})`);
+    }
   }
   const rawTokenDefinitions = [...tokenSource.matchAll(/(--tt-raw-color-[a-f0-9]+)\s*:/g)].map((m) => m[1].replace(/[?#].*$/, ''));
   const rawTokenRefs = cssFiles
@@ -2420,7 +2435,7 @@ function checkTrainingImportPunchUx() {
   if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
-  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=708-css30-control-frame-edge-token') &&
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=709-css30-report-and-control-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&

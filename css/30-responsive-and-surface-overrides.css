@@ -3563,7 +3563,7 @@ html,body{background-color:var(--tt-theme-bg-deep)!important;color:var(--elven-t
  box-shadow:inset 0 1px 0 rgba(226,201,143,.045),0 7px 20px rgba(0,0,0,.20)!important;
 }
 /* NPC history: remove the leftover wine-red outlines and green stripe blocks */
-.npc-history-item{background:linear-gradient(145deg,#1b2a21,#142019)!important;border:1px solid var(--tt-raw-color-496653)!important;border-radius:12px!important;color:var(--elven-text)!important}
+.npc-history-item{background:linear-gradient(145deg,#1b2a21,var(--tt-theme-legacy-report-panel-deep))!important;border:1px solid var(--tt-raw-color-496653)!important;border-radius:12px!important;color:var(--elven-text)!important}
 .npc-history-item-head,.npc-history-detail{border-color:#3c5545!important}
 .npc-history-time,.npc-history-sub,.npc-history-detail{color:#b7bba9!important}
 .npc-history-meta,.npc-history-units{color:var(--tt-raw-color-eee9dc)!important}
@@ -3572,7 +3572,7 @@ html,body{background-color:var(--tt-theme-bg-deep)!important;color:var(--elven-t
 .npc-history-restore{background:linear-gradient(180deg,#365f49,#234632)!important;border:1px solid #789274!important;color:#f5f0e4!important}
 /* Battle report database */
 .obd-record,.obd-metric,.obd-preview,.obd-preview-item,.obd-filters input,.obd-filters select{
- background:linear-gradient(145deg,#1b2b22,#142019)!important;border-color:var(--tt-raw-color-496653)!important;color:var(--tt-raw-color-eee9dc)!important}
+ background:linear-gradient(145deg,#1b2b22,var(--tt-theme-legacy-report-panel-deep))!important;border-color:var(--tt-raw-color-496653)!important;color:var(--tt-raw-color-eee9dc)!important}
 .obd-record{border-radius:12px!important}
 .obd-record-title,.obd-metric .v,.obd-preview h4{color:var(--tt-raw-color-f1eadb)!important}
 .obd-metric .k,.obd-preview-item .k,.obd-preview-sub{color:#b4b9a9!important}
@@ -4333,7 +4333,7 @@ html body:not(.light-mode) input[type="button"],
 html body:not(.light-mode) input[type="submit"],
 html body:not(.light-mode) .obd-import-label,
 html body:not(.light-mode) .train-qty-preset{
-  background:linear-gradient(180deg,var(--tt-raw-color-29465e),#172c41)!important;
+  background:linear-gradient(180deg,var(--tt-raw-color-29465e),var(--tt-theme-legacy-control-gradient-deep))!important;
   border:1px solid #52738b!important;border-radius:9px!important;color:var(--tt-raw-color-e4f4ff)!important;
   box-shadow:inset 0 1px rgba(255,255,255,.08),0 3px 9px rgba(0,0,0,.22)!important;
   text-shadow:none!important;
@@ -4536,7 +4536,7 @@ html body:not(.light-mode) #npcPage .unitrow .check,
 html body:not(.light-mode) #npcPage .npc-unit-memory input,
 html body:not(.light-mode) #npcPage #rememberNpcGrain,
 html body:not(.light-mode) #npcPage #rememberNpcUnits{accent-color:var(--tt-theme-feature-checkbox-accent)!important}
-html body:not(.light-mode) #npcPage .npc-select-action{background:linear-gradient(180deg,var(--tt-raw-color-29465e),#172d42)!important;border-color:#527b96!important;color:var(--tt-raw-color-e4f5ff)!important}
+html body:not(.light-mode) #npcPage .npc-select-action{background:linear-gradient(180deg,var(--tt-raw-color-29465e),#172d42)!important;border-color:var(--tt-theme-legacy-control-edge-blue)!important;color:var(--tt-raw-color-e4f5ff)!important}
 
 /* NPC last-five history: recolor nested records, not only the outer card. */
 html body:not(.light-mode) #npcPage .npc-history-card,
@@ -4733,7 +4733,7 @@ html body:not(.light-mode) :is(.npc-production-heading,.npc-unit-memory,.train-s
   color:var(--tt-raw-color-e4f4ff)!important;
 }
 html body:not(.light-mode) :is(.npc-history-clear,.npc-select-action,.train-stock-clear,.train-template-save,.obd-btn-secondary,.memoir-card-buttons button,.memoir-actions button){
-  background:linear-gradient(180deg,var(--tt-raw-color-29465e),#172c41)!important;border:1px solid #527b96!important;color:var(--tt-raw-color-e4f5ff)!important;
+  background:linear-gradient(180deg,var(--tt-raw-color-29465e),var(--tt-theme-legacy-control-gradient-deep))!important;border:1px solid var(--tt-theme-legacy-control-edge-blue)!important;color:var(--tt-raw-color-e4f5ff)!important;
 }
 
 /* Top-level page cards also had page-specific high-specificity legacy fills. */
