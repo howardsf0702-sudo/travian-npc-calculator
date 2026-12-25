@@ -309,7 +309,7 @@ const countryPresets=[
     // 02. Fufobija (主村) (11|24)
     // Require the numbered heading so village-group entries lower on the page
     // (for example "Nvidia (-59|82)") can never be mistaken for attack targets.
-    const readFullPageHeading=line=>{
+    const readFullPageHeading=(line,allowPlainName=false)=>{
       const value=String(line||'').trim();
       const coordMatch=value.match(/[（(]\s*(-?\d{1,3})\s*[|｜]\s*(-?\d{1,3})\s*[）)]\s*$/);
       if(!coordMatch)return null;
@@ -320,12 +320,9 @@ const countryPresets=[
       let rawLabel=numbered?String(numbered[2]||'').trim():prefix;
 
       const roleMatch=rawLabel.match(/\s*[（(](主村|主村莊|首都|主城|Capital|Home Village)[）)]\s*$/i);
-      if(!numbered&&!roleMatch)return null;
+      if(!numbered&&!roleMatch&&!allowPlainName)return null;
 
       rawLabel=rawLabel.replace(/\s*[（(](?:主村|主村莊|首都|主城|Capital|Home Village)[）)]\s*$/i,'').trim();
-      // Valid Travian headings include: "02. Fufobija (主村) (11|24)",
-      // "02 (主村) (105|0)", "05 (20|-11)", and "InwZa007 (主村) (4|3)".
-      // A bare number is sufficient only at the start of a numbered village title.
       const name=rawLabel|| (villageNumber
         ? (roleMatch ? villageNumber+' ('+roleMatch[1]+')' : villageNumber)
         : prefix.replace(/\s*[（(](?:主村|主村莊|首都|主城|Capital|Home Village)[）)]\s*$/i,'').trim());
@@ -333,9 +330,29 @@ const countryPresets=[
       return {name,coord:{x:+coordMatch[1],y:+coordMatch[2]}};
     };
 
+    // Plain named titles (e.g. "See (83|15)") are accepted only in a page header:
+    // either before the first map section, or directly after a genuine Privacy settings
+    // marker followed shortly by the map section. Sidebar links/village groups are never
+    // inside these bounded header windows.
+    const headerCandidateIndexes=new Set();
+    const firstMapIndex=lines.findIndex(line=>String(line||'').trim()==='中心地圖');
+    if(firstMapIndex>=0&&firstMapIndex<=8){
+      for(let i=0;i<firstMapIndex;i++)headerCandidateIndexes.add(i);
+    }
+    lines.forEach((line,index)=>{
+      if(String(line||'').trim().toLowerCase()!=='privacy settings')return;
+      const end=Math.min(lines.length,index+8);
+      for(let j=index+1;j<end;j++){
+        const value=String(lines[j]||'').trim();
+        if(value==='中心地圖')break;
+        if(value.toLowerCase()==='privacy settings')break;
+        headerCandidateIndexes.add(j);
+      }
+    });
+
     const pageHeaders=[];
     lines.forEach((line,index)=>{
-      const heading=readFullPageHeading(line);
+      const heading=readFullPageHeading(line,headerCandidateIndexes.has(index));
       if(heading)pageHeaders.push({index,...heading});
     });
 
