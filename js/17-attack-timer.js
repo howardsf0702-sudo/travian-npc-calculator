@@ -310,15 +310,18 @@ const countryPresets=[
     // Require the numbered heading so village-group entries lower on the page
     // (for example "Nvidia (-59|82)") can never be mistaken for attack targets.
     const readFullPageHeading=line=>{
-      const match=String(line||'').trim().match(/^#?\s*(\d{1,3})(?:(?:\s*[.．、]\s*|\s+)(.*?))?\s*[（(]\s*(-?\d{1,3})\s*[|｜]\s*(-?\d{1,3})\s*[）)]\s*$/);
+      const match=String(line||'').trim().match(/^#?\s*(?:(\d{1,3})(?:\s*[.．、]\s*|\s+))?(.+?)\s*[（(]\s*(-?\d{1,3})\s*[|｜]\s*(-?\d{1,3})\s*[）)]\s*$/);
       if(!match)return null;
-      const villageNumber=String(match[1]).trim();
+      const villageNumber=String(match[1]||'').trim();
       let rawLabel=String(match[2]||'').trim();
       const roleMatch=rawLabel.match(/\s*[（(](主村|主村莊|首都|主城|Capital|Home Village)[）)]\s*$/i);
       rawLabel=rawLabel.replace(/\s*[（(](?:主村|主村莊|首都|主城|Capital|Home Village)[）)]\s*$/i,'').trim();
-      // Some Travian pages expose only the village index and role, without a custom name.
-      // Keep a useful, honest label instead of rejecting the valid coordinates.
-      const name=rawLabel|| (roleMatch ? villageNumber+' ('+roleMatch[1]+')' : '村莊 '+villageNumber);
+      // Without a leading village number, require an explicit main-village/capital marker.
+      // This accepts named titles such as "InwZa007 (主村) (4|3)" while keeping sidebar
+      // village entries like "Nvidia (-59|82)" out of the attack target list.
+      if(!villageNumber&&!roleMatch)return null;
+      const roleLabel=roleMatch?.[1]||'主村';
+      const name=rawLabel||(villageNumber ? villageNumber+' ('+roleLabel+')' : roleLabel);
       return {name,coord:{x:+match[3],y:+match[4]}};
     };
 
