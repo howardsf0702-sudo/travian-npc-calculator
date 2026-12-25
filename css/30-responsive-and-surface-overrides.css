@@ -1464,7 +1464,7 @@ body:not(.light-mode) .btn,
 body:not(.light-mode) .button,
 body:not(.light-mode) .oasis-action,
 body:not(.light-mode) .oasis-send-link {
-  background:linear-gradient(180deg,#8f4144 0%,#713238 55%,#4d2429 100%) !important;
+  background:linear-gradient(180deg,var(--tt-theme-legacy-crimson-control-gradient-start) 0%,#713238 55%,#4d2429 100%) !important;
   color:var(--tt-raw-color-fff0eb) !important;
   box-shadow:inset 0 1px 0 rgba(255,230,222,.18),0 3px 0 #35191d,0 5px 12px rgba(0,0,0,.25) !important;
 }
@@ -1480,7 +1480,7 @@ body:not(.light-mode) .tool-tab {
   box-shadow:none !important;
 }
 body:not(.light-mode) .tool-tab.active {
-  background:linear-gradient(180deg,#8f4144,#57272c) !important;
+  background:linear-gradient(180deg,var(--tt-theme-legacy-crimson-control-gradient-start),#57272c) !important;
   color:#fff1eb !important;
   border-color:#b15b5b !important;
   box-shadow:0 0 13px rgba(168,61,66,.18) !important;
@@ -1767,7 +1767,7 @@ body:not(.light-mode) #v288-cloud-bar > #v288-push,
 body:not(.light-mode) #v288-cloud-bar > #v288-pull,
 body:not(.light-mode) #v288-cloud-bar > #v288-logout,
 body:not(.light-mode) #v288-cloud-bar > #v301-export-all {
-  border:1px solid #694247 !important;
+  border:1px solid var(--tt-theme-legacy-warm-control-frame-edge) !important;
   background:linear-gradient(180deg,var(--tt-raw-color-302326) 0%,#241c1e 58%,#1a1719 100%) !important;
   color:#e8dcd7 !important;
   box-shadow:inset 0 1px 0 rgba(255,230,222,.08),0 3px 8px rgba(0,0,0,.24) !important;
@@ -1896,7 +1896,7 @@ body:not(.light-mode) #oasisPage .oasis-safety-control label {
 body:not(.light-mode) #oasisPage .oasis-tribe-select select,
 body:not(.light-mode) #oasisPage .oasis-safety-control select {
   background:linear-gradient(145deg,var(--tt-raw-color-111315),#1b1719) !important;
-  border:1px solid #694247 !important;
+  border:1px solid var(--tt-theme-legacy-warm-control-frame-edge) !important;
   color:var(--tt-theme-legacy-warm-foreground-copy) !important;
   box-shadow:inset 0 1px 3px rgba(0,0,0,.42) !important;
 }
@@ -1993,7 +1993,7 @@ body:not(.light-mode) #oasisPage .oasis-result-section {
 body:not(.light-mode) #oasisPage .oasis-plan-primary,
 body:not(.light-mode) #oasisPage .oasis-plan-recommended {
   background:linear-gradient(145deg,#2a1c1f 0%,var(--tt-raw-color-191719) 72%) !important;
-  border-color:#a65359 !important;
+  border-color:var(--tt-theme-legacy-burgundy-interaction-edge) !important;
   box-shadow:inset 3px 0 0 rgba(182,83,85,.70),0 0 13px rgba(160,48,55,.10) !important;
 }
 body:not(.light-mode) #oasisPage .oasis-plan-stat {
@@ -2104,7 +2104,7 @@ body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) input:focus,
 body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) textarea:focus,
 body:not(.light-mode) .tool-page:not(:where(#allianceOpsPage)) select:focus {
   outline:1px solid rgba(190,91,96,.72) !important;
-  border-color:#a65359 !important;
+  border-color:var(--tt-theme-legacy-burgundy-interaction-edge) !important;
   box-shadow:0 0 0 3px rgba(153,53,59,.14),inset 0 2px 7px rgba(0,0,0,.35) !important;
 }
 body:not(.light-mode) .tool-page input[type="checkbox"],

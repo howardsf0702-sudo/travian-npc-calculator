@@ -806,6 +806,10 @@
   --tt-theme-legacy-editorial-card-surface-deep: #203329;
   --tt-theme-legacy-interaction-highlight-edge: #d0b778;
   --tt-theme-legacy-warm-foreground-copy: #f0e8e4;
+  /* V712: shared crimson action gradients and warm control/interaction edges. */
+  --tt-theme-legacy-crimson-control-gradient-start: #8f4144;
+  --tt-theme-legacy-warm-control-frame-edge: #694247;
+  --tt-theme-legacy-burgundy-interaction-edge: #a65359;
 }
 
 html body:not(.light-mode) {
