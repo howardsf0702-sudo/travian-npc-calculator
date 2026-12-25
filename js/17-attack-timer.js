@@ -156,6 +156,9 @@ const countryPresets=[
           source:r.source==='gettertools'?'gettertools':'manual',
           player:r.player?String(r.player):'',
           population:r.population??null,
+          alliance:r.alliance?String(r.alliance):'',
+          tribe:r.tribe?String(r.tribe):'',
+          resourceDistance:r.resourceDistance??'',
           wavePlan:r.wavePlan?{
             kind:r.wavePlan.kind,
             club:Number(r.wavePlan.club)||0,
@@ -213,6 +216,9 @@ const countryPresets=[
         if(Number.isFinite(Number(r.arrivalEpoch))&&r.arrivalEpoch!==null)row.arrivalEpoch=Number(r.arrivalEpoch);
         if(r.player)row.player=String(r.player);
         if(r.population!==undefined&&r.population!==null)row.population=r.population;
+        if(r.alliance)row.alliance=String(r.alliance);
+        if(r.tribe)row.tribe=String(r.tribe);
+        if(r.resourceDistance!==undefined&&r.resourceDistance!==null)row.resourceDistance=String(r.resourceDistance);
         if(r.wavePlan&&typeof r.wavePlan==='object'){
           row.wavePlan={
             kind:r.wavePlan.kind==='fake'?'fake':'real',
@@ -750,6 +756,9 @@ const countryPresets=[
         taskType:row.source==='gettertools'?'GetterTools 匯入':'突襲計畫',
         targetName:String(row.name||''),
         targetPlayer:String(row.player||''),
+        targetAlliance:String(row.alliance||''),
+        targetTribe:String(row.tribe||''),
+        targetResourceDistance:row.resourceDistance??'',
         targetPopulation:row.population??'',
         attackType:row.isTrue===false?'假攻':'真波',
         role:row.isTrue===false?'假攻':'主攻',
@@ -926,10 +935,8 @@ const countryPresets=[
           )+'">'+(r.isTrue?'🔥 真波':'❄ 假波')+'</button></td>'+
           '<td class="attack-target-cell" data-label="目標村莊">'+
             '<div class="attack-village-name">'+esc(r.name)+'</div>'+
-            ((r.player||r.population) ? '<div class="attack-target-meta">'+
-              (r.player ? '👤 '+esc(r.player) : '')+
-              (r.player&&r.population ? '　' : '')+
-              (r.population ? '👥 '+esc(r.population) : '')+
+            ((r.player||r.alliance||r.tribe||r.population||r.resourceDistance) ? '<div class="attack-target-meta">'+
+              [r.player?'👤 '+esc(r.player):'',r.alliance?'⚑ '+esc(r.alliance):'',r.tribe?esc(r.tribe):'',r.population?'👥 '+esc(r.population):'',r.resourceDistance?'距資源田 '+esc(r.resourceDistance):''].filter(Boolean).join('　')+
             '</div>' : '')+
           '</td>'+
           '<td class="attack-coordinate-cell" data-label="座標">('+r.coord.x+'|'+r.coord.y+')</td>'+
@@ -1316,6 +1323,11 @@ const countryPresets=[
     const batch=targets.map(t=>({
       id:nextId++,
       name:t.name,
+      player:t.player||'',
+      alliance:t.alliance||'',
+      tribe:t.tribe||'',
+      population:t.population??'',
+      resourceDistance:t.resourceDistance??'',
       coord:t.coord,
       sourceCoord:src,
       isTrue:true,
