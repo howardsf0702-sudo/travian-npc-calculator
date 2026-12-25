@@ -1156,7 +1156,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const trainingImporter = read('js/27-training-village-import.js');
   const hasSingleSmartPaste = (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
     !html.includes('id="trainResourceOverviewPaste"') &&
-    !html.slice(html.indexOf('id="trainVillageImport"'), html.indexOf('<div id="trainRows">')).includes('<button');
+    !html.slice(html.indexOf('id="trainVillageImport"'), html.indexOf('id="trainingUnitSelector"')).includes('<button');
   const detectsBothPageTypes = trainingImporter.includes('parseTrainingResourceOverview(raw)') &&
     trainingImporter.includes('parseSnapshot(raw)') &&
     trainingImporter.includes('function runUniversalImport()');
@@ -2518,7 +2518,7 @@ function checkTrainingImportPunchUx() {
     !/id="trainLevel_(?:greatBarracks|greatStable|barracks|stable|workshop)"[^>]*disabled/.test(html) &&
     ['greatBarracks','greatStable','barracks','stable','workshop'].every(id => html.includes('id="trainLevel_' + id + '"')) &&
     html.includes('id="trainWorldSpeed"') &&
-    html.indexOf('id="trainBuildingLevelPanel"') < html.indexOf('id="trainVillagePaste"') &&
+    html.indexOf('id="trainVillagePaste"') < html.indexOf('id="trainBuildingLevelPanel"') &&
     importer.includes("panelData.village = village") &&
     importer.includes("panelData.ttHydratedKey = ''") &&
     !importer.includes('select.disabled = !village') &&
