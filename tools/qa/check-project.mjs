@@ -133,8 +133,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v741CssDebtCacheKeys) pass('V741 CSS30, V739 CSS40/CSS60, V737 CSS50, V736 JS17 and V738 JS29 cache keys match the current assets');
-  else fail('V741 CSS40/CSS60, V737 CSS50, V728 CSS30, V736 JS17 and V738 JS29 cache keys must match the current assets');
+  if (v741CssDebtCacheKeys) pass('V741 CSS30/CSS50, V739 CSS40/CSS60, V736 JS17 and V738 JS29 cache keys match the current assets');
+  else fail('V741 CSS30/CSS50, V739 CSS40/CSS60, V736 JS17 and V738 JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
   const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
@@ -153,7 +153,7 @@ function checkVersion() {
     v741LegacyColorTokens.includes('--tt-theme-command-achievements-shell-base: #0b1e31;') &&
     v741LegacyColorTokens.includes('--tt-theme-command-metric-gradient-start: #17334b;') &&
     v741LegacyColorTokens.includes('--tt-theme-npc-history-control-gradient-end: #17334b;') &&
-    (v741LegacyColorCss.match(/var\\(--tt-theme-command-achievements-shell-base\\)/g) || []).length === 2 &&
+    (v741LegacyColorCss.match(/var\(--tt-theme-command-achievements-shell-base\)/g) || []).length === 2 &&
     v741LegacyColorCss.includes('var(--tt-theme-command-metric-gradient-start)') &&
     v741LegacyColorCss.includes('var(--tt-theme-npc-history-control-gradient-end)') &&
     v741LegacyColorCss.includes('color:var(--riv-muted)!important') &&
