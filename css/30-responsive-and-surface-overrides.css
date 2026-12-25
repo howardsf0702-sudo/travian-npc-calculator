@@ -1623,7 +1623,7 @@ body:not(.light-mode) .tool-tabs > button.tool-tab[aria-selected="true"] {
 }
 body:not(.light-mode) .tool-tabs > button.tool-tab:hover:not(.active),
 body:not(.light-mode) .tool-tabs > .tool-tab:hover:not(.active) {
-  background:linear-gradient(180deg,#493033 0%,#2b2022 100%) !important;
+  background:linear-gradient(180deg,var(--tt-theme-legacy-burgundy-control-gradient-start) 0%,#2b2022 100%) !important;
   border-color:var(--tt-theme-legacy-strong-burgundy-edge) !important;
   color:var(--tt-raw-color-fff0eb) !important;
 }
@@ -2910,7 +2910,7 @@ body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan-head .oasis-badge
 #trainingPage .train-template-save button{
   width:auto!important;min-height:35px!important;padding:6px 10px!important;
   white-space:nowrap;font-size:10px!important;border-radius:9px!important;
-  background:linear-gradient(180deg,#493033,#2b2224)!important;border:1px solid #86565a!important;color:#f4e8e2!important;
+  background:linear-gradient(180deg,var(--tt-theme-legacy-burgundy-control-gradient-start),#2b2224)!important;border:1px solid #86565a!important;color:#f4e8e2!important;
 }
 #trainingPage .train-template-list{display:grid;gap:6px;margin-top:8px}
 #trainingPage .train-template-empty{padding:9px;border:1px dashed rgba(153,100,99,.42);border-radius:9px;color:#a99792;font-size:10px;text-align:center}
