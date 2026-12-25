@@ -810,6 +810,8 @@
   --tt-theme-legacy-crimson-control-gradient-start: #8f4144;
   --tt-theme-legacy-warm-control-frame-edge: #694247;
   --tt-theme-legacy-burgundy-interaction-edge: #a65359;
+  /* V713: shared deep surface start for recessed data panels. */
+  --tt-theme-legacy-secondary-panel-gradient-start: #222124;
 }
 
 html body:not(.light-mode) {
