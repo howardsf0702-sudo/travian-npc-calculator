@@ -2997,7 +2997,7 @@ body.light-mode #trainingPage .train-template-item{background:var(--tt-raw-color
 /* V370：DAWHO-inspired champagne / charcoal theme preview. CSS-only; calculation logic unchanged. */
 
 body:not(.light-mode){
-  background:radial-gradient(ellipse at 50% -12%,rgba(201,166,107,.18),transparent 42%),linear-gradient(180deg,#101010 0%,#1a1917 55%,#101010 100%) !important;
+  background:radial-gradient(ellipse at 50% -12%,rgba(201,166,107,.18),transparent 42%),linear-gradient(180deg,var(--tt-theme-legacy-page-canvas-deep) 0%,#1a1917 55%,var(--tt-theme-legacy-page-canvas-deep) 100%) !important;
   color:var(--dawho-cream) !important;
 }
 body:not(.light-mode) .wrap{color:var(--dawho-cream) !important}
@@ -3084,7 +3084,7 @@ body:not(.light-mode) .useful-link-card,body:not(.light-mode) .stat-card,
 body:not(.light-mode) .result-card,body:not(.light-mode) .settings-card,
 body:not(.light-mode) .history-card,body:not(.light-mode) .list-card,
 body:not(.light-mode) .data-card,body:not(.light-mode) .info-card{
- background:linear-gradient(145deg,#292724,var(--tt-raw-color-22211f) 68%,var(--tt-raw-color-26231e))!important;
+ background:linear-gradient(145deg,var(--tt-theme-legacy-card-surface-deep),var(--tt-raw-color-22211f) 68%,var(--tt-raw-color-26231e))!important;
  color:var(--tt-raw-color-f3ebdd)!important;border-color:rgba(201,166,107,.34)!important;
 }
 /* The strongest rule intentionally covers every button, regardless of old class or ID */
@@ -3170,7 +3170,7 @@ html body:not(.light-mode) #oasisDatabasePage .obd-panel,
 html body:not(.light-mode) #battleMemoirPage .memoir-card,
 html body:not(.light-mode) #playerProfilePage .pp-card,
 html body:not(.light-mode) #usefulLinksPage .useful-link-card{
- background:linear-gradient(145deg,#292724,var(--tt-raw-color-22211f) 68%,var(--tt-raw-color-26231e))!important;
+ background:linear-gradient(145deg,var(--tt-theme-legacy-card-surface-deep),var(--tt-raw-color-22211f) 68%,var(--tt-raw-color-26231e))!important;
  border-color:var(--dw-border)!important;color:var(--dw-text)!important;
 }
 /* ALL buttons in ALL feature pages: neutral charcoal by default */
@@ -4550,7 +4550,7 @@ html body:not(.light-mode) #npcHistory .npc-history-item{
 html body:not(.light-mode) #npcPage .npc-history-units,
 html body:not(.light-mode) #npcHistory .npc-history-units{background:linear-gradient(100deg,#153a55,var(--tt-raw-color-10283d));border:1px solid rgba(79,174,213,.35);border-radius:8px;padding:6px 8px;color:var(--tt-raw-color-c9efff)}
 html body:not(.light-mode) #npcPage .npc-history-detail,
-html body:not(.light-mode) #npcHistory .npc-history-detail{background:rgba(5,15,26,.68);border-top-color:#31536b;color:var(--tt-theme-report-secondary-copy)}
+html body:not(.light-mode) #npcHistory .npc-history-detail{background:rgba(5,15,26,.68);border-top-color:var(--tt-theme-legacy-table-divider-blue);color:var(--tt-theme-report-secondary-copy)}
 html body:not(.light-mode) #npcPage .npc-history-meta,
 html body:not(.light-mode) #npcHistory .npc-history-meta{color:var(--tt-raw-color-e8f7ff)}
 html body:not(.light-mode) #npcPage .npc-history-time,
@@ -4724,7 +4724,7 @@ html body:not(.light-mode) #trainingPage .train-stock-field label{color:var(--tt
 html body:not(.light-mode) #enemyPage .enemy-table th,
 html body:not(.light-mode) #enemyPage .enemy-summary-table th{background:var(--tt-raw-color-17364e)!important;color:#bdeaff!important;border-color:var(--tt-raw-color-386b89)!important}
 html body:not(.light-mode) #enemyPage .enemy-table td,
-html body:not(.light-mode) #enemyPage .enemy-summary-table td{background:#0d1d2e!important;color:var(--tt-raw-color-dcecf6)!important;border-color:#31536b!important}
+html body:not(.light-mode) #enemyPage .enemy-summary-table td{background:#0d1d2e!important;color:var(--tt-raw-color-dcecf6)!important;border-color:var(--tt-theme-legacy-table-divider-blue)!important}
 
 /* Shared legacy surfaces: only named feature components, not arbitrary divs. */
 html body:not(.light-mode) :is(.npc-production-heading,.npc-unit-memory,.train-stock-panel,.train-template-panel,.attack-settings-grid,.attack-field,.attack-time-pair,.attack-country-panel,.fake-wave-section,.fake-wave-field,.memoir-section-head,.memoir-export-actions,.obd-db-head){
