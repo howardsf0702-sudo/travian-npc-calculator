@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "732.0.0",
-  "description": "Travian Toolkit V732: parse unnumbered named Travian main-village titles",
+  "version": "733.0.0",
+  "description": "Travian Toolkit V733: parse numbered village headings without a custom name or role marker",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
