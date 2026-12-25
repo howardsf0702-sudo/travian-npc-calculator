@@ -1292,7 +1292,7 @@ body:not(.light-mode) .oasis-plan {
   box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 14px rgba(0,0,0,.24) !important;
 }
 body:not(.light-mode) .oasis-plan-primary {
-  background:linear-gradient(145deg,var(--tt-raw-color-202326) 0%,#17191b 62%,#211a19 100%) !important;
+  background:linear-gradient(145deg,var(--tt-raw-color-202326) 0%,var(--tt-theme-legacy-deep-panel-gradient-ink) 62%,#211a19 100%) !important;
   border-color:rgba(154,104,79,.48) !important;
 }
 body:not(.light-mode) .oasis-plan-recommended {
@@ -1624,7 +1624,7 @@ body:not(.light-mode) .tool-tabs > button.tool-tab[aria-selected="true"] {
 body:not(.light-mode) .tool-tabs > button.tool-tab:hover:not(.active),
 body:not(.light-mode) .tool-tabs > .tool-tab:hover:not(.active) {
   background:linear-gradient(180deg,#493033 0%,#2b2022 100%) !important;
-  border-color:#94565a !important;
+  border-color:var(--tt-theme-legacy-strong-burgundy-edge) !important;
   color:var(--tt-raw-color-fff0eb) !important;
 }
 
@@ -2025,7 +2025,7 @@ body:not(.light-mode) {
   --v335-panel-2:#211d1f;
   --v335-inset:var(--tt-raw-color-111315);
   --v335-line:rgba(143,78,79,.46);
-  --v335-line-strong:#94565a;
+  --v335-line-strong:var(--tt-theme-legacy-strong-burgundy-edge);
   --v335-red:#873b40;
   --v335-red-hi:#a94e53;
   --v335-red-deep:#54272d;
@@ -3694,7 +3694,7 @@ html body #oasisPage .oasis-plans-grid .oasis-plan-head{color:#e9dfdc!important}
 
 /* V390：綠洲結果區改為中性石墨灰，推薦派兵按鈕改為紅色主操作。 */
 html body:not(.light-mode) #oasisPage .oasis-result-card{
-  background:linear-gradient(145deg,#202124 0%,#17191b 100%)!important;
+  background:linear-gradient(145deg,#202124 0%,var(--tt-theme-legacy-deep-panel-gradient-ink) 100%)!important;
   border:1px solid rgba(135,139,145,.42)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 20px rgba(0,0,0,.24)!important;
 }

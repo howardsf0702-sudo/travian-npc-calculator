@@ -58,7 +58,8 @@
     "V711: centralized three repeated CSS30 color pairs into role-specific tokens: #203329 shared deep editorial/data-card surface; #d0b778 shared hover/focus interaction highlight edge; #f0e8e4 shared warm high-contrast foreground copy. Each exact value is defined once and referenced twice. Color values, selectors, declaration order, specificity, cascade, Punch appearance and behavior remain unchanged. !important stays 6601; scattered HEX falls from 2395 to 2389; central token HEX rises from 480 to 483; CSS30 repeated HEX groups fall from 32 to 29; repeated selector groups remain 46, exact duplicate declarations 0 and shadowed candidates 0.",
     "V712: centralized three repeated CSS30 crimson control colors into semantic roles: #8f4144 shared primary/active-control gradient start; #694247 shared warm control frame edge; #a65359 shared burgundy recommended-plan/focus interaction edge. Each value is defined once and referenced exactly twice. Exact palette, component selectors, cascade and Punch appearance remain unchanged. !important remains 6601; scattered HEX falls from 2389 to 2383; central token HEX rises from 483 to 486; CSS30 repeated HEX groups fall from 29 to 26; repeated selectors remain 46, exact duplicate declarations 0 and shadowed candidates 0.",
     "V713: centralized the two identical #222124 deep gradient starts used by secondary dark data panels into --tt-theme-legacy-secondary-panel-gradient-start. The exact gradient endpoints, selectors, declaration order, specificity, cascade and !important flags remain unchanged. !important remains 6601; scattered HEX falls from 2383 to 2381; central token HEX rises from 486 to 487; CSS30 repeated HEX groups fall from 26 to 25; repeated selectors remain 46, exact duplicates 0 and shadowed candidates 0.",
-    "V714: centralized the two identical #75464a warm muted-burgundy control borders on primary tool tabs and Oasis destructive/clear controls into --tt-theme-legacy-muted-burgundy-control-edge. Both exact border declarations remain identical; selectors, declaration order, specificity, cascade and !important flags are unchanged. !important remains 6601; scattered HEX falls from 2381 to 2379; central token HEX rises from 487 to 488; CSS30 repeated HEX groups fall from 25 to 24; repeated selectors remain 46, exact duplicate declarations 0 and shadowed candidates 0."
+    "V714: centralized the two identical #75464a warm muted-burgundy control borders on primary tool tabs and Oasis destructive/clear controls into --tt-theme-legacy-muted-burgundy-control-edge. Both exact border declarations remain identical; selectors, declaration order, specificity, cascade and !important flags are unchanged. !important remains 6601; scattered HEX falls from 2381 to 2379; central token HEX rises from 487 to 488; CSS30 repeated HEX groups fall from 25 to 24; repeated selectors remain 46, exact duplicate declarations 0 and shadowed candidates 0.",
+    "V715: centralized two repeated CSS30 roles: #94565a strong burgundy edge (tool-tab hover border plus existing --v335-line-strong local property), and #17191b deep dark-panel gradient ink (two panel gradient stops). Exact color values, gradient stop positions, existing local custom property, selectors, declaration order, cascade and !important flags remain unchanged. !important remains 6601; scattered HEX falls from 2379 to 2375; central token HEX rises from 488 to 490; CSS30 repeated HEX groups fall from 24 to 22; repeated selectors remain 46, exact duplicates 0 and shadowed candidates 0."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -541,6 +542,21 @@
     "totalCssDeclarations": 15158,
     "css30RepeatedSelectorGroups": 46,
     "css30RepeatedHexColorGroups": 24,
+    "css30ExactDuplicateDeclarationGroups": 0,
+    "css30ShadowedDeclarationCandidates": 0,
+    "css30EmptyRuleBlocks": 0,
+    "css30GlobalRootRuleCount": 1,
+    "css30UniqueRootProperties": 4,
+    "css30RootDeclarations": 4,
+    "unusedRawColorTokens": 0
+  },
+  "measuredV715": {
+    "importantDeclarations": 6601,
+    "scatteredHexColorLiterals": 2375,
+    "centralTokenHexValues": 490,
+    "totalCssDeclarations": 15160,
+    "css30RepeatedSelectorGroups": 46,
+    "css30RepeatedHexColorGroups": 22,
     "css30ExactDuplicateDeclarationGroups": 0,
     "css30ShadowedDeclarationCandidates": 0,
     "css30EmptyRuleBlocks": 0,
