@@ -1897,7 +1897,7 @@ body:not(.light-mode) #oasisPage .oasis-tribe-select select,
 body:not(.light-mode) #oasisPage .oasis-safety-control select {
   background:linear-gradient(145deg,var(--tt-raw-color-111315),#1b1719) !important;
   border:1px solid #694247 !important;
-  color:#f0e8e4 !important;
+  color:var(--tt-theme-legacy-warm-foreground-copy) !important;
   box-shadow:inset 0 1px 3px rgba(0,0,0,.42) !important;
 }
 body:not(.light-mode) #oasisPage .oasis-safety-control .small {
@@ -2350,7 +2350,7 @@ body:not(.light-mode) .fake-wave-results {
 }
 body:not(.light-mode) .fake-wave-section-title,
 body:not(.light-mode) .fake-wave-title {
-  color:#f0e8e4 !important;
+  color:var(--tt-theme-legacy-warm-foreground-copy) !important;
 }
 body:not(.light-mode) .fake-wave-rule {
   color:#d5b6a9 !important;
@@ -3592,11 +3592,11 @@ table:not(:where(#allianceOpsPage *)):not(.train-queue-optimizer-table):not(.ene
 .pp-stat input{color:var(--tt-raw-color-f1eadb)!important}
 .pp-section-head,.pp-muted{color:#d6b78a!important}
 /* Memoir cards and external utility cards */
-.memoir-card,.memoir-highlight,.memoir-tag{background:linear-gradient(145deg,#203329,#17251d)!important;border-color:#4d6a55!important;color:#e8e5d9!important}
+.memoir-card,.memoir-highlight,.memoir-tag{background:linear-gradient(145deg,var(--tt-theme-legacy-editorial-card-surface-deep),#17251d)!important;border-color:#4d6a55!important;color:#e8e5d9!important}
 .memoir-card-title,.memoir-highlight .v{color:#f0eadc!important}
 .memoir-meta,.memoir-highlight .k{color:#b6c0b2!important}
-.useful-link-card{background:linear-gradient(145deg,#203329 0%,#14221a 100%)!important;border:1px solid var(--tt-raw-color-58745c)!important;color:var(--tt-raw-color-eee9dc)!important}
-.useful-link-card:hover{border-color:#d0b778!important;background:linear-gradient(145deg,#294331 0%,#192a20 100%)!important}
+.useful-link-card{background:linear-gradient(145deg,var(--tt-theme-legacy-editorial-card-surface-deep) 0%,#14221a 100%)!important;border:1px solid var(--tt-raw-color-58745c)!important;color:var(--tt-raw-color-eee9dc)!important}
+.useful-link-card:hover{border-color:var(--tt-theme-legacy-interaction-highlight-edge)!important;background:linear-gradient(145deg,#294331 0%,#192a20 100%)!important}
 .useful-link-title{color:var(--tt-raw-color-f1eadb)!important}.useful-link-en,.useful-link-desc{color:#c0c5b7!important}
 .useful-link-arrow,.useful-link-tag{border-color:#8b805d!important;color:var(--tt-raw-color-e0c98f)!important;background:rgba(180,153,93,.08)!important}
 /* Controls: all non-destructive actions use forest green; gold reserved for primary */
@@ -3615,7 +3615,7 @@ button.primary,.btn-primary,.tool-tab.active,.npc-btn-primary,.obd-btn-primary,
 button.danger,.btn-danger,.delete-btn,.npc-history-clear,.obd-btn-danger{background:linear-gradient(180deg,#60423b,#402d29)!important;border-color:#8a6255!important;color:#f2e7dc!important}
 input:not(:where(#allianceOpsPage *)),select:not(:where(#allianceOpsPage *)),textarea:not(:where(#allianceOpsPage *)){background:#101a15!important;border-color:#63745d!important;color:var(--tt-raw-color-eee9dc)!important}
 input:not(:where(#allianceOpsPage *))::placeholder,textarea:not(:where(#allianceOpsPage *))::placeholder{color:#929d90!important}
-input:not(:where(#allianceOpsPage *)):focus,select:not(:where(#allianceOpsPage *)):focus,textarea:not(:where(#allianceOpsPage *)):focus{outline:2px solid rgba(201,170,104,.35)!important;border-color:#d0b778!important}
+input:not(:where(#allianceOpsPage *)):focus,select:not(:where(#allianceOpsPage *)):focus,textarea:not(:where(#allianceOpsPage *)):focus{outline:2px solid rgba(201,170,104,.35)!important;border-color:var(--tt-theme-legacy-interaction-highlight-edge)!important}
 label,.small,.sub,.help-text{color:#b8beaf!important}
 .status,.ok{color:#9dc49a!important}
 /* Remove residual burgundy/red accents from neutral data panels; reserve red for warnings only */
