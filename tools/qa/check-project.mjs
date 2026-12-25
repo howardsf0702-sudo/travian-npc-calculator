@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 726) fail(`Expected version.json version 726, found ${version.version}`);
+  if (version.version !== 728) fail(`Expected version.json version 728, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '726.0.0') fail(`Expected package.json version 726.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '728.0.0') fail(`Expected package.json version 728.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V726');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="726"') || !html.includes('V726')) fail('index.html version markers are not consistently set to V724');
+  if (!html.includes('content="728"') || !html.includes('V728')) fail('index.html version markers are not consistently set to V728');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -119,12 +119,12 @@ function checkVersion() {
   else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
 
   const v726StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=725-send-date-punch-timezone-colors') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=728-full-village-page-parser') &&
     html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
     html.includes('50-theme-tokens.css?v=726-css50-warm-real-wave-tokens') &&
-    html.includes('60-punch-theme-system.css?v=725-send-date-punch-timezone-colors') &&
-    html.includes('js/17-attack-timer.js?v=725-send-date-punch-timezone-colors') &&
-    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
+    html.includes('60-punch-theme-system.css?v=728-full-village-page-parser') &&
+    html.includes('js/17-attack-timer.js?v=728-full-village-page-parser') &&
+    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
     !html.includes('class="ops-workflow-steps"') &&
@@ -133,8 +133,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v726StylesheetCacheKeys) pass('V726 CSS40 and CSS50 cache keys match the updated Attack Planner styles; V725 CSS30, CSS60 and JS17 assets retain their current keys');
-  else fail('V726 CSS40 and CSS50 cache keys must match the updated Attack Planner styles; V725 CSS30, CSS60 and JS17 assets must retain their current keys');
+  if (v726StylesheetCacheKeys) pass('V726 CSS40/CSS50 and V728 CSS30/CSS60/JS17/JS29 cache keys match the current assets');
+  else fail('V726 CSS40/CSS50 and V728 CSS30/CSS60/JS17/JS29 cache keys must match the current assets');
  
   const v723OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=723-oasis-paste-scroll-to-inventory') &&
@@ -152,7 +152,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=725-send-date-punch-timezone-colors') &&
+    html.includes('60-punch-theme-system.css?v=728-full-village-page-parser') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
@@ -303,7 +303,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav') &&
+    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -489,7 +489,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=707-remove-unused-operation-nav"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=728-full-village-page-parser"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -1043,7 +1043,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
+    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1054,7 +1054,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
+    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1067,7 +1067,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
+    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
@@ -1102,7 +1102,7 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/17-attack-timer.js?v=725-send-date-punch-timezone-colors');
+    html.includes('js/17-attack-timer.js?v=728-full-village-page-parser');
   if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the warm crimson/champagne frame while fake waves retain their Punch row');
   else fail('V639 must scope the warm real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
   if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
@@ -1171,7 +1171,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
-      !html.includes('js/17-attack-timer.js?v=725-send-date-punch-timezone-colors')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=728-full-village-page-parser')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=726-css50-warm-real-wave-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -1183,7 +1183,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=725-send-date-punch-timezone-colors')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=728-full-village-page-parser')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
@@ -1343,7 +1343,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=725-send-date-punch-timezone-colors') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=728-full-village-page-parser') &&
     html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
@@ -2953,6 +2953,66 @@ function checkEnemyVillageParser() {
   }
 }
 
+function checkAttackTargetParser() {
+  const source = read('js/17-attack-timer.js');
+  const coordStart = source.indexOf('  function coordFrom(s){');
+  const coordEnd = source.indexOf('\\n\\n  function distance(', coordStart);
+  const parserStart = source.indexOf('  function parseTargets(raw){');
+  const parserEnd = source.indexOf('\\n\\n  // Shared with Alliance Operations', parserStart);
+  if (coordStart < 0 || coordEnd < 0 || parserStart < 0 || parserEnd < 0) {
+    fail('Attack target parser source must expose extractable coordFrom and parseTargets functions for regression tests');
+    return;
+  }
+  try {
+    const context = {};
+    const parserSource = source.slice(coordStart, coordEnd) + '\\n' +
+      source.slice(parserStart, parserEnd) + '\\nthis.__parseTargets = parseTargets;';
+    vm.runInNewContext(parserSource, context, { filename: 'attack target parser regression fixture' });
+    const parse = context.__parseTargets;
+    const firstPage = [
+      'Privacy settings',
+      '02. Fufobija (主村) \\u202d(\\u202d11\\u202c|\\u202d24\\u202c)\\u202c',
+      '中心地圖', '顯示村莊報告', '派遣部隊', '派遣商人',
+      '資源分配：', '1 1 1 15',
+      '種族： 日耳曼人', '公會： WarZ', '持有人： BETONS', '人口： 885',
+      '距離 93.09 資源田',
+      '報告', '附近的情勢',
+      '攻擊者戰敗了昨天, 17:14',
+      '攻擊者獲得勝利，但有損失26/12/21, 14:41601/399000',
+      '偵查成功26/12/21, 14:22',
+      '地圖', '村莊群組', 'Nvidia', '(\\u221259|82)', 'Lumentum', '(-58|82)'
+    ].join('\\n');
+    const secondPage = [
+      '03. Alpha Point (主村) (-8|22)',
+      '種族： 高盧人', '持有人： Alice', '公會： NT', '人口： 1,234',
+      '距離 14.25 資源田', '報告', '村莊群組', 'Something', '(1|2)'
+    ].join('\\n');
+    const rows = parse(firstPage + '\\n' + secondPage);
+    const legacy = parse('玩家： Alice\\n村莊： Test\\n人口： 800\\n座標：(10|20)');
+    const fullPageOK = rows.length === 2 &&
+      rows[0].name === 'Fufobija' && rows[0].player === 'BETONS' &&
+      rows[0].alliance === 'WarZ' && rows[0].tribe === '日耳曼人' &&
+      rows[0].population === '885' && rows[0].resourceDistance === '93.09' &&
+      rows[0].coord.x === 11 && rows[0].coord.y === 24 &&
+      rows[1].name === 'Alpha Point' && rows[1].player === 'Alice' &&
+      rows[1].alliance === 'NT' && rows[1].population === '1234' &&
+      rows[1].coord.x === -8 && rows[1].coord.y === 22;
+    const noSidebarCoordinates = !rows.some(row =>
+      ['-59|82', '-58|82', '1|2', '26|12'].includes(row.coord.x + '|' + row.coord.y)
+    );
+    const legacyOK = legacy.length === 1 && legacy[0].name === 'Test' &&
+      legacy[0].player === 'Alice' && legacy[0].population === '800' &&
+      legacy[0].coord.x === 10 && legacy[0].coord.y === 20;
+    if (fullPageOK && noSidebarCoordinates && legacyOK) {
+      pass('V728 full Travian village-page import captures title/owner/alliance/tribe/population/resource distance, ignores report/sidebar coordinates, and preserves legacy paste formats');
+    } else {
+      fail('V728 full Travian village-page import must map metadata to the correct village, ignore dates and village-group coordinates, parse multiple pages, and preserve legacy formats');
+    }
+  } catch (error) {
+    fail('Attack target parser regression test failed: ' + error.message);
+  }
+}
+
 function checkEnemyMonitorPlayerCentricUi() {
   const html = read('index.html');
   const theme = read('css/60-punch-theme-system.css');
@@ -3247,6 +3307,7 @@ checkThemeAndVersionHooks();
 checkVisualRegressionHooks();
 checkVillagePasteParser();
 checkEnemyVillageParser();
+checkAttackTargetParser();
 checkEnemyPlayerProfileParser();
 checkEnemyMonitorPlayerCentricUi();
 checkOasisTroopInventory();
