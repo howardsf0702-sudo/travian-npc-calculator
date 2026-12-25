@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="717"/>
+<meta name="tt-build-version" content="718"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V717｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V718｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -56,10 +56,10 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <link rel="stylesheet" href="./css/00-foundation.css?v=599-alliance-ops-page-canvas"/>
 <link rel="stylesheet" href="./css/10-theme-and-oasis.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/20-feature-components.css"/>
-<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=717-live-inventory-above-oasis-paste"/>
+<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=718-move-smart-paste-above-unit-schedule"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens"/>
-<link rel="stylesheet" href="./css/50-theme-tokens.css?v=717-live-inventory-above-oasis-paste"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=717-live-inventory-above-oasis-paste"/>
+<link rel="stylesheet" href="./css/50-theme-tokens.css?v=718-move-smart-paste-above-unit-schedule"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=718-move-smart-paste-above-unit-schedule"/>
 
 
 
@@ -266,7 +266,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V717</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V718</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -415,6 +415,25 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <section class="card">
 <div class="title">🪖 兵力訓練計算機</div>
 <div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">可同時加入多種兵種；計算後會逐項比較倉庫庫存與訓練需求，直接看出不足或剩餘資源。</div>
+<div class="train-village-import" id="trainVillageImport">
+  <div class="train-village-import-head">
+    <div>
+      <b>📥 Travian 智慧資料同步</b>
+      <small>資源總覽或訓練頁面都貼在同一個框；系統會自動辨識內容、合併村莊資料，成功後清空文字。</small>
+    </div>
+    <span class="train-village-import-badge" id="trainVillageImportBadge">等待貼上</span>
+  </div>
+  <textarea id="trainVillagePaste" rows="5" spellcheck="false" aria-label="貼上 Travian 頁面全文" placeholder="在這裡貼上 Travian 頁面全文……&#10;支援「村莊總覽 → 資源」或「訓練」頁面；貼上後立即自動辨識與解析。"></textarea>
+  <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">貼上資源頁或訓練頁即可自動解析，不需要按鈕。成功後輸入框會清空，解析結果會保留；解析失敗則保留原文字。</div>
+  <div class="train-village-data-picker" id="trainDataVillagePicker" hidden>
+    <label class="train-village-select-label" for="trainDataVillageSelect">選擇本次計算村莊</label>
+    <select id="trainDataVillageSelect" class="train-village-select">
+      <option value="">請先貼上村莊資料</option>
+    </select>
+    <div class="train-village-import-status" id="trainDataVillageStatus" role="status" aria-live="polite">資源與訓練資訊尚未完成配對。</div>
+  </div>
+  <div class="train-village-import-preview" id="trainVillageImportPreview" hidden></div>
+</div>
 <div class="train-unit-config" id="trainingUnitSelector">
   <div class="npc-production-heading">
     <div class="title">🛡️ 排程可用兵種 <label class="npc-unit-memory"><input id="rememberNpcUnits" type="checkbox"/> 記憶</label></div>
@@ -465,25 +484,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
   <div class="train-stock-hint">計算完成後會保留產兵建議並清空本次手動輸入，避免下一次誤用舊資源。</div>
 </div>
 
-<div class="train-village-import" id="trainVillageImport">
-  <div class="train-village-import-head">
-    <div>
-      <b>📥 Travian 智慧資料同步</b>
-      <small>資源總覽或訓練頁面都貼在同一個框；系統會自動辨識內容、合併村莊資料，成功後清空文字。</small>
-    </div>
-    <span class="train-village-import-badge" id="trainVillageImportBadge">等待貼上</span>
-  </div>
-  <textarea id="trainVillagePaste" rows="5" spellcheck="false" aria-label="貼上 Travian 頁面全文" placeholder="在這裡貼上 Travian 頁面全文……&#10;支援「村莊總覽 → 資源」或「訓練」頁面；貼上後立即自動辨識與解析。"></textarea>
-  <div class="train-village-import-status" id="trainVillageImportStatus" role="status" aria-live="polite">貼上資源頁或訓練頁即可自動解析，不需要按鈕。成功後輸入框會清空，解析結果會保留；解析失敗則保留原文字。</div>
-  <div class="train-village-data-picker" id="trainDataVillagePicker" hidden>
-    <label class="train-village-select-label" for="trainDataVillageSelect">選擇本次計算村莊</label>
-    <select id="trainDataVillageSelect" class="train-village-select">
-      <option value="">請先貼上村莊資料</option>
-    </select>
-    <div class="train-village-import-status" id="trainDataVillageStatus" role="status" aria-live="polite">資源與訓練資訊尚未完成配對。</div>
-  </div>
-  <div class="train-village-import-preview" id="trainVillageImportPreview" hidden></div>
-</div>
+
 <div id="trainRows"></div>
 <div class="train-template-panel" id="trainTemplatePanel">
 <div class="train-template-head">
