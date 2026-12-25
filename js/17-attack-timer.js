@@ -949,9 +949,7 @@ const countryPresets=[
           )+'">'+(r.isTrue?'🔥 真波':'❄ 假波')+'</button></td>'+
           '<td class="attack-target-cell" data-label="目標村莊">'+
             '<div class="attack-village-name">'+esc(r.name)+'</div>'+
-            ((r.player||r.alliance||r.tribe||r.population||r.resourceDistance) ? '<div class="attack-target-meta">'+
-              [r.player?'👤 '+esc(r.player):'',r.alliance?'⚑ '+esc(r.alliance):'',r.tribe?esc(r.tribe):'',r.population?'👥 '+esc(r.population):'',r.resourceDistance?'距資源田 '+esc(r.resourceDistance):''].filter(Boolean).join('　')+
-            '</div>' : '')+
+
           '</td>'+
           '<td class="attack-coordinate-cell" data-label="座標">('+r.coord.x+'|'+r.coord.y+')</td>'+
           '<td class="attack-distance" data-label="距離">'+r.distance.toFixed(2)+'</td>'+

@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "729.0.0",
-  "description": "Travian Toolkit V729: fail-closed full Travian village page parser guard",
+  "version": "730.0.0",
+  "description": "Travian Toolkit V730: compact attack target labels",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
