@@ -812,6 +812,8 @@
   --tt-theme-legacy-burgundy-interaction-edge: #a65359;
   /* V713: shared deep surface start for recessed data panels. */
   --tt-theme-legacy-secondary-panel-gradient-start: #222124;
+  /* V714: shared muted burgundy frame for primary tabs and destructive controls. */
+  --tt-theme-legacy-muted-burgundy-control-edge: #75464a;
 }
 
 html body:not(.light-mode) {
