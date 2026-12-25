@@ -1170,9 +1170,12 @@ const foundationButtonCss = read('css/00-foundation.css');
   const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
   const oasisTopFlowPos = html.indexOf('class="oasis-topflow"', oasisDetailsEnd);
-  if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
-    pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
-  } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
+  const oasisPastePos = html.indexOf('id="oasisPaste"', oasisInventoryPos);
+  if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd &&
+      oasisTopFlowPos > oasisDetailsEnd && oasisInventoryPos > oasisTopFlowPos &&
+      oasisPastePos > oasisInventoryPos) {
+    pass('Oasis troop inventory panel stays inside the top-flow card, immediately above the oasis paste input');
+  } else fail('Oasis troop inventory panel must remain inside the Oasis top-flow card and above the paste/calculation controls');
   if (!html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data') ||
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
