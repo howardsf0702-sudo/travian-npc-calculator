@@ -767,7 +767,7 @@ function checkVersion() {
     '--tt-theme-oasis-option-two-accent: #52d5c8;',
     '--tt-theme-oasis-option-three-accent: #9aa8f5;',
     '--tt-theme-attack-wave-action-copy: #f1fcff;',
-    '--tt-theme-attack-wave-control-edge: #4a7892;',
+    '--tt-theme-attack-wave-control-edge: #b38a61;',
     '--tt-theme-attack-type-true-gradient-top: #d45a43;',
     '--tt-theme-attack-type-true-gradient-mid: #a9362d;',
     '--tt-theme-attack-type-true-indicator: #ffd18a;'
@@ -913,7 +913,7 @@ function checkVersion() {
 
 
   const v682FeatureCheckboxAndOasisActionTokens = [
-    '--tt-theme-feature-checkbox-accent: #55dff6;',
+    '--tt-theme-feature-checkbox-accent: #d5a66f;',
     '--tt-theme-oasis-action-edge: #6b8c70;'
   ].every(token => semanticTokensCss.includes(token)) &&
     ['#55dff6','#6b8c70'].every(color => !responsiveSurfaceCss.toLowerCase().includes(color)) &&
@@ -931,9 +931,9 @@ function checkVersion() {
   else fail('V686 report secondary-copy token must retain both original grouped selector blocks');
 
   const v687AttackWaveAndNpcResourceSurfaceTokens = [
-    '--tt-theme-attack-type-false-gradient-deep: #17445f;',
+    '--tt-theme-attack-type-false-gradient-deep: #332319;',
     '--tt-theme-npc-resource-mode-active-gradient-start: #17445f;',
-    '--tt-theme-attack-wave-command-panel-gradient-start: #102d45;',
+    '--tt-theme-attack-wave-command-panel-gradient-start: #4b3427;',
     '--tt-theme-npc-resource-mode-active-gradient-end: #102d45;'
   ].every(token => semanticTokensCss.includes(token)) &&
     ['#17445f','#102d45'].every(color => !attackOverridesCss.toLowerCase().includes(color)) &&
@@ -983,7 +983,7 @@ function checkVersion() {
 
   const v665FeatureSemanticTokens = [
     '--tt-theme-oasis-metric-label: #a9c8da;',
-    '--tt-theme-attack-timer-edge: #52c6e7;',
+    '--tt-theme-attack-timer-edge: #c58e5a;',
     '--tt-theme-memoir-meta: #9fc3d8;',
     '--tt-theme-feature-card-copy-muted: #e5c98d;',
     '--tt-theme-feature-card-arrow-edge: #e5c47c;',
@@ -1085,7 +1085,7 @@ function checkVersion() {
     attackTimerRealWaveFrame.includes('attack-row-real-wave') &&
     attackTimerRealWaveFrame.includes('attack-row-fake-wave') &&
     attackTimerRealWaveFrame.includes('var(--tt-theme-real-wave-accent)') &&
-    warmCanvasCss.includes('V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
+    warmCanvasCss.includes('V638 — Personal attack-plan REAL WAVE rows use a distinct warm crimson/champagne frame') &&
     warmCanvasCss.includes('#atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave') &&
     themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(odd)') &&
     themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(even)') &&
@@ -1096,8 +1096,8 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
     html.includes('js/17-attack-timer.js?v=725-send-date-punch-timezone-colors');
-  if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the cyan real-wave frame while fake waves retain their Punch row');
-  else fail('V639 must scope the cyan real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
+  if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the warm crimson/champagne frame while fake waves retain their Punch row');
+  else fail('V639 must scope the warm real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
   if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
   else fail('V601 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
   const operationsReportTablePunch =
@@ -1254,7 +1254,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   const mobileCellsWarm = responsiveCss.includes('background:rgba(27,19,14,.56) !important;') &&
     !responsiveCss.includes('background:rgba(6,19,31,.48) !important;');
   const finalPunchGuard = punchThemeCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(even)') &&
-    punchThemeCss.includes('V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame') &&
+    punchThemeCss.includes('V638 — Personal attack-plan REAL WAVE rows use a distinct warm crimson/champagne frame') &&
     punchThemeCss.includes('background:linear-gradient(145deg,var(--tt-raw-color-2c2018) 0%,var(--tt-theme-attack-row-even-deep) 100%);');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
