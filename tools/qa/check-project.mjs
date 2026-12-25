@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 737) fail(`Expected version.json version 737, found ${version.version}`);
+  if (version.version !== 738) fail(`Expected version.json version 738, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '737.0.0') fail(`Expected package.json version 737.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V737');
+  if (packageMeta && packageMeta.version !== '738.0.0') fail(`Expected package.json version 738.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V738');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="737"') || !html.includes('V737')) fail('index.html version markers are not consistently set to V728');
+  if (!html.includes('content="738"') || !html.includes('V738')) fail('index.html version markers are not consistently set to V738');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -122,9 +122,9 @@ function checkVersion() {
     html.includes('30-responsive-and-surface-overrides.css?v=728-full-village-page-parser') &&
     html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
     html.includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') &&
-    html.includes('60-punch-theme-system.css?v=736-attack-planner-blue-real-wave') &&
+    html.includes('60-punch-theme-system.css?v=738-remove-duplicate-invite-links') &&
     html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave') &&
-    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
+    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
     !html.includes('class="ops-workflow-steps"') &&
@@ -152,7 +152,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=736-attack-planner-blue-real-wave') &&
+    html.includes('60-punch-theme-system.css?v=738-remove-duplicate-invite-links') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
@@ -303,7 +303,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser') &&
+    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -489,7 +489,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=728-full-village-page-parser"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=738-remove-duplicate-invite-links"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -534,9 +534,12 @@ function checkVersion() {
     read('index.html').includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
-    read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap:not([hidden])') &&
-    read('js/29-alliance-operations.js').includes('function revealGeneratedLinksOnMobile') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes('mobileLinkLayout.rows.every');
+    !read('index.html').includes('id="opsGeneratedLinksWrap"') &&
+     !read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap') &&
+    read('js/29-alliance-operations.js').includes('function rememberCreatedParticipantLinks') &&
+     !read('js/29-alliance-operations.js').includes('function revealGeneratedLinksOnMobile') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('#opsParticipantsTable [data-copy-player-portal-id]') &&
+     read('tests/preview/alliance-operations.spec.mjs').includes("copiedPlayerLink).toContain('#player/')");
   if (operationsSendEntry) pass('V636 keeps REAL WAVE high-contrast, improves participant-plan text rendering, and removes redundant Send helper copy');
   else fail('V636 requires clear participant-plan text, compact Send controls, and the existing real/fake visual distinction');
   if (operationsParticipantPortalShell && participantPortalRegression) pass('V607 participant private URLs open a focused reporting shell with the Toolkit hub, cloud sync, navigation and unrelated tools hidden');
@@ -1043,7 +1046,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
+    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1054,7 +1057,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
+    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1067,7 +1070,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
+    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
@@ -1196,7 +1199,7 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('css/60-punch-theme-system.css?v=736-attack-planner-blue-real-wave') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
+  if (!html.includes('css/60-punch-theme-system.css?v=738-remove-duplicate-invite-links') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
