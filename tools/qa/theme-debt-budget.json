@@ -51,7 +51,8 @@
     "V701: moved the two repeated CSS30 metadata-accent literals (#cda66d) used by the training-template metadata label and Oasis result-details summary marker into one semantic central token, --tt-theme-metadata-accent, defined once in CSS50. The exact computed color is preserved. Scattered HEX falls by 2 (2412 -> 2410), central token HEX rises by 1 (472 -> 473), CSS30 repeated HEX groups fall by 1 (41 -> 40), and total CSS declarations rise by 1 for the new token definition (14945 -> 14946). Added a QA guard for one token definition, exactly two references, and no remaining CSS30 literals.",
     "V702: removed one CSS30 country-zone color declaration that is fully superseded by later CSS60 Punch selectors with equal/higher specificity and !important. The final attack country-zone muted copy remains owned by CSS60 (--punch-muted); the Oasis data-basis toggle color remains unchanged. No theme token added. Expected: !important 6602 -> 6601, scattered HEX 2410 -> 2409, CSS30 repeated HEX groups 40 -> 39, and total CSS declarations 14946 -> 14945.",
     "V703: added an Owner-only frequent ally roster stored in the existing toolkit_sync_data table under its user_id RLS row. The new authenticated RPC validates operation ownership and village metadata, creates one private participant link per player, and seeds selected villages into profile_payload; the private report displays the selected village cards and submits all of them together. No roster data is shared with participants, no new table or direct table grant was added, and no game calculations or troop allocation logic changed.",
-    "V703 measured: 230 static QA checks and 57 Chromium preview tests passed with 0 failures. The owner frequent roster UI uses the existing per-user RLS-protected toolkit_sync_data record; the authenticated profile-seeding RPC is owner-scoped. CSS totals: 15,077 declarations, 6,601 !important, 2,409 scattered HEX literals, 473 central token HEX values; CSS30 retains 46 repeated-selector groups, 39 repeated HEX groups, 0 exact duplicates, 0 shadowed candidates, 0 empty rules, one global root with four unique compatibility properties, and 0 unused raw-color tokens."
+    "V703 measured: 230 static QA checks and 57 Chromium preview tests passed with 0 failures. The owner frequent roster UI uses the existing per-user RLS-protected toolkit_sync_data record; the authenticated profile-seeding RPC is owner-scoped. CSS totals: 15,077 declarations, 6,601 !important, 2,409 scattered HEX literals, 473 central token HEX values; CSS30 retains 46 repeated-selector groups, 39 repeated HEX groups, 0 exact duplicates, 0 shadowed candidates, 0 empty rules, one global root with four unique compatibility properties, and 0 unused raw-color tokens.",
+    "V708: centralized the two repeated #555b62 control-border literals in css/30-responsive-and-surface-overrides.css into one role-specific CSS50 token (--tt-theme-legacy-control-frame-edge). Both uses retain the exact same resolved border color, selectors, declaration order and cascade. !important remains 6601; scattered HEX falls from 2409 to 2407; central token HEX rises from 473 to 474; CSS30 repeated HEX groups fall from 39 to 38; repeated selector groups remain 46, exact duplicate declarations 0 and shadowed candidates 0."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -429,6 +430,21 @@
     "totalCssDeclarations": 15077,
     "css30RepeatedSelectorGroups": 46,
     "css30RepeatedHexColorGroups": 39,
+    "css30ExactDuplicateDeclarationGroups": 0,
+    "css30ShadowedDeclarationCandidates": 0,
+    "css30EmptyRuleBlocks": 0,
+    "css30GlobalRootRuleCount": 1,
+    "css30UniqueRootProperties": 4,
+    "css30RootDeclarations": 4,
+    "unusedRawColorTokens": 0
+  },
+  "measuredV708": {
+    "importantDeclarations": 6601,
+    "scatteredHexColorLiterals": 2407,
+    "centralTokenHexValues": 474,
+    "totalCssDeclarations": 15144,
+    "css30RepeatedSelectorGroups": 46,
+    "css30RepeatedHexColorGroups": 38,
     "css30ExactDuplicateDeclarationGroups": 0,
     "css30ShadowedDeclarationCandidates": 0,
     "css30EmptyRuleBlocks": 0,
