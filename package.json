@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "720.0.0",
-  "description": "Travian Toolkit V720: redesign attack planner time and march settings layout",
+  "version": "721.0.0",
+  "description": "Travian Toolkit V721: keep homepage at top after refresh",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
