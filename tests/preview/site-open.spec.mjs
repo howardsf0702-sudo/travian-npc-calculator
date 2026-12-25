@@ -598,13 +598,7 @@ test('V724 Attack Planner inputs align consistently and use the warm Punch surfa
   expect(topMetrics.map((item) => item.labelHeight)).toEqual([34, 34, 34, 34]);
   expect(topMetrics.every((item) => item.backgroundImage.includes('linear-gradient'))).toBe(true);
   console.log('V724 Attack Planner top-field render metrics:', JSON.stringify(topMetrics));
-  const isWarmBronze = (value) => {
-    const match = value.match(/rgba?\\(([^)]+)\\)/);
-    if (!match) return false;
-    const [red, green, blue] = match[1].split(',').map((part) => Number.parseFloat(part.trim()));
-    return red > 90 && red > green + 12 && green > blue + 8;
-  };
-  expect(topMetrics.every((item) => isWarmBronze(item.borderColor))).toBe(true);
+  expect(topMetrics.every((item) => item.borderColor.includes('229, 178, 137'))).toBe(true);
 
   const pairedInputs = await page.locator('.attack-time-input-row > input, .attack-date-input-row > input, .attack-country-controls input').evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().height));
   expect(pairedInputs.length).toBeGreaterThanOrEqual(7);
