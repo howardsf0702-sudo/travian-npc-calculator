@@ -165,7 +165,7 @@ test('opens the local site with local styles and blocks live services', async ({
   const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(attackOddRowImage).toContain('rgb(59, 44, 34)');
-  expect(attackEvenRowImage).toContain('rgb(18, 51, 72)');
+  expect(attackEvenRowImage).toContain('rgb(65, 42, 31)');
 
   const realWaveFrame = await betaRow.evaluate(row => {
     const badge = row.querySelector('.attack-type-btn');
@@ -180,13 +180,13 @@ test('opens the local site with local styles and blocks live services', async ({
       badgeBackground: getComputedStyle(badge).backgroundImage,
     };
   });
-  expect(realWaveFrame.background).toContain('rgb(18, 51, 72)');
+  expect(realWaveFrame.background).toContain('rgb(65, 42, 31)');
   expect(realWaveFrame.borderWidth).toBe('4px');
-  expect(realWaveFrame.borderColor).toContain('82, 211, 255');
+  expect(realWaveFrame.borderColor).toContain('211, 143, 97');
   expect(realWaveFrame.outlineWidth).toBe('2px');
   expect(realWaveFrame.outlineStyle).toBe('solid');
-  expect(realWaveFrame.glow).toContain('35, 174, 255');
-  expect(realWaveFrame.badgeBackground).toContain('82, 211, 255');
+  expect(realWaveFrame.glow).toContain('191, 86, 57');
+  expect(realWaveFrame.badgeBackground).toContain('212, 90, 67');
 
   const fakeWaveFrame = await alphaRow.evaluate(row => {
     const style = getComputedStyle(row);
@@ -617,7 +617,7 @@ test('V725 Taiwan send mode uses a dispatch date, preserves the first-wave arriv
 
   const sendDate = page.locator('#atkSendTaiwanDate');
   await expect(sendDate).toBeDisabled();
-  await expect(sendDate).toHaveValue(/^\\d{4}-\\d{2}-\\d{2}$/);
+  await expect(sendDate).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
   await page.locator('#useAtkSendTaiwan').check();
   await expect(sendDate).toBeEnabled();
 
