@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="719"/>
+<meta name="tt-build-version" content="720"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V719｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V720｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -56,10 +56,10 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <link rel="stylesheet" href="./css/00-foundation.css?v=599-alliance-ops-page-canvas"/>
 <link rel="stylesheet" href="./css/10-theme-and-oasis.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/20-feature-components.css"/>
-<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=719-remove-redundant-manual-target-buttons"/>
+<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=720-redesign-attack-planner-time-layout"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens"/>
-<link rel="stylesheet" href="./css/50-theme-tokens.css?v=719-remove-redundant-manual-target-buttons"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=719-remove-redundant-manual-target-buttons"/>
+<link rel="stylesheet" href="./css/50-theme-tokens.css?v=720-redesign-attack-planner-time-layout"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=720-redesign-attack-planner-time-layout"/>
 
 
 
@@ -266,7 +266,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V719</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V720</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -932,18 +932,24 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <div class="tool-page" id="attackTimerPage">
 <section class="card attack-timer-card">
 <div class="title">⚔️ 突襲計畫</div>
-<div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">設定伺服器速度、競技場、最慢兵種速度，選擇「希望抵達時間」或「希望發兵時間」，再貼上目標村莊資料。</div>
+<div class="small" style="margin:-4px 0 10px;color:var(--tt-theme-muted)">先設定伺服器、競技場、最慢兵種速度與出發村；再選一種時間基準，貼上目標即可計算。</div>
+<div class="attack-settings-caption">
+  <strong>🧭 行軍參數</strong>
+  <span>出發條件與共用速度設定</span>
+</div>
 <div class="attack-settings-grid">
 <div class="attack-field"><label for="atkServerSpeed">🌐 伺服器倍速</label><select id="atkServerSpeed"><option value="1">x1</option><option selected="" value="2">x2</option><option value="3">x3</option><option value="5">x5</option><option value="10">x10</option></select></div>
 <div class="attack-field"><div class="attack-label-row"><label for="atkArena">🏟️ 競技場等級</label><label class="inline-memory"><input id="rememberAtkArena" type="checkbox"/> 記憶</label></div><input id="atkArena" inputmode="numeric" max="20" min="0" type="number" value="0"/></div>
 <div class="attack-field"><label for="atkSlowSpeed">🐌 最慢兵種速度</label><input id="atkSlowSpeed" inputmode="decimal" min="0.1" step="0.1" type="number" value="3"/><div class="attack-hint">基礎格／小時；x2 服投石車會自動算成 6</div></div>
+<div class="attack-field attack-source"><div class="attack-label-row"><label for="atkSourceCoord">📍 出發村座標</label><label class="inline-memory"><input id="rememberAtkSource" type="checkbox"/> 記憶</label></div><input id="atkSourceCoord" placeholder="例如 12/-34" type="text"/></div>
+</div>
 <div class="attack-time-pair">
 <div class="attack-time-pair-title">
-<span>🕐 攻擊時間</span>
-<span>二選一使用</span>
+<span>⏱️ 攻擊時間基準</span>
+<span>擇一啟用</span>
 </div>
 <div class="attack-time-pair-grid">
-<div class="attack-time-card">
+<div class="attack-time-card attack-time-card-server">
 <div class="attack-label-row">
 <label for="atkArrival">🎯 希望抵達時間</label>
 <span class="attack-time-zone">伺服器時間</span>
@@ -957,7 +963,10 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <label for="atkArrivalDate">📅 抵達日期（伺服器 UTC+0）</label>
 <input id="atkArrivalDate" type="date" value=""/>
 </div>
-<div class="attack-label-row" style="margin-top:8px">
+<div class="attack-time-card-note">以伺服器時間（UTC+0）作為目標抵達基準。</div>
+</div>
+<div class="attack-time-card attack-time-card-taiwan">
+<div class="attack-label-row">
 <label for="atkArrivalTaiwan">🇹🇼 希望抵達時間（台灣時間）</label>
 <span class="attack-time-zone">UTC+8</span>
 </div>
@@ -970,8 +979,9 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <label for="atkArrivalTaiwanDate">📅 抵達日期（台灣 UTC+8）</label>
 <input id="atkArrivalTaiwanDate" type="date" value=""/>
 </div>
+<div class="attack-time-card-note">以台灣 UTC+8 設定抵達時間，系統自動換算伺服器時間。</div>
 </div>
-<div class="attack-time-card">
+<div class="attack-time-card attack-time-card-send">
 <div class="attack-label-row">
 <label for="atkSendTaiwan">🚀 希望發兵時間</label>
 <span class="attack-time-zone">台灣時間 UTC+8</span>
@@ -981,14 +991,15 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <label class="inline-memory"><input id="rememberAtkSendTaiwan" type="checkbox"/> 記憶</label>
 <label class="inline-memory attack-mode"><input id="useAtkSendTaiwan" type="checkbox"/> 使用</label>
 </div>
+<div class="attack-time-card-note">先指定發兵時間，系統依距離與兵種速度回推抵達時間。</div>
 </div>
 </div>
 </div>
 <div class="attack-country-panel">
 <div class="attack-country-head">
 <div>
-<div class="attack-country-title">🌍 國家時間模式</div>
-<div class="attack-country-sub">只有開啟「使用」國家時間模式後才能選擇時區；依當地時區分組，每次只能勾選一個時區，同一時區的所有國家會一起套用。設定「當地抵達時間」後，工具自動換算成台灣發兵時間。</div>
+<div class="attack-country-title">🌍 國家時區換算</div>
+<div class="attack-country-sub">啟用後輸入目標當地抵達日期與時間，再選擇一個 UTC 時區群組；工具會自動換算台灣發兵時間。</div>
 </div>
 <label class="inline-memory attack-mode attack-country-use"><input id="useAtkCountry" type="checkbox"/> 使用</label>
 </div>
@@ -999,8 +1010,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <div class="attack-country-list" id="atkCountryList"></div>
 <div class="attack-country-result" id="atkCountryResult" style="display:none"></div>
 </div>
-<div class="attack-field attack-source"><div class="attack-label-row"><label for="atkSourceCoord">📍 出發村座標</label><label class="inline-memory"><input id="rememberAtkSource" type="checkbox"/> 記憶</label></div><input id="atkSourceCoord" placeholder="例如 12/-34" type="text"/></div>
-</div>
+
 <div class="attack-formula">ℹ️ 可選擇伺服器抵達時間、台灣抵達時間或台灣發兵時間其中一種；台灣時間會自動換算成伺服器時間（UTC）後計算。台灣時間（UTC+8）會轉成伺服器時間（UTC）計算。最慢兵種請填「基礎速度」；例如投石車基礎 3、衝撞車基礎 4，x2 服會自動換算成投石車 6、衝撞車 8。高盧／羅馬攻城器速度同樣套用。競技場只對超過 20 格的距離加速。</div>
 </section>
 
