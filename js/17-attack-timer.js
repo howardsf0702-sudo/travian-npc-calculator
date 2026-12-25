@@ -892,8 +892,8 @@ const countryPresets=[
         return '<tr class="'+(r.isTrue?'attack-row-real-wave':'attack-row-fake-wave')+'">'+
           '<td class="attack-row-number" data-label="#">'+(i+1)+'</td>'+
           '<td class="attack-type-cell" data-label="波次類型"><button type="button" class="attack-type-btn '+(r.isTrue?'true':'false')+'" data-id="'+r.id+'" style="'+(r.isTrue
-            ? 'background:linear-gradient(135deg,var(--tt-theme-real-wave-accent),rgb(35 174 255)) !important;background-image:linear-gradient(135deg,var(--tt-theme-real-wave-accent),rgb(35 174 255)) !important;color:var(--tt-theme-real-wave-ink) !important;border:2px solid var(--tt-theme-real-wave-accent) !important;box-shadow:0 0 20px var(--tt-theme-real-wave-glow),inset 0 1px 0 rgba(255,255,255,.5) !important;text-shadow:none !important;'
-            : 'background:var(--tt-theme-wave-fake-bg) !important;background-image:linear-gradient(180deg,var(--tt-theme-wave-fake-top) 0%,var(--tt-theme-wave-fake-mid) 52%,var(--tt-theme-wave-fake-bottom) 100%) !important;color:var(--tt-theme-wave-fake-text) !important;border:2px solid var(--tt-theme-wave-fake-border) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px var(--tt-theme-wave-fake-glow) !important;text-shadow:0 1px 2px rgba(0,0,0,.55) !important;'
+            ? 'background:linear-gradient(135deg,var(--tt-theme-attack-type-true-gradient-top),var(--tt-theme-crimson-deep)) !important;background-image:linear-gradient(135deg,var(--tt-theme-attack-type-true-gradient-top),var(--tt-theme-crimson-deep)) !important;color:var(--tt-theme-brand-text) !important;border:2px solid var(--tt-theme-real-wave-accent) !important;box-shadow:0 0 10px var(--tt-theme-real-wave-glow),inset 0 1px 0 rgba(255,235,220,.22) !important;text-shadow:none !important;'
+            : 'background:linear-gradient(180deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;background-image:linear-gradient(180deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-selected)) !important;color:var(--tt-theme-brand-text) !important;border:2px solid var(--tt-theme-page-line-strong) !important;box-shadow:inset 0 1px 0 rgba(255,237,215,.16),0 0 9px var(--tt-theme-page-glow-soft) !important;text-shadow:0 1px 2px rgba(0,0,0,.4) !important;'
           )+'">'+(r.isTrue?'🔥 真波':'❄ 假波')+'</button></td>'+
           '<td class="attack-target-cell" data-label="目標村莊">'+
             '<div class="attack-village-name">'+esc(r.name)+'</div>'+
@@ -1107,25 +1107,33 @@ const countryPresets=[
     }
 
     if(useSendTaiwan){
-      const serverSend=parsedTime-8*3600;
+      const sendDate=$('atkSendTaiwanDate').value;
+      if(!sendDate)return false;
+      const requestedSendEpoch=localDateTimeToUtcMs(
+        sendDate,
+        fmtTime(parsedTime),
+        'Asia/Taipei'
+      )/1000;
 
       manualRows.forEach(r=>{
         r.distance=distance(src,r.coord,size);
         r.travel=travelSeconds(r.distance,slow,server,arena);
 
         if(atkTaiwanAnchorLocked && atkTaiwanAnchorArrival!==null){
-          r.arrival=atkTaiwanAnchorArrival;
-          r.send=r.arrival-r.travel;
+          r.arrivalEpoch=atkTaiwanAnchorArrival;
+          r.sendEpoch=r.arrivalEpoch-r.travel;
         }else{
-          r.send=serverSend;
-          r.arrival=serverSend+r.travel;
+          r.sendEpoch=requestedSendEpoch;
+          r.arrivalEpoch=requestedSendEpoch+r.travel;
         }
-        delete r.sendEpoch;
-        delete r.arrivalEpoch;
+        r.send=r.sendEpoch;
+        r.arrival=r.arrivalEpoch;
       });
 
       if(!atkTaiwanAnchorLocked && allRows.length){
-        atkTaiwanAnchorArrival=allRows[0].arrival;
+        atkTaiwanAnchorArrival=Number.isFinite(allRows[0].arrivalEpoch)
+          ? allRows[0].arrivalEpoch
+          : allRows[0].arrival;
         atkTaiwanAnchorLocked=true;
       }
     }else{
@@ -1188,6 +1196,7 @@ const countryPresets=[
     $('atkArrivalTaiwan').disabled=!useArrivalTaiwan;
     $('atkArrivalTaiwanDate').disabled=!useArrivalTaiwan;
     $('atkSendTaiwan').disabled=!useSend;
+    $('atkSendTaiwanDate').disabled=!useSend;
     $('atkCountryDate').disabled=!useCountry;
     $('atkCountryArrival').disabled=!useCountry;
     setCountryTimezoneEnabled(useCountry);
@@ -1244,15 +1253,16 @@ const countryPresets=[
       const timeInput=useSendTaiwan ? $('atkSendTaiwan').value :
         useArrivalTaiwan ? $('atkArrivalTaiwan').value : $('atkArrival').value;
       const parsedTime=parseTime(timeInput);
-      const arrivalDate=useSendTaiwan?true:
-        (useArrivalTaiwan ? $('atkArrivalTaiwanDate').value : $('atkArrivalDate').value);
+      const requiredDate=useSendTaiwan
+        ? $('atkSendTaiwanDate').value
+        : (useArrivalTaiwan ? $('atkArrivalTaiwanDate').value : $('atkArrivalDate').value);
 
       if(parsedTime===null){
         status.innerHTML='<div class="attack-error">❌ 時間格式錯誤，請輸入例如 23:00:00</div>';
         return;
       }
-      if(!arrivalDate){
-        status.innerHTML='<div class="attack-error">❌ 請先選擇希望抵達日期。</div>';
+      if(!requiredDate){
+        status.innerHTML='<div class="attack-error">❌ '+(useSendTaiwan?'請先選擇希望發兵日期。':'請先選擇希望抵達日期。')+'</div>';
         return;
       }
     }
@@ -1335,29 +1345,30 @@ const countryPresets=[
     );
 
     if(useSendTaiwan){
-      const serverSend=parsedTime-8*3600;
+      const sendDate=$('atkSendTaiwanDate').value;
+      const requestedSendEpoch=localDateTimeToUtcMs(
+        sendDate,
+        fmtTime(parsedTime),
+        'Asia/Taipei'
+      )/1000;
+
+      batch.forEach(r=>{
+        r.distance=distance(src,r.coord,401);
+        r.travel=travelSeconds(r.distance,slow,server,arena);
+        if(!atkTaiwanAnchorLocked){
+          r.sendEpoch=requestedSendEpoch;
+          r.arrivalEpoch=requestedSendEpoch+r.travel;
+        }else{
+          r.arrivalEpoch=atkTaiwanAnchorArrival;
+          r.sendEpoch=atkTaiwanAnchorArrival-r.travel;
+        }
+        r.send=r.sendEpoch;
+        r.arrival=r.arrivalEpoch;
+      });
 
       if(!atkTaiwanAnchorLocked){
-        batch.forEach(r=>{
-          r.distance=distance(src,r.coord,401);
-          r.travel=travelSeconds(r.distance,slow,server,arena);
-          r.send=serverSend;
-          r.arrival=serverSend+r.travel;
-          delete r.sendEpoch;
-          delete r.arrivalEpoch;
-        });
-
-        atkTaiwanAnchorArrival=batch[0].arrival;
+        atkTaiwanAnchorArrival=batch[0].arrivalEpoch;
         atkTaiwanAnchorLocked=true;
-      }else{
-        batch.forEach(r=>{
-          r.distance=distance(src,r.coord,401);
-          r.travel=travelSeconds(r.distance,slow,server,arena);
-          r.arrival=atkTaiwanAnchorArrival;
-          r.send=atkTaiwanAnchorArrival-r.travel;
-          delete r.sendEpoch;
-          delete r.arrivalEpoch;
-        });
       }
     }else{
       const arrivalDate=useArrivalTaiwan
@@ -1404,14 +1415,25 @@ const countryPresets=[
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[m]));
 
+  function currentDateInTimeZone(timeZone){
+    const parts=new Intl.DateTimeFormat('en-CA',{
+      timeZone,
+      year:'numeric',
+      month:'2-digit',
+      day:'2-digit'
+    }).formatToParts(new Date());
+    const dateParts={};
+    parts.forEach(part=>{if(part.type!=='literal')dateParts[part.type]=part.value;});
+    return dateParts.year+'-'+dateParts.month+'-'+dateParts.day;
+  }
+  const taiwanToday=currentDateInTimeZone('Asia/Taipei');
   const countryDateEl=$('atkCountryDate');
   if(countryDateEl){
-    const now=new Date();
-    const taiwanParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
-    const pp={};taiwanParts.forEach(x=>{if(x.type!=='literal')pp[x.type]=x.value;});
-    countryDateEl.value=pp.year+'-'+pp.month+'-'+pp.day;
+    countryDateEl.value=taiwanToday;
     countryDateEl.addEventListener('change',()=>initCountryList());
   }
+  const sendDateEl=$('atkSendTaiwanDate');
+  if(sendDateEl && !sendDateEl.value)sendDateEl.value=taiwanToday;
   initCountryList();
   setCountryTimezoneEnabled($('useAtkCountry').checked);
 
@@ -1647,13 +1669,13 @@ const countryPresets=[
     });
   });
 
-  ['atkServerSpeed','atkArena','atkSlowSpeed','atkArrival','atkArrivalDate','atkArrivalTaiwan','atkArrivalTaiwanDate','atkSendTaiwan','atkCountryDate','atkCountryArrival','atkSourceCoord']
+  ['atkServerSpeed','atkArena','atkSlowSpeed','atkArrival','atkArrivalDate','atkArrivalTaiwan','atkArrivalTaiwanDate','atkSendTaiwan','atkSendTaiwanDate','atkCountryDate','atkCountryArrival','atkSourceCoord']
     .forEach(id=>{
       $(id).addEventListener('change',()=>{
         if(allRows.length&&recalcAll())sortDistance();
       });
     });
-  document.querySelectorAll('.atk-country-check').forEach(el=>{
+  document.querySelectorAll('.atk-country-group-check').forEach(el=>{
     el.addEventListener('change',()=>{
       if($('useAtkCountry').checked && allRows.length){ recalcAll(); sortDistance(); }
       else if($('useAtkCountry').checked){ renderCountryResults(); }

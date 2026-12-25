@@ -7274,7 +7274,7 @@ html body #allianceOpsPage .ops-report-edit-state.is-rejected { color:var(--tt-t
 }
 
 
-/* V638 — Personal attack-plan REAL WAVE rows reuse the cyan alliance-card frame.
+/* V638 — Personal attack-plan REAL WAVE rows use a distinct warm crimson/champagne frame.
    The class is emitted from the existing isTrue flag; fake waves keep the regular Punch row. */
 html body:not(.light-mode) #atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave {
   background:linear-gradient(145deg,var(--tt-theme-real-wave-surface-raised) 0%,var(--tt-theme-real-wave-surface) 72%,var(--tt-theme-page-inset) 100%);
@@ -8064,4 +8064,13 @@ html body:not(.light-mode) #attackTimerPage input[type="date"]::-webkit-calendar
     grid-template-columns:minmax(0,1fr);
     max-width:none;
   }
+}
+
+/* V725 — Attack Planner note strips use muted walnut/champagne instead of green/teal. */
+html body:not(.light-mode) div#attackTimerPage.tool-page .attack-time-card .attack-time-card-note {
+  background:linear-gradient(100deg,var(--tt-theme-page-chip),var(--tt-theme-page-panel)) !important;
+  border-top-color:var(--tt-theme-page-line);
+  border-radius:0 0 7px 7px;
+  padding:8px 9px 7px;
+  color:var(--tt-theme-page-muted);
 }
