@@ -50,12 +50,12 @@
   --tt-theme-info: #d0b9a9;
 
   /* Alliance wave identity — intentionally high-contrast, separate from ordinary success/warning states. */
-  --tt-theme-real-wave-accent: rgb(82 211 255);
-  --tt-theme-real-wave-surface: rgb(12 35 51);
-  --tt-theme-real-wave-surface-raised: rgb(18 51 72);
-  --tt-theme-real-wave-border: rgba(82,211,255,.98);
-  --tt-theme-real-wave-glow: rgba(35,174,255,.34);
-  --tt-theme-real-wave-ink: rgb(4 22 31);
+  --tt-theme-real-wave-accent: rgb(196 91 67);
+  --tt-theme-real-wave-surface: rgb(43 29 23);
+  --tt-theme-real-wave-surface-raised: rgb(65 42 31);
+  --tt-theme-real-wave-border: rgba(211,143,97,.95);
+  --tt-theme-real-wave-glow: rgba(191,86,57,.24);
+  --tt-theme-real-wave-ink: rgb(255 238 221);
   --tt-theme-focus: #f0cda4;
   --tt-theme-punch-orange: #df8247;
   --tt-theme-punch-orange-soft: #efad76;
@@ -689,7 +689,7 @@
   --tt-theme-feature-note-copy: #cbbda5;
   /* V665: repeated feature UI colors centralized by component role; resolved colors and selectors are unchanged. */
   --tt-theme-oasis-metric-label: #a9c8da;
-  --tt-theme-attack-timer-edge: #52c6e7;
+  --tt-theme-attack-timer-edge: #c58e5a;
   --tt-theme-memoir-meta: #9fc3d8;
   --tt-theme-feature-card-copy-muted: #e5c98d;
   --tt-theme-feature-card-arrow-edge: #e5c47c;
@@ -724,7 +724,7 @@
   --tt-theme-oasis-option-two-accent: #52d5c8;
   --tt-theme-oasis-option-three-accent: #9aa8f5;
   --tt-theme-attack-wave-action-copy: #f1fcff;
-  --tt-theme-attack-wave-control-edge: #4a7892;
+  --tt-theme-attack-wave-control-edge: #b38a61;
   --tt-theme-attack-type-true-gradient-top: #d45a43;
   --tt-theme-attack-type-true-gradient-mid: #a9362d;
   --tt-theme-attack-type-true-indicator: #ffd18a;
@@ -783,14 +783,14 @@
   /* V681: shared table and header grid-line edge role. */
   --tt-theme-table-grid-edge: #35536b;
   /* V682: feature checkbox accent and shared Oasis action-control edge roles. */
-  --tt-theme-feature-checkbox-accent: #55dff6;
+  --tt-theme-feature-checkbox-accent: #d5a66f;
   --tt-theme-oasis-action-edge: #6b8c70;
   /* V686: shared secondary-copy color for NPC history details and compact Battle Memoir report metadata. */
   --tt-theme-report-secondary-copy: #9eb8ca;
   /* V687: keep visually similar Attack Wave and NPC resource-mode gradients role-specific. */
-  --tt-theme-attack-type-false-gradient-deep: #17445f;
+  --tt-theme-attack-type-false-gradient-deep: #332319;
   --tt-theme-npc-resource-mode-active-gradient-start: #17445f;
-  --tt-theme-attack-wave-command-panel-gradient-start: #102d45;
+  --tt-theme-attack-wave-command-panel-gradient-start: #4b3427;
   --tt-theme-npc-resource-mode-active-gradient-end: #102d45;
   /* V708: shared legacy utility-control frame edge for global controls and Oasis send links. */
   --tt-theme-legacy-control-frame-edge: #555b62;
