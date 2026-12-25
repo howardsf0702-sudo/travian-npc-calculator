@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 708) fail(`Expected version.json version 708, found ${version.version}`);
+  if (version.version !== 709) fail(`Expected version.json version 709, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '708.0.0') fail(`Expected package.json version 708.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V708');
+  if (packageMeta && packageMeta.version !== '709.0.0') fail(`Expected package.json version 709.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V709');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="708"') || !html.includes('V708')) fail('index.html version markers are not consistently set to V708');
+  if (!html.includes('content="709"') || !html.includes('V709')) fail('index.html version markers are not consistently set to V709');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,10 +106,10 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v708StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=708-css30-control-frame-edge-token') &&
+  const v709StylesheetCacheKeys =
+    html.includes('30-responsive-and-surface-overrides.css?v=709-css30-report-and-control-surface-tokens') &&
     html.includes('60-punch-theme-system.css?v=707-remove-unused-operation-nav') &&
-    html.includes('50-theme-tokens.css?v=708-css30-control-frame-edge-token') &&
+    html.includes('50-theme-tokens.css?v=709-css30-report-and-control-surface-tokens') &&
     html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
@@ -119,8 +119,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v708StylesheetCacheKeys) pass('V708 CSS30 and CSS50 token cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
-  else fail('V708 CSS30 and CSS50 token cache keys must match their current files; unchanged V707 feature assets retain their cache keys');
+  if (v709StylesheetCacheKeys) pass('V709 CSS30 and CSS50 token cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
+  else fail('V709 CSS30 and CSS50 token cache keys must match their current files; unchanged V707 feature assets retain their cache keys');
 
 
   const refreshButtonPosition = html.indexOf('id="opsRefreshDashboard"');
@@ -1390,6 +1390,21 @@ function checkCss() {
     pass('V708 repeated CSS30 control-frame color is centralized in one semantic token with exactly two references');
   } else {
     fail(`V708 control-frame token must be defined once, referenced twice in CSS30, and replace both #555b62 literals (definitions=${controlFrameTokenDefinitions.length}, references=${controlFrameTokenReferences.length})`);
+  }
+  const v709SemanticColorTokens = [
+    ['--tt-theme-legacy-report-panel-deep', '#142019'],
+    ['--tt-theme-legacy-control-gradient-deep', '#172c41'],
+    ['--tt-theme-legacy-control-edge-blue', '#527b96'],
+  ];
+  for (const [tokenName, expectedColor] of v709SemanticColorTokens) {
+    const definitions = [...tokenSource.matchAll(new RegExp('^\\s*' + tokenName + '\\s*:\\s*' + expectedColor + '\\s*;', 'gim'))];
+    const references = [...responsiveSurfaceSource.matchAll(new RegExp('var\\(\\s*' + tokenName + '\\s*\\)', 'g'))];
+    if (definitions.length === 1 && references.length === 2 &&
+        !new RegExp(expectedColor + '\\b', 'i').test(responsiveSurfaceSource)) {
+      pass(\`V709 \${tokenName} is defined once and referenced twice in CSS30\`);
+    } else {
+      fail(\`V709 \${tokenName} must be defined once, referenced twice, and replace both \${expectedColor} literals (definitions=\${definitions.length}, references=\${references.length})\`);
+    }
   }
   const rawTokenDefinitions = [...tokenSource.matchAll(/(--tt-raw-color-[a-f0-9]+)\s*:/g)].map((m) => m[1].replace(/[?#].*$/, ''));
   const rawTokenRefs = cssFiles
