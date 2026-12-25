@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 741) fail(`Expected version.json version 741, found ${version.version}`);
+  if (version.version !== 742) fail(`Expected version.json version 742, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '741.0.0') fail(`Expected package.json version 741.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '742.0.0') fail(`Expected package.json version 742.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V741');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="741"') || !html.includes('V741')) fail('index.html version markers are not consistently set to V741');
+  if (!html.includes('content="742"') || !html.includes('V742')) fail('index.html version markers are not consistently set to V742');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -118,12 +118,12 @@ function checkVersion() {
   if (homepageRefreshScrollGuard) pass('V721 homepage reload returns to scroll top while preserving normal navigation and restoring browser scroll behavior afterward');
   else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
 
-  const v741CssDebtCacheKeys =
+  const v741CssDebtV742TimezoneCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=741-css30-semantic-color-debt') &&
     html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     html.includes('60-punch-theme-system.css?v=739-archive-links-profile-punch-surfaces') &&
-    html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave') &&
+    html.includes('js/17-attack-timer.js?v=742-country-timezone-directory') &&
     html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
@@ -133,8 +133,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v741CssDebtCacheKeys) pass('V741 CSS30/CSS50, V739 CSS40/CSS60, V736 JS17 and V738 JS29 cache keys match the current assets');
-  else fail('V741 CSS30/CSS50, V739 CSS40/CSS60, V736 JS17 and V738 JS29 cache keys must match the current assets');
+  if (v741CssDebtV742TimezoneCacheKeys) pass('V741 CSS30/CSS50, V739 CSS40/CSS60, V742 JS17 and V738 JS29 cache keys match the current assets');
+  else fail('V741 CSS30/CSS50, V739 CSS40/CSS60, V742 JS17 and V738 JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
   const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
@@ -230,6 +230,24 @@ function checkVersion() {
     !read('js/17-attack-timer.js').includes("document.querySelectorAll('.atk-country-check').forEach(el=>{");
   if (countryTimezoneResultsRefresh) pass('V725 country timezone selection refreshes the result panel through the actual timezone group checkbox controls');
   else fail('V725 country timezone group checkboxes must refresh country-time conversion results');
+
+  const countryTimezoneDirectorySource = read('js/17-attack-timer.js');
+  const countryTimezonePresetStart = countryTimezoneDirectorySource.indexOf('const countryPresets=[');
+  const countryTimezonePresetEnd = countryTimezoneDirectorySource.indexOf('];', countryTimezonePresetStart);
+  const countryTimezonePresetBlock = countryTimezonePresetStart >= 0 && countryTimezonePresetEnd > countryTimezonePresetStart
+    ? countryTimezoneDirectorySource.slice(countryTimezonePresetStart, countryTimezonePresetEnd) : '';
+  const countryTimezoneDirectory = countryTimezonePresetBlock.length > 0 &&
+    !countryTimezonePresetBlock.includes("id:'my'") &&
+    !countryTimezonePresetBlock.includes('Malaysia') &&
+    !countryTimezonePresetBlock.includes('馬來西亞') &&
+    countryTimezonePresetBlock.includes("{id:'id',flag:'🇮🇩',name:'Indonesia',zh:'印尼',tz:'Asia/Jakarta'}") &&
+    !countryTimezonePresetBlock.includes('Indonesia (Jakarta)') &&
+    countryTimezonePresetBlock.includes("{id:'it',flag:'🇮🇹',name:'Italy',zh:'義大利',tz:'Europe/Rome'}") &&
+    countryTimezonePresetBlock.includes("{id:'pl',flag:'🇵🇱',name:'Poland',zh:'波蘭',tz:'Europe/Warsaw'}") &&
+    countryTimezonePresetBlock.includes("{id:'lt',flag:'🇱🇹',name:'Lithuania',zh:'立陶宛',tz:'Europe/Vilnius'}") &&
+    ['it','pl','lt'].every(code => countryTimezoneDirectorySource.includes("'"+code+"': `<svg"));
+  if (countryTimezoneDirectory) pass('V742 removes Malaysia, shortens Indonesia to 印尼, and adds Italy/Poland/Lithuania with DST-aware IANA zones and existing flags');
+  else fail('V742 country timezones must omit Malaysia, display Indonesia without Jakarta, and include Italy, Poland and Lithuania with correct IANA zones and flags');
 
   const pastePurposeStyles = read('css/60-punch-theme-system.css');
   const distinctOasisPasteInputs =
@@ -1136,7 +1154,7 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave');
+    html.includes('js/17-attack-timer.js?v=742-country-timezone-directory');
   if (realWaveFrameGuard) pass('V736 Attack Planner true waves use the participant-page cyan/blue identity while fake waves retain their Punch row');
 
   else fail('V736 must scope the participant-page blue real-wave identity to Attack Planner rows marked true and refresh the owning JS/CSS assets');
@@ -1231,7 +1249,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('css/60-punch-theme-system.css?v=739-archive-links-profile-punch-surfaces') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
-      !html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=742-country-timezone-directory')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -1243,7 +1261,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=742-country-timezone-directory')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
