@@ -125,7 +125,7 @@ function checkVersion() {
   if (homepageRefreshScrollGuard) pass('V721 homepage reload returns to scroll top while preserving normal navigation and restoring browser scroll behavior afterward');
   else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
 
-  const v741CssDebtV742TimezoneCacheKeys =
+  const v743OperationNameCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=741-css30-semantic-color-debt') &&
     html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
@@ -140,8 +140,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v741CssDebtV742TimezoneCacheKeys) pass('V741 CSS30/CSS50, V739 CSS40/CSS60, V742 JS17 and V738 JS29 cache keys match the current assets');
-  else fail('V741 CSS30/CSS50, V739 CSS40/CSS60, V742 JS17 and V738 JS29 cache keys must match the current assets');
+  if (v743OperationNameCacheKeys) pass('V741 CSS30/CSS50, V739 CSS40/CSS60, V743 JS17 and V743 JS29 cache keys match the current assets');
+  else fail('V741 CSS30/CSS50, V739 CSS40/CSS60, V743 JS17 and V743 JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
   const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
