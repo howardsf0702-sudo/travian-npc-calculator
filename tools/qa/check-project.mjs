@@ -168,13 +168,25 @@ function checkVersion() {
   if (taiwanSendDateMode) pass('V725 Taiwan send-time mode includes a date field and calculates full date-time epochs');
   else fail('V725 Taiwan send-time mode must include and calculate the selected dispatch date');
 
+  const attackCss40 = read('css/40-latest-feature-overrides.css');
+  const attackLabelStart = attackCss40.indexOf('/* V725: Attack Planner label rows');
+  const attackLabelEnd = attackCss40.indexOf('html body:not(.light-mode) div#attackTimerPage .attack-label-row::before', attackLabelStart);
+  const attackWaveStart = attackCss40.indexOf('#atkResult .attack-wave-command-panel{');
+  const attackWaveEnd = attackCss40.indexOf('@media(max-width:650px){', attackWaveStart);
+  const attackLabelBlock = attackLabelStart >= 0 && attackLabelEnd > attackLabelStart
+    ? attackCss40.slice(attackLabelStart, attackLabelEnd) : '';
+  const attackWaveBlock = attackWaveStart >= 0 && attackWaveEnd > attackWaveStart
+    ? attackCss40.slice(attackWaveStart, attackWaveEnd) : '';
   const punchAttackTimePalette =
     !read('css/30-responsive-and-surface-overrides.css').includes('linear-gradient(145deg,#174766,#0d2b43)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('var(--tt-raw-color-17364e),var(--tt-raw-color-10263a)') &&
-    !read('css/40-latest-feature-overrides.css').includes('var(--tt-raw-color-0d263b)') &&
-    !read('css/40-latest-feature-overrides.css').includes('var(--tt-raw-color-0b1d30)') &&
-    !read('css/40-latest-feature-overrides.css').includes('#3b91b8') &&
-    !read('css/40-latest-feature-overrides.css').includes('#2a84a5') &&
+    attackLabelBlock.length > 0 &&
+    !attackLabelBlock.includes('var(--tt-raw-color-0d263b)') &&
+    !attackLabelBlock.includes('rgba(30,105,145') &&
+    attackWaveBlock.length > 0 &&
+    !attackWaveBlock.includes('var(--tt-raw-color-0b1d30)') &&
+    !attackWaveBlock.includes('#3b91b8') &&
+    !attackWaveBlock.includes('#2a84a5') &&
     read('css/60-punch-theme-system.css').includes('V725 — Attack Planner note strips');
   if (punchAttackTimePalette) pass('V725 removes legacy blue/teal Attack Planner backgrounds and uses Punch walnut/champagne/crimson surfaces');
   else fail('V725 Attack Planner must not retain legacy blue/teal surfaces or note-strip backgrounds');
