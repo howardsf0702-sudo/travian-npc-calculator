@@ -1105,6 +1105,8 @@ function checkVersion() {
     html.includes('js/17-attack-timer.js?v=734-unnumbered-title-header');
   if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the warm crimson/champagne frame while fake waves retain their Punch row');
 
+  else fail('V639 must scope the warm real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
+
   const attackPlannerParticipantPalette =
     warmCanvasCss.includes('V735 — Attack Planner task rows now use the same card palette as the ally personal plan') &&
     warmCanvasCss.includes('tr.attack-row-fake-wave:nth-child(odd)') &&
@@ -1115,7 +1117,6 @@ function checkVersion() {
   if (attackPlannerParticipantPalette) pass('V735 Attack Planner real/fake task rows match the ally personal plan palette without blue/brown zebra fills');
   else fail('V735 Attack Planner task rows must use participant-plan surfaces and distinct real/fake edge accents');
 
-  else fail('V639 must scope the warm real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
   if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
   else fail('V601 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
   const operationsReportTablePunch =
