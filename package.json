@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "735.0.0",
-  "description": "Travian Toolkit V735: match Attack Planner task rows to ally personal plan palette",
+  "version": "736.0.0",
+  "description": "Travian Toolkit V736: blue true-wave identity in Attack Planner",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
