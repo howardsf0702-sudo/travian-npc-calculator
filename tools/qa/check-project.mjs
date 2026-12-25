@@ -2996,13 +2996,13 @@ function checkAttackTargetParser() {
       'Privacy settings', '村莊群組', 'Nvidia', '(-59|82)'
     ].join('\n');
     const namedUnnumberedVillagePage = [
-      'InwZa007 (主村) \\u202d(\\u202d4\\u202c|\\u202d3\\u202c)\\u202c',
+      'InwZa007 (主村) \u202d(\u202d4\u202c|\u202d3\u202c)\u202c',
       '中心地圖', '顯示村莊報告', '派遣部隊', '派遣商人',
       '種族： 高盧人', '公會： War', '持有人： Smackdown',
       '人口： 996', '距離 100.42 資源田',
       '報告', '附近的情勢', '攻擊者戰敗了26/12/22, 21:00',
       'Privacy settings', '村莊群組', 'Nvidia', '(-59|82)'
-    ].join('\\n');
+    ].join('\n');
     const rows = parse(firstPage + '\\n' + secondPage + '\\n' + unnamedVillagePage + '\\n' + namedUnnumberedVillagePage);
     const legacy = parse('玩家： Alice\n村莊： Test\n人口： 800\n座標：(10|20)');
     const malformedFullPage = parse([
