@@ -324,8 +324,8 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   refreshOasisDispatchAvailability();
 
   setTimeout(()=>{
-    const pasteTarget=$("#oasisPaste");
-    if(pasteTarget)pasteTarget.scrollIntoView({behavior:"smooth",block:"start"});
+    const inventoryTarget=$("#oasisTroopInventory");
+    if(inventoryTarget)inventoryTarget.scrollIntoView({behavior:"smooth",block:"start",inline:"nearest"});
     else window.scrollTo({top:0,behavior:"smooth"});
   },120);
   return true;
