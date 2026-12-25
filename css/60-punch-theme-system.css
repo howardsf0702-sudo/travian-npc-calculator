@@ -5337,10 +5337,8 @@ html body #allianceOpsPage textarea { min-height:110px; resize:vertical; line-he
 html body #allianceOpsPage .ops-form-actions,
 html body #allianceOpsPage .ops-inline-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 html body #allianceOpsPage .ops-inline-actions input { flex:1 1 220px; }
-html body #allianceOpsPage .ops-operation-list,
-html body #allianceOpsPage .ops-link-list { display:grid; gap:8px; }
-html body #allianceOpsPage .ops-operation-row,
-html body #allianceOpsPage .ops-link-row {
+html body #allianceOpsPage .ops-operation-list { display:grid; gap:8px; }
+html body #allianceOpsPage .ops-operation-row {
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -5350,15 +5348,12 @@ html body #allianceOpsPage .ops-link-row {
   border-radius:10px;
   background:var(--tt-theme-page-inset);
 }
-html body #allianceOpsPage .ops-operation-row > div,
-html body #allianceOpsPage .ops-link-row > div { display:grid; gap:3px; min-width:0; }
-html body #allianceOpsPage .ops-operation-row small,
-html body #allianceOpsPage .ops-link-row small {
+html body #allianceOpsPage .ops-operation-row > div { display:grid; gap:3px; min-width:0; }
+html body #allianceOpsPage .ops-operation-row small {
   overflow-wrap:anywhere;
   color:var(--tt-theme-page-muted);
   font-size:10px;
 }
-html body #allianceOpsPage .ops-link-row small { display:block; max-width:720px; }
 html body #allianceOpsPage .ops-metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
 html body #allianceOpsPage .ops-metric {
   display:grid;
@@ -5492,10 +5487,8 @@ html body #allianceOpsPage .ops-plan-times {
   html body #allianceOpsPage .ops-army-grid,
   html body #allianceOpsPage .ops-plan-times { grid-template-columns:repeat(2,minmax(0,1fr)); }
   html body #allianceOpsPage .ops-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  html body #allianceOpsPage .ops-operation-row,
-  html body #allianceOpsPage .ops-link-row { align-items:flex-start; flex-direction:column; }
-  html body #allianceOpsPage .ops-operation-row button,
-  html body #allianceOpsPage .ops-link-row button { width:100%; }
+  html body #allianceOpsPage .ops-operation-row { align-items:flex-start; flex-direction:column; }
+  html body #allianceOpsPage .ops-operation-row button { width:100%; }
 }
 
 /* V601 — commander wave planning; intentionally scoped to Alliance Operations only. */
@@ -6094,13 +6087,6 @@ html body #allianceOpsPage .ops-step-section .ops-form-actions {
 html body #allianceOpsPage .ops-step-section .ops-form-actions button {
   min-width:min(100%,280px);
 }
-html body #allianceOpsPage #opsGeneratedLinksWrap {
-  display:grid;
-  gap:9px;
-  padding-top:12px;
-  border-top:1px solid var(--tt-theme-page-line);
-}
-html body #allianceOpsPage #opsGeneratedLinksWrap[hidden] { display:none; }
 html body #allianceOpsPage .ops-operation-list {
   display:grid;
   gap:8px;
@@ -7102,30 +7088,7 @@ html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, 
   html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-send-btn { width:100%; min-height:48px; font-size:13px; }
   html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-send-actions small { display:block; font-size:10px; }
 
-  html body #allianceOpsPage #opsInviteStep #opsGeneratedLinksWrap:not([hidden]) {
-    display:grid; grid-template-columns:minmax(0,1fr); width:100%; min-width:0; max-width:100%;
-    visibility:visible; scroll-margin-top:14px;
-  }
-  html body #allianceOpsPage #opsInviteStep #opsGeneratedLinks {
-    display:grid; grid-template-columns:minmax(0,1fr); gap:9px; width:100%; min-width:0; max-width:100%;
-  }
-  html body #allianceOpsPage #opsInviteStep #opsGeneratedLinks .ops-link-row {
-    display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; justify-content:stretch; gap:9px;
-    width:100%; min-width:0; max-width:100%; padding:11px;
-  }
-  html body #allianceOpsPage #opsInviteStep #opsGeneratedLinks .ops-link-row > div {
-    display:grid; gap:5px; width:100%; min-width:0; max-width:100%;
-  }
-  html body #allianceOpsPage #opsInviteStep #opsGeneratedLinks .ops-link-row b {
-    font-size:14px; line-height:1.3; overflow-wrap:anywhere;
-  }
-  html body #allianceOpsPage #opsInviteStep #opsGeneratedLinks .ops-link-row small {
-    display:block; width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; word-break:break-word;
-    white-space:normal; font-size:10px; line-height:1.45;
-  }
-  html body #allianceOpsPage #opsInviteStep #opsGeneratedLinks .ops-link-row > button {
-    display:block; width:100%; min-width:0; min-height:46px; margin:0;
-  }
+
 }
 
 
