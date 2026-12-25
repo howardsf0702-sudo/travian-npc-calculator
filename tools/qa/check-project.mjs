@@ -1678,7 +1678,7 @@ function checkScriptOrderAndRegressionInvariants() {
     [dispatch.includes('attempt.reason==="insufficient"') && dispatch.includes('selectedPlan=candidate') && dispatch.includes('window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability'), 'Oasis dispatch auto-selects a complete available fallback plan'],
     [dispatch.includes('button.disabled=false') && dispatch.includes('⚠️ 點擊查看不足原因') && dispatch.includes('alert(reservation.message)'), 'Oasis no-troop actions remain clickable and alert with the exact shortage details'],
     [dispatch.includes('window.prepareOasisAutoDispatchTab=function()') && dispatch.includes('preopenedTab.location.href=url') && dispatch.includes('closePreparedTab()'), 'Oasis automatic dispatch reuses a gesture-authorized tab and closes it on blocked paths'],
-    [oasisUi.includes('oasisPasteHasCompleteDispatchData(raw)') && oasisUi.includes('runOasisCalculation({autoDispatchTab,autoDispatchRequested})') && oasisUi.includes('openTravianSendPage(recommended,candidates,autoDispatchTab)') && oasisUi.includes('瀏覽器封鎖了自動分頁'), 'Complete oasis paste auto-dispatches after calculation while preserving the manual fallback'],
+    [oasisUi.includes('oasisPasteHasCompleteDispatchData(raw)') && oasisUi.includes('runOasisCalculation({autoDispatchTab,autoDispatchRequested,scrollToInventory:true})') && oasisUi.includes('openTravianSendPage(recommended,candidates,autoDispatchTab)') && oasisUi.includes('瀏覽器封鎖了自動分頁'), 'Complete oasis paste auto-dispatches after calculation while preserving the manual fallback'],
     [inventory.includes('reason: "insufficient"') && oasisUi.includes('dispatchPlanOrder') && oasisUi.includes('openTravianSendPage(p,dispatchPlanOrder)'), 'Oasis UI passes ranked complete candidates to the dispatch guard'],
     [oasisUi.includes('本次沒有符合完整安全條件的方案，無法安全派兵') && oasisUi.includes('無法提供安全派兵方案'), 'Oasis UI visibly explains when no safe troop plan can be generated'],
     [enemy.includes("const KEY='travianEnemyPopulationV99'") && enemy.includes('localStorage.setItem(KEY,serialized)'), 'Enemy village monitor storage key/save path'],
@@ -2633,8 +2633,8 @@ function checkTrainingImportPunchUx() {
     !html.includes('class="oasis-top-actions"') &&
     !oasisUi.includes('oasisCalcTop') &&
     oasisUi.includes('function runOasisCalculation(options={})') &&
-    oasisUi.includes('setTimeout(runOasisCalculation,180)') &&
-    oasisUi.includes('runOasisCalculation({autoDispatchTab,autoDispatchRequested})');
+    oasisUi.includes('setTimeout(()=>runOasisCalculation({scrollToInventory:true}),180)') &&
+    oasisUi.includes('runOasisCalculation({autoDispatchTab,autoDispatchRequested,scrollToInventory:true})');
   if (oasisCalcButtonRemoved) pass('Redundant Oasis calculate button is removed and paste/import paths call automatic calculation directly');
   else fail('Oasis calculate button must be removed while automatic paste/import calculation remains available');
 
