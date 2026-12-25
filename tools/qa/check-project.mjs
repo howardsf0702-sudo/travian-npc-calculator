@@ -2988,14 +2988,14 @@ function checkAttackTargetParser() {
       '距離 14.25 資源田', '報告', '村莊群組', 'Something', '(1|2)'
     ].join('\n');
     const unnamedVillagePage = [
-      '02 (主村) \\u202d(\\u202d105\\u202c|\\u202d0\\u202c)\\u202c',
+      '02 (主村) \u202d(\u202d105\u202c|\u202d0\u202c)\u202c',
       '中心地圖', '顯示村莊報告', '派遣部隊', '派遣商人',
       '種族： 日耳曼人', '公會： War', '持有人： Magnum Opus',
       '人口： 1128', '距離 183.81 資源田',
       '報告', '附近的情勢', '攻擊者戰敗了26/12/19, 20:36',
       'Privacy settings', '村莊群組', 'Nvidia', '(-59|82)'
-    ].join('\\n');
-    const rows = parse(firstPage + '\\n' + secondPage + '\\n' + unnamedVillagePage);
+    ].join('\n');
+    const rows = parse(firstPage + '\n' + secondPage + '\n' + unnamedVillagePage);
     const legacy = parse('玩家： Alice\n村莊： Test\n人口： 800\n座標：(10|20)');
     const malformedFullPage = parse([
       'Privacy settings', '中心地圖', '顯示村莊報告',
