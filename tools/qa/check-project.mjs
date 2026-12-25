@@ -1451,15 +1451,15 @@ function checkCss() {
       fail('V712 ' + tokenName + ' must be defined once, referenced twice, and replace both ' + expectedColor + ' literals (definitions=' + definitions.length + ', references=' + references.length + ')');
     }
   }
-  const v713SecondaryPanelTokenDefinitions = [...tokenSource.matchAll(/^\\s*--tt-theme-legacy-secondary-panel-gradient-start\\s*:\\s*#222124\\s*;/gim)];
-  const v713SecondaryPanelTokenReferences = [...responsiveSurfaceSource.matchAll(/var\\(\\s*--tt-theme-legacy-secondary-panel-gradient-start\\s*\\)/g)];
+  const v713SecondaryPanelTokenDefinitions = [...tokenSource.matchAll(/^\s*--tt-theme-legacy-secondary-panel-gradient-start\s*:\s*#222124\s*;/gim)];
+  const v713SecondaryPanelTokenReferences = [...responsiveSurfaceSource.matchAll(/var\(\s*--tt-theme-legacy-secondary-panel-gradient-start\s*\)/g)];
   if (v713SecondaryPanelTokenDefinitions.length === 1 && v713SecondaryPanelTokenReferences.length === 2 &&
-      !/#222124\\b/i.test(responsiveSurfaceSource)) {
+      !/#222124\b/i.test(responsiveSurfaceSource)) {
     pass('V713 secondary panel surface color is defined once and referenced twice in CSS30');
   } else {
     fail('V713 secondary panel surface token must be defined once, referenced twice, and replace both #222124 literals (definitions=' + v713SecondaryPanelTokenDefinitions.length + ', references=' + v713SecondaryPanelTokenReferences.length + ')');
   }
-  const rawTokenDefinitions = [...tokenSource.matchAll(/(--tt-raw-color-[a-f0-9]+)\\s*:/g)].map((m) => m[1].replace(/[?#].*$/, ''));
+  const rawTokenDefinitions = [...tokenSource.matchAll(/(--tt-raw-color-[a-f0-9]+)\s*:/g)].map((m) => m[1].replace(/[?#].*$/, ''));
   const rawTokenRefs = cssFiles
     .filter((file) => file !== 'css/50-theme-tokens.css')
     .flatMap((file) => [...read(file).matchAll(/var\(\s*(--tt-raw-color-[a-f0-9]+)\s*\)/g)].map((m) => m[1]));
