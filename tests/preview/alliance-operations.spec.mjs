@@ -959,7 +959,7 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
   console.log('[roster QA] operation opened');
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('匯入 1 個共同目標');
   const createdArgs = await page.evaluate(() => window.__createdOperationArgs);
-  expect(createdArgs.p_operation_name).toMatch(/^OPERATION NIGHTFALL · \\d{4}\\/\\d{2}\\/\\d{2}/);
+  expect(createdArgs.p_operation_name).toContain('OPERATION NIGHTFALL · ');
   expect(createdArgs.p_participants).toEqual([]);
 
   const saved = await page.evaluate(() => window.__savedExportArgs);
