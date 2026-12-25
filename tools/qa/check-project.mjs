@@ -94,11 +94,11 @@ function checkVersion() {
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '722.0.0') fail(`Expected package.json version 721.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '722.0.0') fail(`Expected package.json version 722.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V722');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="722"') || !html.includes('V721')) fail('index.html version markers are not consistently set to V722');
+  if (!html.includes('content="722"') || !html.includes('V722')) fail('index.html version markers are not consistently set to V722');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1549,13 +1549,13 @@ function checkCss() {
       fail('V715 ' + tokenName + ' must be defined once, referenced twice, and replace both ' + expectedColor + ' literals (definitions=' + definitions.length + ', references=' + references.length + ')');
     }
   }
-  const v722BurgundyControlGradientDefinitions = [...tokenSource.matchAll(/^\\s*--tt-theme-legacy-burgundy-control-gradient-start\\s*:\\s*#493033\\s*;/gim)];
-  const v722BurgundyControlGradientReferences = [...responsiveSurfaceSource.matchAll(/var\\(\\s*--tt-theme-legacy-burgundy-control-gradient-start\\s*\\)/g)];
+  const v722BurgundyControlGradientDefinitions = [...tokenSource.matchAll(/^\s*--tt-theme-legacy-burgundy-control-gradient-start\s*:\s*#493033\s*;/gim)];
+  const v722BurgundyControlGradientReferences = [...responsiveSurfaceSource.matchAll(/var\(\s*--tt-theme-legacy-burgundy-control-gradient-start\s*\)/g)];
   if (v722BurgundyControlGradientDefinitions.length === 1 && v722BurgundyControlGradientReferences.length === 2 &&
-      !/#493033\\b/i.test(responsiveSurfaceSource)) {
+      !/#493033\b/i.test(responsiveSurfaceSource)) {
     pass('V722 shared burgundy control-gradient start is defined once and referenced twice in CSS30');
   } else {
-    fail(`V722 burgundy control-gradient token must be defined once, referenced twice, and replace both #493033 literals (definitions=${v722BurgundyControlGradientDefinitions.length}, references=${v722BurgundyControlGradientReferences.length})`);
+    fail('V722 burgundy control-gradient token must be defined once, referenced twice, and replace both #493033 literals (definitions=' + v722BurgundyControlGradientDefinitions.length + ', references=' + v722BurgundyControlGradientReferences.length + ')');
   }
   const rawTokenDefinitions = [...tokenSource.matchAll(/(--tt-raw-color-[a-f0-9]+)\s*:/g)].map((m) => m[1].replace(/[?#].*$/, ''));
   const rawTokenRefs = cssFiles
