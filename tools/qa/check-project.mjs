@@ -133,11 +133,11 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v740FeaturePageCacheKeys) pass('V740 CSS40/CSS60, V737 CSS50, V728 CSS30, V736 JS17 and V738 JS29 cache keys match the current assets');
+  if (v740FeaturePageCacheKeys) pass('V740 CSS30, V726 CSS40, V737 CSS50, V739 CSS60, V736 JS17 and V738 JS29 cache keys match the current assets');
   else fail('V740 CSS40/CSS60, V737 CSS50, V728 CSS30, V736 JS17 and V738 JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
-  const v739LegacyPageMarker = '/* V740 — Cache-safe Punch surfaces for legacy feature pages.';
+  const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
   const v739LegacyPageStart = v739LegacyPagePunchCss.indexOf(v739LegacyPageMarker);
   const v739LegacyPageBlock = v739LegacyPageStart >= 0 ? v739LegacyPagePunchCss.slice(v739LegacyPageStart) : '';
   const v739LegacyPageSurfaces =
