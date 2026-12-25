@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 728) fail(`Expected version.json version 728, found ${version.version}`);
+  if (version.version !== 729) fail(`Expected version.json version 729, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '728.0.0') fail(`Expected package.json version 728.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V728');
+  if (packageMeta && packageMeta.version !== '729.0.0') fail(`Expected package.json version 729.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V729');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="728"') || !html.includes('V728')) fail('index.html version markers are not consistently set to V728');
+  if (!html.includes('content="729"') || !html.includes('V729')) fail('index.html version markers are not consistently set to V728');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -123,7 +123,7 @@ function checkVersion() {
     html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
     html.includes('50-theme-tokens.css?v=726-css50-warm-real-wave-tokens') &&
     html.includes('60-punch-theme-system.css?v=728-full-village-page-parser') &&
-    html.includes('js/17-attack-timer.js?v=728-full-village-page-parser') &&
+    html.includes('js/17-attack-timer.js?v=729-full-page-parser-guard') &&
     html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
@@ -1102,7 +1102,7 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/17-attack-timer.js?v=728-full-village-page-parser');
+    html.includes('js/17-attack-timer.js?v=729-full-page-parser-guard');
   if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the warm crimson/champagne frame while fake waves retain their Punch row');
   else fail('V639 must scope the warm real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
   if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
@@ -1171,7 +1171,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
-      !html.includes('js/17-attack-timer.js?v=728-full-village-page-parser')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=729-full-page-parser-guard')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=726-css50-warm-real-wave-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -1183,7 +1183,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=728-full-village-page-parser')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=729-full-page-parser-guard')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
@@ -2989,6 +2989,12 @@ function checkAttackTargetParser() {
     ].join('\n');
     const rows = parse(firstPage + '\n' + secondPage);
     const legacy = parse('玩家： Alice\n村莊： Test\n人口： 800\n座標：(10|20)');
+    const malformedFullPage = parse([
+      'Privacy settings', '中心地圖', '顯示村莊報告',
+      '攻擊者獲得勝利26/12/21, 14:41',
+      '偵查成功26/12/21, 14:22',
+      '村莊群組', 'Nvidia', '(-59|82)'
+    ].join('\n'));
     const fullPageOK = rows.length === 2 &&
       rows[0].name === 'Fufobija' && rows[0].player === 'BETONS' &&
       rows[0].alliance === 'WarZ' && rows[0].tribe === '日耳曼人' &&
@@ -3003,10 +3009,11 @@ function checkAttackTargetParser() {
     const legacyOK = legacy.length === 1 && legacy[0].name === 'Test' &&
       legacy[0].player === 'Alice' && legacy[0].population === '800' &&
       legacy[0].coord.x === 10 && legacy[0].coord.y === 20;
-    if (fullPageOK && noSidebarCoordinates && legacyOK) {
-      pass('V728 full Travian village-page import captures title/owner/alliance/tribe/population/resource distance, ignores report/sidebar coordinates, and preserves legacy paste formats');
+    const failClosedOK = malformedFullPage.length === 0;
+    if (fullPageOK && noSidebarCoordinates && legacyOK && failClosedOK) {
+      pass('V728 full Travian village-page import captures title/owner/alliance/tribe/population/resource distance, ignores report/sidebar coordinates, preserves legacy paste formats, and fails closed on malformed full-page blocks');
     } else {
-      fail('V728 full Travian village-page import must map metadata to the correct village, ignore dates and village-group coordinates, parse multiple pages, and preserve legacy formats');
+      fail('V728 full Travian village-page import must map metadata to the correct village, ignore dates and village-group coordinates, parse multiple pages, preserve legacy formats, and fail closed rather than treating copied dates as coordinates');
     }
   } catch (error) {
     fail('Attack target parser regression test failed: ' + error.message);
