@@ -8065,3 +8065,12 @@ html body:not(.light-mode) #attackTimerPage input[type="date"]::-webkit-calendar
     max-width:none;
   }
 }
+
+/* V725 — Attack Planner note strips use muted walnut/champagne instead of green/teal. */
+html body:not(.light-mode) div#attackTimerPage.tool-page .attack-time-card .attack-time-card-note {
+  background:linear-gradient(100deg,var(--tt-theme-page-chip),var(--tt-theme-page-panel)) !important;
+  border-top-color:var(--tt-theme-page-line);
+  border-radius:0 0 7px 7px;
+  padding:8px 9px 7px;
+  color:var(--tt-theme-page-muted);
+}
