@@ -50,12 +50,12 @@
   --tt-theme-info: #d0b9a9;
 
   /* Alliance wave identity — intentionally high-contrast, separate from ordinary success/warning states. */
-  --tt-theme-real-wave-accent: rgb(196 91 67);
-  --tt-theme-real-wave-surface: rgb(43 29 23);
-  --tt-theme-real-wave-surface-raised: rgb(65 42 31);
-  --tt-theme-real-wave-border: rgba(211,143,97,.95);
-  --tt-theme-real-wave-glow: rgba(191,86,57,.24);
-  --tt-theme-real-wave-ink: rgb(255 238 221);
+  --tt-theme-real-wave-accent: rgb(82 211 255);
+  --tt-theme-real-wave-surface: rgb(12 35 51);
+  --tt-theme-real-wave-surface-raised: rgb(18 51 72);
+  --tt-theme-real-wave-border: rgba(82,211,255,.98);
+  --tt-theme-real-wave-glow: rgba(35,174,255,.34);
+  --tt-theme-real-wave-ink: rgb(4 22 31);
   /* V736 — Attack Planner true waves borrow the cyan-blue identity used by the participant-page real-wave badge. */
   --tt-theme-attack-real-wave-accent: rgb(35 174 255);
   --tt-theme-attack-real-wave-accent-deep: rgb(22 111 158);
