@@ -56,6 +56,14 @@
   --tt-theme-real-wave-border: rgba(211,143,97,.95);
   --tt-theme-real-wave-glow: rgba(191,86,57,.24);
   --tt-theme-real-wave-ink: rgb(255 238 221);
+  /* V736 — Attack Planner true waves borrow the cyan-blue identity used by the participant-page real-wave badge. */
+  --tt-theme-attack-real-wave-accent: rgb(35 174 255);
+  --tt-theme-attack-real-wave-accent-deep: rgb(22 111 158);
+  --tt-theme-attack-real-wave-surface: rgb(17 36 52);
+  --tt-theme-attack-real-wave-surface-raised: rgb(28 58 78);
+  --tt-theme-attack-real-wave-border: rgba(35,174,255,.82);
+  --tt-theme-attack-real-wave-glow: rgba(35,174,255,.22);
+  --tt-theme-attack-real-wave-ink: rgb(238 249 255);
   --tt-theme-focus: #f0cda4;
   --tt-theme-punch-orange: #df8247;
   --tt-theme-punch-orange-soft: #efad76;
