@@ -187,6 +187,8 @@ function checkVersion() {
     !attackWaveBlock.includes('var(--tt-raw-color-0b1d30)') &&
     !attackWaveBlock.includes('#3b91b8') &&
     !attackWaveBlock.includes('#2a84a5') &&
+    !read('js/17-attack-timer.js').includes('rgb(35 174 255)') &&
+    !read('js/17-attack-timer.js').includes('var(--tt-theme-wave-fake-bg)') &&
     read('css/60-punch-theme-system.css').includes('V725 — Attack Planner note strips');
   if (punchAttackTimePalette) pass('V725 removes legacy blue/teal Attack Planner backgrounds and uses Punch walnut/champagne/crimson surfaces');
   else fail('V725 Attack Planner must not retain legacy blue/teal surfaces or note-strip backgrounds');
