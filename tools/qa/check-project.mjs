@@ -110,6 +110,7 @@ function checkVersion() {
     html.includes('30-responsive-and-surface-overrides.css?v=720-redesign-attack-planner-time-layout') &&
     html.includes('60-punch-theme-system.css?v=720-redesign-attack-planner-time-layout') &&
     html.includes('50-theme-tokens.css?v=720-redesign-attack-planner-time-layout') &&
+    html.includes('js/17-attack-timer.js?v=720-redesign-attack-planner-time-layout') &&
     html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
@@ -119,7 +120,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v720StylesheetCacheKeys) pass('V720 CSS30, CSS50 and Punch-system cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
+  if (v720StylesheetCacheKeys) pass('V720 CSS30, CSS50, Punch-system and attack-timer cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
   else fail('V720 CSS30, CSS50 and Punch-system cache keys must match their current files; unchanged V707 feature assets retain their cache keys');
 
   const pastePurposeStyles = read('css/60-punch-theme-system.css');
