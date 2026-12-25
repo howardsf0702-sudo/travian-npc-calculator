@@ -3,9 +3,6 @@
 // 後續批次依各自行軍時間反推發兵時間。
 (function(){
   const $=id=>document.getElementById(id);
-  const btn=$('atkCalculate');
-  if(!btn)return;
-
   const speedMap={1:1,2:2,3:2,5:2,10:4};
   const embeddedFlagSvg={
   'th': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 18"><rect width="25" height="18" fill="#f5f5f5"/><rect y="0" width="25" height="3" fill="#a51931"/><rect y="15" width="25" height="3" fill="#a51931"/><rect y="3" width="25" height="2" fill="#fff"/><rect y="13" width="25" height="2" fill="#fff"/><rect y="5" width="25" height="8" fill="#2d2a4a"/></svg>`,
@@ -1632,8 +1629,6 @@ const countryPresets=[
     });
   }
 
-  btn.addEventListener('click',calculate);
-
   ['fakeWavesPerTarget','realWavesPerTarget','realFollowClubPerWave','realFollowCatPerWave'].forEach(id=>{
     $(id)?.addEventListener('change',()=>{
       if(id==='fakeWavesPerTarget'||id==='realWavesPerTarget'){
@@ -1650,22 +1645,6 @@ const countryPresets=[
         if(allRows.length)renderRows();
       }
     });
-  });
-
-  $('atkClear').addEventListener('click',()=>{
-    // 下方「貼上攻擊目標」清除鍵只清除手動任務，不影響 GetterTools 匯入任務。
-    const getterRows=allRows.filter(r=>r.source==='gettertools');
-    allRows=getterRows;
-    nextId=allRows.reduce((max,row)=>Math.max(max,Number(row.id)||0),0)+1;
-    resetTaiwanAnchor();
-    invalidateAttackWaveAllocation('手動目標已清除，請重新計算剩餘任務的兵力分配。');
-    persistAttackTasks();
-    $('atkTargetPaste').value='';
-    try{localStorage.removeItem('travian_attack_target_draft_v1');}catch(e){}
-    $('atkStatus').textContent=getterRows.length
-      ? '✅ 手動目標已清除；保留 '+getterRows.length+' 筆 GetterTools 任務。'
-      : '✅ 手動目標已清除。';
-    renderRows();
   });
 
   ['atkServerSpeed','atkArena','atkSlowSpeed','atkArrival','atkArrivalDate','atkArrivalTaiwan','atkArrivalTaiwanDate','atkSendTaiwan','atkCountryDate','atkCountryArrival','atkSourceCoord']
