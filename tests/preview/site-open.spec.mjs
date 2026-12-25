@@ -608,3 +608,88 @@ test('V724 Attack Planner inputs align consistently and use the warm Punch surfa
   expect(countryWidths).toHaveLength(2);
   expect(Math.abs(countryWidths[0] - countryWidths[1])).toBeLessThan(2);
 });
+
+test('V725 Taiwan send mode uses a dispatch date, preserves the first-wave arrival anchor, and removes blue attack surfaces', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => localStorage.removeItem('travian_attack_tasks_v1'));
+  await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
+
+  const sendDate = page.locator('#atkSendTaiwanDate');
+  await expect(sendDate).toBeDisabled();
+  await expect(sendDate).toHaveValue(/^\\d{4}-\\d{2}-\\d{2}$/);
+  await page.locator('#useAtkSendTaiwan').check();
+  await expect(sendDate).toBeEnabled();
+
+  await page.locator('#atkSourceCoord').fill('0/0');
+  await page.locator('#atkServerSpeed').selectOption('2');
+  await page.locator('#atkSlowSpeed').fill('3');
+  await sendDate.fill('2026-12-26');
+  await page.locator('#atkSendTaiwan').fill('23:30:00');
+
+  const paste = page.locator('#atkTargetPaste');
+  await paste.fill('Target Alpha (-10|20)');
+  await paste.evaluate((el) => el.dispatchEvent(new Event('paste', { bubbles: true })));
+  await expect(paste).toHaveValue('');
+  await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(1);
+
+  const firstBatch = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_attack_tasks_v1') || '{}').rows || []);
+  expect(firstBatch).toHaveLength(1);
+  const expectedSendEpoch = Date.UTC(2026, 11, 26, 23, 30, 0) / 1000 - 8 * 3600;
+  expect(firstBatch[0].sendEpoch).toBe(expectedSendEpoch);
+  expect(firstBatch[0].arrivalEpoch).toBeGreaterThan(firstBatch[0].sendEpoch);
+
+  await paste.fill('Target Beta (20|5)');
+  await paste.evaluate((el) => el.dispatchEvent(new Event('paste', { bubbles: true })));
+  await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(2);
+  const allRows = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_attack_tasks_v1') || '{}').rows || []);
+  expect(allRows).toHaveLength(2);
+  const alpha = allRows.find((row) => row.coord.x === -10 && row.coord.y === 20);
+  const beta = allRows.find((row) => row.coord.x === 20 && row.coord.y === 5);
+  expect(alpha).toBeTruthy();
+  expect(beta).toBeTruthy();
+  expect(beta.arrivalEpoch).toBe(alpha.arrivalEpoch);
+  expect(beta.sendEpoch).toBe(beta.arrivalEpoch - beta.travel);
+
+  const firstFakeButton = page.locator('#atkResult .attack-type-btn.true').first();
+  await firstFakeButton.click();
+  await expect(page.locator('#atkResult .attack-type-btn.false').first()).toBeVisible();
+
+  const timeTheme = await page.evaluate(() => {
+    const note = document.querySelector('.attack-time-card-send .attack-time-card-note');
+    const label = document.querySelector('.attack-time-card-send .attack-label-row');
+    const wavePanel = document.querySelector('#atkResult .attack-wave-command-panel');
+    const fakeButton = document.querySelector('#atkResult .attack-type-btn.false');
+    return {
+      note: getComputedStyle(note).backgroundImage,
+      label: getComputedStyle(label).backgroundImage,
+      wavePanel: getComputedStyle(wavePanel).backgroundImage,
+      fakeButton: getComputedStyle(fakeButton).backgroundImage
+    };
+  });
+  for (const background of Object.values(timeTheme)) {
+    expect(background).toContain('linear-gradient');
+    expect(background).not.toContain('23, 71, 102');
+    expect(background).not.toContain('18, 71, 102');
+    expect(background).not.toContain('42, 132, 165');
+  }
+  expect(timeTheme.note).toContain('112, 73, 45');
+
+  await page.locator('#useAtkCountry').check();
+  await page.locator('#atkCountryArrival').fill('23:00:00');
+  const firstCountry = page.locator('.attack-country-group').first();
+  await firstCountry.locator('input').check();
+  await expect(page.locator('.attack-country-result-item').first()).toBeVisible();
+  const countryTheme = await page.evaluate(() => {
+    const selected = document.querySelector('.attack-country-group:has(input:checked)');
+    const result = document.querySelector('.attack-country-result-item');
+    return {
+      selected: getComputedStyle(selected).backgroundImage,
+      result: getComputedStyle(result).backgroundImage
+    };
+  });
+  expect(countryTheme.selected).toContain('linear-gradient');
+  expect(countryTheme.result).toContain('linear-gradient');
+  expect(countryTheme.selected).not.toContain('23, 71, 102');
+  expect(countryTheme.result).not.toContain('23, 71, 102');
+});
