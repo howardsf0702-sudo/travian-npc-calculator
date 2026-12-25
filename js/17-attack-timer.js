@@ -1107,25 +1107,33 @@ const countryPresets=[
     }
 
     if(useSendTaiwan){
-      const serverSend=parsedTime-8*3600;
+      const sendDate=$('atkSendTaiwanDate').value;
+      if(!sendDate)return false;
+      const requestedSendEpoch=localDateTimeToUtcMs(
+        sendDate,
+        fmtTime(parsedTime),
+        'Asia/Taipei'
+      )/1000;
 
       manualRows.forEach(r=>{
         r.distance=distance(src,r.coord,size);
         r.travel=travelSeconds(r.distance,slow,server,arena);
 
         if(atkTaiwanAnchorLocked && atkTaiwanAnchorArrival!==null){
-          r.arrival=atkTaiwanAnchorArrival;
-          r.send=r.arrival-r.travel;
+          r.arrivalEpoch=atkTaiwanAnchorArrival;
+          r.sendEpoch=r.arrivalEpoch-r.travel;
         }else{
-          r.send=serverSend;
-          r.arrival=serverSend+r.travel;
+          r.sendEpoch=requestedSendEpoch;
+          r.arrivalEpoch=requestedSendEpoch+r.travel;
         }
-        delete r.sendEpoch;
-        delete r.arrivalEpoch;
+        r.send=r.sendEpoch;
+        r.arrival=r.arrivalEpoch;
       });
 
       if(!atkTaiwanAnchorLocked && allRows.length){
-        atkTaiwanAnchorArrival=allRows[0].arrival;
+        atkTaiwanAnchorArrival=Number.isFinite(allRows[0].arrivalEpoch)
+          ? allRows[0].arrivalEpoch
+          : allRows[0].arrival;
         atkTaiwanAnchorLocked=true;
       }
     }else{
@@ -1188,6 +1196,7 @@ const countryPresets=[
     $('atkArrivalTaiwan').disabled=!useArrivalTaiwan;
     $('atkArrivalTaiwanDate').disabled=!useArrivalTaiwan;
     $('atkSendTaiwan').disabled=!useSend;
+    $('atkSendTaiwanDate').disabled=!useSend;
     $('atkCountryDate').disabled=!useCountry;
     $('atkCountryArrival').disabled=!useCountry;
     setCountryTimezoneEnabled(useCountry);
@@ -1244,15 +1253,16 @@ const countryPresets=[
       const timeInput=useSendTaiwan ? $('atkSendTaiwan').value :
         useArrivalTaiwan ? $('atkArrivalTaiwan').value : $('atkArrival').value;
       const parsedTime=parseTime(timeInput);
-      const arrivalDate=useSendTaiwan?true:
-        (useArrivalTaiwan ? $('atkArrivalTaiwanDate').value : $('atkArrivalDate').value);
+      const requiredDate=useSendTaiwan
+        ? $('atkSendTaiwanDate').value
+        : (useArrivalTaiwan ? $('atkArrivalTaiwanDate').value : $('atkArrivalDate').value);
 
       if(parsedTime===null){
         status.innerHTML='<div class="attack-error">❌ 時間格式錯誤，請輸入例如 23:00:00</div>';
         return;
       }
-      if(!arrivalDate){
-        status.innerHTML='<div class="attack-error">❌ 請先選擇希望抵達日期。</div>';
+      if(!requiredDate){
+        status.innerHTML='<div class="attack-error">❌ '+(useSendTaiwan?'請先選擇希望發兵日期。':'請先選擇希望抵達日期。')+'</div>';
         return;
       }
     }
@@ -1335,29 +1345,30 @@ const countryPresets=[
     );
 
     if(useSendTaiwan){
-      const serverSend=parsedTime-8*3600;
+      const sendDate=$('atkSendTaiwanDate').value;
+      const requestedSendEpoch=localDateTimeToUtcMs(
+        sendDate,
+        fmtTime(parsedTime),
+        'Asia/Taipei'
+      )/1000;
+
+      batch.forEach(r=>{
+        r.distance=distance(src,r.coord,401);
+        r.travel=travelSeconds(r.distance,slow,server,arena);
+        if(!atkTaiwanAnchorLocked){
+          r.sendEpoch=requestedSendEpoch;
+          r.arrivalEpoch=requestedSendEpoch+r.travel;
+        }else{
+          r.arrivalEpoch=atkTaiwanAnchorArrival;
+          r.sendEpoch=atkTaiwanAnchorArrival-r.travel;
+        }
+        r.send=r.sendEpoch;
+        r.arrival=r.arrivalEpoch;
+      });
 
       if(!atkTaiwanAnchorLocked){
-        batch.forEach(r=>{
-          r.distance=distance(src,r.coord,401);
-          r.travel=travelSeconds(r.distance,slow,server,arena);
-          r.send=serverSend;
-          r.arrival=serverSend+r.travel;
-          delete r.sendEpoch;
-          delete r.arrivalEpoch;
-        });
-
-        atkTaiwanAnchorArrival=batch[0].arrival;
+        atkTaiwanAnchorArrival=batch[0].arrivalEpoch;
         atkTaiwanAnchorLocked=true;
-      }else{
-        batch.forEach(r=>{
-          r.distance=distance(src,r.coord,401);
-          r.travel=travelSeconds(r.distance,slow,server,arena);
-          r.arrival=atkTaiwanAnchorArrival;
-          r.send=atkTaiwanAnchorArrival-r.travel;
-          delete r.sendEpoch;
-          delete r.arrivalEpoch;
-        });
       }
     }else{
       const arrivalDate=useArrivalTaiwan
@@ -1404,14 +1415,25 @@ const countryPresets=[
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[m]));
 
+  function currentDateInTimeZone(timeZone){
+    const parts=new Intl.DateTimeFormat('en-CA',{
+      timeZone,
+      year:'numeric',
+      month:'2-digit',
+      day:'2-digit'
+    }).formatToParts(new Date());
+    const dateParts={};
+    parts.forEach(part=>{if(part.type!=='literal')dateParts[part.type]=part.value;});
+    return dateParts.year+'-'+dateParts.month+'-'+dateParts.day;
+  }
+  const taiwanToday=currentDateInTimeZone('Asia/Taipei');
   const countryDateEl=$('atkCountryDate');
   if(countryDateEl){
-    const now=new Date();
-    const taiwanParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
-    const pp={};taiwanParts.forEach(x=>{if(x.type!=='literal')pp[x.type]=x.value;});
-    countryDateEl.value=pp.year+'-'+pp.month+'-'+pp.day;
+    countryDateEl.value=taiwanToday;
     countryDateEl.addEventListener('change',()=>initCountryList());
   }
+  const sendDateEl=$('atkSendTaiwanDate');
+  if(sendDateEl && !sendDateEl.value)sendDateEl.value=taiwanToday;
   initCountryList();
   setCountryTimezoneEnabled($('useAtkCountry').checked);
 
@@ -1647,7 +1669,7 @@ const countryPresets=[
     });
   });
 
-  ['atkServerSpeed','atkArena','atkSlowSpeed','atkArrival','atkArrivalDate','atkArrivalTaiwan','atkArrivalTaiwanDate','atkSendTaiwan','atkCountryDate','atkCountryArrival','atkSourceCoord']
+  ['atkServerSpeed','atkArena','atkSlowSpeed','atkArrival','atkArrivalDate','atkArrivalTaiwan','atkArrivalTaiwanDate','atkSendTaiwan','atkSendTaiwanDate','atkCountryDate','atkCountryArrival','atkSourceCoord']
     .forEach(id=>{
       $(id).addEventListener('change',()=>{
         if(allRows.length&&recalcAll())sortDistance();
