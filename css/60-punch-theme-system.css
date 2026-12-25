@@ -6016,37 +6016,6 @@ html body #allianceOpsPage #opsPlanArrival {
   width:100%;
   box-sizing:border-box;
 }
-/* V625 — the alliance interface now has two execution stages after plan export. */
-html body #allianceOpsPage .ops-workflow-steps {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-  margin:3px 0 14px;
-}
-html body #allianceOpsPage .ops-workflow-steps button {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  min-height:42px;
-  padding:8px 10px;
-  border:1px solid var(--tt-theme-page-line-strong);
-  border-radius:9px;
-  color:var(--tt-theme-page-text);
-  background:linear-gradient(180deg,var(--tt-theme-ui-button-secondary),var(--tt-theme-ui-button-secondary-deep));
-  font-size:11px;
-  font-weight:850;
-}
-html body #allianceOpsPage .ops-workflow-steps button span {
-  color:var(--tt-theme-page-accent-bright);
-  font-size:10px;
-  font-weight:950;
-  font-variant-numeric:tabular-nums;
-}
-html body #allianceOpsPage .ops-workflow-steps button:hover {
-  border-color:var(--tt-theme-page-accent);
-  background:linear-gradient(140deg,var(--tt-theme-page-selected),var(--tt-theme-page-panel-raised));
-}
 html body #allianceOpsPage .ops-metrics {
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
@@ -6193,8 +6162,6 @@ html body #allianceOpsPage .ops-participant-card {
   html body #allianceOpsPage .ops-gate-card,
   html body #allianceOpsPage .ops-participant-card { padding:12px; }
   html body #allianceOpsPage #opsCreateForm .ops-form-grid { grid-template-columns:1fr 1fr; gap:9px; }
-  html body #allianceOpsPage .ops-workflow-steps { grid-template-columns:1fr; gap:6px; }
-  html body #allianceOpsPage .ops-workflow-steps button { justify-content:flex-start; }
   html body #allianceOpsPage .ops-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
   html body #allianceOpsPage .ops-step-section { padding:11px; }
   html body #allianceOpsPage .ops-publish-actions { grid-template-columns:1fr; }
@@ -6428,9 +6395,6 @@ html body #allianceOpsPage .ops-imported-plan-summary {
   color:var(--tt-theme-page-muted);
 }
 @media(max-width:760px) {
-  html body #allianceOpsPage .ops-workflow-steps {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
   html body #attackTimerPage .attack-result-export-actions {
     align-items:stretch;
   }

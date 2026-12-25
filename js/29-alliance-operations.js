@@ -1649,13 +1649,8 @@ $('opsParticipantPlan')?.addEventListener('click',e=>{
  const send=e.target.closest('[data-participant-plan-send]');
  if(send)openParticipantPlanSendPage(send.dataset.participantPlanSend);
 });
-$('opsRefreshOperations')?.addEventListener('click',refreshOps);
 $('opsRefreshDashboard')?.addEventListener('click',()=>{if(operationId)dashboard(operationId,{preservePlanning:true})});
 $('opsPublishExportedPlan')?.addEventListener('click',publishExportedPlan);
-$('opsDashboardPanel')?.addEventListener('click',e=>{
- const jump=e.target.closest('[data-ops-jump]');
- if(jump){const target=$(jump.dataset.opsJump);target?.scrollIntoView({behavior:'smooth',block:'start'});}
-});
 $('opsVillageCards')?.addEventListener('change',e=>{
 const tribeSelect=e.target.closest('[data-village="tribe"]');if(!tribeSelect)return;
 const card=tribeSelect.closest('[data-village-card]'),previous=card.dataset.currentTribe||'germanic';

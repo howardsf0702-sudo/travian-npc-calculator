@@ -1057,6 +1057,9 @@ test('Commander confirms the ally roster once and every reported ally automatica
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
   await page.locator('[data-open-operation="operation-auto-match"]').click();
   await expect(page.locator('#opsDashboardPanel')).toBeVisible();
+  await expect(page.locator('#opsRefreshOperations')).toHaveCount(0);
+  await expect(page.locator('.ops-workflow-steps')).toHaveCount(0);
+  await expect(page.locator('[data-ops-jump]')).toHaveCount(0);
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('匯入 3 個共同目標');
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('可用盟友 3 位');
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('9 筆個人任務');
