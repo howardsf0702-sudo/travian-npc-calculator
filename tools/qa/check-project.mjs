@@ -143,7 +143,7 @@ function checkVersion() {
   const v739LegacyPageSurfaces =
     ['#battleMemoirPage','#oasisDatabasePage','#usefulLinksPage','#playerProfilePage'].every(selector => v739LegacyPageBlock.includes(selector)) &&
     ['--tt-theme-page-panel-raised','--tt-theme-page-line-strong','--tt-theme-page-chip','--tt-theme-page-inset','--tt-theme-page-row-a','--tt-theme-page-row-b'].every(token => v739LegacyPageBlock.includes(token)) &&
-    !['#102b3e','#132b40','#17334a','rgba(76,151,190','.rgba(74,166,206'].some(value => v739LegacyPageBlock.includes(value));
+    !['#102b3e','#132b40','#17334a','rgba(76,151,190','rgba(74,166,206'].some(value => v739LegacyPageBlock.includes(value));
   if (v739LegacyPageSurfaces) pass('V739 Battle Memoir, Oasis Database, Useful Links and Player Profile use warm Punch page surfaces; true-wave blue is untouched');
   else fail('V739 legacy feature pages must use warm Punch surfaces without residual blue fills or borders');
 
