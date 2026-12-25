@@ -193,6 +193,12 @@ function checkVersion() {
   if (punchAttackTimePalette) pass('V725 removes legacy blue/teal Attack Planner backgrounds and uses Punch walnut/champagne/crimson surfaces');
   else fail('V725 Attack Planner must not retain legacy blue/teal surfaces or note-strip backgrounds');
 
+  const countryTimezoneResultsRefresh =
+    read('js/17-attack-timer.js').includes("document.querySelectorAll('.atk-country-group-check').forEach(el=>{") &&
+    !read('js/17-attack-timer.js').includes("document.querySelectorAll('.atk-country-check').forEach(el=>{");
+  if (countryTimezoneResultsRefresh) pass('V725 country timezone selection refreshes the result panel through the actual timezone group checkbox controls');
+  else fail('V725 country timezone group checkboxes must refresh country-time conversion results');
+
   const pastePurposeStyles = read('css/60-punch-theme-system.css');
   const distinctOasisPasteInputs =
     html.includes('id="oasisTroopInventoryPastePurpose"') &&
