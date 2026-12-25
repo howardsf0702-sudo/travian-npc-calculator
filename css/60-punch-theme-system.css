@@ -7764,3 +7764,57 @@ html body #allianceOpsPage .ops-village-prefill-name {
     grid-template-columns:1fr;
   }
 }
+
+
+/* V716: distinct paste identities — army inventory source vs. oasis target data. */
+html body:not(.light-mode) #oasisPage .oasis-paste-purpose {
+  display:grid;
+  gap:4px;
+  padding:10px 12px;
+  margin:0 0 9px;
+  border:1px solid transparent;
+  border-left-width:4px;
+  border-radius:10px;
+}
+html body:not(.light-mode) #oasisPage .oasis-paste-purpose-kicker {
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+html body:not(.light-mode) #oasisPage .oasis-paste-purpose strong {
+  font-size:13px;
+  font-weight:900;
+}
+html body:not(.light-mode) #oasisPage .oasis-paste-purpose small {
+  font-size:11px;
+  line-height:1.45;
+}
+html body:not(.light-mode) #oasisPage .oasis-paste-purpose-army {
+  background:linear-gradient(145deg,var(--tt-theme-success-surface),var(--tt-theme-inset));
+  border-color:var(--tt-theme-success-border);
+  border-left-color:var(--tt-theme-success);
+}
+html body:not(.light-mode) #oasisPage .oasis-paste-purpose-army .oasis-paste-purpose-kicker {
+  color:var(--tt-theme-success);
+}
+html body:not(.light-mode) #oasisPage .oasis-paste-purpose-oasis {
+  background:linear-gradient(145deg,var(--tt-theme-warning-surface),var(--tt-theme-inset));
+  border-color:var(--tt-theme-warning-border);
+  border-left-color:var(--tt-theme-warning);
+}
+html body:not(.light-mode) #oasisPage .oasis-paste-purpose-oasis .oasis-paste-purpose-kicker {
+  color:var(--tt-theme-warning);
+}
+html body:not(.light-mode) #oasisPage #oasisTroopInventoryPaste {
+  background:linear-gradient(180deg,var(--tt-theme-success-surface),var(--tt-theme-input));
+  border:1px solid var(--tt-theme-success-border);
+  color:var(--tt-theme-text);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.28);
+}
+html body:not(.light-mode) #oasisPage #oasisPaste {
+  background:linear-gradient(180deg,var(--tt-theme-warning-surface),var(--tt-theme-input));
+  border:2px dashed var(--tt-theme-warning-border);
+  color:var(--tt-theme-text);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.28);
+}
