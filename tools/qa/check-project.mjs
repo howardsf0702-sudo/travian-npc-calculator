@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 724) fail(`Expected version.json version 724, found ${version.version}`);
+  if (version.version !== 725) fail(`Expected version.json version 725, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '724.0.0') fail(`Expected package.json version 724.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V724');
+  if (packageMeta && packageMeta.version !== '725.0.0') fail(`Expected package.json version 724.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V725');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="724"') || !html.includes('V724')) fail('index.html version markers are not consistently set to V724');
+  if (!html.includes('content="725"') || !html.includes('V725')) fail('index.html version markers are not consistently set to V724');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -119,10 +119,10 @@ function checkVersion() {
   else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
 
   const v722StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=722-css30-burgundy-control-gradient-token') &&
-    html.includes('60-punch-theme-system.css?v=724-attack-planner-form-polish') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=725-send-date-punch-timezone-colors') &&
+    html.includes('60-punch-theme-system.css?v=725-send-date-punch-timezone-colors') &&
     html.includes('50-theme-tokens.css?v=722-css30-burgundy-control-gradient-token') &&
-    html.includes('js/17-attack-timer.js?v=721-homepage-refresh-scroll-top') &&
+    html.includes('js/17-attack-timer.js?v=725-send-date-punch-timezone-colors') &&
     html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
@@ -151,7 +151,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=724-attack-planner-form-polish') &&
+    html.includes('60-punch-theme-system.css?v=725-send-date-punch-timezone-colors') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
@@ -159,6 +159,25 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(2,minmax(0,1fr));');
   if (attackPlannerPunchFormPolish) pass('V724 Attack Planner uses consistent label rows, 42px inputs, warm Punch surfaces and balanced country-time controls');
   else fail('V724 Attack Planner controls must keep unified labels, warm Punch surfaces, consistent sizing and balanced country-time layout');
+
+  const taiwanSendDateMode =
+    html.includes('id="atkSendTaiwanDate"') &&
+    read('js/17-attack-timer.js').includes("const requestedSendEpoch=localDateTimeToUtcMs(") &&
+    read('js/17-attack-timer.js').includes("$('atkSendTaiwanDate').disabled=!useSend;") &&
+    read('js/17-attack-timer.js').includes("'atkSendTaiwanDate'");
+  if (taiwanSendDateMode) pass('V725 Taiwan send-time mode includes a date field and calculates full date-time epochs');
+  else fail('V725 Taiwan send-time mode must include and calculate the selected dispatch date');
+
+  const punchAttackTimePalette =
+    !read('css/30-responsive-and-surface-overrides.css').includes('linear-gradient(145deg,#174766,#0d2b43)') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('var(--tt-raw-color-17364e),var(--tt-raw-color-10263a)') &&
+    !read('css/40-latest-feature-overrides.css').includes('var(--tt-raw-color-0d263b)') &&
+    !read('css/40-latest-feature-overrides.css').includes('var(--tt-raw-color-0b1d30)') &&
+    !read('css/40-latest-feature-overrides.css').includes('#3b91b8') &&
+    !read('css/40-latest-feature-overrides.css').includes('#2a84a5') &&
+    read('css/60-punch-theme-system.css').includes('V725 — Attack Planner note strips');
+  if (punchAttackTimePalette) pass('V725 removes legacy blue/teal Attack Planner backgrounds and uses Punch walnut/champagne/crimson surfaces');
+  else fail('V725 Attack Planner must not retain legacy blue/teal surfaces or note-strip backgrounds');
 
   const pastePurposeStyles = read('css/60-punch-theme-system.css');
   const distinctOasisPasteInputs =
@@ -566,7 +585,7 @@ function checkVersion() {
     attackTimeMarkup.indexOf('id="atkArrival"') < attackTimeMarkup.indexOf('id="atkArrivalTaiwan"') &&
     attackTimeMarkup.indexOf('id="atkArrivalTaiwan"') < attackTimeMarkup.indexOf('id="atkSendTaiwan"') &&
     html.indexOf('<div class="attack-country-panel">') > html.indexOf('<div class="attack-time-pair">') &&
-    ['useAtkArrival','useAtkArrivalTaiwan','useAtkSendTaiwan','useAtkCountry','atkArrivalDate','atkArrivalTaiwanDate','atkCountryDate','atkCountryArrival','atkCountryList','atkCountryResult'].every(id => html.includes('id="' + id + '"'));
+    ['useAtkArrival','useAtkArrivalTaiwan','useAtkSendTaiwan','useAtkCountry','atkArrivalDate','atkArrivalTaiwanDate','atkSendTaiwanDate','atkCountryDate','atkCountryArrival','atkCountryList','atkCountryResult'].every(id => html.includes('id="' + id + '"'));
   if (attackPlannerLayoutV720) pass('V720 attack planner uses four aligned march settings, three balanced time-mode cards and a separate country-time section with existing controls');
   else fail('V720 attack planner layout must retain all four march settings, the three time modes and country-time controls in the new visual hierarchy');
 
@@ -1062,7 +1081,7 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/17-attack-timer.js?v=721-homepage-refresh-scroll-top');
+    html.includes('js/17-attack-timer.js?v=725-send-date-punch-timezone-colors');
   if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the cyan real-wave frame while fake waves retain their Punch row');
   else fail('V639 must scope the cyan real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
   if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
@@ -1131,7 +1150,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
-      !html.includes('js/17-attack-timer.js?v=721-homepage-refresh-scroll-top')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=725-send-date-punch-timezone-colors')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=722-css30-burgundy-control-gradient-token') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -1143,7 +1162,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=721-homepage-refresh-scroll-top')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=725-send-date-punch-timezone-colors')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
@@ -1303,7 +1322,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=722-css30-burgundy-control-gradient-token') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=725-send-date-punch-timezone-colors') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
