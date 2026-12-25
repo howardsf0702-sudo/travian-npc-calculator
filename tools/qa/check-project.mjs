@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 742) fail(`Expected version.json version 742, found ${version.version}`);
+  if (version.version !== 743) fail(`Expected version.json version 743, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '742.0.0') fail(`Expected package.json version 742.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '743.0.0') fail(`Expected package.json version 743.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V742');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="742"') || !html.includes('V742')) fail('index.html version markers are not consistently set to V742');
+  if (!html.includes('content="743"') || !html.includes('V743')) fail('index.html version markers are not consistently set to V743');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,6 +106,13 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
+
+  const operationNightfallDefaultName =
+    read('js/17-attack-timer.js').includes("operationName:'OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false})") &&
+    read('js/29-alliance-operations.js').includes("p_operation_name:String(plan.operationName||('OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false})))") &&
+    read('js/29-alliance-operations.js').includes("operationName:String(plan.operationName||('OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false})))");
+  if (operationNightfallDefaultName) pass('V743 newly generated alliance operations use OPERATION NIGHTFALL with the existing timestamp');
+  else fail('V743 default operation names must use OPERATION NIGHTFALL and retain the timestamp');
 
   const homepageRefreshScrollGuard =
     html.includes('<script id="v721-homepage-refresh-scroll-top">') &&
@@ -123,8 +130,8 @@ function checkVersion() {
     html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     html.includes('60-punch-theme-system.css?v=739-archive-links-profile-punch-surfaces') &&
-    html.includes('js/17-attack-timer.js?v=742-country-timezone-directory') &&
-    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links');
+    html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
     !html.includes('class="ops-workflow-steps"') &&
@@ -352,7 +359,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links') &&
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -538,7 +545,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=738-remove-duplicate-invite-links"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=743-operation-nightfall-name"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -1095,7 +1102,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links');
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1106,7 +1113,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links');
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1119,7 +1126,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=738-remove-duplicate-invite-links');
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
@@ -1154,7 +1161,7 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/17-attack-timer.js?v=742-country-timezone-directory');
+    html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name');
   if (realWaveFrameGuard) pass('V736 Attack Planner true waves use the participant-page cyan/blue identity while fake waves retain their Punch row');
 
   else fail('V736 must scope the participant-page blue real-wave identity to Attack Planner rows marked true and refresh the owning JS/CSS assets');
@@ -1249,7 +1256,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('css/60-punch-theme-system.css?v=739-archive-links-profile-punch-surfaces') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
-      !html.includes('js/17-attack-timer.js?v=742-country-timezone-directory')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -1261,7 +1268,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=742-country-timezone-directory')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
