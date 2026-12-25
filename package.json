@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "726.0.0",
-  "description": "Travian Toolkit V726: refresh Attack Planner Punch surface stylesheet and token cache keys",
+  "version": "728.0.0",
+  "description": "Travian Toolkit V728: parse full Travian village-page pastes as attack targets",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

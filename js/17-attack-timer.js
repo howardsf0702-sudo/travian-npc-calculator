@@ -156,6 +156,9 @@ const countryPresets=[
           source:r.source==='gettertools'?'gettertools':'manual',
           player:r.player?String(r.player):'',
           population:r.population??null,
+          alliance:r.alliance?String(r.alliance):'',
+          tribe:r.tribe?String(r.tribe):'',
+          resourceDistance:r.resourceDistance??'',
           wavePlan:r.wavePlan?{
             kind:r.wavePlan.kind,
             club:Number(r.wavePlan.club)||0,
@@ -213,6 +216,9 @@ const countryPresets=[
         if(Number.isFinite(Number(r.arrivalEpoch))&&r.arrivalEpoch!==null)row.arrivalEpoch=Number(r.arrivalEpoch);
         if(r.player)row.player=String(r.player);
         if(r.population!==undefined&&r.population!==null)row.population=r.population;
+        if(r.alliance)row.alliance=String(r.alliance);
+        if(r.tribe)row.tribe=String(r.tribe);
+        if(r.resourceDistance!==undefined&&r.resourceDistance!==null)row.resourceDistance=String(r.resourceDistance);
         if(r.wavePlan&&typeof r.wavePlan==='object'){
           row.wavePlan={
             kind:r.wavePlan.kind==='fake'?'fake':'real',
@@ -290,8 +296,74 @@ const countryPresets=[
   }
 
   function parseTargets(raw){
-    const lines=String(raw||'').replace(/\r/g,'').split('\n');
+    const normalisedText=String(raw||'')
+      .replace(/\r/g,'')
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'')
+      .replace(/[\u2212\u2012\u2013\u2014]/g,'-')
+      .normalize('NFKC');
+    const lines=normalisedText.split('\n');
     const out=[];
+
+    // Full Travian village page heading, for example:
+    // 02. Fufobija (主村) (11|24)
+    // Require the numbered heading so village-group entries lower on the page
+    // (for example "Nvidia (-59|82)") can never be mistaken for attack targets.
+    const readFullPageHeading=line=>{
+      const match=String(line||'').trim().match(/^#?\s*(\d{1,3})\s*[.．、]\s*(.+?)\s*\(\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*\)\s*$/);
+      if(!match)return null;
+      const name=match[2].replace(/\s*\((?:主村|主村莊|首都|主城|Capital|Home Village)\)\s*$/i,'').trim();
+      if(!name)return null;
+      return {name,coord:{x:+match[3],y:+match[4]}};
+    };
+
+    const pageHeaders=[];
+    lines.forEach((line,index)=>{
+      const heading=readFullPageHeading(line);
+      if(heading)pageHeaders.push({index,...heading});
+    });
+
+    // When complete village pages are pasted, only parse their title coordinates
+    // and the target's metadata before the report section. Never scan the rest
+    // of the page for coordinates: it includes dates and the player's own villages.
+    if(pageHeaders.length){
+      const seen=new Set();
+      pageHeaders.forEach((page,pageIndex)=>{
+        const row={
+          name:page.name,
+          player:'',
+          alliance:'',
+          tribe:'',
+          population:'',
+          resourceDistance:'',
+          coord:page.coord
+        };
+        const nextHeader=pageHeaders[pageIndex+1]?.index??lines.length;
+        for(let i=page.index+1;i<nextHeader;i++){
+          const line=String(lines[i]||'').trim();
+          if(!line)continue;
+          if(/^(?:報告|报告|附近的情勢|附近的形势|Reports?|Nearby situations?)$/i.test(line))break;
+
+          let match=line.match(/^(?:持有人|玩家|Owner|Player|Holder)\s*[:：]\s*(.+?)\s*$/i);
+          if(match){row.player=match[1].trim();continue;}
+
+          match=line.match(/^(?:公會|公会|聯盟|联盟|Alliance|Guild)\s*[:：]\s*(.+?)\s*$/i);
+          if(match){row.alliance=match[1].trim();continue;}
+
+          match=line.match(/^(?:種族|种族|Tribe|Race)\s*[:：]\s*(.+?)\s*$/i);
+          if(match){row.tribe=match[1].trim();continue;}
+
+          match=line.match(/^(?:人口|Population|Pop)\s*[:：]\s*([\d,]+)\s*$/i);
+          if(match){row.population=match[1].replace(/,/g,'');continue;}
+
+          match=line.match(/^(?:距離|距离|Distance)\s*[:：]?\s*([\d,]+(?:\.\d+)?)\b/i);
+          if(match){row.resourceDistance=match[1].replace(/,/g,'');continue;}
+        }
+        const key=page.coord.x+'|'+page.coord.y;
+        if(!seen.has(key)){out.push(row);seen.add(key);}
+      });
+      return out;
+    }
+
     let currentName='';
     let currentPlayer='';
     let currentPopulation='';
@@ -300,65 +372,34 @@ const countryPresets=[
       const line=lines[i].trim();
       if(!line)continue;
 
-      // Travian 貼上的目標資料通常會是：
-      // 玩家：xxx
-      // 村莊：xxx
-      // 人口：1234
-      // ...
-      // 距離：51.62
-      // 座標：(x|y)
       const playerMatch=line.match(/^(?:玩家|持有人|Owner|Player)\s*[:：]\s*(.+)$/i);
-      if(playerMatch){
-        currentPlayer=playerMatch[1].trim();
-        continue;
-      }
+      if(playerMatch){currentPlayer=playerMatch[1].trim();continue;}
 
       const popMatch=line.match(/^(?:人口|Population|Pop)\s*[:：]\s*([\d,]+)$/i);
-      if(popMatch){
-        currentPopulation=popMatch[1].replace(/,/g,'').trim();
-        continue;
-      }
+      if(popMatch){currentPopulation=popMatch[1].replace(/,/g,'').trim();continue;}
 
       const villageMatch=line.match(/^(?:村莊名稱|村莊|Village|村名)\s*[:：]\s*(.+)$/i);
-      if(villageMatch){
-        currentName=villageMatch[1].trim();
-        continue;
-      }
+      if(villageMatch){currentName=villageMatch[1].trim();continue;}
 
       const c=coordFrom(line);
       if(c){
         let name=line
-          .replace(/\(?\s*-?\d+\s*[|\/]\s*-?\d+\s*\)?/,'')
+          .replace(/\(?\s*-?\d+\s*[|/]\s*-?\d+\s*\)?/,'')
           .replace(/^[-#*\d.\s]+/,'')
           .replace(/[：:]+$/,'')
           .trim();
 
-        if(!name||/^(座標|coords?|coordinates?)$/i.test(name)){
-          name=currentName||('目標 '+(out.length+1));
-        }
-
-        out.push({
-          name,
-          player:currentPlayer,
-          population:currentPopulation,
-          coord:c
-        });
-
-        currentName='';
-        currentPlayer='';
-        currentPopulation='';
+        if(!name||/^(座標|coords?|coordinates?)$/i.test(name))name=currentName||('目標 '+(out.length+1));
+        out.push({name,player:currentPlayer,population:currentPopulation,coord:c});
+        currentName='';currentPlayer='';currentPopulation='';
         continue;
       }
 
-      const h=line.match(/^#\s*(.+)$/);
-      if(h){
-        currentName=h[1].trim();
-        continue;
-      }
+      const heading=line.match(/^#\s*(.+)$/);
+      if(heading){currentName=heading[1].trim();continue;}
 
-      if(!currentName &&
-         line.length<80 &&
-         !/^(玩家|持有人|Owner|Player|人口|Population|Pop|公會|聯盟|種族|距離|派遣部隊|資源|攻擊|防禦)/i.test(line)){
+      if(!currentName&&line.length<80&&
+         !/^(玩家|持有人|Owner|Player|人口|Population|Pop|公會|公会|聯盟|联盟|種族|种族|距離|距离|派遣部隊|資源|攻擊|防禦)/i.test(line)){
         currentName=line;
       }
     }
@@ -369,17 +410,11 @@ const countryPresets=[
       /[?&]x=(-?\d+)[^\S\r\n]*(?:&|%26)\s*y=(-?\d+)/gi,
       /\bX\s*[:=]\s*(-?\d+)\b[^\S\r\n,;|]*[;,|]?\s*\bY\s*[:=]\s*(-?\d+)\b/gi
     ];
-
     for(const re of patterns){
-      for(const m of String(raw||'').matchAll(re)){
-        const key=m[1]+'|'+m[2];
+      for(const match of normalisedText.matchAll(re)){
+        const key=match[1]+'|'+match[2];
         if(seen.has(key))continue;
-        out.push({
-          name:'目標 '+(out.length+1),
-          player:'',
-          population:'',
-          coord:{x:+m[1],y:+m[2]}
-        });
+        out.push({name:'目標 '+(out.length+1),player:'',population:'',coord:{x:+match[1],y:+match[2]}});
         seen.add(key);
       }
     }
@@ -721,6 +756,9 @@ const countryPresets=[
         taskType:row.source==='gettertools'?'GetterTools 匯入':'突襲計畫',
         targetName:String(row.name||''),
         targetPlayer:String(row.player||''),
+        targetAlliance:String(row.alliance||''),
+        targetTribe:String(row.tribe||''),
+        targetResourceDistance:row.resourceDistance??'',
         targetPopulation:row.population??'',
         attackType:row.isTrue===false?'假攻':'真波',
         role:row.isTrue===false?'假攻':'主攻',
@@ -897,10 +935,8 @@ const countryPresets=[
           )+'">'+(r.isTrue?'🔥 真波':'❄ 假波')+'</button></td>'+
           '<td class="attack-target-cell" data-label="目標村莊">'+
             '<div class="attack-village-name">'+esc(r.name)+'</div>'+
-            ((r.player||r.population) ? '<div class="attack-target-meta">'+
-              (r.player ? '👤 '+esc(r.player) : '')+
-              (r.player&&r.population ? '　' : '')+
-              (r.population ? '👥 '+esc(r.population) : '')+
+            ((r.player||r.alliance||r.tribe||r.population||r.resourceDistance) ? '<div class="attack-target-meta">'+
+              [r.player?'👤 '+esc(r.player):'',r.alliance?'⚑ '+esc(r.alliance):'',r.tribe?esc(r.tribe):'',r.population?'👥 '+esc(r.population):'',r.resourceDistance?'距資源田 '+esc(r.resourceDistance):''].filter(Boolean).join('　')+
             '</div>' : '')+
           '</td>'+
           '<td class="attack-coordinate-cell" data-label="座標">('+r.coord.x+'|'+r.coord.y+')</td>'+
@@ -1287,6 +1323,11 @@ const countryPresets=[
     const batch=targets.map(t=>({
       id:nextId++,
       name:t.name,
+      player:t.player||'',
+      alliance:t.alliance||'',
+      tribe:t.tribe||'',
+      population:t.population??'',
+      resourceDistance:t.resourceDistance??'',
       coord:t.coord,
       sourceCoord:src,
       isTrue:true,

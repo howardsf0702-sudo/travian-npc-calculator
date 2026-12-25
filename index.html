@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="726"/>
+<meta name="tt-build-version" content="728"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V726｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V728｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -79,10 +79,10 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <link rel="stylesheet" href="./css/00-foundation.css?v=599-alliance-ops-page-canvas"/>
 <link rel="stylesheet" href="./css/10-theme-and-oasis.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/20-feature-components.css"/>
-<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=725-send-date-punch-timezone-colors"/>
+<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=728-full-village-page-parser"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=726-css50-warm-real-wave-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=725-send-date-punch-timezone-colors"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=728-full-village-page-parser"/>
 
 
 
@@ -289,7 +289,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V726</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V728</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -871,10 +871,34 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
       </section>
 
       <section class="ops-step-section" id="opsReportsStep">
-        <div class="ops-step-heading"><div class="ops-step-number">02</div><div><div class="title">盟友資料回報</div><div class="small">盟友開啟自己的私人連結，填寫出兵村座標、競技場、神器靴、種族、兵力與攻城器。回報完成後才會出現在出兵編排名單。</div></div><div class="ops-report-heading-actions"><button class="secondary" id="opsRefreshDashboard" type="button">↻ 更新盟友回報</button><span class="ops-muted ops-report-progress"><b id="opsReportReadyCount">0</b> / <b id="opsInviteCount">0</b> 位已回報</span></div></div>
+        <div class="ops-step-heading"><div class="ops-step-number">02</div><div><div class="title">盟友資料回報</div><div class="small">上方總表集中顯示盟友兵力；下方保留回報狀態、修改核准與私人連結管理。</div></div><div class="ops-report-heading-actions"><button class="secondary" id="opsRefreshDashboard" type="button">↻ 更新盟友回報</button><span class="ops-muted ops-report-progress"><b id="opsReportReadyCount">0</b> / <b id="opsInviteCount">0</b> 位已回報</span></div></div>
+        <section class="ops-troop-overview" aria-labelledby="opsTroopOverviewTitle">
+          <div class="ops-troop-overview-heading">
+            <div>
+              <div class="ops-troop-overview-title" id="opsTroopOverviewTitle">參戰兵力總表</div>
+              <div class="small">依參戰玩家與出兵村逐列整理；每個兵種獨立顯示數量，未回報者也會保留在名單中。</div>
+            </div>
+            <span class="ops-troop-live-label">LIVE REPORT SUMMARY</span>
+          </div>
+          <div class="ops-troop-kpis">
+            <div class="ops-troop-kpi"><small>有效回報玩家</small><b id="opsTroopMetricReported">—</b></div>
+            <div class="ops-troop-kpi"><small>已回報出兵村</small><b id="opsTroopMetricVillages">—</b></div>
+            <div class="ops-troop-kpi"><small>士兵總數</small><b id="opsTroopMetricArmy">—</b></div>
+            <div class="ops-troop-kpi"><small>攻城器總數</small><b id="opsTroopMetricSiege">—</b><span id="opsTroopMetricSiegeDetail">衝撞車 — · 投石車 —</span></div>
+          </div>
+          <div class="ops-troop-table-wrap" role="region" aria-label="參戰兵力統計表，可左右滑動查看全部欄位" tabindex="0">
+            <table class="ops-troop-table">
+              <thead><tr><th>參戰者</th><th>出兵村座標</th><th>種族</th><th>兵種</th><th>數量</th><th>衝撞車</th><th>投石車</th><th>競技場</th><th>神器靴</th></tr></thead>
+              <tbody id="opsTroopOverviewTable"><tr><td colspan="9">等待作戰資料…</td></tr></tbody>
+              <tfoot><tr><th colspan="4">全盟合計（已回報）</th><th id="opsTroopTotalArmy">—</th><th id="opsTroopTotalRams">—</th><th id="opsTroopTotalCatapults">—</th><th colspan="2">—</th></tr></tfoot>
+            </table>
+          </div>
+          <div class="ops-troop-overview-note">兵力總數不含衝撞車與投石車；回報內容僅供指揮官概估，不代表實際出兵承諾，也不會扣除或鎖定玩家兵力。</div>
+        </section>
         <div class="ops-table-wrap">
+          <div class="ops-section-heading"><b>回報狀態與私人連結管理</b><span class="small">此區只管理回報狀態、修改核准及個人入口。</span></div>
           <table class="ops-table">
-            <thead><tr><th>盟友</th><th>出兵村／兵力資料（僅供概估）</th><th>回報狀態</th><th>專屬連結／權限</th></tr></thead>
+            <thead><tr><th>盟友</th><th>出兵村／基本資料</th><th>回報狀態</th><th>專屬連結／權限</th></tr></thead>
             <tbody id="opsParticipantsTable"><tr><td colspan="4">尚未新增盟友。</td></tr></tbody>
           </table>
         </div>
@@ -1129,8 +1153,8 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <script id="v497-dark-only" src="./js/15-dark-mode-guard.js"></script>
 </div>
 <script src="./js/16-button-feedback.js"></script>
-<script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=725-send-date-punch-timezone-colors"></script>
-<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=707-remove-unused-operation-nav"></script>
+<script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=728-full-village-page-parser"></script>
+<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=728-full-village-page-parser"></script>
 <script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js"></script>

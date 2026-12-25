@@ -1096,12 +1096,12 @@ function parseSharedTargets(raw){
  const parsed=parser(raw);
  return (parsed||[]).map(t=>{
   const coord=t.coord&&Number.isFinite(Number(t.coord.x))&&Number.isFinite(Number(t.coord.y))?{x:Number(t.coord.x),y:Number(t.coord.y)}:null;
-  return coord?{id:uid(),name:String(t.name||''),player:String(t.player||''),population:String(t.population||''),coord,isTrue:true}:null;
+  return coord?{id:uid(),name:String(t.name||''),player:String(t.player||''),alliance:String(t.alliance||''),tribe:String(t.tribe||''),population:String(t.population||''),resourceDistance:String(t.resourceDistance||''),coord,isTrue:true}:null;
  }).filter(Boolean);
 }
 function targetHtml(target,index){
  const coord=target.coord.x+'|'+target.coord.y;
- const details=[target.player,target.population?('Pop '+target.population):''].filter(Boolean).join(' · ');
+ const details=[target.player,target.alliance,target.tribe,target.population?('Pop '+target.population):'',target.resourceDistance?('Resource-field distance '+target.resourceDistance):''].filter(Boolean).join(' · ');
  const isTrue=target.isTrue!==false;
  const typeLabel=isTrue?'🔥 真波':'❄ 假攻';
  return '<article class="ops-shared-target-row" data-shared-target="'+esc(target.id)+'"><span class="ops-target-order">'+String(index+1).padStart(2,'0')+'</span><button type="button" class="ops-target-type-btn '+(isTrue?'true':'false')+'" data-toggle-target-type data-target-id="'+esc(target.id)+'" aria-pressed="'+(isTrue?'true':'false')+'" title="點擊切換真波／假攻" aria-label="切換 '+esc(target.name||('目標 '+(index+1)))+' 真假波">'+typeLabel+'</button><div class="ops-shared-target-main"><b>'+esc(target.name||('Target '+(index+1)))+'</b>'+(details?'<small>'+esc(details)+'</small>':'')+'<small>('+esc(coord)+')</small></div><div class="ops-target-order-actions"><button type="button" class="secondary" data-move-target="up" data-target-id="'+esc(target.id)+'" '+(index===0?'disabled':'')+' aria-label="Move target up">↑</button><button type="button" class="secondary" data-move-target="down" data-target-id="'+esc(target.id)+'" '+(index===planningTargets.length-1?'disabled':'')+' aria-label="Move target down">↓</button><button type="button" class="secondary" data-remove-target="'+esc(target.id)+'" aria-label="Remove target">×</button></div></article>';
@@ -1343,6 +1343,67 @@ async function reviewParticipantReportEdit(participantId,approve,button){
  }catch(e){status(e.message,true)}
  finally{busy=false}
 }
+function renderTroopOverview(participants=[]){
+ const live=(participants||[]).filter(p=>!p.revoked);
+ const validReported=live.filter(p=>reportedSourceVillage(p));
+ const submitted=live.filter(p=>!!p.report_updated_at);
+ const villages=submitted.flatMap(p=>reportVillages(p).map(v=>({participant:p,village:v})));
+ const troopTotal=villages.reduce((sum,row)=>{
+  const units=TRIBE_UNITS[row.village.tribe]?.units||[];
+  return sum+units.reduce((n,u)=>n+num(row.village.attackTroops?.[u.key]),0);
+ },0);
+ const ramTotal=villages.reduce((sum,row)=>sum+num(row.village.rams),0);
+ const catapultTotal=villages.reduce((sum,row)=>sum+num(row.village.catapults),0);
+ const set=(id,value)=>{const node=$(id);if(node)node.textContent=value};
+ set('opsTroopMetricReported',validReported.length+' / '+live.length);
+ set('opsTroopMetricVillages',villages.length.toLocaleString());
+ set('opsTroopMetricArmy',troopTotal.toLocaleString());
+ set('opsTroopMetricSiege',(ramTotal+catapultTotal).toLocaleString());
+ set('opsTroopMetricSiegeDetail','衝撞車 '+ramTotal.toLocaleString()+' · 投石車 '+catapultTotal.toLocaleString());
+
+ const html=[];
+ live.forEach(participant=>{
+  const name=esc(participant.display_name||'未命名盟友');
+  if(!participant.report_updated_at){
+   html.push('<tr class="ops-troop-pending-row"><td><b>'+name+'</b></td><td colspan="8">尚未回報兵力</td></tr>');
+   return;
+  }
+  const sourceRows=reportVillages(participant);
+  if(!sourceRows.length){
+   html.push('<tr class="ops-troop-pending-row"><td><b>'+name+'</b></td><td colspan="8">已回報，但尚未填寫出兵村資料</td></tr>');
+   return;
+  }
+  sourceRows.forEach(village=>{
+   const tribe=TRIBE_UNITS[village.tribe]||TRIBE_UNITS.germanic;
+   const units=tribe.units;
+   const span=units.length||1;
+   const shared='<td rowspan="'+span+'"><b>'+esc(village.coord||'座標未填')+'</b></td>'+
+    '<td rowspan="'+span+'">'+esc(tribe.label)+'</td>';
+   const siege='<td rowspan="'+span+'" class="ops-troop-number">'+num(village.rams).toLocaleString()+'</td>'+
+    '<td rowspan="'+span+'" class="ops-troop-number">'+num(village.catapults).toLocaleString()+'</td>'+
+    '<td rowspan="'+span+'" class="ops-troop-number">Lv. '+num(village.arenaLevel)+'</td>'+
+    '<td rowspan="'+span+'">'+esc(artifactBootsLabel(village.artifactBoots))+'</td>';
+   if(!units.length){
+    html.push('<tr><td>'+name+'</td>'+shared+'<td>—</td><td class="ops-troop-number">0</td>'+siege+'</tr>');
+    return;
+   }
+   units.forEach((unit,index)=>{
+    html.push('<tr class="'+(index===0?'ops-troop-village-start':'')+'">'+
+     (index===0?'<td rowspan="'+span+'"><b>'+name+'</b></td>'+shared:'')+
+     '<td>'+esc(unit.label)+'</td>'+
+     '<td class="ops-troop-number">'+num(village.attackTroops?.[unit.key]).toLocaleString()+'</td>'+
+     (index===0?siege:'')+
+    '</tr>');
+   });
+  });
+ });
+ const body=$('opsTroopOverviewTable');
+ if(body)body.innerHTML=html.length?html.join(''):'<tr><td colspan="9">尚未新增參戰者。</td></tr>';
+ set('opsTroopTotalArmy',troopTotal.toLocaleString());
+ set('opsTroopTotalRams',ramTotal.toLocaleString());
+ set('opsTroopTotalCatapults',catapultTotal.toLocaleString());
+}
+
 function renderDashboard(data,{preservePlanning=false}={}){
 dashboardSnapshot=data||{};
 cloudPrivateLinkIds=new Set();
@@ -1373,10 +1434,10 @@ $('opsMetricAssignments').textContent=(isAttackTimerExport?exportedAssignmentCou
 $('opsMetricPending').textContent=Math.max(0,live.length-done.length).toLocaleString();
 if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
 const tribeName=v=>TRIBE_UNITS[v.tribe]?.label||'日耳曼';
-const unitSummary=v=>TRIBE_UNITS[v.tribe].units.map(u=>u.label+' '+num(v.attackTroops?.[u.key]).toLocaleString()).join(' · ');
+renderTroopOverview(ps);
 $('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{
 const rows=reportVillages(p);
-const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village"><b>'+esc(v.coord||'座標未填')+'</b><small>競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(tribeName(v))+'</small><small>'+esc(unitSummary(v))+' · 衝撞車 '+num(v.rams).toLocaleString()+' · 投石車 '+num(v.catapults).toLocaleString()+'</small></div>').join(''):'—';
+const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village-meta"><b>'+esc(v.coord||'座標未填')+'</b><small>競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(tribeName(v))+'</small></div>').join(''):'—';
 return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td data-private-link-cell data-participant-id="'+esc(p.participant_id)+'">'+participantReportEditReviewHtml(p)+participantAccessHtml(p)+'</td></tr>';
 }).join(''):'<tr><td colspan="4">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;

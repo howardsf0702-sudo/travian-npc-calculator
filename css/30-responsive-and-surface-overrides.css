@@ -5102,3 +5102,181 @@ html body #allianceOpsPage #opsFrequentRoster #opsFrequentRosterAdd {
     justify-self:stretch;
   }
 }
+
+
+/* V727 — clear alliance-wide troop overview: aligned numeric columns replace nested troop mini-cards. */
+html body #allianceOpsPage .ops-troop-overview {
+  display:grid;
+  gap:12px;
+  min-width:0;
+  margin:12px 0 16px;
+  padding:14px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:12px;
+  background:linear-gradient(150deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));
+}
+html body #allianceOpsPage .ops-troop-overview-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+html body #allianceOpsPage .ops-troop-overview-title {
+  color:var(--tt-theme-page-text);
+  font-size:16px;
+  font-weight:950;
+}
+html body #allianceOpsPage .ops-troop-overview-heading .small {
+  margin-top:4px;
+  color:var(--tt-theme-page-muted);
+  line-height:1.5;
+}
+html body #allianceOpsPage .ops-troop-live-label {
+  flex:0 0 auto;
+  padding:5px 8px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:6px;
+  color:var(--tt-theme-page-accent-bright);
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.08em;
+}
+html body #allianceOpsPage .ops-troop-kpis {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+html body #allianceOpsPage .ops-troop-kpi {
+  display:grid;
+  gap:4px;
+  min-width:0;
+  padding:10px 11px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:8px;
+  background:var(--tt-theme-page-panel);
+}
+html body #allianceOpsPage .ops-troop-kpi small {
+  color:var(--tt-theme-page-muted);
+  font-size:10px;
+  font-weight:800;
+}
+html body #allianceOpsPage .ops-troop-kpi b {
+  color:var(--tt-theme-page-accent-bright);
+  font-size:clamp(17px,2.6vw,22px);
+  font-weight:950;
+  font-variant-numeric:tabular-nums;
+}
+html body #allianceOpsPage .ops-troop-kpi span {
+  color:var(--tt-theme-page-muted);
+  font-size:9px;
+  font-variant-numeric:tabular-nums;
+}
+html body #allianceOpsPage .ops-troop-table-wrap {
+  max-width:100%;
+  max-height:62vh;
+  overflow:auto;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:8px;
+  overscroll-behavior:contain;
+}
+html body #allianceOpsPage .ops-troop-table {
+  width:100%;
+  min-width:930px;
+  border-collapse:separate;
+  border-spacing:0;
+  color:var(--tt-theme-page-text);
+  background:transparent;
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+}
+html body #allianceOpsPage .ops-troop-table th,
+html body #allianceOpsPage .ops-troop-table td {
+  padding:9px 10px;
+  border-right:1px solid var(--tt-theme-page-line-soft);
+  border-bottom:1px solid var(--tt-theme-page-line-soft);
+  text-align:left;
+  vertical-align:middle;
+  white-space:nowrap;
+}
+html body #allianceOpsPage .ops-troop-table thead th {
+  position:sticky;
+  top:0;
+  z-index:2;
+  color:var(--tt-theme-page-accent-bright);
+  background:var(--tt-theme-page-table-head);
+  font-weight:900;
+}
+html body #allianceOpsPage .ops-troop-table tbody td {
+  background:var(--tt-theme-page-panel);
+}
+html body #allianceOpsPage .ops-troop-table tbody tr:nth-child(even) td {
+  background:var(--tt-theme-page-inset);
+}
+html body #allianceOpsPage .ops-troop-table tbody tr.ops-troop-village-start td {
+  border-top:1px solid var(--tt-theme-page-line-strong);
+}
+html body #allianceOpsPage .ops-troop-table tbody td:first-child {
+  min-width:115px;
+  color:var(--tt-theme-page-text);
+}
+html body #allianceOpsPage .ops-troop-table .ops-troop-number,
+html body #allianceOpsPage .ops-troop-table tfoot th:not(:first-child) {
+  text-align:right;
+  font-weight:850;
+}
+html body #allianceOpsPage .ops-troop-table tbody td.ops-troop-number {
+  color:var(--tt-theme-page-accent-bright);
+}
+html body #allianceOpsPage .ops-troop-table .ops-troop-pending-row td {
+  padding-top:12px;
+  padding-bottom:12px;
+  color:var(--tt-theme-page-muted);
+  background:var(--tt-theme-page-inset);
+}
+html body #allianceOpsPage .ops-troop-table tfoot th {
+  position:sticky;
+  bottom:0;
+  z-index:1;
+  color:var(--tt-theme-page-accent-bright);
+  background:var(--tt-theme-page-panel-soft);
+  border-top:1px solid var(--tt-theme-page-line-strong);
+  font-weight:950;
+}
+html body #allianceOpsPage .ops-troop-overview-note {
+  color:var(--tt-theme-page-muted);
+  font-size:10px;
+  line-height:1.5;
+}
+html body #allianceOpsPage .ops-report-village-meta {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:3px 8px;
+  padding:3px 0;
+}
+html body #allianceOpsPage .ops-report-village-meta + .ops-report-village-meta {
+  border-top:1px solid var(--tt-theme-page-line-soft);
+}
+html body #allianceOpsPage .ops-report-village-meta b {
+  color:var(--tt-theme-page-accent-bright);
+  font-variant-numeric:tabular-nums;
+}
+html body #allianceOpsPage .ops-report-village-meta small {
+  color:var(--tt-theme-page-muted);
+  line-height:1.4;
+}
+@media(max-width:700px) {
+  html body #allianceOpsPage .ops-troop-overview {
+    padding:10px;
+  }
+  html body #allianceOpsPage .ops-troop-overview-heading {
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  html body #allianceOpsPage .ops-troop-kpis {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  html body #allianceOpsPage .ops-troop-table-wrap {
+    max-height:56vh;
+  }
+}
