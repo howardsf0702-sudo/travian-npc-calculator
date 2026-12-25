@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "708.0.0",
-  "description": "Travian Toolkit V708: centralize CSS30 control frame edge token",
+  "version": "709.0.0",
+  "description": "Travian Toolkit V709: centralize CSS30 report and control surface colors",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
