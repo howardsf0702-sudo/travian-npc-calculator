@@ -1118,6 +1118,7 @@ function checkVersion() {
     warmCanvasCss.includes('tr.attack-row-fake-wave:nth-child(odd)') &&
     warmCanvasCss.includes('border-left:5px solid var(--tt-theme-warning)');
   if (attackPlannerBlueRealWave) pass('V736 Attack Planner true-wave rows and badge use the participant-page cyan/blue identity while fake-wave Punch cards stay unchanged');
+  else fail('V736 Attack Planner true-wave rows must use the participant-page blue palette and preserve the fake-wave card');
   const allyPersonalBlueRealWave =
     semanticTokensCss.includes('--tt-theme-real-wave-accent: rgb(82 211 255);') &&
     semanticTokensCss.includes('--tt-theme-real-wave-surface: rgb(12 35 51);') &&
@@ -1128,7 +1129,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-plan-task.is-real-wave .ops-plan-type-badge.is-real');
   if (allyPersonalBlueRealWave) pass('V737 ally personal REAL WAVE cards retain the original V631 cyan-blue palette');
   else fail('V737 ally personal REAL WAVE tokens must remain cyan-blue independently of the Attack Planner palette');
-  else fail('V736 Attack Planner true-wave rows must use the participant-page blue palette and preserve the fake-wave card');
+
 
   if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
   else fail('V601 Alliance Operations headings and form controls must be excluded from legacy forest-green overrides');
