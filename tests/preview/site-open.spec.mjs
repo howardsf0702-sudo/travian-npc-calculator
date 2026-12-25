@@ -165,7 +165,7 @@ test('opens the local site with local styles and blocks live services', async ({
   const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(attackOddRowImage).toContain('rgb(59, 44, 34)');
-  expect(attackEvenRowImage).toContain('rgb(65, 42, 31)');
+  expect(attackEvenRowImage).toContain('rgb(28, 58, 78)');
 
   const realWaveFrame = await betaRow.evaluate(row => {
     const badge = row.querySelector('.attack-type-btn');
@@ -180,13 +180,13 @@ test('opens the local site with local styles and blocks live services', async ({
       badgeBackground: getComputedStyle(badge).backgroundImage,
     };
   });
-  expect(realWaveFrame.background).toContain('rgb(65, 42, 31)');
+  expect(realWaveFrame.background).toContain('rgb(28, 58, 78)');
   expect(realWaveFrame.borderWidth).toBe('4px');
-  expect(realWaveFrame.borderColor).toContain('211, 143, 97');
+  expect(realWaveFrame.borderColor).toContain('35, 174, 255');
   expect(realWaveFrame.outlineWidth).toBe('2px');
   expect(realWaveFrame.outlineStyle).toBe('solid');
-  expect(realWaveFrame.glow).toContain('191, 86, 57');
-  expect(realWaveFrame.badgeBackground).toContain('212, 90, 67');
+  expect(realWaveFrame.glow).toContain('35, 174, 255');
+  expect(realWaveFrame.badgeBackground).toContain('35, 174, 255');
 
   const fakeWaveFrame = await alphaRow.evaluate(row => {
     const style = getComputedStyle(row);
