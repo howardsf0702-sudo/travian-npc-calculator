@@ -291,11 +291,11 @@ const countryPresets=[
 
   function parseTargets(raw){
     const normalisedText=String(raw||'')
-      .replace(/\\r/g,'')
-      .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF]/g,'')
-      .replace(/[\\u2212\\u2012\\u2013\\u2014]/g,'-')
+      .replace(/\r/g,'')
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'')
+      .replace(/[\u2212\u2012\u2013\u2014]/g,'-')
       .normalize('NFKC');
-    const lines=normalisedText.split('\\n');
+    const lines=normalisedText.split('\n');
     const out=[];
 
     // Full Travian village page heading, for example:
@@ -303,9 +303,9 @@ const countryPresets=[
     // Require the numbered heading so village-group entries lower on the page
     // (for example "Nvidia (-59|82)") can never be mistaken for attack targets.
     const readFullPageHeading=line=>{
-      const match=String(line||'').trim().match(/^#?\\s*(\\d{1,3})\\s*[.．、]\\s*(.+?)\\s*\\(\\s*(-?\\d{1,3})\\s*\\|\\s*(-?\\d{1,3})\\s*\\)\\s*$/);
+      const match=String(line||'').trim().match(/^#?\s*(\d{1,3})\s*[.．、]\s*(.+?)\s*\(\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*\)\s*$/);
       if(!match)return null;
-      const name=match[2].replace(/\\s*\\((?:主村|主村莊|首都|主城|Capital|Home Village)\\)\\s*$/i,'').trim();
+      const name=match[2].replace(/\s*\((?:主村|主村莊|首都|主城|Capital|Home Village)\)\s*$/i,'').trim();
       if(!name)return null;
       return {name,coord:{x:+match[3],y:+match[4]}};
     };
@@ -337,19 +337,19 @@ const countryPresets=[
           if(!line)continue;
           if(/^(?:報告|报告|附近的情勢|附近的形势|Reports?|Nearby situations?)$/i.test(line))break;
 
-          let match=line.match(/^(?:持有人|玩家|Owner|Player|Holder)\\s*[:：]\\s*(.+?)\\s*$/i);
+          let match=line.match(/^(?:持有人|玩家|Owner|Player|Holder)\s*[:：]\s*(.+?)\s*$/i);
           if(match){row.player=match[1].trim();continue;}
 
-          match=line.match(/^(?:公會|公会|聯盟|联盟|Alliance|Guild)\\s*[:：]\\s*(.+?)\\s*$/i);
+          match=line.match(/^(?:公會|公会|聯盟|联盟|Alliance|Guild)\s*[:：]\s*(.+?)\s*$/i);
           if(match){row.alliance=match[1].trim();continue;}
 
-          match=line.match(/^(?:種族|种族|Tribe|Race)\\s*[:：]\\s*(.+?)\\s*$/i);
+          match=line.match(/^(?:種族|种族|Tribe|Race)\s*[:：]\s*(.+?)\s*$/i);
           if(match){row.tribe=match[1].trim();continue;}
 
-          match=line.match(/^(?:人口|Population|Pop)\\s*[:：]\\s*([\\d,]+)\\s*$/i);
+          match=line.match(/^(?:人口|Population|Pop)\s*[:：]\s*([\d,]+)\s*$/i);
           if(match){row.population=match[1].replace(/,/g,'');continue;}
 
-          match=line.match(/^(?:距離|距离|Distance)\\s*[:：]?\\s*([\\d,]+(?:\\.\\d+)?)\\b/i);
+          match=line.match(/^(?:距離|距离|Distance)\s*[:：]?\s*([\d,]+(?:\.\d+)?)\b/i);
           if(match){row.resourceDistance=match[1].replace(/,/g,'');continue;}
         }
         const key=page.coord.x+'|'+page.coord.y;
@@ -366,20 +366,20 @@ const countryPresets=[
       const line=lines[i].trim();
       if(!line)continue;
 
-      const playerMatch=line.match(/^(?:玩家|持有人|Owner|Player)\\s*[:：]\\s*(.+)$/i);
+      const playerMatch=line.match(/^(?:玩家|持有人|Owner|Player)\s*[:：]\s*(.+)$/i);
       if(playerMatch){currentPlayer=playerMatch[1].trim();continue;}
 
-      const popMatch=line.match(/^(?:人口|Population|Pop)\\s*[:：]\\s*([\\d,]+)$/i);
+      const popMatch=line.match(/^(?:人口|Population|Pop)\s*[:：]\s*([\d,]+)$/i);
       if(popMatch){currentPopulation=popMatch[1].replace(/,/g,'').trim();continue;}
 
-      const villageMatch=line.match(/^(?:村莊名稱|村莊|Village|村名)\\s*[:：]\\s*(.+)$/i);
+      const villageMatch=line.match(/^(?:村莊名稱|村莊|Village|村名)\s*[:：]\s*(.+)$/i);
       if(villageMatch){currentName=villageMatch[1].trim();continue;}
 
       const c=coordFrom(line);
       if(c){
         let name=line
-          .replace(/\\(?\\s*-?\\d+\\s*[|/]\\s*-?\\d+\\s*\\)?/,'')
-          .replace(/^[-#*\\d.\\s]+/,'')
+          .replace(/\(?\s*-?\d+\s*[|/]\s*-?\d+\s*\)?/,'')
+          .replace(/^[-#*\d.\s]+/,'')
           .replace(/[：:]+$/,'')
           .trim();
 
@@ -389,7 +389,7 @@ const countryPresets=[
         continue;
       }
 
-      const heading=line.match(/^#\\s*(.+)$/);
+      const heading=line.match(/^#\s*(.+)$/);
       if(heading){currentName=heading[1].trim();continue;}
 
       if(!currentName&&line.length<80&&
@@ -400,9 +400,9 @@ const countryPresets=[
 
     const seen=new Set(out.map(x=>x.coord.x+'|'+x.coord.y));
     const patterns=[
-      /\\(?\\s*(-?\\d+)\\s*\\|\\s*(-?\\d+)\\s*\\)?/g,
-      /[?&]x=(-?\\d+)[^\\S\\r\\n]*(?:&|%26)\\s*y=(-?\\d+)/gi,
-      /\\bX\\s*[:=]\\s*(-?\\d+)\\b[^\\S\\r\\n,;|]*[;,|]?\\s*\\bY\\s*[:=]\\s*(-?\\d+)\\b/gi
+      /\(?\s*(-?\d+)\s*\|\s*(-?\d+)\s*\)?/g,
+      /[?&]x=(-?\d+)[^\S\r\n]*(?:&|%26)\s*y=(-?\d+)/gi,
+      /\bX\s*[:=]\s*(-?\d+)\b[^\S\r\n,;|]*[;,|]?\s*\bY\s*[:=]\s*(-?\d+)\b/gi
     ];
     for(const re of patterns){
       for(const match of normalisedText.matchAll(re)){
