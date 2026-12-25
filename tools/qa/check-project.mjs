@@ -95,7 +95,7 @@ function checkVersion() {
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
   if (packageMeta && packageMeta.version !== '728.0.0') fail(`Expected package.json version 728.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V726');
+  else if (packageMeta) pass('package.json version metadata matches V728');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
   if (!html.includes('content="728"') || !html.includes('V728')) fail('index.html version markers are not consistently set to V728');
@@ -2956,22 +2956,22 @@ function checkEnemyVillageParser() {
 function checkAttackTargetParser() {
   const source = read('js/17-attack-timer.js');
   const coordStart = source.indexOf('  function coordFrom(s){');
-  const coordEnd = source.indexOf('\\n\\n  function distance(', coordStart);
+  const coordEnd = source.indexOf('\n\n  function distance(', coordStart);
   const parserStart = source.indexOf('  function parseTargets(raw){');
-  const parserEnd = source.indexOf('\\n\\n  // Shared with Alliance Operations', parserStart);
+  const parserEnd = source.indexOf('\n\n  // Shared with Alliance Operations', parserStart);
   if (coordStart < 0 || coordEnd < 0 || parserStart < 0 || parserEnd < 0) {
     fail('Attack target parser source must expose extractable coordFrom and parseTargets functions for regression tests');
     return;
   }
   try {
     const context = {};
-    const parserSource = source.slice(coordStart, coordEnd) + '\\n' +
-      source.slice(parserStart, parserEnd) + '\\nthis.__parseTargets = parseTargets;';
+    const parserSource = source.slice(coordStart, coordEnd) + '\n' +
+      source.slice(parserStart, parserEnd) + '\nthis.__parseTargets = parseTargets;';
     vm.runInNewContext(parserSource, context, { filename: 'attack target parser regression fixture' });
     const parse = context.__parseTargets;
     const firstPage = [
       'Privacy settings',
-      '02. Fufobija (主村) \\u202d(\\u202d11\\u202c|\\u202d24\\u202c)\\u202c',
+      '02. Fufobija (主村) \u202d(\u202d11\u202c|\u202d24\u202c)\u202c',
       '中心地圖', '顯示村莊報告', '派遣部隊', '派遣商人',
       '資源分配：', '1 1 1 15',
       '種族： 日耳曼人', '公會： WarZ', '持有人： BETONS', '人口： 885',
@@ -2980,15 +2980,15 @@ function checkAttackTargetParser() {
       '攻擊者戰敗了昨天, 17:14',
       '攻擊者獲得勝利，但有損失26/12/21, 14:41601/399000',
       '偵查成功26/12/21, 14:22',
-      '地圖', '村莊群組', 'Nvidia', '(\\u221259|82)', 'Lumentum', '(-58|82)'
-    ].join('\\n');
+      '地圖', '村莊群組', 'Nvidia', '(\u221259|82)', 'Lumentum', '(-58|82)'
+    ].join('\n');
     const secondPage = [
       '03. Alpha Point (主村) (-8|22)',
       '種族： 高盧人', '持有人： Alice', '公會： NT', '人口： 1,234',
       '距離 14.25 資源田', '報告', '村莊群組', 'Something', '(1|2)'
-    ].join('\\n');
-    const rows = parse(firstPage + '\\n' + secondPage);
-    const legacy = parse('玩家： Alice\\n村莊： Test\\n人口： 800\\n座標：(10|20)');
+    ].join('\n');
+    const rows = parse(firstPage + '\n' + secondPage);
+    const legacy = parse('玩家： Alice\n村莊： Test\n人口： 800\n座標：(10|20)');
     const fullPageOK = rows.length === 2 &&
       rows[0].name === 'Fufobija' && rows[0].player === 'BETONS' &&
       rows[0].alliance === 'WarZ' && rows[0].tribe === '日耳曼人' &&
