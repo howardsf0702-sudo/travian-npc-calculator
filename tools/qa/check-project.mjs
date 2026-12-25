@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 738) fail(`Expected version.json version 738, found ${version.version}`);
+  if (version.version !== 739) fail(`Expected version.json version 739, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '738.0.0') fail(`Expected package.json version 738.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V738');
+  if (packageMeta && packageMeta.version !== '739.0.0') fail(`Expected package.json version 739.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V739');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="738"') || !html.includes('V738')) fail('index.html version markers are not consistently set to V738');
+  if (!html.includes('content="739"') || !html.includes('V739')) fail('index.html version markers are not consistently set to V739');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -120,7 +120,7 @@ function checkVersion() {
 
   const v726StylesheetCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=728-full-village-page-parser') &&
-    html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
+    html.includes('40-latest-feature-overrides.css?v=739-fake-wave-punch-surfaces') &&
     html.includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') &&
     html.includes('60-punch-theme-system.css?v=738-remove-duplicate-invite-links') &&
     html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave') &&
@@ -170,6 +170,22 @@ function checkVersion() {
   else fail('V725 Taiwan send-time mode must include and calculate the selected dispatch date');
 
   const attackCss40 = read('css/40-latest-feature-overrides.css');
+  const fakeWaveSurfaceStart = attackCss40.indexOf('/* V739 — Remove the last high-specificity blue fake-wave surfaces.');
+  const fakeWaveSurfaceEnd = attackCss40.indexOf('/* V725: Attack Planner label rows', fakeWaveSurfaceStart);
+  const fakeWaveSurfaceBlock = fakeWaveSurfaceStart >= 0 && fakeWaveSurfaceEnd > fakeWaveSurfaceStart
+    ? attackCss40.slice(fakeWaveSurfaceStart, fakeWaveSurfaceEnd) : '';
+  const fakeWavePunchSurfaces = fakeWaveSurfaceBlock.length > 0 &&
+    fakeWaveSurfaceBlock.includes('var(--tt-theme-page-panel-raised)') &&
+    fakeWaveSurfaceBlock.includes('var(--tt-theme-page-inset)') &&
+    fakeWaveSurfaceBlock.includes('var(--tt-theme-page-chip)') &&
+    fakeWaveSurfaceBlock.includes('var(--tt-theme-page-line-strong)') &&
+    !fakeWaveSurfaceBlock.includes('#142f46') &&
+    !fakeWaveSurfaceBlock.includes('#55c9e9') &&
+    !fakeWaveSurfaceBlock.includes('#174665') &&
+    !fakeWaveSurfaceBlock.includes('rgba(76,165,205');
+  if (fakeWavePunchSurfaces) pass('V739 fake-wave section, title, field and rule surfaces use warm Punch tokens; true-wave blue styling remains separately scoped');
+  else fail('V739 fake-wave section, title, field and rule surfaces must not retain legacy blue fills or edges');
+
   const attackLabelStart = attackCss40.indexOf('/* V725: Attack Planner label rows');
   const attackLabelEnd = attackCss40.indexOf('html body:not(.light-mode) div#attackTimerPage .attack-label-row::before', attackLabelStart);
   const attackWaveStart = attackCss40.indexOf('#atkResult .attack-wave-command-panel{');
@@ -1373,7 +1389,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
     html.includes('30-responsive-and-surface-overrides.css?v=728-full-village-page-parser') &&
-    html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
+    html.includes('40-latest-feature-overrides.css?v=739-fake-wave-punch-surfaces') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
   else fail('V650 Player Dossier must not retain legacy cyan-blue surface or heading accents');
