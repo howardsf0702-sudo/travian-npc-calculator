@@ -120,7 +120,7 @@ function checkVersion() {
 
   const v740FeaturePageCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=740-css30-legacy-punch-debt-neutral') &&
-    html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
+    html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     html.includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') &&
     html.includes('60-punch-theme-system.css?v=739-archive-links-profile-punch-surfaces') &&
     html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave') &&
@@ -133,7 +133,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v740FeaturePageCacheKeys) pass('V740 CSS30, V726 CSS40, V737 CSS50, V739 CSS60, V736 JS17 and V738 JS29 cache keys match the current assets');
+  if (v740FeaturePageCacheKeys) pass('V740 CSS30, V739 CSS40/CSS60, V737 CSS50, V736 JS17 and V738 JS29 cache keys match the current assets');
   else fail('V740 CSS40/CSS60, V737 CSS50, V728 CSS30, V736 JS17 and V738 JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
@@ -1383,7 +1383,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=728-full-village-page-parser') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=740-css30-legacy-punch-debt-neutral') &&
     html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
