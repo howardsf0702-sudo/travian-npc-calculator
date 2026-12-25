@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "730.0.0",
-  "description": "Travian Toolkit V730: compact attack target labels",
+  "version": "731.0.0",
+  "description": "Travian Toolkit V731: parse numbered Travian village titles without custom names",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
