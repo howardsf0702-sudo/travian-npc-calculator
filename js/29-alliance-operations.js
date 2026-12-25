@@ -1096,12 +1096,12 @@ function parseSharedTargets(raw){
  const parsed=parser(raw);
  return (parsed||[]).map(t=>{
   const coord=t.coord&&Number.isFinite(Number(t.coord.x))&&Number.isFinite(Number(t.coord.y))?{x:Number(t.coord.x),y:Number(t.coord.y)}:null;
-  return coord?{id:uid(),name:String(t.name||''),player:String(t.player||''),population:String(t.population||''),coord,isTrue:true}:null;
+  return coord?{id:uid(),name:String(t.name||''),player:String(t.player||''),alliance:String(t.alliance||''),tribe:String(t.tribe||''),population:String(t.population||''),resourceDistance:String(t.resourceDistance||''),coord,isTrue:true}:null;
  }).filter(Boolean);
 }
 function targetHtml(target,index){
  const coord=target.coord.x+'|'+target.coord.y;
- const details=[target.player,target.population?('Pop '+target.population):''].filter(Boolean).join(' · ');
+ const details=[target.player,target.alliance,target.tribe,target.population?('Pop '+target.population):'',target.resourceDistance?('Resource-field distance '+target.resourceDistance):''].filter(Boolean).join(' · ');
  const isTrue=target.isTrue!==false;
  const typeLabel=isTrue?'🔥 真波':'❄ 假攻';
  return '<article class="ops-shared-target-row" data-shared-target="'+esc(target.id)+'"><span class="ops-target-order">'+String(index+1).padStart(2,'0')+'</span><button type="button" class="ops-target-type-btn '+(isTrue?'true':'false')+'" data-toggle-target-type data-target-id="'+esc(target.id)+'" aria-pressed="'+(isTrue?'true':'false')+'" title="點擊切換真波／假攻" aria-label="切換 '+esc(target.name||('目標 '+(index+1)))+' 真假波">'+typeLabel+'</button><div class="ops-shared-target-main"><b>'+esc(target.name||('Target '+(index+1)))+'</b>'+(details?'<small>'+esc(details)+'</small>':'')+'<small>('+esc(coord)+')</small></div><div class="ops-target-order-actions"><button type="button" class="secondary" data-move-target="up" data-target-id="'+esc(target.id)+'" '+(index===0?'disabled':'')+' aria-label="Move target up">↑</button><button type="button" class="secondary" data-move-target="down" data-target-id="'+esc(target.id)+'" '+(index===planningTargets.length-1?'disabled':'')+' aria-label="Move target down">↓</button><button type="button" class="secondary" data-remove-target="'+esc(target.id)+'" aria-label="Remove target">×</button></div></article>';
