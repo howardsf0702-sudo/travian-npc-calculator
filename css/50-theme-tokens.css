@@ -120,7 +120,12 @@
   --tt-theme-memorial-copy-shadow: rgba(0,0,0,.42);
   --tt-theme-command-inset: rgba(24,18,14,.55);
 
-  /* V658 dashboard command-center text roles — shared by the base and scoped rules. */
+    /* V741 — exact-value tokens for repeated legacy component colors; values are intentionally unchanged. */
+  --tt-theme-command-achievements-shell-base: #0b1e31;
+  --tt-theme-command-metric-gradient-start: #17334b;
+  --tt-theme-npc-history-control-gradient-end: #17334b;
+
+/* V658 dashboard command-center text roles — shared by the base and scoped rules. */
   --tt-theme-command-secondary: #d3bd83;
   --tt-theme-command-metric-label: #d5c89f;
   --tt-theme-command-metric-value: #f4efdf;
