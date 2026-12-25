@@ -609,5 +609,20 @@
     "css30UniqueRootProperties": 4,
     "css30RootDeclarations": 4,
     "unusedRawColorTokens": 0
+  },
+  "measuredV719": {
+    "importantDeclarations": 6601,
+    "scatteredHexColorLiterals": 2375,
+    "centralTokenHexValues": 490,
+    "totalCssDeclarations": 15197,
+    "css30RepeatedSelectorGroups": 46,
+    "css30RepeatedHexColorGroups": 22,
+    "css30ExactDuplicateDeclarationGroups": 0,
+    "css30ShadowedDeclarationCandidates": 0,
+    "css30EmptyRuleBlocks": 0,
+    "css30GlobalRootRuleCount": 1,
+    "css30UniqueRootProperties": 4,
+    "css30RootDeclarations": 4,
+    "unusedRawColorTokens": 0
   }
 }
