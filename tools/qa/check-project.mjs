@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 736) fail(`Expected version.json version 736, found ${version.version}`);
+  if (version.version !== 737) fail(`Expected version.json version 737, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '736.0.0') fail(`Expected package.json version 736.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V736');
+  if (packageMeta && packageMeta.version !== '737.0.0') fail(`Expected package.json version 737.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V737');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="736"') || !html.includes('V736')) fail('index.html version markers are not consistently set to V728');
+  if (!html.includes('content="737"') || !html.includes('V737')) fail('index.html version markers are not consistently set to V728');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -121,7 +121,7 @@ function checkVersion() {
   const v726StylesheetCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=728-full-village-page-parser') &&
     html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
-    html.includes('50-theme-tokens.css?v=736-attack-planner-blue-real-wave-tokens') &&
+    html.includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') &&
     html.includes('60-punch-theme-system.css?v=736-attack-planner-blue-real-wave') &&
     html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave') &&
     html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
@@ -531,7 +531,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('cardNonUnitTransforms.length).toBe(0') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
-    read('index.html').includes('50-theme-tokens.css?v=736-attack-planner-blue-real-wave-tokens') &&
+    read('index.html').includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
     read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap:not([hidden])') &&
@@ -1015,7 +1015,7 @@ function checkVersion() {
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
   const warmCanvasGuard = hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('50-theme-tokens.css?v=736-attack-planner-blue-real-wave-tokens') &&
+    html.includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
@@ -1118,6 +1118,16 @@ function checkVersion() {
     warmCanvasCss.includes('tr.attack-row-fake-wave:nth-child(odd)') &&
     warmCanvasCss.includes('border-left:5px solid var(--tt-theme-warning)');
   if (attackPlannerBlueRealWave) pass('V736 Attack Planner true-wave rows and badge use the participant-page cyan/blue identity while fake-wave Punch cards stay unchanged');
+  const allyPersonalBlueRealWave =
+    semanticTokensCss.includes('--tt-theme-real-wave-accent: rgb(82 211 255);') &&
+    semanticTokensCss.includes('--tt-theme-real-wave-surface: rgb(12 35 51);') &&
+    semanticTokensCss.includes('--tt-theme-real-wave-surface-raised: rgb(18 51 72);') &&
+    semanticTokensCss.includes('--tt-theme-real-wave-border: rgba(82,211,255,.98);') &&
+    semanticTokensCss.includes('--tt-theme-real-wave-glow: rgba(35,174,255,.34);') &&
+    semanticTokensCss.includes('--tt-theme-real-wave-ink: rgb(4 22 31);') &&
+    warmCanvasCss.includes('.ops-plan-task.is-real-wave .ops-plan-type-badge.is-real');
+  if (allyPersonalBlueRealWave) pass('V737 ally personal REAL WAVE cards retain the original V631 cyan-blue palette');
+  else fail('V737 ally personal REAL WAVE tokens must remain cyan-blue independently of the Attack Planner palette');
   else fail('V736 Attack Planner true-wave rows must use the participant-page blue palette and preserve the fake-wave card');
 
   if (operationsPunchIsolation) pass('V601 excludes all Alliance Operations descendants and controls from legacy forest-green surface rules');
@@ -1187,7 +1197,7 @@ function checkVersion() {
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('css/60-punch-theme-system.css?v=736-attack-planner-blue-real-wave') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave')) fail('V610 attack timer parser and Punch theme cache-busters must match');
-  if (!html.includes('50-theme-tokens.css?v=736-attack-planner-blue-real-wave-tokens') ||
+  if (!html.includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
@@ -2683,7 +2693,7 @@ function checkTrainingImportPunchUx() {
   if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
-  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=736-attack-planner-blue-real-wave-tokens') &&
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=737-restore-ally-personal-blue-wave') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&
