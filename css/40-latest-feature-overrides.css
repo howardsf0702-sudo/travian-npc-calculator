@@ -2640,22 +2640,22 @@ html body #atkResult .attack-send-countdown.is-imminent .attack-countdown-time {
   border-radius:8px;
   background:rgba(8,27,43,.45);
 }
-.attack-date-input-row label{
-  color:#9ec9dc;
+html body:not(.light-mode) #attackTimerPage .attack-date-input-row label{
+  color:var(--tt-theme-page-muted);
   font-size:10px;
   font-weight:850;
   line-height:1.35;
 }
-.attack-date-input-row input[type="date"]{
+html body:not(.light-mode) #attackTimerPage .attack-date-input-row input[type="date"]{
   width:100%;
   min-width:0;
   min-height:36px;
   box-sizing:border-box;
   padding:6px 8px;
-  border:1px solid var(--tt-theme-attack-wave-control-edge);
+  border:1px solid var(--tt-theme-page-line-strong);
   border-radius:7px;
-  background:#091a29;
-  color:var(--tt-raw-color-e7f6ff);
+  background:linear-gradient(180deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
+  color:var(--tt-theme-page-text);
   color-scheme:dark;
   font-size:12px;
   font-weight:800;
