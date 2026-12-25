@@ -817,6 +817,8 @@
   /* V715: shared strong burgundy edges and deep dark-panel gradient ink. */
   --tt-theme-legacy-strong-burgundy-edge: #94565a;
   --tt-theme-legacy-deep-panel-gradient-ink: #17191b;
+  /* V722: shared deep-burgundy gradient start for legacy controls. */
+  --tt-theme-legacy-burgundy-control-gradient-start: #493033;
 }
 
 html body:not(.light-mode) {
