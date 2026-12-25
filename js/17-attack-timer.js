@@ -315,7 +315,7 @@ const countryPresets=[
       if(!coordMatch)return null;
 
       let prefix=value.slice(0,coordMatch.index).trim().replace(/^#\s*/,'');
-      const numbered=prefix.match(/^(\d{1,3})(?:\s*[.．、]\s*|\s+)(.*?)\s*$/);
+      const numbered=prefix.match(/^(\d{1,3})(?:(?:\s*[.．、]\s*|\s+)(.*?))?\s*$/);
       const villageNumber=numbered?String(numbered[1]).trim():'';
       let rawLabel=numbered?String(numbered[2]||'').trim():prefix;
 
