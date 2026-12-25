@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "722.0.0",
-  "description": "Travian Toolkit V722: centralize shared burgundy control gradient start",
+  "version": "723.0.0",
+  "description": "Travian Toolkit V723: scroll to current troop inventory after oasis paste",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
