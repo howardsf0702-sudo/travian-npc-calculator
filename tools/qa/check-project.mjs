@@ -1091,8 +1091,8 @@ function checkVersion() {
   const realWaveFrameGuard =
     attackTimerRealWaveFrame.includes('attack-row-real-wave') &&
     attackTimerRealWaveFrame.includes('attack-row-fake-wave') &&
-    attackTimerRealWaveFrame.includes('var(--tt-theme-real-wave-accent)') &&
-    warmCanvasCss.includes('V638 — Personal attack-plan REAL WAVE rows use a distinct warm crimson/champagne frame') &&
+    attackTimerRealWaveFrame.includes('var(--tt-theme-attack-real-wave-accent-deep)') &&
+    warmCanvasCss.includes('V736 — Attack Planner TRUE WAVES use the participant-page cyan/blue identity') &&
     warmCanvasCss.includes('#atkResultCard #atkResult .attack-table tbody tr.attack-row-real-wave') &&
     themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(odd)') &&
     themeAndOasisCss.includes('tbody tr:not(.attack-row-real-wave):nth-child(even)') &&
@@ -1103,9 +1103,9 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
     html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave');
-  if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the warm crimson/champagne frame while fake waves retain their Punch row');
+  if (realWaveFrameGuard) pass('V736 Attack Planner true waves use the participant-page cyan/blue identity while fake waves retain their Punch row');
 
-  else fail('V639 must scope the warm real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
+  else fail('V736 must scope the participant-page blue real-wave identity to Attack Planner rows marked true and refresh the owning JS/CSS assets');
 
   const attackPlannerBlueRealWave =
     warmCanvasCss.includes('V736 — Attack Planner TRUE WAVES use the participant-page cyan/blue identity') &&
