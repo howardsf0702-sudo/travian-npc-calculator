@@ -792,6 +792,8 @@
   --tt-theme-npc-resource-mode-active-gradient-start: #17445f;
   --tt-theme-attack-wave-command-panel-gradient-start: #102d45;
   --tt-theme-npc-resource-mode-active-gradient-end: #102d45;
+  /* V708: shared legacy utility-control frame edge for global controls and Oasis send links. */
+  --tt-theme-legacy-control-frame-edge: #555b62;
 }
 
 html body:not(.light-mode) {
