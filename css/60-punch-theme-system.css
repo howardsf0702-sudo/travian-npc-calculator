@@ -2627,8 +2627,8 @@ html body:not(.light-mode) #attackTimerPage :is(.attack-country-group:has(input:
 html body:not(.light-mode) #attackTimerPage :is(.attack-time-input-row, .attack-date-input-row, .attack-country-controls) input,
 html body:not(.light-mode) #attackTimerPage :is(.attack-field input, .attack-field select, .attack-field textarea) {
   color: var(--punch-text) !important;
-  background: linear-gradient(180deg, var(--tt-raw-color-1b1410), var(--tt-raw-color-120e0b)) !important;
-  border-color: var(--punch-line-strong) !important;
+  background: linear-gradient(180deg, var(--punch-surface-2), var(--punch-surface-0)) !important;
+  border-color: var(--punch-line) !important;
   color-scheme: dark !important;
 }
 html body:not(.light-mode) #attackTimerPage input[type="checkbox"],
@@ -7970,5 +7970,98 @@ html body #oasisPage .oasis-inventory-settings-panel {
   }
   #attackTimerPage .attack-settings-grid > .attack-source {
     grid-column:auto;
+  }
+}
+
+/* V724 — Attack Planner form polish: aligned controls and warmer Punch input surfaces. */
+html body:not(.light-mode) #attackTimerPage .attack-settings-grid > .attack-field .attack-label-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-sizing:border-box;
+  height:34px;
+  min-height:34px;
+  margin:0 0 8px;
+  padding:0 9px;
+  gap:8px;
+  border-radius:8px;
+}
+html body:not(.light-mode) #attackTimerPage .attack-time-card .attack-label-row {
+  height:34px;
+  min-height:34px;
+  box-sizing:border-box;
+  padding:0 9px;
+}
+html body:not(.light-mode) #attackTimerPage .attack-settings-grid > .attack-field > :is(input,select) {
+  width:100%;
+  height:42px;
+  min-height:42px;
+  box-sizing:border-box;
+  padding:0 12px;
+  border-radius:9px;
+  line-height:1.2;
+  font-size:12px;
+}
+html body:not(.light-mode) #attackTimerPage .attack-time-input-row > input,
+html body:not(.light-mode) #attackTimerPage .attack-date-input-row > input,
+html body:not(.light-mode) #attackTimerPage .attack-country-controls input {
+  height:42px;
+  min-height:42px;
+  box-sizing:border-box;
+  padding:0 12px;
+  border-radius:9px;
+  line-height:1.2;
+  font-size:12px;
+}
+html body:not(.light-mode) #attackTimerPage .attack-time-input-row > input {
+  flex:1 1 0;
+  min-width:0;
+}
+html body:not(.light-mode) #attackTimerPage .attack-time-card .attack-time-input-row {
+  align-items:center;
+  gap:8px;
+}
+html body:not(.light-mode) #attackTimerPage .attack-country-controls {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  width:100%;
+  max-width:660px;
+  gap:12px;
+}
+html body:not(.light-mode) #attackTimerPage .attack-country-controls > label {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:8px;
+  min-height:92px;
+  box-sizing:border-box;
+  padding:10px 11px;
+  border:1px solid var(--punch-line);
+  border-radius:10px;
+  background:linear-gradient(145deg,var(--punch-surface-3),var(--punch-surface-1));
+}
+html body:not(.light-mode) #attackTimerPage .attack-country-controls > label > span {
+  min-height:20px;
+  color:var(--punch-gold);
+  font-size:10px;
+  font-weight:800;
+  line-height:1.3;
+}
+html body:not(.light-mode) #attackTimerPage .attack-settings-grid > .attack-field .attack-hint {
+  margin-top:6px;
+  line-height:1.4;
+}
+html body:not(.light-mode) #attackTimerPage :is(input,select,textarea)::placeholder {
+  color:var(--punch-muted);
+  opacity:.78;
+}
+html body:not(.light-mode) #attackTimerPage input[type="date"]::-webkit-calendar-picker-indicator {
+  filter:sepia(.6) saturate(.8) brightness(1.12);
+  opacity:.9;
+}
+@media(max-width:680px) {
+  html body:not(.light-mode) #attackTimerPage .attack-country-controls {
+    grid-template-columns:minmax(0,1fr);
+    max-width:none;
   }
 }

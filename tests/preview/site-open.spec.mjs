@@ -571,3 +571,40 @@ test('Player Dossier takes HowardSN from 個人資料 instead of the Thai naviga
   expect(saved.villages).toHaveLength(3);
 });
 
+test('V724 Attack Planner inputs align consistently and use the warm Punch surface', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
+
+  const topFields = ['#atkServerSpeed', '#atkArena', '#atkSlowSpeed', '#atkSourceCoord'];
+  const topMetrics = await page.evaluate((selectors) => selectors.map((selector) => {
+    const input = document.querySelector(selector);
+    const label = input?.closest('.attack-field')?.querySelector(':scope > .attack-label-row');
+    const rect = input?.getBoundingClientRect();
+    return {
+      height: rect?.height ?? 0,
+      top: rect?.top ?? -1,
+      width: rect?.width ?? 0,
+      labelHeight: label?.getBoundingClientRect().height ?? 0,
+      backgroundImage: input ? getComputedStyle(input).backgroundImage : '',
+      borderColor: input ? getComputedStyle(input).borderTopColor : '',
+      textColor: input ? getComputedStyle(input).color : ''
+    };
+  }), topFields);
+
+  expect(topMetrics.map((item) => item.height)).toEqual([42, 42, 42, 42]);
+  expect(topMetrics.every((item) => item.width > 150)).toBe(true);
+  expect(Math.max(...topMetrics.map((item) => item.top)) - Math.min(...topMetrics.map((item) => item.top))).toBeLessThan(2);
+  expect(topMetrics.map((item) => item.labelHeight)).toEqual([34, 34, 34, 34]);
+  expect(topMetrics.every((item) => item.backgroundImage.includes('linear-gradient'))).toBe(true);
+  console.log('V724 Attack Planner top-field render metrics:', JSON.stringify(topMetrics));
+  expect(topMetrics.every((item) => item.borderColor.includes('229, 178, 137'))).toBe(true);
+
+  const pairedInputs = await page.locator('.attack-time-input-row > input, .attack-date-input-row > input, .attack-country-controls input').evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().height));
+  expect(pairedInputs.length).toBeGreaterThanOrEqual(7);
+  expect(pairedInputs.every((height) => Math.abs(height - 42) < 1)).toBe(true);
+
+  const countryWidths = await page.locator('.attack-country-controls > label').evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().width));
+  expect(countryWidths).toHaveLength(2);
+  expect(Math.abs(countryWidths[0] - countryWidths[1])).toBeLessThan(2);
+});

@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "723.0.0",
-  "description": "Travian Toolkit V723: scroll to current troop inventory after oasis paste",
+  "version": "724.0.0",
+  "description": "Travian Toolkit V724: align Attack Planner form controls with Punch theme",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

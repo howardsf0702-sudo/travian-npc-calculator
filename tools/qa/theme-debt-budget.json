@@ -61,7 +61,8 @@
     "V714: centralized the two identical #75464a warm muted-burgundy control borders on primary tool tabs and Oasis destructive/clear controls into --tt-theme-legacy-muted-burgundy-control-edge. Both exact border declarations remain identical; selectors, declaration order, specificity, cascade and !important flags are unchanged. !important remains 6601; scattered HEX falls from 2381 to 2379; central token HEX rises from 487 to 488; CSS30 repeated HEX groups fall from 25 to 24; repeated selectors remain 46, exact duplicate declarations 0 and shadowed candidates 0.",
     "V715: centralized two repeated CSS30 roles: #94565a strong burgundy edge (tool-tab hover border plus existing --v335-line-strong local property), and #17191b deep dark-panel gradient ink (two panel gradient stops). Exact color values, gradient stop positions, existing local custom property, selectors, declaration order, cascade and !important flags remain unchanged. !important remains 6601; scattered HEX falls from 2379 to 2375; central token HEX rises from 488 to 490; CSS30 repeated HEX groups fall from 24 to 22; repeated selectors remain 46, exact duplicates 0 and shadowed candidates 0.",
     "V722: centralized the shared #493033 deep-burgundy gradient start used by the dark tool-tab hover and training-template save control into --tt-theme-legacy-burgundy-control-gradient-start. Each original gradient retains its own second stop; selectors, declaration order, cascade, !important usage and Punch appearance remain unchanged. !important remains 6601; scattered HEX falls from 2375 to 2373; central token HEX rises from 490 to 491; CSS30 repeated HEX groups fall from 22 to 21; repeated selector groups remain 46; exact duplicate declarations and shadowed candidates remain 0.",
-    "V723: after successful oasis data paste, clipboard paste or URL import, return the Toolkit viewport to #oasisTroopInventory (本輪可用兵力) rather than leaving it at the oasis paste field/result action. The post-dispatch handoff uses the same inventory anchor. Ordinary manual calculation retains its existing recommendation-button positioning. No CSS, color or !important debt changed; all V722 CSS measurements are unchanged."
+    "V723: after successful oasis data paste, clipboard paste or URL import, return the Toolkit viewport to #oasisTroopInventory (本輪可用兵力) rather than leaving it at the oasis paste field/result action. The post-dispatch handoff uses the same inventory anchor. Ordinary manual calculation retains its existing recommendation-button positioning. No CSS, color or !important debt changed; all V722 CSS measurements are unchanged.",
+    "V724: standardized the Attack Planner's four parameter labels and form-control geometry, aligned time/date/country inputs to a shared 42px height, balanced the two country-time control columns, and replaced near-black input fills with the existing warm Punch surface tokens. CSS color literals and !important usage are unchanged; all resolved colors are sourced from the established Punch palette. No time conversion, wave calculation, troop assignment or dispatch behavior changed."
   ],
   "measuredV587": {
     "importantDeclarations": 6626,
@@ -677,6 +678,21 @@
     "scatteredHexColorLiterals": 2373,
     "centralTokenHexValues": 491,
     "totalCssDeclarations": 15274,
+    "css30RepeatedSelectorGroups": 46,
+    "css30RepeatedHexColorGroups": 21,
+    "css30ExactDuplicateDeclarationGroups": 0,
+    "css30ShadowedDeclarationCandidates": 0,
+    "css30EmptyRuleBlocks": 0,
+    "css30GlobalRootRuleCount": 1,
+    "css30UniqueRootProperties": 4,
+    "css30RootDeclarations": 4,
+    "unusedRawColorTokens": 0
+  },
+  "measuredV724": {
+    "importantDeclarations": 6601,
+    "scatteredHexColorLiterals": 2373,
+    "centralTokenHexValues": 491,
+    "totalCssDeclarations": 15335,
     "css30RepeatedSelectorGroups": 46,
     "css30RepeatedHexColorGroups": 21,
     "css30ExactDuplicateDeclarationGroups": 0,
