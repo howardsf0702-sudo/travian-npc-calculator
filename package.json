@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "719.0.0",
-  "description": "Travian Toolkit V719: remove redundant manual attack target buttons",
+  "version": "720.0.0",
+  "description": "Travian Toolkit V720: redesign attack planner time and march settings layout",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
