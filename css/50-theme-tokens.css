@@ -798,6 +798,10 @@
   --tt-theme-legacy-report-panel-deep: #142019;
   --tt-theme-legacy-control-gradient-deep: #172c41;
   --tt-theme-legacy-control-edge-blue: #527b96;
+  /* V710: shared legacy card surfaces, dark canvas endpoints and blue table divider. */
+  --tt-theme-legacy-card-surface-deep: #292724;
+  --tt-theme-legacy-page-canvas-deep: #101010;
+  --tt-theme-legacy-table-divider-blue: #31536b;
 }
 
 html body:not(.light-mode) {
