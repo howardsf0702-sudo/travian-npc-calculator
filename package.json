@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "734.0.0",
-  "description": "Travian Toolkit V734: support unnumbered named village titles in page header",
+  "version": "735.0.0",
+  "description": "Travian Toolkit V735: match Attack Planner task rows to ally personal plan palette",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
