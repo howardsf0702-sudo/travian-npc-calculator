@@ -310,19 +310,27 @@ const countryPresets=[
     // Require the numbered heading so village-group entries lower on the page
     // (for example "Nvidia (-59|82)") can never be mistaken for attack targets.
     const readFullPageHeading=line=>{
-      const match=String(line||'').trim().match(/^#?\s*(?:(\d{1,3})(?:\s*[.．、]\s*|\s+))?(.+?)\s*[（(]\s*(-?\d{1,3})\s*[|｜]\s*(-?\d{1,3})\s*[）)]\s*$/);
-      if(!match)return null;
-      const villageNumber=String(match[1]||'').trim();
-      let rawLabel=String(match[2]||'').trim();
+      const value=String(line||'').trim();
+      const coordMatch=value.match(/[（(]\s*(-?\d{1,3})\s*[|｜]\s*(-?\d{1,3})\s*[）)]\s*$/);
+      if(!coordMatch)return null;
+
+      let prefix=value.slice(0,coordMatch.index).trim().replace(/^#\s*/,'');
+      const numbered=prefix.match(/^(\d{1,3})(?:(?:\s*[.．、]\s*|\s+)(.*?))?\s*$/);
+      const villageNumber=numbered?String(numbered[1]).trim():'';
+      let rawLabel=numbered?String(numbered[2]||'').trim():prefix;
+
       const roleMatch=rawLabel.match(/\s*[（(](主村|主村莊|首都|主城|Capital|Home Village)[）)]\s*$/i);
+      if(!numbered&&!roleMatch)return null;
+
       rawLabel=rawLabel.replace(/\s*[（(](?:主村|主村莊|首都|主城|Capital|Home Village)[）)]\s*$/i,'').trim();
-      // Without a leading village number, require an explicit main-village/capital marker.
-      // This accepts named titles such as "InwZa007 (主村) (4|3)" while keeping sidebar
-      // village entries like "Nvidia (-59|82)" out of the attack target list.
-      if(!villageNumber&&!roleMatch)return null;
-      const roleLabel=roleMatch?.[1]||'主村';
-      const name=rawLabel||(villageNumber ? villageNumber+' ('+roleLabel+')' : roleLabel);
-      return {name,coord:{x:+match[3],y:+match[4]}};
+      // Valid Travian headings include: "02. Fufobija (主村) (11|24)",
+      // "02 (主村) (105|0)", "05 (20|-11)", and "InwZa007 (主村) (4|3)".
+      // A bare number is sufficient only at the start of a numbered village title.
+      const name=rawLabel|| (villageNumber
+        ? (roleMatch ? villageNumber+' ('+roleMatch[1]+')' : villageNumber)
+        : prefix.replace(/\s*[（(](?:主村|主村莊|首都|主城|Capital|Home Village)[）)]\s*$/i,'').trim());
+      if(!name)return null;
+      return {name,coord:{x:+coordMatch[1],y:+coordMatch[2]}};
     };
 
     const pageHeaders=[];
