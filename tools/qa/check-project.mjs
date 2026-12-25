@@ -3003,7 +3003,7 @@ function checkAttackTargetParser() {
       '報告', '附近的情勢', '攻擊者戰敗了26/12/22, 21:00',
       'Privacy settings', '村莊群組', 'Nvidia', '(-59|82)'
     ].join('\n');
-    const rows = parse(firstPage + '\\n' + secondPage + '\\n' + unnamedVillagePage + '\\n' + namedUnnumberedVillagePage);
+    const rows = parse(firstPage + '\n' + secondPage + '\n' + unnamedVillagePage + '\n' + namedUnnumberedVillagePage);
     const legacy = parse('玩家： Alice\n村莊： Test\n人口： 800\n座標：(10|20)');
     const malformedFullPage = parse([
       'Privacy settings', '中心地圖', '顯示村莊報告',
