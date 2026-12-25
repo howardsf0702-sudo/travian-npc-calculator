@@ -1401,9 +1401,9 @@ function checkCss() {
     const references = [...responsiveSurfaceSource.matchAll(new RegExp('var\\(\\s*' + tokenName + '\\s*\\)', 'g'))];
     if (definitions.length === 1 && references.length === 2 &&
         !new RegExp(expectedColor + '\\b', 'i').test(responsiveSurfaceSource)) {
-      pass(\`V709 \${tokenName} is defined once and referenced twice in CSS30\`);
+      pass(`V709 ${tokenName} is defined once and referenced twice in CSS30`);
     } else {
-      fail(\`V709 \${tokenName} must be defined once, referenced twice, and replace both \${expectedColor} literals (definitions=\${definitions.length}, references=\${references.length})\`);
+      fail(`V709 ${tokenName} must be defined once, referenced twice, and replace both ${expectedColor} literals (definitions=${definitions.length}, references=${references.length})`);
     }
   }
   const rawTokenDefinitions = [...tokenSource.matchAll(/(--tt-raw-color-[a-f0-9]+)\s*:/g)].map((m) => m[1].replace(/[?#].*$/, ''));
