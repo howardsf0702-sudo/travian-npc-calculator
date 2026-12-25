@@ -814,6 +814,9 @@
   --tt-theme-legacy-secondary-panel-gradient-start: #222124;
   /* V714: shared muted burgundy frame for primary tabs and destructive controls. */
   --tt-theme-legacy-muted-burgundy-control-edge: #75464a;
+  /* V715: shared strong burgundy edges and deep dark-panel gradient ink. */
+  --tt-theme-legacy-strong-burgundy-edge: #94565a;
+  --tt-theme-legacy-deep-panel-gradient-ink: #17191b;
 }
 
 html body:not(.light-mode) {
