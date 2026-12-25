@@ -3451,7 +3451,7 @@ html body:not(.light-mode) button,
 html body:not(.light-mode) .tool-tab,
 html body:not(.light-mode) [role="button"]{
   background:linear-gradient(180deg,#3a3e43 0%,var(--tt-raw-color-292d31) 100%)!important;
-  color:#eeeae2!important;border:1px solid #555b62!important;
+  color:#eeeae2!important;border:1px solid var(--tt-theme-legacy-control-frame-edge)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 5px rgba(0,0,0,.2)!important;
 }
 html body:not(.light-mode) button:hover,
@@ -3494,7 +3494,7 @@ html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan{
 }
 html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-plan-head{color:#e9e5dd!important}
 html body:not(.light-mode) #oasisPage .oasis-plans-grid .oasis-send-link{
-  border:1px solid #555b62!important;
+  border:1px solid var(--tt-theme-legacy-control-frame-edge)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 5px rgba(0,0,0,.2)!important;
 }
 /* Red is reserved for the one action that launches the recommended plan. */
