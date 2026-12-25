@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "724.0.0",
-  "description": "Travian Toolkit V724: align Attack Planner form controls with Punch theme",
+  "version": "725.0.0",
+  "description": "Travian Toolkit V725: date-aware Taiwan dispatch time and warm Punch attack surfaces",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
