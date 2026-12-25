@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 716) fail(`Expected version.json version 716, found ${version.version}`);
+  if (version.version !== 717) fail(`Expected version.json version 717, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '716.0.0') fail(`Expected package.json version 715.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V716');
+  if (packageMeta && packageMeta.version !== '717.0.0') fail(`Expected package.json version 717.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V717');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="716"') || !html.includes('V716')) fail('index.html version markers are not consistently set to V715');
+  if (!html.includes('content="717"') || !html.includes('V717')) fail('index.html version markers are not consistently set to V717');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -106,10 +106,10 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
-  const v716StylesheetCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=716-distinguish-army-and-oasis-paste') &&
-    html.includes('60-punch-theme-system.css?v=716-distinguish-army-and-oasis-paste') &&
-    html.includes('50-theme-tokens.css?v=716-distinguish-army-and-oasis-paste') &&
+  const v717StylesheetCacheKeys =
+    html.includes('30-responsive-and-surface-overrides.css?v=717-live-inventory-above-oasis-paste') &&
+    html.includes('60-punch-theme-system.css?v=717-live-inventory-above-oasis-paste') &&
+    html.includes('50-theme-tokens.css?v=717-live-inventory-above-oasis-paste') &&
     html.includes('js/29-alliance-operations.js?v=707-remove-unused-operation-nav');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
@@ -119,8 +119,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v716StylesheetCacheKeys) pass('V716 CSS30, CSS50 and Punch-system cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
-  else fail('V716 CSS30, CSS50 and Punch-system cache keys must match their current files; unchanged V707 feature assets retain their cache keys');
+  if (v717StylesheetCacheKeys) pass('V717 CSS30, CSS50 and Punch-system cache keys are synchronized; unchanged V707 feature assets retain their cache keys');
+  else fail('V717 CSS30, CSS50 and Punch-system cache keys must match their current files; unchanged V707 feature assets retain their cache keys');
 
   const pastePurposeStyles = read('css/60-punch-theme-system.css');
   const distinctOasisPasteInputs =
@@ -453,7 +453,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('cardNonUnitTransforms.length).toBe(0') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
-    read('index.html').includes('50-theme-tokens.css?v=716-distinguish-army-and-oasis-paste') &&
+    read('index.html').includes('50-theme-tokens.css?v=717-live-inventory-above-oasis-paste') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
     read('css/60-punch-theme-system.css').includes('#opsInviteStep #opsGeneratedLinksWrap:not([hidden])') &&
@@ -899,7 +899,7 @@ function checkVersion() {
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
   const warmCanvasGuard = hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('50-theme-tokens.css?v=716-distinguish-army-and-oasis-paste') &&
+    html.includes('50-theme-tokens.css?v=717-live-inventory-above-oasis-paste') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
@@ -1056,7 +1056,7 @@ function checkVersion() {
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=638-real-wave-cyan-frame')) fail('V610 attack timer parser and Punch theme cache-busters must match');
-  if (!html.includes('50-theme-tokens.css?v=716-distinguish-army-and-oasis-paste') ||
+  if (!html.includes('50-theme-tokens.css?v=717-live-inventory-above-oasis-paste') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
@@ -1170,9 +1170,12 @@ const foundationButtonCss = read('css/00-foundation.css');
   const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
   const oasisTopFlowPos = html.indexOf('class="oasis-topflow"', oasisDetailsEnd);
-  if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd && oasisTopFlowPos > oasisInventoryPos) {
-    pass('Oasis troop inventory panel stays near the top, before paste and dispatch controls');
-  } else fail('Oasis troop inventory panel must remain above Oasis paste/calculation controls');
+  const oasisPastePos = html.indexOf('id="oasisPaste"', oasisInventoryPos);
+  if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd &&
+      oasisTopFlowPos > oasisDetailsEnd && oasisInventoryPos > oasisTopFlowPos &&
+      oasisPastePos > oasisInventoryPos) {
+    pass('Oasis troop inventory panel stays inside the top-flow card, immediately above the oasis paste input');
+  } else fail('Oasis troop inventory panel must remain inside the Oasis top-flow card and above the paste/calculation controls');
   if (!html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data') ||
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
@@ -1224,7 +1227,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=716-distinguish-army-and-oasis-paste') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=717-live-inventory-above-oasis-paste') &&
     html.includes('40-latest-feature-overrides.css?v=687-attack-wave-npc-surface-tokens') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
@@ -1803,6 +1806,20 @@ function checkOasisTroopInventory() {
   const html = read('index.html');
   if (html.includes('<details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>')) pass('Oasis manual troop entry and army paste area is expanded by default');
   else fail('Oasis manual troop entry and army paste area must remain expanded by default');
+  const inventorySummaryStart = html.indexOf('<section class="oasis-inventory-panel" id="oasisTroopInventory"');
+  const inventorySummaryEnd = html.indexOf('</section>', inventorySummaryStart);
+  const oasisTopflowStart = html.indexOf('<div class="oasis-topflow">', inventorySummaryStart);
+  const oasisTargetPaste = html.indexOf('id="oasisPaste"', inventorySummaryStart);
+  const inventorySettings = html.indexOf('<details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>');
+  const liveInventoryAboveOasisPaste =
+    inventorySummaryStart > oasisTopflowStart &&
+    inventorySummaryEnd > inventorySummaryStart &&
+    inventorySummaryEnd < oasisTargetPaste &&
+    inventorySettings > oasisTargetPaste &&
+    html.includes('id="oasisTroopInventoryUndoBtn"');
+  if (liveInventoryAboveOasisPaste) pass('V717 live troop availability, trip count and undo action sit directly above the oasis paste field; setup remains below');
+  else fail('V717 live troop availability must be placed above the oasis paste field while keeping setup controls below');
+
   const dispatch = read('js/11c-oasis-dispatch.js');
   if (!dispatch.includes('__ttOasisLastDispatchAttemptAt') || !dispatch.includes('1200')) fail('Oasis dispatch should guard against rapid duplicate clicks');
   else pass('Oasis dispatch blocks rapid duplicate clicks');
@@ -2524,7 +2541,7 @@ function checkTrainingImportPunchUx() {
   if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
-  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=716-distinguish-army-and-oasis-paste') &&
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=717-live-inventory-above-oasis-paste') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&

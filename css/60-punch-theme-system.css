@@ -7818,3 +7818,20 @@ html body:not(.light-mode) #oasisPage #oasisPaste {
   color:var(--tt-theme-text);
   box-shadow:inset 0 2px 8px rgba(0,0,0,.28);
 }
+
+
+/* V717 — keep the live troop budget beside the oasis paste target. */
+html body:not(.light-mode) #oasisPage .oasis-topflow > section#oasisTroopInventory.oasis-inventory-panel {
+  margin:0 0 12px;
+  padding:12px;
+  border-radius:13px;
+}
+html body #oasisPage .oasis-inventory-settings-panel {
+  margin:12px 0 16px;
+}
+@media(max-width:520px) {
+  html body:not(.light-mode) #oasisPage .oasis-topflow > section#oasisTroopInventory.oasis-inventory-panel {
+    margin-bottom:10px;
+    padding:10px;
+  }
+}
