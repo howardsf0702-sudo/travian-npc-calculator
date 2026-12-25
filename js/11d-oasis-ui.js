@@ -232,14 +232,14 @@ function oasisPasteHasCompleteDispatchData(raw){
     if(status){
       status.innerHTML = '<span class="ocr-ok">🌿 已匯入並自動解析，正在計算最佳派兵方案…</span>';
     }
-    if(parsed) setTimeout(runOasisCalculation,180);
+    if(parsed) setTimeout(()=>runOasisCalculation({scrollToInventory:true}),180);
 
     // 清掉 query，避免重新整理時重複匯入。
     history.replaceState(null,'',location.pathname+location.hash);
 
-    // 讓使用者直接看到剛匯入的貼上框。
-    const box = document.getElementById('oasisPasteWrap');
-    if(box) setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'center'}),80);
+    // 讓使用者直接看到本輪兵力額度，貼上框會留在面板下方。
+    const inventory = document.getElementById('oasisTroopInventory');
+    if(inventory) setTimeout(()=>inventory.scrollIntoView({behavior:'smooth',block:'start',inline:'nearest'}),80);
   }catch(e){
     console.warn('[Travian Oasis] oasisImport failed', e);
   }
@@ -276,7 +276,7 @@ function oasisPasteHasCompleteDispatchData(raw){
     autoCalcQueued=true;
     setTimeout(()=>{
       autoCalcQueued=false;
-      runOasisCalculation({autoDispatchTab,autoDispatchRequested});
+      runOasisCalculation({autoDispatchTab,autoDispatchRequested,scrollToInventory:true});
     },40);
   };
   const scheduleParse=(delay=220)=>{
@@ -360,7 +360,7 @@ document.getElementById("oasisClipboardPaste").addEventListener("click", async (
         ? "✅ 已貼上並解析完成，正在計算並準備自動開啟派兵頁…"
         : "✅ 已貼上並解析完成，正在自動計算最佳派兵方案…";
       handedOff=complete;
-      setTimeout(()=>runOasisCalculation({autoDispatchTab:complete?autoDispatchTab:null,autoDispatchRequested:complete}),40);
+      setTimeout(()=>runOasisCalculation({autoDispatchTab:complete?autoDispatchTab:null,autoDispatchRequested:complete,scrollToInventory:true}),40);
     }
   }catch(err){
     const msg=String(err && err.name || "");
@@ -397,6 +397,7 @@ let oasisCalculationInProgress = false;
 function runOasisCalculation(options={}){
   const autoDispatchTab=options.autoDispatchTab||null;
   const autoDispatchRequested=options.autoDispatchRequested===true;
+  const scrollToInventory=options.scrollToInventory===true;
   if(oasisCalculationInProgress){
     if(autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(autoDispatchTab);
     return;
@@ -430,8 +431,17 @@ function runOasisCalculation(options={}){
           openTravianSendPage(recommended,candidates,autoDispatchTab);
         }
       }
-      // 計算完成後將推薦派兵按鈕置於視窗中央偏下，方便直接操作。
+      // 貼上解析／匯入完成後，回到本輪可用兵力面板；一般手動計算仍定位推薦操作。
       setTimeout(()=>{
+        if(scrollToInventory){
+          const inventory=document.getElementById('oasisTroopInventory');
+          if(inventory){
+            inventory.scrollIntoView({behavior:'smooth',block:'start',inline:'nearest'});
+          }else{
+            result.scrollIntoView({behavior:'smooth',block:'start',inline:'nearest'});
+          }
+          return;
+        }
         const recommendedSend=result.querySelector('.oasis-rec-send');
         if(recommendedSend){
           recommendedSend.focus({preventScroll:true});
