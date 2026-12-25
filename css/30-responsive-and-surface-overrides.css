@@ -377,7 +377,7 @@ body:not(.light-mode) .useful-link-card {
 }
 body:not(.light-mode) .useful-link-card:hover {
   
-  background:linear-gradient(145deg,#403624 0%,#211e18 100%) !important;
+  background:linear-gradient(145deg,#403624 0%,#211e18 100%);
   
 }
 body:not(.light-mode) .useful-link-card p,
@@ -4224,9 +4224,9 @@ html body:not(.light-mode) .train-unit-card,
 html body:not(.light-mode) .obd-preview,
 html body:not(.light-mode) .obd-db-head,
 html body:not(.light-mode) .player-profile-hero{
-  background:linear-gradient(145deg,rgba(17,34,52,.98),rgba(9,21,35,.99))!important;
-  border-color:rgba(76,151,190,.48)!important;color:var(--cy-text)!important;
-  box-shadow:inset 0 1px 0 rgba(185,231,255,.055),0 6px 20px rgba(0,0,0,.23)!important;
+  background:linear-gradient(145deg,rgba(17,34,52,.98),rgba(9,21,35,.99));
+  border-color:rgba(76,151,190,.48);color:var(--cy-text);
+  box-shadow:inset 0 1px 0 rgba(185,231,255,.055),0 6px 20px rgba(0,0,0,.23);
 }
 html body:not(.light-mode) .title,
 html body:not(.light-mode) h1,html body:not(.light-mode) h2,html body:not(.light-mode) h3,
@@ -4234,7 +4234,7 @@ html body:not(.light-mode) .section-title,html body:not(.light-mode) .card-title
 html body:not(.light-mode) .oasis-section-title,
 html body:not(.light-mode) .memoir-section-head,
 html body:not(.light-mode) .obd-db-head{
-  color:#c9f2ff!important;text-shadow:0 0 10px rgba(67,190,231,.13)!important;
+  color:#c9f2ff;text-shadow:0 0 10px rgba(67,190,231,.13);
 }
 html body:not(.light-mode) .sub,html body:not(.light-mode) .small,
 html body:not(.light-mode) label,html body:not(.light-mode) .muted,
@@ -4270,8 +4270,8 @@ html body:not(.light-mode) #ttCommandCenter .tt-command-metric,
 html body:not(.light-mode) #ttCommandCenter .tt-achievement-card,
 html body:not(.light-mode) .pp-stat,
 html body:not(.light-mode) .pp-value{
-  background:linear-gradient(145deg,#17334b,var(--tt-raw-color-10253a))!important;border:1px solid rgba(78,166,204,.54)!important;
-  color:var(--tt-raw-color-e4f5ff)!important;box-shadow:inset 0 1px 0 rgba(189,233,255,.055)!important;
+  background:linear-gradient(145deg,#17334b,var(--tt-raw-color-10253a));border:1px solid rgba(78,166,204,.54);
+  color:var(--tt-raw-color-e4f5ff);box-shadow:inset 0 1px 0 rgba(189,233,255,.055);
 }
 html body:not(.light-mode) #ttCommandCenter .tt-command-kicker,
 html body:not(.light-mode) #ttCommandCenter .tt-achievements-heading small{color:var(--cy-gold)!important}
@@ -4322,8 +4322,8 @@ html body:not(.light-mode) .oasis-paste-wrap,
 html body:not(.light-mode) .oasis-paste-box,
 html body:not(.light-mode) .oasis-direct-paste-box,
 html body:not(.light-mode) .oasis-top-result{
-  background:linear-gradient(145deg,var(--tt-raw-color-10263a),var(--tt-raw-color-0b1b2d))!important;
-  border-color:rgba(70,145,184,.52)!important;color:var(--cy-text)!important;
+  background:linear-gradient(145deg,var(--tt-raw-color-10263a),var(--tt-raw-color-0b1b2d));
+  border-color:rgba(70,145,184,.52);color:var(--cy-text);
 }
 
 /* Buttons: neutral steel for secondary actions, cyan-blue for main actions. */
@@ -4436,22 +4436,22 @@ html body:not(.light-mode) .train-current-grand,
 html body:not(.light-mode) .fake-wave-rule,
 html body:not(.light-mode) .obd-storage-status,
 html body:not(.light-mode) .pp-bio-display{
-  background:linear-gradient(145deg,#102b3e,var(--tt-raw-color-0b1e30))!important;border-color:#3a718d!important;color:#c5e6f5!important;
+  background:linear-gradient(145deg,#102b3e,var(--tt-raw-color-0b1e30));border-color:#3a718d;color:#c5e6f5;
 }
 html body:not(.light-mode) .enemy-metric,
 html body:not(.light-mode) .memoir-metric,
 html body:not(.light-mode) .obd-metrics>div{
-  background:linear-gradient(145deg,#17334a,#102439)!important;border-color:#426d89!important;color:#e5f5ff!important;
+  background:linear-gradient(145deg,#17334a,#102439);border-color:#426d89;color:#e5f5ff;
 }
 html body:not(.light-mode) #usefulLinksPage .useful-link-card,
 html body:not(.light-mode) .useful-link-card{
-  background:linear-gradient(145deg,#132b40,#0b1c2c)!important;
-  border-color:rgba(74,166,206,.56)!important;color:#e5f4fd!important;
-  box-shadow:inset 0 1px 0 rgba(188,230,251,.06),0 6px 18px rgba(0,0,0,.24)!important;
+  background:linear-gradient(145deg,#132b40,#0b1c2c);
+  border-color:rgba(74,166,206,.56);color:#e5f4fd;
+  box-shadow:inset 0 1px 0 rgba(188,230,251,.06),0 6px 18px rgba(0,0,0,.24);
 }
-html body:not(.light-mode) .useful-link-title{color:#d9f5ff!important}
-html body:not(.light-mode) .useful-link-en{color:#84b1ca!important}
-html body:not(.light-mode) .useful-link-tag{border-color:#47758f!important;background:rgba(26,88,122,.24)!important;color:#aee7fa!important}
+html body:not(.light-mode) .useful-link-title{color:#d9f5ff}
+html body:not(.light-mode) .useful-link-en{color:#84b1ca}
+html body:not(.light-mode) .useful-link-tag{border-color:#47758f;background:rgba(26,88,122,.24);color:#aee7fa}
 
 /* Tables and status strips: remove olive alternating rows and improve contrast. */
 html body:not(.light-mode) table:not(:where(#allianceOpsPage *)){color:var(--tt-raw-color-dcecf6)!important;border-color:var(--tt-theme-table-grid-edge)!important}
@@ -4461,7 +4461,7 @@ html body:not(.light-mode) table:not(:where(#allianceOpsPage *)):not(.train-queu
 html body:not(.light-mode) .status,html body:not(.light-mode) .obd-status,
 html body:not(.light-mode) #memoirStatus,html body:not(.light-mode) #ppStatus,
 html body:not(.light-mode) #obdParseStatus{
-  background:rgba(12,37,56,.86)!important;border-color:rgba(63,145,184,.45)!important;color:#b8e9fa!important;
+  background:rgba(12,37,56,.86);border-color:rgba(63,145,184,.45);color:#b8e9fa;
 }
 html body:not(.light-mode) #enemyPage #enemyStatus{
   background:var(--tt-theme-page-panel-soft);
@@ -4658,8 +4658,8 @@ html body:not(.light-mode) #battleMemoirPage .memoir-card,
 html body:not(.light-mode) #battleMemoirPage .memoir-campaign-card,
 html body:not(.light-mode) #battleMemoirPage .memoir-campaign-section,
 html body:not(.light-mode) #battleMemoirPage .memoir-report-item{
-  background:linear-gradient(145deg,var(--tt-raw-color-12283d),var(--tt-raw-color-091a2a))!important;border-color:var(--tt-raw-color-386b89)!important;color:var(--tt-raw-color-e5f4ff)!important;
-  box-shadow:inset 0 1px 0 rgba(187,231,255,.04),0 5px 16px rgba(0,0,0,.2)!important;
+  background:linear-gradient(145deg,var(--tt-raw-color-12283d),var(--tt-raw-color-091a2a));border-color:var(--tt-raw-color-386b89);color:var(--tt-raw-color-e5f4ff);
+  box-shadow:inset 0 1px 0 rgba(187,231,255,.04),0 5px 16px rgba(0,0,0,.2);
 }
 html body:not(.light-mode) #battleMemoirPage .memoir-enemy-loss-section{background:linear-gradient(145deg,#182b42,#101d30)!important;border-color:#526b91!important}
 html body:not(.light-mode) #battleMemoirPage .memoir-report-title,
@@ -4708,7 +4708,7 @@ html body:not(.light-mode) #oasisDatabasePage .obd-preview-item,
 html body:not(.light-mode) #oasisDatabasePage .obd-record-list,
 html body:not(.light-mode) #oasisDatabasePage .obd-metric,
 html body:not(.light-mode) #oasisDatabasePage .obd-storage-status{
-  background:linear-gradient(145deg,var(--tt-raw-color-12283d),var(--tt-raw-color-0a1a2b))!important;border-color:var(--tt-raw-color-386b89)!important;color:var(--tt-raw-color-e5f4ff)!important;
+  background:linear-gradient(145deg,var(--tt-raw-color-12283d),var(--tt-raw-color-0a1a2b));border-color:var(--tt-raw-color-386b89);color:var(--tt-raw-color-e5f4ff);
 }
 html body:not(.light-mode) #enemyPage .enemy-card,
 html body:not(.light-mode) #enemyPage .enemy-summary-wrap,
@@ -4728,9 +4728,9 @@ html body:not(.light-mode) #enemyPage .enemy-summary-table td{background:#0d1d2e
 
 /* Shared legacy surfaces: only named feature components, not arbitrary divs. */
 html body:not(.light-mode) :is(.npc-production-heading,.npc-unit-memory,.train-stock-panel,.train-template-panel,.attack-settings-grid,.attack-field,.attack-time-pair,.attack-country-panel,.fake-wave-section,.fake-wave-field,.memoir-section-head,.memoir-export-actions,.obd-db-head){
-  border-color:rgba(76,164,205,.54)!important;
-  background:linear-gradient(145deg,#11283d,var(--tt-raw-color-0a1a2a))!important;
-  color:var(--tt-raw-color-e4f4ff)!important;
+  border-color:rgba(76,164,205,.54);
+  background:linear-gradient(145deg,#11283d,var(--tt-raw-color-0a1a2a));
+  color:var(--tt-raw-color-e4f4ff);
 }
 html body:not(.light-mode) :is(.npc-history-clear,.npc-select-action,.train-stock-clear,.train-template-save,.obd-btn-secondary,.memoir-card-buttons button,.memoir-actions button){
   background:linear-gradient(180deg,var(--tt-raw-color-29465e),var(--tt-theme-legacy-control-gradient-deep))!important;border:1px solid var(--tt-theme-legacy-control-edge-blue)!important;color:var(--tt-raw-color-e4f5ff)!important;
@@ -4745,9 +4745,9 @@ html body:not(.light-mode) #oasisDatabasePage > .card,
 html body:not(.light-mode) #attackTimerPage > .card,
 html body:not(.light-mode) #fakeWavePage > .card,
 html body:not(.light-mode) #usefulLinksPage > .card{
-  background:linear-gradient(145deg,var(--tt-raw-color-12283d) 0%,var(--tt-raw-color-091a2a) 100%)!important;
-  border:1px solid rgba(76,164,205,.56)!important;color:var(--tt-raw-color-e5f4ff)!important;
-  box-shadow:inset 0 1px 0 rgba(187,231,255,.045),0 7px 20px rgba(0,0,0,.22)!important;
+  background:linear-gradient(145deg,var(--tt-raw-color-12283d) 0%,var(--tt-raw-color-091a2a) 100%);
+  border:1px solid rgba(76,164,205,.56);color:var(--tt-raw-color-e5f4ff);
+  box-shadow:inset 0 1px 0 rgba(187,231,255,.045),0 7px 20px rgba(0,0,0,.22);
 }
 
 

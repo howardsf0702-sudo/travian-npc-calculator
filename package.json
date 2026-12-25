@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "739.0.0",
-  "description": "Travian Toolkit V739: restore warm Punch surfaces on Battle Memoir, Oasis Database, Useful Links and Player Profile",
+  "version": "740.0.0",
+  "description": "Travian Toolkit V740: remove shadowed legacy priority from old blue feature-page surfaces while preserving V739 warm Punch overrides",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
