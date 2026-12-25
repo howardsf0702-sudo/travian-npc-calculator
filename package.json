@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "741.0.0",
-  "description": "Travian Toolkit V741: centralize repeated CSS30 legacy component colors into exact semantic tokens",
+  "version": "742.0.0",
+  "description": "Travian Toolkit V742: refine country timezone presets and add Italy, Poland and Lithuania",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
