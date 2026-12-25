@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "725.0.0",
-  "description": "Travian Toolkit V725: date-aware Taiwan dispatch time and warm Punch attack surfaces",
+  "version": "726.0.0",
+  "description": "Travian Toolkit V726: refresh Attack Planner Punch surface stylesheet and token cache keys",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
