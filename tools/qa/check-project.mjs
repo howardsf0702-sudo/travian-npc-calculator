@@ -122,7 +122,7 @@ function checkVersion() {
     html.includes('30-responsive-and-surface-overrides.css?v=728-full-village-page-parser') &&
     html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
     html.includes('50-theme-tokens.css?v=726-css50-warm-real-wave-tokens') &&
-    html.includes('60-punch-theme-system.css?v=728-full-village-page-parser') &&
+    html.includes('60-punch-theme-system.css?v=735-attack-planner-participant-palette') &&
     html.includes('js/17-attack-timer.js?v=734-unnumbered-title-header') &&
     html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
   const removedNavigationControls =
@@ -152,7 +152,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=728-full-village-page-parser') &&
+    html.includes('60-punch-theme-system.css?v=735-attack-planner-participant-palette') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
