@@ -192,26 +192,12 @@ function applySelectedFrequentRoster(){
  status('已帶入 '+selected.length+' 位常用玩家；建立私人連結時會一併預填勾選的村莊。');
 }
 async function copy(v){try{await navigator.clipboard.writeText(v);status('已複製專屬網址。')}catch{const t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();status(ok?'已複製專屬網址。':'複製失敗，請手動選取網址。',!ok)}}
-function linkList(rows,persist=true){
+function rememberCreatedParticipantLinks(rows,persist=true){
  const valid=(rows||[]).filter(p=>p&&(p.participant_id||p.id)&&(
   /^[0-9a-f]{64}$/i.test(String(p.player_token||''))||/^[0-9a-f]{64}$/i.test(String(p.token||''))
  ));
  const legacy=valid.filter(p=>!p.player_token&&p.token);
- const stored=!persist||!legacy.length||rememberPrivateLinks(legacy,operationId);
- $('opsGeneratedLinks').innerHTML=valid.map(p=>{
-  const url=p.player_token?makePlayerUrl(p.player_token):makeUrl(p.token);
-  const label=p.player_token?'固定個人網址':'舊版單場網址';
-  return '<div class="ops-link-row"><div><b>'+esc(p.display_name)+'</b><small>'+label+' · '+esc(url)+'</small></div><button type="button" class="secondary" data-copy-link="'+esc(url)+'">複製網址</button></div>';
- }).join('');
- $('opsGeneratedLinksWrap').hidden=!valid.length;
- return stored;
-}
-function revealGeneratedLinksOnMobile(){
- const wrap=$('opsGeneratedLinksWrap');
- if(!wrap||wrap.hidden||!wrap.querySelector('.ops-link-row'))return;
- if(window.matchMedia&&window.matchMedia('(max-width:700px)').matches){
-  wrap.scrollIntoView({behavior:'auto',block:'center'});
- }
+ return !persist||!legacy.length||rememberPrivateLinks(legacy,operationId);
 }
 async function restorePrivateLinks(participants){
  const restoreOperationId=operationId;
@@ -1579,7 +1565,7 @@ p_server_timezone:$('opsServerTimezone').value,p_participants:[]
 operationId=data.operation_id||'';
 await refreshOps();
 if(operationId)await dashboard(operationId);
-status('作戰計畫已建立。下一步請輸入盟友名稱，逐一產生專屬連結。');
+status('作戰計畫已建立。下一步請輸入盟友名稱；新增後可在下方回報總表複製固定個人網址。');
 }catch(e2){status(e2.message,true)}
 finally{busy=false;$('opsCreateOperation').disabled=false}
 }
@@ -1614,15 +1600,15 @@ try{
  $('opsNewParticipantNames').value='';
  selectedFrequentPlayers.clear();selectedFrequentVillages.clear();renderFrequentRoster();
  await dashboard(operationId,{preservePlanning:true});
- linkList(created);
+ rememberCreatedParticipantLinks(created);
  status('已加入／更新 '+created.length+' 位盟友；每位玩家都使用固定個人網址，往後新增作戰會自動累積到同一個入口。');
- revealGeneratedLinksOnMobile();
+
 }catch(e){
  if(!created.length&&frequentRoster!==previousRoster){frequentRoster=previousRoster;renderFrequentRoster()}
- if(created.length)linkList(created);
+ if(created.length)rememberCreatedParticipantLinks(created);
  status((created.length?'已成功處理 '+created.length+' 位盟友；後續處理失敗：':'固定個人名單建立失敗：')+e.message,true);
  if(created.length)await dashboard(operationId,{preservePlanning:true});
- if(created.length)revealGeneratedLinksOnMobile();
+
 }finally{busy=false;$('opsAddParticipants').disabled=false}
 }
 async function revoke(id){
@@ -1642,7 +1628,6 @@ forgetPrivateLinksForOperation(id);
 if(operationId===id){
 operationId='';dashboardSnapshot=null;planningTargets=[];planningAssignments=[];plannedArrivalAt='';legacyPlanningImported=false;planningCalculated=false;
 $('opsDashboardPanel').hidden=true;
-$('opsGeneratedLinks').innerHTML='';$('opsGeneratedLinksWrap').hidden=true;
 
 }
 await refreshOps();
@@ -1722,7 +1707,7 @@ host.innerHTML=attackFields(next,saved[next]||{});
 card.dataset.tribeTroops=JSON.stringify(saved);card.dataset.currentTribe=next;
 });
 $('opsOperationsList')?.addEventListener('click',e=>{const remove=e.target.closest('[data-delete-operation]');if(remove){deleteOperation(remove.dataset.deleteOperation,remove.dataset.operationName,remove);return}const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
-$('opsGeneratedLinks')?.addEventListener('click',e=>{const b=e.target.closest('[data-copy-link]');if(b)copy(b.dataset.copyLink)});
+
 $('opsParticipantsTable')?.addEventListener('click',e=>{
  const fixedCopy=e.target.closest('[data-copy-player-portal-id]');
  if(fixedCopy){copyFixedPlayerPortalLink(fixedCopy.dataset.copyPlayerPortalId,fixedCopy);return}
