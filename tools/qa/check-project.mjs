@@ -123,7 +123,7 @@ function checkVersion() {
     html.includes('40-latest-feature-overrides.css?v=726-css40-punch-attack-surfaces') &&
     html.includes('50-theme-tokens.css?v=736-attack-planner-blue-real-wave-tokens') &&
     html.includes('60-punch-theme-system.css?v=736-attack-planner-blue-real-wave') &&
-    html.includes('js/17-attack-timer.js?v=734-unnumbered-title-header') &&
+    html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave') &&
     html.includes('js/29-alliance-operations.js?v=728-full-village-page-parser');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
@@ -1102,7 +1102,7 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/17-attack-timer.js?v=734-unnumbered-title-header');
+    html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave');
   if (realWaveFrameGuard) pass('V639 personal attack-plan true waves use the warm crimson/champagne frame while fake waves retain their Punch row');
 
   else fail('V639 must scope the warm real-wave frame to attack-plan rows marked true and refresh the owning JS/CSS assets');
@@ -1113,6 +1113,8 @@ function checkVersion() {
     warmCanvasCss.includes('var(--tt-theme-attack-real-wave-surface-raised)') &&
     warmCanvasCss.includes('var(--tt-theme-attack-real-wave-border)') &&
     warmCanvasCss.includes('var(--tt-theme-attack-real-wave-accent-deep)') &&
+    read('js/17-attack-timer.js').includes('var(--tt-theme-attack-real-wave-accent-deep)') &&
+    read('js/17-attack-timer.js').includes('var(--tt-theme-attack-real-wave-ink)') &&
     warmCanvasCss.includes('tr.attack-row-fake-wave:nth-child(odd)') &&
     warmCanvasCss.includes('border-left:5px solid var(--tt-theme-warning)');
   if (attackPlannerBlueRealWave) pass('V736 Attack Planner true-wave rows and badge use the participant-page cyan/blue identity while fake-wave Punch cards stay unchanged');
@@ -1184,7 +1186,7 @@ function checkVersion() {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('css/60-punch-theme-system.css?v=736-attack-planner-blue-real-wave') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
-      !html.includes('js/17-attack-timer.js?v=734-unnumbered-title-header')) fail('V610 attack timer parser and Punch theme cache-busters must match');
+      !html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=736-attack-planner-blue-real-wave-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
@@ -1196,7 +1198,7 @@ function checkVersion() {
       cssBeforeV603Delete.slice(cssBeforeV603Delete.indexOf('/* V568 — the queue table has one explicit Punch surface owner.')).includes('!important')) {
     fail('V568 must give the training queue opaque, page-scoped Punch odd/even cell fills without !important');
   } else pass('V568 training queue uses one direct, opaque Punch row-style owner without !important');
-  if (!html.includes('js/17-attack-timer.js?v=734-unnumbered-title-header')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
+  if (!html.includes('js/17-attack-timer.js?v=736-attack-planner-blue-real-wave')) fail('Attack timer script cache-buster must match V610 shared parser exposure');
   const attackTimer = read('js/17-attack-timer.js');
   const personalAttackSendEntry = attackTimer.includes("params.set('gid','16')") &&
     attackTimer.includes("params.set('tt','2')") &&
