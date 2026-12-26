@@ -481,7 +481,6 @@
 
   function bindUI() {
     const paste = document.getElementById("oasisTroopInventoryPaste");
-    const sync = document.getElementById("oasisTroopInventorySyncBtn");
     const manualClub = document.getElementById("oasisTroopInventoryManualClub");
     const manualKnight = document.getElementById("oasisTroopInventoryManualKnight");
     const manualSync = document.getElementById("oasisTroopInventoryManualSyncBtn");
@@ -508,7 +507,6 @@
       }
     }
 
-    if (sync) sync.addEventListener("click", syncPastedArmy);
     if (paste) paste.addEventListener("paste", function () {
       // Wait until the browser has inserted the clipboard text before parsing it.
       window.setTimeout(syncPastedArmy, 0);

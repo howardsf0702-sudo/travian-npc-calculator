@@ -3175,7 +3175,7 @@ html body:not(.light-mode) #usefulLinksPage .useful-link-card{
 }
 /* ALL buttons in ALL feature pages: neutral charcoal by default */
 html body:not(.light-mode) #npcPage button,
-html body:not(.light-mode) #oasisPage button:not(#oasisTroopInventorySyncBtn):not(#oasisTroopInventoryUndoBtn),
+html body:not(.light-mode) #oasisPage button:not(#oasisTroopInventoryUndoBtn),
 html body:not(.light-mode) #trainingPage button,
 html body:not(.light-mode) #enemyPage button:not(.enemy-mini),
 html body:not(.light-mode) #fakeWavePage button,

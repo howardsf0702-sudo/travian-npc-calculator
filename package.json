@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "744.0.0",
-  "description": "Travian Toolkit V744: remove redundant Oasis troop inventory clear buttons",
+  "version": "745.0.0",
+  "description": "Travian Toolkit V745: remove redundant Oasis army paste parse button; keep paste auto-sync",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
