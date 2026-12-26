@@ -203,19 +203,14 @@
       player=lines.slice(personalProfileIndex+1,identityEnd)
         .find(line=>line && !isProfileUiLabel(line))||'';
     }
-    // A single unambiguous item in the link-list slot is retained for legacy Travian profile copies.
-    // Multiple entries are custom shortcuts and must never be guessed as the account identity.
-    if(!player && personalProfileIndex<0 && linkListIndex>=0){
-      const linkCandidates=lines.slice(linkListIndex+1,detailIndex)
-        .filter(line=>line && !isProfileUiLabel(line));
-      if(linkCandidates.length===1)player=linkCandidates[0];
-    }
-    // Legacy pages without a link-list section put the account name directly above 詳細資料.
-    // When a link list exists but no identity anchor is present, fail closed instead of
-    // assigning every village to the last shortcut/link label.
-    if(!player && personalProfileIndex<0 && linkListIndex<0){
+    // Travian copies the profile account name as the final standalone line immediately
+    // before 詳細資料. The custom link list above it can contain many unrelated shortcuts.
+    // Read that trailing account line generically; never infer identity from the first village
+    // name or shortcut labels such as "Village 1" / "Village cap".
+    if(!player && personalProfileIndex<0){
       const beforeDetails=lines.slice(0,detailIndex).filter(Boolean);
-      player=beforeDetails.reverse().find(line=>!isProfileUiLabel(line))||'';
+      const trailingAccountName=beforeDetails[beforeDetails.length-1]||'';
+      if(trailingAccountName && !isProfileUiLabel(trailingAccountName))player=trailingAccountName;
     }
     // Missing identity must not block village monitoring. A coordinate-scoped temporary name
     // keeps this import separate and can be reconciled later when the real player name is known.
@@ -290,21 +285,6 @@
       pendingRole='';pendingPopulation=null;
     }
     if(!villages.length)return null;
-    // Infer the account name only when the first village name is corroborated by
-    // at least two custom links using the same base label (e.g. BETONS 1 / BETONS cap / BETONS 3).
-    // This avoids treating an arbitrary first village name as the player identity.
-    if(!player && linkListIndex>=0){
-      const firstVillageName=clean(villages[0]?.village||'').trim();
-      if(firstVillageName){
-        const corroboratingLinks=lines.slice(linkListIndex+1,detailIndex).filter(label=>{
-          const normalized=clean(label).trim();
-          if(!normalized.startsWith(firstVillageName+' '))return false;
-          const suffix=normalized.slice(firstVillageName.length).trim();
-          return /^(?:\d+|cap(?:ital)?)(?:\s|$)/i.test(suffix);
-        });
-        if(corroboratingLinks.length>=2)player=firstVillageName;
-      }
-    }
     const playerNameConfirmed=Boolean(player);
     if(!player){
       const firstCoordinate=normalizeCoords(villages[0]?.coords)||String(villages.length)+'-villages';
