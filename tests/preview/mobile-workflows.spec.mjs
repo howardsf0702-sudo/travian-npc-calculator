@@ -24,6 +24,19 @@ async function pasteEnemyProfile(page, value) {
   }, value);
 }
 
+async function pasteBattleMemoir(page, value) {
+  await page.locator('#memoirRaw').evaluate((element, text) => {
+    element.value = text;
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    element.dispatchEvent(new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData
+    }));
+  }, value);
+}
+
 async function dispatchPaste(locator, value) {
   await locator.fill(value);
   await locator.evaluate(el => el.dispatchEvent(new Event('paste', { bubbles: true })));
@@ -325,4 +338,20 @@ test('V590 desktop shell retains the balanced 1180px canvas after removing super
     paddingRight: '16px'
   });
   expect(Number.parseFloat(computed.marginLeft)).toBeCloseTo(Number.parseFloat(computed.marginRight), 1);
+});
+
+test('mobile Battle Memoir automatically saves pasted reports and preserves failures', async ({ page, context }) => {
+  await openMobileToolkit(page, context, 390);
+  await page.locator('.tool-tab[data-page="battleMemoirPage"]').click();
+  await expect(page.locator('#memoirParseSave')).toHaveCount(0);
+  const report = "NT Untouchable — EnemyVillage (12|34)\\n26/12/2026, 12:34:56\\n攻擊者\\nHowardSN 從村莊 InP Dominion\\n日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄\\n100 20 30 0 0 50 0 0 0 0 1\\n防禦者\\nEnemyPlayer 從村莊 EnemyVillage\\n日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄\\n50 20 20 0 0 10 0 0 0 0 0\\n統計";
+  await pasteBattleMemoir(page, report);
+  await expect(page.locator('#memoirRaw')).toHaveValue('');
+  await expect(page.locator('#memoirStatus')).toContainText('戰役已保存');
+  await expect(page.locator('#memoirList .memoir-campaign-card')).toHaveCount(1);
+  await pasteBattleMemoir(page, '不完整戰報');
+  await expect(page.locator('#memoirStatus')).toContainText('找不到「攻擊者」區塊');
+  await expect(page.locator('#memoirRaw')).toHaveValue('不完整戰報');
+  await page.locator('#memoirClear').click();
+  await expect(page.locator('#memoirRaw')).toHaveValue('');
 });
