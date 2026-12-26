@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "753.0.0",
-  "description": "Travian Toolkit V753: smart village-army page import routing",
+  "version": "754.0.0",
+  "description": "Travian Toolkit V754: safe enemy profile identity parsing",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
