@@ -107,6 +107,16 @@ function checkVersion() {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
 
+  const frequentRosterOneClickApply =
+    read('js/29-alliance-operations.js').includes('async function applySelectedFrequentRoster(){') &&
+    read('js/29-alliance-operations.js').includes('await addParticipants({fromRoster:true});') &&
+    read('js/29-alliance-operations.js').includes('async function addParticipants({fromRoster=false}={}){') &&
+    read('js/29-alliance-operations.js').includes('const typedNames=fromRoster?[]:') &&
+    read('js/29-alliance-operations.js').includes("if(!fromRoster)$('opsNewParticipantNames').value='';") &&
+    html.includes('套用並建立專屬連結');
+  if (frequentRosterOneClickApply) pass('V743 applying selected frequent players immediately creates their dedicated portals and preserves manually typed names');
+  else fail('V743 frequent roster Apply must create selected player portals directly and preserve manual name entries');
+
   const operationNightfallDefaultName =
     read('js/17-attack-timer.js').includes("operationName:'OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false})") &&
     read('js/29-alliance-operations.js').includes("p_operation_name:String(plan.operationName||('OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false})))") &&
@@ -131,7 +141,7 @@ function checkVersion() {
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     html.includes('60-punch-theme-system.css?v=739-archive-links-profile-punch-surfaces') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name');
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
     !html.includes('class="ops-workflow-steps"') &&
@@ -359,7 +369,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name') &&
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -545,7 +555,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=743-operation-nightfall-name"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -1102,7 +1112,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name');
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1113,7 +1123,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name');
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1126,7 +1136,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-name');
+    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
