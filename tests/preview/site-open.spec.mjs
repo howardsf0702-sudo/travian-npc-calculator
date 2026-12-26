@@ -482,6 +482,11 @@ test('homepage shortcut cards and navigation tabs use the premium Punch metallic
   await expect(shortcutCards).toHaveCount(3);
   await expect(tabs).toHaveCount(9);
 
+  // Start from a deterministic state: explicitly activate the second tab before
+  // checking that selected and unselected controls have distinct bronze treatments.
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveClass(/active/);
+
   const desktop = await page.evaluate(() => {
     const cards = Array.from(document.querySelectorAll('.v494-feature-grid > .v494-feature-card'));
     const tabs = Array.from(document.querySelectorAll('.tool-tabs .tool-tab'));
