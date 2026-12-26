@@ -8369,9 +8369,9 @@ html body #oasisPage .oasis-inventory-note {
 }
 
 
-/* V746 follow-up — one continuous brand + Punchi memorial frame.
-   Keep the identity copy in its own dark header zone and preserve the artwork
-   at its original aspect ratio below it; no text is laid over the memorial. */
+/* V747 — integrate the full Punchi memorial artwork into the Toolkit masthead.
+   The image is a right-side background layer, not a second card or a separate banner.
+   A warm dark veil protects the brand copy while the artwork remains fully legible. */
 html body .brand-memorial-shell {
   position:relative;
   isolation:isolate;
@@ -8386,36 +8386,117 @@ html body .brand-memorial-shell {
   box-shadow:0 12px 34px var(--tt-theme-brand-shadow),inset 0 1px 0 var(--tt-theme-brand-inner-highlight);
 }
 html body .brand-memorial-shell > header.brand-hero {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  box-sizing:border-box;
+  min-height:240px;
   margin:0;
+  overflow:hidden;
+}
+html body .brand-memorial-shell > header.brand-hero > .brand-memorial-art {
+  position:absolute;
+  z-index:0;
+  top:0;
+  right:0;
+  width:68%;
+  height:100%;
+  margin:0;
+  object-fit:contain;
+  object-position:right center;
+  opacity:.92;
+  clip-path:inset(4px 6px 4px 0);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.10) 17%,rgba(0,0,0,.72) 34%,#000 48%);
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.10) 17%,rgba(0,0,0,.72) 34%,#000 48%);
+  pointer-events:none;
 }
 html body .brand-memorial-shell > header.brand-hero::after {
   display:none;
 }
-html body .brand-memorial-shell > .punch-memorial-card {
-  display:block;
-  min-height:0;
-  margin:0;
-  padding:0;
-  overflow:hidden;
-  border:0;
-  border-top:1px solid var(--tt-theme-brand-border);
-  border-radius:0;
-  background:var(--tt-theme-memorial-bg);
-  box-shadow:none;
+html body .brand-memorial-shell > header.brand-hero > .brand-memorial-shade {
+  position:absolute;
+  z-index:1;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,var(--tt-theme-brand-bg) 0%,rgba(25,20,17,.97) 34%,rgba(25,20,17,.82) 48%,rgba(25,20,17,.34) 69%,rgba(25,20,17,.04) 100%),
+    linear-gradient(180deg,rgba(25,20,17,.10) 0%,transparent 42%,rgba(25,20,17,.16) 100%);
 }
-html body .brand-memorial-shell > .punch-memorial-card > .punch-memorial-art {
-  position:static;
-  display:block;
-  width:100%;
-  height:auto;
-  margin:0;
-  object-fit:contain;
-  object-position:center;
-  opacity:1;
+html body .brand-memorial-shell > header.brand-hero > .brand-topline,
+html body .brand-memorial-shell > header.brand-hero > .brand-main,
+html body .brand-memorial-shell > header.brand-hero > .brand-divider,
+html body .brand-memorial-shell > header.brand-hero > .brand-credit {
+  position:relative;
+  z-index:2;
+  width:62%;
+  max-width:720px;
 }
-@media(max-width:600px) {
+html body .brand-memorial-shell > header.brand-hero > .brand-topline {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:10px 13px;
+}
+html body .brand-memorial-shell > header.brand-hero > .brand-divider {
+  height:1px;
+}
+html body .brand-memorial-shell > header.brand-hero > .brand-credit {
+  margin-top:auto;
+}
+@media(max-width:700px) {
   html body .brand-memorial-shell {
     margin-bottom:13px;
     border-radius:14px;
+  }
+  html body .brand-memorial-shell > header.brand-hero > .brand-memorial-art {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:right bottom;
+    opacity:.78;
+    clip-path:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.22) 19%,rgba(0,0,0,.88) 46%,#000 70%);
+    mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.22) 19%,rgba(0,0,0,.88) 46%,#000 70%);
+  }
+  html body .brand-memorial-shell > header.brand-hero > .brand-memorial-shade {
+    background:
+      linear-gradient(90deg,var(--tt-theme-brand-bg) 0%,rgba(25,20,17,.96) 35%,rgba(25,20,17,.76) 56%,rgba(25,20,17,.22) 82%,rgba(25,20,17,.04) 100%),
+      linear-gradient(180deg,var(--tt-theme-brand-bg) 0%,rgba(25,20,17,.92) 28%,rgba(25,20,17,.34) 56%,rgba(25,20,17,.04) 100%);
+  }
+  html body .brand-memorial-shell > header.brand-hero > .brand-topline {
+    width:100%;
+    gap:8px;
+  }
+  html body .brand-memorial-shell > header.brand-hero > .brand-main {
+    width:100%;
+    max-width:100%;
+  }
+  html body .brand-memorial-shell > header.brand-hero > .brand-divider {
+    width:64%;
+    margin:10px 0 8px;
+  }
+  html body .brand-memorial-shell > header.brand-hero > .brand-credit {
+    width:64%;
+    max-width:64%;
+    justify-content:flex-start;
+    flex-wrap:wrap;
+    gap:4px 10px;
+  }
+}
+@media(max-width:420px) {
+  html body .brand-memorial-shell > header.brand-hero > .brand-topline {
+    align-items:flex-start;
+    gap:7px;
+  }
+  html body .brand-memorial-shell > header.brand-hero > .brand-edition {
+    padding:4px 6px;
+  }
+  html body .brand-memorial-shell > header.brand-hero > .brand-copy {
+    max-width:74%;
+  }
+  html body .brand-memorial-shell > header.brand-hero > .brand-subtitle {
+    max-width:100%;
+    font-size:10px;
   }
 }

@@ -149,8 +149,6 @@ test('Mobile private portal locks the entire homepage and shows only a separate 
       commanderDisplay:getComputedStyle(document.querySelector('#opsCommanderPanel')).display,
       homePageDisplay:getComputedStyle(document.querySelector('#npcPage')).display,
       brandMemorialShellDisplay:getComputedStyle(document.querySelector('.brand-memorial-shell')).display,
-      brandDisplay:getComputedStyle(document.querySelector('.brand-hero')).display,
-      memorialDisplay:getComputedStyle(document.querySelector('.punch-memorial-card')).display,
       tabsDisplay:getComputedStyle(document.querySelector('.tool-tabs')).display,
       bootstrapDisplay:getComputedStyle(document.querySelector('#opsPortalBootstrap')).display,
       bootstrapText:document.querySelector('#opsPortalBootstrap').textContent,

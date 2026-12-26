@@ -1117,9 +1117,9 @@ body:not(.light-mode) .player-profile-pop span {
 
   /* Brand header: compact, balanced title and metadata. */
   .brand-hero {
-    margin:1px 0 11px !important;
+    margin:0 !important;
     padding:14px 13px 12px !important;
-    border-radius:16px !important;
+    border-radius:0 !important;
   }
   .brand-topline { align-items:flex-start !important; gap:8px !important; margin-bottom:10px !important; }
   .brand-kicker { max-width:58%; font-size:8px !important; line-height:1.45 !important; letter-spacing:1.35px !important; }
@@ -4182,7 +4182,7 @@ html body:not(.light-mode) .wrap{
 
 /* Brand masthead */
 html body:not(.light-mode) .brand-hero{
-  min-height:0!important;padding:20px 22px 15px!important;
+  min-height:240px!important;padding:20px 22px 15px!important;
   background:linear-gradient(112deg,rgba(7,19,34,.99),rgba(10,35,57,.98) 56%,rgba(7,18,32,.99))!important;
   border:1px solid rgba(77,210,247,.7)!important;border-radius:18px!important;
   box-shadow:0 0 0 1px rgba(35,145,204,.16),0 0 28px rgba(0,166,225,.14),inset 0 0 28px rgba(0,156,218,.07)!important;

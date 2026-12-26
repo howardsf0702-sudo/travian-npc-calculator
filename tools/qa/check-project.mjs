@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 746) fail(`Expected version.json version 746, found ${version.version}`);
+  if (version.version !== 747) fail(`Expected version.json version 747, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '746.0.0') fail(`Expected package.json version 746.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V746');
+  if (packageMeta && packageMeta.version !== '747.0.0') fail(`Expected package.json version 747.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V747');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="746"') || !html.includes('V746')) fail('index.html version markers are not consistently set to V746');
+  if (!html.includes('content="747"') || !html.includes('V747')) fail('index.html version markers are not consistently set to V747');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -109,20 +109,23 @@ function checkVersion() {
 
   const brandShellStart = html.indexOf('<div class="brand-memorial-shell"');
   const brandHeaderStart = html.indexOf('<header class="brand-hero">', brandShellStart);
-  const memorialStart = html.indexOf('<section class="punch-memorial-card"', brandHeaderStart);
-  const memorialEnd = html.indexOf('</section>', memorialStart);
-  const brandShellEnd = html.indexOf('</div>', memorialEnd);
-  const featureGridStart = html.indexOf('<div class="v494-feature-grid"', memorialEnd);
-  const oneBrandMemorialFrame = brandShellStart >= 0 &&
+  const brandArtStart = html.indexOf('class="brand-memorial-art punch-memorial-art"', brandHeaderStart);
+  const brandToplineStart = html.indexOf('<div class="brand-topline">', brandHeaderStart);
+  const brandHeaderEnd = html.indexOf('</header>', brandHeaderStart);
+  const featureGridStart = html.indexOf('<div class="v494-feature-grid"', brandHeaderEnd);
+  const integratedBrandMemorial =
+    brandShellStart >= 0 &&
     brandHeaderStart > brandShellStart &&
-    memorialStart > brandHeaderStart &&
-    memorialEnd > memorialStart &&
-    brandShellEnd > memorialEnd &&
-    featureGridStart > brandShellEnd &&
-    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > header.brand-hero') &&
-    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > .punch-memorial-card');
-  if (oneBrandMemorialFrame) pass('V746 unifies the Toolkit identity header and complete Punchi memorial artwork in one outer frame');
-  else fail('V746 brand header and Punchi memorial must share one wrapper frame while keeping the original artwork separate from the text');
+    brandArtStart > brandHeaderStart &&
+    brandToplineStart > brandArtStart &&
+    brandHeaderEnd > brandToplineStart &&
+    featureGridStart > brandHeaderEnd &&
+    !html.includes('<section class="punch-memorial-card"') &&
+    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > header.brand-hero > .brand-memorial-art') &&
+    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > header.brand-hero > .brand-memorial-shade') &&
+    html.includes('class="brand-memorial-shade"');
+  if (integratedBrandMemorial) pass('V747 integrates the full Punchi memorial image as a blended right-side layer inside the Toolkit brand masthead');
+  else fail('V747 Punchi artwork must sit inside the brand masthead with a blended overlay and no separate memorial card');
 
   const oasisInventoryRedundantControlsRemoved =
     !html.includes('id="oasisTroopInventoryManualClearBtn"') &&
@@ -168,10 +171,10 @@ function checkVersion() {
   else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
 
   const v743OperationNameCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=745-remove-army-paste-sync-button') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=747-punchi-art-integrated-brand-hero') &&
     html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
-    html.includes('60-punch-theme-system.css?v=746-brand-memorial-unified') &&
+    html.includes('60-punch-theme-system.css?v=747-punchi-art-integrated-brand-hero') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
     html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   const removedNavigationControls =
@@ -182,8 +185,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v743OperationNameCacheKeys) pass('V746 CSS30/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
-  else fail('V746 CSS30/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
+  if (v743OperationNameCacheKeys) pass('V747 CSS30/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
+  else fail('V747 CSS30/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
   const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
@@ -242,7 +245,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=746-brand-memorial-unified') &&
+    html.includes('60-punch-theme-system.css?v=747-punchi-art-integrated-brand-hero') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
@@ -1307,7 +1310,7 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('css/60-punch-theme-system.css?v=746-brand-memorial-unified') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
+  if (!html.includes('css/60-punch-theme-system.css?v=747-punchi-art-integrated-brand-hero') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
@@ -1480,7 +1483,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=745-remove-army-paste-sync-button') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=747-punchi-art-integrated-brand-hero') &&
     html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
@@ -2049,10 +2052,11 @@ function checkThemeAndVersionHooks() {
   else pass('Punchi memorial banner asset present');
   const memorialHtml = read('index.html');
   if (memorialHtml.includes('./assets/images/punchi-memorial-banner.webp') &&
-      memorialHtml.includes('aria-label="Punchi 紀念"') &&
+      memorialHtml.includes('aria-label="Travian Toolkit 與 Punchi 紀念主視覺"') &&
+      memorialHtml.includes('class="brand-memorial-art punch-memorial-art"') &&
       memorialHtml.includes('alt="Punchi — Always Remembered')) {
-    pass('Homepage uses the accessible PUNCHI memorial banner');
-  } else fail('Homepage must use the accessible PUNCHI memorial banner');
+    pass('Homepage embeds the accessible PUNCHI memorial artwork directly in the brand masthead');
+  } else fail('Homepage must embed the accessible PUNCHI memorial artwork directly in the brand masthead');
   const theme = read('css/60-punch-theme-system.css');
   if (theme.includes('html body #oasisPage #oasisTroopInventoryHistory') &&
       /#oasisTroopInventoryHistory\s*\{\s*display:\s*none\s*!important;\s*\}/.test(theme)) {
@@ -2079,8 +2083,8 @@ function checkOasisTroopInventory() {
     manualDivider > armyPasteField &&
     manualSection > manualDivider &&
     manualClubField > manualSection;
-  if (armyPasteBeforeManual) pass('V746 places the primary army-page auto-sync above the manual troop fallback');
-  else fail('V746 army-page paste and auto-sync must appear before the manual troop entry fields');
+  if (armyPasteBeforeManual) pass('V747 places the primary army-page auto-sync above the manual troop fallback');
+  else fail('V747 army-page paste and auto-sync must appear before the manual troop entry fields');
   const inventorySummaryStart = html.indexOf('<section class="oasis-inventory-panel" id="oasisTroopInventory"');
   const inventorySummaryEnd = html.indexOf('</section>', inventorySummaryStart);
   const oasisTopflowStart = html.indexOf('<div class="oasis-topflow">', inventorySummaryStart);

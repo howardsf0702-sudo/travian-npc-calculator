@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('Toolkit brand header and Punchi memorial artwork share one clear continuous frame', async ({ page, context }) => {
+test('Toolkit brand masthead blends the full Punchi memorial artwork into one responsive hero', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -9,60 +9,93 @@ test('Toolkit brand header and Punchi memorial artwork share one clear continuou
   await page.goto('', { waitUntil: 'domcontentloaded' });
 
   const shell = page.locator('.brand-memorial-shell');
+  const header = shell.locator('header.brand-hero');
+  const artwork = header.locator('img.brand-memorial-art');
   await expect(shell).toHaveCount(1);
-  await expect(shell.locator('header.brand-hero')).toHaveCount(1);
-  await expect(shell.locator('section.punch-memorial-card')).toHaveCount(1);
-  await expect(shell.locator('.punch-memorial-art')).toBeVisible();
-  await expect(shell.locator('.brand-title')).toContainText('Travian Toolkit');
-  await expect(shell.locator('.brand-kicker')).toContainText('ALWAYS REMEMBERED');
-  await expect(shell.locator('.brand-subtitle')).toContainText('綠洲收益分析');
-  await expect(shell.locator('.brand-credit')).toContainText('HOWARDSN');
-  await expect(shell.locator('.powered')).toContainText('POWERED BY AI');
-  await expect(shell.locator('#brandVersion')).toHaveText('V746');
+  await expect(header).toHaveCount(1);
+  await expect(shell.locator('section.punch-memorial-card')).toHaveCount(0);
+  await expect(artwork).toBeVisible();
+  await expect(artwork).toHaveAttribute('alt', /Punchi — Always Remembered/);
+  await expect(header.locator('.brand-title')).toContainText('Travian Toolkit');
+  await expect(header.locator('.brand-kicker')).toContainText('ALWAYS REMEMBERED');
+  await expect(header.locator('.brand-subtitle')).toContainText('綠洲收益分析');
+  await expect(header.locator('.brand-edition')).toContainText('ASIA 21 ×2');
+  await expect(header.locator('.brand-credit')).toContainText('HOWARDSN');
+  await expect(header.locator('.powered')).toContainText('POWERED BY AI');
+  await expect(header.locator('#brandVersion')).toHaveText('V747');
 
   const desktop = await page.evaluate(() => {
     const shell = document.querySelector('.brand-memorial-shell');
-    const header = shell?.querySelector('.brand-hero');
-    const memorial = shell?.querySelector('.punch-memorial-card');
-    const image = memorial?.querySelector('img');
-    const shellRect = shell?.getBoundingClientRect();
+    const header = shell?.querySelector('header.brand-hero');
+    const image = header?.querySelector('img.brand-memorial-art');
+    const title = header?.querySelector('.brand-title');
+    const top = header?.querySelector('.brand-topline');
+    const heroRect = header?.getBoundingClientRect();
     const imageRect = image?.getBoundingClientRect();
+    const titleRect = title?.getBoundingClientRect();
+    const topRect = top?.getBoundingClientRect();
+    const veil = getComputedStyle(header.querySelector('.brand-memorial-shade'));
     return {
-      shellChildren: Array.from(shell?.children || []).map(node => node.className),
+      shellChildren: Array.from(shell?.children || []).map(node => node.tagName.toLowerCase()),
+      headerHeight: heroRect?.height || 0,
       imageLoaded: Boolean(image?.complete && image.naturalWidth > 0),
       imageRatio: image?.naturalWidth ? image.naturalWidth / image.naturalHeight : 0,
-      shellWidth: shellRect?.width || 0,
-      imageWidth: imageRect?.width || 0,
-      headerRadius: getComputedStyle(header).borderRadius,
-      memorialRadius: getComputedStyle(memorial).borderRadius,
+      imagePosition: getComputedStyle(image).position,
+      imageFit: getComputedStyle(image).objectFit,
+      imageMask: getComputedStyle(image).maskImage,
+      imageBoxWidth: imageRect?.width || 0,
+      imageBoxHeight: imageRect?.height || 0,
+      titleRight: titleRect?.right || 0,
+      topRight: topRect?.right || 0,
+      headerWidth: heroRect?.width || 0,
+      veilBackground: veil.backgroundImage,
       shellRadius: getComputedStyle(shell).borderRadius
     };
   });
-  expect(desktop.shellChildren).toEqual(['brand-hero', 'punch-memorial-card']);
+  expect(desktop.shellChildren).toEqual(['header']);
+  expect(desktop.headerHeight).toBeGreaterThanOrEqual(235);
   expect(desktop.imageLoaded).toBe(true);
   expect(desktop.imageRatio).toBeGreaterThan(2.5);
-  expect(Math.abs(desktop.shellWidth - desktop.imageWidth)).toBeLessThanOrEqual(2);
-  expect(desktop.headerRadius).toBe('0px');
-  expect(desktop.memorialRadius).toBe('0px');
+  expect(desktop.imagePosition).toBe('absolute');
+  expect(desktop.imageFit).toBe('contain');
+  expect(desktop.imageMask).not.toBe('none');
+  expect(desktop.imageBoxWidth).toBeGreaterThan(desktop.headerWidth * .60);
+  expect(desktop.imageBoxHeight).toBeGreaterThanOrEqual(desktop.headerHeight - 2);
+  expect(desktop.titleRight).toBeLessThan(desktop.headerWidth * .66);
+  expect(desktop.topRight).toBeLessThan(desktop.headerWidth * .68);
+  expect(desktop.veilBackground).toContain('linear-gradient');
   expect(desktop.shellRadius).toBe('18px');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.evaluate(() => {
     const shell = document.querySelector('.brand-memorial-shell');
-    const image = shell?.querySelector('.punch-memorial-art');
+    const header = shell?.querySelector('header.brand-hero');
+    const image = header?.querySelector('img.brand-memorial-art');
     const rect = image?.getBoundingClientRect();
+    const headerRect = header?.getBoundingClientRect();
     return {
       shellRadius: getComputedStyle(shell).borderRadius,
+      imageVisible: Boolean(image?.complete && image.naturalWidth > 0 && rect?.width > 300),
+      imagePosition: getComputedStyle(image).position,
+      imageFit: getComputedStyle(image).objectFit,
+      imageOpacity: Number(getComputedStyle(image).opacity),
       imageWidth: rect?.width || 0,
-      imageHeight: rect?.height || 0,
-      shellWidth: shell?.getBoundingClientRect().width || 0
+      headerWidth: headerRect?.width || 0,
+      headerHeight: headerRect?.height || 0,
+      veilBackground: getComputedStyle(header.querySelector('.brand-memorial-shade')).backgroundImage
     };
   });
   expect(mobile.shellRadius).toBe('14px');
+  expect(mobile.imageVisible).toBe(true);
+  expect(mobile.imagePosition).toBe('absolute');
+  expect(mobile.imageFit).toBe('contain');
+  expect(mobile.imageOpacity).toBeGreaterThan(.5);
   expect(mobile.imageWidth).toBeGreaterThan(300);
-  expect(mobile.imageHeight).toBeGreaterThan(0);
-  expect(Math.abs(mobile.shellWidth - mobile.imageWidth)).toBeLessThanOrEqual(2);
+  expect(Math.abs(mobile.headerWidth - mobile.imageWidth)).toBeLessThanOrEqual(2);
+  expect(mobile.headerHeight).toBeGreaterThanOrEqual(235);
+  expect(mobile.veilBackground).toContain('linear-gradient');
 });
+
 
 test('Oasis army paste auto-syncs without a parse button; manual troop setup remains available', async ({ page, context }) => {
   await context.route('**/*', async route => {
