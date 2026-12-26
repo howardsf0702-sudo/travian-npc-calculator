@@ -2380,7 +2380,6 @@ function checkOasisTroopInventory() {
     } else pass('Manual resync resets counts and archives the prior inventory session');
 
     const pasteField = fakeDocument.getElementById('oasisTroopInventoryPaste');
-    const oasisPasteField = fakeDocument.getElementById('oasisPaste');
     pasteField.value = nextSample;
     if (typeof pasteField.listeners.paste !== 'function') {
       fail('Pasting an army page should automatically trigger parsing');
@@ -2390,19 +2389,19 @@ function checkOasisTroopInventory() {
       if (pasteField.value !== '' || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90) {
         fail('Successful army paste should parse the troop counts and clear the pasted text');
       } else pass('Pasting a complete army page automatically parses and synchronizes troop counts');
-      if (!oasisPasteField.scrolledIntoView) fail('Successful army paste should scroll to the Oasis data paste area');
-      else pass('Successful army paste scrolls to the Oasis data paste area');
+      if (!pasteField.scrolledIntoView) fail('Successful army paste should scroll to the Oasis troop inventory paste area');
+      else pass('Successful army paste scrolls to the Oasis troop inventory paste area');
     }
 
     const manualClubField = fakeDocument.getElementById('oasisTroopInventoryManualClub');
     const manualKnightField = fakeDocument.getElementById('oasisTroopInventoryManualKnight');
     const manualSyncButton = fakeDocument.getElementById('oasisTroopInventoryManualSyncBtn');
-    oasisPasteField.scrolledIntoView = false;
+    pasteField.scrolledIntoView = false;
     manualClubField.value = '120';
     manualKnightField.value = '30';
     if (typeof manualSyncButton.listeners.click === 'function') manualSyncButton.listeners.click();
-    if (!oasisPasteField.scrolledIntoView) fail('Successful manual troop setup should scroll to the Oasis data paste area');
-    else pass('Setting the current troop inventory scrolls to the Oasis data paste area');
+    if (!pasteField.scrolledIntoView) fail('Successful manual troop setup should scroll to the Oasis troop inventory paste area');
+    else pass('Setting the current troop inventory scrolls to the Oasis troop inventory paste area');
   } catch (error) {
     fail('Oasis troop inventory regression test failed: ' + error.message);
   }
