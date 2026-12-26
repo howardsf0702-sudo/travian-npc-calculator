@@ -3110,6 +3110,15 @@ function checkEnemyPlayerProfileParser() {
         identityRows[1].village !== 'Sivers' || identityProfile.alliance !== 'NT') {
       fail('New Travian profile format must take HowardSN from the 個人資料 section, not a preceding Thai navigation link');
     } else pass('New profile layout anchors HowardSN under 個人資料 and ignores preceding Thai/navigation links');
+    const singleLinkIdentity=parse([
+      'Privacy settings','連結列表','Samart','詳細資料：',
+      '種族： 日耳曼人','公會： War','村莊： 1','遊戲天數： 78',
+      '人口： 1 788 人口','村莊名字： 綠州 坐標',
+      'Samart','788 (32|28)','村莊群組'
+    ].join('\n'));
+    if(singleLinkIdentity?.profile?.player!=='Samart'||singleLinkIdentity.villages.length!==1){
+      fail('Legacy profile with one unambiguous link-list identity must remain supported');
+    }else pass('Legacy profile keeps the single unambiguous Samart identity while ambiguous multi-link profiles fail closed');
     const copiedWarzProfile = [
       'Privacy settings','5','1,912','124','80,000','1,633','3,404','2,723','1,200,000','393,713','2,496',
       '切換為代管的頭像','英雄','伺服器標準時間： 14:54:11 (UTC)','聯盟旗幟','Untouchable',
