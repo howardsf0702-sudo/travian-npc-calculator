@@ -149,6 +149,8 @@ function checkVersion() {
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .tool-tabs button{border-radius:10px!important}') &&
     !read('css/00-foundation.css').includes('button.tool-tab {\n  border-radius:8px !important;') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('line-height:1.15 !important;border-radius:8px !important;') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('.tool-tab { min-width:0 !important; min-height:44px !important;') &&
+    read('css/60-punch-theme-system.css').includes('min-height:48px;') &&
     !read('css/40-latest-feature-overrides.css').includes('font-weight:900 !important;\n    border-radius:11px !important;')
     &&
     read('css/00-foundation.css').includes('button:not(.tool-tab):not(.enemy-mini):not(#oasisCalcTop)') &&
