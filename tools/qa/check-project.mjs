@@ -86,6 +86,7 @@ function checkRequiredFiles() {
   if (!errors.length) pass(`Required project files present (${required.length} checked)`);
 }
 
+// V752: formal release markers and source-village dispatch cache key.
 function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
