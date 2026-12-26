@@ -177,7 +177,7 @@ html body:not(.light-mode) :is(.metric,.enemy-metric,.train-resource-stats div,.
   border-color:var(--tt-theme-border) !important;
 }
 html body:not(.light-mode) :is(.tool-tabs,.tool-tab,.tool-page) { color:var(--tt-theme-text) !important; }
-html body:not(.light-mode) .wrap .tool-tabs > button.tool-tab {
+html body:not(.light-mode) #v288-cloud-bar + .tool-tabs > button.tool-tab {
   background:linear-gradient(180deg,#393027 0%,#2a221c 58%,#211a15 100%) !important;
   border-color:rgba(201,160,119,.52) !important;
   color:#e0cbb3 !important;
@@ -190,7 +190,7 @@ html body:not(.light-mode) .wrap .tool-tabs > button.tool-tab {
   line-height:1.3;
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease;
 }
-html body:not(.light-mode) .wrap .tool-tabs > button.tool-tab.active {
+html body:not(.light-mode) #v288-cloud-bar + .tool-tabs > button.tool-tab.active {
   background:linear-gradient(180deg,#9a784e 0%,#79572f 54%,#5a3d24 100%) !important;
   border-color:rgba(240,205,151,.92) !important;
   color:#fff3df !important;
