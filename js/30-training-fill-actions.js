@@ -100,6 +100,80 @@
       return;
     }
 
+    const batchButton = event.target.closest('[data-tt-training-batch]');
+    if (batchButton) {
+      const village = String(batchButton.dataset.village || '').trim();
+      const did = getVillageDid(village);
+      let jobs = [];
+      try {
+        jobs = JSON.parse(decodeURIComponent(batchButton.dataset.jobs || ''));
+      } catch (error) {
+        setStatus('批次訓練清單讀取失敗，沒有送出指令。', true);
+        return;
+      }
+
+      if (!normaliseVillage(village) || !did || !/^\d{1,12}$/.test(did)) {
+        setStatus('村莊或村莊 ID 尚未設定，沒有送出批次指令。', true);
+        return;
+      }
+      if (!Array.isArray(jobs) || jobs.length < 1 || jobs.length > 5) {
+        setStatus('批次訓練必須包含 1 至 5 條有效生產線。', true);
+        return;
+      }
+
+      const allowedBuildings = new Set(['29', '30', '19', '20', '21']);
+      const seenBuildings = new Set();
+      const validJobs = [];
+      for (const job of jobs) {
+        const buildingId = String(job?.buildingId || '');
+        const field = String(job?.field || '');
+        const quantity = Number(job?.quantity);
+        const unitName = String(job?.unitName || '兵種').trim();
+        const validField =
+          ((buildingId === '29' || buildingId === '19') && /^t[1-4]$/.test(field)) ||
+          ((buildingId === '30' || buildingId === '20') && field === 't6') ||
+          (buildingId === '21' && (field === 't7' || field === 't8'));
+        if (!allowedBuildings.has(buildingId) || !validField ||
+            !Number.isSafeInteger(quantity) || quantity <= 0 ||
+            !unitName || /[|~]/.test(unitName) || seenBuildings.has(buildingId)) {
+          setStatus('批次訓練資料驗證失敗，整批沒有送出。', true);
+          return;
+        }
+        seenBuildings.add(buildingId);
+        validJobs.push({ buildingId, field, quantity, unitName });
+      }
+
+      const summary = validJobs.map((job, index) =>
+        (index + 1) + '. ' + job.unitName + ' × ' + job.quantity.toLocaleString('zh-TW')
+      ).join('\n');
+      const confirmed = window.confirm(
+        '確認執行「' + village + '」本村批次訓練？\n\n' + summary +
+        '\n\nAHK V4.7 會依序開啟建築、填入並送出；每條完成後關閉分頁再執行下一條。' +
+        '\n任何一條驗證失敗都會停止，不會跳過錯誤。'
+      );
+      if (!confirmed) return;
+
+      batchButton.disabled = true;
+      setStatus('已確認 ' + validJobs.length + ' 條訓練線，正在交給 AHK V4.7 依序執行……', false);
+      const nonce = Date.now() + '-' + Math.random().toString(36).slice(2);
+      const jobPayloads = validJobs.map(job =>
+        [job.buildingId, job.field, String(job.quantity), job.unitName].join('~')
+      );
+      const command = [
+        'TTTRAINBATCH', SERVER_HOST, did, String(validJobs.length), ...jobPayloads, nonce
+      ].join('|');
+      const copied = await copyAhkCommand(command);
+      batchButton.disabled = false;
+
+      if (!copied) {
+        setStatus('無法寫入剪貼簿。請確認 Edge 允許 Toolkit 複製文字。', true);
+        return;
+      }
+      setStatus('批次指令已交給 AHK：' + village + '，共 ' + validJobs.length +
+        ' 條生產線。請保持 AHK V4.7 執行中；AHK 會回報完成或停止原因。', false);
+      return;
+    }
+
     const fillButton = event.target.closest('[data-tt-training-fill]');
     if (!fillButton) return;
 
