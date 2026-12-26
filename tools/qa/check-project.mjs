@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 745) fail(`Expected version.json version 745, found ${version.version}`);
+  if (version.version !== 746) fail(`Expected version.json version 746, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '745.0.0') fail(`Expected package.json version 745.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V745');
+  if (packageMeta && packageMeta.version !== '746.0.0') fail(`Expected package.json version 746.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V746');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="745"') || !html.includes('V745')) fail('index.html version markers are not consistently set to V745');
+  if (!html.includes('content="746"') || !html.includes('V746')) fail('index.html version markers are not consistently set to V746');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -165,8 +165,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v743OperationNameCacheKeys) pass('V745 CSS30/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
-  else fail('V745 CSS30/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
+  if (v743OperationNameCacheKeys) pass('V746 CSS30/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
+  else fail('V746 CSS30/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
   const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
@@ -2050,6 +2050,20 @@ function checkOasisTroopInventory() {
   const html = read('index.html');
   if (html.includes('<details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>')) pass('Oasis manual troop entry and army paste area is expanded by default');
   else fail('Oasis manual troop entry and army paste area must remain expanded by default');
+  const inventorySettingsStart = html.indexOf('<details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>');
+  const armyImportStart = html.indexOf('class="oasis-inventory-army-import"', inventorySettingsStart);
+  const armyPasteField = html.indexOf('id="oasisTroopInventoryPaste"', inventorySettingsStart);
+  const manualDivider = html.indexOf('class="oasis-inventory-manual-divider"', inventorySettingsStart);
+  const manualSection = html.indexOf('<div class="oasis-inventory-manual">', inventorySettingsStart);
+  const manualClubField = html.indexOf('id="oasisTroopInventoryManualClub"', inventorySettingsStart);
+  const armyPasteBeforeManual = inventorySettingsStart >= 0 &&
+    armyImportStart > inventorySettingsStart &&
+    armyPasteField > armyImportStart &&
+    manualDivider > armyPasteField &&
+    manualSection > manualDivider &&
+    manualClubField > manualSection;
+  if (armyPasteBeforeManual) pass('V746 places the primary army-page auto-sync above the manual troop fallback');
+  else fail('V746 army-page paste and auto-sync must appear before the manual troop entry fields');
   const inventorySummaryStart = html.indexOf('<section class="oasis-inventory-panel" id="oasisTroopInventory"');
   const inventorySummaryEnd = html.indexOf('</section>', inventorySummaryStart);
   const oasisTopflowStart = html.indexOf('<div class="oasis-topflow">', inventorySummaryStart);
