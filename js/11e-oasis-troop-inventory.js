@@ -482,11 +482,9 @@
   function bindUI() {
     const paste = document.getElementById("oasisTroopInventoryPaste");
     const sync = document.getElementById("oasisTroopInventorySyncBtn");
-    const clear = document.getElementById("oasisTroopInventoryClearBtn");
     const manualClub = document.getElementById("oasisTroopInventoryManualClub");
     const manualKnight = document.getElementById("oasisTroopInventoryManualKnight");
     const manualSync = document.getElementById("oasisTroopInventoryManualSyncBtn");
-    const manualClear = document.getElementById("oasisTroopInventoryManualClearBtn");
     const undo = document.getElementById("oasisTroopInventoryUndoBtn");
 
     function scrollToOasisPaste() {
@@ -516,11 +514,6 @@
       window.setTimeout(syncPastedArmy, 0);
     });
 
-    if (clear) clear.addEventListener("click", function () {
-      if (paste) paste.value = "";
-      setStatus("已清除貼上文字；目前兵力帳本不受影響。");
-    });
-
     if (manualSync) manualSync.addEventListener("click", function () {
       const result = syncFromManual(manualClub ? manualClub.value : "", manualKnight ? manualKnight.value : "");
       setStatus(result.message || (result.ok
@@ -532,12 +525,6 @@
         render();
         scrollToOasisPaste();
       }
-    });
-
-    if (manualClear) manualClear.addEventListener("click", function () {
-      if (manualClub) manualClub.value = "";
-      if (manualKnight) manualKnight.value = "";
-      setStatus("已清空手動輸入欄位；目前兵力帳本不受影響。");
     });
 
     if (undo) undo.addEventListener("click", function () {

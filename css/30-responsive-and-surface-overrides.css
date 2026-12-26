@@ -3175,7 +3175,7 @@ html body:not(.light-mode) #usefulLinksPage .useful-link-card{
 }
 /* ALL buttons in ALL feature pages: neutral charcoal by default */
 html body:not(.light-mode) #npcPage button,
-html body:not(.light-mode) #oasisPage button:not(#oasisTroopInventorySyncBtn):not(#oasisTroopInventoryClearBtn):not(#oasisTroopInventoryUndoBtn),
+html body:not(.light-mode) #oasisPage button:not(#oasisTroopInventorySyncBtn):not(#oasisTroopInventoryUndoBtn),
 html body:not(.light-mode) #trainingPage button,
 html body:not(.light-mode) #enemyPage button:not(.enemy-mini),
 html body:not(.light-mode) #fakeWavePage button,
@@ -3977,7 +3977,7 @@ html body:not(.light-mode) #oasisPage .oasis-paste-box textarea::placeholder{col
 html body:not(.light-mode) #oasisPage .oasis-clipboard-paste,
 html body:not(.light-mode) #oasisPage .oasis-paste-actions button,
 html body:not(.light-mode) #oasisPage .oasis-action,
-html body:not(.light-mode) #oasisPage button.secondary:not(#oasisTroopInventoryUndoBtn):not(#oasisTroopInventoryClearBtn){
+html body:not(.light-mode) #oasisPage button.secondary:not(#oasisTroopInventoryUndoBtn){
   background:linear-gradient(180deg,var(--tt-raw-color-31513b),var(--tt-raw-color-1d3828))!important;
   border:1px solid var(--tt-theme-oasis-action-edge)!important;color:var(--tt-raw-color-f0ecdf)!important;border-radius:9px!important;
 }

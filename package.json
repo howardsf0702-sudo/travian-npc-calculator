@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "743.0.0",
-  "description": "Travian Toolkit V743: OPERATION NIGHTFALL, one-click roster portals and automatic oasis paste",
+  "version": "744.0.0",
+  "description": "Travian Toolkit V744: remove redundant Oasis troop inventory clear buttons",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",

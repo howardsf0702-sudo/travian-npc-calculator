@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="743"/>
+<meta name="tt-build-version" content="744"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V743｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V744｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -79,10 +79,10 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <link rel="stylesheet" href="./css/00-foundation.css?v=599-alliance-ops-page-canvas"/>
 <link rel="stylesheet" href="./css/10-theme-and-oasis.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/20-feature-components.css"/>
-<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=741-css30-semantic-color-debt"/>
+<link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=744-remove-oasis-inventory-clear-buttons"/>
 <link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=741-command-npc-legacy-color-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=739-archive-links-profile-punch-surfaces"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=744-remove-oasis-inventory-clear-buttons"/>
 
 
 
@@ -289,7 +289,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V743</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V744</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -617,7 +617,6 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
       </div>
       <div class="oasis-inventory-manual-actions">
         <button id="oasisTroopInventoryManualSyncBtn" type="button">✅ 設定本輪兵力</button>
-        <button class="secondary" id="oasisTroopInventoryManualClearBtn" type="button">清空數字</button>
       </div>
       <div class="oasis-inventory-manual-note">設定後會沿用相同的派兵扣除、復原上一趟扣除與重新設定封存紀錄流程。</div>
     </div>
@@ -630,7 +629,6 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
     <textarea id="oasisTroopInventoryPaste" rows="5" placeholder="將目前出發村莊的 Travian 完整頁面貼在這裡……&#10;需包含「軍隊」清單、玩家名稱、村莊名稱與座標。"></textarea>
     <div class="oasis-inventory-actions">
       <button id="oasisTroopInventorySyncBtn" type="button">📥 解析並同步兵力</button>
-      <button class="secondary" id="oasisTroopInventoryClearBtn" type="button">清除貼上文字</button>
     </div>
     <div class="oasis-inventory-note">成功開啟 Travian 派兵頁後，該趟兵力會先從本輪可用額度扣除並標記為待遊戲內送出；若遊戲內沒有實際送出，可用「復原上一趟扣除」。重新同步會重設本輪額度，並封存舊紀錄。</div>
   </details>
@@ -769,7 +767,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <script id="v549-oasis-tk-policy" src="./js/11b-oasis-engine.js?v=549"></script>
 <script id="v600-oasis-dispatch" src="./js/11c-oasis-dispatch.js?v=723-oasis-paste-scroll-to-inventory"></script>
 <script id="v554-oasis-ui-policy" src="./js/11d-oasis-ui.js?v=743-oasis-paste-auto-parse-only"></script>
-<script id="v553-oasis-troop-inventory" src="./js/11e-oasis-troop-inventory.js?v=562-oasis-paste-flow"></script>
+<script id="v553-oasis-troop-inventory" src="./js/11e-oasis-troop-inventory.js?v=744-remove-oasis-inventory-clear-handlers"></script>
 
 <div class="tool-page" id="allianceOpsPage">
   <section class="card attack-timer-card ops-main-heading">
