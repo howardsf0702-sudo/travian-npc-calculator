@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "748.0.0",
-  "description": "Travian Toolkit V748: premium metallic Punch finish for homepage shortcuts and navigation tabs",
+  "version": "749.0.0",
+  "description": "Travian Toolkit V749: per-line training quantity fill through the user's local AutoHotkey bridge",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
