@@ -2,9 +2,9 @@
 (function(){
   const KEY='travianEnemyPopulationV99';
   const $=id=>document.getElementById(id);
-  const paste=$('enemyPaste'), parseBtn=$('enemyParse'), clearBtn=$('enemyClearPaste');
+  const paste=$('enemyPaste'), clearBtn=$('enemyClearPaste');
   const list=$('enemyList'), overview=$('enemyOverview'), status=$('enemyStatus'), preview=$('enemyParsedPreview');
-  if(!paste||!parseBtn||!clearBtn||!list||!overview)return;
+  if(!paste||!clearBtn||!list||!overview)return;
   // V503：點擊總表中的玩家名稱，跳到該玩家對應村莊的詳細紀錄並展開人口歷史。
   overview.addEventListener('click',event=>{
     const trigger=event.target.closest('[data-enemy-jump]');
@@ -550,7 +550,7 @@
     return previousName;
   }
 
-  parseBtn.addEventListener('click',()=>{
+  function syncPastedContent(){
     const raw=paste.value;
     const parsedProfile=parsePlayerProfile(raw);
     const rows=parsedProfile?parsedProfile.villages:parseVillages(raw);
@@ -631,8 +631,17 @@
           '・新增人口歷史 '+historyAddedCount+' 筆。既有歷史紀錄已保留。'
       :'✅ 單村資料已同步｜新增 '+createdCount+' 座・更新 '+updatedCount+' 座・人口未變 '+unchangedPopulationCount+' 座・新增人口歷史 '+historyAddedCount+' 筆。';
     render();
+  }
+  let pasteParseTimer=0;
+  paste.addEventListener('paste',()=>{
+    window.clearTimeout(pasteParseTimer);
+    status.textContent='已貼上，正在自動辨識並同步監控…';
+    pasteParseTimer=window.setTimeout(()=>{
+      if(paste.value.trim())syncPastedContent();
+    },0);
   });
-  clearBtn.addEventListener('click',()=>{paste.value='';preview.innerHTML='';status.textContent='已清除貼上內容。';});
+  clearBtn.addEventListener('click',()=>{
+    window.clearTimeout(pasteParseTimer);paste.value='';preview.innerHTML='';status.textContent='已清除貼上內容。';});
 
   // V163：一鍵刪除全部監控
   const deleteAllBtn=$('enemyDeleteAll');
