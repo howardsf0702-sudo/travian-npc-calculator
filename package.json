@@ -1,7 +1,7 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "761.0.0",
+  "version": "762.0.0",
   "description": "Travian Toolkit: smart paste imports, canonical battle memoir parsing and alliance operations.",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
