@@ -217,7 +217,8 @@
       const beforeDetails=lines.slice(0,detailIndex).filter(Boolean);
       player=beforeDetails.reverse().find(line=>!isProfileUiLabel(line))||'';
     }
-    if(!player)return null;
+    // Missing identity must not block village monitoring. A coordinate-scoped temporary name
+    // keeps this import separate and can be reconciled later when the real player name is known.
     const detailText=lines.slice(detailIndex+1,villageHeaderIndex).join('\n');
     const field=(label)=>{
       const m=detailText.match(new RegExp('(?:^|\\n)\\s*(?:'+label+')\\s*[:：]\\s*([^\\n]+)','i'));
@@ -289,6 +290,18 @@
       pendingRole='';pendingPopulation=null;
     }
     if(!villages.length)return null;
+    const playerNameConfirmed=Boolean(player);
+    if(!player){
+      const firstCoordinate=normalizeCoords(villages[0]?.coords)||String(villages.length)+'-villages';
+      player='待確認玩家（'+firstCoordinate+'）';
+    }
+    profile.player=player;
+    profile.playerNameConfirmed=playerNameConfirmed;
+    profile.playerNamePending=!playerNameConfirmed;
+    villages.forEach(row=>{
+      row.player=player;
+      row.profile={...profile};
+    });
     profile.parsedVillageCount=villages.length;
     profile.parsedPopulation=villages.reduce((sum,row)=>sum+row.population,0);
     profile.villageCountMismatch=profile.villageCount!=null&&profile.villageCount!==villages.length;
@@ -403,6 +416,7 @@
       const latest=total.latest?new Date(total.latest).toLocaleString('zh-TW',{hour12:false}):'尚無更新';
       const profileWarnings=[];
       if(populationMismatch)profileWarnings.push('玩家檔案總人口 '+fmt(officialPopulation)+'，村莊清單合計 '+fmt(total.population)+'，差額 '+fmt(Math.abs(officialPopulation-total.population)));
+      if(profile.playerNamePending)profileWarnings.push('玩家名稱尚未確認；目前以首村座標建立暫存名稱。之後補上「玩家名稱：實際名稱」並重新貼上同一份資料，系統會自動合併原有人口歷史。');
       if(countMismatch)profileWarnings.push('玩家檔案標示 '+fmt(officialVillageCount)+' 座村莊，目前監控 '+fmt(group.villages.length)+' 座');
       const capitalPopulation=group.villages
         .filter(({v})=>/主村/.test(String(v.role||'')))
@@ -494,13 +508,14 @@
         esc([profile.tribe,profile.alliance,profile.days!=null?'遊戲第 '+profile.days+' 天':''].filter(Boolean).join('｜'))+
         '</div><div class="enemy-preview-meta">官方人口 '+fmt(profile.totalPopulation||0)+'｜檔案村莊 '+fmt(profile.villageCount||0)+'｜解析 '+fmt(rows.length)+' 座</div>'
       :'<b>🔎 單村資料：解析到 '+rows.length+' 座村莊</b>';
+    const identityWarning=profile?.playerNamePending?'<div class="enemy-profile-warning"><b>⚠ 玩家名稱待確認</b><div>村莊已先行解析並以首村座標建立暫存身分；補上「玩家名稱：實際名稱」後重新貼上，即可合併人口歷史。</div></div>':'';
     const mismatch=profile&&profile.totalPopulation!=null&&profile.totalPopulation!==profile.parsedPopulation;
     const warning=profile&&((profile.villageCountMismatch)||mismatch)
       ?'<div class="enemy-profile-warning"><b>⚠ 資料核對提醒</b>'+
         (profile.villageCountMismatch?'<div>檔案標示 '+fmt(profile.villageCount)+' 座，實際解析 '+fmt(rows.length)+' 座。</div>':'')+
         (mismatch?'<div>官方總人口 '+fmt(profile.totalPopulation)+'，村莊清單加總 '+fmt(profile.parsedPopulation)+'，差額 '+fmt(Math.abs(profile.populationDifference))+'。</div>':'')+
         '</div>':'';
-    preview.innerHTML='<div class="enemy-import-preview">'+header+warning+
+    preview.innerHTML='<div class="enemy-import-preview">'+header+identityWarning+warning+
       '<div class="enemy-preview-table-wrap"><table class="enemy-village-table"><thead><tr><th>村莊</th><th>人口</th><th>座標</th></tr></thead><tbody>'+
       rows.map(row=>'<tr><td>'+esc(row.village)+(row.role?'（'+esc(row.role)+'）':'')+'</td><td>'+fmt(row.population)+'</td><td>'+esc(row.coords||'—')+'</td></tr>').join('')+
       '</tbody></table></div></div>';
@@ -614,9 +629,11 @@
     paste.value='';
     previewParsed(rows,profile);
     status.textContent=profile
-      ?'✅ 玩家「'+profile.player+'」檔案已同步｜解析 '+rows.length+' 座村莊・新增 '+createdCount+'・更新 '+updatedCount+
-        (renamedFrom?'・已修正舊玩家名稱「'+renamedFrom+'」':'')+
-        '・新增人口歷史 '+historyAddedCount+' 筆。既有歷史紀錄已保留。'
+      ?profile.playerNamePending
+        ?'✅ 已解析並匯入 '+rows.length+' 座村莊｜人口合計 '+fmt(profile.parsedPopulation)+'。玩家名稱暫時待確認，已用「'+profile.player+'」作為暫存身分；日後補上正確玩家名稱重新貼上，即可合併這批人口歷史。'
+        :'✅ 玩家「'+profile.player+'」檔案已同步｜解析 '+rows.length+' 座村莊・新增 '+createdCount+'・更新 '+updatedCount+
+          (renamedFrom?'・已修正舊玩家名稱「'+renamedFrom+'」':'')+
+          '・新增人口歷史 '+historyAddedCount+' 筆。既有歷史紀錄已保留。'
       :'✅ 單村資料已同步｜新增 '+createdCount+' 座・更新 '+updatedCount+' 座・人口未變 '+unchangedPopulationCount+' 座・新增人口歷史 '+historyAddedCount+' 筆。';
     render();
   });
