@@ -1,5 +1,18 @@
 import { test, expect } from '@playwright/test';
 
+async function pasteEnemyProfile(page, value) {
+  await page.locator('#enemyPaste').evaluate((element, text) => {
+    element.value = text;
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    element.dispatchEvent(new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData
+    }));
+  }, value);
+}
+
 test('opens the local site with local styles and blocks live services', async ({ page, context }) => {
   const environmentBlocks = [];
   await page.addInitScript(() => { window.open = () => null; });
@@ -256,8 +269,8 @@ test('imports a complete Travian player profile into the redesigned enemy monito
     'Teemu Pukki','(大教頭的自創秘典) 317 (62|61)'
   ].join('\n');
 
-  await page.locator('#enemyPaste').fill(profile);
-  await page.locator('#enemyParse').click();
+  await expect(page.locator('#enemyParse')).toHaveCount(0);
+  await pasteEnemyProfile(page, profile);
 
   await expect(page.locator('#enemyPaste')).toHaveValue('');
   await expect(page.locator('#enemyStatus')).toContainText('BETONS');
@@ -443,8 +456,7 @@ test('parses 15-village numeric-name profiles and preserves the main-village ann
     '村莊群組','(4/20)'
   ].join('\n');
 
-  await page.locator('#enemyPaste').fill(profile);
-  await page.locator('#enemyParse').click();
+  await pasteEnemyProfile(page, profile);
 
   const playerCard = page.locator('#enemyList .enemy-player-card').first();
   await expect(page.locator('#enemyList .enemy-player-card')).toHaveCount(1);
@@ -594,8 +606,7 @@ test('uses the personal-profile name and repairs an exact old misidentified play
     'Lumentum','(老廚子的食譜 VII)','1136 (−58|82)',
     'Sivers','1099 (−59|83)'
   ].join('\n');
-  await page.locator('#enemyPaste').fill(profile);
-  await page.locator('#enemyParse').click();
+  await pasteEnemyProfile(page, profile);
 
   const cards = page.locator('#enemyList .enemy-player-card');
   await expect(cards).toHaveCount(1);

@@ -86,20 +86,20 @@ function checkRequiredFiles() {
   if (!errors.length) pass(`Required project files present (${required.length} checked)`);
 }
 
-// V757: read the standalone account name immediately before 詳細資料; never infer it from village names.
+// V758: read the standalone account name immediately before 詳細資料; never infer it from village names.
 function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 757) fail(`Expected version.json version 757, found ${version.version}`);
+  if (version.version !== 758) fail(`Expected version.json version 758, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '757.0.0') fail(`Expected package.json version 757.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V757');
+  if (packageMeta && packageMeta.version !== '758.0.0') fail(`Expected package.json version 758.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V758');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="757"') || !html.includes('V757')) fail('index.html version markers are not consistently set to V757');
+  if (!html.includes('content="758"') || !html.includes('V758')) fail('index.html version markers are not consistently set to V758');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1425,7 +1425,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (enemyActionsWarm) pass('V580 Enemy Monitor history/delete/remove actions use one warm walnut/bronze Punch owner; legacy cool button fills are removed');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
-  if (!html.includes('js/12-enemy-population-monitor.js?v=757-player-profile-account-tail') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=758-enemy-auto-paste') ||
       !html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -3159,8 +3159,8 @@ function checkEnemyPlayerProfileParser() {
        unanchoredRows.length!==19 ||
        unanchoredRows.reduce((sum,row)=>sum+row.population,0)!==12478 ||
        unanchoredRows.some(row=>row.player!=='BETONS')){
-      fail('V757 must read BETONS from the standalone account line immediately before 詳細資料 and import all 19 villages under that identity');
-    }else pass('V757 identifies BETONS from the standalone account line before 詳細資料; all 19 villages and 12,478 population reconcile');
+      fail('V758 must read BETONS from the standalone account line immediately before 詳細資料 and import all 19 villages under that identity');
+    }else pass('V758 identifies BETONS from the standalone account line before 詳細資料; all 19 villages and 12,478 population reconcile');
     const unrelatedAccountCopy=parse([
       'Privacy settings','連結列表','MAP','CP','FirstCity 1','FirstCity cap','Artos','ที ลมฟ้าอากาศ',
       'Player_Zeta','詳細資料：','種族： 高盧人','公會： NT','村莊： 2','遊戲天數： 80',
@@ -3171,8 +3171,8 @@ function checkEnemyPlayerProfileParser() {
        unrelatedAccountCopy?.villages?.length!==2 ||
        unrelatedAccountCopy.villages.some(row=>row.player!=='Player_Zeta') ||
        unrelatedAccountCopy.villages[0]?.village!=='FirstCity'){
-      fail('V757 must use an arbitrary account line even when the first village has matching shortcut labels');
-    }else pass('V757 keeps arbitrary account Player_Zeta distinct from FirstCity and its matching custom shortcuts');
+      fail('V758 must use an arbitrary account line even when the first village has matching shortcut labels');
+    }else pass('V758 keeps arbitrary account Player_Zeta distinct from FirstCity and its matching custom shortcuts');
     const anchoredCopy=parse(['玩家名稱：WarZTarget',...copiedWarzProfile].join('\n'));
     const anchoredRows=anchoredCopy?.villages||[];
     const anchoredProfile=anchoredCopy?.profile||{};
@@ -3442,7 +3442,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:var(--tt-theme-enemy-table-row-odd);') &&
     theme.includes('background:var(--tt-theme-enemy-table-base);') &&
-    html.includes('js/12-enemy-population-monitor.js?v=757-player-profile-account-tail');
+    html.includes('js/12-enemy-population-monitor.js?v=758-enemy-auto-paste');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
