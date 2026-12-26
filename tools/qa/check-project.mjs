@@ -86,19 +86,6 @@ function checkRequiredFiles() {
   if (!errors.length) pass(`Required project files present (${required.length} checked)`);
 }
 
-// V759: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
-const battleMemoirSource = read('js/19-battle-memoir.js');
-const battleMemoirAutoPaste =
-  html.includes('js/19-battle-memoir.js?v=759-battle-memoir-auto-paste') &&
-  !html.includes('id="memoirParseSave"') &&
-  html.includes('id="memoirClear"') &&
-  battleMemoirSource.includes("$('memoirRaw').addEventListener('paste'") &&
-  battleMemoirSource.includes('parseAndSavePastedBattle()') &&
-  battleMemoirSource.includes('all.some(x=>x.raw===r.raw)') &&
-  battleMemoirSource.includes('window.clearTimeout(memoirPasteTimer)');
-if (battleMemoirAutoPaste) pass('V759 Battle Memoir auto-saves on paste, retains clear action, rejects duplicates and preserves failed drafts');
-else fail('V759 Battle Memoir must auto-save valid pasted reports without a parse button and preserve duplicate/error safeguards');
-
 // V759: read the standalone account name immediately before 詳細資料; never infer it from village names.
 function checkVersion() {
   let version;
@@ -112,6 +99,19 @@ function checkVersion() {
   else if (packageMeta) pass('package.json version metadata matches V759');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
+// V759: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
+  const battleMemoirSource = read('js/19-battle-memoir.js');
+  const battleMemoirAutoPaste =
+    html.includes('js/19-battle-memoir.js?v=759-battle-memoir-auto-paste') &&
+    !html.includes('id="memoirParseSave"') &&
+    html.includes('id="memoirClear"') &&
+    battleMemoirSource.includes("$('memoirRaw').addEventListener('paste'") &&
+    battleMemoirSource.includes('parseAndSavePastedBattle()') &&
+    battleMemoirSource.includes('all.some(x=>x.raw===r.raw)') &&
+    battleMemoirSource.includes('window.clearTimeout(memoirPasteTimer)');
+  if (battleMemoirAutoPaste) pass('V759 Battle Memoir auto-saves on paste, retains clear action, rejects duplicates and preserves failed drafts');
+  else fail('V759 Battle Memoir must auto-save valid pasted reports without a parse button and preserve duplicate/error safeguards');
+
   if (!html.includes('content="759"') || !html.includes('V759')) fail('index.html version markers are not consistently set to V759');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
