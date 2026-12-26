@@ -2149,8 +2149,13 @@ function checkOasisTroopInventory() {
     html.includes('id="oasisTroopInventoryClearDuplicateBtn"') &&
     source.includes('clearDuplicates.addEventListener("click"') &&
     source.includes('window.clearOasisDispatchesSince(syncTimestamp)') &&
+    html.includes('id="oasisTroopInventoryClearAllDuplicateBtn"') &&
+    source.includes('clearAllDuplicates.addEventListener("click"') &&
+    source.includes('window.clearAllOasisDispatches()') &&
     read('js/11c-oasis-dispatch.js').includes('function clearOasisDispatchesSince(syncTimestamp)') &&
+    read('js/11c-oasis-dispatch.js').includes('function clearAllOasisDispatches()') &&
     read('css/60-punch-theme-system.css').includes('#oasisTroopInventoryClearDuplicateBtn') &&
+    read('css/60-punch-theme-system.css').includes('#oasisTroopInventoryClearAllDuplicateBtn') &&
     !source.includes('clearCurrentRound');
   if (duplicateLogClearButton) pass('Oasis button clears only duplicate-coordinate records since the latest army sync; troop ledger remains untouched');
   else fail('Oasis duplicate cleanup must be scoped to records since the latest army sync and must not reset troop inventory');
@@ -2196,6 +2201,14 @@ function checkOasisTroopInventory() {
         !olderRecordRetained || !sameRoundRecordsRemoved) {
       fail('Duplicate cleanup should remove only coordinate records at/after the latest army sync timestamp');
     } else pass('Duplicate cleanup removes current-round coordinate guards while retaining older pre-sync guards');
+
+    const allCountBeforeClear = dispatchContext.getOasisDispatchCount();
+    const clearAllResult = dispatchContext.clearAllOasisDispatches();
+    const afterClearAll = JSON.parse(dispatchStorage.get('travianOasisDispatchLogV1') || '[]');
+    if (allCountBeforeClear !== 1 || !clearAllResult.ok || clearAllResult.removed !== 1 ||
+        afterClearAll.length !== 0 || dispatchContext.getOasisDispatchCount() !== 0) {
+      fail('Clear-all duplicate cleanup should remove every remaining active coordinate guard');
+    } else pass('Clear-all duplicate cleanup removes all remaining active coordinate guards');
   } catch (error) {
     fail(`Oasis 3.5-hour duplicate-window runtime check failed: ${error.message}`);
   }
