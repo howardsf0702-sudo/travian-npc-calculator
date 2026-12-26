@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 751) fail(`Expected version.json version 751, found ${version.version}`);
+  if (version.version !== 752) fail(`Expected version.json version 752, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '751.0.0') fail(`Expected package.json version 751.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V751');
+  if (packageMeta && packageMeta.version !== '752.0.0') fail(`Expected package.json version 752.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V752');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="751"') || !html.includes('V751')) fail('index.html version markers are not consistently set to V751');
+  if (!html.includes('content="752"') || !html.includes('V752')) fail('index.html version markers are not consistently set to V752');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -252,7 +252,7 @@ function checkVersion() {
   else fail('V741 repeated legacy CSS30 color values must resolve through the exact existing aliases or dedicated CSS50 semantic tokens');
 
   const v723OasisPasteCacheKeys =
-    html.includes('js/11c-oasis-dispatch.js?v=749-oasis-duplicate-log-clear-all') &&
+    html.includes('js/11c-oasis-dispatch.js?v=752-oasis-dispatch-source-village-id') &&
     html.includes('js/11d-oasis-ui.js?v=743-oasis-paste-auto-parse-only');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
@@ -1463,8 +1463,8 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/30-training-fill-actions.js').includes('window.confirm') &&
     read('js/30-training-fill-actions.js').includes('new Set()') &&
     read('js/30-training-fill-actions.js').includes("field === 't5'");
-  if (trainingAhkBridge) pass('V751 supports per-village AHK quick-fill plus confirmed one-click sequential batches across up to five training lines');
-  else fail('V751 training bridge must support per-village IDs, valid building mappings and confirmed sequential multi-line batches');
+  if (trainingAhkBridge) pass('V752 supports per-village AHK quick-fill plus confirmed one-click sequential batches across up to five training lines');
+  else fail('V752 training bridge must support per-village IDs, valid building mappings and confirmed sequential multi-line batches');
 
   const trainingImporter = read('js/27-training-village-import.js');
   const hasSingleSmartPaste = (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
