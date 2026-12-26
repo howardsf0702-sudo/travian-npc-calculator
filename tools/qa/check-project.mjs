@@ -95,7 +95,7 @@ function checkVersion() {
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '760.0.0') fail(`Expected package.json version 759.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '760.0.0') fail(`Expected package.json version 760.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V760');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
@@ -108,9 +108,12 @@ function checkVersion() {
     battleMemoirSource.includes("$('memoirRaw').addEventListener('paste'") &&
     battleMemoirSource.includes('parseAndSavePastedBattle()') &&
     battleMemoirSource.includes('all.some(x=>x.raw===r.raw)') &&
-    battleMemoirSource.includes('window.clearTimeout(memoirPasteTimer)') &&\n    battleMemoirSource.includes('data-delete-campaign') &&\n    battleMemoirSource.includes('確定刪除') &&\n    battleMemoirSource.includes('writeAll(current.filter(item=>!ids.has(item.id)))');
-  if (battleMemoirAutoPaste) pass('V760 Battle Memoir auto-saves on paste, retains clear action, rejects duplicates and preserves failed drafts');
-  else fail('V760 Battle Memoir must auto-save valid pasted reports without a parse button and preserve duplicate/error safeguards');
+    battleMemoirSource.includes('window.clearTimeout(memoirPasteTimer)') &&
+    battleMemoirSource.includes('data-delete-campaign') &&
+    battleMemoirSource.includes('確定刪除') &&
+    battleMemoirSource.includes('writeAll(current.filter(item=>!ids.has(item.id)))');
+  if (battleMemoirAutoPaste) pass('V760 Battle Memoir auto-saves on paste, retains clear action, rejects duplicates, preserves failed drafts and supports confirmed campaign deletion');
+  else fail('V760 Battle Memoir must auto-save valid pasted reports and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
   if (!html.includes('content="760"') || !html.includes('V760')) fail('index.html version markers are not consistently set to V760');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
