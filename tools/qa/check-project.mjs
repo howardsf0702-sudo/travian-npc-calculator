@@ -122,7 +122,8 @@ function checkVersion() {
     featureGridStart > brandHeaderEnd &&
     !html.includes('<section class="punch-memorial-card"') &&
     read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > header.brand-hero > .brand-memorial-art') &&
-    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > header.brand-hero::after');
+    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > header.brand-hero > .brand-memorial-shade') &&
+    html.includes('class="brand-memorial-shade"');
   if (integratedBrandMemorial) pass('V747 integrates the full Punchi memorial image as a blended right-side layer inside the Toolkit brand masthead');
   else fail('V747 Punchi artwork must sit inside the brand masthead with a blended overlay and no separate memorial card');
 
