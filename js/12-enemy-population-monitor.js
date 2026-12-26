@@ -187,19 +187,26 @@
     const detailIndex=lines.findIndex(line=>/^詳細資料\s*[:：]?$/i.test(line));
     const villageHeaderIndex=lines.findIndex(line=>/^村莊名字\s*[:：]/.test(line));
     if(detailIndex<0||villageHeaderIndex<0||villageHeaderIndex<=detailIndex)return null;
-    // Newer Travian profile copies contain navigation links before the
-    // actual identity block: "概要 → 個人資料 → HowardSN → 詳細資料".
-    // Prefer the account name directly under 個人資料, never a preceding link.
+    // Profile names must come from an identity anchor, never from the custom link list.
     const personalProfileIndex=lines.findIndex((line,index)=>
       index<detailIndex && /^(?:個人資料|個人资料)$/i.test(line)
     );
-    let player='';
-    if(personalProfileIndex>=0){
-      player=lines.slice(personalProfileIndex+1,detailIndex)
+    const linkListIndex=lines.findIndex((line,index)=>
+      index<detailIndex && /^(?:連結列表|連結清單|links list)$/i.test(line)
+    );
+    const explicitNameMatch=lines.slice(0,detailIndex).map(line=>
+      line.match(/^(?:玩家名稱|玩家名字|玩家|Player Name|Account Name)\s*[:：]\s*(.+)$/i)
+    ).find(match=>match&&clean(match[1]));
+    let player=explicitNameMatch?clean(explicitNameMatch[1]):'';
+    if(!player && personalProfileIndex>=0){
+      const identityEnd=linkListIndex>personalProfileIndex?linkListIndex:detailIndex;
+      player=lines.slice(personalProfileIndex+1,identityEnd)
         .find(line=>line && !isProfileUiLabel(line))||'';
     }
-    // Older Travian profile layouts put the account name directly above 詳細資料.
-    if(!player){
+    // Legacy pages without a link-list section put the account name directly above 詳細資料.
+    // When a link list exists but no identity anchor is present, fail closed instead of
+    // assigning every village to the last shortcut/link label.
+    if(!player && personalProfileIndex<0 && linkListIndex<0){
       const beforeDetails=lines.slice(0,detailIndex).filter(Boolean);
       player=beforeDetails.reverse().find(line=>!isProfileUiLabel(line))||'';
     }
@@ -282,7 +289,7 @@
     return {profile,villages};
   }
   function isProfileUiLabel(value){
-    return /^(privacy settings|privacy|settings|overview|account settings|概要|個人資料|個人资料|身體|身体|切換為代管的頭像|英雄|聯盟旗幟|資訊板|連結列表|medal(?:\s*medal)*)$/i.test(clean(value));
+    return /^(privacy settings|privacy|settings|overview|account settings|概要|個人資料|個人资料|身體|身体|切換為代管的頭像|英雄|聯盟旗幟|資訊板|連結列表|連結清單|links list|medal(?:\s*medal)*)$/i.test(clean(value));
   }
 
   window.__ttParseEnemyVillagePaste=parseVillages;
@@ -532,7 +539,13 @@
     const rows=parsedProfile?parsedProfile.villages:parseVillages(raw);
     const profile=parsedProfile?.profile||null;
     if(!rows.length){
-      status.textContent='⚠️ 沒有辨識到有效的玩家檔案或村莊資料。請貼上玩家個人資料（包含「詳細資料」與「村莊名字」）或完整單村頁面。';
+      const hasProfileSections=/(?:^|\n)\s*詳細資料\s*[:：]?/m.test(raw)&&/(?:^|\n)\s*村莊名字\s*[:：]/m.test(raw);
+      const hasLinkList=/(?:^|\n)\s*(?:連結列表|連結清單|links list)\s*$/im.test(raw);
+      const hasIdentityAnchor=/(?:^|\n)\s*(?:個人資料|個人资料)\s*$/m.test(raw)||
+        /(?:^|\n)\s*(?:玩家名稱|玩家名字|玩家|Player Name|Account Name)\s*[:：]\s*\S/im.test(raw);
+      status.textContent=hasProfileSections&&hasLinkList&&!hasIdentityAnchor
+        ?'⚠️ 已找到玩家詳細資料與村莊清單，但無法安全確認玩家名稱。請在貼上內容最前面加一行「玩家名稱：實際玩家名稱」，再重新貼上；連結列表中的名稱不會被當成玩家名稱。'
+        :'⚠️ 沒有辨識到有效的玩家檔案或村莊資料。請貼上玩家個人資料（包含「詳細資料」與「村莊名字」）或完整單村頁面。';
       preview.innerHTML='';
       return;
     }
