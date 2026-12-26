@@ -383,7 +383,7 @@ test('mobile Battle Memoir campaign delete button remains usable and removes the
     '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
     '50 20 20 0 0 10 0 0 0 0 0',
     '統計'
-  ].join('\\n');
+  ].join('\n');
   await pasteBattleMemoir(page, report);
   const card = page.locator('#memoirList .memoir-campaign-card').first();
   const deleteButton = card.locator('[data-delete-campaign]');
