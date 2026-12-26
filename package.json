@@ -2,7 +2,7 @@
   "name": "travian-toolkit",
   "private": true,
   "version": "749.0.0",
-  "description": "Travian Toolkit V749: per-line training quantity fill through the user's local AutoHotkey bridge",
+  "description": "Travian Toolkit V749: AHK-assisted training quantity fill and safe Oasis troop-round reset",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
