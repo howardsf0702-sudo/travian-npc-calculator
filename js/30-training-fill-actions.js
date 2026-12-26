@@ -1,4 +1,4 @@
-/* Travian Toolkit V749 — AHK clipboard bridge for training quick-fill. */
+/* Travian Toolkit V750 — multi-village AHK clipboard bridge for automatic training. */
 (function () {
   'use strict';
 
@@ -39,7 +39,7 @@
       const did = getVillageDid(button.dataset.village);
       button.disabled = !did;
       button.textContent = did ? '↗ AHK 自動填入' : '先設定村莊 ID';
-      button.title = did ? '由 AHK 開啟 Travian 並填入數量，不會提交訓練' : '請先設定村莊 ID';
+      button.title = did ? '由 AHK 開啟 Travian、填入數量並自動送出訓練，完成後關閉分頁' : '請先設定村莊 ID';
     });
   }
 
@@ -145,7 +145,7 @@
     }
 
     setStatus('已傳送給 AHK：' + unitName + ' × ' + quantity.toLocaleString('zh-TW') +
-      '。新分頁會自動填入；請檢查後自行按「訓練」。', false);
+      '。新分頁會自動填入並送出訓練，成功後自動關閉。', false);
   });
 
   refreshFillButtons();
