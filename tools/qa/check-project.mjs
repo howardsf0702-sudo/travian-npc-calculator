@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 744) fail(`Expected version.json version 744, found ${version.version}`);
+  if (version.version !== 745) fail(`Expected version.json version 745, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '744.0.0') fail(`Expected package.json version 744.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V744');
+  if (packageMeta && packageMeta.version !== '745.0.0') fail(`Expected package.json version 745.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V745');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="744"') || !html.includes('V744')) fail('index.html version markers are not consistently set to V744');
+  if (!html.includes('content="745"') || !html.includes('V745')) fail('index.html version markers are not consistently set to V745');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -107,16 +107,20 @@ function checkVersion() {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
 
-  const oasisInventoryClearControlsRemoved =
+  const oasisInventoryRedundantControlsRemoved =
     !html.includes('id="oasisTroopInventoryManualClearBtn"') &&
     !html.includes('id="oasisTroopInventoryClearBtn"') &&
+    !html.includes('id="oasisTroopInventorySyncBtn"') &&
     !read('js/11e-oasis-troop-inventory.js').includes('oasisTroopInventoryManualClearBtn') &&
     !read('js/11e-oasis-troop-inventory.js').includes('oasisTroopInventoryClearBtn') &&
+    !read('js/11e-oasis-troop-inventory.js').includes('oasisTroopInventorySyncBtn') &&
+    !read('js/11e-oasis-troop-inventory.js').includes('if (sync) sync.addEventListener') &&
     read('js/11e-oasis-troop-inventory.js').includes('paste.addEventListener("paste"') &&
-    read('js/11e-oasis-troop-inventory.js').includes('if (sync) sync.addEventListener("click", syncPastedArmy);') &&
+    read('js/11e-oasis-troop-inventory.js').includes('window.setTimeout(syncPastedArmy, 0);') &&
+    html.includes('id="oasisTroopInventoryManualSyncBtn"') &&
     read('js/11e-oasis-troop-inventory.js').includes('if (manualSync) manualSync.addEventListener("click"');
-  if (oasisInventoryClearControlsRemoved) pass('V744 removes the two redundant troop-inventory clear buttons and handlers while keeping paste/manual sync');
-  else fail('V744 must remove both troop-inventory clear controls/handlers while preserving paste auto-sync and manual troop sync');
+  if (oasisInventoryRedundantControlsRemoved) pass('V745 removes the redundant army parse button while keeping native paste auto-sync and manual troop setup');
+  else fail('V745 must remove the army parse button and click handler while preserving native paste auto-sync and manual troop setup');
 
   const frequentRosterOneClickApply =
     read('js/29-alliance-operations.js').includes('async function applySelectedFrequentRoster(){') &&
@@ -147,10 +151,10 @@ function checkVersion() {
   else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
 
   const v743OperationNameCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=744-remove-oasis-inventory-clear-buttons') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=745-remove-army-paste-sync-button') &&
     html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
-    html.includes('60-punch-theme-system.css?v=744-remove-oasis-inventory-clear-buttons') &&
+    html.includes('60-punch-theme-system.css?v=745-remove-army-paste-sync-button') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
     html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   const removedNavigationControls =
@@ -161,8 +165,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v743OperationNameCacheKeys) pass('V744 CSS30/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
-  else fail('V744 CSS30/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
+  if (v743OperationNameCacheKeys) pass('V745 CSS30/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
+  else fail('V745 CSS30/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
   const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
@@ -221,7 +225,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=744-remove-oasis-inventory-clear-buttons') &&
+    html.includes('60-punch-theme-system.css?v=745-remove-army-paste-sync-button') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
@@ -1286,7 +1290,7 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('css/60-punch-theme-system.css?v=744-remove-oasis-inventory-clear-buttons') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
+  if (!html.includes('css/60-punch-theme-system.css?v=745-remove-army-paste-sync-button') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
@@ -1459,7 +1463,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=744-remove-oasis-inventory-clear-buttons') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=745-remove-army-paste-sync-button') &&
     html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
