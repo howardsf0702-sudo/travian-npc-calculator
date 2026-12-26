@@ -416,7 +416,7 @@ function render(){
     <div class="memoir-card-buttons"><button type="button" data-view="${r.id}">📖 匯出單份戰報</button></div>
    </div>`).join('');
   return `<article class="memoir-card memoir-campaign-card">
-   <div class="memoir-card-head"><div><div class="memoir-card-title">⚔️ ${escapeHtml(campaignTitle(c))}</div><div class="memoir-meta">${escapeHtml(timeLabel)} · ${c.items.length} 份戰報</div></div><span class="memoir-result-pill memoir-result-${outcome.key}">${escapeHtml(outcomeText)}</span></div>
+   <div class="memoir-card-head"><div><div class="memoir-card-title">⚔️ ${escapeHtml(campaignTitle(c))}</div><div class="memoir-meta">${escapeHtml(timeLabel)} · ${c.items.length} 份戰報</div></div><div class="memoir-card-head-actions"><span class="memoir-result-pill memoir-result-${outcome.key}">${escapeHtml(outcomeText)}</span><button class="memoir-danger memoir-delete-campaign" type="button" data-delete-campaign="${c.items.map(r=>r.id).join('|')}" data-campaign-count="${c.items.length}" data-campaign-title="${escapeHtml(campaignTitle(c))}">🗑️ 刪除此戰役</button></div></div>
    ${allWon?`<section class="memoir-total-win-banner ${isDefense?'memoir-defense-success':''}">
     <div class="memoir-win-topline">${isDefense?'☠️ ENEMY ANNIHILATED · DEFENSE HELD':'🏆 VICTORY · CAMPAIGN CLEARED'}</div>
     <div class="memoir-win-title">${isDefense?'敵軍全滅！':'大獲全勝！'}</div>
@@ -476,7 +476,20 @@ $('memoirImportFile').addEventListener('change',async e=>{
 });
 $('memoirList').addEventListener('click',e=>{
  const v=e.target.closest('[data-view]');if(v){const r=readAll().find(x=>x.id===v.dataset.view);if(r)download(`Battle_Memoir_${(r.dateText||r.id).replace(/[^\dA-Za-z_-]/g,'_')}.md`,battleDescription(r),'text/markdown;charset=utf-8')}
- const d=e.target.closest('[data-delete]');if(d){if(!confirm('確定刪除這場戰役？建議先匯出備份。'))return;writeAll(readAll().filter(x=>x.id!==d.dataset.delete))}
+ const campaignDelete=e.target.closest('[data-delete-campaign]');
+ if(campaignDelete){
+  const ids=new Set(String(campaignDelete.dataset.deleteCampaign||'').split('|').filter(Boolean));
+  if(!ids.size)return;
+  const current=readAll();
+  const targets=current.filter(item=>ids.has(item.id));
+  if(!targets.length)return;
+  const campaignName=campaignDelete.dataset.campaignTitle||'這場戰役';
+  if(!confirm(`確定刪除「${campaignName}」？將一併刪除 ${targets.length} 份戰報，且無法復原。`))return;
+  writeAll(current.filter(item=>!ids.has(item.id)));
+  $('memoirStatus').textContent=`✓ 已刪除整場戰役（${targets.length} 份戰報）。`;
+  return;
+ }
+ const d=e.target.closest('[data-delete]');if(d){if(!confirm('確定刪除這份戰報？建議先匯出備份。'))return;writeAll(readAll().filter(x=>x.id!==d.dataset.delete))}
 });
 render();
 })();

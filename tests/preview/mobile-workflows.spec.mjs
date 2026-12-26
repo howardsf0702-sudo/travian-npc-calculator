@@ -367,3 +367,32 @@ const report = [
   await page.locator('#memoirClear').click();
   await expect(page.locator('#memoirRaw')).toHaveValue('');
 });
+
+test('mobile Battle Memoir campaign delete button remains usable and removes the saved campaign', async ({ page, context }) => {
+  await openMobileToolkit(page, context, 390);
+  await page.locator('.tool-tab[data-page="battleMemoirPage"]').click();
+  const report = [
+    'NT Untouchable — EnemyVillage (12|34)',
+    '26/12/26, 12:34:56',
+    '攻擊者',
+    'HowardSN 從村莊 InP Dominion',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '100 20 30 0 0 50 0 0 0 0 1',
+    '防禦者',
+    'EnemyPlayer 從村莊 EnemyVillage',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '50 20 20 0 0 10 0 0 0 0 0',
+    '統計'
+  ].join('\n');
+  await pasteBattleMemoir(page, report);
+  const card = page.locator('#memoirList .memoir-campaign-card').first();
+  const deleteButton = card.locator('[data-delete-campaign]');
+  await expect(deleteButton).toBeVisible();
+  const bounds = await deleteButton.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
+  await page.once('dialog', dialog => dialog.accept());
+  await deleteButton.click();
+  await expect(page.locator('#memoirList .memoir-campaign-card')).toHaveCount(0);
+});
