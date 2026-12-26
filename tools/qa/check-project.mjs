@@ -252,7 +252,7 @@ function checkVersion() {
   else fail('V741 repeated legacy CSS30 color values must resolve through the exact existing aliases or dedicated CSS50 semantic tokens');
 
   const v723OasisPasteCacheKeys =
-    html.includes('js/11c-oasis-dispatch.js?v=723-oasis-paste-scroll-to-inventory') &&
+    html.includes('js/11c-oasis-dispatch.js?v=749-oasis-duplicate-log-clear') &&
     html.includes('js/11d-oasis-ui.js?v=743-oasis-paste-auto-parse-only');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
