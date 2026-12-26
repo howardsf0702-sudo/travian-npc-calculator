@@ -98,6 +98,44 @@ function saveOasisDispatch(coord){
   }
 }
 
+/**
+ * Return only active duplicate-warning records created at or after the latest
+ * troop inventory sync. Older coordinates remain protected.
+ */
+function getOasisDispatchCountSince(syncTimestamp){
+  const cutoff=Number(syncTimestamp);
+  if(!Number.isFinite(cutoff)||cutoff<=0)return 0;
+  return getRecentOasisDispatches().filter(record=>Number(record.ts)>=cutoff).length;
+}
+
+/**
+ * Remove active duplicate-warning records created since the last army sync.
+ * Records from before the sync timestamp are deliberately retained.
+ */
+function clearOasisDispatchesSince(syncTimestamp){
+  const cutoff=Number(syncTimestamp);
+  if(!Number.isFinite(cutoff)||cutoff<=0){
+    return {ok:false,message:"找不到有效的最近一次兵力同步時間，沒有清除任何紀錄。",removed:0};
+  }
+  try{
+    const recent=getRecentOasisDispatches();
+    const kept=recent.filter(record=>Number(record.ts)<cutoff);
+    const removed=recent.length-kept.length;
+    localStorage.setItem(OASIS_DISPATCH_LOG_KEY,JSON.stringify(kept));
+    const verified=JSON.parse(localStorage.getItem(OASIS_DISPATCH_LOG_KEY)||"[]");
+    if(!Array.isArray(verified)||verified.length!==kept.length){
+      return {ok:false,message:"防重複紀錄清除驗證失敗，請重新整理後檢查。",removed:0};
+    }
+    return {ok:true,removed:removed,retained:kept.length};
+  }catch(error){
+    console.warn("[Travian Oasis] could not clear current-round duplicate records",error);
+    return {ok:false,message:"無法安全清除防重複紀錄："+String(error&&error.message||error),removed:0};
+  }
+}
+
+window.getOasisDispatchCountSince=getOasisDispatchCountSince;
+window.clearOasisDispatchesSince=clearOasisDispatchesSince;
+
 function describeOasisDispatchPlan(plan){
   const count=value=>Number(value||0).toLocaleString("zh-TW");
   if(plan&&plan.mixed)return "綜合方案（棍棒 "+count(plan.clubswingers)+"＋TK "+count(plan.teutonicKnights)+"）";
