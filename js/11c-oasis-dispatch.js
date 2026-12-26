@@ -1,4 +1,4 @@
-/* Travian Toolkit V522 — Oasis Dispatch Operations
+/* Travian Toolkit V752 — Oasis Dispatch Operations
  * Responsibilities: coordinate parsing, Travian troop URL mapping, 3.5-hour duplicate warning, and dispatch page opening.
  * Dependencies loaded earlier: oasis calculation engine and shared toolkit core.
  */
@@ -250,6 +250,31 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   const coord=parseOasisCoord();
   if(!coord){closePreparedTab();alert("請先輸入綠洲 X、Y 座標。");return false;}
 
+  // V752：將本輪兵力帳本來源村綁定到 Travian newdid，避免派兵頁沿用其他作用中村莊。
+  // 手動輸入兵力沒有村莊身分，維持既有行為；Travian 軍隊同步來源則必須能解析 DID。
+  const inventoryForVillage=window.OasisTroopInventory;
+  const troopSnapshotForVillage=inventoryForVillage&&typeof inventoryForVillage.getSnapshot==="function"
+    ? inventoryForVillage.getSnapshot()
+    : null;
+  const troopSource=troopSnapshotForVillage&&troopSnapshotForVillage.source
+    ? troopSnapshotForVillage.source
+    : null;
+  let sourceVillageDid="";
+  let sourceVillageName="";
+  if(troopSource&&troopSource.mode!=="manual"&&troopSource.village){
+    sourceVillageName=String(troopSource.village).trim();
+    if(typeof window.__ttGetTrainingVillageDid==="function"){
+      sourceVillageDid=String(window.__ttGetTrainingVillageDid(sourceVillageName)||"").trim();
+    }
+    if(!/^\d{1,12}$/.test(sourceVillageDid)){
+      const message="已停止開啟派兵頁：本輪兵力來源村「"+sourceVillageName+"」尚未設定有效的 Travian 村莊 ID。請先在兵力訓練工具的村莊 ID 設定區保存此村 ID，再重新同步兵力。";
+      closePreparedTab();
+      if(inventoryForVillage)inventoryForVillage.setStatus(message);
+      alert(message);
+      return false;
+    }
+  }
+
   // 同座標在最近 3 小時 30 分鐘內已開啟過派兵頁：只提醒，不鎖定。
   const previous=findRecentOasisDispatch(coord);
   if(previous){
@@ -315,6 +340,7 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   params.set("tt","2");
   params.set("x",String(coord.x));
   params.set("y",String(coord.y));
+  if(sourceVillageDid)params.set("newdid",sourceVillageDid);
   if(selectedPlan.mixed){
     if(tribe!=="germanic"){
       if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);

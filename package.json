@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "751.0.0",
-  "description": "Travian Toolkit V751: one-click sequential AHK training across up to five production lines",
+  "version": "752.0.0",
+  "description": "Travian Toolkit V752: source-village-bound oasis dispatch links",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
