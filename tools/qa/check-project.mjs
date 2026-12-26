@@ -171,7 +171,7 @@ function checkVersion() {
     html.includes('30-responsive-and-surface-overrides.css?v=745-remove-army-paste-sync-button') &&
     html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
-    html.includes('60-punch-theme-system.css?v=745-remove-army-paste-sync-button') &&
+    html.includes('60-punch-theme-system.css?v=746-brand-memorial-unified') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
     html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   const removedNavigationControls =
