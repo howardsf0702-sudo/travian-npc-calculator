@@ -3,7 +3,7 @@
   'use strict';
 
   const STORAGE_KEY = 'travian_training_village_did_map_v1';
-  const DEFAULT_VILLAGE_IDS = { lumentum: '23401' };
+  const DEFAULT_VILLAGE_IDS = { lumentum: '23401', sivers: '23786' };
   const SERVER_HOST = 'ts21.x2.asia.travian.com';
 
   const normaliseVillage = value => String(value || '').trim().toLocaleLowerCase();
