@@ -747,7 +747,6 @@ html body:not(.light-mode) .v494-feature-copy strong {
 }
 html body:not(.light-mode) .v494-feature-copy small {
   color:#c5ad93 !important;
-  letter-spacing:1.15px !important;
   font-weight:850;
 }
 html body:not(.light-mode) .v494-feature-arrow {
@@ -815,7 +814,6 @@ html body:not(.light-mode) .tool-tab {
 }
 html body:not(.light-mode) .tool-tab.active {
   position:relative;
-  box-shadow:inset 0 1px 0 rgba(255,248,228,.32),inset 0 -1px 0 rgba(53,31,15,.32),0 5px 14px rgba(93,57,25,.32),0 0 0 1px rgba(238,194,130,.16) !important;
 }
 html body:not(.light-mode) .tool-tabs .tool-tab::before {
   color:#d4ae7e;
@@ -864,10 +862,6 @@ html body:not(.light-mode) .tool-tabs-hint {
   }
   html body:not(.light-mode) .v494-feature-copy strong {
     font-size:13px;
-  }
-  html body:not(.light-mode) .v494-feature-copy small {
-    font-size:7px !important;
-    letter-spacing:.55px !important;
   }
   html body:not(.light-mode) .tool-tabs {
     gap:8px;
