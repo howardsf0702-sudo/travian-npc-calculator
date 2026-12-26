@@ -16,6 +16,14 @@ test('Oasis army paste auto-syncs without a parse button; manual troop setup rem
   await expect(page.locator('#oasisTroopInventoryManualClub')).toBeVisible();
   await expect(page.locator('#oasisTroopInventoryManualKnight')).toBeVisible();
   await expect(page.locator('#oasisTroopInventoryPaste')).toBeVisible();
+  const pasteBeforeManual = await page.evaluate(() => {
+    const paste = document.querySelector('#oasisTroopInventoryPaste');
+    const manual = document.querySelector('#oasisTroopInventoryManualClub');
+    return Boolean(paste && manual &&
+      (paste.compareDocumentPosition(manual) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  expect(pasteBeforeManual).toBe(true);
+  await expect(page.locator('#oasisTroopInventoryDetails > summary')).toContainText('本輪兵力');
 
   await page.locator('#oasisTroopInventoryManualClub').fill('35000');
   await page.locator('#oasisTroopInventoryManualKnight').fill('9000');
