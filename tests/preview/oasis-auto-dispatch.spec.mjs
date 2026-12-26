@@ -22,7 +22,7 @@ test('Toolkit brand masthead blends the full Punchi memorial artwork into one re
   await expect(header.locator('.brand-edition')).toContainText('ASIA 21 ×2');
   await expect(header.locator('.brand-credit')).toContainText('HOWARDSN');
   await expect(header.locator('.powered')).toContainText('POWERED BY AI');
-  await expect(header.locator('#brandVersion')).toHaveText('V751');
+  await expect(header.locator('#brandVersion')).toHaveText('V752');
 
   const desktop = await page.evaluate(() => {
     const shell = document.querySelector('.brand-memorial-shell');
@@ -164,6 +164,10 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
   await page.evaluate(() => {
     const seeded = window.OasisTroopInventory.syncFromManual('100000', '100000');
     if (!seeded.ok) throw new Error(seeded.message);
+    const inventoryState = JSON.parse(localStorage.getItem('travianOasisTroopInventoryV1'));
+    inventoryState.source = { player: 'HowardSN', village: 'CW Laser', coordinates: '(-58|82)' };
+    localStorage.setItem('travianOasisTroopInventoryV1', JSON.stringify(inventoryState));
+    window.__ttGetTrainingVillageDid = village => village === 'CW Laser' ? '23401' : '';
 
     const fakeTab = {
       closed: false,
@@ -203,6 +207,7 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
       eventType: url.searchParams.get('eventType'),
       x: url.searchParams.get('x'),
       y: url.searchParams.get('y'),
+      newdid: url.searchParams.get('newdid'),
       tk: url.searchParams.get('troop[t6]'),
       club: url.searchParams.get('troop[t1]'),
       fakeTabClosed: window.__ttOasisAutoDispatchFakeTab.closed,
@@ -215,6 +220,7 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
   expect(sent.eventType).toBe('4');
   expect(sent.x).toBe('15');
   expect(sent.y).toBe('20');
+  expect(sent.newdid).toBe('23401');
   expect(Number(sent.tk) + Number(sent.club)).toBeGreaterThan(0);
   expect(sent.fakeTabClosed).toBe(false);
   expect(sent.reserved).toBeGreaterThan(0);
@@ -227,6 +233,55 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
     const inventory = document.getElementById('oasisTroopInventory');
     return inventory ? inventory.getBoundingClientRect().top : 9999;
   })).toBeLessThan(180);
+});
+
+
+test('tracked army source DID is added to the dispatch URL and unknown source DID blocks dispatch', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  await page.evaluate(() => {
+    const seeded = window.OasisTroopInventory.syncFromManual('100000', '100000');
+    if (!seeded.ok) throw new Error(seeded.message);
+    const state = JSON.parse(localStorage.getItem('travianOasisTroopInventoryV1'));
+    state.source = { player: 'HowardSN', village: 'Unknown Village', coordinates: '(-58|82)' };
+    localStorage.setItem('travianOasisTroopInventoryV1', JSON.stringify(state));
+
+    const fakeTab = {
+      closed: false,
+      document: { title: '' },
+      location: {},
+      close() { this.closed = true; }
+    };
+    Object.defineProperty(fakeTab.location, 'href', {
+      set(value) { window.__ttOasisUnexpectedDispatchUrl = value; }
+    });
+    window.open = () => {
+      window.__ttOasisAutoDispatchFakeTab = fakeTab;
+      return fakeTab;
+    };
+    window.__ttGetTrainingVillageDid = () => '';
+    const input = document.getElementById('oasisPaste');
+    input.value = '綠洲（15|20）\\n老鼠 1\\n蜘蛛 1\\n毒蛇 1\\n蝙蝠 1\\n野豬 1';
+    input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  await expect.poll(() => page.evaluate(() => window.__ttOasisAutoDispatchFakeTab?.closed)).toBe(true);
+  const result = await page.evaluate(() => ({
+    url: window.__ttOasisUnexpectedDispatchUrl || '',
+    state: window.OasisTroopInventory.getSnapshot(),
+    status: document.getElementById('oasisTroopInventoryStatus')?.textContent || ''
+  }));
+  expect(result.url).toBe('');
+  expect(result.state.used.club1 + result.state.used.knight1).toBe(0);
+  expect(result.status).toContain('Unknown Village');
+  expect(result.status).toContain('村莊 ID');
 });
 
 test('opens a distinct dispatch tab for each complete paste and keeps earlier send tabs open', async ({ page, context }) => {
