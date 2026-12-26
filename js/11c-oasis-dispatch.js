@@ -359,6 +359,7 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   }
 
   saveOasisDispatch(coord);
+  if(inventory)inventory.render();
   refreshOasisDispatchAvailability();
 
   setTimeout(()=>{
