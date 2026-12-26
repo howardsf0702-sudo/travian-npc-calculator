@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "750.0.0",
-  "description": "Travian Toolkit V750: multi-village AHK-assisted training quick-fill and Oasis duplicate cleanup",
+  "version": "751.0.0",
+  "description": "Travian Toolkit V751: one-click sequential AHK training across up to five production lines",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
