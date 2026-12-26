@@ -86,6 +86,19 @@ function checkRequiredFiles() {
   if (!errors.length) pass(`Required project files present (${required.length} checked)`);
 }
 
+// V759: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
+const battleMemoirSource = read('js/19-battle-memoir.js');
+const battleMemoirAutoPaste =
+  html.includes('js/19-battle-memoir.js?v=759-battle-memoir-auto-paste') &&
+  !html.includes('id="memoirParseSave"') &&
+  html.includes('id="memoirClear"') &&
+  battleMemoirSource.includes("$('memoirRaw').addEventListener('paste'") &&
+  battleMemoirSource.includes('parseAndSavePastedBattle()') &&
+  battleMemoirSource.includes('all.some(x=>x.raw===r.raw)') &&
+  battleMemoirSource.includes('window.clearTimeout(memoirPasteTimer)');
+if (battleMemoirAutoPaste) pass('V759 Battle Memoir auto-saves on paste, retains clear action, rejects duplicates and preserves failed drafts');
+else fail('V759 Battle Memoir must auto-save valid pasted reports without a parse button and preserve duplicate/error safeguards');
+
 // V759: read the standalone account name immediately before 詳細資料; never infer it from village names.
 function checkVersion() {
   let version;
@@ -95,7 +108,7 @@ function checkVersion() {
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '759.0.0') fail(`Expected package.json version 758.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '759.0.0') fail(`Expected package.json version 759.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V759');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
