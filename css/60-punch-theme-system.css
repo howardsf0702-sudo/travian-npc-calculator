@@ -41,9 +41,9 @@ html body:not(.light-mode) .brand-hero {
   background:
     radial-gradient(ellipse at 88% 8%,var(--tt-theme-brand-glow),transparent 42%),
     linear-gradient(125deg,var(--tt-theme-brand-bg) 0%,var(--tt-theme-brand-bg-deep) 58%,var(--tt-theme-brand-bg-soft) 100%) !important;
-  border:1px solid var(--tt-theme-brand-border) !important;
-  border-radius:18px !important;
-  box-shadow:0 12px 34px var(--tt-theme-brand-shadow),inset 0 1px 0 var(--tt-theme-brand-inner-highlight) !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
 }
 html body:not(.light-mode) .brand-hero:before {
   z-index:0 !important;
@@ -8385,27 +8385,23 @@ html body .brand-memorial-shell {
   background:linear-gradient(145deg,var(--tt-theme-brand-bg),var(--tt-theme-brand-bg-deep));
   box-shadow:0 12px 34px var(--tt-theme-brand-shadow),inset 0 1px 0 var(--tt-theme-brand-inner-highlight);
 }
-html body .brand-memorial-shell > .brand-hero {
-  margin:0!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
+html body .brand-memorial-shell > header.brand-hero {
+  margin:0;
 }
-html body .brand-memorial-shell > .brand-hero::after {
-  border:0!important;
-  box-shadow:none!important;
+html body .brand-memorial-shell > header.brand-hero::after {
+  display:none;
 }
 html body .brand-memorial-shell > .punch-memorial-card {
   display:block;
   min-height:0;
-  margin:0!important;
+  margin:0;
   padding:0;
   overflow:hidden;
   border:0;
   border-top:1px solid var(--tt-theme-brand-border);
-  border-radius:0!important;
+  border-radius:0;
   background:var(--tt-theme-memorial-bg);
-  box-shadow:none!important;
+  box-shadow:none;
 }
 html body .brand-memorial-shell > .punch-memorial-card > .punch-memorial-art {
   position:static;
