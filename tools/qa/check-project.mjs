@@ -95,11 +95,11 @@ function checkVersion() {
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '757.0.0') fail(`Expected package.json version 756.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '757.0.0') fail(`Expected package.json version 757.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V757');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="756"') || !html.includes('V757')) fail('index.html version markers are not consistently set to V754');
+  if (!html.includes('content="757"') || !html.includes('V757')) fail('index.html version markers are not consistently set to V757');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
