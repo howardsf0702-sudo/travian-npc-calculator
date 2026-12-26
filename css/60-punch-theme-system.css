@@ -3887,10 +3887,6 @@ html body:not(.light-mode) #oasisPage .oasis-inventory-actions {
   justify-content:flex-start;
   margin-top:8px;
 }
-html body:not(.light-mode) #oasisPage .oasis-inventory-actions > #oasisTroopInventorySyncBtn {
-  flex:1 1 100%;
-  width:100%;
-}
 html body:not(.light-mode) #oasisPage .oasis-inventory-note,
 html body:not(.light-mode) #oasisPage .oasis-inventory-status {
   margin-top:8px;
