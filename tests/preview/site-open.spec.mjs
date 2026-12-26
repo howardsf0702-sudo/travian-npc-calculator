@@ -877,7 +877,7 @@ test('Battle Memoir campaign delete removes every report in the campaign after c
   await pasteBattleMemoir(page, report.replace('12:34:56', '12:36:56').replace('100 20', '120 20'));
   const card = page.locator('#memoirList .memoir-campaign-card');
   await expect(card).toHaveCount(1);
-  await expect(card.locator('.memoir-campaign-reports summary')).toContainText('2 份');
+  await expect(card.locator('details.memoir-campaign-reports > summary')).toContainText('2 份');
   const deleteButton = card.locator('[data-delete-campaign]');
   await expect(deleteButton).toContainText('刪除此戰役');
   await page.once('dialog', dialog => dialog.accept());
