@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "759.0.0",
-  "description": "Travian Toolkit: smart paste imports, battle memoir and alliance operations.",
+  "version": "760.0.0",
+  "description": "Travian Toolkit: smart paste imports, battle memoir and campaign management.",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
