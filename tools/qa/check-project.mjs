@@ -1461,7 +1461,8 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/30-training-fill-actions.js').includes('TTTRAINBATCH') &&
     read('js/30-training-fill-actions.js').includes('AHK V4.7') &&
     read('js/30-training-fill-actions.js').includes('window.confirm') &&
-    read('js/30-training-fill-actions.js').includes('new Set()');
+    read('js/30-training-fill-actions.js').includes('new Set()') &&
+    read('js/30-training-fill-actions.js').includes("field === 't5'");
   if (trainingAhkBridge) pass('V751 supports per-village AHK quick-fill plus confirmed one-click sequential batches across up to five training lines');
   else fail('V751 training bridge must support per-village IDs, valid building mappings and confirmed sequential multi-line batches');
 
