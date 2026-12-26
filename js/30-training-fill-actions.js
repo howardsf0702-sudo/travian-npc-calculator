@@ -46,7 +46,7 @@
         setStatus('目前尚未辨識村莊，請先貼上訓練頁資料。', true);
         return;
       }
-      if (!/^\\d{1,12}$/.test(did)) {
+      if (!/^\d{1,12}$/.test(did)) {
         setStatus('請輸入有效的 Travian 村莊 ID（純數字）。', true);
         input?.focus();
         return;
@@ -61,11 +61,11 @@
         return;
       }
 
-      setStatus('已記住 ' + village + ' 的村莊 ID：' + did + '。', false);
       if (typeof window.__ttUpdateTrainingQueuePlanner === 'function' &&
           window.__ttLastTrainingVillageSnapshot) {
         window.__ttUpdateTrainingQueuePlanner(window.__ttLastTrainingVillageSnapshot);
       }
+      setStatus('已記住 ' + village + ' 的村莊 ID：' + did + '。', false);
       return;
     }
 
