@@ -131,7 +131,7 @@
         const unitName = String(job?.unitName || '兵種').trim();
         const validField =
           ((buildingId === '29' || buildingId === '19') && /^t[1-4]$/.test(field)) ||
-          ((buildingId === '30' || buildingId === '20') && field === 't6') ||
+          ((buildingId === '30' || buildingId === '20') && (field === 't5' || field === 't6')) ||
           (buildingId === '21' && (field === 't7' || field === 't8'));
         if (!allowedBuildings.has(buildingId) || !validField ||
             !Number.isSafeInteger(quantity) || quantity <= 0 ||
