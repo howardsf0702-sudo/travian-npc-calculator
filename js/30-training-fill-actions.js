@@ -75,8 +75,9 @@
       const village = String(input?.dataset?.village || '').trim();
       const did = String(input?.value || '').trim();
 
-      if (normaliseVillage(village) !== 'lumentum') {
-        setStatus('目前僅設定 Lumentum 的建築位置。', true);
+      const villageKey = normaliseVillage(village);
+      if (!villageKey) {
+        setStatus('無法辨識目前村莊，請先載入村莊資料。', true);
         return;
       }
       if (!/^\d{1,12}$/.test(did)) {
@@ -86,7 +87,7 @@
       }
 
       const saved = readVillageIds();
-      saved.lumentum = did;
+      saved[villageKey] = did;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
       } catch (error) {
@@ -95,7 +96,7 @@
       }
 
       refreshFillButtons();
-      setStatus('已記住 Lumentum 的村莊 ID：' + did + '。', false);
+      setStatus('已記住 ' + village + ' 的村莊 ID：' + did + '。', false);
       return;
     }
 
@@ -109,7 +110,7 @@
     const quantity = Number(fillButton.dataset.quantity);
     const unitName = String(fillButton.dataset.unitName || '兵種');
 
-    if (normaliseVillage(village) !== 'lumentum' || !did) {
+    if (!normaliseVillage(village) || !did) {
       setStatus('村莊或村莊 ID 尚未設定，沒有送出指令。', true);
       return;
     }
