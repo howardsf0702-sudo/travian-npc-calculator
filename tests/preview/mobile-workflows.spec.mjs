@@ -344,7 +344,19 @@ test('mobile Battle Memoir automatically saves pasted reports and preserves fail
   await openMobileToolkit(page, context, 390);
   await page.locator('.tool-tab[data-page="battleMemoirPage"]').click();
   await expect(page.locator('#memoirParseSave')).toHaveCount(0);
-  const report = "NT Untouchable — EnemyVillage (12|34)\\n26/12/2026, 12:34:56\\n攻擊者\\nHowardSN 從村莊 InP Dominion\\n日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄\\n100 20 30 0 0 50 0 0 0 0 1\\n防禦者\\nEnemyPlayer 從村莊 EnemyVillage\\n日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄\\n50 20 20 0 0 10 0 0 0 0 0\\n統計";
+const report = [
+    'NT Untouchable — EnemyVillage (12|34)',
+    '26/12/2026, 12:34:56',
+    '攻擊者',
+    'HowardSN 從村莊 InP Dominion',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '100 20 30 0 0 50 0 0 0 0 1',
+    '防禦者',
+    'EnemyPlayer 從村莊 EnemyVillage',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '50 20 20 0 0 10 0 0 0 0 0',
+    '統計'
+  ].join('\n');
   await pasteBattleMemoir(page, report);
   await expect(page.locator('#memoirRaw')).toHaveValue('');
   await expect(page.locator('#memoirStatus')).toContainText('戰役已保存');
