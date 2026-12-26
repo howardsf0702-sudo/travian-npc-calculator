@@ -8755,3 +8755,26 @@ html body #oasisPage #oasisTroopInventoryClearAllDuplicateBtn:disabled {
     margin-top:9px;
   }
 }
+
+/* V762 — Battle Memoir campaign action rail uses a dedicated Punch walnut surface. */
+html body:not(.light-mode) #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head-actions {
+  box-sizing:border-box !important;
+  padding:6px 7px !important;
+  border:1px solid var(--tt-theme-page-line-strong) !important;
+  border-radius:10px !important;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-panel)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,238,218,.07),0 3px 8px rgba(0,0,0,.18) !important;
+}
+html body:not(.light-mode) #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head-actions .memoir-result-pill {
+  box-shadow:inset 0 1px 0 rgba(255,238,218,.06),0 1px 3px rgba(0,0,0,.16) !important;
+}
+html body:not(.light-mode) #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head-actions .memoir-delete-campaign {
+  border-color:var(--tt-theme-page-line-strong) !important;
+  box-shadow:inset 0 1px 0 rgba(255,238,218,.12),0 2px 5px rgba(0,0,0,.22) !important;
+}
+@media(max-width:600px) {
+  html body:not(.light-mode) #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head-actions {
+    padding:6px !important;
+    border-radius:9px !important;
+  }
+}
