@@ -290,6 +290,21 @@
       pendingRole='';pendingPopulation=null;
     }
     if(!villages.length)return null;
+    // Infer the account name only when the first village name is corroborated by
+    // at least two custom links using the same base label (e.g. BETONS 1 / BETONS cap / BETONS 3).
+    // This avoids treating an arbitrary first village name as the player identity.
+    if(!player && linkListIndex>=0){
+      const firstVillageName=clean(villages[0]?.village||'').trim();
+      if(firstVillageName){
+        const corroboratingLinks=lines.slice(linkListIndex+1,detailIndex).filter(label=>{
+          const normalized=clean(label).trim();
+          if(!normalized.startsWith(firstVillageName+' '))return false;
+          const suffix=normalized.slice(firstVillageName.length).trim();
+          return /^(?:\d+|cap(?:ital)?)(?:\s|$)/i.test(suffix);
+        });
+        if(corroboratingLinks.length>=2)player=firstVillageName;
+      }
+    }
     const playerNameConfirmed=Boolean(player);
     if(!player){
       const firstCoordinate=normalizeCoords(villages[0]?.coords)||String(villages.length)+'-villages';
