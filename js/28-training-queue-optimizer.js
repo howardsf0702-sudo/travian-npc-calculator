@@ -10,6 +10,34 @@
     { id: 'stable', name: '馬場', column: 3, category: 'cavalry' },
     { id: 'workshop', name: '工廠', column: 4, category: 'siege' }
   ];
+
+  const TRAVIAN_BUILDING_IDS = {
+    greatBarracks: 29,
+    greatStable: 30,
+    barracks: 19,
+    stable: 20,
+    workshop: 21
+  };
+  const TRAVIAN_UNIT_FIELDS = {
+    germanic: {
+      club1: 't1', spear: 't2', axeman: 't3', teutonicScout: 't4',
+      scout: 't5', knight1: 't6', ram: 't7', catapult: 't8',
+      club2: 't1', spear2: 't2', axeman2: 't3', scout2: 't5', knight2: 't6'
+    },
+    gaul: {
+      phalanx: 't1', swordsman: 't2', theutates: 't4', druid: 't5',
+      haeduan: 't6', ram: 't7', catapult: 't8',
+      phalanx2: 't1', swordsman2: 't2', theutates2: 't4',
+      druid2: 't5', haeduan2: 't6'
+    },
+    roman: {
+      legionnaire: 't1', praetorian: 't2', imperian: 't3',
+      imperatoris: 't5', caesaris: 't6', ram: 't7', firecatapult: 't8',
+      legionnaire2: 't1', praetorian2: 't2', imperian2: 't3',
+      imperatoris2: 't5', caesaris2: 't6'
+    }
+  };
+
   const LARGE_INFANTRY = new Set([
     'club2','spear2','axeman2',
     'phalanx2','swordsman2',
@@ -711,6 +739,14 @@
     if (!plan.ok) {
       return '<div class="train-queue-optimizer-empty">' + escapeHtml(plan.reason) + '</div>';
     }
+    const currentVillageDid = typeof window.__ttGetTrainingVillageDid === 'function'
+      ? window.__ttGetTrainingVillageDid(plan.village) : '';
+    const villageConfig = '<div class="train-fill-village-config">' +
+      '<div class="train-fill-village-copy"><b>📍 訓練目標村莊</b><span>' + escapeHtml(plan.village) + '</span></div>' +
+      '<label>Travian 村莊 ID<input type="text" inputmode="numeric" maxlength="12" data-tt-village-id-input data-village="' + escapeHtml(plan.village) + '" value="' + escapeHtml(currentVillageDid) + '" placeholder="例如 23401"></label>' +
+      '<button type="button" class="train-fill-save-village" data-tt-save-village-id>記住村莊 ID</button>' +
+      '<span class="train-fill-status" id="ttTrainingFillStatus" role="status" aria-live="polite">只會填入數量，不會自動按下訓練。</span>' +
+      '</div>';
     const timeRows = plan.lines.map(line => {
       const current = line.known ? (line.idle ? '閒置 00:00:00' : formatDuration(line.seconds)) : '—';
       const unit = line.candidate ? escapeHtml(line.candidate.name) : '—';
@@ -719,6 +755,17 @@
       const status = line.reason || '';
       const buildingMeta = 'Lv.' + line.buildingLevel +
         (line.candidate ? ' · ' + formatDuration(line.candidate.time) + '／隻' : ' · 尚未選定兵種');
+      const travianBuildingId = TRAVIAN_BUILDING_IDS[line.id];
+      const unitKey = line.candidate ? line.candidate.key : '';
+      const unitTribe = line.candidate ? line.candidate.tribe : '';
+      const fieldName = TRAVIAN_UNIT_FIELDS[unitTribe]?.[unitKey] || '';
+      const fillAction = line.quantity > 0 && travianBuildingId && fieldName
+        ? '<button type="button" class="train-queue-fill-button" data-tt-training-fill data-building-id="' + travianBuildingId +
+          '" data-field="' + fieldName + '" data-quantity="' + line.quantity +
+          '" data-unit-name="' + escapeHtml(line.candidate.name) + '" data-village="' + escapeHtml(plan.village) + '"' +
+          (currentVillageDid ? '' : ' disabled title="請先設定本村 Travian ID"') + '>' +
+          (currentVillageDid ? '↗ 前往填入' : '先設定村莊 ID') + '</button>'
+        : '<span class="train-queue-fill-unavailable">—</span>';
       return '<tr>' +
         '<td><div class="train-queue-building-cell"><b>' + escapeHtml(line.name) + '</b><small>' + escapeHtml(buildingMeta) + '</small></div></td>' +
         '<td>' + current + '</td>' +
@@ -726,15 +773,17 @@
         '<td class="train-queue-optimizer-qty">' + quantity + '</td>' +
         '<td>' + predicted + '</td>' +
         '<td class="train-queue-optimizer-note">' + escapeHtml(status) + '</td>' +
+        '<td class="train-queue-fill-action-cell">' + fillAction + '</td>' +
         '</tr>';
     }).join('');
-    return '<div class="train-queue-optimizer-summary">' +
+    return villageConfig +
+      '<div class="train-queue-optimizer-summary">' +
       '<div><span>原排程最長</span><b>' + formatDuration(plan.referenceTime) + '</b></div>' +
       '<div><span>最終同步目標</span><b>' + formatDuration(plan.targetTime) + '</b></div>' +
       '<div><span>最終時間差</span><b>' + formatDuration(plan.finalSpread) + '</b></div>' +
       '</div>' +
       '<div class="train-queue-optimizer-table-wrap"><table class="train-queue-optimizer-table">' +
-      '<thead><tr><th>生產線</th><th>原有倒數</th><th>最終訓練兵種</th><th>最終追加兵數</th><th>預估完成</th><th>說明</th></tr></thead>' +
+      '<thead><tr><th>生產線</th><th>原有倒數</th><th>最終訓練兵種</th><th>最終追加兵數</th><th>預估完成</th><th>說明</th><th>操作</th></tr></thead>' +
       '<tbody>' + timeRows + '</tbody></table></div>';
   }
 
@@ -753,6 +802,7 @@
     hydrateTrainingSettingsPanel();
     const candidates = readSelectedTrainingCandidates();
     lastPlan = buildPlan(lastSnapshot, candidates, readTrainingSettings());
+    window.__ttLastTrainingQueuePlan = lastPlan;
     root.innerHTML = renderPlan(lastPlan);
     if (badge) {
       badge.textContent = lastPlan.ok
