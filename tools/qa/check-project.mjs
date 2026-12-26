@@ -1401,7 +1401,7 @@ function checkVersion() {
     enemyMonitorResponsiveCss.includes('body:not(.light-mode) button.secondary:not(.enemy-mini),') &&
     enemyMonitorResponsiveCss.includes('body:not(.light-mode) button[class*="secondary"]:not(.enemy-mini),');
 const foundationButtonCss = read('css/00-foundation.css');
-  const foundationGraphiteExcludesEnemyMini = foundationButtonCss.includes('button:not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send)');
+  const foundationGraphiteExcludesEnemyMini = foundationButtonCss.includes('button:not(.tool-tab):not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send)');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
   const enemyActionPunchCache = html.includes('00-foundation.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
