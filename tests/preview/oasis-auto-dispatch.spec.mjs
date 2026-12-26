@@ -1,5 +1,31 @@
 import { test, expect } from '@playwright/test';
 
+test('Oasis troop inventory keeps sync paths and omits redundant clear buttons', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  await expect(page.locator('#oasisTroopInventoryManualClearBtn')).toHaveCount(0);
+  await expect(page.locator('#oasisTroopInventoryClearBtn')).toHaveCount(0);
+  await expect(page.locator('#oasisTroopInventoryManualSyncBtn')).toBeVisible();
+  await expect(page.locator('#oasisTroopInventorySyncBtn')).toBeVisible();
+  await expect(page.locator('#oasisTroopInventoryManualClub')).toBeVisible();
+  await expect(page.locator('#oasisTroopInventoryManualKnight')).toBeVisible();
+  await expect(page.locator('#oasisTroopInventoryPaste')).toBeVisible();
+
+  await page.locator('#oasisTroopInventoryManualClub').fill('35000');
+  await page.locator('#oasisTroopInventoryManualKnight').fill('9000');
+  await page.locator('#oasisTroopInventoryManualSyncBtn').click();
+  await expect(page.locator('#oasisTroopInventoryStatus')).toContainText('已手動設定本輪兵力');
+  const inventory = await page.evaluate(() => window.OasisTroopInventory.getSnapshot());
+  expect(inventory.initial.club1).toBe(35000);
+  expect(inventory.initial.knight1).toBe(9000);
+});
+
 test('complete oasis paste automatically redirects the pre-opened tab to the Travian send page', async ({ page, context }) => {
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
