@@ -491,5 +491,7 @@ $('memoirList').addEventListener('click',e=>{
  }
  const d=e.target.closest('[data-delete]');if(d){if(!confirm('確定刪除這份戰報？建議先匯出備份。'))return;writeAll(readAll().filter(x=>x.id!==d.dataset.delete))}
 });
+// Public canonical parser bridge for external smart readers such as the AHK F7 router.
+Object.defineProperty(window, '__ttParseBattleMemoir', { configurable: true, value: raw => parseBattle(String(raw ?? '')) });
 render();
 })();
