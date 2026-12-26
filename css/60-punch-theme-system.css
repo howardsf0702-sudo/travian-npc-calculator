@@ -41,9 +41,9 @@ html body:not(.light-mode) .brand-hero {
   background:
     radial-gradient(ellipse at 88% 8%,var(--tt-theme-brand-glow),transparent 42%),
     linear-gradient(125deg,var(--tt-theme-brand-bg) 0%,var(--tt-theme-brand-bg-deep) 58%,var(--tt-theme-brand-bg-soft) 100%) !important;
-  border:1px solid var(--tt-theme-brand-border) !important;
-  border-radius:18px !important;
-  box-shadow:0 12px 34px var(--tt-theme-brand-shadow),inset 0 1px 0 var(--tt-theme-brand-inner-highlight) !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
 }
 html body:not(.light-mode) .brand-hero:before {
   z-index:0 !important;
@@ -8280,4 +8280,142 @@ html body:not(.light-mode) div#usefulLinksPage :is(hr,.divider),
 html body:not(.light-mode) div#playerProfilePage :is(hr,.divider) {
   border-color:var(--tt-theme-page-line-soft) !important;
   background-color:transparent !important;
+}
+
+
+/* V746 — Put the primary army-page auto-sync before the manual fallback.
+   Keep both paths on the warm Punch walnut / bronze surface system. */
+html body #oasisPage .oasis-inventory-details > summary {
+  padding:5px 2px 11px;
+  border-bottom:1px solid var(--tt-theme-border);
+  color:var(--tt-theme-accent-bright);
+  font-size:14px;
+  font-weight:900;
+}
+html body #oasisPage .oasis-inventory-army-import {
+  display:grid;
+  gap:9px;
+  margin:12px 0 10px;
+  padding:12px;
+  border:1px solid var(--tt-theme-border-strong);
+  border-radius:12px;
+  background:linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-inset));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+html body #oasisPage .oasis-inventory-army-import .oasis-paste-purpose-army {
+  margin:0;
+  background:linear-gradient(145deg,var(--tt-theme-surface-raised),var(--tt-theme-surface));
+  border-color:var(--tt-theme-border-strong);
+  border-left-color:var(--tt-theme-accent);
+}
+html body #oasisPage .oasis-inventory-army-import .oasis-paste-purpose-kicker {
+  color:var(--tt-theme-accent-bright);
+}
+html body #oasisPage .oasis-inventory-army-import #oasisTroopInventoryPaste {
+  display:block;
+  width:100%;
+  min-height:126px;
+  margin:0;
+  padding:12px;
+  border:1px solid var(--tt-theme-border-strong);
+  border-radius:10px;
+  background:linear-gradient(180deg,var(--tt-theme-inset),var(--tt-theme-input));
+  color:var(--tt-theme-text);
+  line-height:1.55;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.24);
+}
+html body #oasisPage .oasis-inventory-army-hint {
+  color:var(--tt-theme-muted);
+  font-size:11px;
+  line-height:1.55;
+}
+html body #oasisPage .oasis-inventory-manual-divider {
+  margin:14px 0 10px;
+  color:var(--tt-theme-muted);
+  font-size:11px;
+  font-weight:750;
+}
+html body #oasisPage .oasis-inventory-manual {
+  margin:0 0 10px;
+  padding:12px;
+  border-color:var(--tt-theme-border-strong);
+  background:linear-gradient(145deg,var(--tt-theme-surface),var(--tt-theme-inset));
+}
+html body #oasisPage .oasis-inventory-manual-kicker {
+  margin-bottom:3px;
+  color:var(--tt-theme-muted);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.08em;
+}
+html body #oasisPage .oasis-inventory-note {
+  margin-top:9px;
+  padding:9px 10px;
+  border-left:2px solid var(--tt-theme-border-strong);
+  border-radius:0 8px 8px 0;
+  background:var(--tt-theme-inset);
+  color:var(--tt-theme-muted);
+  font-size:11px;
+  line-height:1.6;
+}
+@media(max-width:520px) {
+  html body #oasisPage .oasis-inventory-army-import,
+  html body #oasisPage .oasis-inventory-manual {
+    padding:10px;
+  }
+  html body #oasisPage .oasis-inventory-army-import #oasisTroopInventoryPaste {
+    min-height:118px;
+  }
+}
+
+
+/* V746 follow-up — one continuous brand + Punchi memorial frame.
+   Keep the identity copy in its own dark header zone and preserve the artwork
+   at its original aspect ratio below it; no text is laid over the memorial. */
+html body .brand-memorial-shell {
+  position:relative;
+  isolation:isolate;
+  display:block;
+  width:100%;
+  margin:0 0 16px;
+  padding:0;
+  overflow:hidden;
+  border:1px solid var(--tt-theme-brand-border);
+  border-radius:18px;
+  background:linear-gradient(145deg,var(--tt-theme-brand-bg),var(--tt-theme-brand-bg-deep));
+  box-shadow:0 12px 34px var(--tt-theme-brand-shadow),inset 0 1px 0 var(--tt-theme-brand-inner-highlight);
+}
+html body .brand-memorial-shell > header.brand-hero {
+  margin:0;
+}
+html body .brand-memorial-shell > header.brand-hero::after {
+  display:none;
+}
+html body .brand-memorial-shell > .punch-memorial-card {
+  display:block;
+  min-height:0;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  border:0;
+  border-top:1px solid var(--tt-theme-brand-border);
+  border-radius:0;
+  background:var(--tt-theme-memorial-bg);
+  box-shadow:none;
+}
+html body .brand-memorial-shell > .punch-memorial-card > .punch-memorial-art {
+  position:static;
+  display:block;
+  width:100%;
+  height:auto;
+  margin:0;
+  object-fit:contain;
+  object-position:center;
+  opacity:1;
+}
+@media(max-width:600px) {
+  html body .brand-memorial-shell {
+    margin-bottom:13px;
+    border-radius:14px;
+  }
 }

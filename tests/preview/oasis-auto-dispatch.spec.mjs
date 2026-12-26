@@ -1,5 +1,69 @@
 import { test, expect } from '@playwright/test';
 
+test('Toolkit brand header and Punchi memorial artwork share one clear continuous frame', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+
+  const shell = page.locator('.brand-memorial-shell');
+  await expect(shell).toHaveCount(1);
+  await expect(shell.locator('header.brand-hero')).toHaveCount(1);
+  await expect(shell.locator('section.punch-memorial-card')).toHaveCount(1);
+  await expect(shell.locator('.punch-memorial-art')).toBeVisible();
+  await expect(shell.locator('.brand-title')).toContainText('Travian Toolkit');
+  await expect(shell.locator('.brand-kicker')).toContainText('ALWAYS REMEMBERED');
+  await expect(shell.locator('.brand-subtitle')).toContainText('綠洲收益分析');
+  await expect(shell.locator('.brand-credit')).toContainText('HOWARDSN');
+  await expect(shell.locator('.powered')).toContainText('POWERED BY AI');
+  await expect(shell.locator('#brandVersion')).toHaveText('V746');
+
+  const desktop = await page.evaluate(() => {
+    const shell = document.querySelector('.brand-memorial-shell');
+    const header = shell?.querySelector('.brand-hero');
+    const memorial = shell?.querySelector('.punch-memorial-card');
+    const image = memorial?.querySelector('img');
+    const shellRect = shell?.getBoundingClientRect();
+    const imageRect = image?.getBoundingClientRect();
+    return {
+      shellChildren: Array.from(shell?.children || []).map(node => node.className),
+      imageLoaded: Boolean(image?.complete && image.naturalWidth > 0),
+      imageRatio: image?.naturalWidth ? image.naturalWidth / image.naturalHeight : 0,
+      shellWidth: shellRect?.width || 0,
+      imageWidth: imageRect?.width || 0,
+      headerRadius: getComputedStyle(header).borderRadius,
+      memorialRadius: getComputedStyle(memorial).borderRadius,
+      shellRadius: getComputedStyle(shell).borderRadius
+    };
+  });
+  expect(desktop.shellChildren).toEqual(['brand-hero', 'punch-memorial-card']);
+  expect(desktop.imageLoaded).toBe(true);
+  expect(desktop.imageRatio).toBeGreaterThan(2.5);
+  expect(Math.abs(desktop.shellWidth - desktop.imageWidth)).toBeLessThanOrEqual(2);
+  expect(desktop.headerRadius).toBe('0px');
+  expect(desktop.memorialRadius).toBe('0px');
+  expect(desktop.shellRadius).toBe('18px');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await page.evaluate(() => {
+    const shell = document.querySelector('.brand-memorial-shell');
+    const image = shell?.querySelector('.punch-memorial-art');
+    const rect = image?.getBoundingClientRect();
+    return {
+      shellRadius: getComputedStyle(shell).borderRadius,
+      imageWidth: rect?.width || 0,
+      imageHeight: rect?.height || 0,
+      shellWidth: shell?.getBoundingClientRect().width || 0
+    };
+  });
+  expect(mobile.shellRadius).toBe('14px');
+  expect(mobile.imageWidth).toBeGreaterThan(300);
+  expect(mobile.imageHeight).toBeGreaterThan(0);
+  expect(Math.abs(mobile.shellWidth - mobile.imageWidth)).toBeLessThanOrEqual(2);
+});
+
 test('Oasis army paste auto-syncs without a parse button; manual troop setup remains available', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -16,6 +80,14 @@ test('Oasis army paste auto-syncs without a parse button; manual troop setup rem
   await expect(page.locator('#oasisTroopInventoryManualClub')).toBeVisible();
   await expect(page.locator('#oasisTroopInventoryManualKnight')).toBeVisible();
   await expect(page.locator('#oasisTroopInventoryPaste')).toBeVisible();
+  const pasteBeforeManual = await page.evaluate(() => {
+    const paste = document.querySelector('#oasisTroopInventoryPaste');
+    const manual = document.querySelector('#oasisTroopInventoryManualClub');
+    return Boolean(paste && manual &&
+      (paste.compareDocumentPosition(manual) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  expect(pasteBeforeManual).toBe(true);
+  await expect(page.locator('#oasisTroopInventoryDetails > summary')).toContainText('本輪兵力');
 
   await page.locator('#oasisTroopInventoryManualClub').fill('35000');
   await page.locator('#oasisTroopInventoryManualKnight').fill('9000');
