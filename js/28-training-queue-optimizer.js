@@ -739,18 +739,19 @@
     if (!plan.ok) {
       return '<div class="train-queue-optimizer-empty">' + escapeHtml(plan.reason) + '</div>';
     }
-    const isLumentum = String(plan.village || '').trim().toLocaleLowerCase() === 'lumentum';
-    const currentVillageDid = isLumentum && typeof window.__ttGetTrainingVillageDid === 'function'
-      ? window.__ttGetTrainingVillageDid(plan.village) : '';
-    const villageConfig = isLumentum
+    const villageName = String(plan.village || '').trim();
+    const villageKey = villageName.toLocaleLowerCase();
+    const hasVillageName = !!villageKey && villageKey !== '目前村莊';
+    const currentVillageDid = hasVillageName && typeof window.__ttGetTrainingVillageDid === 'function'
+      ? window.__ttGetTrainingVillageDid(villageName) : '';
+    const villageConfig = hasVillageName
       ? '<div class="train-fill-village-config">' +
-        '<div class="train-fill-village-copy"><b>📍 訓練目標村莊</b><span>' + escapeHtml(plan.village) + ' · 目前僅設定此村建築位置</span></div>' +
-        '<label>Travian 村莊 ID<input type="text" inputmode="numeric" maxlength="12" data-tt-village-id-input data-village="' + escapeHtml(plan.village) + '" value="' + escapeHtml(currentVillageDid) + '" placeholder="例如 23401"></label>' +
-        '<button type="button" class="train-fill-save-village" data-tt-save-village-id>記住村莊 ID</button>' +
-        '<span class="train-fill-status" id="ttTrainingFillStatus" role="status" aria-live="polite">請保持 AHK 腳本執行中；按下填入會自動開啟建築頁並填數字，不會提交訓練。</span>' +
+        '<div class="train-fill-village-copy"><b>📍 訓練目標村莊</b><span>' + escapeHtml(villageName) + ' · 每座村莊分別記住 ID，五種建築共用設定</span></div>' +
+        '<label>本村 Travian 村莊 ID<input type="text" inputmode="numeric" maxlength="12" data-tt-village-id-input data-village="' + escapeHtml(villageName) + '" value="' + escapeHtml(currentVillageDid) + '" placeholder="輸入本村 DID，例如 23401"></label>' +
+        '<button type="button" class="train-fill-save-village" data-tt-save-village-id>記住本村 ID</button>' +
+        '<span class="train-fill-status" id="ttTrainingFillStatus" role="status" aria-live="polite">請保持 AHK V4.5 執行中；自動填入後會送出訓練，成功後關閉訓練分頁。</span>' +
         '</div>'
-      : '<div class="train-fill-village-config"><b>目前村莊：' + escapeHtml(plan.village) +
-        '</b><span class="train-fill-status">尚未設定此村的建築位置；目前只支援 Lumentum。</span></div>';
+      : '<div class="train-fill-village-config"><b>尚未辨識訓練目標村莊</b><span class="train-fill-status">請先貼上可辨識村莊名稱的 Travian 頁面資料。</span></div>';
     const timeRows = plan.lines.map(line => {
       const current = line.known ? (line.idle ? '閒置 00:00:00' : formatDuration(line.seconds)) : '—';
       const unit = line.candidate ? escapeHtml(line.candidate.name) : '—';
@@ -763,7 +764,7 @@
       const unitKey = line.candidate ? line.candidate.key : '';
       const unitTribe = line.candidate ? line.candidate.tribe : '';
       const fieldName = TRAVIAN_UNIT_FIELDS[unitTribe]?.[unitKey] || '';
-      const canFill = isLumentum && line.quantity > 0 && travianBuildingId && fieldName;
+      const canFill = hasVillageName && line.quantity > 0 && travianBuildingId && fieldName;
       const fillAction = canFill
         ? '<button type="button" class="train-queue-fill-button" data-tt-training-fill data-building-id="' + travianBuildingId +
           '" data-field="' + fieldName + '" data-quantity="' + line.quantity +
