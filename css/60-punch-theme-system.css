@@ -8411,19 +8411,16 @@ html body .brand-memorial-shell > header.brand-hero > .brand-memorial-art {
   pointer-events:none;
 }
 html body .brand-memorial-shell > header.brand-hero::after {
-  content:"";
+  display:none;
+}
+html body .brand-memorial-shell > header.brand-hero > .brand-memorial-shade {
   position:absolute;
   z-index:1;
   inset:0;
-  display:block;
-  border:0;
-  box-shadow:none;
   pointer-events:none;
   background:
     linear-gradient(90deg,var(--tt-theme-brand-bg) 0%,rgba(25,20,17,.97) 34%,rgba(25,20,17,.82) 48%,rgba(25,20,17,.34) 69%,rgba(25,20,17,.04) 100%),
     linear-gradient(180deg,rgba(25,20,17,.10) 0%,transparent 42%,rgba(25,20,17,.16) 100%);
-  transform:none;
-  animation:none;
 }
 html body .brand-memorial-shell > header.brand-hero > .brand-topline,
 html body .brand-memorial-shell > header.brand-hero > .brand-main,
@@ -8458,7 +8455,7 @@ html body .brand-memorial-shell > header.brand-hero > .brand-credit {
     -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.22) 19%,rgba(0,0,0,.88) 46%,#000 70%);
     mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.22) 19%,rgba(0,0,0,.88) 46%,#000 70%);
   }
-  html body .brand-memorial-shell > header.brand-hero::after {
+  html body .brand-memorial-shell > header.brand-hero > .brand-memorial-shade {
     background:
       linear-gradient(90deg,var(--tt-theme-brand-bg) 0%,rgba(25,20,17,.96) 35%,rgba(25,20,17,.76) 56%,rgba(25,20,17,.22) 82%,rgba(25,20,17,.04) 100%),
       linear-gradient(180deg,var(--tt-theme-brand-bg) 0%,rgba(25,20,17,.94) 43%,rgba(25,20,17,.20) 100%);
