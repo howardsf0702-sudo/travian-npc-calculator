@@ -294,6 +294,14 @@
         required: required
       };
     }
+    if (state.status === "cleared") {
+      return {
+        ok: false,
+        reason: "inventory-cleared",
+        message: "上一輪兵力已清除。請先貼上最新軍隊頁面或手動設定新一輪兵力，才能派兵。",
+        required: required
+      };
+    }
     const remaining = getRemaining(state);
     const clubShort = Math.max(0, required.club1 - remaining.club1);
     const knightShort = Math.max(0, required.knight1 - remaining.knight1);
