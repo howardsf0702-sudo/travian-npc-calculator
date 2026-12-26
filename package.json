@@ -2,7 +2,7 @@
   "name": "travian-toolkit",
   "private": true,
   "version": "743.0.0",
-  "description": "Travian Toolkit V743: give newly generated alliance operations the OPERATION NIGHTFALL default name",
+  "description": "Travian Toolkit V743: OPERATION NIGHTFALL default name and one-click frequent roster portal creation",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
