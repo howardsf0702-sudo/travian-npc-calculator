@@ -508,8 +508,8 @@
     const clearDuplicates = document.getElementById("oasisTroopInventoryClearDuplicateBtn");
     const clearAllDuplicates = document.getElementById("oasisTroopInventoryClearAllDuplicateBtn");
 
-    function scrollToOasisPaste() {
-      const target = document.getElementById("oasisPaste") || document.getElementById("oasisPasteWrap");
+    function scrollToOasisArmyPaste() {
+      const target = document.getElementById("oasisTroopInventoryPaste") || document.getElementById("oasisTroopInventory");
       if (!target || typeof target.scrollIntoView !== "function") return;
       window.requestAnimationFrame(function () {
         target.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -525,7 +525,7 @@
       if (result.ok) {
         paste.value = "";
         render();
-        scrollToOasisPaste();
+        scrollToOasisArmyPaste();
       }
     }
 
@@ -543,7 +543,7 @@
         if (manualClub) manualClub.value = "";
         if (manualKnight) manualKnight.value = "";
         render();
-        scrollToOasisPaste();
+        scrollToOasisArmyPaste();
       }
     });
 

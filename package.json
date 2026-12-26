@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "752.0.0",
-  "description": "Travian Toolkit V752: source-village-bound oasis dispatch links",
+  "version": "753.0.0",
+  "description": "Travian Toolkit V753: smart village-army page import routing",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
