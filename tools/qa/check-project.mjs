@@ -186,10 +186,20 @@ function checkVersion() {
 
   const v723OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=723-oasis-paste-scroll-to-inventory') &&
-    html.includes('js/11d-oasis-ui.js?v=723-oasis-paste-scroll-to-inventory');
+    html.includes('js/11d-oasis-ui.js?v=743-oasis-paste-auto-parse-only');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
  
+  const oasisPasteAutoParseOnly =
+    !html.includes('id="oasisClipboardPaste"') &&
+    !read('js/11d-oasis-ui.js').includes('oasisClipboardPaste') &&
+    !read('js/11d-oasis-ui.js').includes('navigator.clipboard.readText') &&
+    read('js/11d-oasis-ui.js').includes('input.addEventListener("input"') &&
+    read('js/11d-oasis-ui.js').includes('input.addEventListener("paste"') &&
+    html.includes('系統便會自動辨識座標與野怪並計算最佳派兵');
+  if (oasisPasteAutoParseOnly) pass('V743 removes the redundant clipboard button while keeping native paste and automatic oasis parsing/calculation');
+  else fail('V743 Oasis must use the paste field and native paste events for automatic parsing; remove the clipboard shortcut button and handler');
+
   const oasisPasteScrollToInventory =
     read('js/11d-oasis-ui.js').includes('const scrollToInventory=options.scrollToInventory===true;') &&
     read('js/11d-oasis-ui.js').includes("document.getElementById('oasisTroopInventory')") &&
