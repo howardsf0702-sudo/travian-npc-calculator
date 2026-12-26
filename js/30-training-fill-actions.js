@@ -1,4 +1,4 @@
-/* Travian Toolkit V750 — multi-village AHK clipboard bridge for automatic training. */
+/* Travian Toolkit V751 — multi-village AHK clipboard bridge for automatic training. */
 (function () {
   'use strict';
 
