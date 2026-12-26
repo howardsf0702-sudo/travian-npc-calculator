@@ -849,3 +849,41 @@ const report = [
   await page.locator('#memoirClear').click();
   await expect(page.locator('#memoirRaw')).toHaveValue('');
 });
+
+test('Battle Memoir campaign delete removes every report in the campaign after confirmation', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.clear());
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="battleMemoirPage"]').click();
+  const report = [
+    'NT Untouchable — EnemyVillage (12|34)',
+    '26/12/26, 12:34:56',
+    '攻擊者',
+    'HowardSN 從村莊 InP Dominion',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '100 20 30 0 0 50 0 0 0 0 1',
+    '防禦者',
+    'EnemyPlayer 從村莊 EnemyVillage',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '50 20 20 0 0 10 0 0 0 0 0',
+    '統計'
+  ].join('\\n');
+  await pasteBattleMemoir(page, report);
+  await expect(page.locator('#memoirList .memoir-campaign-card')).toHaveCount(1);
+  await pasteBattleMemoir(page, report.replace('12:34:56', '12:36:56').replace('100 20', '120 20'));
+  const card = page.locator('#memoirList .memoir-campaign-card');
+  await expect(card).toHaveCount(1);
+  await expect(card.locator('.memoir-campaign-reports summary')).toContainText('2 份');
+  const deleteButton = card.locator('[data-delete-campaign]');
+  await expect(deleteButton).toContainText('刪除此戰役');
+  await page.once('dialog', dialog => dialog.accept());
+  await deleteButton.click();
+  await expect(page.locator('#memoirList .memoir-campaign-card')).toHaveCount(0);
+  await expect(page.locator('#memoirStatus')).toContainText('已刪除整場戰役（2 份戰報）');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_battle_memoir_v1') || '[]'));
+  expect(saved).toHaveLength(0);
+});
