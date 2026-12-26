@@ -266,7 +266,7 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
     if(typeof window.__ttGetTrainingVillageDid==="function"){
       sourceVillageDid=String(window.__ttGetTrainingVillageDid(sourceVillageName)||"").trim();
     }
-    if(!/^\\d{1,12}$/.test(sourceVillageDid)){
+    if(!/^\d{1,12}$/.test(sourceVillageDid)){
       const message="已停止開啟派兵頁：本輪兵力來源村「"+sourceVillageName+"」尚未設定有效的 Travian 村莊 ID。請先在兵力訓練工具的村莊 ID 設定區保存此村 ID，再重新同步兵力。";
       closePreparedTab();
       if(inventoryForVillage)inventoryForVillage.setStatus(message);
