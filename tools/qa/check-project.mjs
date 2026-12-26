@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 748) fail(`Expected version.json version 748, found ${version.version}`);
+  if (version.version !== 749) fail(`Expected version.json version 749, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '748.0.0') fail(`Expected package.json version 748.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V748');
+  if (packageMeta && packageMeta.version !== '749.0.0') fail(`Expected package.json version 749.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V749');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="748"') || !html.includes('V748')) fail('index.html version markers are not consistently set to V748');
+  if (!html.includes('content="749"') || !html.includes('V749')) fail('index.html version markers are not consistently set to V749');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -203,10 +203,10 @@ function checkVersion() {
   else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
 
   const v743OperationNameCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=748-punch-metal-home-shortcuts') &&
-    html.includes('40-latest-feature-overrides.css?v=748-punch-metal-home-shortcuts') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge') &&
+    html.includes('40-latest-feature-overrides.css?v=749-training-queue-ahk-bridge') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
-    html.includes('60-punch-theme-system.css?v=748-punch-metal-home-shortcuts') &&
+    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
     html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   const removedNavigationControls =
@@ -252,7 +252,7 @@ function checkVersion() {
   else fail('V741 repeated legacy CSS30 color values must resolve through the exact existing aliases or dedicated CSS50 semantic tokens');
 
   const v723OasisPasteCacheKeys =
-    html.includes('js/11c-oasis-dispatch.js?v=723-oasis-paste-scroll-to-inventory') &&
+    html.includes('js/11c-oasis-dispatch.js?v=749-oasis-duplicate-log-clear') &&
     html.includes('js/11d-oasis-ui.js?v=743-oasis-paste-auto-parse-only');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
@@ -277,7 +277,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=748-punch-metal-home-shortcuts') &&
+    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
@@ -1164,7 +1164,7 @@ function checkVersion() {
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
-    html.includes('00-foundation.css?v=748-punch-metal-home-shortcuts') &&
+    html.includes('00-foundation.css?v=749-training-queue-ahk-bridge') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(:where(#allianceOpsPage)),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
     responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#oasisPage):not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
@@ -1342,7 +1342,7 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('css/60-punch-theme-system.css?v=748-punch-metal-home-shortcuts') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
+  if (!html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
@@ -1405,7 +1405,7 @@ function checkVersion() {
 const foundationButtonCss = read('css/00-foundation.css');
   const foundationGraphiteExcludesEnemyMini = foundationButtonCss.includes('button:not(.tool-tab):not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send)');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
-  const enemyActionPunchCache = html.includes('00-foundation.css?v=748-punch-metal-home-shortcuts') &&
+  const enemyActionPunchCache = html.includes('00-foundation.css?v=749-training-queue-ahk-bridge') &&
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
@@ -1438,9 +1438,22 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
   if (!html.includes('js/27-training-village-import.js?v=570-unified-smart-paste') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=591-germanic-scout-category')) {
+      !html.includes('js/28-training-queue-optimizer.js?v=749-training-queue-ahk-bridge')) {
     fail('Training importer and queue optimizer script cache-busters must match the unified importer and optimizer UI revisions');
   } else pass('Unified training importer and queue optimizer UI cache-busters match their current revisions');
+
+  const trainingAhkBridge =
+    html.includes('js/30-training-fill-actions.js?v=749-training-queue-ahk-bridge') &&
+    read('js/30-training-fill-actions.js').includes("const SERVER_HOST = 'ts21.x2.asia.travian.com'") &&
+    read('js/30-training-fill-actions.js').includes("const DEFAULT_VILLAGE_IDS = { lumentum: '23401' }") &&
+    read('js/30-training-fill-actions.js').includes("'TTTRAIN'") &&
+    read('js/30-training-fill-actions.js').includes('navigator.clipboard.writeText(command)') &&
+    read('js/28-training-queue-optimizer.js').includes('data-tt-training-fill') &&
+    read('js/28-training-queue-optimizer.js').includes("TRAVIAN_BUILDING_IDS") &&
+    read('js/28-training-queue-optimizer.js').includes("club1: 't1'");
+  if (trainingAhkBridge) pass('V749 training row actions send a Lumentum-scoped command to the local AHK bridge without a browser extension');
+  else fail('V749 training quick-fill must use the AHK clipboard bridge with confirmed building and troop-field mappings');
+
   const trainingImporter = read('js/27-training-village-import.js');
   const hasSingleSmartPaste = (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
     !html.includes('id="trainResourceOverviewPaste"') &&
@@ -1515,8 +1528,8 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=748-punch-metal-home-shortcuts') &&
-    html.includes('40-latest-feature-overrides.css?v=748-punch-metal-home-shortcuts') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge') &&
+    html.includes('40-latest-feature-overrides.css?v=749-training-queue-ahk-bridge') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
   else fail('V650 Player Dossier must not retain legacy cyan-blue surface or heading accents');
@@ -2127,9 +2140,25 @@ function checkOasisTroopInventory() {
     inventorySummaryEnd > inventorySummaryStart &&
     inventorySummaryEnd < oasisTargetPaste &&
     inventorySettings > oasisTargetPaste &&
-    html.includes('id="oasisTroopInventoryUndoBtn"');
+    html.includes('id="oasisTroopInventoryUndoBtn"') &&
+    html.includes('id="oasisTroopInventoryClearDuplicateBtn"');
   if (liveInventoryAboveOasisPaste) pass('V717 live troop availability, trip count and undo action sit directly above the oasis paste field; setup remains below');
   else fail('V717 live troop availability must be placed above the oasis paste field while keeping setup controls below');
+
+  const duplicateLogClearButton =
+    html.includes('id="oasisTroopInventoryClearDuplicateBtn"') &&
+    source.includes('clearDuplicates.addEventListener("click"') &&
+    source.includes('window.clearOasisDispatchesSince(syncTimestamp)') &&
+    html.includes('id="oasisTroopInventoryClearAllDuplicateBtn"') &&
+    source.includes('clearAllDuplicates.addEventListener("click"') &&
+    source.includes('window.clearAllOasisDispatches()') &&
+    read('js/11c-oasis-dispatch.js').includes('function clearOasisDispatchesSince(syncTimestamp)') &&
+    read('js/11c-oasis-dispatch.js').includes('function clearAllOasisDispatches()') &&
+    read('css/60-punch-theme-system.css').includes('#oasisTroopInventoryClearDuplicateBtn') &&
+    read('css/60-punch-theme-system.css').includes('#oasisTroopInventoryClearAllDuplicateBtn') &&
+    !source.includes('clearCurrentRound');
+  if (duplicateLogClearButton) pass('Oasis button clears only duplicate-coordinate records since the latest army sync; troop ledger remains untouched');
+  else fail('Oasis duplicate cleanup must be scoped to records since the latest army sync and must not reset troop inventory');
 
   const dispatch = read('js/11c-oasis-dispatch.js');
   if (!dispatch.includes('__ttOasisLastDispatchAttemptAt') || !dispatch.includes('1200')) fail('Oasis dispatch should guard against rapid duplicate clicks');
@@ -2157,6 +2186,29 @@ function checkOasisTroopInventory() {
     const expired = dispatchContext.findRecentOasisDispatch({ x: -65, y: 88 });
     if (!stillRecent || expired) fail('Oasis duplicate warning should remain active until 3.5 hours, then expire exactly at the 3.5-hour boundary');
     else pass('Oasis duplicate warning remains active for 3.5 hours and expires at the boundary');
+    const latestArmySyncAt = dispatchNow + 10;
+    dispatchContext.saveOasisDispatch({ x: -66, y: 88 });
+    dispatchNow += 10;
+    dispatchContext.saveOasisDispatch({ x: -67, y: 88 });
+    dispatchNow += 10;
+    dispatchContext.saveOasisDispatch({ x: -68, y: 88 });
+    const beforeClearCount = dispatchContext.getOasisDispatchCountSince(latestArmySyncAt);
+    const clearResult = dispatchContext.clearOasisDispatchesSince(latestArmySyncAt);
+    const retainedDispatches = JSON.parse(dispatchStorage.get('travianOasisDispatchLogV1') || '[]');
+    const olderRecordRetained = retainedDispatches.some(record => record.coord === '-66|88');
+    const sameRoundRecordsRemoved = !retainedDispatches.some(record => record.coord === '-67|88' || record.coord === '-68|88');
+    if (beforeClearCount !== 2 || !clearResult.ok || clearResult.removed !== 2 ||
+        !olderRecordRetained || !sameRoundRecordsRemoved) {
+      fail('Duplicate cleanup should remove only coordinate records at/after the latest army sync timestamp');
+    } else pass('Duplicate cleanup removes current-round coordinate guards while retaining older pre-sync guards');
+
+    const allCountBeforeClear = dispatchContext.getOasisDispatchCount();
+    const clearAllResult = dispatchContext.clearAllOasisDispatches();
+    const afterClearAll = JSON.parse(dispatchStorage.get('travianOasisDispatchLogV1') || '[]');
+    if (allCountBeforeClear !== 1 || !clearAllResult.ok || clearAllResult.removed !== 1 ||
+        afterClearAll.length !== 0 || dispatchContext.getOasisDispatchCount() !== 0) {
+      fail('Clear-all duplicate cleanup should remove every remaining active coordinate guard');
+    } else pass('Clear-all duplicate cleanup removes all remaining active coordinate guards');
   } catch (error) {
     fail(`Oasis 3.5-hour duplicate-window runtime check failed: ${error.message}`);
   }

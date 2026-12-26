@@ -3156,3 +3156,69 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
 
 
 
+
+
+/* V749: training recommendation actions via the local AutoHotkey bridge */
+.train-fill-village-config {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--tt-theme-border, rgba(180, 150, 100, .35));
+  border-radius: 12px;
+  background: var(--tt-theme-surface, rgba(30, 25, 23, .45));
+}
+.train-fill-village-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 145px;
+  margin-right: auto;
+}
+.train-fill-village-copy b { color: var(--tt-theme-text, inherit); }
+.train-fill-village-copy span,
+.train-fill-status { color: var(--tt-theme-muted, #aaa); font-size: .82rem; }
+.train-fill-village-config label {
+  display: grid;
+  gap: 4px;
+  min-width: 150px;
+  color: var(--tt-theme-muted, #aaa);
+  font-size: .78rem;
+  font-weight: 700;
+}
+.train-fill-village-config input {
+  width: 150px;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid var(--tt-theme-border, rgba(180, 150, 100, .35));
+  border-radius: 8px;
+  background: var(--tt-theme-input, rgba(10, 10, 10, .25));
+  color: var(--tt-theme-text, inherit);
+}
+.train-fill-village-config button,
+.train-queue-fill-button {
+  width: auto;
+  min-height: 34px;
+  padding: 7px 11px;
+  white-space: nowrap;
+  font-size: .8rem;
+  font-weight: 800;
+}
+.train-queue-fill-action-cell { min-width: 132px; }
+.train-queue-fill-unavailable {
+  color: var(--tt-theme-muted, #aaa);
+  font-size: .8rem;
+}
+.train-fill-status { flex-basis: 100%; }
+.train-fill-status.is-error { color: var(--tt-theme-danger, #d97878); }
+.train-fill-status.is-success { color: var(--tt-theme-accent, #8fc8a4); }
+
+@media (max-width: 640px) {
+  .train-fill-village-config { align-items: stretch; }
+  .train-fill-village-copy { flex-basis: 100%; }
+  .train-fill-village-config label,
+  .train-fill-village-config input,
+  .train-fill-village-config button { width: 100%; }
+}
