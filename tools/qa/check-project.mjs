@@ -206,7 +206,7 @@ function checkVersion() {
     html.includes('30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge') &&
     html.includes('40-latest-feature-overrides.css?v=749-training-queue-ahk-bridge') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
-    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear') &&
+    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
     html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   const removedNavigationControls =
@@ -252,7 +252,7 @@ function checkVersion() {
   else fail('V741 repeated legacy CSS30 color values must resolve through the exact existing aliases or dedicated CSS50 semantic tokens');
 
   const v723OasisPasteCacheKeys =
-    html.includes('js/11c-oasis-dispatch.js?v=749-oasis-duplicate-log-clear') &&
+    html.includes('js/11c-oasis-dispatch.js?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/11d-oasis-ui.js?v=743-oasis-paste-auto-parse-only');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
@@ -277,7 +277,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear') &&
+    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
@@ -1342,7 +1342,7 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
+  if (!html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
