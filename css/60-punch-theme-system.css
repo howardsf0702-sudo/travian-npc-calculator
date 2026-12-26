@@ -8458,7 +8458,7 @@ html body .brand-memorial-shell > header.brand-hero > .brand-credit {
   html body .brand-memorial-shell > header.brand-hero > .brand-memorial-shade {
     background:
       linear-gradient(90deg,var(--tt-theme-brand-bg) 0%,rgba(25,20,17,.96) 35%,rgba(25,20,17,.76) 56%,rgba(25,20,17,.22) 82%,rgba(25,20,17,.04) 100%),
-      linear-gradient(180deg,var(--tt-theme-brand-bg) 0%,rgba(25,20,17,.94) 43%,rgba(25,20,17,.20) 100%);
+      linear-gradient(180deg,var(--tt-theme-brand-bg) 0%,rgba(25,20,17,.92) 28%,rgba(25,20,17,.34) 56%,rgba(25,20,17,.04) 100%);
   }
   html body .brand-memorial-shell > header.brand-hero > .brand-topline {
     width:100%;
