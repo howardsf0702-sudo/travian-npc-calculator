@@ -2141,17 +2141,19 @@ function checkOasisTroopInventory() {
     inventorySummaryEnd < oasisTargetPaste &&
     inventorySettings > oasisTargetPaste &&
     html.includes('id="oasisTroopInventoryUndoBtn"') &&
-    html.includes('id="oasisTroopInventoryClearRoundBtn"');
+    html.includes('id="oasisTroopInventoryClearDuplicateBtn"');
   if (liveInventoryAboveOasisPaste) pass('V717 live troop availability, trip count and undo action sit directly above the oasis paste field; setup remains below');
   else fail('V717 live troop availability must be placed above the oasis paste field while keeping setup controls below');
 
-  const clearRoundButton =
-    html.includes('id="oasisTroopInventoryClearRoundBtn"') &&
-    source.includes('clearRound.addEventListener("click"') &&
-    source.includes('clearCurrentRound: clearCurrentRound') &&
-    read('css/60-punch-theme-system.css').includes('#oasisTroopInventoryClearRoundBtn');
-  if (clearRoundButton) pass('Oasis inventory exposes a Punch-styled clear-previous-round action beside its undo control');
-  else fail('Oasis inventory must expose a Punch-styled clear-previous-round action beside its undo control');
+  const duplicateLogClearButton =
+    html.includes('id="oasisTroopInventoryClearDuplicateBtn"') &&
+    source.includes('clearDuplicates.addEventListener("click"') &&
+    source.includes('window.clearOasisDispatchesSince(syncTimestamp)') &&
+    read('js/11c-oasis-dispatch.js').includes('function clearOasisDispatchesSince(syncTimestamp)') &&
+    read('css/60-punch-theme-system.css').includes('#oasisTroopInventoryClearDuplicateBtn') &&
+    !source.includes('clearCurrentRound');
+  if (duplicateLogClearButton) pass('Oasis button clears only duplicate-coordinate records since the latest army sync; troop ledger remains untouched');
+  else fail('Oasis duplicate cleanup must be scoped to records since the latest army sync and must not reset troop inventory');
 
   const dispatch = read('js/11c-oasis-dispatch.js');
   if (!dispatch.includes('__ttOasisLastDispatchAttemptAt') || !dispatch.includes('1200')) fail('Oasis dispatch should guard against rapid duplicate clicks');
@@ -2179,6 +2181,21 @@ function checkOasisTroopInventory() {
     const expired = dispatchContext.findRecentOasisDispatch({ x: -65, y: 88 });
     if (!stillRecent || expired) fail('Oasis duplicate warning should remain active until 3.5 hours, then expire exactly at the 3.5-hour boundary');
     else pass('Oasis duplicate warning remains active for 3.5 hours and expires at the boundary');
+    const latestArmySyncAt = dispatchNow + 10;
+    dispatchContext.saveOasisDispatch({ x: -66, y: 88 });
+    dispatchNow += 10;
+    dispatchContext.saveOasisDispatch({ x: -67, y: 88 });
+    dispatchNow += 10;
+    dispatchContext.saveOasisDispatch({ x: -68, y: 88 });
+    const beforeClearCount = dispatchContext.getOasisDispatchCountSince(latestArmySyncAt);
+    const clearResult = dispatchContext.clearOasisDispatchesSince(latestArmySyncAt);
+    const retainedDispatches = JSON.parse(dispatchStorage.get('travianOasisDispatchLogV1') || '[]');
+    const olderRecordRetained = retainedDispatches.some(record => record.coord === '-66|88');
+    const sameRoundRecordsRemoved = !retainedDispatches.some(record => record.coord === '-67|88' || record.coord === '-68|88');
+    if (beforeClearCount !== 2 || !clearResult.ok || clearResult.removed !== 2 ||
+        !olderRecordRetained || !sameRoundRecordsRemoved) {
+      fail('Duplicate cleanup should remove only coordinate records at/after the latest army sync timestamp');
+    } else pass('Duplicate cleanup removes current-round coordinate guards while retaining older pre-sync guards');
   } catch (error) {
     fail(`Oasis 3.5-hour duplicate-window runtime check failed: ${error.message}`);
   }
@@ -2314,31 +2331,6 @@ function checkOasisTroopInventory() {
       fail('Manual resync should reset both troop counts and archive the prior session');
 
     } else pass('Manual resync resets counts and archives the prior inventory session');
-
-    const finalRoundReservation = context.OasisTroopInventory.reservePlan(
-      { mixed: true, clubswingers: 250, teutonicKnights: 100 }, { x: -22, y: 33 }, 'germanic'
-    );
-    if (finalRoundReservation.ok) context.OasisTroopInventory.markOpened(finalRoundReservation.recordId);
-    const preservedDuplicateLog = '[{"coord":"-22|33","ts":2000000000000}]';
-    fakeStorage.setItem('travianOasisDispatchLogV1', preservedDuplicateLog);
-    const clearRoundButton = fakeDocument.getElementById('oasisTroopInventoryClearRoundBtn');
-    if (typeof clearRoundButton.listeners.click === 'function') {
-      clearRoundButton.listeners.click();
-    }
-    snapshot = context.OasisTroopInventory.getSnapshot();
-    const blockedAfterClear = context.OasisTroopInventory.validatePlan(
-      { mixed: true, clubswingers: 1, teutonicKnights: 1 }, 'germanic'
-    );
-    const lastArchive = snapshot.archives[snapshot.archives.length - 1];
-    if (!finalRoundReservation.ok || snapshot.status !== 'cleared' ||
-        snapshot.initial.club1 !== 0 || snapshot.initial.knight1 !== 0 ||
-        snapshot.remaining.club1 !== 0 || snapshot.remaining.knight1 !== 0 ||
-        snapshot.records.length !== 0 || !lastArchive || !lastArchive.records.length ||
-        !blockedAfterClear.reason || blockedAfterClear.reason !== 'inventory-cleared' ||
-        fakeStorage.getItem('travianOasisDispatchLogV1') !== preservedDuplicateLog ||
-        !clearRoundButton.disabled) {
-      fail('Clear previous round must archive trips, block stale inventory and preserve the separate oasis coordinate anti-repeat log');
-    } else pass('Clear previous round archives its trip ledger, zeros and blocks the active troop inventory, and preserves coordinate anti-repeat records');
 
     const pasteField = fakeDocument.getElementById('oasisTroopInventoryPaste');
     const oasisPasteField = fakeDocument.getElementById('oasisPaste');
