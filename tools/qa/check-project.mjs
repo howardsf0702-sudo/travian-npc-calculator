@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 749) fail(`Expected version.json version 749, found ${version.version}`);
+  if (version.version !== 750) fail(`Expected version.json version 750, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '749.0.0') fail(`Expected package.json version 749.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V749');
+  if (packageMeta && packageMeta.version !== '750.0.0') fail(`Expected package.json version 750.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V750');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="749"') || !html.includes('V749')) fail('index.html version markers are not consistently set to V749');
+  if (!html.includes('content="750"') || !html.includes('V750')) fail('index.html version markers are not consistently set to V750');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -206,7 +206,7 @@ function checkVersion() {
     html.includes('30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge') &&
     html.includes('40-latest-feature-overrides.css?v=749-training-queue-ahk-bridge') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
-    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear') &&
+    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
     html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   const removedNavigationControls =
@@ -252,7 +252,7 @@ function checkVersion() {
   else fail('V741 repeated legacy CSS30 color values must resolve through the exact existing aliases or dedicated CSS50 semantic tokens');
 
   const v723OasisPasteCacheKeys =
-    html.includes('js/11c-oasis-dispatch.js?v=749-oasis-duplicate-log-clear') &&
+    html.includes('js/11c-oasis-dispatch.js?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/11d-oasis-ui.js?v=743-oasis-paste-auto-parse-only');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
@@ -277,7 +277,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear') &&
+    html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
@@ -1342,7 +1342,7 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
+  if (!html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
@@ -1438,21 +1438,26 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (mobileRowsWarm && mobileCellsWarm && finalPunchGuard) pass('Mobile attack task cards use Punch walnut rows/cells with a final high-specificity guard');
   else fail('Mobile attack task row/cell backgrounds must use Punch walnut tones rather than legacy navy blue');
   if (!html.includes('js/27-training-village-import.js?v=570-unified-smart-paste') ||
-      !html.includes('js/28-training-queue-optimizer.js?v=749-training-queue-ahk-bridge')) {
+      !html.includes('js/28-training-queue-optimizer.js?v=750-multi-village-training-ahk')) {
     fail('Training importer and queue optimizer script cache-busters must match the unified importer and optimizer UI revisions');
   } else pass('Unified training importer and queue optimizer UI cache-busters match their current revisions');
 
   const trainingAhkBridge =
-    html.includes('js/30-training-fill-actions.js?v=749-training-queue-ahk-bridge') &&
+    html.includes('js/30-training-fill-actions.js?v=750-multi-village-training-ahk') &&
+    html.includes('js/28-training-queue-optimizer.js?v=750-multi-village-training-ahk') &&
     read('js/30-training-fill-actions.js').includes("const SERVER_HOST = 'ts21.x2.asia.travian.com'") &&
-    read('js/30-training-fill-actions.js').includes("const DEFAULT_VILLAGE_IDS = { lumentum: '23401' }") &&
+    read('js/30-training-fill-actions.js').includes("const DEFAULT_VILLAGE_IDS = { lumentum: '23401', sivers: '23786' }") &&
+    read('js/30-training-fill-actions.js').includes('saved[villageKey] = did;') &&
+    !read('js/30-training-fill-actions.js').includes("normaliseVillage(village) !== 'lumentum'") &&
     read('js/30-training-fill-actions.js').includes("'TTTRAIN'") &&
     read('js/30-training-fill-actions.js').includes('navigator.clipboard.writeText(command)') &&
+    read('js/30-training-fill-actions.js').includes('自動填入並送出訓練，成功後自動關閉') &&
     read('js/28-training-queue-optimizer.js').includes('data-tt-training-fill') &&
+    read('js/28-training-queue-optimizer.js').includes('const canFill = hasVillageName &&') &&
     read('js/28-training-queue-optimizer.js').includes("TRAVIAN_BUILDING_IDS") &&
     read('js/28-training-queue-optimizer.js').includes("club1: 't1'");
-  if (trainingAhkBridge) pass('V749 training row actions send a Lumentum-scoped command to the local AHK bridge without a browser extension');
-  else fail('V749 training quick-fill must use the AHK clipboard bridge with confirmed building and troop-field mappings');
+  if (trainingAhkBridge) pass('V750 training row actions store independent IDs per named village and send commands to the local AHK bridge without a browser extension');
+  else fail('V750 training quick-fill must support per-village IDs with confirmed building and troop-field mappings');
 
   const trainingImporter = read('js/27-training-village-import.js');
   const hasSingleSmartPaste = (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&

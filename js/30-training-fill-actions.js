@@ -1,9 +1,9 @@
-/* Travian Toolkit V749 — AHK clipboard bridge for training quick-fill. */
+/* Travian Toolkit V750 — multi-village AHK clipboard bridge for automatic training. */
 (function () {
   'use strict';
 
   const STORAGE_KEY = 'travian_training_village_did_map_v1';
-  const DEFAULT_VILLAGE_IDS = { lumentum: '23401' };
+  const DEFAULT_VILLAGE_IDS = { lumentum: '23401', sivers: '23786' };
   const SERVER_HOST = 'ts21.x2.asia.travian.com';
 
   const normaliseVillage = value => String(value || '').trim().toLocaleLowerCase();
@@ -39,7 +39,7 @@
       const did = getVillageDid(button.dataset.village);
       button.disabled = !did;
       button.textContent = did ? '↗ AHK 自動填入' : '先設定村莊 ID';
-      button.title = did ? '由 AHK 開啟 Travian 並填入數量，不會提交訓練' : '請先設定村莊 ID';
+      button.title = did ? '由 AHK 開啟 Travian、填入數量並自動送出訓練，完成後關閉分頁' : '請先設定村莊 ID';
     });
   }
 
@@ -75,8 +75,9 @@
       const village = String(input?.dataset?.village || '').trim();
       const did = String(input?.value || '').trim();
 
-      if (normaliseVillage(village) !== 'lumentum') {
-        setStatus('目前僅設定 Lumentum 的建築位置。', true);
+      const villageKey = normaliseVillage(village);
+      if (!villageKey) {
+        setStatus('無法辨識目前村莊，請先載入村莊資料。', true);
         return;
       }
       if (!/^\d{1,12}$/.test(did)) {
@@ -86,7 +87,7 @@
       }
 
       const saved = readVillageIds();
-      saved.lumentum = did;
+      saved[villageKey] = did;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
       } catch (error) {
@@ -95,7 +96,7 @@
       }
 
       refreshFillButtons();
-      setStatus('已記住 Lumentum 的村莊 ID：' + did + '。', false);
+      setStatus('已記住 ' + village + ' 的村莊 ID：' + did + '。', false);
       return;
     }
 
@@ -109,7 +110,7 @@
     const quantity = Number(fillButton.dataset.quantity);
     const unitName = String(fillButton.dataset.unitName || '兵種');
 
-    if (normaliseVillage(village) !== 'lumentum' || !did) {
+    if (!normaliseVillage(village) || !did) {
       setStatus('村莊或村莊 ID 尚未設定，沒有送出指令。', true);
       return;
     }
@@ -144,7 +145,7 @@
     }
 
     setStatus('已傳送給 AHK：' + unitName + ' × ' + quantity.toLocaleString('zh-TW') +
-      '。新分頁會自動填入；請檢查後自行按「訓練」。', false);
+      '。新分頁會自動填入並送出訓練，成功後自動關閉。', false);
   });
 
   refreshFillButtons();
