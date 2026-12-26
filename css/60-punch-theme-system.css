@@ -8723,3 +8723,35 @@ html body #oasisPage #oasisTroopInventoryClearAllDuplicateBtn:disabled {
 
 /* V759: the remaining Battle Memoir clear action fills the import row after automatic paste-save. */
 #battleMemoirPage .memoir-actions button:only-child { flex:1 1 100%; }
+
+
+/* V760 — Campaign-level deletion stays visible beside the outcome badge. */
+#battleMemoirPage .memoir-card-head-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex-wrap:wrap;
+}
+#battleMemoirPage .memoir-delete-campaign {
+  min-height:30px;
+  padding:6px 10px;
+  border:1px solid var(--tt-theme-danger,var(--tt-theme-warning))!important;
+  border-radius:9px;
+  background:linear-gradient(180deg,#75403a,#42251f)!important;
+  color:#f5d8cf!important;
+  box-shadow:inset 0 1px rgba(255,235,225,.08),0 2px 5px rgba(0,0,0,.2)!important;
+  font-size:10px;
+  font-weight:850;
+  white-space:nowrap;
+}
+#battleMemoirPage .memoir-delete-campaign:hover:not(:disabled) {
+  filter:brightness(1.12);
+  border-color:var(--tt-theme-danger)!important;
+}
+@media(max-width:600px) {
+  #battleMemoirPage .memoir-card-head-actions {
+    justify-content:space-between;
+    margin-top:9px;
+  }
+}
