@@ -422,6 +422,7 @@
     const history = document.getElementById("oasisTroopInventoryHistory");
     const undo = document.getElementById("oasisTroopInventoryUndoBtn");
     const clearDuplicates = document.getElementById("oasisTroopInventoryClearDuplicateBtn");
+    const clearAllDuplicates = document.getElementById("oasisTroopInventoryClearAllDuplicateBtn");
     const details = document.getElementById("oasisTroopInventoryDetails");
 
     const remaining = state ? getRemaining(state) : null;
@@ -472,6 +473,14 @@
         ? "清除上次同步兵力之後的 " + formatCount(duplicateCount) + " 筆防重複座標紀錄"
         : "目前沒有上次同步兵力之後的防重複紀錄";
     }
+    if (clearAllDuplicates) {
+      const allDuplicateCount = typeof window.getOasisDispatchCount === "function"
+        ? window.getOasisDispatchCount() : 0;
+      clearAllDuplicates.disabled = allDuplicateCount <= 0;
+      clearAllDuplicates.title = allDuplicateCount > 0
+        ? "清除所有村莊目前有效的 " + formatCount(allDuplicateCount) + " 筆防重複座標紀錄"
+        : "目前沒有有效的防重複紀錄";
+    }
     if (details && !state && !readError) details.open = true;
     if (history) {
       if (!state || !state.records.length) {
@@ -497,6 +506,7 @@
     const manualSync = document.getElementById("oasisTroopInventoryManualSyncBtn");
     const undo = document.getElementById("oasisTroopInventoryUndoBtn");
     const clearDuplicates = document.getElementById("oasisTroopInventoryClearDuplicateBtn");
+    const clearAllDuplicates = document.getElementById("oasisTroopInventoryClearAllDuplicateBtn");
 
     function scrollToOasisPaste() {
       const target = document.getElementById("oasisPaste") || document.getElementById("oasisPasteWrap");
@@ -572,6 +582,34 @@
         setStatus("✅ 已清除本輪 " + formatCount(result.removed) + " 筆防重複座標紀錄。兵力數量、已扣除兵力及派兵趟次均未變更。");
       } else {
         setStatus(result.message || "清除防重複紀錄失敗，資料未變更。");
+      }
+    });
+
+    if (clearAllDuplicates) clearAllDuplicates.addEventListener("click", function () {
+      if (typeof window.getOasisDispatchCount !== "function" ||
+          typeof window.clearAllOasisDispatches !== "function") {
+        setStatus("防重複紀錄模組尚未載入，沒有清除任何資料。");
+        return;
+      }
+      const count = window.getOasisDispatchCount();
+      if (!count) {
+        render();
+        setStatus("目前沒有有效的防重複座標紀錄。");
+        return;
+      }
+      if (typeof confirm === "function" && !confirm(
+        "確定清除全部 " + formatCount(count) + " 筆防重複座標紀錄？\n\n這會解除所有村莊、所有座標目前的 3 小時 30 分鐘重複派兵提醒。\n兵力庫存、已扣除兵力、復原紀錄及派兵趟次都不會變更。"
+      )) return;
+
+      const result = window.clearAllOasisDispatches();
+      if (result.ok) {
+        if (typeof window.refreshOasisDispatchAvailability === "function") {
+          window.refreshOasisDispatchAvailability();
+        }
+        render();
+        setStatus("✅ 已清除全部 " + formatCount(result.removed) + " 筆防重複座標紀錄。兵力庫存與派兵趟次均未變更。");
+      } else {
+        setStatus(result.message || "清除全部防重複紀錄失敗，資料未變更。");
       }
     });
 
