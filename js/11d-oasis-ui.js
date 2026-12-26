@@ -329,54 +329,6 @@ function oasisPasteHasCompleteDispatchData(raw){
   });
 })();
 
-// V283：由使用者主動點擊後讀取剪貼簿，填入綠洲欄並沿用原本解析流程。
-document.getElementById("oasisClipboardPaste").addEventListener("click", async ()=>{
-  const status=$("#oasisParseStatus");
-  const btn=$("#oasisClipboardPaste");
-  if(!navigator.clipboard || typeof navigator.clipboard.readText!=="function"){
-    status.textContent="⚠️ 目前瀏覽器不支援一鍵讀取剪貼簿；請點輸入框，使用 iPhone 原生「貼上」。";
-    return;
-  }
-  // Must happen synchronously in this click handler, before awaiting readText().
-  const autoDispatchTab=typeof window.prepareOasisAutoDispatchTab==="function"
-    ? window.prepareOasisAutoDispatchTab()
-    : null;
-  let handedOff=false;
-  const oldLabel=btn.textContent;
-  btn.disabled=true;
-  btn.textContent="⏳ 正在讀取剪貼簿…";
-  try{
-    const text=await navigator.clipboard.readText();
-    if(!text || !text.trim()){
-      status.textContent="⚠️ 剪貼簿目前是空的。請先在 Travian 複製綠洲資料，再試一次。";
-      return;
-    }
-    $("#oasisPaste").value=text;
-    $("#oasisPaste").dispatchEvent(new Event("input",{bubbles:true}));
-    const ok=parsePastedOasisInfo();
-    if(ok){
-      const complete=oasisPasteHasCompleteDispatchData(text);
-      status.textContent=complete
-        ? "✅ 已貼上並解析完成，正在計算並準備自動開啟派兵頁…"
-        : "✅ 已貼上並解析完成，正在自動計算最佳派兵方案…";
-      handedOff=complete;
-      setTimeout(()=>runOasisCalculation({autoDispatchTab:complete?autoDispatchTab:null,autoDispatchRequested:complete,scrollToInventory:true}),40);
-    }
-  }catch(err){
-    const msg=String(err && err.name || "");
-    if(msg==="NotAllowedError" || msg==="SecurityError"){
-      status.textContent="⚠️ 瀏覽器未允許讀取剪貼簿。請確認使用 HTTPS，並允許剪貼簿存取；也可改用輸入框的原生貼上。";
-    }else{
-      status.textContent="⚠️ 讀取剪貼簿失敗，請改用輸入框的原生貼上。";
-    }
-  }finally{
-    if(!handedOff&&autoDispatchTab&&typeof window.closeOasisAutoDispatchTab==="function"){
-      window.closeOasisAutoDispatchTab(autoDispatchTab);
-    }
-    btn.disabled=false;
-    btn.textContent=oldLabel;
-  }
-});
 
 document.getElementById("oasisClearPaste").addEventListener("click",()=>{
   if(typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab();

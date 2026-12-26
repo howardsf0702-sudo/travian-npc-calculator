@@ -835,7 +835,7 @@ const countryPresets=[
     return {
       planId:ensureAttackPlanExportId(),
       operationId:attackPlanExportOperationId,
-      operationName:'突襲計畫 '+new Date().toLocaleString('zh-TW',{hour12:false}),
+      operationName:'OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false}),
       serverLabel,
       worldSpeed:speed,
       mapSize:401,

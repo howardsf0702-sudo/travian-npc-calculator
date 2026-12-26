@@ -106,7 +106,7 @@ function setFrequentRosterExpanded(expanded){
 function updateFrequentRosterSummary(){
  const selected=selectedFrequentRoster(),villageCount=selected.reduce((n,p)=>n+p.villages.length,0);
  const summary=$('opsFrequentRosterSummary');if(summary)summary.textContent='已選 '+selected.length+' 位玩家 · '+villageCount+' 個出兵村';
- const apply=$('opsFrequentRosterApply');if(apply)apply.disabled=!selected.length;
+ const apply=$('opsFrequentRosterApply');if(apply)apply.disabled=!selected.length||busy;
 }
 function renderFrequentRoster(){
  const host=$('opsFrequentRosterList');if(!host)return;
@@ -183,14 +183,12 @@ async function createOrCopyFixedPlayerPortal(playerId,button){
  finally{if(button)button.disabled=false}
 }
 function makeRosterId(){return window.crypto?.randomUUID?window.crypto.randomUUID():'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
-function applySelectedFrequentRoster(){
+async function applySelectedFrequentRoster(){
  const selected=selectedFrequentRoster();
  if(!selected.length){status('請先勾選要參加作戰的玩家。',true);return}
- const input=$('opsNewParticipantNames'),existing=String(input?.value||'').split(/[\n,，;；]+/).map(x=>x.trim()).filter(Boolean),names=[...existing];
- selected.forEach(p=>{if(!names.some(x=>x.toLocaleLowerCase()===p.name.toLocaleLowerCase()))names.push(p.name)});
- if(input)input.value=names.join('\n');
- status('已帶入 '+selected.length+' 位常用玩家；建立私人連結時會一併預填勾選的村莊。');
+ await addParticipants({fromRoster:true});
 }
+
 async function copy(v){try{await navigator.clipboard.writeText(v);status('已複製專屬網址。')}catch{const t=document.createElement('textarea');t.value=v;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();status(ok?'已複製專屬網址。':'複製失敗，請手動選取網址。',!ok)}}
 function rememberCreatedParticipantLinks(rows,persist=true){
  const valid=(rows||[]).filter(p=>p&&(p.participant_id||p.id)&&(
@@ -1516,7 +1514,7 @@ try{
  }
  if(!opId){
   const created=obj(await rpc('create_travian_operation',{
-   p_operation_name:String(plan.operationName||('突襲計畫 '+new Date().toLocaleString('zh-TW',{hour12:false}))).slice(0,100),
+   p_operation_name:String(plan.operationName||('OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false}))).slice(0,100),
    p_server_label:String(plan.serverLabel||'Asia 21 ×2').slice(0,80),
    p_world_speed:Number(plan.worldSpeed)||2,
    p_map_size:[401,801].includes(Number(plan.mapSize))?Number(plan.mapSize):401,
@@ -1529,7 +1527,7 @@ try{
  }
  const payload={
   schemaVersion:3,source:'attackTimerExport',sourcePlanId:String(plan.planId),
-  operationName:String(plan.operationName||'突襲計畫'),serverLabel:String(plan.serverLabel||''),
+  operationName:String(plan.operationName||('OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false}))),serverLabel:String(plan.serverLabel||''),
   worldSpeed:Number(plan.worldSpeed)||2,mapSize:[401,801].includes(Number(plan.mapSize))?Number(plan.mapSize):401,
   arrivalTimezone:String(plan.serverTimezone||'UTC'),assignmentMode:'allTargetsForEachReportedAlly',exportedAt:new Date().toISOString(),
   tasks:tasks.map((t,index)=>({...t,taskId:String(t.taskId||('task-'+(index+1))),attackOrder:index+1}))
@@ -1569,15 +1567,16 @@ status('作戰計畫已建立。下一步請輸入盟友名稱；新增後可在
 }catch(e2){status(e2.message,true)}
 finally{busy=false;$('opsCreateOperation').disabled=false}
 }
-async function addParticipants(){
+async function addParticipants({fromRoster=false}={}){
 if(busy)return;
 if(!operationId){status('請先建立並開啟一份作戰計畫。',true);return}
 const raw=$('opsNewParticipantNames')?.value||'';
-const typedNames=[...new Map(raw.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean).map(name=>[name.toLocaleLowerCase(),name])).values()];
+const typedNames=fromRoster?[]:[...new Map(raw.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean).map(name=>[name.toLocaleLowerCase(),name])).values()];
 const selectedPlayers=selectedFrequentRoster();
-const names=[...new Map([...typedNames,...selectedPlayers.map(p=>p.name)].map(name=>[name.toLocaleLowerCase(),name])).values()].slice(0,100);
+const names=(fromRoster?selectedPlayers.map(p=>p.name):[...new Map([...typedNames,...selectedPlayers.map(p=>p.name)].map(name=>[name.toLocaleLowerCase(),name])).values()]).slice(0,100);
 if(!names.length){status('請先勾選常用玩家，或輸入至少一位盟友名稱。',true);return}
 busy=true;$('opsAddParticipants').disabled=true;
+updateFrequentRosterSummary();
 const created=[],previousRoster=frequentRoster;
 try{
  const selectedByName=new Map(selectedPlayers.map(p=>[p.name.toLocaleLowerCase(),p]));
@@ -1597,11 +1596,11 @@ try{
   const participant=obj(await rpc('add_travian_operation_player',{p_operation_id:operationId,p_roster_player_id:favorite.id,p_display_name:name,p_profile:{villages}}));
   created.push(participant);
  }
- $('opsNewParticipantNames').value='';
+ if(!fromRoster)$('opsNewParticipantNames').value='';
  selectedFrequentPlayers.clear();selectedFrequentVillages.clear();renderFrequentRoster();
  await dashboard(operationId,{preservePlanning:true});
  rememberCreatedParticipantLinks(created);
- status('已加入／更新 '+created.length+' 位盟友；每位玩家都使用固定個人網址，往後新增作戰會自動累積到同一個入口。');
+ status(fromRoster?'已套用常用名單，並建立／更新 '+created.length+' 位盟友的專屬連結。':'已加入／更新 '+created.length+' 位盟友；每位玩家都使用固定個人網址，往後新增作戰會自動累積到同一個入口。');
 
 }catch(e){
  if(!created.length&&frequentRoster!==previousRoster){frequentRoster=previousRoster;renderFrequentRoster()}
@@ -1609,7 +1608,7 @@ try{
  status((created.length?'已成功處理 '+created.length+' 位盟友；後續處理失敗：':'固定個人名單建立失敗：')+e.message,true);
  if(created.length)await dashboard(operationId,{preservePlanning:true});
 
-}finally{busy=false;$('opsAddParticipants').disabled=false}
+}finally{busy=false;$('opsAddParticipants').disabled=false;updateFrequentRosterSummary()}
 }
 async function revoke(id){
 if(!confirm('撤銷此參與者的專屬網址？撤銷後無法再讀取或提交。'))return;

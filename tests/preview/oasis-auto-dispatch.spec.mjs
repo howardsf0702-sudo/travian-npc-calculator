@@ -8,6 +8,7 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
   });
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="oasisPage"]').click();
+  await expect(page.locator('#oasisClipboardPaste')).toHaveCount(0);
 
   await page.evaluate(() => {
     const seeded = window.OasisTroopInventory.syncFromManual('100000', '100000');

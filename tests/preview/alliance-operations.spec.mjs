@@ -959,7 +959,7 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
   console.log('[roster QA] operation opened');
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('匯入 1 個共同目標');
   const createdArgs = await page.evaluate(() => window.__createdOperationArgs);
-  expect(createdArgs.p_operation_name).toContain('突襲計畫');
+  expect(createdArgs.p_operation_name).toContain('OPERATION NIGHTFALL · ');
   expect(createdArgs.p_participants).toEqual([]);
 
   const saved = await page.evaluate(() => window.__savedExportArgs);
@@ -1524,17 +1524,19 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await page.locator('[data-roster-player-choice="roster-howard"]').check();
   await expect(page.locator('[data-roster-village="village-main"]')).toBeChecked();
   await expect(page.locator('[data-roster-village="village-east"]')).toBeChecked();
+  await page.locator('#opsNewParticipantNames').fill('Manual Ally');
   await page.locator('#opsFrequentRosterApply').click();
-  console.log('[roster QA] roster applied');
-  await expect(page.locator('#opsNewParticipantNames')).toHaveValue('Howard');
-  await expect(page.locator('#opsFrequentRosterSummary')).toContainText('1 位玩家');
-  await expect(page.locator('#opsFrequentRosterSummary')).toContainText('2 個出兵村');
+  console.log('[roster QA] one-click roster apply created the dedicated portal');
+  await expect(page.locator('#opsNewParticipantNames')).toHaveValue('Manual Ally');
+  await expect(page.locator('#opsParticipantsTable [data-copy-player-portal-id]')).toHaveCount(1);
+  await expect(page.locator('#opsFrequentRosterSummary')).toContainText('已選 0 位玩家');
+  await page.locator('#opsNewParticipantNames').fill('');
   await rosterDisclosure.locator('summary').click();
   await expect(rosterDisclosure).not.toHaveAttribute('open');
   await expect(page.locator('#opsFrequentRosterBody')).toBeHidden();
   await rosterDisclosure.locator('summary').click();
   await expect(rosterDisclosure).toHaveAttribute('open', '');
-  await expect(page.locator('[data-roster-player-choice="roster-howard"]')).toBeChecked();
+  await expect(page.locator('[data-roster-player-choice="roster-howard"]')).not.toBeChecked();
 
   await page.setViewportSize({ width: 390, height: 844 });
   const rosterLayout = await page.locator('#opsFrequentRoster').evaluate(el => {
@@ -1544,7 +1546,6 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   expect(rosterLayout.width).toBeGreaterThan(0);
   expect(rosterLayout.right).toBeLessThanOrEqual(rosterLayout.viewport + 1);
 
-  await page.locator('#opsAddParticipants').click();
   await expect(page.locator('#opsGeneratedLinksWrap')).toHaveCount(0);
   await expect(page.locator('#opsParticipantsTable [data-copy-player-portal-id]')).toHaveCount(1);
   const seeded = await page.evaluate(() => window.__rosterParticipantCalls);
