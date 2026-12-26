@@ -80,9 +80,9 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <link rel="stylesheet" href="./css/10-theme-and-oasis.css?v=638-real-wave-cyan-frame"/>
 <link rel="stylesheet" href="./css/20-feature-components.css"/>
 <link rel="stylesheet" href="./css/30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge"/>
-<link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=749-training-queue-ahk-bridge"/>
+<link rel="stylesheet" href="./css/40-latest-feature-overrides.css?v=749-oasis-round-reset"/>
 <link rel="stylesheet" href="./css/50-theme-tokens.css?v=741-command-npc-legacy-color-tokens"/>
-<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=749-training-queue-ahk-bridge"/>
+<link rel="stylesheet" href="./css/60-punch-theme-system.css?v=749-oasis-round-reset"/>
 
 
 
@@ -577,7 +577,10 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
   </div>
   <div class="oasis-inventory-toolbar">
     <span class="small" id="oasisTroopInventoryTripCount">尚無派兵紀錄</span>
-    <button class="secondary" id="oasisTroopInventoryUndoBtn" type="button" disabled>↶ 復原上一趟扣除</button>
+    <div class="oasis-inventory-toolbar-actions">
+      <button class="secondary" id="oasisTroopInventoryUndoBtn" type="button" disabled>↶ 復原上一趟扣除</button>
+      <button class="oasis-inventory-clear-round-btn" id="oasisTroopInventoryClearRoundBtn" type="button" disabled>⏹ 清除上一輪兵力</button>
+    </div>
   </div>
   </section>
 <div class="oasis-paste-wrap" id="oasisPasteWrap">
