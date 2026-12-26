@@ -3887,6 +3887,10 @@ html body:not(.light-mode) #oasisPage .oasis-inventory-actions {
   justify-content:flex-start;
   margin-top:8px;
 }
+html body:not(.light-mode) #oasisPage .oasis-inventory-actions > #oasisTroopInventorySyncBtn {
+  flex:1 1 100%;
+  width:100%;
+}
 html body:not(.light-mode) #oasisPage .oasis-inventory-note,
 html body:not(.light-mode) #oasisPage .oasis-inventory-status {
   margin-top:8px;
@@ -4418,6 +4422,10 @@ html body #oasisPage .oasis-inventory-manual-actions {
 }
 html body #oasisPage .oasis-inventory-manual-actions button {
   min-height:42px;
+}
+html body #oasisPage .oasis-inventory-manual-actions > #oasisTroopInventoryManualSyncBtn {
+  flex:1 1 100%;
+  width:100%;
 }
 html body #oasisPage .oasis-inventory-manual-divider {
   display:flex;
