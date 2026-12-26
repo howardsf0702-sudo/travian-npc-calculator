@@ -172,7 +172,7 @@
       return { ok: false, message: String(error && error.message || error) };
     }
 
-    if (current && current.status !== "cleared") {
+    if (current) {
       const changed = !sameSource(current.source, parsed.source);
       const prompt = changed
         ? "目前兵力來源是 " + describeSource(current.source) + "。\n新資料來源是 " + describeSource(parsed.source) + "。\n\n同步會重設本輪兵力；舊紀錄會封存。確定繼續嗎？"
@@ -185,10 +185,9 @@
     return withLock(function () {
       const latest = readState();
       const archives = latest ? latest.archives.slice() : [];
-      if (latest && latest.status !== "cleared") archives.push(archiveState(latest));
+      if (latest) archives.push(archiveState(latest));
       const state = {
         version: 1,
-        status: "active",
         sessionId: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
         source: parsed.source,
         initial: parsed.initial,
@@ -231,7 +230,7 @@
     try { current = readState(); } catch (error) {
       return { ok: false, message: String(error && error.message || error) };
     }
-    if (current && current.status !== "cleared" && typeof confirm === "function" && !confirm(
+    if (current && typeof confirm === "function" && !confirm(
       "目前已有本輪兵力及派兵紀錄。\n手動輸入會重設本輪兵力上限，並封存目前紀錄。\n\n棍棒兵：" + formatCount(club1) +
       "\n條頓騎士：" + formatCount(knight1) + "\n\n確定使用這組數量建立新一輪兵力嗎？"
     )) {
@@ -241,10 +240,9 @@
     return withLock(function () {
       const latest = readState();
       const archives = latest ? latest.archives.slice() : [];
-      if (latest && latest.status !== "cleared") archives.push(archiveState(latest));
+      if (latest) archives.push(archiveState(latest));
       const state = {
         version: 1,
-        status: "active",
         sessionId: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
         source: { mode: "manual" },
         initial: { club1: club1, knight1: knight1 },
@@ -291,14 +289,6 @@
       return {
         ok: false,
         message: "尚未設定本輪兵力。請貼上 Travian 村莊完整頁面，或手動輸入棍棒兵與條頓騎士數量後才能派兵。",
-        required: required
-      };
-    }
-    if (state.status === "cleared") {
-      return {
-        ok: false,
-        reason: "inventory-cleared",
-        message: "上一輪兵力已清除。請先貼上最新軍隊頁面或手動設定新一輪兵力，才能派兵。",
         required: required
       };
     }
@@ -414,43 +404,6 @@
     });
   }
 
-  function clearCurrentRound() {
-    return withLock(function () {
-      const state = readState();
-      if (!state) return { ok: false, message: "目前沒有可清除的本輪兵力。" };
-      if (state.status === "cleared") {
-        return { ok: false, message: "上一輪兵力已經清除，請同步新一輪兵力。" };
-      }
-
-      const now = Date.now();
-      const archives = state.archives.slice();
-      archives.push(archiveState(state));
-      const clearedState = {
-        version: 1,
-        status: "cleared",
-        sessionId: now.toString(36) + "-cleared",
-        source: state.source,
-        initial: { club1: 0, knight1: 0 },
-        used: { club1: 0, knight1: 0 },
-        tripCounter: 0,
-        records: [],
-        archives: archives.slice(-MAX_ARCHIVES),
-        syncedAt: state.syncedAt || now,
-        updatedAt: now,
-        clearedAt: now
-      };
-
-      writeState(clearedState);
-      render();
-      return {
-        ok: true,
-        archivedTrips: state.records.length,
-        archives: clearedState.archives.length,
-        clearedAt: now
-      };
-    });
-  }
-
   function setStatus(message) {
     if (typeof document === "undefined") return;
     const el = document.getElementById("oasisTroopInventoryStatus");
@@ -468,12 +421,11 @@
     const tripCount = document.getElementById("oasisTroopInventoryTripCount");
     const history = document.getElementById("oasisTroopInventoryHistory");
     const undo = document.getElementById("oasisTroopInventoryUndoBtn");
-    const clearRound = document.getElementById("oasisTroopInventoryClearRoundBtn");
+    const clearDuplicates = document.getElementById("oasisTroopInventoryClearDuplicateBtn");
     const details = document.getElementById("oasisTroopInventoryDetails");
 
-    const isCleared = !!(state && state.status === "cleared");
-    const remaining = state && !isCleared ? getRemaining(state) : null;
-    const values = state && !isCleared ? {
+    const remaining = state ? getRemaining(state) : null;
+    const values = state ? {
       club1: { initial: state.initial.club1, used: state.used.club1, remaining: remaining.club1 },
       knight1: { initial: state.initial.knight1, used: state.used.knight1, remaining: remaining.knight1 }
     } : {
@@ -495,34 +447,34 @@
     });
 
     if (badge) {
-      badge.textContent = readError ? "資料異常" : (isCleared ? "上一輪已清除" : (state ? "已同步" : "尚未同步"));
-      badge.className = "oasis-inventory-badge " + (readError ? "is-error" : (state && !isCleared ? "is-ready" : "is-empty"));
+      badge.textContent = readError ? "資料異常" : (state ? "已同步" : "尚未同步");
+      badge.className = "oasis-inventory-badge " + (readError ? "is-error" : (state ? "is-ready" : "is-empty"));
     }
     if (source) {
-      source.textContent = readError ? readError : (isCleared
-        ? "上一輪兵力與趟次紀錄已封存並清除。請重新貼上最新軍隊頁面，建立新一輪兵力上限。"
-        : (state
-          ? (state.source.mode === "manual" ? "手動輸入兵力（未綁定村莊）" : state.source.player + " · " + state.source.village + "（" + state.source.coordinates + "）")
-          : "請貼上完整軍隊頁面，或手動輸入棍棒兵與條頓騎士數量，建立本輪兵力上限。"));
+      source.textContent = readError ? readError : (state
+        ? (state.source.mode === "manual" ? "手動輸入兵力（未綁定村莊）" : state.source.player + " · " + state.source.village + "（" + state.source.coordinates + "）")
+        : "請貼上完整軍隊頁面，或手動輸入棍棒兵與條頓騎士數量，建立本輪兵力上限。");
     }
     if (tripCount) {
       const totalTrips = state ? Number(state.tripCounter || 0) : 0;
-      tripCount.textContent = isCleared
-        ? "上一輪已封存 · " + formatCount(state.archives[state.archives.length - 1]?.records?.length || 0) + " 趟紀錄"
-        : (state ? "本輪派兵趟次編號：" + formatCount(totalTrips) : "尚無派兵紀錄");
+      tripCount.textContent = state ? "本輪派兵趟次編號：" + formatCount(totalTrips) : "尚無派兵紀錄";
     }
     if (undo) {
-      undo.disabled = !state || isCleared || !state.records.some(function (item) { return item.status === "opened" || item.status === "pending"; });
+      undo.disabled = !state || !state.records.some(function (item) { return item.status === "opened" || item.status === "pending"; });
     }
-    if (clearRound) {
-      clearRound.disabled = !state || isCleared || !!readError;
-      clearRound.title = isCleared ? "上一輪已清除，請同步新兵力" : "封存上一輪兵力與趟次紀錄，清空目前兵力";
+    if (clearDuplicates) {
+      const syncTimestamp = state ? Number(state.syncedAt) : 0;
+      const duplicateCount = state && Number.isFinite(syncTimestamp) && syncTimestamp > 0 &&
+        typeof window.getOasisDispatchCountSince === "function"
+          ? window.getOasisDispatchCountSince(syncTimestamp) : 0;
+      clearDuplicates.disabled = !state || !Number.isFinite(syncTimestamp) || syncTimestamp <= 0 || duplicateCount <= 0;
+      clearDuplicates.title = duplicateCount > 0
+        ? "清除上次同步兵力之後的 " + formatCount(duplicateCount) + " 筆防重複座標紀錄"
+        : "目前沒有上次同步兵力之後的防重複紀錄";
     }
     if (details && !state && !readError) details.open = true;
     if (history) {
-      if (isCleared) {
-        history.innerHTML = '<div class="oasis-inventory-history-empty">上一輪派兵紀錄已封存；同步新一輪兵力後會從第 1 趟重新計數。</div>';
-      } else if (!state || !state.records.length) {
+      if (!state || !state.records.length) {
         history.innerHTML = '<div class="oasis-inventory-history-empty">目前沒有派兵紀錄。</div>';
       } else {
         history.innerHTML = state.records.slice().reverse().slice(0, 5).map(function (item) {
@@ -544,7 +496,7 @@
     const manualKnight = document.getElementById("oasisTroopInventoryManualKnight");
     const manualSync = document.getElementById("oasisTroopInventoryManualSyncBtn");
     const undo = document.getElementById("oasisTroopInventoryUndoBtn");
-    const clearRound = document.getElementById("oasisTroopInventoryClearRoundBtn");
+    const clearDuplicates = document.getElementById("oasisTroopInventoryClearDuplicateBtn");
 
     function scrollToOasisPaste() {
       const target = document.getElementById("oasisPaste") || document.getElementById("oasisPasteWrap");
@@ -593,19 +545,45 @@
         : result.message);
     });
 
-    if (clearRound) clearRound.addEventListener("click", function () {
+    if (clearDuplicates) clearDuplicates.addEventListener("click", function () {
+      const state = getSnapshot();
+      const syncTimestamp = state ? Number(state.syncedAt) : 0;
+      if (!state || !Number.isFinite(syncTimestamp) || syncTimestamp <= 0 ||
+          typeof window.clearOasisDispatchesSince !== "function") {
+        setStatus("目前沒有可用的兵力同步時間，或防重複紀錄模組尚未載入。沒有清除任何資料。");
+        return;
+      }
+      const count = window.getOasisDispatchCountSince(syncTimestamp);
+      if (!count) {
+        render();
+        setStatus("目前沒有上次貼上兵力之後的防重複座標紀錄。");
+        return;
+      }
       if (typeof confirm === "function" && !confirm(
-        "確定結束目前這一輪兵力嗎？\n\n這會把目前兵力上限、使用量及本輪派兵趟次封存，並將本輪可用兵力歸零。下一輪必須重新貼上最新軍隊資料才能派兵。\n\n綠洲座標的 3.5 小時防重複攻擊紀錄會保留，不會被清除。"
+        "確定清除上一次同步兵力之後產生的 " + formatCount(count) + " 筆防重複座標紀錄？\n\n只會清除本輪兵力同步時間之後的紀錄。\n較早的座標防重複紀錄、兵力上限、已扣除兵力及派兵趟次都會保留。"
       )) return;
-      const result = clearCurrentRound();
-      setStatus(result.ok
-        ? "✅ 上一輪兵力已清除，" + formatCount(result.archivedTrips) + " 趟派兵紀錄已封存。請同步新一輪兵力。座標防重複提醒仍有效。"
-        : result.message);
+
+      const result = window.clearOasisDispatchesSince(syncTimestamp);
+      if (result.ok) {
+        if (typeof window.refreshOasisDispatchAvailability === "function") {
+          window.refreshOasisDispatchAvailability();
+        }
+        render();
+        setStatus("✅ 已清除本輪 " + formatCount(result.removed) + " 筆防重複座標紀錄。兵力數量、已扣除兵力及派兵趟次均未變更。");
+      } else {
+        setStatus(result.message || "清除防重複紀錄失敗，資料未變更。");
+      }
     });
 
     if (typeof window.addEventListener === "function") {
       window.addEventListener("storage", function (event) {
         if (event.key === STORAGE_KEY) render();
+        if (event.key === "travianOasisDispatchLogV1") {
+          render();
+          if (typeof window.refreshOasisDispatchAvailability === "function") {
+            window.refreshOasisDispatchAvailability();
+          }
+        }
       });
     }
     render();
@@ -622,7 +600,6 @@
     markOpened: markOpened,
     rollbackReservation: rollbackReservation,
     undoLast: undoLast,
-    clearCurrentRound: clearCurrentRound,
     setStatus: setStatus,
     render: render
   };
