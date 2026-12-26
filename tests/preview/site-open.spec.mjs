@@ -887,3 +887,51 @@ test('Battle Memoir campaign delete removes every report in the campaign after c
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('travian_battle_memoir_v1') || '[]'));
   expect(saved).toHaveLength(0);
 });
+
+test('Battle Memoir exposes its canonical parser for AHK smart-page recognition', async ({ page, context }) => {
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  const report = [
+    'NT Untouchable — EnemyVillage (12|34)',
+    '26/12/26, 12:34:56',
+    '攻擊者',
+    'HowardSN 從村莊 InP Dominion',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '100 20 30 0 0 50 0 0 0 0 1',
+    '防禦者',
+    'EnemyPlayer 從村莊 EnemyVillage',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '50 20 20 0 0 10 0 0 0 0 0',
+    '統計'
+  ].join('\n');
+  const result = await page.evaluate((raw) => {
+    if (typeof window.__ttParseBattleMemoir !== 'function') return { missing: true };
+    const parsed = window.__ttParseBattleMemoir(raw);
+    let invalidRejected = false;
+    try { window.__ttParseBattleMemoir('not a battle report'); }
+    catch { invalidRejected = true; }
+    return {
+      missing: false,
+      title: parsed.title,
+      dateText: parsed.dateText,
+      attacker: parsed.attacker,
+      attackerVillage: parsed.attackerVillage,
+      totalAttack: parsed.totalAttack,
+      hasAttackerGroups: Array.isArray(parsed.attackerGroups) && parsed.attackerGroups.length > 0,
+      hasDefenderGroups: Array.isArray(parsed.defenderGroups),
+      invalidRejected
+    };
+  }, report);
+  expect(result.missing).toBe(false);
+  expect(result.attacker).toBe('HowardSN');
+  expect(result.attackerVillage).toBe('InP Dominion');
+  expect(result.dateText).toContain('26/12/26');
+  expect(result.totalAttack).toBeGreaterThan(0);
+  expect(result.hasAttackerGroups).toBe(true);
+  expect(result.hasDefenderGroups).toBe(true);
+  expect(result.invalidRejected).toBe(true);
+});
