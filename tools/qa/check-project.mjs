@@ -86,20 +86,20 @@ function checkRequiredFiles() {
   if (!errors.length) pass(`Required project files present (${required.length} checked)`);
 }
 
-// V752: formal release markers and source-village dispatch cache key.
+// V753: smart village-army import target and formal release markers.
 function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 752) fail(`Expected version.json version 752, found ${version.version}`);
+  if (version.version !== 753) fail(`Expected version.json version 753, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '752.0.0') fail(`Expected package.json version 752.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V752');
+  if (packageMeta && packageMeta.version !== '753.0.0') fail(`Expected package.json version 753.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V753');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="752"') || !html.includes('V752')) fail('index.html version markers are not consistently set to V752');
+  if (!html.includes('content="753"') || !html.includes('V753')) fail('index.html version markers are not consistently set to V753');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -169,6 +169,9 @@ function checkVersion() {
     !read('js/11e-oasis-troop-inventory.js').includes('oasisTroopInventorySyncBtn') &&
     !read('js/11e-oasis-troop-inventory.js').includes('if (sync) sync.addEventListener') &&
     read('js/11e-oasis-troop-inventory.js').includes('paste.addEventListener("paste"') &&
+    read('js/11e-oasis-troop-inventory.js').includes('function scrollToOasisArmyPaste()') &&
+    read('js/11e-oasis-troop-inventory.js').includes('document.getElementById("oasisTroopInventoryPaste") || document.getElementById("oasisTroopInventory")') &&
+    !read('js/11e-oasis-troop-inventory.js').includes('document.getElementById("oasisPaste") || document.getElementById("oasisPasteWrap")') &&
     read('js/11e-oasis-troop-inventory.js').includes('window.setTimeout(syncPastedArmy, 0);') &&
     html.includes('id="oasisTroopInventoryManualSyncBtn"') &&
     read('js/11e-oasis-troop-inventory.js').includes('if (manualSync) manualSync.addEventListener("click"');
@@ -1464,8 +1467,8 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/30-training-fill-actions.js').includes('window.confirm') &&
     read('js/30-training-fill-actions.js').includes('new Set()') &&
     read('js/30-training-fill-actions.js').includes("field === 't5'");
-  if (trainingAhkBridge) pass('V752 supports per-village AHK quick-fill plus confirmed one-click sequential batches across up to five training lines');
-  else fail('V752 training bridge must support per-village IDs, valid building mappings and confirmed sequential multi-line batches');
+  if (trainingAhkBridge) pass('V753 supports per-village AHK quick-fill plus confirmed one-click sequential batches across up to five training lines');
+  else fail('V753 training bridge must support per-village IDs, valid building mappings and confirmed sequential multi-line batches');
 
   const trainingImporter = read('js/27-training-village-import.js');
   const hasSingleSmartPaste = (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
@@ -2272,6 +2275,24 @@ function checkOasisTroopInventory() {
       '條頓騎士 83 條頓騎士', '破城槌 2275 破城槌', '禁衛兵 13957 禁衛兵',
       'HowardSN', 'CW Laser', '人口： 1136', '村莊群組', 'CW Laser', '(-58|82)'
     ].join('\n');
+
+
+    const siversArmySample = [
+      'Privacy settings', '!', '1,911', '700', '240,000', '42,435', '56,426', '49,517',
+      '400,000', '164,792', '4,786', '切換為代管的頭像', '英雄',
+      '伺服器標準時間： 10:52:59 (UTC)', '聯盟旗幟', 'Untouchable',
+      '來村部隊:', '156 援軍在 0:05:07 小時', '每小時的產量：',
+      '木材: 2100', '磚塊: 3500', '鋼鐵: 4200', '穀物: -153738', '軍隊：',
+      '棍棒兵 2824 棍棒兵', '偵察兵 1500 偵察兵', '條頓騎士 202 條頓騎士',
+      '弩 26 弩', '禁衛兵 20000 禁衛兵', '方陣兵 30000 方陣兵',
+      'HowardSN', 'Sivers', '人口：: 1094', '忠誠度: 111%', '村莊',
+      'Nvidia', '(-59|82)', 'Lumentum', '(-58|82)', 'Sivers', '(-59|83)'
+    ].join('\\n');
+    const siversParsed = context.OasisTroopInventory.parseVillageArmy(siversArmySample);
+    if (siversParsed.source.village !== 'Sivers' || siversParsed.source.coordinates !== '-59|83' ||
+        siversParsed.initial.club1 !== 2824 || siversParsed.initial.knight1 !== 202) {
+      fail('Smart army-page routing fixture should identify Sivers (-59|83), 2,824 Clubmen and 202 Teutonic Knights');
+    } else pass('Smart army-page routing fixture recognizes Sivers source village and both tracked troop counts');
 
     const parsed = context.OasisTroopInventory.parseVillageArmy(sample);
     if (parsed.initial.club1 !== 4 || parsed.initial.knight1 !== 83) fail('Oasis inventory parser should read 4 Clubmen and 83 Teutonic Knights from the Travian sample');
