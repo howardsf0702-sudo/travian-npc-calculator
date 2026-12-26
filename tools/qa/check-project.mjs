@@ -86,33 +86,33 @@ function checkRequiredFiles() {
   if (!errors.length) pass(`Required project files present (${required.length} checked)`);
 }
 
-// V759: read the standalone account name immediately before 詳細資料; never infer it from village names.
+// V760: read the standalone account name immediately before 詳細資料; never infer it from village names.
 function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 759) fail(`Expected version.json version 759, found ${version.version}`);
+  if (version.version !== 760) fail(`Expected version.json version 760, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '759.0.0') fail(`Expected package.json version 759.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V759');
+  if (packageMeta && packageMeta.version !== '760.0.0') fail(`Expected package.json version 759.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V760');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-// V759: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
+// V760: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
   const battleMemoirSource = read('js/19-battle-memoir.js');
   const battleMemoirAutoPaste =
-    html.includes('js/19-battle-memoir.js?v=759-battle-memoir-auto-paste') &&
+    html.includes('js/19-battle-memoir.js?v=760-battle-campaign-delete') &&
     !html.includes('id="memoirParseSave"') &&
     html.includes('id="memoirClear"') &&
     battleMemoirSource.includes("$('memoirRaw').addEventListener('paste'") &&
     battleMemoirSource.includes('parseAndSavePastedBattle()') &&
     battleMemoirSource.includes('all.some(x=>x.raw===r.raw)') &&
-    battleMemoirSource.includes('window.clearTimeout(memoirPasteTimer)');
-  if (battleMemoirAutoPaste) pass('V759 Battle Memoir auto-saves on paste, retains clear action, rejects duplicates and preserves failed drafts');
-  else fail('V759 Battle Memoir must auto-save valid pasted reports without a parse button and preserve duplicate/error safeguards');
+    battleMemoirSource.includes('window.clearTimeout(memoirPasteTimer)') &&\n    battleMemoirSource.includes('data-delete-campaign') &&\n    battleMemoirSource.includes('確定刪除') &&\n    battleMemoirSource.includes('writeAll(current.filter(item=>!ids.has(item.id)))');
+  if (battleMemoirAutoPaste) pass('V760 Battle Memoir auto-saves on paste, retains clear action, rejects duplicates and preserves failed drafts');
+  else fail('V760 Battle Memoir must auto-save valid pasted reports without a parse button and preserve duplicate/error safeguards');
 
-  if (!html.includes('content="759"') || !html.includes('V759')) fail('index.html version markers are not consistently set to V759');
+  if (!html.includes('content="760"') || !html.includes('V760')) fail('index.html version markers are not consistently set to V760');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -3172,8 +3172,8 @@ function checkEnemyPlayerProfileParser() {
        unanchoredRows.length!==19 ||
        unanchoredRows.reduce((sum,row)=>sum+row.population,0)!==12478 ||
        unanchoredRows.some(row=>row.player!=='BETONS')){
-      fail('V759 must read BETONS from the standalone account line immediately before 詳細資料 and import all 19 villages under that identity');
-    }else pass('V759 identifies BETONS from the standalone account line before 詳細資料; all 19 villages and 12,478 population reconcile');
+      fail('V760 must read BETONS from the standalone account line immediately before 詳細資料 and import all 19 villages under that identity');
+    }else pass('V760 identifies BETONS from the standalone account line before 詳細資料; all 19 villages and 12,478 population reconcile');
     const unrelatedAccountCopy=parse([
       'Privacy settings','連結列表','MAP','CP','FirstCity 1','FirstCity cap','Artos','ที ลมฟ้าอากาศ',
       'Player_Zeta','詳細資料：','種族： 高盧人','公會： NT','村莊： 2','遊戲天數： 80',
@@ -3184,8 +3184,8 @@ function checkEnemyPlayerProfileParser() {
        unrelatedAccountCopy?.villages?.length!==2 ||
        unrelatedAccountCopy.villages.some(row=>row.player!=='Player_Zeta') ||
        unrelatedAccountCopy.villages[0]?.village!=='FirstCity'){
-      fail('V759 must use an arbitrary account line even when the first village has matching shortcut labels');
-    }else pass('V759 keeps arbitrary account Player_Zeta distinct from FirstCity and its matching custom shortcuts');
+      fail('V760 must use an arbitrary account line even when the first village has matching shortcut labels');
+    }else pass('V760 keeps arbitrary account Player_Zeta distinct from FirstCity and its matching custom shortcuts');
     const anchoredCopy=parse(['玩家名稱：WarZTarget',...copiedWarzProfile].join('\n'));
     const anchoredRows=anchoredCopy?.villages||[];
     const anchoredProfile=anchoredCopy?.profile||{};
