@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "746.0.0",
-  "description": "Travian Toolkit V746: move army-page auto-sync above manual troop entry and polish Punch layout",
+  "version": "747.0.0",
+  "description": "Travian Toolkit V747: integrate Punchi memorial artwork into the responsive brand masthead",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
