@@ -1,8 +1,8 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "749.0.0",
-  "description": "Travian Toolkit V749: AHK-assisted training quick-fill and army-sync-scoped Oasis duplicate cleanup",
+  "version": "750.0.0",
+  "description": "Travian Toolkit V750: multi-village AHK-assisted training quick-fill and Oasis duplicate cleanup",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
     "test": "npm run qa",
