@@ -95,7 +95,7 @@ function checkVersion() {
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '758.0.0') fail(`Expected package.json version 757.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '758.0.0') fail(`Expected package.json version 758.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V758');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
@@ -3442,7 +3442,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:var(--tt-theme-enemy-table-row-odd);') &&
     theme.includes('background:var(--tt-theme-enemy-table-base);') &&
-    html.includes('js/12-enemy-population-monitor.js?v=757-player-profile-account-tail');
+    html.includes('js/12-enemy-population-monitor.js?v=758-enemy-auto-paste');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
