@@ -8673,41 +8673,22 @@ html body .brand-memorial-shell > header.brand-hero > .brand-credit {
 }
 
 
-/* V749 — Explicitly end the current Oasis troop round without clearing the coordinate anti-repeat guard. */
+/* V749 — Clear only Oasis duplicate coordinates recorded since the latest army sync. */
 html body #oasisPage .oasis-inventory-toolbar-actions {
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:8px;
-  flex-wrap:wrap;
+  display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap;
 }
-html body #oasisPage #oasisTroopInventoryClearRoundBtn {
-  min-height:34px;
-  padding:7px 11px;
-  border:1px solid var(--tt-theme-danger)!important;
+html body #oasisPage #oasisTroopInventoryClearDuplicateBtn {
+  min-height:34px; padding:7px 11px;
+  border:1px solid var(--tt-theme-warning-border,var(--tt-theme-border-strong))!important;
   border-radius:9px;
   background:linear-gradient(180deg,var(--tt-theme-surface-raised),var(--tt-theme-inset))!important;
-  color:var(--tt-theme-danger)!important;
+  color:var(--tt-theme-warning,var(--tt-theme-accent-bright))!important;
   box-shadow:inset 0 1px rgba(255,255,255,.06),0 2px 5px rgba(0,0,0,.18)!important;
-  font-size:11px;
-  font-weight:850;
-  white-space:nowrap;
+  font-size:11px; font-weight:850; white-space:nowrap;
 }
-html body #oasisPage #oasisTroopInventoryClearRoundBtn:hover:not(:disabled) {
-  border-color:var(--tt-theme-danger)!important;
-  filter:brightness(1.12);
-}
-html body #oasisPage #oasisTroopInventoryClearRoundBtn:disabled {
-  opacity:.4;
-  cursor:not-allowed;
-  filter:saturate(.35);
-}
+html body #oasisPage #oasisTroopInventoryClearDuplicateBtn:hover:not(:disabled) { filter:brightness(1.12); }
+html body #oasisPage #oasisTroopInventoryClearDuplicateBtn:disabled { opacity:.4; cursor:not-allowed; filter:saturate(.35); }
 @media(max-width:520px) {
-  html body #oasisPage .oasis-inventory-toolbar-actions {
-    width:100%;
-    justify-content:stretch;
-  }
-  html body #oasisPage .oasis-inventory-toolbar-actions button {
-    flex:1 1 145px;
-  }
+  html body #oasisPage .oasis-inventory-toolbar-actions { width:100%; justify-content:stretch; }
+  html body #oasisPage .oasis-inventory-toolbar-actions button { flex:1 1 145px; }
 }
