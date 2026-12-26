@@ -119,7 +119,7 @@ function checkVersion() {
     memorialEnd > memorialStart &&
     brandShellEnd > memorialEnd &&
     featureGridStart > brandShellEnd &&
-    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > .brand-hero') &&
+    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > header.brand-hero') &&
     read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > .punch-memorial-card');
   if (oneBrandMemorialFrame) pass('V746 unifies the Toolkit identity header and complete Punchi memorial artwork in one outer frame');
   else fail('V746 brand header and Punchi memorial must share one wrapper frame while keeping the original artwork separate from the text');
