@@ -86,20 +86,20 @@ function checkRequiredFiles() {
   if (!errors.length) pass(`Required project files present (${required.length} checked)`);
 }
 
-// V753: smart village-army import target and formal release markers.
+// V754: safe enemy profile identity parsing and smart village-army import target.
 function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 753) fail(`Expected version.json version 753, found ${version.version}`);
+  if (version.version !== 754) fail(`Expected version.json version 754, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '753.0.0') fail(`Expected package.json version 753.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V753');
+  if (packageMeta && packageMeta.version !== '754.0.0') fail(`Expected package.json version 754.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V754');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="753"') || !html.includes('V753')) fail('index.html version markers are not consistently set to V753');
+  if (!html.includes('content="754"') || !html.includes('V754')) fail('index.html version markers are not consistently set to V753');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1425,7 +1425,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (enemyActionsWarm) pass('V580 Enemy Monitor history/delete/remove actions use one warm walnut/bronze Punch owner; legacy cool button fills are removed');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
-  if (!html.includes('js/12-enemy-population-monitor.js?v=612-enemy-population-coordinate-identity') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=754-enemy-profile-name-anchor') ||
       !html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -3110,6 +3110,52 @@ function checkEnemyPlayerProfileParser() {
         identityRows[1].village !== 'Sivers' || identityProfile.alliance !== 'NT') {
       fail('New Travian profile format must take HowardSN from the 個人資料 section, not a preceding Thai navigation link');
     } else pass('New profile layout anchors HowardSN under 個人資料 and ignores preceding Thai/navigation links');
+    const copiedWarzProfile = [
+      'Privacy settings','5','1,912','124','80,000','1,633','3,404','2,723','1,200,000','393,713','2,496',
+      '切換為代管的頭像','英雄','伺服器標準時間： 14:54:11 (UTC)','聯盟旗幟','Untouchable',
+      '連結列表','MAP','CP','TROOP','TK Heaven','Hero','上肥','左上肥','basem肥','左肥','NT WW','WAR WW',
+      'BETONS 1','BETONS cap','BETONS 3','Samart','อายเฮียหนู','Giiselle','hello_welcOme','sunrise',
+      'Achilles','TeddyKnight','Paulaner','Magnum Opus','Krit','otk','Smackdown','Boreas','lupin',
+      'Riskman21','Taduzas','Minny','ฟหกด่าสว','LXG','beerlover','Leeladet','Artos','ที ลมฟ้าอากาศ',
+      '詳細資料：','種族： 日耳曼人','公會： WarZ','村莊： 19','遊戲天數： 86','排名與等級',
+      '人口 71 12478 人口','攻擊者 28 104756 點數','防禦者 47 62232 點數','英雄等級 127 408132 經驗',
+      '村莊名字： 綠州 坐標',
+      '01. BETONS','1128 (26|21)',
+      '02. Fufobija','(主村)','891 (11|24)',
+      'Edited By NT','839 (−51|51)',
+      '11. PAKALIKAI','731 (9|24)',
+      '05. kyoku','705 (13|24)',
+      '04. Pajausk','693 (13|25)',
+      '08. Hunger','689 (11|25)',
+      '06. RED','(天神的異像) 687 (20|17)',
+      '10. Taduzas','677 (10|24)',
+      '07. Jarek','676 (11|23)',
+      '12. Chiepa','666 (9|25)',
+      '09. Spakains','663 (10|24)',
+      '14. Moet&Chandon','652 (8|23)',
+      '16 PASTOGRAM','636 (7|21)',
+      '13. lietuva.ltu','617 (8|24)',
+      '03 GalPo100','603 (12|24)',
+      '15. mantelio','453 (8|21)',
+      '17. Aurimas','359 (9|18)',
+      '18. NT russian style','113 (8|18)',
+      '村莊群組','HowardSN','SpaceX','人口： 864'
+    ];
+    const unanchoredCopy=parse(copiedWarzProfile.join('\n'));
+    if(unanchoredCopy!==null){
+      fail('Enemy profile parser must not infer the player name from the last item in 連結列表');
+    }else pass('Enemy profile parser refuses to use a custom link-list item as the player identity');
+    const anchoredCopy=parse(['玩家名稱：WarZTarget',...copiedWarzProfile].join('\n'));
+    const anchoredRows=anchoredCopy?.villages||[];
+    const anchoredProfile=anchoredCopy?.profile||{};
+    if(anchoredProfile.player!=='WarZTarget'||anchoredProfile.alliance!=='WarZ'||
+       anchoredProfile.villageCount!==19||anchoredRows.length!==19||
+       anchoredRows.reduce((sum,row)=>sum+row.population,0)!==12478||
+       anchoredProfile.totalPopulation!==12478||
+       anchoredRows[1]?.village!=='Fufobija'||anchoredRows[1]?.role!=='主村'||
+       anchoredRows[2]?.village!=='Edited By NT'||anchoredRows[2]?.coords!=='-51|51'){
+      fail('V754 copied WarZ player profile must parse the explicit player name, 19 villages, 12,478 population and key coordinates correctly');
+    }else pass('V754 reproduces the copied WarZ profile: explicit identity, 19 villages and 12,478 population reconcile exactly');
     const duplicateNameProfile=[
       'PlayerWithDuplicateVillageNames','詳細資料：','種族： 高盧人','公會： War',
       '村莊： 23','遊戲天數： 79','人口 36 15525 人口','攻擊者 202 70 點數',
@@ -3368,7 +3414,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:var(--tt-theme-enemy-table-row-odd);') &&
     theme.includes('background:var(--tt-theme-enemy-table-base);') &&
-    html.includes('js/12-enemy-population-monitor.js?v=612-enemy-population-coordinate-identity');
+    html.includes('js/12-enemy-population-monitor.js?v=754-enemy-profile-name-anchor');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
@@ -3627,7 +3673,7 @@ function checkTrainingQueueOptimizer() {
   }
 }
 
-console.log('\nTravian Toolkit — V703 Quality Assurance\n' + '='.repeat(48));
+console.log('\nTravian Toolkit — V754 Quality Assurance\n' + '='.repeat(48));
 checkRequiredFiles();
 if (exists('version.json') && exists('index.html')) checkVersion();
 checkJavaScript();
