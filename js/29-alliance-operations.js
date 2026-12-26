@@ -1571,7 +1571,7 @@ async function addParticipants({fromRoster=false}={}){
 if(busy)return;
 if(!operationId){status('請先建立並開啟一份作戰計畫。',true);return}
 const raw=$('opsNewParticipantNames')?.value||'';
-const typedNames=fromRoster?[]:[...new Map(raw.split(/[\\n,，;；]+/).map(s=>s.replace(/^\\s*[-*•\\d.]+\\s*/,'').trim()).filter(Boolean).map(name=>[name.toLocaleLowerCase(),name])).values()];
+const typedNames=fromRoster?[]:[...new Map(raw.split(/[\n,，;；]+/).map(s=>s.replace(/^\s*[-*•\d.]+\s*/,'').trim()).filter(Boolean).map(name=>[name.toLocaleLowerCase(),name])).values()];
 const selectedPlayers=selectedFrequentRoster();
 const names=(fromRoster?selectedPlayers.map(p=>p.name):[...new Map([...typedNames,...selectedPlayers.map(p=>p.name)].map(name=>[name.toLocaleLowerCase(),name])).values()]).slice(0,100);
 if(!names.length){status('請先勾選常用玩家，或輸入至少一位盟友名稱。',true);return}
