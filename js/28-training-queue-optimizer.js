@@ -1,4 +1,4 @@
-/* Travian Toolkit V750 — multi-village AHK training quick-fill and two-stage queue balancing. */
+/* Travian Toolkit V751 — multi-village AHK training quick-fill and two-stage queue balancing. */
 (function () {
   'use strict';
 
