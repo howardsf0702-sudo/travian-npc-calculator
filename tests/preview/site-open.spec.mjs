@@ -487,42 +487,6 @@ test('homepage shortcut cards and navigation tabs use the premium Punch metallic
   await tabs.nth(1).click();
   await expect(tabs.nth(1)).toHaveClass(/active/);
 
-  const tabDiagnostics = await page.evaluate(() => {
-    const tabs = Array.from(document.querySelectorAll('.tool-tabs .tool-tab'));
-    const active = tabs.find(tab => tab.classList.contains('active'));
-    const matchedRules = [];
-    const scanRules = (rules, href) => {
-      for (const rule of Array.from(rules || [])) {
-        if (rule.selectorText && active && (() => { try { return active.matches(rule.selectorText); } catch { return false; } })()) {
-          const background = rule.style?.getPropertyValue('background');
-          if (background) matchedRules.push({
-            selector:rule.selectorText,
-            background,
-            important:rule.style.getPropertyPriority('background'),
-            href
-          });
-        }
-        if (rule.cssRules) scanRules(rule.cssRules, href);
-      }
-    };
-    for (const sheet of Array.from(document.styleSheets)) {
-      try { scanRules(sheet.cssRules, sheet.href || 'inline'); } catch {}
-    }
-    const box = document.querySelector('.tool-tabs');
-    return {
-      tabCount:tabs.length,
-      activeIndex:tabs.indexOf(active),
-      activeText:active?.textContent?.trim(),
-      activeBg:getComputedStyle(active).backgroundImage,
-      inactiveBg:getComputedStyle(tabs.find(tab => tab !== active)).backgroundImage,
-      activeMatchesCloudSibling:Boolean(active?.matches('#v288-cloud-bar + .tool-tabs > button.tool-tab.active')),
-      previousElementSibling:box?.previousElementSibling?.id || box?.previousElementSibling?.className || box?.previousElementSibling?.tagName,
-      cloudNextSibling:document.querySelector('#v288-cloud-bar')?.nextElementSibling?.className || null,
-      matchedRules
-    };
-  });
-  console.log('V748 HOME TAB CASCADE DIAGNOSTICS', JSON.stringify(tabDiagnostics));
-
   const desktop = await page.evaluate(() => {
     const cards = Array.from(document.querySelectorAll('.v494-feature-grid > .v494-feature-card'));
     const tabs = Array.from(document.querySelectorAll('.tool-tabs .tool-tab'));
