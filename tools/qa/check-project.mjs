@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 747) fail(`Expected version.json version 747, found ${version.version}`);
+  if (version.version !== 748) fail(`Expected version.json version 748, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '747.0.0') fail(`Expected package.json version 747.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '748.0.0') fail(`Expected package.json version 748.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V747');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="747"') || !html.includes('V747')) fail('index.html version markers are not consistently set to V747');
+  if (!html.includes('content="748"') || !html.includes('V747')) fail('index.html version markers are not consistently set to V747');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -126,6 +126,19 @@ function checkVersion() {
     html.includes('class="brand-memorial-shade"');
   if (integratedBrandMemorial) pass('V747 integrates the full Punchi memorial image as a blended right-side layer inside the Toolkit brand masthead');
   else fail('V747 Punchi artwork must sit inside the brand masthead with a blended overlay and no separate memorial card');
+
+  const homepageShortcutFinish =
+    (html.match(/class="v494-feature-card/g) || []).length === 3 &&
+    (html.match(/class="tool-tab(?: active)?"/g) || []).length === 9 &&
+    read('css/40-latest-feature-overrides.css').includes('rgba(211,164,126,.62)') &&
+    read('css/40-latest-feature-overrides.css').includes('rgba(226,184,126,.78)') &&
+    read('css/60-punch-theme-system.css').includes('V748 — premium metallic finish for the homepage shortcuts and navigation keys') &&
+    read('css/60-punch-theme-system.css').includes('.v494-feature-card::before') &&
+    read('css/60-punch-theme-system.css').includes('.v494-feature-icon') &&
+    read('css/60-punch-theme-system.css').includes('.tool-tab.active:hover') &&
+    read('css/60-punch-theme-system.css').includes('.tool-tabs .tool-tab::before');
+  if (homepageShortcutFinish) pass('V748 homepage shortcuts and navigation tabs use the coordinated Punch metallic finish');
+  else fail('V748 homepage shortcuts need refined metallic cards, icon bezels, warm arrows and matched navigation-tab states');
 
   const oasisInventoryRedundantControlsRemoved =
     !html.includes('id="oasisTroopInventoryManualClearBtn"') &&
@@ -172,9 +185,9 @@ function checkVersion() {
 
   const v743OperationNameCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=747-punchi-art-integrated-brand-hero') &&
-    html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
+    html.includes('40-latest-feature-overrides.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
-    html.includes('60-punch-theme-system.css?v=747-punchi-art-integrated-brand-hero') &&
+    html.includes('60-punch-theme-system.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
     html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   const removedNavigationControls =
@@ -185,8 +198,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v743OperationNameCacheKeys) pass('V747 CSS30/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
-  else fail('V747 CSS30/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
+  if (v743OperationNameCacheKeys) pass('V748 CSS40/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
+  else fail('V748 CSS40/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
   const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
