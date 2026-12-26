@@ -132,9 +132,13 @@ function checkVersion() {
     memoirVictoryTheme.includes('var(--tt-theme-real-wave-surface-raised)') &&
     memoirVictoryTheme.includes('var(--tt-theme-real-wave-border)') &&
     memoirVictoryTheme.includes('var(--tt-theme-real-wave-accent)') &&
-    memoirOutcomeTheme.includes('.memoir-result-win{background:var(--tt-theme-real-wave-surface)!important;border-color:var(--tt-theme-real-wave-border)!important;color:var(--tt-theme-real-wave-accent)!important}');
-  if (battleMemoirRealWaveWinPalette) pass('V762 Battle Memoir victory banners and result pills use the real-wave cyan-blue palette');
-  else fail('V762 Battle Memoir victory banners and result pills must use the established real-wave cyan-blue tokens');
+    memoirOutcomeTheme.includes('.memoir-result-win{background:var(--tt-theme-real-wave-surface)!important;border-color:var(--tt-theme-real-wave-border)!important;color:var(--tt-theme-real-wave-accent)!important}') &&
+    memoirVictoryTheme.includes('Battle Memoir campaign action rail uses a dedicated Punch walnut surface.') &&
+    memoirVictoryTheme.includes('.memoir-card-head-actions {') &&
+    memoirVictoryTheme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-panel)) !important;') &&
+    memoirVictoryTheme.includes('border:1px solid var(--tt-theme-page-line-strong) !important;');
+  if (battleMemoirRealWaveWinPalette) pass('V762 Battle Memoir victory banners/result pills use real-wave blue and the action rail uses Punch walnut/champagne');
+  else fail('V762 Battle Memoir must keep victory surfaces on real-wave blue and the campaign action rail on Punch walnut/champagne');
 
   const brandShellStart = html.indexOf('<div class="brand-memorial-shell"');
   const brandHeaderStart = html.indexOf('<header class="brand-hero">', brandShellStart);
