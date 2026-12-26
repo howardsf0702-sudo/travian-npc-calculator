@@ -144,7 +144,9 @@ function checkVersion() {
     read('css/00-foundation.css').includes('button:not(.v494-feature-card):not(.tool-tab)') &&
     read('css/30-responsive-and-surface-overrides.css').includes('button:not(.v494-feature-card):not(.tool-tab)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .tool-tabs button{border-radius:10px!important}') &&
-    !read('css/00-foundation.css').includes('button.tool-tab {\n  border-radius:8px !important;');
+    !read('css/00-foundation.css').includes('button.tool-tab {\n  border-radius:8px !important;') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('line-height:1.15 !important;border-radius:8px !important;') &&
+    !read('css/40-latest-feature-overrides.css').includes('font-weight:900 !important;\n    border-radius:11px !important;');
   if (homepageShortcutStyleIsolation) pass('V748 excludes homepage cards and navigation tabs from legacy global button skins so dedicated metal geometry can render');
   else fail('V748 legacy global button rules must not override the homepage shortcut-card and navigation-tab metal finish');
 
