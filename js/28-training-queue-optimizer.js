@@ -749,9 +749,32 @@
         '<div class="train-fill-village-copy"><b>📍 訓練目標村莊</b><span>' + escapeHtml(villageName) + ' · 每座村莊分別記住 ID，五種建築共用設定</span></div>' +
         '<label>本村 Travian 村莊 ID<input type="text" inputmode="numeric" maxlength="12" data-tt-village-id-input data-village="' + escapeHtml(villageName) + '" value="' + escapeHtml(currentVillageDid) + '" placeholder="輸入本村 DID，例如 23401"></label>' +
         '<button type="button" class="train-fill-save-village" data-tt-save-village-id>記住本村 ID</button>' +
-        '<span class="train-fill-status" id="ttTrainingFillStatus" role="status" aria-live="polite">請保持 AHK V4.5 執行中；自動填入後會送出訓練，成功後關閉訓練分頁。</span>' +
+        '<span class="train-fill-status" id="ttTrainingFillStatus" role="status" aria-live="polite">請保持 AHK V4.7 執行中；支援單條填入與本村多線批次訓練。</span>' +
         '</div>'
       : '<div class="train-fill-village-config"><b>尚未辨識訓練目標村莊</b><span class="train-fill-status">請先貼上可辨識村莊名稱的 Travian 頁面資料。</span></div>';
+    const batchJobs = plan.lines.map(line => {
+      const buildingId = TRAVIAN_BUILDING_IDS[line.id];
+      const unitKey = line.candidate ? line.candidate.key : '';
+      const unitTribe = line.candidate ? line.candidate.tribe : '';
+      const field = TRAVIAN_UNIT_FIELDS[unitTribe]?.[unitKey] || '';
+      if (!line.quantity || line.quantity <= 0 || !buildingId || !field || !line.candidate) return null;
+      return {
+        buildingId: String(buildingId),
+        field,
+        quantity: Number(line.quantity),
+        unitName: String(line.candidate.name || line.candidate.key || '兵種')
+      };
+    }).filter(Boolean);
+    const encodedBatchJobs = encodeURIComponent(JSON.stringify(batchJobs));
+    const batchDisabled = !currentVillageDid || batchJobs.length === 0;
+    const batchAction = hasVillageName
+      ? '<div class="train-queue-batch-action">' +
+        '<button type="button" class="train-fill-save-village train-queue-batch-button" data-tt-training-batch data-village="' +
+        escapeHtml(villageName) + '" data-jobs="' + escapeHtml(encodedBatchJobs) + '"' +
+        (batchDisabled ? ' disabled title="' + (!currentVillageDid ? '請先設定本村 Travian ID' : '目前沒有需要追加的訓練數量') + '"' : '') + '>' +
+        (batchJobs.length ? '▶ 一鍵執行本村 ' + batchJobs.length + ' 條訓練線' : '目前沒有待訓練項目') +
+        '</button><small>AHK V4.7 依序開啟、填入、送出並關閉；任何一條驗證失敗就會停止。</small></div>'
+      : '';
     const timeRows = plan.lines.map(line => {
       const current = line.known ? (line.idle ? '閒置 00:00:00' : formatDuration(line.seconds)) : '—';
       const unit = line.candidate ? escapeHtml(line.candidate.name) : '—';
@@ -782,7 +805,7 @@
         '<td class="train-queue-fill-action-cell">' + fillAction + '</td>' +
         '</tr>';
     }).join('');
-    return villageConfig +
+    return villageConfig + batchAction +
       '<div class="train-queue-optimizer-summary">' +
       '<div><span>原排程最長</span><b>' + formatDuration(plan.referenceTime) + '</b></div>' +
       '<div><span>最終同步目標</span><b>' + formatDuration(plan.targetTime) + '</b></div>' +
