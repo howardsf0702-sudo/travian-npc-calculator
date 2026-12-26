@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="745"/>
+<meta name="tt-build-version" content="746"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V745｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V746｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -289,7 +289,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <header class="brand-hero">
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V745</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V746</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -601,9 +601,23 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 
 <section class="oasis-inventory-settings-panel" aria-label="兵力設定與派兵紀錄">
 <details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>
-    <summary>📋 手動輸入兵力／貼上軍隊資訊</summary>
+    <summary>🪖 本輪兵力同步與設定</summary>
+
+    <div class="oasis-inventory-army-import">
+      <div class="oasis-paste-purpose oasis-paste-purpose-army" id="oasisTroopInventoryPastePurpose">
+        <span class="oasis-paste-purpose-kicker">01 · 自動同步</span>
+        <strong>貼上出發村的 Travian「軍隊」頁面</strong>
+        <small>優先使用完整軍隊頁面，系統會自動辨識棍棒兵與條頓騎士；請勿貼綠洲野怪資料。</small>
+      </div>
+      <textarea id="oasisTroopInventoryPaste" rows="5" placeholder="將目前出發村莊的 Travian 完整頁面貼在這裡……&#10;需包含「軍隊」清單、玩家名稱、村莊名稱與座標。"></textarea>
+      <div class="oasis-inventory-army-hint">貼上後會立即自動解析；同步成功會清空欄位，解析失敗則保留原文供檢查。</div>
+    </div>
+
+    <div class="oasis-inventory-manual-divider">沒有完整軍隊頁面？改用手動輸入</div>
+
     <div class="oasis-inventory-manual">
       <div>
+        <div class="oasis-inventory-manual-kicker">02 · 手動備援</div>
         <div class="oasis-inventory-manual-title">✍️ 手動輸入本輪兵力</div>
         <div class="oasis-inventory-manual-hint">只需輸入兩種兵力數量，不需要村莊名稱或座標；沒有的兵種請填 0。</div>
       </div>
@@ -618,17 +632,9 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
       <div class="oasis-inventory-manual-actions">
         <button id="oasisTroopInventoryManualSyncBtn" type="button">✅ 設定本輪兵力</button>
       </div>
-      <div class="oasis-inventory-manual-note">設定後會沿用相同的派兵扣除、復原上一趟扣除與重新設定封存紀錄流程。</div>
+      <div class="oasis-inventory-manual-note">手動設定後，同樣會套用派兵扣除、復原上一趟扣除與重新設定封存紀錄流程。</div>
     </div>
-    <div class="oasis-inventory-manual-divider">或貼上完整 Travian 軍隊頁面解析</div>
-    <div class="oasis-paste-purpose oasis-paste-purpose-army" id="oasisTroopInventoryPastePurpose">
-      <span class="oasis-paste-purpose-kicker">01 · 兵力同步</span>
-      <strong>貼上出發村的 Travian「軍隊」頁面</strong>
-      <small>用來同步本村可派兵數量；請勿貼綠洲野怪資料。</small>
-    </div>
-    <textarea id="oasisTroopInventoryPaste" rows="5" placeholder="將目前出發村莊的 Travian 完整頁面貼在這裡……&#10;需包含「軍隊」清單、玩家名稱、村莊名稱與座標。"></textarea>
-    <div class="oasis-inventory-actions">
-    </div>
+
     <div class="oasis-inventory-note">成功開啟 Travian 派兵頁後，該趟兵力會先從本輪可用額度扣除並標記為待遊戲內送出；若遊戲內沒有實際送出，可用「復原上一趟扣除」。重新同步會重設本輪額度，並封存舊紀錄。</div>
   </details>
   <div class="oasis-inventory-status" id="oasisTroopInventoryStatus" role="status" aria-live="polite"></div>
