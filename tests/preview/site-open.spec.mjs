@@ -823,7 +823,7 @@ test('Battle Memoir automatically parses and saves pasted reports, ignores dupli
   await expect(page.locator('#memoirParseSave')).toHaveCount(0);
 const report = [
     'NT Untouchable — EnemyVillage (12|34)',
-    '26/12/2026, 12:34:56',
+    '26/12/26, 12:34:56',
     '攻擊者',
     'HowardSN 從村莊 InP Dominion',
     '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
