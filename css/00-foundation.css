@@ -2248,17 +2248,14 @@ html body:not(.light-mode) h3,html body:not(.light-mode) .title,
 html body:not(.light-mode) .oasis-section-title,
 html body:not(.light-mode) .oasis-subtitle{color:var(--tt-raw-color-eeeae3)!important}
 /* Neutral controls: no competing bright blue/green/red fills */
-html body:not(.light-mode) button:not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send):not(.oasis-mini-btn.danger),
-html body:not(.light-mode) .tool-tab,
+html body:not(.light-mode) button:not(.tool-tab):not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send):not(.oasis-mini-btn.danger),
 html body:not(.light-mode) .oasis-send-link:not(.oasis-rec-send),
 html body:not(.light-mode) .oasis-action{
   background:linear-gradient(180deg,#3b4045,var(--tt-raw-color-292d31))!important;
   border:1px solid #5a6066!important;color:var(--tt-raw-color-eeeae3)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 5px rgba(0,0,0,.22)!important;
 }
-html body:not(.light-mode) .tool-tab.active{
-  background:#3a3e42!important;border-color:var(--ui-gold)!important;color:#f2dfbd!important;
-}
+/* V748: navigation tab colours are owned exclusively by css/60-punch-theme-system.css. */
 /* Gold is reserved for the calculation action. */
 html body:not(.light-mode) #oasisCalcTop{
   background:linear-gradient(180deg,#e0c58f 0%,var(--tt-raw-color-c5a36b) 55%,#9e7d4d 100%)!important;
