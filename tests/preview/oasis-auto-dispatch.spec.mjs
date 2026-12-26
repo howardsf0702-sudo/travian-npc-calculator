@@ -34,7 +34,7 @@ test('Toolkit brand masthead blends the full Punchi memorial artwork into one re
     const imageRect = image?.getBoundingClientRect();
     const titleRect = title?.getBoundingClientRect();
     const topRect = top?.getBoundingClientRect();
-    const veil = getComputedStyle(header, '::after');
+    const veil = getComputedStyle(header.querySelector('.brand-memorial-shade'));
     return {
       shellChildren: Array.from(shell?.children || []).map(node => node.tagName.toLowerCase()),
       headerHeight: heroRect?.height || 0,
@@ -82,7 +82,7 @@ test('Toolkit brand masthead blends the full Punchi memorial artwork into one re
       imageWidth: rect?.width || 0,
       headerWidth: headerRect?.width || 0,
       headerHeight: headerRect?.height || 0,
-      veilBackground: getComputedStyle(header, '::after').backgroundImage
+      veilBackground: getComputedStyle(header.querySelector('.brand-memorial-shade')).backgroundImage
     };
   });
   expect(mobile.shellRadius).toBe('14px');
