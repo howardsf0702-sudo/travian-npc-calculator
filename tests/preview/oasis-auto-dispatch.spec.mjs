@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('Oasis troop inventory keeps sync paths and omits redundant clear buttons', async ({ page, context }) => {
+test('Oasis army paste auto-syncs without a parse button; manual troop setup remains available', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -12,7 +12,7 @@ test('Oasis troop inventory keeps sync paths and omits redundant clear buttons',
   await expect(page.locator('#oasisTroopInventoryManualClearBtn')).toHaveCount(0);
   await expect(page.locator('#oasisTroopInventoryClearBtn')).toHaveCount(0);
   await expect(page.locator('#oasisTroopInventoryManualSyncBtn')).toBeVisible();
-  await expect(page.locator('#oasisTroopInventorySyncBtn')).toBeVisible();
+  await expect(page.locator('#oasisTroopInventorySyncBtn')).toHaveCount(0);
   await expect(page.locator('#oasisTroopInventoryManualClub')).toBeVisible();
   await expect(page.locator('#oasisTroopInventoryManualKnight')).toBeVisible();
   await expect(page.locator('#oasisTroopInventoryPaste')).toBeVisible();
@@ -21,9 +21,29 @@ test('Oasis troop inventory keeps sync paths and omits redundant clear buttons',
   await page.locator('#oasisTroopInventoryManualKnight').fill('9000');
   await page.locator('#oasisTroopInventoryManualSyncBtn').click();
   await expect(page.locator('#oasisTroopInventoryStatus')).toContainText('已手動設定本輪兵力');
-  const inventory = await page.evaluate(() => window.OasisTroopInventory.getSnapshot());
-  expect(inventory.initial.club1).toBe(35000);
-  expect(inventory.initial.knight1).toBe(9000);
+  const manualInventory = await page.evaluate(() => window.OasisTroopInventory.getSnapshot());
+  expect(manualInventory.initial.club1).toBe(35000);
+  expect(manualInventory.initial.knight1).toBe(9000);
+
+  page.on('dialog', dialog => dialog.accept());
+  const armyPage = [
+    'Privacy settings', '11', '2,087', '165', '320,000', '19,633', '4,538', '11,311',
+    '560,000', '208,891', '3,064', '切換為代管的頭像', '英雄',
+    '伺服器標準時間： 13:31:58 (UTC)', '來村部隊:', '22 援軍在 0:00:31 小時',
+    '離村部隊:', '67 攻擊在 0:00:16 小時', '每小時的產量：',
+    '木材: 5750', '磚塊: 5050', '鋼鐵: 5750', '穀物: -128979', '軍隊：',
+    '英雄 1 英雄', '棍棒兵 4 棍棒兵', '矛兵 12480 矛兵', '偵察兵 803 偵察兵',
+    '條頓騎士 83 條頓騎士', '破城槌 2275 破城槌', '禁衛兵 13957 禁衛兵',
+    'HowardSN', 'CW Laser', '人口： 1136', '村莊群組', 'CW Laser', '(-58|82)'
+  ].join('\n');
+  const pasteField = page.locator('#oasisTroopInventoryPaste');
+  await pasteField.fill(armyPage);
+  await pasteField.dispatchEvent('paste', { bubbles: true });
+  await expect.poll(async () => {
+    const state = await page.evaluate(() => window.OasisTroopInventory.getSnapshot());
+    return state ? state.initial.club1 + '|' + state.initial.knight1 : '';
+  }).toBe('4|83');
+  await expect(pasteField).toHaveValue('');
 });
 
 test('complete oasis paste automatically redirects the pre-opened tab to the Travian send page', async ({ page, context }) => {
