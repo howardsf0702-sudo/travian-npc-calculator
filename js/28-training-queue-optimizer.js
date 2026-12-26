@@ -769,7 +769,7 @@
     const batchDisabled = !currentVillageDid || batchJobs.length === 0;
     const batchAction = hasVillageName
       ? '<div class="train-queue-batch-action">' +
-        '<button type="button" class="train-fill-save-village train-queue-batch-button" data-tt-training-batch data-village="' +
+        '<button type="button" class="train-queue-fill-button train-queue-batch-button" data-tt-training-batch data-village="' +
         escapeHtml(villageName) + '" data-jobs="' + escapeHtml(encodedBatchJobs) + '"' +
         (batchDisabled ? ' disabled title="' + (!currentVillageDid ? '請先設定本村 Travian ID' : '目前沒有需要追加的訓練數量') + '"' : '') + '>' +
         (batchJobs.length ? '▶ 一鍵執行本村 ' + batchJobs.length + ' 條訓練線' : '目前沒有待訓練項目') +
