@@ -8720,3 +8720,6 @@ html body #oasisPage #oasisTroopInventoryClearAllDuplicateBtn:disabled {
 
 /* V758: with the manual parse action removed, the remaining clear action fills the import row. */
 #enemyPage .enemy-import-actions button:only-child { flex:1 1 100%; }
+
+/* V759: the remaining Battle Memoir clear action fills the import row after automatic paste-save. */
+#battleMemoirPage .memoir-actions button:only-child { flex:1 1 100%; }
