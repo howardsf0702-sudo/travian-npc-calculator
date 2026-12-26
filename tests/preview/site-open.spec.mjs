@@ -871,7 +871,7 @@ test('Battle Memoir campaign delete removes every report in the campaign after c
     '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
     '50 20 20 0 0 10 0 0 0 0 0',
     '統計'
-  ].join('\\n');
+  ].join('\n');
   await pasteBattleMemoir(page, report);
   await expect(page.locator('#memoirList .memoir-campaign-card')).toHaveCount(1);
   await pasteBattleMemoir(page, report.replace('12:34:56', '12:36:56').replace('100 20', '120 20'));
