@@ -1446,7 +1446,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     html.includes('js/30-training-fill-actions.js?v=750-multi-village-training-ahk') &&
     html.includes('js/28-training-queue-optimizer.js?v=750-multi-village-training-ahk') &&
     read('js/30-training-fill-actions.js').includes("const SERVER_HOST = 'ts21.x2.asia.travian.com'") &&
-    read('js/30-training-fill-actions.js').includes("const DEFAULT_VILLAGE_IDS = { lumentum: '23401' }") &&
+    read('js/30-training-fill-actions.js').includes("const DEFAULT_VILLAGE_IDS = { lumentum: '23401', sivers: '23786' }") &&
     read('js/30-training-fill-actions.js').includes('saved[villageKey] = did;') &&
     !read('js/30-training-fill-actions.js').includes("normaliseVillage(village) !== 'lumentum'") &&
     read('js/30-training-fill-actions.js').includes("'TTTRAIN'") &&
