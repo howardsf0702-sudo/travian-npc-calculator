@@ -1,7 +1,7 @@
 {
   "name": "travian-toolkit",
   "private": true,
-  "version": "756.0.0",
+  "version": "757.0.0",
   "description": "Travian Toolkit V756: infer player identity from corroborated village shortcut labels",
   "scripts": {
     "qa": "node ./tools/qa/check-project.mjs",
