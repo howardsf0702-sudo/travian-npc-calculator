@@ -11,6 +11,19 @@ async function openMobileToolkit(page, context, width = 390) {
   await page.goto('', { waitUntil: 'domcontentloaded' });
 }
 
+async function pasteEnemyProfile(page, value) {
+  await page.locator('#enemyPaste').evaluate((element, text) => {
+    element.value = text;
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    element.dispatchEvent(new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData
+    }));
+  }, value);
+}
+
 async function dispatchPaste(locator, value) {
   await locator.fill(value);
   await locator.evaluate(el => el.dispatchEvent(new Event('paste', { bubbles: true })));
@@ -201,8 +214,7 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
     '15. mantelio','391 (8|21)','Teemu Pukki',
     '(大教頭的自創秘典) 317 (62|61)'
   ].join('\n');
-  await page.locator('#enemyPaste').fill(enemyProfile);
-  await page.locator('#enemyParse').click();
+  await pasteEnemyProfile(page, enemyProfile);
   await expect(page.locator('#enemyPaste')).toHaveValue('');
   const card = page.locator('#enemyList .enemy-player-card');
   await expect(card).toHaveCount(1);
@@ -233,7 +245,8 @@ test('mobile Player Dossier and Enemy Monitor parse profile data without clippin
     expect(style.boxShadow).not.toContain('187, 231, 255');
   }
 
-  const bounds = await page.locator('#ppRawPaste, #ppParseBtn, #enemyPaste, #enemyParse, #enemyList .enemy-player-card').evaluateAll(elements =>
+  await expect(page.locator('#enemyParse')).toHaveCount(0);
+  const bounds = await page.locator('#ppRawPaste, #ppParseBtn, #enemyPaste, #enemyClearPaste, #enemyList .enemy-player-card').evaluateAll(elements =>
     elements.filter(element => element.getClientRects().length).map(element => {
       const rect = element.getBoundingClientRect();
       return { left: rect.left, right: rect.right, width: rect.width };
