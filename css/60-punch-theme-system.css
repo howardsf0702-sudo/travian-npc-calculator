@@ -8445,6 +8445,10 @@ html body .brand-memorial-shell > header.brand-hero > .brand-credit {
   margin-top:auto;
 }
 @media(max-width:700px) {
+  html body .brand-memorial-shell {
+    margin-bottom:13px;
+    border-radius:14px;
+  }
   html body .brand-memorial-shell > header.brand-hero > .brand-memorial-art {
     width:100%;
     height:100%;
