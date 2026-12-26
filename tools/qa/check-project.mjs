@@ -86,20 +86,20 @@ function checkRequiredFiles() {
   if (!errors.length) pass(`Required project files present (${required.length} checked)`);
 }
 
-// V754: safe enemy profile identity parsing and smart village-army import target.
+// V755: import enemy villages even when the copied profile omits a safe player identity.
 function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 754) fail(`Expected version.json version 754, found ${version.version}`);
+  if (version.version !== 755) fail(`Expected version.json version 755, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '754.0.0') fail(`Expected package.json version 754.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V754');
+  if (packageMeta && packageMeta.version !== '755.0.0') fail(`Expected package.json version 755.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V755');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="754"') || !html.includes('V754')) fail('index.html version markers are not consistently set to V754');
+  if (!html.includes('content="755"') || !html.includes('V755')) fail('index.html version markers are not consistently set to V754');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1425,7 +1425,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (enemyActionsWarm) pass('V580 Enemy Monitor history/delete/remove actions use one warm walnut/bronze Punch owner; legacy cool button fills are removed');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
-  if (!html.includes('js/12-enemy-population-monitor.js?v=754-enemy-profile-name-anchor') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=755-enemy-profile-pending-identity') ||
       !html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -3151,9 +3151,15 @@ function checkEnemyPlayerProfileParser() {
       '村莊群組','HowardSN','SpaceX','人口： 864'
     ];
     const unanchoredCopy=parse(copiedWarzProfile.join('\n'));
-    if(unanchoredCopy!==null){
-      fail('Enemy profile parser must not infer the player name from the last item in 連結列表');
-    }else pass('Enemy profile parser refuses to use a custom link-list item as the player identity');
+    const unanchoredRows=unanchoredCopy?.villages||[];
+    const unanchoredProfile=unanchoredCopy?.profile||{};
+    if(!unanchoredProfile.playerNamePending ||
+       !String(unanchoredProfile.player||'').startsWith('待確認玩家（26|21）') ||
+       unanchoredRows.length!==19 ||
+       unanchoredRows.reduce((sum,row)=>sum+row.population,0)!==12478 ||
+       unanchoredProfile.player==='ที ลมฟ้าอากาศ'){
+      fail('Enemy profile without a verified identity must still import 19 villages under a coordinate-scoped temporary player label');
+    }else pass('V755 imports all 19 villages and 12,478 population under a temporary coordinate identity instead of blocking the paste or guessing a link-list name');
     const anchoredCopy=parse(['玩家名稱：WarZTarget',...copiedWarzProfile].join('\n'));
     const anchoredRows=anchoredCopy?.villages||[];
     const anchoredProfile=anchoredCopy?.profile||{};
@@ -3423,7 +3429,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:var(--tt-theme-enemy-table-row-odd);') &&
     theme.includes('background:var(--tt-theme-enemy-table-base);') &&
-    html.includes('js/12-enemy-population-monitor.js?v=754-enemy-profile-name-anchor');
+    html.includes('js/12-enemy-population-monitor.js?v=755-enemy-profile-pending-identity');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
