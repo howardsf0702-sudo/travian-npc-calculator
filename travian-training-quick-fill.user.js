@@ -69,7 +69,7 @@
   }
 
   const quantity = Number(quantityRaw);
-  if (!Number.isSafeInteger(quantity) || quantity <= 0 || !/^\\d{1,8}$/.test(quantityRaw)) {
+  if (!Number.isSafeInteger(quantity) || quantity <= 0 || !/^\d{1,8}$/.test(quantityRaw)) {
     finishWithError('訓練數量無效，未修改任何欄位。');
     return;
   }
