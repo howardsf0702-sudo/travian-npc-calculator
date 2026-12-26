@@ -140,6 +140,14 @@ function checkVersion() {
   if (homepageShortcutFinish) pass('V748 homepage shortcuts and navigation tabs use the coordinated Punch metallic finish');
   else fail('V748 homepage shortcuts need refined metallic cards, icon bezels, warm arrows and matched navigation-tab states');
 
+  const homepageShortcutStyleIsolation =
+    read('css/00-foundation.css').includes('button:not(.v494-feature-card):not(.tool-tab)') &&
+    read('css/30-responsive-and-surface-overrides.css').includes('button:not(.v494-feature-card):not(.tool-tab)') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .tool-tabs button{border-radius:10px!important}') &&
+    !read('css/00-foundation.css').includes('body:not(.light-mode) button.tool-tab');
+  if (homepageShortcutStyleIsolation) pass('V748 excludes homepage cards and navigation tabs from legacy global button skins so dedicated metal geometry can render');
+  else fail('V748 legacy global button rules must not override the homepage shortcut-card and navigation-tab metal finish');
+
   const oasisInventoryRedundantControlsRemoved =
     !html.includes('id="oasisTroopInventoryManualClearBtn"') &&
     !html.includes('id="oasisTroopInventoryClearBtn"') &&
@@ -184,7 +192,7 @@ function checkVersion() {
   else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
 
   const v743OperationNameCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=747-punchi-art-integrated-brand-hero') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('40-latest-feature-overrides.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     html.includes('60-punch-theme-system.css?v=748-punch-metal-home-shortcuts') &&
@@ -1145,7 +1153,7 @@ function checkVersion() {
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
-    html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
+    html.includes('00-foundation.css?v=748-punch-metal-home-shortcuts') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(:where(#allianceOpsPage)),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
     responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#oasisPage):not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
@@ -1386,7 +1394,7 @@ function checkVersion() {
 const foundationButtonCss = read('css/00-foundation.css');
   const foundationGraphiteExcludesEnemyMini = foundationButtonCss.includes('button:not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send)');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
-  const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
+  const enemyActionPunchCache = html.includes('00-foundation.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
@@ -1496,7 +1504,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=747-punchi-art-integrated-brand-hero') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('40-latest-feature-overrides.css?v=748-punch-metal-home-shortcuts') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
