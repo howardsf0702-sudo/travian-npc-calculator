@@ -1425,7 +1425,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (enemyActionsWarm) pass('V580 Enemy Monitor history/delete/remove actions use one warm walnut/bronze Punch owner; legacy cool button fills are removed');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
-  if (!html.includes('js/12-enemy-population-monitor.js?v=756-betons-identity-inference') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=757-player-profile-account-tail') ||
       !html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -3442,7 +3442,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:var(--tt-theme-enemy-table-row-odd);') &&
     theme.includes('background:var(--tt-theme-enemy-table-base);') &&
-    html.includes('js/12-enemy-population-monitor.js?v=756-betons-identity-inference');
+    html.includes('js/12-enemy-population-monitor.js?v=757-player-profile-account-tail');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
