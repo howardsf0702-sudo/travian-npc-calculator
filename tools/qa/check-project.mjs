@@ -107,6 +107,23 @@ function checkVersion() {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
 
+  const brandShellStart = html.indexOf('<div class="brand-memorial-shell"');
+  const brandHeaderStart = html.indexOf('<header class="brand-hero">', brandShellStart);
+  const memorialStart = html.indexOf('<section class="punch-memorial-card"', brandHeaderStart);
+  const memorialEnd = html.indexOf('</section>', memorialStart);
+  const brandShellEnd = html.indexOf('</div>', memorialEnd);
+  const featureGridStart = html.indexOf('<div class="v494-feature-grid"', memorialEnd);
+  const oneBrandMemorialFrame = brandShellStart >= 0 &&
+    brandHeaderStart > brandShellStart &&
+    memorialStart > brandHeaderStart &&
+    memorialEnd > memorialStart &&
+    brandShellEnd > memorialEnd &&
+    featureGridStart > brandShellEnd &&
+    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > .brand-hero') &&
+    read('css/60-punch-theme-system.css').includes('.brand-memorial-shell > .punch-memorial-card');
+  if (oneBrandMemorialFrame) pass('V746 unifies the Toolkit identity header and complete Punchi memorial artwork in one outer frame');
+  else fail('V746 brand header and Punchi memorial must share one wrapper frame while keeping the original artwork separate from the text');
+
   const oasisInventoryRedundantControlsRemoved =
     !html.includes('id="oasisTroopInventoryManualClearBtn"') &&
     !html.includes('id="oasisTroopInventoryClearBtn"') &&
