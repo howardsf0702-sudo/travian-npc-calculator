@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 761) fail(`Expected version.json version 760, found ${version.version}`);
+  if (version.version !== 762) fail(`Expected version.json version 762, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '761.0.0') fail(`Expected package.json version 760.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V761');
+  if (packageMeta && packageMeta.version !== '762.0.0') fail(`Expected package.json version 762.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V762');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="761"') || !html.includes('V761')) fail('index.html version markers are not consistently set to V761');
+  if (!html.includes('content="762"') || !html.includes('V762')) fail('index.html version markers are not consistently set to V762');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -124,6 +124,21 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
+
+  const memoirVictoryTheme = read('css/60-punch-theme-system.css');
+  const memoirOutcomeTheme = read('css/30-responsive-and-surface-overrides.css');
+  const battleMemoirRealWaveWinPalette =
+    memoirVictoryTheme.includes('V762 — Battle Memoir victories share the real-wave cyan-blue tokens.') &&
+    memoirVictoryTheme.includes('var(--tt-theme-real-wave-surface-raised)') &&
+    memoirVictoryTheme.includes('var(--tt-theme-real-wave-border)') &&
+    memoirVictoryTheme.includes('var(--tt-theme-real-wave-accent)') &&
+    memoirOutcomeTheme.includes('.memoir-result-win{background:var(--tt-theme-real-wave-surface)!important;border-color:var(--tt-theme-real-wave-border)!important;color:var(--tt-theme-real-wave-accent)!important}') &&
+    memoirVictoryTheme.includes('Battle Memoir campaign action rail uses a dedicated Punch walnut surface.') &&
+    memoirVictoryTheme.includes('.memoir-card-head-actions {') &&
+    memoirVictoryTheme.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-panel));') &&
+    memoirVictoryTheme.includes('border:1px solid var(--tt-theme-page-line-strong);');
+  if (battleMemoirRealWaveWinPalette) pass('V762 Battle Memoir victory banners/result pills use real-wave blue and the action rail uses Punch walnut/champagne');
+  else fail('V762 Battle Memoir must keep victory surfaces on real-wave blue and the campaign action rail on Punch walnut/champagne');
 
   const brandShellStart = html.indexOf('<div class="brand-memorial-shell"');
   const brandHeaderStart = html.indexOf('<header class="brand-hero">', brandShellStart);
