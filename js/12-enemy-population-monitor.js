@@ -203,6 +203,13 @@
       player=lines.slice(personalProfileIndex+1,identityEnd)
         .find(line=>line && !isProfileUiLabel(line))||'';
     }
+    // A single unambiguous item in the link-list slot is retained for legacy Travian profile copies.
+    // Multiple entries are custom shortcuts and must never be guessed as the account identity.
+    if(!player && personalProfileIndex<0 && linkListIndex>=0){
+      const linkCandidates=lines.slice(linkListIndex+1,detailIndex)
+        .filter(line=>line && !isProfileUiLabel(line));
+      if(linkCandidates.length===1)player=linkCandidates[0];
+    }
     // Legacy pages without a link-list section put the account name directly above 詳細資料.
     // When a link list exists but no identity anchor is present, fail closed instead of
     // assigning every village to the last shortcut/link label.
