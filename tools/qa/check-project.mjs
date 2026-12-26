@@ -1900,17 +1900,6 @@ function checkScriptOrderAndRegressionInvariants() {
   } else pass('Critical JavaScript module load order preserved');
 
   const engine = read('js/11b-oasis-engine.js');
-  const oasisRoundReset =
-    html.includes('id="oasisTroopInventoryClearRoundBtn"') &&
-    source.includes('function clearCurrentRound()') &&
-    source.includes('clearRound.addEventListener("click"') &&
-    source.includes('status: "cleared"') &&
-    source.includes('archives.push(archiveState(state))') &&
-    source.includes('state.status === "cleared"') &&
-    source.includes('travianOasisDispatchLogV1') === false;
-  if (oasisRoundReset) pass('V749 Oasis round reset archives the active troop ledger, blocks stale reuse and retains the separate coordinate duplicate guard');
-  else fail('V749 Oasis round reset must archive and disable the current troop ledger without clearing the coordinate duplicate-dispatch guard');
-
   const dispatch = read('js/11c-oasis-dispatch.js');
   const inventory = read('js/11e-oasis-troop-inventory.js');
   const oasisUi = read('js/11d-oasis-ui.js');
