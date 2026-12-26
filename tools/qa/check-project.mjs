@@ -1451,6 +1451,7 @@ const foundationButtonCss = read('css/00-foundation.css');
     !read('js/30-training-fill-actions.js').includes("normaliseVillage(village) !== 'lumentum'") &&
     read('js/30-training-fill-actions.js').includes("'TTTRAIN'") &&
     read('js/30-training-fill-actions.js').includes('navigator.clipboard.writeText(command)') &&
+    read('js/30-training-fill-actions.js').includes('自動填入並送出訓練，成功後自動關閉') &&
     read('js/28-training-queue-optimizer.js').includes('data-tt-training-fill') &&
     read('js/28-training-queue-optimizer.js').includes('const canFill = hasVillageName &&') &&
     read('js/28-training-queue-optimizer.js').includes("TRAVIAN_BUILDING_IDS") &&
