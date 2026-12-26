@@ -1942,7 +1942,7 @@ body:not(.light-mode) .oasis-paste-actions button.danger {
 /* Preserved source style block 025 of 168. */
 
 /* V318：全站按鈕統一黑曜石／香檳金。深色模式限定，保留原功能與版面。 */
-body:not(.light-mode) button,
+body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab),
 body:not(.light-mode) input[type="button"],
 body:not(.light-mode) input[type="submit"],
 body:not(.light-mode) input[type="reset"] {
@@ -1961,7 +1961,7 @@ body:not(.light-mode) input[type="reset"] {
     0 0 11px rgba(193,155,82,.10) !important;
   transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease !important;
 }
-body:not(.light-mode) button:before,
+body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab):before,
 body:not(.light-mode) input[type="button"]:before,
 body:not(.light-mode) input[type="submit"]:before,
 body:not(.light-mode) input[type="reset"]:before {
@@ -1973,7 +1973,7 @@ body:not(.light-mode) input[type="reset"]:before {
   background:linear-gradient(90deg,transparent,rgba(255,241,207,.75),transparent);
   pointer-events:none;
 }
-body:not(.light-mode) button:after,
+body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab):after,
 body:not(.light-mode) input[type="button"]:after,
 body:not(.light-mode) input[type="submit"]:after,
 body:not(.light-mode) input[type="reset"]:after {
@@ -1986,7 +1986,7 @@ body:not(.light-mode) input[type="reset"]:after {
   transition:transform .55s ease;
   pointer-events:none;
 }
-body:not(.light-mode) button:not(:disabled):hover,
+body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab):not(:disabled):hover,
 body:not(.light-mode) input[type="button"]:not(:disabled):hover,
 body:not(.light-mode) input[type="submit"]:not(:disabled):hover,
 body:not(.light-mode) input[type="reset"]:not(:disabled):hover {
@@ -1998,18 +1998,18 @@ body:not(.light-mode) input[type="reset"]:not(:disabled):hover {
     0 7px 17px rgba(0,0,0,.42),
     0 0 18px rgba(211,174,100,.28) !important;
 }
-body:not(.light-mode) button:not(:disabled):hover:after,
+body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab):not(:disabled):hover:after,
 body:not(.light-mode) input[type="button"]:not(:disabled):hover:after,
 body:not(.light-mode) input[type="submit"]:not(:disabled):hover:after,
 body:not(.light-mode) input[type="reset"]:not(:disabled):hover:after { transform:translateX(130%); }
-body:not(.light-mode) button:not(:disabled):active,
+body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab):not(:disabled):active,
 body:not(.light-mode) input[type="button"]:not(:disabled):active,
 body:not(.light-mode) input[type="submit"]:not(:disabled):active,
 body:not(.light-mode) input[type="reset"]:not(:disabled):active {
   transform:translateY(0) scale(.99);
   filter:brightness(.96);
 }
-body:not(.light-mode) button:disabled,
+body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab):disabled,
 body:not(.light-mode) input[type="button"]:disabled,
 body:not(.light-mode) input[type="submit"]:disabled,
 body:not(.light-mode) input[type="reset"]:disabled {
@@ -2069,10 +2069,7 @@ body:not(.light-mode) input[type="radio"] {
   accent-color:#c5a15f !important;
 }
 
-/* Tab buttons retain their compact geometry and existing layout. */
-body:not(.light-mode) button.tool-tab {
-  border-radius:8px !important;
-}
+/* V748 navigation-tab geometry is owned by the central Punch theme system. */
 
 /* Light mode is intentionally untouched. */
 
@@ -2251,17 +2248,14 @@ html body:not(.light-mode) h3,html body:not(.light-mode) .title,
 html body:not(.light-mode) .oasis-section-title,
 html body:not(.light-mode) .oasis-subtitle{color:var(--tt-raw-color-eeeae3)!important}
 /* Neutral controls: no competing bright blue/green/red fills */
-html body:not(.light-mode) button:not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send):not(.oasis-mini-btn.danger),
-html body:not(.light-mode) .tool-tab,
+html body:not(.light-mode) button:not(.tool-tab):not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send):not(.oasis-mini-btn.danger),
 html body:not(.light-mode) .oasis-send-link:not(.oasis-rec-send),
 html body:not(.light-mode) .oasis-action{
   background:linear-gradient(180deg,#3b4045,var(--tt-raw-color-292d31))!important;
   border:1px solid #5a6066!important;color:var(--tt-raw-color-eeeae3)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 5px rgba(0,0,0,.22)!important;
 }
-html body:not(.light-mode) .tool-tab.active{
-  background:#3a3e42!important;border-color:var(--ui-gold)!important;color:#f2dfbd!important;
-}
+/* V748: navigation tab colours are owned exclusively by css/60-punch-theme-system.css. */
 /* Gold is reserved for the calculation action. */
 html body:not(.light-mode) #oasisCalcTop{
   background:linear-gradient(180deg,#e0c58f 0%,var(--tt-raw-color-c5a36b) 55%,#9e7d4d 100%)!important;

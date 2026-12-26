@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 747) fail(`Expected version.json version 747, found ${version.version}`);
+  if (version.version !== 748) fail(`Expected version.json version 748, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '747.0.0') fail(`Expected package.json version 747.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V747');
+  if (packageMeta && packageMeta.version !== '748.0.0') fail(`Expected package.json version 748.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V748');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="747"') || !html.includes('V747')) fail('index.html version markers are not consistently set to V747');
+  if (!html.includes('content="748"') || !html.includes('V748')) fail('index.html version markers are not consistently set to V748');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -126,6 +126,38 @@ function checkVersion() {
     html.includes('class="brand-memorial-shade"');
   if (integratedBrandMemorial) pass('V747 integrates the full Punchi memorial image as a blended right-side layer inside the Toolkit brand masthead');
   else fail('V747 Punchi artwork must sit inside the brand masthead with a blended overlay and no separate memorial card');
+
+  const homepageShortcutFinish =
+    (html.match(/class="v494-feature-card/g) || []).length === 3 &&
+    (html.match(/class="tool-tab(?: active)?"/g) || []).length === 9 &&
+    read('css/40-latest-feature-overrides.css').includes('rgba(211,164,126,.62)') &&
+    read('css/40-latest-feature-overrides.css').includes('rgba(226,184,126,.78)') &&
+    read('css/60-punch-theme-system.css').includes('V748 — premium metallic finish for the homepage shortcuts and navigation keys') &&
+    read('css/60-punch-theme-system.css').includes('.v494-feature-card::before') &&
+    read('css/60-punch-theme-system.css').includes('.v494-feature-icon') &&
+    read('css/60-punch-theme-system.css').includes('.tool-tab.active:hover') &&
+    read('css/60-punch-theme-system.css').includes('#v288-cloud-bar + .tool-tabs > button.tool-tab {') &&
+    read('css/60-punch-theme-system.css').includes('#v288-cloud-bar + .tool-tabs > button.tool-tab.active {') &&
+    read('css/60-punch-theme-system.css').includes('.tool-tabs .tool-tab::before') &&
+    read('css/60-punch-theme-system.css').includes('linear-gradient(180deg,#9a784e 0%,#79572f 54%,#5a3d24 100%) !important;');
+  if (homepageShortcutFinish) pass('V748 homepage shortcuts and navigation tabs use the coordinated Punch metallic finish');
+  else fail('V748 homepage shortcuts need refined metallic cards, icon bezels, warm arrows and matched navigation-tab states');
+
+  const homepageShortcutStyleIsolation =
+    read('css/00-foundation.css').includes('button:not(.v494-feature-card):not(.tool-tab)') &&
+    read('css/30-responsive-and-surface-overrides.css').includes('button:not(.v494-feature-card):not(.tool-tab)') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .tool-tabs button{border-radius:10px!important}') &&
+    !read('css/00-foundation.css').includes('button.tool-tab {\n  border-radius:8px !important;') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('line-height:1.15 !important;border-radius:8px !important;') &&
+    !read('css/30-responsive-and-surface-overrides.css').includes('.tool-tab { min-width:0 !important; min-height:44px !important;') &&
+    read('css/60-punch-theme-system.css').includes('min-height:48px;') &&
+    !read('css/40-latest-feature-overrides.css').includes('font-weight:900 !important;\n    border-radius:11px !important;')
+    &&
+    read('css/00-foundation.css').includes('button:not(.tool-tab):not(.enemy-mini):not(#oasisCalcTop)') &&
+    !read('css/00-foundation.css').includes('html body:not(.light-mode) .tool-tab.active{') &&
+    !read('css/00-foundation.css').includes('html body:not(.light-mode) .tool-tab,');
+  if (homepageShortcutStyleIsolation) pass('V748 excludes homepage cards and navigation tabs from legacy global button skins so dedicated metal geometry can render');
+  else fail('V748 legacy global button rules must not override the homepage shortcut-card and navigation-tab metal finish');
 
   const oasisInventoryRedundantControlsRemoved =
     !html.includes('id="oasisTroopInventoryManualClearBtn"') &&
@@ -171,10 +203,10 @@ function checkVersion() {
   else fail('V721 homepage reload must reset scroll restoration only for hash-free reloads and restore browser behavior afterward');
 
   const v743OperationNameCacheKeys =
-    html.includes('30-responsive-and-surface-overrides.css?v=747-punchi-art-integrated-brand-hero') &&
-    html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=748-punch-metal-home-shortcuts') &&
+    html.includes('40-latest-feature-overrides.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
-    html.includes('60-punch-theme-system.css?v=747-punchi-art-integrated-brand-hero') &&
+    html.includes('60-punch-theme-system.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
     html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
   const removedNavigationControls =
@@ -185,8 +217,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v743OperationNameCacheKeys) pass('V747 CSS30/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
-  else fail('V747 CSS30/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
+  if (v743OperationNameCacheKeys) pass('V748 CSS40/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
+  else fail('V748 CSS40/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
   const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
@@ -245,7 +277,7 @@ function checkVersion() {
   else fail('V723 oasis paste and post-dispatch flows must target #oasisTroopInventory instead of the oasis paste field');
 
   const attackPlannerPunchFormPolish =
-    html.includes('60-punch-theme-system.css?v=747-punchi-art-integrated-brand-hero') &&
+    html.includes('60-punch-theme-system.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('<div class="attack-label-row"><label for="atkServerSpeed">') &&
     html.includes('<div class="attack-label-row"><label for="atkSlowSpeed">') &&
     read('css/60-punch-theme-system.css').includes('height:42px;') &&
@@ -1132,7 +1164,7 @@ function checkVersion() {
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
-    html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
+    html.includes('00-foundation.css?v=748-punch-metal-home-shortcuts') &&
     foundationCss.includes('html body:not(.light-mode) .tool-page:not(#enemyPage):not(:where(#allianceOpsPage)),') &&
     !foundationCss.includes('html body:not(.light-mode) .tool-page,') &&
     responsiveSurfaceCss.includes('html body:not(.light-mode) .tool-page:not(#oasisPage):not(#enemyPage):not(#attackTimerPage):not(:where(#allianceOpsPage)),') &&
@@ -1310,7 +1342,7 @@ function checkVersion() {
       legacyRowTheme.includes('html body:not(.light-mode) tbody tr:nth-child(even)')) {
     fail('V568 legacy forest-green zebra rows must exclude the Punch training queue table and refresh the shared CSS cache');
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
-  if (!html.includes('css/60-punch-theme-system.css?v=747-punchi-art-integrated-brand-hero') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
+  if (!html.includes('css/60-punch-theme-system.css?v=748-punch-metal-home-shortcuts') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name')) fail('V610 attack timer parser and Punch theme cache-busters must match');
   if (!html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
@@ -1371,9 +1403,9 @@ function checkVersion() {
     enemyMonitorResponsiveCss.includes('body:not(.light-mode) button.secondary:not(.enemy-mini),') &&
     enemyMonitorResponsiveCss.includes('body:not(.light-mode) button[class*="secondary"]:not(.enemy-mini),');
 const foundationButtonCss = read('css/00-foundation.css');
-  const foundationGraphiteExcludesEnemyMini = foundationButtonCss.includes('button:not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send)');
+  const foundationGraphiteExcludesEnemyMini = foundationButtonCss.includes('button:not(.tool-tab):not(.enemy-mini):not(#oasisCalcTop):not(.oasis-rec-send)');
   const enemyActionPunchCss = read('css/60-punch-theme-system.css');
-  const enemyActionPunchCache = html.includes('00-foundation.css?v=599-alliance-ops-page-canvas') &&
+  const enemyActionPunchCache = html.includes('00-foundation.css?v=748-punch-metal-home-shortcuts') &&
     html.includes('10-theme-and-oasis.css?v=638-real-wave-cyan-frame') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
@@ -1483,8 +1515,8 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes(',.pp-section-head,.obd-db-head)') &&
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
-    html.includes('30-responsive-and-surface-overrides.css?v=747-punchi-art-integrated-brand-hero') &&
-    html.includes('40-latest-feature-overrides.css?v=739-archive-links-profile-punch-surfaces') &&
+    html.includes('30-responsive-and-surface-overrides.css?v=748-punch-metal-home-shortcuts') &&
+    html.includes('40-latest-feature-overrides.css?v=748-punch-metal-home-shortcuts') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
   else fail('V650 Player Dossier must not retain legacy cyan-blue surface or heading accents');

@@ -474,6 +474,99 @@ test('homepage edition badge always matches the current build version metadata',
   expect(buildVersion).toMatch(/^\d+$/);
 });
 
+test('homepage shortcut cards and navigation tabs use the premium Punch metallic finish', async ({ page }) => {
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+
+  const shortcutCards = page.locator('.v494-feature-grid > .v494-feature-card');
+  const tabs = page.locator('.tool-tabs .tool-tab');
+  await expect(shortcutCards).toHaveCount(3);
+  await expect(tabs).toHaveCount(9);
+
+  // Start from a deterministic state: explicitly activate the second tab before
+  // checking that selected and unselected controls have distinct bronze treatments.
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveClass(/active/);
+
+  const desktop = await page.evaluate(() => {
+    const cards = Array.from(document.querySelectorAll('.v494-feature-grid > .v494-feature-card'));
+    const tabs = Array.from(document.querySelectorAll('.tool-tabs .tool-tab'));
+    const style = (element) => {
+      const css = getComputedStyle(element);
+      return {
+        background: css.backgroundImage,
+        border: css.borderColor,
+        borderRadius: css.borderRadius,
+        boxShadow: css.boxShadow,
+        height: element.getBoundingClientRect().height
+      };
+    };
+    const icon = cards[0]?.querySelector('.v494-feature-icon');
+    const iconStyle = icon ? getComputedStyle(icon) : null;
+    return {
+      cards: cards.map(style),
+      icon: iconStyle ? {
+        width: icon.getBoundingClientRect().width,
+        height: icon.getBoundingClientRect().height,
+        radius: iconStyle.borderRadius,
+        border: iconStyle.borderColor,
+        shadow: iconStyle.boxShadow
+      } : null,
+      tabs: tabs.map(style),
+      activeBackground: style(tabs.find(tab => tab.classList.contains('active')) || tabs[0]).background,
+      desktopColumns: getComputedStyle(document.querySelector('.tool-tabs')).gridTemplateColumns
+    };
+  });
+
+  for (const card of desktop.cards) {
+    expect(card.background).toContain('linear-gradient');
+    expect(card.borderRadius).toBe('19px');
+    expect(card.boxShadow).not.toBe('none');
+    expect(card.height).toBeGreaterThanOrEqual(90);
+  }
+  expect(desktop.icon.width).toBe(42);
+  expect(desktop.icon.height).toBe(42);
+  expect(desktop.icon.radius).toBe('13px');
+  expect(desktop.icon.border).not.toBe('rgba(0, 0, 0, 0)');
+  expect(desktop.icon.shadow).not.toBe('none');
+  expect(desktop.tabs[0].background).toContain('linear-gradient');
+  expect(desktop.tabs[0].borderRadius).toBe('13px');
+  expect(desktop.tabs[0].height).toBeGreaterThanOrEqual(50);
+  expect(desktop.tabs[0].boxShadow).not.toBe('none');
+  expect(desktop.tabs[0].background).not.toBe(desktop.activeBackground);
+  expect(desktop.desktopColumns.split(' ').length).toBe(4);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await page.evaluate(() => {
+    const cards = Array.from(document.querySelectorAll('.v494-feature-grid > .v494-feature-card'));
+    const tabs = Array.from(document.querySelectorAll('.tool-tabs .tool-tab'));
+    const cardGrid = getComputedStyle(document.querySelector('.v494-feature-grid'));
+    const tabGrid = getComputedStyle(document.querySelector('.tool-tabs'));
+    const wrap = document.querySelector('.wrap').getBoundingClientRect();
+    const lastCard = cards[cards.length - 1].getBoundingClientRect();
+    return {
+      cardColumns:cardGrid.gridTemplateColumns.split(' ').length,
+      tabColumns:tabGrid.gridTemplateColumns.split(' ').length,
+      cardsFit:cards.every(card => {
+        const rect=card.getBoundingClientRect();
+        return rect.width>150 && rect.left>=wrap.left-1 && rect.right<=wrap.right+1;
+      }),
+      ownerFullRow:lastCard.width>wrap.width*.85,
+      tabsFit:tabs.every(tab => {
+        const rect=tab.getBoundingClientRect();
+        return rect.width>140 && rect.left>=wrap.left-1 && rect.right<=wrap.right+1;
+      }),
+      tabHeights:tabs.map(tab => tab.getBoundingClientRect().height)
+    };
+  });
+  expect(mobile.cardColumns).toBe(2);
+  expect(mobile.tabColumns).toBe(2);
+  expect(mobile.cardsFit).toBe(true);
+  expect(mobile.ownerFullRow).toBe(true);
+  expect(mobile.tabsFit).toBe(true);
+  expect(mobile.tabHeights.every(height => height>=46)).toBe(true);
+});
+
+
 test('uses the personal-profile name and repairs an exact old misidentified player without losing village history', async ({ page, context }) => {
   const oldPlayer = 'ท ลมฟ้าอากาศ';
   const ts = Date.now() - 24 * 60 * 60 * 1000;
