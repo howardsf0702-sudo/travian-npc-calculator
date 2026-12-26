@@ -443,17 +443,29 @@ function render(){
  }).join('');
 }
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('memoirParseSave').addEventListener('click',()=>{
+function parseAndSavePastedBattle(){
+ const raw=$('memoirRaw').value.trim();
+ if(!raw)return;
  try{
-  const raw=$('memoirRaw').value.trim();if(!raw)throw new Error('請先貼上完整戰報。');
   const r=parseBattle(raw);const all=readAll();
   const duplicate=all.some(x=>x.raw===r.raw);
   if(duplicate){$('memoirStatus').textContent='⚠️ 這份完整戰報已經保存過，沒有重複新增。';return}
   all.push(r);writeAll(all);renderPreview(r);$('memoirRaw').value='';
   $('memoirStatus').textContent=`✓ 戰役已保存！目前檔案館共有 ${all.length} 場戰役。`;
  }catch(e){$('memoirStatus').textContent='⚠️ '+e.message}
+}
+let memoirPasteTimer=0;
+$('memoirRaw').addEventListener('paste',()=>{
+ window.clearTimeout(memoirPasteTimer);
+ $('memoirStatus').textContent='已貼上，正在自動解析並保存戰役…';
+ memoirPasteTimer=window.setTimeout(()=>{
+  if($('memoirRaw').value.trim())parseAndSavePastedBattle();
+ },0);
 });
-$('memoirClear').addEventListener('click',()=>{$('memoirRaw').value='';$('memoirStatus').textContent='';$('memoirPreview').style.display='none'});
+$('memoirClear').addEventListener('click',()=>{
+ window.clearTimeout(memoirPasteTimer);
+ $('memoirRaw').value='';$('memoirStatus').textContent='';$('memoirPreview').style.display='none';
+});
 $('memoirSearch').addEventListener('input',render);$('memoirSort').addEventListener('change',render);
 $('memoirExportJson').addEventListener('click',()=>{const a=readAll();download('HowardSN_Travian_Battle_Archive.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),battles:a},null,2),'application/json;charset=utf-8')});
 $('memoirExportMd').addEventListener('click',()=>{const a=readAll().sort((x,y)=>(x.date||'').localeCompare(y.date||''));download('HowardSN_Travian_War_Memoir.md',a.map(battleDescription).join('\n\n---\n\n'),'text/markdown;charset=utf-8')});

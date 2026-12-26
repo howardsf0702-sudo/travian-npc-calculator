@@ -1,5 +1,18 @@
 import { test, expect } from '@playwright/test';
 
+async function pasteBattleMemoir(page, value) {
+  await page.locator('#memoirRaw').evaluate((element, text) => {
+    element.value = text;
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    element.dispatchEvent(new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData
+    }));
+  }, value);
+}
+
 async function pasteEnemyProfile(page, value) {
   await page.locator('#enemyPaste').evaluate((element, text) => {
     element.value = text;
@@ -796,4 +809,43 @@ test('V725 Taiwan send mode uses a dispatch date, preserves the first-wave arriv
   expect(countryTheme.result).toContain('linear-gradient');
   expect(countryTheme.selected).not.toContain('23, 71, 102');
   expect(countryTheme.result).not.toContain('23, 71, 102');
+});
+
+test('Battle Memoir automatically parses and saves pasted reports, ignores duplicates and preserves invalid text', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.clear());
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="battleMemoirPage"]').click();
+  await expect(page.locator('#memoirParseSave')).toHaveCount(0);
+const report = [
+    'NT Untouchable — EnemyVillage (12|34)',
+    '26/12/26, 12:34:56',
+    '攻擊者',
+    'HowardSN 從村莊 InP Dominion',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '100 20 30 0 0 50 0 0 0 0 1',
+    '防禦者',
+    'EnemyPlayer 從村莊 EnemyVillage',
+    '日耳曼人 棍棒兵 矛兵 斧頭兵 偵察兵 遊俠 條頓騎士 破城槌 弩炮 司令官 開拓者 英雄',
+    '50 20 20 0 0 10 0 0 0 0 0',
+    '統計'
+  ].join('\n');
+  await pasteBattleMemoir(page, report);
+  await expect(page.locator('#memoirRaw')).toHaveValue('');
+  await expect(page.locator('#memoirStatus')).toContainText('戰役已保存');
+  await expect(page.locator('#memoirList .memoir-campaign-card')).toHaveCount(1);
+  await expect(page.locator('#memoirMetrics')).toContainText('獨立戰報');
+  await pasteBattleMemoir(page, report);
+  await expect(page.locator('#memoirStatus')).toContainText('已經保存過');
+  await expect(page.locator('#memoirRaw')).toHaveValue(report);
+  await expect(page.locator('#memoirList .memoir-campaign-card')).toHaveCount(1);
+  await pasteBattleMemoir(page, '這不是完整戰報');
+  await expect(page.locator('#memoirStatus')).toContainText('找不到「攻擊者」區塊');
+  await expect(page.locator('#memoirRaw')).toHaveValue('這不是完整戰報');
+  await page.locator('#memoirClear').click();
+  await expect(page.locator('#memoirRaw')).toHaveValue('');
 });
