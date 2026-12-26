@@ -90,15 +90,15 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 743) fail(`Expected version.json version 743, found ${version.version}`);
+  if (version.version !== 744) fail(`Expected version.json version 744, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '743.0.0') fail(`Expected package.json version 743.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V743');
+  if (packageMeta && packageMeta.version !== '744.0.0') fail(`Expected package.json version 744.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V744');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
-  if (!html.includes('content="743"') || !html.includes('V743')) fail('index.html version markers are not consistently set to V743');
+  if (!html.includes('content="744"') || !html.includes('V744')) fail('index.html version markers are not consistently set to V744');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
