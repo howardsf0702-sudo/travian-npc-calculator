@@ -2287,7 +2287,7 @@ function checkOasisTroopInventory() {
       '弩 26 弩', '禁衛兵 20000 禁衛兵', '方陣兵 30000 方陣兵',
       'HowardSN', 'Sivers', '人口：: 1094', '忠誠度: 111%', '村莊',
       'Nvidia', '(-59|82)', 'Lumentum', '(-58|82)', 'Sivers', '(-59|83)'
-    ].join('\\n');
+    ].join('\n');
     const siversParsed = context.OasisTroopInventory.parseVillageArmy(siversArmySample);
     if (siversParsed.source.village !== 'Sivers' || siversParsed.source.coordinates !== '-59|83' ||
         siversParsed.initial.club1 !== 2824 || siversParsed.initial.knight1 !== 202) {
