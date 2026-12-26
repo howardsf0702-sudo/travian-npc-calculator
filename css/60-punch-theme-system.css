@@ -1630,10 +1630,10 @@ html body:not(.light-mode) #battleMemoirPage .memoir-detail summary {
   color: var(--tt-theme-page-accent-bright) !important;
   background: rgba(59,41,29,.72) !important;
 }
-/* Win/wipe banners and outcome pills keep their semantic meaning, but use warm shades. */
+/* V762 — Battle Memoir victories share the real-wave cyan-blue tokens. */
 html body:not(.light-mode) #battleMemoirPage .memoir-total-win-banner {
-  background: var(--tt-theme-success-banner-gradient) !important;
-  border-color: var(--tt-theme-success);
+  background: radial-gradient(ellipse at 86% 8%,var(--tt-theme-real-wave-glow),transparent 44%),linear-gradient(135deg,var(--tt-theme-real-wave-surface-raised),var(--tt-theme-real-wave-surface) 58%,var(--tt-theme-attack-real-wave-surface)) !important;
+  border-color: var(--tt-theme-real-wave-border);
 }
 html body:not(.light-mode) #battleMemoirPage .memoir-total-wipe-banner {
   background: var(--tt-theme-danger-banner-gradient) !important;
@@ -1643,7 +1643,7 @@ html body:not(.light-mode) #battleMemoirPage .memoir-total-wipe-banner {
 html body:not(.light-mode) #battleMemoirPage .memoir-total-wipe-banner::after {
   color: var(--tt-theme-danger-banner-decoration);
 }
-html body:not(.light-mode) #battleMemoirPage .memoir-result-win { color: var(--tt-theme-success) !important; }
+html body:not(.light-mode) #battleMemoirPage .memoir-result-win { color: var(--tt-theme-real-wave-accent) !important; }
 html body:not(.light-mode) #battleMemoirPage .memoir-result-mixed { color: var(--tt-theme-warning) !important; }
 html body:not(.light-mode) #battleMemoirPage .memoir-result-wall,
 html body:not(.light-mode) #battleMemoirPage .memoir-result-unknown { color: var(--tt-theme-muted-strong) !important; }
@@ -2181,7 +2181,7 @@ html body:not(.light-mode) #battleMemoirPage :is(.memoir-highlight, .memoir-metr
   border-color: var(--tt-theme-page-line-soft) !important;
 }
 /* Keep victory, wipe, enemy-loss and building-destruction banners semantically distinct. */
-html body:not(.light-mode) #battleMemoirPage .memoir-total-win-banner { border-color: var(--tt-theme-warning) !important; }
+html body:not(.light-mode) #battleMemoirPage .memoir-total-win-banner { border-color: var(--tt-theme-real-wave-border) !important; }
 html body:not(.light-mode) #battleMemoirPage .memoir-total-wipe-banner { border-color: var(--tt-theme-danger) !important; }
 
 /* 8. Useful links intro and cards. */
