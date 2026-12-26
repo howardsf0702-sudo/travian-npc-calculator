@@ -136,7 +136,8 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('.v494-feature-card::before') &&
     read('css/60-punch-theme-system.css').includes('.v494-feature-icon') &&
     read('css/60-punch-theme-system.css').includes('.tool-tab.active:hover') &&
-    read('css/60-punch-theme-system.css').includes('.tool-tabs .tool-tab::before');
+    read('css/60-punch-theme-system.css').includes('.tool-tabs .tool-tab::before') &&
+    read('css/60-punch-theme-system.css').includes('linear-gradient(180deg,#9a784e 0%,#79572f 54%,#5a3d24 100%) !important;');
   if (homepageShortcutFinish) pass('V748 homepage shortcuts and navigation tabs use the coordinated Punch metallic finish');
   else fail('V748 homepage shortcuts need refined metallic cards, icon bezels, warm arrows and matched navigation-tab states');
 
