@@ -267,7 +267,7 @@ test('tracked army source DID is added to the dispatch URL and unknown source DI
     };
     window.__ttGetTrainingVillageDid = () => '';
     const input = document.getElementById('oasisPaste');
-    input.value = '綠洲（15|20）\\n老鼠 1\\n蜘蛛 1\\n毒蛇 1\\n蝙蝠 1\\n野豬 1';
+    input.value = '綠洲（15|20）\n老鼠 1\n蜘蛛 1\n毒蛇 1\n蝙蝠 1\n野豬 1';
     input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
