@@ -4241,19 +4241,8 @@ html body:not(.light-mode) label,html body:not(.light-mode) .muted,
 html body:not(.light-mode) .tribe-badge,html body:not(.light-mode) .tool-tabs-hint,
 html body:not(.light-mode) strong,html body:not(.light-mode) b{color:var(--tt-raw-color-eaf7ff)}
 
-/* Navigation, cloud control and overview dashboard */
-html body:not(.light-mode) .tool-tabs .tool-tab,
-html body:not(.light-mode) .tool-tabs button{
-  background:linear-gradient(180deg,#18344d,#0c1d30)!important;
-  border:1px solid rgba(73,173,218,.55)!important;border-radius:10px!important;
-  color:#c7edff!important;text-shadow:0 0 8px rgba(68,196,238,.12)!important;
-  box-shadow:inset 0 1px rgba(255,255,255,.06),0 3px 10px rgba(0,0,0,.24)!important;
-}
-html body:not(.light-mode) .tool-tabs .tool-tab.active,
-html body:not(.light-mode) .tool-tabs .tool-tab[aria-selected="true"]{
-  background:linear-gradient(180deg,#17648b,#103652)!important;border-color:#6beaff!important;
-  color:var(--tt-raw-color-fff)!important;box-shadow:0 0 15px rgba(35,197,255,.28),inset 0 0 12px rgba(83,225,255,.12)!important;
-}
+/* V748: homepage navigation tabs use the coordinated Punch metallic controls. */
+
 html body:not(.light-mode) #v288-cloud-bar,
 html body:not(.light-mode) #v288-cloud-bar #ttCommandCenter,
 html body:not(.light-mode) #v288-cloud-bar section#ttCommandCenter.tt-command,
@@ -4326,8 +4315,10 @@ html body:not(.light-mode) .oasis-top-result{
   border-color:rgba(70,145,184,.52);color:var(--cy-text);
 }
 
-/* Buttons: neutral steel for secondary actions, cyan-blue for main actions. */
-html body:not(.light-mode) button,
+/* Buttons: neutral steel for secondary actions, cyan-blue for main actions.
+   Homepage shortcut cards and navigation tabs are deliberately excluded; their
+   premium walnut/bronze surface is owned by the central Punch theme system. */
+html body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab),
 html body:not(.light-mode) .button,
 html body:not(.light-mode) input[type="button"],
 html body:not(.light-mode) input[type="submit"],
@@ -4338,10 +4329,10 @@ html body:not(.light-mode) .train-qty-preset{
   box-shadow:inset 0 1px rgba(255,255,255,.08),0 3px 9px rgba(0,0,0,.22)!important;
   text-shadow:none!important;
 }
-html body:not(.light-mode) button:hover,
+html body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab):hover,
 html body:not(.light-mode) .button:hover,
 html body:not(.light-mode) .obd-import-label:hover{filter:brightness(1.16)!important;border-color:#70dcf4!important;box-shadow:0 0 12px rgba(66,205,255,.2)!important}
-html body:not(.light-mode) .tool-tabs button{border-radius:10px!important}
+/* V748 tab radius is supplied by css/60-punch-theme-system.css. */
 html body:not(.light-mode) #calc,
 html body:not(.light-mode) #trainCalc,
 html body:not(.light-mode) #oasisCalcTop,
