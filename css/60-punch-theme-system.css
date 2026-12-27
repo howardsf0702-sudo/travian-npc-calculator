@@ -8824,3 +8824,46 @@ html body #allianceOpsPage .ops-arrival-tune > small {
   font-size:8px;
   line-height:1.35;
 }
+
+
+/* V765 — smaller arrival-offset panel with more legible controls. */
+html body #allianceOpsPage .ops-arrival-tune {
+  box-sizing:border-box;
+  width:min(100%,228px);
+  max-width:228px;
+  justify-self:start;
+  gap:3px;
+  margin-top:2px;
+  padding:5px 6px;
+  border-radius:8px;
+}
+html body #allianceOpsPage .ops-arrival-tune-head {
+  gap:6px;
+  font-size:11px;
+  line-height:1.2;
+}
+html body #allianceOpsPage .ops-arrival-tune-head b {
+  font-size:14px;
+  line-height:1.1;
+}
+html body #allianceOpsPage .ops-arrival-tune-actions {
+  gap:3px;
+}
+html body #allianceOpsPage .ops-arrival-tune-actions button {
+  box-sizing:border-box;
+  min-height:28px;
+  padding:5px 3px;
+  border-radius:6px;
+  font-size:11.5px;
+  line-height:1.1;
+}
+html body #allianceOpsPage .ops-arrival-tune > small {
+  font-size:9.2px;
+  line-height:1.2;
+}
+@media (max-width:560px) {
+  html body #allianceOpsPage .ops-arrival-tune {
+    width:min(100%,228px);
+    max-width:100%;
+  }
+}
