@@ -9680,7 +9680,7 @@ html body:not(.light-mode) #enemyPage .enemy-player-summary-table .enemy-alert-c
   margin:0;
   padding:4px 9px;
   border:1px solid rgba(211,164,105,.42);
-  border-radius:999px;
+  border-radius:999px!important;
   color:var(--tt-theme-warning);
   background:rgba(145,98,37,.16);
   box-shadow:none;
