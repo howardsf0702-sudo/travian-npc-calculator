@@ -124,7 +124,7 @@ function renderFrequentRoster(){
  updateFrequentRosterSummary();
 }
 function rosterVillageEditorHtml(v,index){
- const boots=[['none','無神器靴'],['large','大型神器靴 ×1.5'],['small_unique','小型／唯一神器靴 ×2']],tribes=[['germanic','日耳曼'],['gaul','高盧'],['roman','羅馬']];
+ const boots=[['none','無神器靴'],['large','大型神器靴 ×1.5'],['small_unique','小型神器靴 ×2']],tribes=[['germanic','日耳曼'],['gaul','高盧'],['roman','羅馬']];
  return '<div class="ops-roster-village-edit" data-roster-village-row="'+index+'" data-village-id="'+esc(v.id||'')+'"><div class="ops-roster-village-edit-head"><b>村莊 '+(index+1)+'</b><button type="button" class="secondary" data-roster-remove-village="'+index+'">移除</button></div><label>村莊名稱<input data-roster-village-field="name" maxlength="80" value="'+esc(v.name||'')+'" placeholder="例如：主村"/></label><label>座標<input data-roster-village-field="coord" value="'+esc(v.coord||'')+'" placeholder="-20|35"/></label><label>競技場等級<input data-roster-village-field="arenaLevel" type="number" min="0" max="20" value="'+esc(v.arenaLevel??0)+'"/></label><label>神器靴<select data-roster-village-field="artifactBoots">'+boots.map(x=>'<option value="'+x[0]+'" '+(v.artifactBoots===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label><label>種族<select data-roster-village-field="tribe">'+tribes.map(x=>'<option value="'+x[0]+'" '+((v.tribe||'germanic')===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label></div>';
 }
 function renderFrequentRosterEditor(){
@@ -396,7 +396,7 @@ const artifactBoots=validBoots.includes(v.artifactBoots)?v.artifactBoots:(v.hasA
 return {...v,tribe,attackTroops,artifactBoots,hasArtifactBoots:artifactBoots!=='none'};
 }
 function artifactBootsLabel(value){
-return ({none:'無神器靴',large:'大型神器靴 ×1.5',small_unique:'小型／唯一神器靴 ×2',unspecified:'舊回報待確認'})[value]||'舊回報待確認';
+return ({none:'無神器靴',large:'大型神器靴 ×1.5',small_unique:'小型神器靴 ×2',unspecified:'舊回報待確認'})[value]||'舊回報待確認';
 }
 function mergeProfileAndArmyVillages(profileRows,armyRows){
  const profile=Array.isArray(profileRows)?profileRows:[];
@@ -417,7 +417,7 @@ function renderParticipantHeaderSettings(rows){
  const villageMarkup=villages.length?villages.map((v,i)=>{
   const coord=String(v.coord||'').trim();
   const arena=v.arenaLevel===undefined||v.arenaLevel===null||v.arenaLevel===''?'TS not set':'TS Lv.'+Math.min(20,num(v.arenaLevel));
-  const boots=({none:'No Boots',large:'Large Boots ×1.5',small_unique:'Small / Unique Boots ×2',unspecified:'Boots not set'})[v.artifactBoots]||'Boots not set';
+  const boots=({none:'No Boots',large:'Large Boots ×1.5',small_unique:'Small Boots ×2',unspecified:'Boots not set'})[v.artifactBoots]||'Boots not set';
   return '<span class="ops-participant-profile-village"><b>SEND FROM</b><strong>'+esc(coord||'Coordinates not set')+'</strong><span class="ops-profile-setting">'+esc(arena)+'</span><span class="ops-profile-setting">'+esc(boots)+'</span></span>';
  }).join(''):'<span class="ops-participant-profile-village"><b>SEND FROM</b><strong>Not set</strong><span class="ops-profile-setting">TS not set</span><span class="ops-profile-setting">Boots not set</span></span>';
  host.innerHTML=villageMarkup+'<span class="ops-participant-profile-timer"><b>TIMER</b><strong>CataTime</strong></span>';
@@ -435,7 +435,7 @@ return '<section class="ops-village-card" data-village-card data-village-name="'
 '<div class="ops-village-grid">'+
 '<label>Attack Village Coordinates (x|y)<input data-village="coord" value="'+esc(v.coord||'')+'" placeholder="-20|35"/></label>'+
 '<label>Tournament Square Level<input data-village="arena" type="number" min="0" max="20" inputmode="numeric" value="'+esc(v.arenaLevel??0)+'"/></label>'+
-'<label>Hero Boots'+select('artifactBoots',[['unspecified','Please select'],['none','No Boots'],['large','Large Boots ×1.5'],['small_unique','Small / Unique Boots ×2']],v.artifactBoots)+'</label>'+
+'<label>Hero Boots'+select('artifactBoots',[['unspecified','Please select'],['none','No Boots'],['large','Large Boots ×1.5'],['small_unique','Small Boots ×2']],v.artifactBoots)+'</label>'+
 '<label>Tribe'+select('tribe',[['germanic','Teutons'],['gaul','Gauls'],['roman','Romans']],v.tribe)+'</label>'+
 '</div><div class="ops-subsection-title">Attack Troop Counts</div><div class="ops-army-grid" data-attack-grid>'+attackFields(v.tribe,v.attackTroops)+'</div>'+
 '<div class="ops-subsection-title">Siege Engine Counts</div><div class="ops-siege-grid">'+
