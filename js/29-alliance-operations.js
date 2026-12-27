@@ -1529,7 +1529,7 @@ $('opsMetricPending').textContent=Math.max(0,live.length-done.length).toLocaleSt
 if($('opsPlannerTimezone'))$('opsPlannerTimezone').textContent='時間基準：'+(op.server_timezone||'UTC');
 const tribeName=v=>TRIBE_UNITS[v.tribe]?.label||'日耳曼';
 renderTroopOverview(ps);
-$('opsParticipantsTable').innerHTML=ps.length?ps.map(p=>{
+$('opsParticipantsTable').innerHTML=live.length?live.map(p=>{
 const rows=reportVillages(p);
 const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village-meta"><b>'+esc(v.coord||'座標未填')+'</b><small>競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(tribeName(v))+'</small></div>').join(''):'—';
 return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td data-private-link-cell data-participant-id="'+esc(p.participant_id)+'">'+participantReportEditReviewHtml(p)+participantAccessHtml(p)+'</td></tr>';
