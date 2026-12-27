@@ -165,6 +165,7 @@ function checkVersion() {
   const battleMemoirInlineActionToolbar =
     html.includes('memoirActionRail=779-inline-actions') &&
     read('css/60-punch-theme-system.css').includes('V779 — Battle Memoir controls become one clean inline toolbar') &&
+    read('css/30-responsive-and-surface-overrides.css').includes('[class*="card"]:not(.enemy-player-card):not(.memoir-card-head-actions)') &&
     read('css/60-punch-theme-system.css').includes('flex-wrap:nowrap;') &&
     read('css/60-punch-theme-system.css').includes('background:transparent;') &&
     read('css/60-punch-theme-system.css').includes('width:auto;') &&
