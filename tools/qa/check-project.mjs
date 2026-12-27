@@ -184,7 +184,7 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,var(--tt-theme-attack-action-card-raised),var(--tt-theme-attack-action-card-deep)) !important;') &&
     read('css/60-punch-theme-system.css').includes('border:1px solid var(--tt-theme-attack-action-card-border) !important;') &&
     !read('css/40-latest-feature-overrides.css').includes('min-height:34px!important;') &&
-    (read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V781 — unify attack task cards')).match(/!important/g)||[]).length === 6 &&
+    (read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V781 — unify attack task cards'),read('css/60-punch-theme-system.css').indexOf('/* V782 — unify the full attack task row surfaces.')).match(/!important/g)||[]).length === 6 &&
     read('tests/preview/site-open.spec.mjs').includes('V782 attack row and dispatch controls keep a consistent warm Punch surface for true and fake waves');
   if (attackTaskDispatchCard) pass('V781 attack task cards use one enforced warm Punch surface while true-wave blue stays on the compact loadout label');
   else fail('V781 attack task cards must enforce a consistent warm Punch surface independently of wave row styling');
