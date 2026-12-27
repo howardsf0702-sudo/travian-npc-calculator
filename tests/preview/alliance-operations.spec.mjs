@@ -220,7 +220,7 @@ test('Participant placeholders stay hidden until the private RPC returns real me
   await expect(page.locator('#opsParticipantMeta')).toHaveText('Delayed QA Operation');
   const profileSettings = page.locator('#opsParticipantProfileSummary');
   await expect(profileSettings).toBeVisible();
-  await expect(profileSettings).toContainText('Delayed Village');
+  await expect(profileSettings).not.toContainText('Delayed Village');
   await expect(profileSettings).toContainText('-7|9');
   await expect(profileSettings).toContainText('TS Lv.12');
   await expect(profileSettings).toContainText('Small / Unique Boots ×2');
@@ -1854,11 +1854,13 @@ test('V704 fixed player portal shows only current operations and latest synchron
   await expect(page.locator('#opsParticipantMeta')).toHaveText('Personal Mission Hub');
   const profileSettings = page.locator('#opsParticipantProfileSummary');
   await expect(profileSettings).toBeVisible();
-  await expect(profileSettings).toContainText('Main Village');
+  await expect(profileSettings).not.toContainText('Main Village');
+  await expect(profileSettings).toContainText('SEND FROM');
   await expect(profileSettings).toContainText('-20|35');
   await expect(profileSettings).toContainText('TS Lv.20');
   await expect(profileSettings).toContainText('Large Boots ×1.5');
-  await expect(profileSettings).toContainText('East Village');
+  await expect(profileSettings).not.toContainText('East Village');
+  await expect(profileSettings).toContainText('-18|31');
   await expect(profileSettings).toContainText('TS Lv.10');
   await expect(profileSettings).toContainText('No Boots');
   await expect(profileSettings).toContainText('CataTime');
