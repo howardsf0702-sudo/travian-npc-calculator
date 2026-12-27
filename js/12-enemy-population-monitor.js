@@ -5,21 +5,30 @@
   const paste=$('enemyPaste'), clearBtn=$('enemyClearPaste');
   const list=$('enemyList'), overview=$('enemyOverview'), status=$('enemyStatus'), preview=$('enemyParsedPreview');
   if(!paste||!clearBtn||!list||!overview)return;
-  // V503：點擊總表中的玩家名稱，跳到該玩家對應村莊的詳細紀錄並展開人口歷史。
+  // V774：總表中的玩家與警示村莊皆可直接跳轉，並自動展開人口歷史。
   overview.addEventListener('click',event=>{
     const trigger=event.target.closest('[data-enemy-jump]');
     if(!trigger)return;
     const idx=Number(trigger.dataset.enemyJump);
-    if(!Number.isInteger(idx)||idx<0)return;
+    if(!Number.isInteger(idx)||idx<0||!data[idx])return;
+    const search=$('enemySearch');
+    if(search&&search.value){
+      search.value='';
+      renderList();
+    }
     const target=list.querySelector(`[data-enemy-village-record="${idx}"]`);
     if(!target)return;
+    const details=target.closest('.enemy-village-details');
+    if(details)details.open=true;
     const historyButton=target.querySelector(`[data-view="${idx}"]`);
     const historyBox=document.getElementById('enemyHist_'+idx);
     if(historyButton&&historyBox&&historyBox.style.display==='none')historyButton.click();
-    target.classList.remove('enemy-jump-highlight');
-    target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-    target.classList.add('enemy-jump-highlight');
-    window.setTimeout(()=>target.classList.remove('enemy-jump-highlight'),1900);
+    target.classList.add('enemy-village-jump-target','enemy-jump-highlight');
+    target.scrollIntoView({
+      behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+      block:'center'
+    });
+    window.setTimeout(()=>target.classList.remove('enemy-jump-highlight'),2200);
   });
   let data=[];
   try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[];}catch(e){data=[];}
@@ -354,6 +363,17 @@
   }
   function growthValue(value){return (value>0?'▲ ':value<0?'▼ ':'— ')+fmt(Math.abs(value));}
   function growthClass(value){return value>0?'enemy-up':value<0?'enemy-down':'';}
+  function alertReason(s,level){
+    const parts=[];
+    if(level==='red'){
+      if(s.d1>=50)parts.push('24h +'+fmt(s.d1));
+      if(s.d7>=100)parts.push('7日 +'+fmt(s.d7));
+    }else{
+      if(s.d1>=25)parts.push('24h +'+fmt(s.d1));
+      if(s.d7>=50)parts.push('7日 +'+fmt(s.d7));
+    }
+    return parts.join('／')||'—';
+  }
   function renderOverview(){
     if(!overview)return;
     const groups=playerGroups();
@@ -361,17 +381,69 @@
       overview.innerHTML='<div class="enemy-empty">尚未建立監控資料。貼上玩家個人資料，即可一次匯入玩家與旗下村莊。</div>';
       return;
     }
-    const summaries=groups.map(group=>aggregate(group));
+    const playerRows=groups.map(group=>({group,total:aggregate(group)}));
     const villageCount=data.length;
     const population=data.reduce((sum,v)=>sum+stats(v).cur,0);
-    const alertCount=summaries.reduce((sum,row)=>sum+row.abnormal,0);
+    const alertRows=groups.flatMap(group=>group.villages.map(({v,idx})=>{
+      const s=stats(v),info=statusInfo(v);
+      return {group,v,idx,s,label:info[0],level:info[1],reason:alertReason(s,info[1])};
+    })).filter(row=>row.level==='red'||row.level==='yellow')
+      .sort((a,b)=>(a.level==='red'?0:1)-(b.level==='red'?0:1) || b.s.d1-a.s.d1 || b.s.d7-a.s.d7);
+    const alertCount=alertRows.length;
+    const firstAlert=alertRows[0]?.idx;
+    const firstVillage=groups[0]?.villages[0]?.idx;
+    const jump=(idx,label,extra='')=>'<button type="button" class="enemy-player-jump '+extra+'" data-enemy-jump="'+idx+'">'+label+'</button>';
+    const playerTableRows=playerRows.map(({group,total})=>{
+      const firstAlertInGroup=group.villages.find(({v})=>['red','yellow'].includes(statusInfo(v)[1]));
+      const firstIdx=firstAlertInGroup?.idx??group.villages[0]?.idx??0;
+      const alliance=group.profile?.alliance||group.villages[0]?.v.alliance||'—';
+      return '<tr>'+
+        '<td>'+jump(group.villages[0]?.idx??0,esc(group.player))+'</td>'+
+        '<td>'+esc(alliance)+'</td>'+
+        '<td class="enemy-num">'+fmt(group.villages.length)+'</td>'+
+        '<td class="enemy-num">'+fmt(total.population)+'</td>'+
+        '<td class="enemy-num '+growthClass(total.d1)+'">'+growthValue(total.d1)+'</td>'+
+        '<td class="enemy-num '+growthClass(total.d3)+'">'+growthValue(total.d3)+'</td>'+
+        '<td class="enemy-num '+growthClass(total.d7)+'">'+growthValue(total.d7)+'</td>'+
+        '<td class="enemy-num">'+(total.abnormal?jump(firstIdx,fmt(total.abnormal)+' 座','enemy-alert-count-jump'):'0')+'</td>'+
+      '</tr>';
+    }).join('');
+    const alertTableRows=alertRows.map(row=>
+      '<tr class="enemy-alert-row '+row.level+'">'+
+        '<td>'+jump(row.idx,esc(row.group.player))+'</td>'+
+        '<td><b>'+esc(row.v.village)+'</b></td>'+
+        '<td class="enemy-coord">'+esc(row.v.coords||'—')+'</td>'+
+        '<td class="enemy-num">'+fmt(row.s.cur)+'</td>'+
+        '<td class="enemy-num '+growthClass(row.s.d1)+'">'+growthValue(row.s.d1)+'</td>'+
+        '<td class="enemy-num '+growthClass(row.s.d7)+'">'+growthValue(row.s.d7)+'</td>'+
+        '<td><span class="enemy-status-pill '+row.level+'">'+esc(row.label)+'</span></td>'+
+        '<td>'+esc(row.reason)+'</td>'+
+        '<td>'+jump(row.idx,'查看紀錄 ↗','enemy-alert-open')+'</td>'+
+      '</tr>'
+    ).join('');
     overview.innerHTML=
       '<div class="enemy-dashboard-grid">'+
         '<div class="enemy-dashboard-metric"><span>監控玩家</span><b>'+fmt(groups.length)+'</b></div>'+
         '<div class="enemy-dashboard-metric"><span>監控村莊</span><b>'+fmt(villageCount)+'</b></div>'+
         '<div class="enemy-dashboard-metric"><span>追蹤總人口</span><b>'+fmt(population)+'</b></div>'+
-        '<div class="enemy-dashboard-metric '+(alertCount?'has-alert':'')+'"><span>發展警示村莊</span><b>'+fmt(alertCount)+'</b></div>'+
-      '</div>';
+        '<div class="enemy-dashboard-metric '+(alertCount?'has-alert':'')+'"><span>發展警示村莊</span>'+
+          (alertCount?jump(firstAlert,fmt(alertCount)+' 座 ↗','enemy-dashboard-jump'):'<b>0</b>')+
+        '</div>'+
+      '</div>'+
+      '<section class="enemy-overview-section">'+
+        '<div class="enemy-overview-heading"><b>📊 玩家總統計</b><span>依目前監控紀錄彙總；點擊玩家或警示數可跳至旗下村莊紀錄。</span></div>'+
+        '<div class="enemy-summary-wrap"><table class="enemy-summary-table enemy-player-summary-table"><thead><tr>'+
+          '<th>玩家</th><th>公會</th><th>村莊</th><th>總人口</th><th>24h</th><th>3日</th><th>7日</th><th>警示</th>'+
+        '</tr></thead><tbody>'+playerTableRows+'</tbody></table></div>'+
+      '</section>'+
+      '<section class="enemy-overview-section">'+
+        '<div class="enemy-overview-heading"><b>⚠️ 發展警示清單 · '+fmt(alertCount)+' 座</b><span>紅色優先；點擊「查看紀錄」會展開對應玩家的村莊歷史。</span></div>'+
+        '<div class="enemy-summary-wrap"><table class="enemy-summary-table enemy-alert-table"><thead><tr>'+
+          '<th>玩家</th><th>村莊</th><th>座標</th><th>人口</th><th>24h</th><th>7日</th><th>狀態</th><th>觸發依據</th><th>快速跳轉</th>'+
+        '</tr></thead><tbody>'+(alertTableRows||'<tr><td colspan="9" class="enemy-overview-empty">目前沒有達到警示門檻的村莊。</td></tr>')+'</tbody></table></div>'+
+        '<div class="enemy-alert-rules"><span class="enemy-status-pill red">高速成長</span> 24 小時增加 ≥50 或 7 日增加 ≥100；'+
+        '<span class="enemy-status-pill yellow">發展加速</span> 24 小時增加 ≥25 或 7 日增加 ≥50。警示總數只計紅色與黃色。</div>'+
+      '</section>';
   }
   function renderList(){
     if(!data.length){
@@ -469,8 +541,11 @@
       if(!box)return;
       if(box.style.display==='none'){
         box.style.display='block';
-        box.innerHTML='<table class="enemy-table"><thead><tr><th>時間</th><th>人口</th><th>變化</th></tr></thead><tbody>'+
-          (data[i].history||[]).slice().reverse().map((entry,j,arr)=>{
+        const owner=data[i];
+        box.innerHTML='<div class="enemy-history-owner"><b>玩家：'+esc(owner.player)+'</b>'+
+          '<span>'+esc(owner.village)+' · '+esc(owner.coords||'—')+'</span></div>'+
+          '<table class="enemy-table"><thead><tr><th>時間</th><th>人口</th><th>變化</th></tr></thead><tbody>'+
+          (owner.history||[]).slice().reverse().map((entry,j,arr)=>{
             const prev=arr[j+1]?.pop,d=prev==null?null:entry.pop-prev;
             return '<tr><td>'+new Date(entry.ts).toLocaleString('zh-TW',{hour12:false})+'</td><td>'+fmt(entry.pop)+'</td><td class="'+(d>0?'enemy-up':d<0?'enemy-down':'')+'">'+(d==null?'—':growthValue(d))+'</td></tr>';
           }).join('')+'</tbody></table>';
@@ -496,24 +571,12 @@
   }
   function render(){renderOverview();renderList();}
 
-  function previewParsed(rows,profile){
-    if(!rows.length){preview.innerHTML='';return;}
-    const header=profile
-      ?'<b>🔎 玩家檔案：'+esc(profile.player)+'</b><div class="enemy-preview-meta">'+
-        esc([profile.tribe,profile.alliance,profile.days!=null?'遊戲第 '+profile.days+' 天':''].filter(Boolean).join('｜'))+
-        '</div><div class="enemy-preview-meta">官方人口 '+fmt(profile.totalPopulation||0)+'｜檔案村莊 '+fmt(profile.villageCount||0)+'｜解析 '+fmt(rows.length)+' 座</div>'
-      :'<b>🔎 單村資料：解析到 '+rows.length+' 座村莊</b>';
-    const identityWarning=profile?.playerNamePending?'<div class="enemy-profile-warning"><b>⚠ 玩家名稱待確認</b><div>村莊已先行解析並以首村座標建立暫存身分；補上「玩家名稱：實際名稱」後重新貼上，即可合併人口歷史。</div></div>':'';
-    const mismatch=profile&&profile.totalPopulation!=null&&profile.totalPopulation!==profile.parsedPopulation;
-    const warning=profile&&((profile.villageCountMismatch)||mismatch)
-      ?'<div class="enemy-profile-warning"><b>⚠ 資料核對提醒</b>'+
-        (profile.villageCountMismatch?'<div>檔案標示 '+fmt(profile.villageCount)+' 座，實際解析 '+fmt(rows.length)+' 座。</div>':'')+
-        (mismatch?'<div>官方總人口 '+fmt(profile.totalPopulation)+'，村莊清單加總 '+fmt(profile.parsedPopulation)+'，差額 '+fmt(Math.abs(profile.populationDifference))+'。</div>':'')+
-        '</div>':'';
-    preview.innerHTML='<div class="enemy-import-preview">'+header+identityWarning+warning+
-      '<div class="enemy-preview-table-wrap"><table class="enemy-village-table"><thead><tr><th>村莊</th><th>人口</th><th>座標</th></tr></thead><tbody>'+
-      rows.map(row=>'<tr><td>'+esc(row.village)+(row.role?'（'+esc(row.role)+'）':'')+'</td><td>'+fmt(row.population)+'</td><td>'+esc(row.coords||'—')+'</td></tr>').join('')+
-      '</tbody></table></div></div>';
+  // V774：成功解析後不再顯示逐村預覽，避免重複呈現整份玩家資料。
+  function previewParsed(){
+    if(!preview)return;
+    preview.innerHTML='';
+    preview.hidden=true;
+    preview.setAttribute('aria-hidden','true');
   }
   // Repair a previously misidentified player only when every village name
   // and coordinate matches one existing player's complete village set exactly.
@@ -563,7 +626,7 @@
       status.textContent=hasProfileSections&&hasLinkList&&!hasIdentityAnchor
         ?'⚠️ 已找到玩家詳細資料與村莊清單，但無法安全確認玩家名稱。請在貼上內容最前面加一行「玩家名稱：實際玩家名稱」，再重新貼上；連結列表中的名稱不會被當成玩家名稱。'
         :'⚠️ 沒有辨識到有效的玩家檔案或村莊資料。請貼上玩家個人資料（包含「詳細資料」與「村莊名字」）或完整單村頁面。';
-      preview.innerHTML='';
+      preview.innerHTML='';preview.hidden=true;preview.setAttribute('aria-hidden','true');
       return;
     }
     if(profile)rows.forEach(row=>{row.profile={...profile};});
@@ -641,7 +704,7 @@
     },0);
   });
   clearBtn.addEventListener('click',()=>{
-    window.clearTimeout(pasteParseTimer);paste.value='';preview.innerHTML='';status.textContent='已清除貼上內容。';});
+    window.clearTimeout(pasteParseTimer);paste.value='';preview.innerHTML='';preview.hidden=true;preview.setAttribute('aria-hidden','true');status.textContent='已清除貼上內容。';});
 
   // V163：一鍵刪除全部監控
   const deleteAllBtn=$('enemyDeleteAll');

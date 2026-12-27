@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 773) fail(`Expected version.json version 773, found ${version.version}`);
+  if (version.version !== 774) fail(`Expected version.json version 774, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '773.0.0') fail(`Expected package.json version 773.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V773');
+  if (packageMeta && packageMeta.version !== '774.0.0') fail(`Expected package.json version 774.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V774');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="773"') || !html.includes('V773')) fail('index.html version markers are not consistently set to V773');
+  if (!html.includes('content="774"') || !html.includes('V774')) fail('index.html version markers are not consistently set to V774');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -124,6 +124,22 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
+
+  const enemyMonitorSource=read('js/12-enemy-population-monitor.js');
+  const enemySummaryAndAlertNavigation=
+    html.includes('id="enemyParsedPreview" hidden') &&
+    html.includes('js/12-enemy-population-monitor.js?v=774-enemy-monitor-summary-alert-jumps') &&
+    enemyMonitorSource.includes('function alertReason(s,level)') &&
+    enemyMonitorSource.includes('enemy-player-summary-table') &&
+    enemyMonitorSource.includes('enemy-alert-table') &&
+    enemyMonitorSource.includes('data-enemy-jump') &&
+    enemyMonitorSource.includes('enemy-history-owner') &&
+    enemyMonitorSource.includes("s.d1>=50||s.d7>=100") &&
+    enemyMonitorSource.includes("s.d1>=25||s.d7>=50") &&
+    read('tests/preview/site-open.spec.mjs').includes('V774 renders cross-player totals and jumps from alert rows to the correct village history') &&
+    read('css/40-latest-feature-overrides.css').includes('V774 — Enemy Monitor: cross-player totals');
+  if(enemySummaryAndAlertNavigation) pass('V774 Enemy Monitor hides the raw parse preview, renders all-player statistics and alert villages, and supports direct history jumps');
+  else fail('V774 Enemy Monitor must hide the duplicate parse preview and expose aggregate/player alert tables with working direct history navigation');
 
   const memoirVictoryTheme = read('css/60-punch-theme-system.css');
   const memoirOutcomeTheme = read('css/30-responsive-and-surface-overrides.css');
@@ -249,7 +265,7 @@ function checkVersion() {
 
   const v743OperationNameCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge') &&
-    html.includes('40-latest-feature-overrides.css?v=749-training-queue-ahk-bridge') &&
+    html.includes('40-latest-feature-overrides.css?v=774-enemy-monitor-summary-alert-links') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
@@ -1557,7 +1573,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (enemyActionsWarm) pass('V580 Enemy Monitor history/delete/remove actions use one warm walnut/bronze Punch owner; legacy cool button fills are removed');
   else fail('V580 Enemy Monitor mini actions must exclude legacy cool styles and use the dedicated Punch walnut/bronze rule');
 
-  if (!html.includes('js/12-enemy-population-monitor.js?v=758-enemy-auto-paste') ||
+  if (!html.includes('js/12-enemy-population-monitor.js?v=774-enemy-monitor-summary-alert-jumps') ||
       !html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data"></script>')) {
     fail('Training unit selector script reference must be a well-formed V565 script tag');
   } else pass('Training unit selector script reference is well formed');
@@ -1677,7 +1693,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
     html.includes('30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge') &&
-    html.includes('40-latest-feature-overrides.css?v=749-training-queue-ahk-bridge') &&
+    html.includes('40-latest-feature-overrides.css?v=774-enemy-monitor-summary-alert-links') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
   else fail('V650 Player Dossier must not retain legacy cyan-blue surface or heading accents');
@@ -3585,7 +3601,7 @@ function checkEnemyMonitorPlayerCentricUi() {
     theme.includes('background:linear-gradient(145deg,#2d2119 0%,#211811 100%);') &&
     theme.includes('background:var(--tt-theme-enemy-table-row-odd);') &&
     theme.includes('background:var(--tt-theme-enemy-table-base);') &&
-    html.includes('js/12-enemy-population-monitor.js?v=758-enemy-auto-paste');
+    html.includes('js/12-enemy-population-monitor.js?v=774-enemy-monitor-summary-alert-jumps');
   if (enemyWarmSurfaces) pass('V576 enemy monitor player cards, metric tiles and village tables own explicit Punch walnut backgrounds');
   else fail('V576 enemy monitor surfaces must use explicit Punch walnut backgrounds and refreshed cache keys');
   const enemyGreenRuleExcluded =
