@@ -992,6 +992,7 @@ const countryPresets=[
           '<td class="attack-time-cell attack-arrival-time-cell" data-label="抵達時間">'+arrivalHtml+'</td>'+
           '<td class="attack-countdown-cell" data-label="出兵倒數"><strong class="attack-send-countdown" data-send-epoch="'+(Number.isFinite(r.sendEpoch)?r.sendEpoch:'')+'" data-send-taiwan="'+(((r.send+8*3600)%86400)+86400)%86400+'">'+exactCountdownHtml(r)+'</strong></td>'+
           '<td class="attack-wave-action-cell" data-label="兵力配置與派兵">'+
+            '<div class="attack-row-action-card">'+
             (r.wavePlan
               ? '<div class="attack-row-wave-plan '+(r.wavePlan.kind==='fake'?'fake':'real')+'">'+
                   (r.wavePlan.kind==='fake'
@@ -1007,6 +1008,7 @@ const countryPresets=[
             (r.wavePlan
               ? '<div class="attack-row-send-hint">只預填本波棍棒兵；其他兵種進入遊戲後自行填寫</div>'
               : '')+
+            '</div>'+
           '</td>'+
         '</tr>';
       }).join('')+
