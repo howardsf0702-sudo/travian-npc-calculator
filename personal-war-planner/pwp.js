@@ -646,7 +646,7 @@
     const villageCards=rows.map((row,index)=>{
       const tribe=normalizeTribe(row.tribe);
       const tribeLabel=tribe==='gaul'?'Gauls':tribe==='roman'?'Romans':'Teutons';
-      const bootsLabel=row.artifactBoots==='large'?'Large Boots ×1.5':row.artifactBoots==='small_unique'?'Small / Unique Boots ×2':'None';
+      const bootsLabel=row.artifactBoots==='large'?'Large Boots ×1.5':row.artifactBoots==='small_unique'?'Small Boots ×2':'None';
       const troops=PWP_TRIBE_UNITS[tribe]||PWP_TRIBE_UNITS.germanic;
       const troopItems=troops.map(unit=>{
         const count=Math.max(0,Math.floor(number(row.attackTroops?.[unit.key],0)));
@@ -886,7 +886,7 @@
         '<div class="field"><label>Hero Boots</label><select data-report-boots>'+
           '<option value="none" '+(boots==='none'?'selected':'')+'>No Boots</option>'+
           '<option value="large" '+(boots==='large'?'selected':'')+'>Large Boots ×1.5</option>'+
-          '<option value="small_unique" '+(boots==='small_unique'?'selected':'')+'>Small / Unique Boots ×2</option>'+
+          '<option value="small_unique" '+(boots==='small_unique'?'selected':'')+'>Small Boots ×2</option>'+
         '</select></div>'+
         '<div class="field"><label>Tribe</label><select data-report-tribe>'+
           '<option value="germanic" '+(tribe==='germanic'?'selected':'')+'>Teutons</option>'+

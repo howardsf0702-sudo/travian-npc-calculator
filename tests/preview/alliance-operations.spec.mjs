@@ -223,7 +223,7 @@ test('Participant placeholders stay hidden until the private RPC returns real me
   await expect(profileSettings).not.toContainText('Delayed Village');
   await expect(profileSettings).toContainText('-7|9');
   await expect(profileSettings).toContainText('TS Lv.12');
-  await expect(profileSettings).toContainText('Small / Unique Boots ×2');
+  await expect(profileSettings).toContainText('Small Boots ×2');
   await expect(profileSettings).toContainText('CataTime');
   await expect(page.locator('#opsParticipantPanel')).toBeVisible();
   await expect(page.locator('#opsPortalBootstrap')).toBeHidden();
@@ -1029,9 +1029,9 @@ test('V769 commander report table hides revoked participants but preserves their
         participant_id: 'active-ally',
         display_name: 'Active Ally',
         revoked: false,
-        report_updated_at: null,
-        profile_payload: { villages: [] },
-        army_payload: { villages: [] },
+        report_updated_at: '2026-12-26T01:00:00.000Z',
+        profile_payload: { villages: [{ coord: '-10|20', arenaLevel: 12, artifactBoots: 'small_unique', tribe: 'germanic' }] },
+        army_payload: { villages: [{ coord: '-10|20', tribe: 'germanic', attackTroops: { club1: 1000 }, rams: 10, catapults: 5 }] },
         plan_payload: { tasks: [] }
       },
       {
@@ -1076,6 +1076,7 @@ test('V769 commander report table hides revoked participants but preserves their
   await expect(rows.first()).toContainText('Active Ally');
   await expect(page.locator('#opsParticipantsTable')).not.toContainText('Nadrak');
   await expect(page.locator('#opsParticipantsTable')).not.toContainText('已撤銷');
+  await expect(page.locator('#opsParticipantsTable')).toContainText('小型神器靴 ×2');
 
   const sourceRecords = await page.evaluate(() => ({
     count: window.__v769OriginalParticipants.length,
@@ -1729,6 +1730,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await page.locator('#opsRosterPlayerName').fill('Ally B');
   let editorVillages = page.locator('#opsRosterVillageEdits [data-roster-village-row]');
   await editorVillages.nth(0).locator('[data-roster-village-field="name"]').fill('西方主村');
+  await expect(editorVillages.nth(0).locator('[data-roster-village-field="artifactBoots"]')).toContainText('小型神器靴 ×2');
   await editorVillages.nth(0).locator('[data-roster-village-field="coord"]').fill('-10|20');
   await editorVillages.nth(0).locator('[data-roster-village-field="arenaLevel"]').fill('10');
   await editorVillages.nth(0).locator('[data-roster-village-field="artifactBoots"]').selectOption('large');
