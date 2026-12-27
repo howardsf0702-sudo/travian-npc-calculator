@@ -22,7 +22,7 @@ test('Toolkit brand masthead blends the full Punchi memorial artwork into one re
   await expect(header.locator('.brand-edition')).toContainText('ASIA 21 ×2');
   await expect(header.locator('.brand-credit')).toContainText('HOWARDSN');
   await expect(header.locator('.powered')).toContainText('POWERED BY AI');
-  await expect(header.locator('#brandVersion')).toHaveText('V772');
+  await expect(header.locator('#brandVersion')).toHaveText('V773');
 
   const desktop = await page.evaluate(() => {
     const shell = document.querySelector('.brand-memorial-shell');
@@ -103,6 +103,20 @@ test('Oasis army paste auto-syncs without a parse button; manual troop setup rem
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
     return route.abort('blockedbyclient');
   });
+  await page.addInitScript(() => {
+    window.__armyInventoryScrollCalls = [];
+    const nativeScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (options) {
+      if (this.classList?.contains('oasis-topflow')) {
+        window.__armyInventoryScrollCalls.push({
+          target: 'oasis-topflow',
+          block: options?.block || 'start',
+          inline: options?.inline || 'nearest'
+        });
+      }
+      if (nativeScrollIntoView) return nativeScrollIntoView.call(this, options);
+    };
+  });
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="oasisPage"]').click();
 
@@ -142,6 +156,7 @@ test('Oasis army paste auto-syncs without a parse button; manual troop setup rem
     'HowardSN', 'CW Laser', '人口： 1136', '村莊群組', 'CW Laser', '(-58|82)'
   ].join('\n');
   const pasteField = page.locator('#oasisTroopInventoryPaste');
+  await page.evaluate(() => { window.__armyInventoryScrollCalls = []; });
   await pasteField.fill(armyPage);
   await pasteField.dispatchEvent('paste', { bubbles: true });
   await expect.poll(async () => {
@@ -149,6 +164,9 @@ test('Oasis army paste auto-syncs without a parse button; manual troop setup rem
     return state ? state.initial.club1 + '|' + state.initial.knight1 : '';
   }).toBe('4|83');
   await expect(pasteField).toHaveValue('');
+  await expect.poll(() => page.evaluate(() => window.__armyInventoryScrollCalls.length)).toBeGreaterThan(0);
+  const armyPasteScroll = await page.evaluate(() => window.__armyInventoryScrollCalls.at(-1));
+  expect(armyPasteScroll).toEqual({ target: 'oasis-topflow', block: 'start', inline: 'nearest' });
 });
 
 test('complete oasis paste automatically redirects the pre-opened tab to the Travian send page', async ({ page, context }) => {
