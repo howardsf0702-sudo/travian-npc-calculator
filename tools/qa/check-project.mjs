@@ -1402,7 +1402,7 @@ function checkVersion() {
 
   const operationsPunchIsolation =
     responsiveSurfaceCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(:where(#allianceOpsPage *))') &&
-    responsiveSurfaceCss.includes('[class*="section"]:not(:where(#allianceOpsPage *))') &&
+    responsiveSurfaceCss.includes('[class*="section"]:not(.enemy-overview-section):not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('input:not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('textarea:not(:where(#allianceOpsPage *))') &&
     responsiveSurfaceCss.includes('.tool-page:not(:where(#allianceOpsPage)) textarea');
