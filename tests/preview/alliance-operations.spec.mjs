@@ -1008,6 +1008,82 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
 });
 
 
+test('V769 commander report table hides revoked participants but preserves their source records', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    const operation = {
+      id: 'operation-revoked-visibility',
+      operation_name: 'Revoked Visibility QA',
+      server_label: 'Asia 21 ×2',
+      world_speed: 2,
+      map_size: 401,
+      server_timezone: 'UTC',
+      status: 'published'
+    };
+    const participants = [
+      {
+        participant_id: 'active-ally',
+        display_name: 'Active Ally',
+        revoked: false,
+        report_updated_at: null,
+        profile_payload: { villages: [] },
+        army_payload: { villages: [] },
+        plan_payload: { tasks: [] }
+      },
+      {
+        participant_id: 'revoked-ally',
+        display_name: 'Nadrak',
+        revoked: true,
+        report_updated_at: '2026-12-26T01:02:27.000Z',
+        profile_payload: { villages: [{ coord: '-44|4', arenaLevel: 17, artifactBoots: 'small_unique' }] },
+        army_payload: { villages: [] },
+        plan_payload: { tasks: [] }
+      }
+    ];
+    window.__v769OriginalParticipants = participants;
+    const fakeClient = {
+      auth: {
+        getUser: async () => ({ data: { user: { id: 'commander-revoked-visibility' } }, error: null }),
+        getSession: async () => ({ data: { session: { user: { id: 'commander-revoked-visibility' } } }, error: null }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } })
+      },
+      rpc: async (name) => {
+        if (name === 'list_travian_operations') {
+          return { data: [{ ...operation, participant_count: participants.length }], error: null };
+        }
+        if (name === 'get_travian_operation_dashboard') {
+          return { data: { operation, planning_payload: {}, participants }, error: null };
+        }
+        if (name === 'get_travian_operation_private_links') return { data: [], error: null };
+        return { data: null, error: null };
+      }
+    };
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+  await page.locator('[data-open-operation="operation-revoked-visibility"]').click();
+  await expect(page.locator('#opsDashboardPanel')).toBeVisible();
+
+  const rows = page.locator('#opsParticipantsTable tr');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Active Ally');
+  await expect(page.locator('#opsParticipantsTable')).not.toContainText('Nadrak');
+  await expect(page.locator('#opsParticipantsTable')).not.toContainText('已撤銷');
+
+  const sourceRecords = await page.evaluate(() => ({
+    count: window.__v769OriginalParticipants.length,
+    revoked: window.__v769OriginalParticipants.find(row => row.participant_id === 'revoked-ally')?.revoked
+  }));
+  expect(sourceRecords).toEqual({ count: 2, revoked: true });
+});
+
 test('Commander confirms the ally roster once and every reported ally automatically receives all exported targets; owner adjusts one participant arrival and send times without changing other allies', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
