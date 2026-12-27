@@ -984,7 +984,8 @@ test('V781 attack task controls keep a consistent warm Punch surface for true an
   expect(desktop.background).toContain('rgb(59, 42, 30)');
   expect(desktop.background).toContain('rgb(37, 27, 21)');
   expect(desktop.borderLeftWidth).toBe('1px');
-  expect(desktop.borderLeftColor).toContain('210, 157, 111');
+  expect(desktop.borderLeftColor).toContain('211, 164, 126');
+  expect(desktop.borderLeftColor).toContain('0.34');
   expect(desktop.background).toBe(fakePalette.background);
   expect(desktop.backgroundColor).toBe(fakePalette.backgroundColor);
   expect(desktop.borderLeftWidth).toBe(fakePalette.borderLeftWidth);
