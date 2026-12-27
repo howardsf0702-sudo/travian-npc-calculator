@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 780) fail(`Expected version.json version 780, found ${version.version}`);
+  if (version.version !== 781) fail(`Expected version.json version 781, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '780.0.0') fail(`Expected package.json version 780.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V780');
+  if (packageMeta && packageMeta.version !== '781.0.0') fail(`Expected package.json version 781.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V781');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="780"') || !html.includes('V780')) fail('index.html version markers are not consistently set to V780');
+  if (!html.includes('content="781"') || !html.includes('V781')) fail('index.html version markers are not consistently set to V780');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -175,18 +175,19 @@ function checkVersion() {
   else fail('V779 Battle Memoir campaign actions must be compact, horizontally aligned controls without an outer panel');
 
   const attackTaskDispatchCard =
-    html.includes('attackActions=780-punch-dispatch-card') &&
+    html.includes('attackActions=781-warm-root-card-priority') &&
     read('css/60-punch-theme-system.css').includes('V780 — compact, tiered dispatch card for each attack task') &&
     read('js/17-attack-timer.js').includes('class="attack-row-action-card"') &&
-    read('css/60-punch-theme-system.css').includes('.attack-wave-action-cell .attack-row-action-card') &&
+    read('css/60-punch-theme-system.css').includes('V781 — unify attack task cards on the warm Punch surface') &&
+    read('css/50-theme-tokens.css').includes('--tt-theme-attack-action-card-raised: #3b2a1e;') &&
+    read('css/50-theme-tokens.css').includes('--tt-theme-attack-action-card-deep: #251b15;') &&
+    read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,var(--tt-theme-attack-action-card-raised),var(--tt-theme-attack-action-card-deep)) !important;') &&
+    read('css/60-punch-theme-system.css').includes('border:1px solid var(--tt-theme-attack-action-card-border) !important;') &&
     !read('css/40-latest-feature-overrides.css').includes('min-height:34px!important;') &&
-    read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));') &&    read('css/60-punch-theme-system.css').includes('grid-template-columns:minmax(0,1fr);') &&
-    read('css/60-punch-theme-system.css').includes('.attack-row-send-actions .attack-send-row-btn {\n  min-height:40px;') &&
-    read('css/60-punch-theme-system.css').includes('min-height:40px;') &&
-    read('css/60-punch-theme-system.css').includes('justify-self:end;') &&
-    !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V780 — compact, tiered dispatch card')).includes('!important');
-  if (attackTaskDispatchCard) pass('V780 attack task dispatch area uses a compact Punch card, clear primary send action, quiet delete control and no new !important debt');
-  else fail('V780 attack task dispatch area must keep the new Punch visual hierarchy without adding !important debt');
+    (read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V781 — unify attack task cards')).match(/!important/g)||[]).length === 6 &&
+    read('tests/preview/site-open.spec.mjs').includes('V781 attack task controls keep a consistent warm Punch surface for true and fake waves');
+  if (attackTaskDispatchCard) pass('V781 attack task cards use one enforced warm Punch surface while true-wave blue stays on the compact loadout label');
+  else fail('V781 attack task cards must enforce a consistent warm Punch surface independently of wave row styling');
 
   const enemyOverviewPunchRework =
     html.includes('enemyOverview=777-punch-table') &&
@@ -324,7 +325,7 @@ function checkVersion() {
   const v743OperationNameCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge') &&
     html.includes('40-latest-feature-overrides.css?v=774-enemy-monitor-summary-alert-links') &&
-    html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
+    html.includes('50-theme-tokens.css?v=781-attack-card-palette-tokens') &&
     html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
     html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all&rev=760-battle-campaign-delete&memoir=762-battle-memoir-real-wave-win-actions&arrival=766-compact-owner-actions-refresh-relocation') &&
@@ -884,7 +885,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('Verify the source village and troop quantities before confirming in Travian') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('cardNonUnitTransforms.length).toBe(0') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('fivePlanLayout.maxCardHeight).toBeLessThanOrEqual(170)') &&
-    read('index.html').includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
+    read('index.html').includes('50-theme-tokens.css?v=781-attack-card-palette-tokens') &&
     !read('index.html').includes('ops-personal-plan-guidance') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("waveFrameStyles.fake.borderTopWidth).toBe('1px')") &&
     !read('index.html').includes('id="opsGeneratedLinksWrap"') &&
@@ -1371,7 +1372,7 @@ function checkVersion() {
   else fail('V637 Oasis shell must not retain the legacy Cybernetic blue frame');
 
   const warmCanvasGuard = hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
+    html.includes('50-theme-tokens.css?v=781-attack-card-palette-tokens') &&
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     html.includes('00-foundation.css?v=749-training-queue-ahk-bridge') &&
@@ -1554,7 +1555,7 @@ function checkVersion() {
   } else pass('V568 excludes the Punch training queue from legacy green row backgrounds and refreshes CSS cache');
   if (!html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') || !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') ||
       !html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name')) fail('V610 attack timer parser and Punch theme cache-busters must match');
-  if (!html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') ||
+  if (!html.includes('50-theme-tokens.css?v=781-attack-card-palette-tokens') ||
       !hasVersionedStylesheet(html, 'css/60-punch-theme-system.css')) fail('Punch token and theme CSS cache-busters must match their current versions');
   const trainingQueuePunchCss = read('css/60-punch-theme-system.css');
   const cssBeforeV603Delete = trainingQueuePunchCss.split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[0];
@@ -3157,7 +3158,7 @@ function checkTrainingImportPunchUx() {
   if (buildingLevelSettingsUi && simplifiedTroopPicker) pass('V565 keeps level controls visible, displays a full-width troop checklist with the unselected list collapsed by default, preserves manual expansion across re-renders, and keeps internal costs');
   else fail('V565 must keep level controls visible, keep unselected troops collapsed by default, preserve manual expansion, hide visible resource inputs without removing internal values, and retain Punch styling without !important debt');
 
-  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
+  const trainingWarmSurfaces = html.includes('50-theme-tokens.css?v=781-attack-card-palette-tokens') &&
     hasVersionedStylesheet(html, 'css/30-responsive-and-surface-overrides.css') &&
     globalCss.includes('[class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel)') &&
     theme.includes('html body #trainBuildingLevelPanel.train-building-level-panel') &&

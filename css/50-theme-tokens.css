@@ -64,6 +64,11 @@
   --tt-theme-attack-real-wave-border: rgba(35,174,255,.82);
   --tt-theme-attack-real-wave-glow: rgba(35,174,255,.22);
   --tt-theme-attack-real-wave-ink: rgb(238 249 255);
+  /* V781 — stable warm surfaces for attack action cards; independent of wave state. */
+  --tt-theme-attack-action-card-raised: #3b2a1e;
+  --tt-theme-attack-action-card-deep: #251b15;
+  --tt-theme-attack-action-card-border: var(--tt-theme-border);
+
   --tt-theme-focus: #f0cda4;
   --tt-theme-punch-orange: #df8247;
   --tt-theme-punch-orange-soft: #efad76;
