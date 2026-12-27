@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 763) fail(`Expected version.json version 763, found ${version.version}`);
+  if (version.version !== 764) fail(`Expected version.json version 764, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '763.0.0') fail(`Expected package.json version 763.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V763');
+  if (packageMeta && packageMeta.version !== '764.0.0') fail(`Expected package.json version 764.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V764');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="763"') || !html.includes('V763')) fail('index.html version markers are not consistently set to V763');
+  if (!html.includes('content="764"') || !html.includes('V764')) fail('index.html version markers are not consistently set to V764');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -572,6 +572,19 @@ function checkVersion() {
     operationsClient.includes("if(!confirm('確定要刪除整場") &&
     !operationsClient.includes('第二次確認') &&
     operationsClient.includes('所有專屬網址將立即失效');
+  const participantArrivalOffset =
+    operationsClient.includes('function participantArrivalOffsetSeconds') &&
+    operationsClient.includes('function shiftParticipantTaskSchedule') &&
+    operationsClient.includes('data-arrival-offset-step') &&
+    operationsClient.includes('data-arrival-offset-reset') &&
+    operationsClient.includes('participant.plan_payload?.arrivalOffsetSeconds') &&
+    operationsClient.includes('p_participant_plans:[generated]') &&
+    operationsClient.includes('refreshParticipantAccessCells(dashboardSnapshot?.participants') &&
+    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('owner adjusts one participant arrival and send times without changing other allies');
+  if (participantArrivalOffset) pass('V764 Owner can adjust one participant personal arrival by seconds; send times shift equally, offsets survive re-publish, and other participants remain unchanged');
+  else fail('V764 participant arrival offset must persist per participant, shift both send and arrival timestamps, survive re-publish, and be covered by browser regression');
+
   const participantLinkMigration = read('supabase/migrations/202612200004_travian_operation_participant_link_verify.sql');
   const operationsOriginalPrivateLinks =
     operationsClient.includes('ttAllianceOpsPrivateLinks:') &&
