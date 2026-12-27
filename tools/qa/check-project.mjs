@@ -155,10 +155,10 @@ function checkVersion() {
   const frequentRosterAddButtonTop =
     html.includes('rosterAdd=776-top-aligned') &&
     read('css/60-punch-theme-system.css').includes('V776 — keep the frequent-roster add-player action pinned to the top') &&
-    read('css/60-punch-theme-system.css').includes('#opsFrequentRoster > .ops-roster-heading {\n  align-items:start;') &&
-    read('css/60-punch-theme-system.css').includes('grid-template-columns:minmax(0,1fr) auto;') &&
+    read('css/60-punch-theme-system.css').includes('#opsFrequentRoster > .ops-roster-heading {\n    display:block;\n    position:relative;') &&
+    read('css/60-punch-theme-system.css').includes('#opsFrequentRoster #opsFrequentRosterAdd {\n    position:absolute;\n    top:0;') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('addButtonTopOffset') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes('headingColumnCount');
+    read('tests/preview/alliance-operations.spec.mjs').includes('headingDisplay');
   if(frequentRosterAddButtonTop) pass('V776 frequent-roster add-player button aligns to the top of the expanded roster on desktop and mobile');
   else fail('V776 frequent-roster add-player button must stay top-aligned instead of vertically centering beside the expanded list');
 
