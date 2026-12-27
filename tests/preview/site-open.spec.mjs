@@ -970,6 +970,24 @@ test('Battle Memoir campaign delete removes every report in the campaign after c
   const card = page.locator('#memoirList .memoir-campaign-card');
   await expect(card).toHaveCount(1);
   await expect(card.locator('details.memoir-campaign-reports > summary')).toContainText('2 份');
+  const actionRail = card.locator('.memoir-card-head-actions');
+  await expect(actionRail).toBeVisible();
+  const actionRailStyle = await actionRail.evaluate(el => {
+    const style = getComputedStyle(el);
+    return {
+      backgroundImage: style.backgroundImage,
+      backgroundColor: style.backgroundColor,
+      borderColor: style.borderTopColor,
+      borderRadius: style.borderRadius
+    };
+  });
+  expect(actionRailStyle.backgroundImage).toContain('48, 36, 29');
+  expect(actionRailStyle.backgroundImage).toContain('33, 25, 20');
+  expect(actionRailStyle.backgroundImage).not.toContain('18, 59, 57');
+  expect(actionRailStyle.borderRadius).toBe('10px');
+  const resultBadge = actionRail.locator('.memoir-result-pill');
+  await expect(resultBadge).toBeVisible();
+  expect(await resultBadge.getAttribute('class')).toContain('memoir-result-');
   const deleteButton = card.locator('[data-delete-campaign]');
   await expect(deleteButton).toContainText('刪除此戰役');
   await page.once('dialog', dialog => dialog.accept());
