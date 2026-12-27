@@ -574,7 +574,7 @@
   // V774：成功解析後不再顯示逐村預覽，避免重複呈現整份玩家資料。
   function previewParsed(){
     if(!preview)return;
-    preview.innerHTML='';preview.hidden=true;preview.setAttribute('aria-hidden','true');
+    preview.innerHTML='';
     preview.hidden=true;
     preview.setAttribute('aria-hidden','true');
   }
