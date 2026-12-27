@@ -175,7 +175,7 @@ function checkVersion() {
   else fail('V779 Battle Memoir campaign actions must be compact, horizontally aligned controls without an outer panel');
 
   const attackTaskDispatchCard =
-    html.includes('attackActions=781-punch-card-warm-surface') &&
+    html.includes('attackActions=781-warm-root-card-tokens') &&
     read('css/60-punch-theme-system.css').includes('V780 — compact, tiered dispatch card for each attack task') &&
     read('js/17-attack-timer.js').includes('class="attack-row-action-card"') &&
     read('css/60-punch-theme-system.css').includes('V781 — unify attack task cards on the warm Punch surface') &&
