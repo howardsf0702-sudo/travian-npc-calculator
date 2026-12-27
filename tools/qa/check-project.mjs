@@ -166,6 +166,7 @@ function checkVersion() {
     html.includes('enemyOverview=777-punch-table') &&
     read('css/30-responsive-and-surface-overrides.css').includes('[class*="section"]:not(.enemy-overview-section)') &&
     read('css/30-responsive-and-surface-overrides.css').includes('button:not(.enemy-mini):not(.enemy-player-jump)') &&
+    read('css/00-foundation.css').includes('button:not(.v494-feature-card):not(.tool-tab):not(.enemy-player-jump)') &&
     read('css/60-punch-theme-system.css').includes('V777 — Enemy Monitor summary is a Punch walnut report') &&
     read('css/60-punch-theme-system.css').includes('.enemy-alert-count-jump') &&
     read('tests/preview/site-open.spec.mjs').includes('visualStyle.alertBorderRadius');
