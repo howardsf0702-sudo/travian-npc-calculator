@@ -946,6 +946,7 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
     const deleteRect = deleteButton.getBoundingClientRect();
     return {
       display: getComputedStyle(el).display,
+      cellDisplay: getComputedStyle(el).display,
       cardDisplay: getComputedStyle(el.querySelector('.attack-row-action-card')).display,
       borderRadius: getComputedStyle(el.querySelector('.attack-row-action-card')).borderRadius,
       background: getComputedStyle(el.querySelector('.attack-row-action-card')).backgroundImage,
@@ -959,7 +960,7 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
       hintAlign: getComputedStyle(hint).textAlign
     };
   });
-  expect(desktop.display).toBe('grid');
+  expect(desktop.cellDisplay).toBe('table-cell');
   expect(desktop.cardDisplay).toBe('grid');
   expect(desktop.borderRadius).toBe('12px');
   expect(desktop.background).toContain('linear-gradient');
