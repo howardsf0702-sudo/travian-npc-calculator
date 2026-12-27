@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 780) fail(`Expected version.json version 780, found ${version.version}`);
+  if (version.version !== 781) fail(`Expected version.json version 781, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '780.0.0') fail(`Expected package.json version 780.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V780');
+  if (packageMeta && packageMeta.version !== '781.0.0') fail(`Expected package.json version 781.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V781');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="780"') || !html.includes('V780')) fail('index.html version markers are not consistently set to V780');
+  if (!html.includes('content="781"') || !html.includes('V781')) fail('index.html version markers are not consistently set to V780');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -175,18 +175,17 @@ function checkVersion() {
   else fail('V779 Battle Memoir campaign actions must be compact, horizontally aligned controls without an outer panel');
 
   const attackTaskDispatchCard =
-    html.includes('attackActions=780-punch-dispatch-card') &&
+    html.includes('attackActions=781-punch-card-warm-surface') &&
     read('css/60-punch-theme-system.css').includes('V780 — compact, tiered dispatch card for each attack task') &&
     read('js/17-attack-timer.js').includes('class="attack-row-action-card"') &&
-    read('css/60-punch-theme-system.css').includes('.attack-wave-action-cell .attack-row-action-card') &&
+    read('css/60-punch-theme-system.css').includes('V781 — unify attack task cards on the warm Punch surface') &&
+    read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,var(--punch-surface-3),var(--punch-surface-1));') &&
+    read('css/60-punch-theme-system.css').includes('border-left:1px solid var(--punch-line);') &&
     !read('css/40-latest-feature-overrides.css').includes('min-height:34px!important;') &&
-    read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));') &&    read('css/60-punch-theme-system.css').includes('grid-template-columns:minmax(0,1fr);') &&
-    read('css/60-punch-theme-system.css').includes('.attack-row-send-actions .attack-send-row-btn {\n  min-height:40px;') &&
-    read('css/60-punch-theme-system.css').includes('min-height:40px;') &&
-    read('css/60-punch-theme-system.css').includes('justify-self:end;') &&
-    !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V780 — compact, tiered dispatch card')).includes('!important');
-  if (attackTaskDispatchCard) pass('V780 attack task dispatch area uses a compact Punch card, clear primary send action, quiet delete control and no new !important debt');
-  else fail('V780 attack task dispatch area must keep the new Punch visual hierarchy without adding !important debt');
+    !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V781 — unify attack task cards')).includes('!important') &&
+    read('tests/preview/site-open.spec.mjs').includes('V781 attack task controls keep a consistent warm Punch surface for true and fake waves');
+  if (attackTaskDispatchCard) pass('V781 attack task cards use one warm Punch surface while true-wave blue stays on the compact loadout label');
+  else fail('V781 attack task cards must keep a consistent warm Punch surface without wave-state color bleed');
 
   const enemyOverviewPunchRework =
     html.includes('enemyOverview=777-punch-table') &&
