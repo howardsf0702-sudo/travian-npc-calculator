@@ -9335,10 +9335,10 @@ html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arri
 html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune {
   grid-template-columns:minmax(0,1fr);
   align-items:stretch;
-  gap:6px;
+  gap:5px;
   width:100%;
   max-width:228px;
-  padding:7px 8px;
+  padding:6px 8px;
 }
 html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-head {
   display:flex;
