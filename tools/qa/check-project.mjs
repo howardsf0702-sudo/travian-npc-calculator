@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 776) fail(`Expected version.json version 776, found ${version.version}`);
+  if (version.version !== 777) fail(`Expected version.json version 777, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '776.0.0') fail(`Expected package.json version 776.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V776');
+  if (packageMeta && packageMeta.version !== '777.0.0') fail(`Expected package.json version 777.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V777');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="776"') || !html.includes('V776')) fail('index.html version markers are not consistently set to V776');
+  if (!html.includes('content="777"') || !html.includes('V777')) fail('index.html version markers are not consistently set to V777');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -136,7 +136,7 @@ function checkVersion() {
     enemyMonitorSource.includes('enemy-history-owner') &&
     enemyMonitorSource.includes("s.d1>=50||s.d7>=100") &&
     enemyMonitorSource.includes("s.d1>=25||s.d7>=50") &&
-    read('tests/preview/site-open.spec.mjs').includes('V774 renders cross-player totals and jumps from alert rows to the correct village history') &&
+    read('tests/preview/site-open.spec.mjs').includes('V777 renders the Punch player overview and keeps name/alert controls compact while preserving history jumps') &&
     read('css/40-latest-feature-overrides.css').includes('V774 — Enemy Monitor: cross-player totals');
   if(enemySummaryAndAlertNavigation) pass('V774 Enemy Monitor hides the raw parse preview, renders all-player statistics and alert villages, and supports direct history jumps');
   else fail('V774 Enemy Monitor must hide the duplicate parse preview and expose aggregate/player alert tables with working direct history navigation');
@@ -161,6 +161,16 @@ function checkVersion() {
     read('tests/preview/alliance-operations.spec.mjs').includes('headingDisplay');
   if(frequentRosterAddButtonTop) pass('V776 frequent-roster add-player button aligns to the top of the expanded roster on desktop and mobile');
   else fail('V776 frequent-roster add-player button must stay top-aligned instead of vertically centering beside the expanded list');
+
+  const enemyOverviewPunchRework =
+    html.includes('enemyOverview=777-punch-table') &&
+    read('css/30-responsive-and-surface-overrides.css').includes('[class*="section"]:not(.enemy-overview-section)') &&
+    read('css/30-responsive-and-surface-overrides.css').includes('button:not(.enemy-mini):not(.enemy-player-jump)') &&
+    read('css/60-punch-theme-system.css').includes('V777 — Enemy Monitor summary is a Punch walnut report') &&
+    read('css/60-punch-theme-system.css').includes('.enemy-alert-count-jump') &&
+    read('tests/preview/site-open.spec.mjs').includes('visualStyle.alertBorderRadius');
+  if(enemyOverviewPunchRework) pass('V777 Enemy Monitor totals use walnut section surfaces, text-only player links and compact champagne alert pills');
+  else fail('V777 Enemy Monitor summary must exclude legacy woodland/button skins and expose compact Punch player and alert controls');
 
   const memoirVictoryTheme = read('css/60-punch-theme-system.css');
   const memoirOutcomeTheme = read('css/30-responsive-and-surface-overrides.css');
