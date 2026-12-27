@@ -9406,11 +9406,11 @@ html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arri
 /* V775 — compact, readable frequent-roster rows: identity, villages and actions share one line. */
 html body #allianceOpsPage .ops-roster-player {
   display:grid;
-  grid-template-columns:minmax(145px,.8fr) minmax(220px,1.15fr) minmax(245px,1.1fr);
+  grid-template-columns:minmax(135px,.75fr) minmax(270px,1.25fr) minmax(245px,1fr);
   grid-template-areas:"identity villages actions";
   align-items:center;
-  gap:8px 14px;
-  padding:10px 12px;
+  gap:6px 12px;
+  padding:8px 12px;
   border-radius:10px;
 }
 html body #allianceOpsPage .ops-roster-player-head { display:contents; }
@@ -9437,7 +9437,7 @@ html body #allianceOpsPage .ops-roster-player-choice small {
 }
 html body #allianceOpsPage .ops-roster-villages {
   grid-area:villages;
-  gap:6px;
+  gap:4px;
   min-width:0;
   padding:0 0 0 11px;
   border-top:0;
@@ -9445,9 +9445,9 @@ html body #allianceOpsPage .ops-roster-villages {
 }
 html body #allianceOpsPage .ops-roster-village {
   min-width:0;
-  min-height:42px;
+  min-height:38px;
   gap:9px;
-  padding:7px 9px;
+  padding:5px 8px;
   border:1px solid var(--tt-theme-page-line-soft);
   border-radius:8px;
   background:color-mix(in srgb,var(--tt-theme-page-panel-raised) 72%,transparent);
