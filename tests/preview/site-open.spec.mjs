@@ -921,10 +921,13 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
   await expect(row).toHaveCount(1);
   await row.locator('.attack-type-btn.true').click();
   await expect(row.locator('.attack-type-btn.false')).toBeVisible();
-  await page.locator('#attackWaveClubAvailable').fill('10000');
-  await page.locator('#attackWaveCatapultAvailable').fill('1000');
-  await page.locator('#attackWaveWavesPerTarget').fill('4');
+  await page.evaluate(() => {
+    document.querySelector('#attackWaveClubAvailable').value = '10000';
+    document.querySelector('#attackWaveCatapultAvailable').value = '1000';
+    document.querySelector('#attackWaveWavesPerTarget').value = '4';
+  });
   await page.locator('#attackWaveCalculate').click();
+  await expect(page.locator('#atkWaveAllocationStatus')).toHaveText('已載入上次兵力分配');
   const action = row.locator('.attack-wave-action-cell');
   const send = action.locator('.attack-send-row-btn');
   const remove = action.locator('.attack-delete-row-btn');
