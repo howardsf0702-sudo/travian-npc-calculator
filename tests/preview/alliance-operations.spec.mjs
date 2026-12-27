@@ -1022,7 +1022,7 @@ test('Commander confirms the ally roster once and every reported ally automatica
     };
     const participants = [
       { participant_id: 'ally-a', display_name: 'Wall Breaker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '-20|35', arenaLevel: 15, artifactBoots: 'large', tribe: 'germanic' }] }, army_payload: { villages: [{ coord: '-20|35', tribe: 'germanic', attackTroops: { club1: 1000 }, rams: 200, catapults: 100 }] }, plan_payload: { tasks: [] } },
-      { participant_id: 'ally-b', display_name: 'Main Attacker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '-21|36', arenaLevel: 10, artifactBoots: 'none', tribe: 'gaul' }] }, army_payload: { villages: [{ coord: '-21|36', tribe: 'gaul', attackTroops: { swordsman: 800 } }] }, plan_payload: { tasks: [] } },
+      { participant_id: 'ally-b', display_name: 'Main Attacker', owner_player_portal_id: 'main-attacker-portal', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '-21|36', arenaLevel: 10, artifactBoots: 'none', tribe: 'gaul' }] }, army_payload: { villages: [{ coord: '-21|36', tribe: 'gaul', attackTroops: { swordsman: 800 } }] }, plan_payload: { tasks: [] } },
       { participant_id: 'ally-c', display_name: 'Follow-up Attacker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '1|1', arenaLevel: 0, artifactBoots: 'none', tribe: 'roman' }] }, army_payload: { villages: [{ coord: '1|1', tribe: 'roman', attackTroops: { imperian: 100 } }] }, plan_payload: { tasks: [] } },
       { participant_id: 'ally-pending', display_name: 'NoName', report_updated_at: null, revoked: false, profile_payload: { villages: [] }, army_payload: { villages: [] }, plan_payload: { tasks: [{ taskId: 'previous-task' }] } }
     ];
@@ -1054,6 +1054,16 @@ test('Commander confirms the ally roster once and every reported ally automatica
   await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
   await page.locator('[data-open-operation="operation-auto-match"]').click();
   await expect(page.locator('#opsDashboardPanel')).toBeVisible();
+  await expect(page.locator('#opsReportsStep > .ops-step-heading #opsRefreshDashboard')).toHaveCount(0);
+  const reportManagementHeading=page.locator('#opsReportsStep .ops-section-heading');
+  await expect(reportManagementHeading).toContainText('回報狀態與私人連結管理');
+  await expect(reportManagementHeading.locator('#opsRefreshDashboard')).toBeVisible();
+  const refreshButtonMetrics=await reportManagementHeading.locator('#opsRefreshDashboard').evaluate(el=>({
+    height:el.getBoundingClientRect().height,
+    width:el.getBoundingClientRect().width
+  }));
+  expect(refreshButtonMetrics.height).toBeLessThanOrEqual(33);
+  expect(refreshButtonMetrics.width).toBeLessThanOrEqual(170);
   await expect(page.locator('#opsRefreshOperations')).toHaveCount(0);
   await expect(page.locator('.ops-workflow-steps')).toHaveCount(0);
   await expect(page.locator('[data-ops-jump]')).toHaveCount(0);
@@ -1073,6 +1083,15 @@ test('Commander confirms the ally roster once and every reported ally automatica
   await expect(page.locator('#opsPublishExportedPlan')).toBeEnabled();
   await expect(page.locator('#opsPublishExportedPlan')).toContainText('確認配對並發布到盟友個人頁');
   await page.setViewportSize({ width: 390, height: 844 });
+  const mobileRefreshMetrics=await reportManagementHeading.evaluate(heading=>{
+    const headingRect=heading.getBoundingClientRect();
+    const buttonRect=heading.querySelector('#opsRefreshDashboard').getBoundingClientRect();
+    return {headingRight:headingRect.right,buttonRight:buttonRect.right,buttonHeight:buttonRect.height};
+  });
+  expect(mobileRefreshMetrics.buttonRight).toBeLessThanOrEqual(mobileRefreshMetrics.headingRight+1);
+  expect(mobileRefreshMetrics.buttonHeight).toBeLessThanOrEqual(33);
+
+
   const publishLayout = await page.locator('#opsPublishExportedPlanWrap').evaluate(card => {
     const copy = card.querySelector('.ops-export-publish-copy');
     const title = copy.querySelector('b');
@@ -1148,9 +1167,33 @@ test('Commander confirms the ally roster once and every reported ally automatica
   await expect(page.locator('#opsPlannerPanel')).toBeHidden();
 
   // Owner can adjust one participant's entire personal schedule without changing peers.
+  await page.setViewportSize({ width: 1440, height: 960 });
   const mainOffsetCell=page.locator('#opsParticipantsTable [data-private-link-cell][data-participant-id="ally-b"]');
   const wallOffsetCell=page.locator('#opsParticipantsTable [data-private-link-cell][data-participant-id="ally-a"]');
   await expect(mainOffsetCell.locator('.ops-arrival-tune')).toBeVisible();
+  const accessMetrics=await mainOffsetCell.locator('.ops-participant-access').evaluate(el=>{
+    const buttons=[...el.querySelectorAll(':scope > button')].map(button=>{
+      const rect=button.getBoundingClientRect();
+      return {top:rect.top,height:rect.height,width:rect.width};
+    });
+    const rect=el.getBoundingClientRect();
+    return {width:rect.width,height:rect.height,buttons};
+  });
+  expect(accessMetrics.width).toBeLessThanOrEqual(228.5);
+  expect(accessMetrics.height).toBeLessThanOrEqual(110);
+  expect(accessMetrics.buttons).toHaveLength(3);
+  expect(Math.max(...accessMetrics.buttons.map(button=>button.height))).toBeLessThanOrEqual(31);
+  expect(Math.max(...accessMetrics.buttons.map(button=>button.top))-Math.min(...accessMetrics.buttons.map(button=>button.top))).toBeLessThanOrEqual(1.5);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileAccessMetrics=await mainOffsetCell.locator('.ops-participant-access').evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const buttons=[...el.querySelectorAll(':scope > button')].map(button=>button.getBoundingClientRect());
+    return {width:rect.width,buttonHeights:buttons.map(button=>button.height),buttonTops:buttons.map(button=>button.top)};
+  });
+  expect(mobileAccessMetrics.width).toBeLessThanOrEqual(228.5);
+  expect(Math.max(...mobileAccessMetrics.buttonHeights)).toBeLessThanOrEqual(31);
+  expect(Math.max(...mobileAccessMetrics.buttonTops)-Math.min(...mobileAccessMetrics.buttonTops)).toBeLessThanOrEqual(1.5);
+
   const tunerMetrics=await mainOffsetCell.locator('.ops-arrival-tune').evaluate(el=>({
     width:el.getBoundingClientRect().width,
     height:el.getBoundingClientRect().height,
