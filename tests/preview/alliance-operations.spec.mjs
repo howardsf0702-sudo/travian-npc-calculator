@@ -1001,7 +1001,7 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
 });
 
 
-test('Commander confirms the ally roster once and every reported ally automatically receives all exported targets with their own launch times', async ({ page, context }) => {
+test('Commander confirms the ally roster once and every reported ally automatically receives all exported targets; owner adjusts one participant arrival and send times without changing other allies', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -1146,6 +1146,34 @@ test('Commander confirms the ally roster once and every reported ally automatica
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('目前狀態：已發布');
   await expect(page.locator('#opsTargetStep')).toBeHidden();
   await expect(page.locator('#opsPlannerPanel')).toBeHidden();
+
+  // Owner can adjust one participant's entire personal schedule without changing peers.
+  const mainOffsetCell=page.locator('#opsParticipantsTable [data-private-link-cell][data-participant-id="ally-b"]');
+  const wallOffsetCell=page.locator('#opsParticipantsTable [data-private-link-cell][data-participant-id="ally-a"]');
+  await expect(mainOffsetCell.locator('.ops-arrival-tune')).toBeVisible();
+  await expect(mainOffsetCell.locator('[data-arrival-offset-value]')).toHaveText('+0 秒');
+  await expect(wallOffsetCell.locator('[data-arrival-offset-value]')).toHaveText('+0 秒');
+  const mainBaseArrival=Date.parse(mainTasks[0].arrivalAtIso);
+  const mainBaseSend=Date.parse(mainTasks[0].sendAtIso);
+  const wallBaseArrival=Date.parse(wallTasks[0].arrivalAtIso);
+  await mainOffsetCell.locator('[data-arrival-offset-step="1"]').click();
+  await expect(mainOffsetCell.locator('[data-arrival-offset-value]')).toHaveText('+1 秒');
+  let personalAfterOffset=await page.evaluate(()=>window.__opsAutoMatchParticipants.map(p=>({id:p.participant_id,offset:p.plan_payload?.arrivalOffsetSeconds,tasks:p.plan_payload?.tasks||[]})));
+  const updatedMain=personalAfterOffset.find(p=>p.id==='ally-b');
+  expect(updatedMain.offset).toBe(1);
+  expect(Date.parse(updatedMain.tasks[0].arrivalAtIso)).toBe(mainBaseArrival+1000);
+  expect(Date.parse(updatedMain.tasks[0].sendAtIso)).toBe(mainBaseSend+1000);
+  expect(personalAfterOffset.find(p=>p.id==='ally-a').offset||0).toBe(0);
+  expect(Date.parse(personalAfterOffset.find(p=>p.id==='ally-a').tasks[0].arrivalAtIso)).toBe(wallBaseArrival);
+  const offsetSaveCalls=await page.evaluate(()=>window.__opsAutoMatchCalls.filter(call=>call.name==='save_travian_operation_planning'));
+  expect(offsetSaveCalls).toHaveLength(2);
+  expect(offsetSaveCalls[1].args.p_participant_plans).toHaveLength(1);
+  expect(offsetSaveCalls[1].args.p_participant_plans[0].participant_id).toBe('ally-b');
+  await mainOffsetCell.locator('[data-arrival-offset-reset]').click();
+  await expect(mainOffsetCell.locator('[data-arrival-offset-value]')).toHaveText('+0 秒');
+  personalAfterOffset=await page.evaluate(()=>window.__opsAutoMatchParticipants.map(p=>({id:p.participant_id,offset:p.plan_payload?.arrivalOffsetSeconds,tasks:p.plan_payload?.tasks||[]})));
+  expect(personalAfterOffset.find(p=>p.id==='ally-b').offset).toBe(0);
+  expect(Date.parse(personalAfterOffset.find(p=>p.id==='ally-b').tasks[0].arrivalAtIso)).toBe(mainBaseArrival);
 });
 
 

@@ -8771,3 +8771,56 @@ html body:not(.light-mode) #battleMemoirPage .memoir-card.memoir-campaign-card .
     border-radius:9px;
   }
 }
+
+
+/* V764 — compact per-participant arrival offset controls, using existing Punch semantic surfaces. */
+html body #allianceOpsPage .ops-arrival-tune {
+  display:grid;
+  gap:6px;
+  margin-top:4px;
+  padding:8px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:9px;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-soft),var(--tt-theme-page-inset));
+}
+html body #allianceOpsPage .ops-arrival-tune-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  color:var(--tt-theme-page-muted);
+  font-size:9px;
+  font-weight:750;
+}
+html body #allianceOpsPage .ops-arrival-tune-head b {
+  color:var(--tt-theme-page-accent);
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+}
+html body #allianceOpsPage .ops-arrival-tune-actions {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px;
+}
+html body #allianceOpsPage .ops-arrival-tune-actions button {
+  min-width:0;
+  width:100%;
+  padding:5px 3px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:6px;
+  background:var(--tt-theme-page-panel-raised);
+  color:var(--tt-theme-page-text);
+  font-size:9px;
+  font-weight:800;
+  line-height:1.25;
+  white-space:nowrap;
+}
+html body #allianceOpsPage .ops-arrival-tune-actions button:disabled {
+  opacity:.42;
+  cursor:not-allowed;
+}
+html body #allianceOpsPage .ops-arrival-tune > small {
+  color:var(--tt-theme-page-muted);
+  font-size:8px;
+  line-height:1.35;
+}
