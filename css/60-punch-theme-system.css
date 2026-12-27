@@ -9311,15 +9311,17 @@ html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arri
   }
   html body #allianceOpsPage .ops-participant-roster .ops-participant-access {
     grid-template-columns:repeat(3,minmax(0,1fr));
-    width:100%;
-    max-width:none;
+    width:min(100%,228px);
+    max-width:228px;
+    justify-self:start;
     gap:6px;
   }
   html body #allianceOpsPage .ops-participant-roster .ops-participant-access > button {
-    min-height:36px;
-    height:auto;
-    max-height:none;
-    font-size:11px;
+    min-height:30px;
+    height:30px;
+    max-height:30px;
+    padding:4px 4px;
+    font-size:10.5px;
   }
   html body #allianceOpsPage .ops-participant-roster .ops-participant-access > .ops-arrival-tune {
     grid-template-columns:minmax(0,1fr);
