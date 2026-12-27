@@ -903,7 +903,7 @@ test('V725 Taiwan send mode uses a dispatch date, preserves the first-wave arriv
   expect(countryTheme.result).not.toContain('23, 71, 102');
 });
 
-test('V780 attack task controls render as a compact Punch card on desktop and mobile', async ({ page, context }) => {
+test('V781 attack task controls keep a consistent warm Punch surface for true and fake waves', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => localStorage.clear());
   await context.route('**/*', async (route) => {
@@ -915,10 +915,12 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
   await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
   await page.locator('#atkSourceCoord').fill('0/0');
   const paste = page.locator('#atkTargetPaste');
-  await paste.fill('V780 Target (10|10)');
+  await paste.fill('V781 True target (10|10)' + String.fromCharCode(10) + 'V781 Fake target (20|20)');
   await paste.evaluate((el) => el.dispatchEvent(new Event('paste', { bubbles: true })));
-  const row = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'V780 Target' });
+  const row = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'V781 True target' });
+  const fakeRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'V781 Fake target' });
   await expect(row).toHaveCount(1);
+  await expect(fakeRow).toHaveCount(1);
   await row.locator('.attack-type-btn.true').click();
   await expect(row.locator('.attack-type-btn.false')).toBeVisible();
   await page.evaluate(() => {
@@ -928,42 +930,64 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
   });
   await page.locator('#attackWaveCalculate').click();
   await expect(page.locator('#atkWaveAllocationStatus')).toHaveText('已載入上次兵力分配');
+
   const action = row.locator('.attack-wave-action-cell');
+  const fakeAction = fakeRow.locator('.attack-wave-action-cell');
   const send = action.locator('.attack-send-row-btn');
   const remove = action.locator('.attack-delete-row-btn');
-  await expect(action.locator('.attack-row-wave-plan')).toBeVisible();
+  await expect(action.locator('.attack-row-wave-plan.real')).toBeVisible();
+  await expect(fakeAction.locator('.attack-row-wave-plan.fake')).toBeVisible();
   await expect(send).toBeVisible();
   await expect(send).toBeEnabled();
   await expect(remove).toContainText('刪除此任務');
   await expect(action.locator('.attack-row-send-hint')).toContainText('只預填本波棍棒兵');
 
   const desktop = await action.evaluate((el) => {
+    const card = el.querySelector('.attack-row-action-card');
     const sendButton = el.querySelector('.attack-send-row-btn');
     const deleteButton = el.querySelector('.attack-delete-row-btn');
     const hint = el.querySelector('.attack-row-send-hint');
-    const cell = el.getBoundingClientRect();
+    const rect = card.getBoundingClientRect();
     const sendRect = sendButton.getBoundingClientRect();
     const deleteRect = deleteButton.getBoundingClientRect();
+    const style = getComputedStyle(card);
     return {
-      display: getComputedStyle(el).display,
       cellDisplay: getComputedStyle(el).display,
-      cardDisplay: getComputedStyle(el.querySelector('.attack-row-action-card')).display,
-      borderRadius: getComputedStyle(el.querySelector('.attack-row-action-card')).borderRadius,
-      background: getComputedStyle(el.querySelector('.attack-row-action-card')).backgroundImage,
-      cardRight: el.querySelector('.attack-row-action-card').getBoundingClientRect().right,
+      cardDisplay: style.display,
+      borderRadius: style.borderRadius,
+      background: style.backgroundImage,
+      backgroundColor: style.backgroundColor,
+      borderLeftWidth: style.borderLeftWidth,
+      borderLeftColor: style.borderLeftColor,
       sendHeight: getComputedStyle(sendButton).minHeight,
       sendBackground: getComputedStyle(sendButton).backgroundImage,
       sendWidth: sendRect.width,
-      cellWidth: cell.width,
       deleteRight: deleteRect.right,
-      cellRight: cell.right,
+      cardRight: rect.right,
       hintAlign: getComputedStyle(hint).textAlign
+    };
+  });
+  const fakePalette = await fakeAction.locator('.attack-row-action-card').evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      background: style.backgroundImage,
+      backgroundColor: style.backgroundColor,
+      borderLeftWidth: style.borderLeftWidth,
+      borderLeftColor: style.borderLeftColor
     };
   });
   expect(desktop.cellDisplay).toBe('table-cell');
   expect(desktop.cardDisplay).toBe('grid');
   expect(desktop.borderRadius).toBe('12px');
   expect(desktop.background).toContain('linear-gradient');
+  expect(desktop.background).toContain('rgb(59, 42, 30)');
+  expect(desktop.background).toContain('rgb(37, 27, 21)');
+  expect(desktop.borderLeftWidth).toBe('1px');
+  expect(desktop.borderLeftColor).toContain('210, 157, 111');
+  expect(desktop.background).toBe(fakePalette.background);
+  expect(desktop.backgroundColor).toBe(fakePalette.backgroundColor);
+  expect(desktop.borderLeftWidth).toBe(fakePalette.borderLeftWidth);
+  expect(desktop.borderLeftColor).toBe(fakePalette.borderLeftColor);
   expect(desktop.sendHeight).toBe('40px');
   expect(desktop.sendBackground).toContain('linear-gradient');
   expect(desktop.sendWidth).toBeGreaterThan(80);
@@ -977,21 +1001,19 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
     const card = el.querySelector('.attack-row-action-card').getBoundingClientRect();
     const sendRect = sendButton.getBoundingClientRect();
     return {
-      display: getComputedStyle(el).display,
       cellRight: cell.right,
-      cardRight: card.right,
       viewportWidth: document.documentElement.clientWidth,
+      cardRight: card.right,
       sendHeight: getComputedStyle(sendButton).minHeight,
       sendWidth: sendRect.width,
-      cellWidth: cell.width
+      cardWidth: card.width
     };
   });
-  expect(mobile.display).toBe('grid');
   expect(mobile.cellRight).toBeLessThanOrEqual(mobile.viewportWidth + 1);
   expect(mobile.cardRight).toBeLessThanOrEqual(mobile.cellRight + 1);
   expect(mobile.sendHeight).toBe('42px');
   expect(mobile.sendWidth).toBeGreaterThan(100);
-  expect(mobile.sendWidth).toBeLessThanOrEqual(mobile.cellWidth);
+  expect(mobile.sendWidth).toBeLessThanOrEqual(mobile.cardWidth);
 });
 
 test('Battle Memoir automatically parses and saves pasted reports, ignores duplicates and preserves invalid text', async ({ page, context }) => {
