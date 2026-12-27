@@ -921,8 +921,9 @@ test('V781 attack task controls keep a consistent warm Punch surface for true an
   const fakeRow = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'V781 Fake target' });
   await expect(row).toHaveCount(1);
   await expect(fakeRow).toHaveCount(1);
-  await row.locator('.attack-type-btn.true').click();
-  await expect(row.locator('.attack-type-btn.false')).toBeVisible();
+  await fakeRow.locator('.attack-type-btn.true').click();
+  await expect(row.locator('.attack-type-btn.true')).toBeVisible();
+  await expect(fakeRow.locator('.attack-type-btn.false')).toBeVisible();
   await page.evaluate(() => {
     document.querySelector('#attackWaveClubAvailable').value = '10000';
     document.querySelector('#attackWaveCatapultAvailable').value = '1000';
