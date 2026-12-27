@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 774) fail(`Expected version.json version 774, found ${version.version}`);
+  if (version.version !== 775) fail(`Expected version.json version 775, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '774.0.0') fail(`Expected package.json version 774.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V774');
+  if (packageMeta && packageMeta.version !== '775.0.0') fail(`Expected package.json version 775.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V775');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="774"') || !html.includes('V774')) fail('index.html version markers are not consistently set to V774');
+  if (!html.includes('content="775"') || !html.includes('V775')) fail('index.html version markers are not consistently set to V774');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -140,6 +140,17 @@ function checkVersion() {
     read('css/40-latest-feature-overrides.css').includes('V774 — Enemy Monitor: cross-player totals');
   if(enemySummaryAndAlertNavigation) pass('V774 Enemy Monitor hides the raw parse preview, renders all-player statistics and alert villages, and supports direct history jumps');
   else fail('V774 Enemy Monitor must hide the duplicate parse preview and expose aggregate/player alert tables with working direct history navigation');
+
+  const frequentRosterPunchLayout =
+    html.includes('rosterLayout=775-compact-readable') &&
+    read('css/60-punch-theme-system.css').includes('V775 — compact, readable frequent-roster rows') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-areas:"identity villages actions";') &&
+    read('css/60-punch-theme-system.css').includes('font-size:17px;') &&
+    read('css/60-punch-theme-system.css').includes('font-size:13.5px;') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('actionButtonTopSpread') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('villageMetaFontSize');
+  if(frequentRosterPunchLayout) pass('V775 frequent roster uses compact identity/village/action columns with readable names and village details');
+  else fail('V775 frequent roster must keep player, villages and horizontal actions compact with larger readable type');
 
   const memoirVictoryTheme = read('css/60-punch-theme-system.css');
   const memoirOutcomeTheme = read('css/30-responsive-and-surface-overrides.css');

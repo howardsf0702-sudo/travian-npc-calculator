@@ -1738,12 +1738,35 @@ test('Owner can select a saved frequent ally and villages, then create one priva
     const disclosure = el.querySelector('#opsFrequentRosterDisclosure').getBoundingClientRect();
     const add = el.querySelector('#opsFrequentRosterAdd').getBoundingClientRect();
     const list = el.querySelector('#opsFrequentRosterList').getBoundingClientRect();
-    const card = el.querySelector('.ops-roster-player').getBoundingClientRect();
-    return { disclosureWidth: disclosure.width, addWidth: add.width, listWidth: list.width, cardWidth: card.width };
+    const cardElement = el.querySelector('.ops-roster-player');
+    const card = cardElement.getBoundingClientRect();
+    const style = getComputedStyle(cardElement);
+    const actions = cardElement.querySelector('.ops-roster-player-actions');
+    const actionButtons = [...actions.querySelectorAll('button')].map(button => button.getBoundingClientRect());
+    return {
+      disclosureWidth: disclosure.width, addWidth: add.width, listWidth: list.width,
+      cardWidth: card.width, cardHeight: card.height,
+      gridAreas: style.gridTemplateAreas,
+      headDisplay: getComputedStyle(cardElement.querySelector('.ops-roster-player-head')).display,
+      actionsDisplay: getComputedStyle(actions).display,
+      actionButtonTopSpread: Math.max(...actionButtons.map(rect => rect.top)) - Math.min(...actionButtons.map(rect => rect.top)),
+      playerNameFontSize: parseFloat(getComputedStyle(cardElement.querySelector('.ops-roster-player-choice b')).fontSize),
+      villageNameFontSize: parseFloat(getComputedStyle(cardElement.querySelector('.ops-roster-village b')).fontSize),
+      villageMetaFontSize: parseFloat(getComputedStyle(cardElement.querySelector('.ops-roster-village small')).fontSize)
+    };
   });
   expect(desktopRosterLayout.disclosureWidth).toBeGreaterThan(600);
   expect(desktopRosterLayout.addWidth).toBeLessThanOrEqual(220);
   expect(desktopRosterLayout.cardWidth).toBeGreaterThan(desktopRosterLayout.listWidth * 0.9);
+  console.log('[V775 roster layout]', JSON.stringify(desktopRosterLayout));
+  expect(desktopRosterLayout.cardHeight).toBeLessThan(160);
+  expect(desktopRosterLayout.gridAreas).toContain('identity villages actions');
+  expect(desktopRosterLayout.headDisplay).toBe('contents');
+  expect(desktopRosterLayout.actionsDisplay).toBe('flex');
+  expect(desktopRosterLayout.actionButtonTopSpread).toBeLessThan(2);
+  expect(desktopRosterLayout.playerNameFontSize).toBeGreaterThanOrEqual(16);
+  expect(desktopRosterLayout.villageNameFontSize).toBeGreaterThanOrEqual(13);
+  expect(desktopRosterLayout.villageMetaFontSize).toBeGreaterThanOrEqual(11);
 
   await page.locator('[data-roster-player-choice="roster-howard"]').check();
   await expect(page.locator('[data-roster-village="village-main"]')).toBeChecked();
@@ -1769,6 +1792,24 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   });
   expect(rosterLayout.width).toBeGreaterThan(0);
   expect(rosterLayout.right).toBeLessThanOrEqual(rosterLayout.viewport + 1);
+  const mobileRosterCard = page.locator('#opsFrequentRosterList .ops-roster-player').first();
+  const mobileRosterStyle = await mobileRosterCard.evaluate(card => {
+    const style = getComputedStyle(card);
+    const actionButtons = [...card.querySelectorAll('.ops-roster-player-actions button')].map(button => button.getBoundingClientRect());
+    const cardRect = card.getBoundingClientRect();
+    return {
+      gridAreas: style.gridTemplateAreas,
+      actionButtonTopSpread: Math.max(...actionButtons.map(rect => rect.top)) - Math.min(...actionButtons.map(rect => rect.top)),
+      buttonsFit: actionButtons.every(rect => rect.left >= cardRect.left - 1 && rect.right <= cardRect.right + 1),
+      nameSize: parseFloat(getComputedStyle(card.querySelector('.ops-roster-player-choice b')).fontSize)
+    };
+  });
+  expect(mobileRosterStyle.gridAreas).toContain('identity');
+  expect(mobileRosterStyle.gridAreas).toContain('villages');
+  expect(mobileRosterStyle.gridAreas).toContain('actions');
+  expect(mobileRosterStyle.actionButtonTopSpread).toBeLessThan(2);
+  expect(mobileRosterStyle.buttonsFit).toBe(true);
+  expect(mobileRosterStyle.nameSize).toBeGreaterThanOrEqual(16);
 
   await expect(page.locator('#opsGeneratedLinksWrap')).toHaveCount(0);
   await expect(page.locator('#opsParticipantsTable [data-copy-player-portal-id]')).toHaveCount(1);
