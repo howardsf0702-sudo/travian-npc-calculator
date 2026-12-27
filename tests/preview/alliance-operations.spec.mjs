@@ -223,7 +223,7 @@ test('Participant placeholders stay hidden until the private RPC returns real me
   await expect(profileSettings).not.toContainText('Delayed Village');
   await expect(profileSettings).toContainText('-7|9');
   await expect(profileSettings).toContainText('TS Lv.12');
-  await expect(profileSettings).toContainText('Small / Unique Boots ×2');
+  await expect(profileSettings).toContainText('Small Boots ×2');
   await expect(profileSettings).toContainText('CataTime');
   await expect(page.locator('#opsParticipantPanel')).toBeVisible();
   await expect(page.locator('#opsPortalBootstrap')).toBeHidden();
@@ -1729,6 +1729,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await page.locator('#opsRosterPlayerName').fill('Ally B');
   let editorVillages = page.locator('#opsRosterVillageEdits [data-roster-village-row]');
   await editorVillages.nth(0).locator('[data-roster-village-field="name"]').fill('西方主村');
+  await expect(editorVillages.nth(0).locator('[data-roster-village-field="artifactBoots"]')).toContainText('小型神器靴 ×2');
   await editorVillages.nth(0).locator('[data-roster-village-field="coord"]').fill('-10|20');
   await editorVillages.nth(0).locator('[data-roster-village-field="arenaLevel"]').fill('10');
   await editorVillages.nth(0).locator('[data-roster-village-field="artifactBoots"]').selectOption('large');
