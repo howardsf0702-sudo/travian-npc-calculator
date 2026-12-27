@@ -22,7 +22,8 @@ test('Toolkit brand masthead blends the full Punchi memorial artwork into one re
   await expect(header.locator('.brand-edition')).toContainText('ASIA 21 ×2');
   await expect(header.locator('.brand-credit')).toContainText('HOWARDSN');
   await expect(header.locator('.powered')).toContainText('POWERED BY AI');
-  await expect(header.locator('#brandVersion')).toHaveText('V773');
+  const buildVersion = await page.locator('meta[name="tt-build-version"]').getAttribute('content');
+  await expect(header.locator('#brandVersion')).toHaveText('V' + buildVersion);
 
   const desktop = await page.evaluate(() => {
     const shell = document.querySelector('.brand-memorial-shell');
