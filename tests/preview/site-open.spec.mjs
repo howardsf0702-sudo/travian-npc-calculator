@@ -933,6 +933,7 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
   const remove = action.locator('.attack-delete-row-btn');
   await expect(action.locator('.attack-row-wave-plan')).toBeVisible();
   await expect(send).toBeVisible();
+  await expect(send).toBeEnabled();
   await expect(remove).toContainText('刪除此任務');
   await expect(action.locator('.attack-row-send-hint')).toContainText('只預填本波棍棒兵');
 
