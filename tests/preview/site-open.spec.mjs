@@ -919,6 +919,12 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
   await paste.evaluate((el) => el.dispatchEvent(new Event('paste', { bubbles: true })));
   const row = page.locator('#atkResult table.attack-table tbody tr').filter({ hasText: 'V780 Target' });
   await expect(row).toHaveCount(1);
+  await row.locator('.attack-type-btn.true').click();
+  await expect(row.locator('.attack-type-btn.false')).toBeVisible();
+  await page.locator('#attackWaveClubAvailable').fill('10000');
+  await page.locator('#attackWaveCatapultAvailable').fill('1000');
+  await page.locator('#attackWaveWavesPerTarget').fill('4');
+  await page.locator('#attackWaveCalculate').click();
   const action = row.locator('.attack-wave-action-cell');
   const send = action.locator('.attack-send-row-btn');
   const remove = action.locator('.attack-delete-row-btn');
