@@ -584,6 +584,11 @@ function checkVersion() {
     operationsClient.includes('p_participant_plans:[generated]') &&
     operationsClient.includes('refreshParticipantAccessCells(dashboardSnapshot?.participants') &&
     html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune') &&
+    html.includes('arrival=765-compact-panel-readable-type') &&
+    read('css/60-punch-theme-system.css').includes('width:min(100%,228px)') &&
+    read('css/60-punch-theme-system.css').includes('height:30px') &&
+    read('css/60-punch-theme-system.css').includes('font-size:14px') &&
+    read('css/60-punch-theme-system.css').includes('font-size:11.5px') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('owner adjusts one participant arrival and send times without changing other allies');
   if (participantArrivalOffset) pass('V765 keeps the per-player arrival tuner compact (228px max) with larger readable labels and buttons; V764 behavior is preserved');
   else fail('V765 participant arrival tuner must stay compact and readable while preserving V764 per-participant schedule behavior');
