@@ -10038,3 +10038,20 @@ html body:not(.light-mode) #atkResult .attack-row-send-hint::before {
     transition:none;
   }
 }
+
+
+/* V781 — unify attack task cards on the warm Punch surface.
+   Wave identity belongs to the compact loadout label, not the entire action card. */
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table tbody tr > td.attack-wave-action-cell > .attack-row-action-card {
+  background:linear-gradient(145deg,var(--punch-surface-3),var(--punch-surface-1));
+  background-color:var(--punch-surface-2);
+  border-color:var(--punch-line);
+  border-left:1px solid var(--punch-line);
+  box-shadow:inset 0 1px 0 rgba(255,237,215,.07),0 4px 12px rgba(0,0,0,.16);
+}
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table tbody tr.attack-row-real-wave > td.attack-wave-action-cell > .attack-row-action-card {
+  background:linear-gradient(145deg,var(--punch-surface-3),var(--punch-surface-1));
+  background-color:var(--punch-surface-2);
+  border-color:var(--punch-line);
+  border-left:1px solid var(--punch-line);
+}
