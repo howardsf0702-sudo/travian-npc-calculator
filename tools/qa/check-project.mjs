@@ -604,7 +604,7 @@ function checkVersion() {
     !operationsClient.includes('小型／唯一神器靴') &&
     !operationsClient.includes('Small / Unique Boots ×2') &&
     !read('personal-war-planner/pwp.js').includes('Small / Unique Boots ×2') &&
-    read('tests/preview/personal-war-planner.spec.mjs').includes("getByText('Small Boots ×2')");
+    read('tests/preview/personal-war-planner.spec.mjs').includes("toContainText('Small Boots ×2')");
   if (bootsDisplayLabels) pass('V770 small Hero Boots are labelled Small Boots ×2 consistently without the Unique wording');
   else fail('V770 small Hero Boots display labels must say Small Boots ×2 and omit Unique');
   
