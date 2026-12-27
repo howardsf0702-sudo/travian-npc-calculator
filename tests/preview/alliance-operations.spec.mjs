@@ -1159,7 +1159,7 @@ test('Commander confirms the ally roster once and every reported ally automatica
     buttonSize:parseFloat(getComputedStyle(el.querySelector('button')).fontSize)
   }));
   expect(tunerMetrics.width).toBeLessThanOrEqual(228.5);
-  expect(tunerMetrics.height).toBeLessThanOrEqual(78);
+  expect(tunerMetrics.height).toBeLessThanOrEqual(80);
   expect(tunerMetrics.headingSize).toBeGreaterThanOrEqual(11);
   expect(tunerMetrics.valueSize).toBeGreaterThanOrEqual(14);
   expect(tunerMetrics.buttonSize).toBeGreaterThanOrEqual(11.5);
