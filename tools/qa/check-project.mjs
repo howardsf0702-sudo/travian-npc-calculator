@@ -2371,6 +2371,15 @@ function checkOasisTroopInventory() {
         dispatchEvent() {}, scrollIntoView() { this.scrolledIntoView = true; }
       });
       return elements.get(id);
+    },
+    querySelector(selector) {
+      if (selector !== '.oasis-topflow') return null;
+      if (!elements.has('oasis-topflow')) elements.set('oasis-topflow', {
+        scrolledIntoView: false,
+        scrollOptions: null,
+        scrollIntoView(options) { this.scrolledIntoView = true; this.scrollOptions = options; }
+      });
+      return elements.get('oasis-topflow');
     }
   };
   const storage = new Map();
@@ -2521,19 +2530,21 @@ function checkOasisTroopInventory() {
       if (pasteField.value !== '' || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90) {
         fail('Successful army paste should parse the troop counts and clear the pasted text');
       } else pass('Pasting a complete army page automatically parses and synchronizes troop counts');
-      if (!pasteField.scrolledIntoView) fail('Successful army paste should scroll to the Oasis troop inventory paste area');
-      else pass('Successful army paste scrolls to the Oasis troop inventory paste area');
+      const oasisTopFlow = fakeDocument.querySelector('.oasis-topflow');
+      if (!oasisTopFlow?.scrolledIntoView || oasisTopFlow.scrollOptions?.block !== 'start') fail('Successful army paste should scroll to the Oasis live troop summary and target paste section');
+      else pass('Successful army paste scrolls to the Oasis live troop summary and target paste section');
     }
 
     const manualClubField = fakeDocument.getElementById('oasisTroopInventoryManualClub');
     const manualKnightField = fakeDocument.getElementById('oasisTroopInventoryManualKnight');
     const manualSyncButton = fakeDocument.getElementById('oasisTroopInventoryManualSyncBtn');
-    pasteField.scrolledIntoView = false;
+    const oasisTopFlow = fakeDocument.querySelector('.oasis-topflow');
+    oasisTopFlow.scrolledIntoView = false;
     manualClubField.value = '120';
     manualKnightField.value = '30';
     if (typeof manualSyncButton.listeners.click === 'function') manualSyncButton.listeners.click();
-    if (!pasteField.scrolledIntoView) fail('Successful manual troop setup should scroll to the Oasis troop inventory paste area');
-    else pass('Setting the current troop inventory scrolls to the Oasis troop inventory paste area');
+    if (!oasisTopFlow.scrolledIntoView) fail('Successful manual troop setup should scroll to the Oasis live troop summary and target paste section');
+    else pass('Setting the current troop inventory scrolls to the Oasis live troop summary and target paste section');
   } catch (error) {
     fail('Oasis troop inventory regression test failed: ' + error.message);
   }
