@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 765) fail(`Expected version.json version 765, found ${version.version}`);
+  if (version.version !== 766) fail(`Expected version.json version 766, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '765.0.0') fail(`Expected package.json version 765.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V765');
+  if (packageMeta && packageMeta.version !== '766.0.0') fail(`Expected package.json version 766.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V766');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="765"') || !html.includes('V765')) fail('index.html version markers are not consistently set to V765');
+  if (!html.includes('content="766"') || !html.includes('V765')) fail('index.html version markers are not consistently set to V766');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -244,7 +244,7 @@ function checkVersion() {
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
-    html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all&rev=760-battle-campaign-delete&memoir=762-battle-memoir-real-wave-win-actions&arrival=765-compact-panel-readable-type') &&
+    html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all&rev=760-battle-campaign-delete&memoir=762-battle-memoir-real-wave-win-actions&arrival=766-compact-owner-actions-refresh-relocation') &&
     read('css/60-punch-theme-system.css').includes('width:min(100%,228px)') &&
     read('css/60-punch-theme-system.css').includes('font-size:14px') &&
     read('css/60-punch-theme-system.css').includes('font-size:11.5px');
@@ -256,7 +256,7 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v743OperationNameCacheKeys) pass('V748 CSS40/CSS60, V743 JS17, V764 JS29 and existing CSS50 cache keys match the current assets');
+  if (v743OperationNameCacheKeys) pass('V748 CSS40/CSS60, V743 JS17, V766 JS29 and existing CSS50 cache keys match the current assets');
   else fail('V748 CSS40/CSS60, V743 JS17 and V764 JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
@@ -485,7 +485,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune') &&
+    html.includes('js/29-alliance-operations.js?v=766-compact-owner-actions-refresh-relocation') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -575,6 +575,18 @@ function checkVersion() {
     operationsClient.includes("if(!confirm('確定要刪除整場") &&
     !operationsClient.includes('第二次確認') &&
     operationsClient.includes('所有專屬網址將立即失效');
+  const compactParticipantActions =
+    html.includes('回報狀態與私人連結管理') &&
+    html.indexOf('id="opsRefreshDashboard"') > html.indexOf('回報狀態與私人連結管理') &&
+    !html.slice(html.indexOf('id="opsReportsStep"'), html.indexOf('id="opsReportsStep"') + 900).includes('id="opsRefreshDashboard"') &&
+    operationsClient.includes('複製網址') && operationsClient.includes('停用入口') && operationsClient.includes('撤銷作戰') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(3,minmax(0,1fr))') &&
+    read('css/60-punch-theme-system.css').includes('height:30px') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('refreshButtonMetrics') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('accessMetrics.buttons');
+  if (compactParticipantActions) pass('V766 participant actions are compact inline controls and report refresh is beside the report-status management heading');
+  else fail('V766 participant actions must remain compact and the refresh button must live beside report-status management');
+
   const participantArrivalOffset =
     operationsClient.includes('function participantArrivalOffsetSeconds') &&
     operationsClient.includes('function shiftParticipantTaskSchedule') &&
@@ -590,8 +602,8 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('font-size:14px') &&
     read('css/60-punch-theme-system.css').includes('font-size:11.5px') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('owner adjusts one participant arrival and send times without changing other allies');
-  if (participantArrivalOffset) pass('V765 keeps the per-player arrival tuner compact (228px max) with larger readable labels and buttons; V764 behavior is preserved');
-  else fail('V765 participant arrival tuner must stay compact and readable while preserving V764 per-participant schedule behavior');
+  if (participantArrivalOffset) pass('V766 keeps compact participant actions in one row, moves report refresh beside the report-management heading, and preserves per-player arrival tuning');
+  else fail('V766 participant management actions must stay compact, with report refresh beside the report-management heading and V764 schedule behavior preserved');
 
   const participantLinkMigration = read('supabase/migrations/202612200004_travian_operation_participant_link_verify.sql');
   const operationsOriginalPrivateLinks =
