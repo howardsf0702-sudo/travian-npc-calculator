@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 778) fail(`Expected version.json version 778, found ${version.version}`);
+  if (version.version !== 779) fail(`Expected version.json version 779, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '778.0.0') fail(`Expected package.json version 778.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V778');
+  if (packageMeta && packageMeta.version !== '779.0.0') fail(`Expected package.json version 779.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V779');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="778"') || !html.includes('V778')) fail('index.html version markers are not consistently set to V778');
+  if (!html.includes('content="779"') || !html.includes('V779')) fail('index.html version markers are not consistently set to V779');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -162,13 +162,16 @@ function checkVersion() {
   if(frequentRosterAddButtonTop) pass('V776 frequent-roster add-player button aligns to the top of the expanded roster on desktop and mobile');
   else fail('V776 frequent-roster add-player button must stay top-aligned instead of vertically centering beside the expanded list');
 
-  const battleMemoirActionRailWalnut =
-    html.includes('memoirActionRail=778-walnut') &&
-    read('css/60-punch-theme-system.css').includes("V778 — Battle Memoir action rail: replace the stray green surface with the campaign's Punch walnut") &&
-    read('css/60-punch-theme-system.css').includes('var(--tt-theme-brand-bg),var(--tt-theme-memorial-bg-soft)') &&
-    read('tests/preview/site-open.spec.mjs').includes('actionRailStyle.backgroundImage');
-  if(battleMemoirActionRailWalnut) pass('V778 Battle Memoir campaign action rail uses the same walnut surface as the campaign heading while preserving result and delete controls');
-  else fail('V778 Battle Memoir action rail must use Punch walnut instead of the stray green surface');
+  const battleMemoirInlineActionToolbar =
+    html.includes('memoirActionRail=779-inline-actions') &&
+    read('css/60-punch-theme-system.css').includes('V779 — Battle Memoir controls become one clean inline toolbar') &&
+    read('css/60-punch-theme-system.css').includes('flex-wrap:nowrap !important;') &&
+    read('css/60-punch-theme-system.css').includes('background:transparent !important;') &&
+    read('css/60-punch-theme-system.css').includes('width:auto !important;') &&
+    read('tests/preview/site-open.spec.mjs').includes('desktopToolbar.removeWidth') &&
+    read('tests/preview/site-open.spec.mjs').includes('mobileToolbar.removeLeft');
+  if(battleMemoirInlineActionToolbar) pass('V779 Battle Memoir campaign status and delete controls use a compact inline toolbar with no nested panel');
+  else fail('V779 Battle Memoir campaign actions must be compact, horizontally aligned controls without an outer panel');
 
   const enemyOverviewPunchRework =
     html.includes('enemyOverview=777-punch-table') &&
