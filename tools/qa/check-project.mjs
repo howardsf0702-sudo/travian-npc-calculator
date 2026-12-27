@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 772) fail(`Expected version.json version 772, found ${version.version}`);
+  if (version.version !== 773) fail(`Expected version.json version 773, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '772.0.0') fail(`Expected package.json version 772.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V772');
+  if (packageMeta && packageMeta.version !== '773.0.0') fail(`Expected package.json version 773.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V773');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="772"') || !html.includes('V772')) fail('index.html version markers are not consistently set to V772');
+  if (!html.includes('content="773"') || !html.includes('V773')) fail('index.html version markers are not consistently set to V773');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -201,14 +201,23 @@ function checkVersion() {
     !read('js/11e-oasis-troop-inventory.js').includes('oasisTroopInventorySyncBtn') &&
     !read('js/11e-oasis-troop-inventory.js').includes('if (sync) sync.addEventListener') &&
     read('js/11e-oasis-troop-inventory.js').includes('paste.addEventListener("paste"') &&
-    read('js/11e-oasis-troop-inventory.js').includes('function scrollToOasisArmyPaste()') &&
-    read('js/11e-oasis-troop-inventory.js').includes('document.getElementById("oasisTroopInventoryPaste") || document.getElementById("oasisTroopInventory")') &&
+    read('js/11e-oasis-troop-inventory.js').includes('function scrollToOasisInventoryAndPaste()') &&
+    read('js/11e-oasis-troop-inventory.js').includes('document.querySelector(".oasis-topflow") || document.getElementById("oasisTroopInventory")') &&
+    read('js/11e-oasis-troop-inventory.js').includes('block: "start", inline: "nearest"') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes("armyPasteScroll).toEqual({ target: 'oasis-topflow', block: 'start', inline: 'nearest' })") &&
     !read('js/11e-oasis-troop-inventory.js').includes('document.getElementById("oasisPaste") || document.getElementById("oasisPasteWrap")') &&
     read('js/11e-oasis-troop-inventory.js').includes('window.setTimeout(syncPastedArmy, 0);') &&
     html.includes('id="oasisTroopInventoryManualSyncBtn"') &&
     read('js/11e-oasis-troop-inventory.js').includes('if (manualSync) manualSync.addEventListener("click"');
   if (oasisInventoryRedundantControlsRemoved) pass('V745 removes the redundant army parse button while keeping native paste auto-sync and manual troop setup');
   else fail('V745 must remove the army parse button and click handler while preserving native paste auto-sync and manual troop setup');
+
+  const armyPasteScrollTarget =
+    read('js/11e-oasis-troop-inventory.js').includes('function scrollToOasisInventoryAndPaste()') &&
+    read('js/11e-oasis-troop-inventory.js').includes('document.querySelector(".oasis-topflow")') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes("target: 'oasis-topflow', block: 'start', inline: 'nearest'");
+  if (armyPasteScrollTarget) pass('V773 successful army-page paste scrolls to the live troop summary and oasis paste area together');
+  else fail('V773 successful army-page paste must scroll to the Oasis top-flow inventory and target paste area');
 
   const frequentRosterOneClickApply =
     read('js/29-alliance-operations.js').includes('async function applySelectedFrequentRoster(){') &&
