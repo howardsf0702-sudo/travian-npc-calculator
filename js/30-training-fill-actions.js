@@ -1,4 +1,4 @@
-/* Travian Toolkit V751 — multi-village AHK clipboard bridge for automatic training. */
+/* Travian Toolkit V763 — one-click multi-village AHK training; no second browser confirmation. */
 (function () {
   'use strict';
 
@@ -143,18 +143,8 @@
         validJobs.push({ buildingId, field, quantity, unitName });
       }
 
-      const summary = validJobs.map((job, index) =>
-        (index + 1) + '. ' + job.unitName + ' × ' + job.quantity.toLocaleString('zh-TW')
-      ).join('\n');
-      const confirmed = window.confirm(
-        '確認執行「' + village + '」本村批次訓練？\n\n' + summary +
-        '\n\nAHK V4.7 會依序開啟建築、填入並送出；每條完成後關閉分頁再執行下一條。' +
-        '\n任何一條驗證失敗都會停止，不會跳過錯誤。'
-      );
-      if (!confirmed) return;
-
       batchButton.disabled = true;
-      setStatus('已確認 ' + validJobs.length + ' 條訓練線，正在交給 AHK V4.7 依序執行……', false);
+      setStatus('已啟動 ' + validJobs.length + ' 條訓練線，正在交給 AHK 依序執行……', false);
       const nonce = Date.now() + '-' + Math.random().toString(36).slice(2);
       const jobPayloads = validJobs.map(job =>
         [job.buildingId, job.field, String(job.quantity), job.unitName].join('~')

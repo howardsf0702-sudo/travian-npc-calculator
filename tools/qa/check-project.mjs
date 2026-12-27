@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 762) fail(`Expected version.json version 762, found ${version.version}`);
+  if (version.version !== 763) fail(`Expected version.json version 763, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '762.0.0') fail(`Expected package.json version 762.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V762');
+  if (packageMeta && packageMeta.version !== '763.0.0') fail(`Expected package.json version 763.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V763');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="762"') || !html.includes('V762')) fail('index.html version markers are not consistently set to V762');
+  if (!html.includes('content="763"') || !html.includes('V763')) fail('index.html version markers are not consistently set to V763');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1479,7 +1479,7 @@ const foundationButtonCss = read('css/00-foundation.css');
   } else pass('Unified training importer and queue optimizer UI cache-busters match their current revisions');
 
   const trainingAhkBridge =
-    html.includes('js/30-training-fill-actions.js?v=751-one-click-five-line-training') &&
+    html.includes('js/30-training-fill-actions.js?v=763-one-click-five-line-training-no-confirmation') &&
     html.includes('js/28-training-queue-optimizer.js?v=751-one-click-five-line-training') &&
     read('js/30-training-fill-actions.js').includes("const SERVER_HOST = 'ts21.x2.asia.travian.com'") &&
     read('js/30-training-fill-actions.js').includes("const DEFAULT_VILLAGE_IDS = { lumentum: '23401', sivers: '23786' }") &&
@@ -1496,11 +1496,11 @@ const foundationButtonCss = read('css/00-foundation.css');
     read('js/28-training-queue-optimizer.js').includes('encodeURIComponent(JSON.stringify(batchJobs))') &&
     read('js/30-training-fill-actions.js').includes('TTTRAINBATCH') &&
     read('js/30-training-fill-actions.js').includes('AHK V4.7') &&
-    read('js/30-training-fill-actions.js').includes('window.confirm') &&
+    !read('js/30-training-fill-actions.js').includes('window.confirm') &&
     read('js/30-training-fill-actions.js').includes('new Set()') &&
     read('js/30-training-fill-actions.js').includes("field === 't5'");
-  if (trainingAhkBridge) pass('V753 supports per-village AHK quick-fill plus confirmed one-click sequential batches across up to five training lines');
-  else fail('V753 training bridge must support per-village IDs, valid building mappings and confirmed sequential multi-line batches');
+  if (trainingAhkBridge) pass('V763 supports per-village AHK quick-fill plus single-click sequential batches across up to five training lines without a second browser confirmation');
+  else fail('V763 training bridge must support per-village IDs, valid building mappings and one-click sequential multi-line batches without a browser confirm');
 
   const trainingImporter = read('js/27-training-village-import.js');
   const hasSingleSmartPaste = (html.match(/id="trainVillagePaste"/g) || []).length === 1 &&
