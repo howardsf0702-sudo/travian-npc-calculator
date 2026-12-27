@@ -9321,7 +9321,7 @@ html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arri
     height:30px;
     max-height:30px;
     padding:4px 4px;
-    font-size:10.5px;
+    font-size:11px;
   }
   html body #allianceOpsPage .ops-participant-roster .ops-participant-access > .ops-arrival-tune {
     grid-template-columns:minmax(0,1fr);
