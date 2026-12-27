@@ -800,6 +800,14 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(desktopVisualSizes.cardNonUnitTransforms.length).toBe(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
+  const mobileRefreshMetrics=await reportManagementHeading.evaluate(heading=>{
+    const headingRect=heading.getBoundingClientRect();
+    const buttonRect=heading.querySelector('#opsRefreshDashboard').getBoundingClientRect();
+    return {headingRight:headingRect.right,buttonRight:buttonRect.right,buttonHeight:buttonRect.height};
+  });
+  expect(mobileRefreshMetrics.buttonRight).toBeLessThanOrEqual(mobileRefreshMetrics.headingRight+1);
+  expect(mobileRefreshMetrics.buttonHeight).toBeLessThanOrEqual(33);
+
   const mobileWaveFrames = await page.evaluate(() => {
     const real = document.querySelector('#opsParticipantPlan [data-participant-plan-task="1"]');
     const fake = document.querySelector('#opsParticipantPlan [data-participant-plan-task="0"]');
@@ -1158,6 +1166,7 @@ test('Commander confirms the ally roster once and every reported ally automatica
   await expect(page.locator('#opsPlannerPanel')).toBeHidden();
 
   // Owner can adjust one participant's entire personal schedule without changing peers.
+  await page.setViewportSize({ width: 1440, height: 960 });
   const mainOffsetCell=page.locator('#opsParticipantsTable [data-private-link-cell][data-participant-id="ally-b"]');
   const wallOffsetCell=page.locator('#opsParticipantsTable [data-private-link-cell][data-participant-id="ally-a"]');
   await expect(mainOffsetCell.locator('.ops-arrival-tune')).toBeVisible();
@@ -1174,6 +1183,16 @@ test('Commander confirms the ally roster once and every reported ally automatica
   expect(accessMetrics.buttons).toHaveLength(3);
   expect(Math.max(...accessMetrics.buttons.map(button=>button.height))).toBeLessThanOrEqual(31);
   expect(Math.max(...accessMetrics.buttons.map(button=>button.top))-Math.min(...accessMetrics.buttons.map(button=>button.top))).toBeLessThanOrEqual(1.5);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileAccessMetrics=await mainOffsetCell.locator('.ops-participant-access').evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const buttons=[...el.querySelectorAll(':scope > button')].map(button=>button.getBoundingClientRect());
+    return {width:rect.width,buttonHeights:buttons.map(button=>button.height),buttonTops:buttons.map(button=>button.top)};
+  });
+  expect(mobileAccessMetrics.width).toBeLessThanOrEqual(228.5);
+  expect(Math.max(...mobileAccessMetrics.buttonHeights)).toBeLessThanOrEqual(31);
+  expect(Math.max(...mobileAccessMetrics.buttonTops)-Math.min(...mobileAccessMetrics.buttonTops)).toBeLessThanOrEqual(1.5);
+
   const tunerMetrics=await mainOffsetCell.locator('.ops-arrival-tune').evaluate(el=>({
     width:el.getBoundingClientRect().width,
     height:el.getBoundingClientRect().height,
