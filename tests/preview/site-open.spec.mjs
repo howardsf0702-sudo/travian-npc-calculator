@@ -287,9 +287,9 @@ test('imports a complete Travian player profile into the redesigned enemy monito
 
   await expect(page.locator('#enemyPaste')).toHaveValue('');
   await expect(page.locator('#enemyStatus')).toContainText('BETONS');
-  await expect(page.locator('#enemyParsedPreview')).toContainText('官方人口 12,202');
-  await expect(page.locator('#enemyParsedPreview')).toContainText('11,885');
-  await expect(page.locator('#enemyParsedPreview')).toContainText('317');
+  await expect(page.locator('#enemyParsedPreview')).toBeHidden();
+  await expect(page.locator('#enemyParsedPreview')).toBeEmpty();
+  await expect(page.locator('#enemyStatus')).toContainText('解析 18 座');
 
   const playerCard = page.locator('#enemyList .enemy-player-card');
   await expect(playerCard).toHaveCount(1);
@@ -435,6 +435,66 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   }
 });
 
+test('V774 renders cross-player totals and jumps from alert rows to the correct village history', async ({ page, context }) => {
+  await page.addInitScript(() => {
+    const now=Date.now();
+    const history=(oldPop,priorPop,latestPop)=>[
+      {ts:now-8*86400000,pop:oldPop},
+      {ts:now-25*3600000,pop:priorPop},
+      {ts:now-3600000,pop:latestPop}
+    ];
+    const rows=[
+      {player:'Alpha',village:'Alpha Outpost',coords:'10|10',alliance:'War',profile:{alliance:'War',tribe:'日耳曼人'},history:history(500,520,575)},
+      {player:'Alpha',village:'Alpha Farm',coords:'11|10',alliance:'War',profile:{alliance:'War',tribe:'日耳曼人'},history:history(200,205,215)},
+      {player:'Bravo',village:'Bravo Hold',coords:'20|20',alliance:'NT',profile:{alliance:'NT',tribe:'高盧人'},history:history(400,415,445)},
+      {player:'Charlie',village:'Charlie Watch',coords:'30|30',alliance:'War',profile:{alliance:'War',tribe:'羅馬人'},history:history(100,180,220)},
+      {player:'Delta',village:'Delta Field',coords:'40|40',alliance:'NT',profile:{alliance:'NT',tribe:'日耳曼人'},history:history(300,340,350)}
+    ];
+    localStorage.setItem('travianEnemyPopulationV99',JSON.stringify(rows));
+  });
+  await context.route('**/*', async route => {
+    const url=new URL(route.request().url());
+    if(url.origin==='http://127.0.0.1:4173')return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('',{waitUntil:'domcontentloaded'});
+  await page.locator('.tool-tab[data-page="enemyPage"]').click();
+
+  const overview=page.locator('#enemyOverview');
+  await expect(overview.locator('.enemy-dashboard-metric')).toHaveCount(4);
+  await expect(overview).toContainText('監控玩家');
+  await expect(overview).toContainText('4');
+  await expect(overview).toContainText('監控村莊');
+  await expect(overview).toContainText('5');
+  await expect(overview).toContainText('追蹤總人口');
+  await expect(overview).toContainText('1,805');
+  await expect(overview.locator('.enemy-player-summary-table tbody tr')).toHaveCount(4);
+  await expect(overview.locator('.enemy-alert-table tbody tr.enemy-alert-row')).toHaveCount(4);
+  await expect(overview.locator('.enemy-alert-row.red')).toHaveCount(2);
+  await expect(overview.locator('.enemy-alert-row.yellow')).toHaveCount(2);
+  await expect(overview.locator('.enemy-alert-table')).toContainText('24h +55');
+  await expect(overview.locator('.enemy-alert-table')).toContainText('7日 +120');
+  await expect(overview.locator('.enemy-alert-rules')).toContainText('24 小時增加 ≥50');
+  await expect(page.locator('#enemyParsedPreview')).toBeHidden();
+
+  await page.locator('#enemySearch').fill('Delta');
+  await expect(page.locator('#enemyList .enemy-player-card')).toHaveCount(1);
+  await expect(page.locator('#enemyList .enemy-player-card')).toContainText('Delta');
+  const jump=overview.locator('.enemy-alert-row').filter({hasText:'Alpha'}).locator('[data-enemy-jump]').first();
+  const targetIndex=await jump.getAttribute('data-enemy-jump');
+  await jump.click();
+
+  await expect(page.locator('#enemySearch')).toHaveValue('');
+  const targetRow=page.locator('#enemyList [data-enemy-village-record="'+targetIndex+'"]');
+  await expect(targetRow).toHaveClass(/enemy-jump-highlight/);
+  await expect(targetRow.closest('details')).toHaveAttribute('open','');
+  const history=page.locator('#enemyHist_'+targetIndex);
+  await expect(history).toBeVisible();
+  await expect(history).toContainText('玩家：Alpha');
+  await expect(history).toContainText('Alpha Outpost');
+  await expect(history).toContainText('575');
+});
 test('parses 15-village numeric-name profiles and preserves the main-village annotation', async ({ page, context }) => {
   await page.addInitScript(() => localStorage.clear());
   await context.route('**/*', async (route) => {
