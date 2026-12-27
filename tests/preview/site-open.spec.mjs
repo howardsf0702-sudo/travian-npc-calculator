@@ -945,8 +945,10 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
     const deleteRect = deleteButton.getBoundingClientRect();
     return {
       display: getComputedStyle(el).display,
-      borderRadius: getComputedStyle(el).borderRadius,
-      background: getComputedStyle(el).backgroundImage,
+      cardDisplay: getComputedStyle(el.querySelector('.attack-row-action-card')).display,
+      borderRadius: getComputedStyle(el.querySelector('.attack-row-action-card')).borderRadius,
+      background: getComputedStyle(el.querySelector('.attack-row-action-card')).backgroundImage,
+      cardRight: el.querySelector('.attack-row-action-card').getBoundingClientRect().right,
       sendHeight: getComputedStyle(sendButton).minHeight,
       sendBackground: getComputedStyle(sendButton).backgroundImage,
       sendWidth: sendRect.width,
@@ -957,22 +959,25 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
     };
   });
   expect(desktop.display).toBe('grid');
+  expect(desktop.cardDisplay).toBe('grid');
   expect(desktop.borderRadius).toBe('12px');
   expect(desktop.background).toContain('linear-gradient');
   expect(desktop.sendHeight).toBe('40px');
   expect(desktop.sendBackground).toContain('linear-gradient');
   expect(desktop.sendWidth).toBeGreaterThan(80);
-  expect(desktop.deleteRight).toBeLessThanOrEqual(desktop.cellRight - 5);
+  expect(desktop.deleteRight).toBeLessThanOrEqual(desktop.cardRight - 5);
   expect(desktop.hintAlign).toBe('left');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await action.evaluate((el) => {
     const sendButton = el.querySelector('.attack-send-row-btn');
     const cell = el.getBoundingClientRect();
+    const card = el.querySelector('.attack-row-action-card').getBoundingClientRect();
     const sendRect = sendButton.getBoundingClientRect();
     return {
       display: getComputedStyle(el).display,
       cellRight: cell.right,
+      cardRight: card.right,
       viewportWidth: document.documentElement.clientWidth,
       sendHeight: getComputedStyle(sendButton).minHeight,
       sendWidth: sendRect.width,
@@ -981,6 +986,7 @@ test('V780 attack task controls render as a compact Punch card on desktop and mo
   });
   expect(mobile.display).toBe('grid');
   expect(mobile.cellRight).toBeLessThanOrEqual(mobile.viewportWidth + 1);
+  expect(mobile.cardRight).toBeLessThanOrEqual(mobile.cellRight + 1);
   expect(mobile.sendHeight).toBe('42px');
   expect(mobile.sendWidth).toBeGreaterThan(100);
   expect(mobile.sendWidth).toBeLessThanOrEqual(mobile.cellWidth);
