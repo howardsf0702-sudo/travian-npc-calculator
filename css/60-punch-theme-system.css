@@ -9847,3 +9847,179 @@ html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign
     margin:0;
   }
 }
+
+
+/* V780 — compact, tiered dispatch card for each attack task. */
+html body:not(.light-mode) #atkResult table.attack-table tbody tr > td.attack-wave-action-cell {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  gap:6px !important;
+  min-width:190px !important;
+  max-width:270px !important;
+  padding:8px !important;
+  border:1px solid var(--tt-theme-page-line) !important;
+  border-radius:12px !important;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,237,215,.07);
+}
+html body:not(.light-mode) #atkResult .attack-row-wave-plan {
+  display:block !important;
+  width:100% !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:7px 9px !important;
+  border:1px solid var(--tt-theme-page-line-soft) !important;
+  border-left:3px solid var(--tt-theme-page-line-strong) !important;
+  border-radius:8px !important;
+  color:var(--tt-theme-page-text) !important;
+  background:var(--tt-theme-page-inset) !important;
+  box-shadow:none !important;
+  font-size:10px !important;
+  font-weight:850 !important;
+  line-height:1.35 !important;
+  text-align:left !important;
+  overflow-wrap:anywhere;
+}
+html body:not(.light-mode) #atkResult .attack-row-wave-plan.fake {
+  border-left-color:var(--tt-theme-page-line-strong) !important;
+  color:var(--tt-theme-page-muted) !important;
+}
+html body:not(.light-mode) #atkResult .attack-row-wave-plan.real {
+  border-color:var(--tt-theme-attack-real-wave-border) !important;
+  border-left-width:3px !important;
+  border-left-color:var(--tt-theme-attack-real-wave-border) !important;
+  color:var(--tt-theme-attack-real-wave-ink) !important;
+  background:linear-gradient(135deg,var(--tt-theme-attack-real-wave-accent-deep),var(--tt-theme-attack-real-wave-accent)) !important;
+}
+html body:not(.light-mode) #atkResult .attack-row-wave-plan.pending {
+  border-style:dashed !important;
+  color:var(--tt-theme-page-muted) !important;
+  background:var(--tt-theme-page-inset) !important;
+}
+html body:not(.light-mode) #atkResult .attack-row-wave-plan small {
+  display:block;
+  margin-top:4px;
+  color:inherit !important;
+  font-size:9px !important;
+  font-weight:700 !important;
+  line-height:1.35;
+  opacity:.82;
+}
+html body:not(.light-mode) #atkResult .attack-row-send-actions {
+  display:flex !important;
+  width:100% !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn {
+  appearance:none;
+  -webkit-appearance:none;
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:40px !important;
+  margin:0 !important;
+  padding:8px 10px !important;
+  border:1px solid var(--tt-theme-accent-bright) !important;
+  border-radius:10px !important;
+  color:var(--tt-theme-accent-ink) !important;
+  background:linear-gradient(180deg,var(--tt-theme-accent-bright),var(--tt-theme-accent-deep)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 3px 9px rgba(0,0,0,.2) !important;
+  font-size:12px !important;
+  font-weight:950 !important;
+  line-height:1.1;
+  text-shadow:none !important;
+  white-space:nowrap;
+  transition:filter .14s ease,transform .14s ease,box-shadow .14s ease;
+}
+html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn:not(:disabled):hover {
+  filter:brightness(1.07);
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 5px 12px rgba(0,0,0,.24) !important;
+}
+html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn:focus-visible {
+  outline:2px solid var(--tt-theme-accent-bright);
+  outline-offset:2px;
+}
+html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn:disabled {
+  color:var(--tt-theme-page-muted) !important;
+  background:linear-gradient(180deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;
+  border-color:var(--tt-theme-page-line) !important;
+  box-shadow:none !important;
+  filter:saturate(.35);
+  opacity:.72 !important;
+  cursor:not-allowed;
+}
+html body:not(.light-mode) #atkResult .attack-delete-row-btn {
+  appearance:none;
+  -webkit-appearance:none;
+  display:inline-flex !important;
+  align-self:flex-end !important;
+  align-items:center;
+  justify-content:center;
+  width:auto !important;
+  min-width:0 !important;
+  max-width:100%;
+  min-height:24px !important;
+  height:auto !important;
+  margin:0 !important;
+  padding:4px 8px !important;
+  border:1px solid var(--tt-theme-page-line-soft) !important;
+  border-radius:7px !important;
+  color:var(--tt-theme-page-muted) !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  font-size:9px !important;
+  font-weight:800 !important;
+  line-height:1.1;
+  text-shadow:none !important;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:color .14s ease,border-color .14s ease,background-color .14s ease;
+}
+html body:not(.light-mode) #atkResult .attack-delete-row-btn:hover {
+  color:var(--tt-theme-crimson-bright) !important;
+  border-color:var(--tt-theme-crimson-bright) !important;
+  background:rgba(143,73,57,.12) !important;
+  filter:none;
+}
+html body:not(.light-mode) #atkResult .attack-row-send-hint {
+  display:block;
+  margin:0 !important;
+  padding:1px 2px 0 !important;
+  border:0 !important;
+  color:var(--tt-theme-page-muted) !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  font-size:9px !important;
+  font-weight:650;
+  line-height:1.3 !important;
+  text-align:left !important;
+}
+html body:not(.light-mode) #atkResult .attack-row-send-hint::before {
+  content:"ⓘ";
+  margin-right:5px;
+  color:var(--tt-theme-accent-bright);
+}
+@media(max-width:760px) {
+  html body:not(.light-mode) #atkResult table.attack-table tbody tr > td.attack-wave-action-cell {
+    min-width:0 !important;
+    max-width:none !important;
+    padding:8px !important;
+    gap:6px !important;
+  }
+  html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn {
+    min-height:42px !important;
+    font-size:12px !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn,
+  html body:not(.light-mode) #atkResult .attack-delete-row-btn {
+    transition:none;
+  }
+}
