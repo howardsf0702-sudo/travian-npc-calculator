@@ -244,7 +244,7 @@ function checkVersion() {
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
+    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
     !html.includes('class="ops-workflow-steps"') &&
@@ -253,8 +253,8 @@ function checkVersion() {
     !read('js/29-alliance-operations.js').includes('data-ops-jump');
   if (removedNavigationControls) pass('V707 removes the unused operation-list refresh and workflow jump controls');
   else fail('V707 must remove the obsolete refresh and workflow jump controls from markup and JavaScript');
-  if (v743OperationNameCacheKeys) pass('V748 CSS40/CSS60, V743 JS17/JS29 and existing CSS50 cache keys match the current assets');
-  else fail('V748 CSS40/CSS60 and V743 JS17/JS29 cache keys must match the current assets');
+  if (v743OperationNameCacheKeys) pass('V748 CSS40/CSS60, V743 JS17, V764 JS29 and existing CSS50 cache keys match the current assets');
+  else fail('V748 CSS40/CSS60, V743 JS17 and V764 JS29 cache keys must match the current assets');
  
   const v739LegacyPagePunchCss = read('css/60-punch-theme-system.css');
   const v739LegacyPageMarker = '/* V739 — Cache-safe Punch surfaces for legacy feature pages.';
@@ -482,7 +482,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply') &&
+    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -577,7 +577,7 @@ function checkVersion() {
     operationsClient.includes('function shiftParticipantTaskSchedule') &&
     operationsClient.includes('data-arrival-offset-step') &&
     operationsClient.includes('data-arrival-offset-reset') &&
-    operationsClient.includes('participant.plan_payload?.arrivalOffsetSeconds') &&
+    operationsClient.includes('participant?.plan_payload?.arrivalOffsetSeconds') &&
     operationsClient.includes('p_participant_plans:[generated]') &&
     operationsClient.includes('refreshParticipantAccessCells(dashboardSnapshot?.participants') &&
     html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune') &&
@@ -681,7 +681,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=764-participant-arrival-offset-tune"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -1238,7 +1238,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
+    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1249,7 +1249,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
+    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1262,7 +1262,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=743-operation-nightfall-one-click-roster-apply');
+    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
