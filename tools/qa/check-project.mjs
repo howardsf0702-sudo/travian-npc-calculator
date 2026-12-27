@@ -177,7 +177,9 @@ function checkVersion() {
   const attackTaskDispatchCard =
     html.includes('attackActions=780-punch-dispatch-card') &&
     read('css/60-punch-theme-system.css').includes('V780 — compact, tiered dispatch card for each attack task') &&
-    read('css/60-punch-theme-system.css').includes('grid-template-columns:minmax(0,1fr);') &&
+    read('js/17-attack-timer.js').includes('class="attack-row-action-card"') &&
+    read('css/60-punch-theme-system.css').includes('.attack-wave-action-cell .attack-row-action-card') &&
+    read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));') &&    read('css/60-punch-theme-system.css').includes('grid-template-columns:minmax(0,1fr);') &&
     read('css/60-punch-theme-system.css').includes('min-height:40px;') &&
     read('css/60-punch-theme-system.css').includes('justify-self:end;') &&
     !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V780 — compact, tiered dispatch card')).includes('!important');
