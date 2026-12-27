@@ -398,6 +398,32 @@ return {...v,tribe,attackTroops,artifactBoots,hasArtifactBoots:artifactBoots!=='
 function artifactBootsLabel(value){
 return ({none:'無神器靴',large:'大型神器靴 ×1.5',small_unique:'小型／唯一神器靴 ×2',unspecified:'舊回報待確認'})[value]||'舊回報待確認';
 }
+function mergeProfileAndArmyVillages(profileRows,armyRows){
+ const profile=Array.isArray(profileRows)?profileRows:[];
+ const army=Array.isArray(armyRows)?armyRows:[];
+ const source=profile.length?profile:army;
+ return source.map((v,i)=>({...v,...(army.find(a=>a?.coord&&a.coord===v.coord)||army[i]||{})}));
+}
+function renderParticipantHeaderSettings(rows){
+ const host=$('opsParticipantProfileSummary');
+ if(!host)return;
+ const source=(Array.isArray(rows)?rows:[]).filter(v=>v&&(
+  String(v.villageName||v.name||v.coord||'').trim()||
+  v.arenaLevel!==undefined&&v.arenaLevel!==null&&v.arenaLevel!==''||
+  v.artifactBoots!==undefined&&v.artifactBoots!==null||
+  v.hasArtifactBoots===true
+ ));
+ const villages=source.map(normaliseVillage);
+ const villageMarkup=villages.length?villages.map((v,i)=>{
+  const name=String(v.villageName||v.name||('Village '+(i+1))).trim();
+  const coord=String(v.coord||'').trim();
+  const arena=v.arenaLevel===undefined||v.arenaLevel===null||v.arenaLevel===''?'TS not set':'TS Lv.'+Math.min(20,num(v.arenaLevel));
+  const boots=({none:'No Boots',large:'Large Boots ×1.5',small_unique:'Small / Unique Boots ×2',unspecified:'Boots not set'})[v.artifactBoots]||'Boots not set';
+  return '<span class="ops-participant-profile-village"><b>VILLAGE</b><strong>'+esc(name)+'</strong>'+(coord?'<span class="ops-profile-coordinate">'+esc(coord)+'</span>':'')+'<span class="ops-profile-setting">'+esc(arena)+'</span><span class="ops-profile-setting">'+esc(boots)+'</span></span>';
+ }).join(''):'<span class="ops-participant-profile-village"><b>VILLAGE</b><strong>Not set</strong><span class="ops-profile-setting">TS not set</span><span class="ops-profile-setting">Boots not set</span></span>';
+ host.innerHTML=villageMarkup+'<span class="ops-participant-profile-timer"><b>TIMER</b><strong>CataTime</strong></span>';
+ host.hidden=false;
+}
 const EN_UNIT_LABELS={club1:'Club Swingers',axeman:'Axemen',knight1:'Teutonic Knights',swordsman:'Swordsmen',theutates:'Theutates Thunder',haeduan:'Haeduans',imperian:'Imperians',imperatoris:'Equites Imperatoris',caesaris:'Equites Caesaris',rams:'Rams',catapults:'Catapults'};
 function attackFields(tribe,values={}){
 return (TRIBE_UNITS[tribe]||TRIBE_UNITS.germanic).units.map(u=>'<label>'+esc(EN_UNIT_LABELS[u.key]||u.label)+'<input data-attack-unit="'+u.key+'" type="number" min="0" inputmode="numeric" value="'+esc(values[u.key]??0)+'"/></label>').join('');
@@ -614,11 +640,11 @@ const p=obj(await rpc('get_travian_operation_participant',{p_token:t})),member=p
 $('opsParticipantTitle').textContent=member.display_name||'Participant';
 $('opsParticipantMeta').textContent=String(op.operation_name||'Alliance Operation').replaceAll('聯盟作戰','Alliance Operation').replaceAll('聯盟戰役','Alliance Campaign');
 $('opsParticipantServerMeta').textContent=operationServerLabel(op)+' · '+(op.server_timezone||'UTC');
-const profile=member.profile_payload||{},army=member.army_payload||{},pv=Array.isArray(profile.villages)?profile.villages:[],av=Array.isArray(army.villages)?army.villages:[];
-const sourceVillages=pv.length?pv:av;
-const mergedVillages=sourceVillages.map((v,i)=>({...v,...(av.find(a=>a.coord&&a.coord===v.coord)||av[i]||{})}));
+const profile=member.profile_payload||{},army=member.army_payload||{};
+const mergedVillages=mergeProfileAndArmyVillages(profile.villages,army.villages);
+renderParticipantHeaderSettings(mergedVillages);
 showVillages(mergedVillages);
-const participantSourceCoord=sourceVillages[0]?.coord||'';
+const participantSourceCoord=mergedVillages[0]?.coord||'';
 $('opsParticipantReportTime').textContent=member.report_updated_at?'Last submitted: '+new Date(member.report_updated_at).toLocaleString('en-US'):'Not submitted yet';
 setParticipantReportAccess(member);
 renderPlan(member.plan_payload,op,participantSourceCoord);
@@ -713,6 +739,11 @@ async function loadPlayerPortal(t){
   const player=data.player||{},operations=Array.isArray(data.operations)?data.operations:[];
   // The personal page is a live mission inbox: show only current operations, never closed-operation history.
   const current=operations.filter(o=>String(o.status||'')!=='closed');
+  const settingsSource=current.find(item=>
+   (Array.isArray(item.profile_payload?.villages)&&item.profile_payload.villages.length)||
+   (Array.isArray(item.army_payload?.villages)&&item.army_payload.villages.length)
+  );
+  renderParticipantHeaderSettings(settingsSource?mergeProfileAndArmyVillages(settingsSource.profile_payload?.villages,settingsSource.army_payload?.villages):[]);
   $('opsParticipantTitle').textContent=player.display_name||'Alliance Member';
   $('opsParticipantMeta').textContent='Personal Mission Hub';
   $('opsParticipantServerMeta').textContent=current.length+' current operation'+(current.length===1?'':'s');
@@ -768,6 +799,7 @@ async function submitPlayerPortalReport(participantId,button){
   const army={villages:rows.map(v=>({...(v.villageName?{villageName:v.villageName}:{}),coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults})),submittedAt:new Date().toISOString()};
   const saved=obj(await rpc('submit_travian_player_portal_report',{p_token:playerToken(),p_participant_id:participantId,p_profile:profile,p_army:army}));
   member.profile_payload=profile;member.army_payload=army;
+  renderParticipantHeaderSettings(rows);
   member.report_updated_at=saved.updated_at||new Date().toISOString();
   member.report_edit_status='none';member.report_edit_requested_at=null;member.report_edit_reviewed_at=null;
   const stamp=card.querySelector('[data-player-report-time]');
@@ -823,6 +855,7 @@ try{
  const army={villages:rows.map(v=>({...(v.villageName?{villageName:v.villageName}:{}),coord:v.coord,tribe:v.tribe,attackTroops:v.attackTroops,rams:v.rams,catapults:v.catapults})),submittedAt:new Date().toISOString()};
  const saved=obj(await rpc('submit_travian_operation_participant_report',{p_token:token(),p_profile:profile,p_army:army}));
  const updatedAt=saved.updated_at||new Date().toISOString();
+ renderParticipantHeaderSettings(rows);
  $('opsParticipantReportTime').textContent='Last submitted: '+new Date(updatedAt).toLocaleString('en-US');
  setParticipantReportAccess({...participantReportRecord,report_updated_at:updatedAt,report_edit_status:'none',report_edit_requested_at:null,report_edit_reviewed_at:null});
  status(isExistingReport?'Your approved changes have been submitted. The report is locked again.':'Your village and troop report has been submitted successfully and is now locked.');
