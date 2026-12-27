@@ -9924,6 +9924,9 @@ html body:not(.light-mode) #atkResult .attack-row-send-actions {
   margin:0;
   padding:0;
 }
+html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn {
+  min-height:40px;
+}
 html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn:not(:disabled) {
   appearance:none;
   -webkit-appearance:none;
