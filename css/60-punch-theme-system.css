@@ -9761,93 +9761,89 @@ html body:not(.light-mode) #enemyPage .enemy-alert-rules .enemy-status-pill {
 
 /* V779 — Battle Memoir controls become one clean inline toolbar; no nested panel or stretched button. */
 html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card > .memoir-card-head > .memoir-card-head-actions {
-  display:flex !important;
-  flex:0 0 auto !important;
-  align-items:center !important;
-  justify-content:flex-end !important;
-  gap:8px !important;
-  flex-wrap:nowrap !important;
-  width:auto !important;
-  max-width:100% !important;
-  min-width:0 !important;
-  margin:0 !important;
-  padding:0 !important;
-  border:0 !important;
-  border-radius:0 !important;
-  background:transparent !important;
-  background-color:transparent !important;
-  background-image:none !important;
-  box-shadow:none !important;
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex-wrap:nowrap;
+  width:auto;
+  max-width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  background-image:none;
+  box-shadow:none;
 }
 html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card .memoir-card-head-actions > .memoir-result-pill {
-  display:inline-flex !important;
-  flex:0 0 auto !important;
-  align-items:center !important;
-  justify-content:center !important;
-  min-height:30px !important;
-  height:30px !important;
-  margin:0 !important;
-  padding:6px 10px !important;
-  border-radius:999px !important;
-  font-size:10px !important;
-  font-weight:900 !important;
-  line-height:1.1 !important;
-  white-space:nowrap !important;
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-height:30px;
+  height:30px;
+  margin:0;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:900;
+  line-height:1.1;
+  white-space:nowrap;
 }
 html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card .memoir-card-head-actions > .memoir-delete-campaign {
-  appearance:none !important;
-  -webkit-appearance:none !important;
-  position:relative !important;
-  display:inline-flex !important;
-  flex:0 0 auto !important;
-  align-items:center !important;
-  justify-content:center !important;
-  width:auto !important;
-  min-width:0 !important;
-  max-width:none !important;
-  min-height:30px !important;
-  height:30px !important;
-  margin:0 !important;
-  padding:0 10px !important;
+  appearance:none;
+  -webkit-appearance:none;
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  min-width:0;
+  max-width:none;
+  min-height:30px;
+  height:30px;
+  margin:0;
+  padding:0 10px;
   border:1px solid rgba(190,101,87,.52) !important;
-  border-radius:8px !important;
+  border-radius:9px;
   color:#f0d8d0 !important;
   background:rgba(117,56,43,.18) !important;
-  background-image:none !important;
   box-shadow:none !important;
-  font-family:inherit !important;
-  font-size:10px !important;
-  font-weight:850 !important;
-  line-height:1 !important;
+  font-family:inherit;
+  font-size:10px;
+  font-weight:850;
+  line-height:1;
   text-shadow:none !important;
-  white-space:nowrap !important;
-  cursor:pointer !important;
-  transition:background-color .15s ease,border-color .15s ease,color .15s ease !important;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
 }
 html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card .memoir-card-head-actions > .memoir-delete-campaign::before,
 html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card .memoir-card-head-actions > .memoir-delete-campaign::after {
-  content:none !important;
-  display:none !important;
+  content:none;
+  display:none;
 }
 html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card .memoir-card-head-actions > .memoir-delete-campaign:hover:not(:disabled) {
   color:#fff1eb !important;
   border-color:rgba(216,133,115,.78) !important;
   background:rgba(117,56,43,.32) !important;
   box-shadow:none !important;
-  filter:none !important;
+  filter:none;
 }
 @media(max-width:600px) {
   html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card > .memoir-card-head {
-    flex-wrap:wrap !important;
-    align-items:flex-start !important;
-  }
-  html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card > .memoir-card-head > div:first-child {
-    flex:1 1 100% !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:7px;
   }
   html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign-card > .memoir-card-head > .memoir-card-head-actions {
-    flex:0 0 auto !important;
-    justify-content:flex-end !important;
-    width:auto !important;
-    margin:4px 0 0 auto !important;
+    flex:0 0 auto;
+    align-self:flex-end;
+    justify-content:flex-end;
+    width:auto;
+    margin:0;
   }
 }
