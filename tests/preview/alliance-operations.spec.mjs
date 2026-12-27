@@ -1001,7 +1001,7 @@ test('Commander exports the existing attack plan into Alliance Operations, then 
 });
 
 
-test('owner adjusts one participant arrival and send times without changing other allies', async ({ page, context }) => {
+test('Commander confirms the ally roster once and every reported ally automatically receives all exported targets; owner adjusts one participant arrival and send times without changing other allies', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
