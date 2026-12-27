@@ -3049,37 +3049,7 @@ body.light-mode .resource-field .tt-resource-glyph{width:32px;height:32px}
 
 /* Preserved source style block 167 of 168. */
 
-/* V503：玩家人口總表中的名稱是站內跳轉，不會開啟外部網頁。 */
-html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump{
-  appearance:none!important;-webkit-appearance:none!important;
-  display:inline-flex!important;align-items:center!important;gap:4px!important;
-  max-width:100%!important;padding:2px 0!important;margin:0!important;
-  border:0!important;border-radius:4px!important;background:transparent!important;
-  color:#a9e5ff!important;font:inherit!important;font-weight:850!important;
-  text-align:left!important;white-space:nowrap!important;cursor:pointer!important;
-  box-shadow:none!important;text-decoration:none!important;
-  transition:color .16s ease,text-shadow .16s ease!important;
-}
-html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump span{
-  color:var(--tt-raw-color-65e7ff)!important;font-size:11px!important;opacity:.72!important;
-}
-html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:hover{
-  color:#e8f9ff!important;text-decoration:underline!important;
-  text-underline-offset:3px!important;text-shadow:0 0 10px rgba(101,231,255,.42)!important;
-}
-html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:focus-visible{
-  outline:2px solid var(--tt-raw-color-65e7ff)!important;outline-offset:3px!important;
-}
-html body #enemyPage .enemy-village-jump-target{scroll-margin-top:18px!important;}
-html body:not(.light-mode) #enemyPage .enemy-village-jump-target.enemy-jump-highlight{
-  border-color:var(--tt-raw-color-65e7ff)!important;
-  box-shadow:0 0 0 2px rgba(101,231,255,.34),0 0 22px rgba(45,185,230,.28)!important;
-}
-@media(prefers-reduced-motion:reduce){
-  html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump{transition:none!important;}
-}
-
-
+/* V777: enemy summary controls are themed by the final Punch layer; legacy cyan button overrides removed. */
 /* Preserved source style block 168 of 168. */
 
 /* V508 · 兵力訓練計算器：更緊湊的輸入、模板空狀態與主要操作層級。 */
