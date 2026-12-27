@@ -179,13 +179,16 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('V780 — compact, tiered dispatch card for each attack task') &&
     read('js/17-attack-timer.js').includes('class="attack-row-action-card"') &&
     read('css/60-punch-theme-system.css').includes('V781 — unify attack task cards on the warm Punch surface') &&
-    read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,var(--punch-surface-3),var(--punch-surface-1));') &&
-    read('css/60-punch-theme-system.css').includes('border-left:1px solid var(--punch-line);') &&
+    read('css/50-theme-tokens.css').includes('--tt-theme-attack-action-card-raised: #3b2a1e;') &&
+    read('css/50-theme-tokens.css').includes('--tt-theme-attack-action-card-deep: #251b15;') &&
+    read('css/50-theme-tokens.css').includes('--tt-theme-attack-action-card-border: var(--tt-theme-border);') &&
+    read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,var(--tt-theme-attack-action-card-raised),var(--tt-theme-attack-action-card-deep));') &&
+    read('css/60-punch-theme-system.css').includes('border-left:1px solid var(--tt-theme-attack-action-card-border);') &&
     !read('css/40-latest-feature-overrides.css').includes('min-height:34px!important;') &&
     !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V781 — unify attack task cards')).includes('!important') &&
     read('tests/preview/site-open.spec.mjs').includes('V781 attack task controls keep a consistent warm Punch surface for true and fake waves');
   if (attackTaskDispatchCard) pass('V781 attack task cards use one warm Punch surface while true-wave blue stays on the compact loadout label');
-  else fail('V781 attack task cards must keep a consistent warm Punch surface without wave-state color bleed');
+  else fail('V781 attack task cards must use stable root-level warm Punch tokens, independent of true/fake wave state');
 
   const enemyOverviewPunchRework =
     html.includes('enemyOverview=777-punch-table') &&
