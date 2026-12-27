@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 779) fail(`Expected version.json version 779, found ${version.version}`);
+  if (version.version !== 780) fail(`Expected version.json version 780, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '779.0.0') fail(`Expected package.json version 779.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V779');
+  if (packageMeta && packageMeta.version !== '780.0.0') fail(`Expected package.json version 780.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V780');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="779"') || !html.includes('V779')) fail('index.html version markers are not consistently set to V779');
+  if (!html.includes('content="780"') || !html.includes('V780')) fail('index.html version markers are not consistently set to V780');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -173,6 +173,16 @@ function checkVersion() {
     read('tests/preview/site-open.spec.mjs').includes('mobileToolbar.removeLeft');
   if(battleMemoirInlineActionToolbar) pass('V779 Battle Memoir campaign status and delete controls use a compact inline toolbar with no nested panel');
   else fail('V779 Battle Memoir campaign actions must be compact, horizontally aligned controls without an outer panel');
+
+  const attackTaskDispatchCard =
+    html.includes('attackActions=780-punch-dispatch-card') &&
+    read('css/60-punch-theme-system.css').includes('V780 — compact, tiered dispatch card for each attack task') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:minmax(0,1fr);') &&
+    read('css/60-punch-theme-system.css').includes('min-height:40px;') &&
+    read('css/60-punch-theme-system.css').includes('justify-self:end;') &&
+    !read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V780 — compact, tiered dispatch card')).includes('!important');
+  if (attackTaskDispatchCard) pass('V780 attack task dispatch area uses a compact Punch card, clear primary send action, quiet delete control and no new !important debt');
+  else fail('V780 attack task dispatch area must keep the new Punch visual hierarchy without adding !important debt');
 
   const enemyOverviewPunchRework =
     html.includes('enemyOverview=777-punch-table') &&
