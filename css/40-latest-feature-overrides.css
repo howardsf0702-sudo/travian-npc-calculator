@@ -3222,3 +3222,82 @@ body.light-mode #trainingPage .train-resource-stats div{background:rgba(20,35,48
   .train-fill-village-config input,
   .train-fill-village-config button { width: 100%; }
 }
+
+
+/* V774 — Enemy Monitor: cross-player totals, alert ledger and direct village-history jumps. */
+#enemyPage .enemy-overview-section { margin-top:16px; }
+#enemyPage .enemy-overview-heading {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
+  margin:0 0 8px; color:var(--tt-theme-brand-text);
+}
+#enemyPage .enemy-overview-heading b { font-size:14px; letter-spacing:.02em; }
+#enemyPage .enemy-overview-heading span,
+#enemyPage .enemy-alert-rules { color:var(--tt-theme-page-muted); font-size:11px; line-height:1.6; }
+#enemyPage .enemy-summary-wrap {
+  max-width:100%; overflow-x:auto; border:1px solid var(--tt-theme-page-line);
+  border-radius:10px; -webkit-overflow-scrolling:touch;
+}
+#enemyPage .enemy-summary-table {
+  width:100%; min-width:760px; border-collapse:separate; border-spacing:0;
+  color:var(--tt-theme-page-text); font-size:12px;
+}
+#enemyPage .enemy-summary-table th {
+  padding:9px 8px; text-align:left; white-space:nowrap;
+}
+#enemyPage .enemy-summary-table td { padding:8px; white-space:nowrap; }
+#enemyPage .enemy-summary-table .enemy-num { font-variant-numeric:tabular-nums; }
+#enemyPage .enemy-summary-table .enemy-player-jump {
+  appearance:none; display:inline-flex; align-items:center; gap:4px;
+  padding:2px 3px; border:0; border-radius:5px; background:transparent;
+  color:var(--tt-theme-accent-bright); font:inherit; font-weight:800;
+  text-align:left; cursor:pointer; box-shadow:none; white-space:nowrap;
+}
+#enemyPage .enemy-summary-table .enemy-player-jump:hover {
+  color:var(--tt-theme-brand-text); text-decoration:underline; text-underline-offset:3px;
+}
+#enemyPage .enemy-summary-table .enemy-player-jump:focus-visible {
+  outline:2px solid var(--tt-theme-focus); outline-offset:2px;
+}
+#enemyPage .enemy-summary-table .enemy-alert-count-jump,
+#enemyPage .enemy-summary-table .enemy-alert-open {
+  padding:5px 8px; border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:7px; background:var(--tt-theme-page-panel-raised);
+}
+#enemyPage .enemy-summary-table .enemy-alert-open { color:var(--tt-theme-accent-bright); }
+#enemyPage .enemy-alert-table { min-width:980px; }
+#enemyPage .enemy-alert-row.red td:first-child { box-shadow:inset 3px 0 0 var(--tt-theme-danger); }
+#enemyPage .enemy-alert-row.yellow td:first-child { box-shadow:inset 3px 0 0 var(--tt-theme-warning); }
+#enemyPage .enemy-alert-row.red .enemy-status-pill { color:var(--tt-theme-danger); }
+#enemyPage .enemy-alert-row.yellow .enemy-status-pill { color:var(--tt-theme-warning); }
+#enemyPage .enemy-overview-empty { padding:14px!important; color:var(--tt-theme-page-muted)!important; text-align:center; }
+#enemyPage .enemy-alert-rules { margin-top:8px; }
+#enemyPage .enemy-dashboard-metric .enemy-dashboard-jump {
+  display:inline-flex; margin-top:3px; padding:1px 0; border:0; background:transparent;
+  color:var(--tt-theme-warning); font:inherit; font-size:21px; font-weight:900;
+  cursor:pointer; box-shadow:none;
+}
+#enemyPage .enemy-dashboard-metric .enemy-dashboard-jump:focus-visible {
+  outline:2px solid var(--tt-theme-focus); outline-offset:3px; border-radius:4px;
+}
+#enemyPage .enemy-history-owner {
+  display:flex; flex-wrap:wrap; align-items:center; gap:7px;
+  margin:0 0 8px; padding:8px 10px; border:1px solid var(--tt-theme-page-line);
+  border-radius:8px; background:var(--tt-theme-page-panel-raised);
+  color:var(--tt-theme-page-text); font-size:12px;
+}
+#enemyPage .enemy-history-owner span { color:var(--tt-theme-page-muted); }
+#enemyPage .enemy-village-jump-target { scroll-margin-top:18px; }
+#enemyPage .enemy-village-jump-target.enemy-jump-highlight {
+  outline:2px solid var(--tt-theme-focus); outline-offset:-2px;
+  box-shadow:0 0 0 2px var(--tt-theme-page-glow-soft);
+}
+@media(max-width:760px) {
+  #enemyPage .enemy-overview-heading { display:block; }
+  #enemyPage .enemy-overview-heading span { display:block; margin-top:3px; }
+  #enemyPage .enemy-summary-table { min-width:700px; }
+  #enemyPage .enemy-alert-table { min-width:960px; }
+  #enemyPage .enemy-dashboard-metric .enemy-dashboard-jump { font-size:20px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #enemyPage .enemy-village-jump-target { scroll-behavior:auto; }
+}
