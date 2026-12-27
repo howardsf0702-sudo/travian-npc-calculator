@@ -184,7 +184,7 @@ test('Participant placeholders stay hidden until the private RPC returns real me
   await page.addInitScript(() => {
     const payload = {
       operation: { operation_name:'Delayed QA Operation', server_label:'Asia 21', world_speed:2, map_size:401, server_timezone:'UTC' },
-      participant: { display_name:'Delayed QA Ally', profile_payload:{villages:[]}, army_payload:{villages:[]}, plan_payload:{}, report_updated_at:null, report_edit_status:'none' }
+      participant: { display_name:'Delayed QA Ally', profile_payload:{villages:[{villageName:'Delayed Village',coord:'-7|9',arenaLevel:12,artifactBoots:'small_unique'}]}, army_payload:{villages:[{villageName:'Delayed Village',coord:'-7|9',tribe:'germanic',attackTroops:{club1:0},rams:0,catapults:0}]}, plan_payload:{}, report_updated_at:null, report_edit_status:'none' }
     };
     const fakeClient = {
       auth: {
@@ -218,6 +218,13 @@ test('Participant placeholders stay hidden until the private RPC returns real me
   await page.evaluate(() => window.__releaseDelayedParticipant());
   await expect(page.locator('#opsParticipantTitle')).toHaveText('Delayed QA Ally');
   await expect(page.locator('#opsParticipantMeta')).toHaveText('Delayed QA Operation');
+  const profileSettings = page.locator('#opsParticipantProfileSummary');
+  await expect(profileSettings).toBeVisible();
+  await expect(profileSettings).toContainText('Delayed Village');
+  await expect(profileSettings).toContainText('-7|9');
+  await expect(profileSettings).toContainText('TS Lv.12');
+  await expect(profileSettings).toContainText('Small / Unique Boots ×2');
+  await expect(profileSettings).toContainText('CataTime');
   await expect(page.locator('#opsParticipantPanel')).toBeVisible();
   await expect(page.locator('#opsPortalBootstrap')).toBeHidden();
 });
@@ -1845,6 +1852,16 @@ test('V704 fixed player portal shows only current operations and latest synchron
   await expect(page.locator('#opsParticipantContent')).toBeVisible();
   await expect(page.locator('#opsParticipantTitle')).toHaveText('Howard QA');
   await expect(page.locator('#opsParticipantMeta')).toHaveText('Personal Mission Hub');
+  const profileSettings = page.locator('#opsParticipantProfileSummary');
+  await expect(profileSettings).toBeVisible();
+  await expect(profileSettings).toContainText('Main Village');
+  await expect(profileSettings).toContainText('-20|35');
+  await expect(profileSettings).toContainText('TS Lv.20');
+  await expect(profileSettings).toContainText('Large Boots ×1.5');
+  await expect(profileSettings).toContainText('East Village');
+  await expect(profileSettings).toContainText('TS Lv.10');
+  await expect(profileSettings).toContainText('No Boots');
+  await expect(profileSettings).toContainText('CataTime');
   await expect(page.locator('#opsParticipantContent')).toContainText('Current Missions');
   await expect(page.locator('#opsParticipantContent')).not.toContainText('Operation History');
   await expect(page.locator('#opsParticipantContent')).toContainText('Winter Offensive');
