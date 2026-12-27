@@ -10041,17 +10041,15 @@ html body:not(.light-mode) #atkResult .attack-row-send-hint::before {
 
 
 /* V781 — unify attack task cards on the warm Punch surface.
-   Use root-level tokens so row-specific wave palettes cannot tint this shared action card. */
-html body:not(.light-mode) #atkResultCard #atkResult table.attack-table tbody tr > td.attack-wave-action-cell > div.attack-row-action-card {
-  background:linear-gradient(145deg,var(--tt-theme-attack-action-card-raised),var(--tt-theme-attack-action-card-deep));
-  background-color:var(--tt-theme-attack-action-card-deep);
-  border:1px solid var(--tt-theme-attack-action-card-border);
-  border-left:1px solid var(--tt-theme-attack-action-card-border);
+   Root-level tokens and explicit priority prevent true/fake row palettes from tinting this shared card. */
+html body #atkResultCard #atkResult table.attack-table tbody tr > td.attack-wave-action-cell > div.attack-row-action-card {
+  background:linear-gradient(145deg,var(--tt-theme-attack-action-card-raised),var(--tt-theme-attack-action-card-deep)) !important;
+  background-color:var(--tt-theme-attack-action-card-deep) !important;
+  border:1px solid var(--tt-theme-attack-action-card-border) !important;
   box-shadow:inset 0 1px 0 rgba(255,237,215,.07),0 4px 12px rgba(0,0,0,.16);
 }
-html body:not(.light-mode) #atkResultCard #atkResult table.attack-table tbody tr.attack-row-real-wave > td.attack-wave-action-cell > div.attack-row-action-card {
-  background:linear-gradient(145deg,var(--tt-theme-attack-action-card-raised),var(--tt-theme-attack-action-card-deep));
-  background-color:var(--tt-theme-attack-action-card-deep);
-  border:1px solid var(--tt-theme-attack-action-card-border);
-  border-left:1px solid var(--tt-theme-attack-action-card-border);
+html body #atkResultCard #atkResult table.attack-table tbody tr.attack-row-real-wave > td.attack-wave-action-cell > div.attack-row-action-card {
+  background:linear-gradient(145deg,var(--tt-theme-attack-action-card-raised),var(--tt-theme-attack-action-card-deep)) !important;
+  background-color:var(--tt-theme-attack-action-card-deep) !important;
+  border:1px solid var(--tt-theme-attack-action-card-border) !important;
 }
