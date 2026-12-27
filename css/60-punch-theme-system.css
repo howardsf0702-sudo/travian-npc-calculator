@@ -9329,3 +9329,75 @@ html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arri
     padding:8px;
   }
 }
+
+
+/* V772 — arrival offset controls: keep the value on one line above aligned actions. */
+html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune {
+  grid-template-columns:minmax(0,1fr);
+  align-items:stretch;
+  gap:5px;
+  width:100%;
+  max-width:228px;
+  padding:6px 8px;
+}
+html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-head {
+  display:flex;
+  flex-flow:row nowrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  white-space:nowrap;
+  line-height:1.2;
+}
+html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-head > span {
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  color:var(--tt-theme-page-muted);
+  font-size:11px;
+  font-weight:800;
+  line-height:1.2;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-head > b {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  min-width:max-content;
+  padding:1px 8px;
+  border:1px solid var(--tt-theme-page-line-strong);
+  border-radius:7px;
+  color:var(--tt-theme-page-accent-bright);
+  background:linear-gradient(145deg,var(--tt-theme-page-chip),var(--tt-theme-page-inset));
+  font-size:14px;
+  font-weight:950;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+  white-space:nowrap;
+}
+html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-actions {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
+  width:100%;
+  min-width:0;
+}
+html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-actions > button {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  height:30px;
+  min-height:30px;
+  max-height:30px;
+  margin:0;
+  padding:4px 3px;
+  border-radius:7px;
+  font-size:11.5px;
+  font-weight:850;
+  line-height:1.1;
+  white-space:nowrap;
+}

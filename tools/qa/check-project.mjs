@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 771) fail(`Expected version.json version 771, found ${version.version}`);
+  if (version.version !== 772) fail(`Expected version.json version 772, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '771.0.0') fail(`Expected package.json version 771.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V771');
+  if (packageMeta && packageMeta.version !== '772.0.0') fail(`Expected package.json version 772.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V772');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="771"') || !html.includes('V771')) fail('index.html version markers are not consistently set to V771');
+  if (!html.includes('content="772"') || !html.includes('V772')) fail('index.html version markers are not consistently set to V772');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -618,8 +618,17 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('grid-template-areas:') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('desktopLayout.coordinateFont') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('mobileLayout.documentOverflow');
-  if (participantRosterLayout) pass('V771 commander roster uses balanced fixed-width columns, readable source/status typography and mobile participant cards');
+  if (participantRosterLayout) pass('V771 commander roster keeps balanced desktop columns, readable data labels and mobile participant cards');
   else fail('V771 commander roster must use readable fixed-width desktop columns and stacked mobile participant cards');
+
+  const arrivalTunerSingleLineValue =
+    read('css/60-punch-theme-system.css').includes('flex-flow:row nowrap;') &&
+    read('css/60-punch-theme-system.css').includes('min-width:max-content;') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(3,minmax(0,1fr));') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('desktopTunerMetrics.valueWhiteSpace') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('mobileTunerMetrics.buttonTopSpread');
+  if (arrivalTunerSingleLineValue) pass('V772 arrival tuner keeps the signed seconds value on one line and aligns all three controls on desktop and mobile');
+  else fail('V772 arrival tuner value must stay on one line with three aligned controls');
 
   const participantHeaderSettings =
     html.includes('id="opsParticipantProfileSummary"') &&
