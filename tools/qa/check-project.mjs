@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="766"') || !html.includes('V765')) fail('index.html version markers are not consistently set to V766');
+  if (!html.includes('content="766"') || !html.includes('V766')) fail('index.html version markers are not consistently set to V766');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -595,8 +595,8 @@ function checkVersion() {
     operationsClient.includes('participant?.plan_payload?.arrivalOffsetSeconds') &&
     operationsClient.includes('p_participant_plans:[generated]') &&
     operationsClient.includes('refreshParticipantAccessCells(dashboardSnapshot?.participants') &&
-    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune') &&
-    html.includes('arrival=765-compact-panel-readable-type') &&
+    html.includes('js/29-alliance-operations.js?v=766-compact-owner-actions-refresh-relocation') &&
+    html.includes('arrival=766-compact-owner-actions-refresh-relocation') &&
     read('css/60-punch-theme-system.css').includes('width:min(100%,228px)') &&
     read('css/60-punch-theme-system.css').includes('height:30px') &&
     read('css/60-punch-theme-system.css').includes('font-size:14px') &&
@@ -701,7 +701,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=764-participant-arrival-offset-tune"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=766-compact-owner-actions-refresh-relocation"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -1258,7 +1258,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune');
+    html.includes('js/29-alliance-operations.js?v=766-compact-owner-actions-refresh-relocation');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1269,7 +1269,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune');
+    html.includes('js/29-alliance-operations.js?v=766-compact-owner-actions-refresh-relocation');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1282,7 +1282,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune');
+    html.includes('js/29-alliance-operations.js?v=766-compact-owner-actions-refresh-relocation');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
