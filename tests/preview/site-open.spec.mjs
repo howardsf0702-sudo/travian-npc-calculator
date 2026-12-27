@@ -971,24 +971,56 @@ test('Battle Memoir campaign delete removes every report in the campaign after c
   await expect(card).toHaveCount(1);
   await expect(card.locator('details.memoir-campaign-reports > summary')).toContainText('2 份');
   const actionRail = card.locator('.memoir-card-head-actions');
-  await expect(actionRail).toBeVisible();
-  const actionRailStyle = await actionRail.evaluate(el => {
-    const style = getComputedStyle(el);
-    return {
-      backgroundImage: style.backgroundImage,
-      backgroundColor: style.backgroundColor,
-      borderColor: style.borderTopColor,
-      borderRadius: style.borderRadius
-    };
-  });
-  expect(actionRailStyle.backgroundImage).toContain('48, 36, 29');
-  expect(actionRailStyle.backgroundImage).toContain('33, 25, 20');
-  expect(actionRailStyle.backgroundImage).not.toContain('18, 59, 57');
-  expect(actionRailStyle.borderRadius).toBe('10px');
   const resultBadge = actionRail.locator('.memoir-result-pill');
+  const deleteButton = card.locator('[data-delete-campaign]');
+  await expect(actionRail).toBeVisible();
   await expect(resultBadge).toBeVisible();
   expect(await resultBadge.getAttribute('class')).toContain('memoir-result-');
-  const deleteButton = card.locator('[data-delete-campaign]');
+  await expect(deleteButton).toContainText('刪除此戰役');
+  const desktopToolbar = await actionRail.evaluate(el => {
+    const style = getComputedStyle(el);
+    const badge = el.querySelector('.memoir-result-pill').getBoundingClientRect();
+    const remove = el.querySelector('[data-delete-campaign]').getBoundingClientRect();
+    const rail = el.getBoundingClientRect();
+    return {
+      display:style.display, flexWrap:style.flexWrap,
+      backgroundImage:style.backgroundImage, backgroundColor:style.backgroundColor,
+      borderTopWidth:style.borderTopWidth, borderRadius:style.borderRadius,
+      padding:style.padding, width:rail.width,
+      badgeTop:badge.top, badgeRight:badge.right,
+      removeTop:remove.top, removeLeft:remove.left,
+      removeWidth:remove.width, removeHeight:remove.height
+    };
+  });
+  expect(desktopToolbar.display).toBe('flex');
+  expect(desktopToolbar.flexWrap).toBe('nowrap');
+  expect(desktopToolbar.backgroundImage).toBe('none');
+  expect(desktopToolbar.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  expect(desktopToolbar.borderTopWidth).toBe('0px');
+  expect(desktopToolbar.borderRadius).toBe('0px');
+  expect(desktopToolbar.padding).toBe('0px');
+  expect(desktopToolbar.width).toBeLessThan(300);
+  expect(desktopToolbar.removeWidth).toBeLessThan(140);
+  expect(desktopToolbar.removeHeight).toBe(30);
+  expect(Math.abs(desktopToolbar.badgeTop-desktopToolbar.removeTop)).toBeLessThan(2);
+  expect(desktopToolbar.removeLeft).toBeGreaterThanOrEqual(desktopToolbar.badgeRight+6);
+
+  await page.setViewportSize({width:390,height:844});
+  const mobileToolbar = await actionRail.evaluate(el => {
+    const rail = el.getBoundingClientRect();
+    const cardRect = el.closest('.memoir-campaign-card').getBoundingClientRect();
+    const badge = el.querySelector('.memoir-result-pill').getBoundingClientRect();
+    const remove = el.querySelector('[data-delete-campaign]').getBoundingClientRect();
+    return {
+      railLeft:rail.left, railRight:rail.right, cardLeft:cardRect.left, cardRight:cardRect.right,
+      badgeTop:badge.top, removeTop:remove.top,
+      removeLeft:remove.left, badgeRight:badge.right
+    };
+  });
+  expect(mobileToolbar.railLeft).toBeGreaterThanOrEqual(mobileToolbar.cardLeft-1);
+  expect(mobileToolbar.railRight).toBeLessThanOrEqual(mobileToolbar.cardRight+1);
+  expect(Math.abs(mobileToolbar.badgeTop-mobileToolbar.removeTop)).toBeLessThan(2);
+  expect(mobileToolbar.removeLeft).toBeGreaterThanOrEqual(mobileToolbar.badgeRight+6);
   await expect(deleteButton).toContainText('刪除此戰役');
   await page.once('dialog', dialog => dialog.accept());
   await deleteButton.click();
