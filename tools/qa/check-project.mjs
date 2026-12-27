@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 769) fail(`Expected version.json version 769, found ${version.version}`);
+  if (version.version !== 770) fail(`Expected version.json version 770, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '769.0.0') fail(`Expected package.json version 769.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V769');
+  if (packageMeta && packageMeta.version !== '770.0.0') fail(`Expected package.json version 770.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V770');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="769"') || !html.includes('V769')) fail('index.html version markers are not consistently set to V769');
+  if (!html.includes('content="770"') || !html.includes('V769')) fail('index.html version markers are not consistently set to V769');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -540,7 +540,7 @@ function checkVersion() {
     operationsClient.includes('attackTroops') &&
     operationsClient.includes("['none','No Boots']") &&
     operationsClient.includes("['large','Large Boots ×1.5']") &&
-    operationsClient.includes("['small_unique','Small / Unique Boots ×2']") &&
+    operationsClient.includes("['small_unique','Small Boots ×2']") &&
     operationsClient.includes("['germanic','Teutons']") &&
     operationsClient.includes("['gaul','Gauls']") &&
     operationsClient.includes("['roman','Romans']");
@@ -595,6 +595,18 @@ function checkVersion() {
   if (revokedParticipantPresentation) pass('V769 hides revoked players from the commander report table while preserving their participant records');
   else fail('V769 commander report table must omit revoked players without deleting source records');
 
+  const bootsDisplayLabels =
+    operationsClient.includes("['small_unique','小型神器靴 ×2']") &&
+    operationsClient.includes("small_unique:'小型神器靴 ×2'") &&
+    operationsClient.includes("Small Boots ×2") &&
+    read('personal-war-planner/pwp.js').includes('Small Boots ×2') &&
+    !operationsClient.includes('小型／唯一神器靴') &&
+    !operationsClient.includes('Small / Unique Boots ×2') &&
+    !read('personal-war-planner/pwp.js').includes('Small / Unique Boots ×2') &&
+    read('tests/preview/personal-war-planner.spec.mjs').includes("getByText('Small Boots ×2')");
+  if (bootsDisplayLabels) pass('V770 small Hero Boots are labelled Small Boots ×2 consistently without the Unique wording');
+  else fail('V770 small Hero Boots display labels must say Small Boots ×2 and omit Unique');
+  
   const participantHeaderSettings =
     html.includes('id="opsParticipantProfileSummary"') &&
     operationsClient.includes('function mergeProfileAndArmyVillages') &&
@@ -604,7 +616,7 @@ function checkVersion() {
     !operationsClient.includes("const name=String(v.villageName||v.name||('Village '+(i+1))).trim()") &&
     read('css/60-punch-theme-system.css').includes('.ops-participant-profile-summary') &&
     read('css/60-punch-theme-system.css').includes('var(--tt-theme-page-panel-raised)') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes('Small / Unique Boots ×2') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('Small Boots ×2') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('CataTime');
   if (participantHeaderSettings) pass('V769 participant portal header shows source coordinates, TS level, Hero Boots and CataTime without non-editable village names');
   else fail('V769 participant portal header must show source coordinates, TS level, Hero Boots and CataTime while hiding village names');
