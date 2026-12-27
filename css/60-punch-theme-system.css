@@ -404,7 +404,6 @@ html body:not(.light-mode) .npc-history-detail {
   color: var(--tt-theme-muted) !important;
 }
 html body:not(.light-mode) a,
-html body:not(.light-mode) .enemy-player-jump,
 html body:not(.light-mode) .resource-mode-icon,
 html body:not(.light-mode) .send-selected,
 html body:not(.light-mode) .oasis-card strong,
@@ -413,7 +412,7 @@ html body:not(.light-mode) .train-total {
 }
 
 /* Navigation, steps and generic controls. */
-html body:not(.light-mode) button:not(.oasis-send-link):not(.attack-send-row-btn):not(.train-calc-action):not(.tool-tab) {
+html body:not(.light-mode) button:not(.oasis-send-link):not(.attack-send-row-btn):not(.train-calc-action):not(.tool-tab):not(.enemy-player-jump) {
   color: var(--tt-theme-text) !important;
   background: linear-gradient(180deg,var(--tt-theme-ui-button-top),var(--tt-theme-ui-button-bottom)) !important;
   border-color: var(--tt-theme-border-strong) !important;
@@ -441,7 +440,7 @@ html body:not(.light-mode) .npc-history-restore {
   background: linear-gradient(180deg,var(--tt-theme-ui-button-top),var(--tt-theme-ui-button-bottom)) !important;
   border-color: var(--tt-theme-border-strong) !important;
 }
-html body:not(.light-mode) button:not(.oasis-send-link):not(.attack-send-row-btn):not(.train-calc-action),
+html body:not(.light-mode) button:not(.oasis-send-link):not(.attack-send-row-btn):not(.train-calc-action):not(.enemy-player-jump),
 html body:not(.light-mode) .oasis-send-link,
 html body:not(.light-mode) .attack-send-row-btn,
 html body:not(.light-mode) #atkResult #attackWaveCalculate,
@@ -679,9 +678,9 @@ html body:not(.light-mode) #battleMemoirPage .memoir-report-meta {
 }
 
 /* Enemy population monitor focus and links. Keep growth / danger semantics. */
-html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump,
-html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump span {
-  color: var(--tt-theme-accent-bright) !important;
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:not(.enemy-alert-count-jump):not(.enemy-alert-open),
+html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:not(.enemy-alert-count-jump):not(.enemy-alert-open) span {
+  color: var(--tt-theme-brand-text) !important;
 }
 html body:not(.light-mode) #enemyPage .enemy-summary-table .enemy-player-jump:focus-visible,
 html body:not(.light-mode) #enemyPage .enemy-village-jump-target.enemy-jump-highlight {
@@ -2944,10 +2943,11 @@ html body:not(.light-mode) #enemyPage :is(.enemy-metric, .enemy-history-row, .en
   background: rgba(39,28,21,.72) !important;
   border-color: var(--punch-line) !important;
 }
-html body:not(.light-mode) #enemyPage .enemy-player-jump {
+html body:not(.light-mode) #enemyPage .enemy-player-jump:not(.enemy-alert-count-jump):not(.enemy-alert-open) {
   color: var(--punch-gold) !important;
-  background: linear-gradient(180deg, #5b4434, #34271e) !important;
-  border-color: var(--punch-line) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* 8. Battle memoir: metric tiles and nested report content; outcome banners keep semantic color. */
