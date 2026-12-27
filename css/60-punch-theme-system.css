@@ -8920,6 +8920,13 @@ html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune {
   box-sizing:border-box;
   width:100%;
   max-width:228px;
+  gap:2px;
+  padding:4px 6px;
+}
+html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-actions button {
+  height:28px;
+  min-height:28px;
+  max-height:28px;
 }
 html body #allianceOpsPage .ops-section-heading-copy {
   display:grid;
