@@ -1735,7 +1735,9 @@ test('Owner can select a saved frequent ally and villages, then create one priva
 
   await page.setViewportSize({ width: 1280, height: 900 });
   const desktopRosterLayout = await page.locator('#opsFrequentRoster').evaluate(el => {
-    const disclosure = el.querySelector('#opsFrequentRosterDisclosure').getBoundingClientRect();
+    const disclosureElement = el.querySelector('#opsFrequentRosterDisclosure');
+    const disclosure = disclosureElement.getBoundingClientRect();
+    const summary = disclosureElement.querySelector('summary').getBoundingClientRect();
     const add = el.querySelector('#opsFrequentRosterAdd').getBoundingClientRect();
     const list = el.querySelector('#opsFrequentRosterList').getBoundingClientRect();
     const cardElement = el.querySelector('.ops-roster-player');
@@ -1745,6 +1747,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
     const actionButtons = [...actions.querySelectorAll('button')].map(button => button.getBoundingClientRect());
     return {
       disclosureWidth: disclosure.width, addWidth: add.width, listWidth: list.width,
+      addButtonTopOffset: add.top - summary.top,
       cardWidth: card.width, cardHeight: card.height,
       gridAreas: style.gridTemplateAreas,
       headDisplay: getComputedStyle(cardElement.querySelector('.ops-roster-player-head')).display,
@@ -1757,6 +1760,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   });
   expect(desktopRosterLayout.disclosureWidth).toBeGreaterThan(600);
   expect(desktopRosterLayout.addWidth).toBeLessThanOrEqual(220);
+  expect(Math.abs(desktopRosterLayout.addButtonTopOffset)).toBeLessThan(12);
   expect(desktopRosterLayout.cardWidth).toBeGreaterThan(desktopRosterLayout.listWidth * 0.9);
   console.log('[V775 roster layout]', JSON.stringify(desktopRosterLayout));
   expect(desktopRosterLayout.cardHeight).toBeLessThan(160);
@@ -1788,10 +1792,22 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await page.setViewportSize({ width: 390, height: 844 });
   const rosterLayout = await page.locator('#opsFrequentRoster').evaluate(el => {
     const rect = el.getBoundingClientRect();
-    return { width: rect.width, right: rect.right, viewport: document.documentElement.clientWidth };
+    const heading = el.querySelector(':scope > .ops-roster-heading');
+    const headingStyle = getComputedStyle(heading);
+    const summary = el.querySelector('#opsFrequentRosterDisclosure summary').getBoundingClientRect();
+    const add = el.querySelector('#opsFrequentRosterAdd').getBoundingClientRect();
+    return {
+      width: rect.width, right: rect.right, viewport: document.documentElement.clientWidth,
+      addButtonTopOffset: add.top - summary.top,
+      headingDisplay: headingStyle.display,
+      addButtonWidth: add.width
+    };
   });
   expect(rosterLayout.width).toBeGreaterThan(0);
   expect(rosterLayout.right).toBeLessThanOrEqual(rosterLayout.viewport + 1);
+  expect(Math.abs(rosterLayout.addButtonTopOffset)).toBeLessThan(12);
+  expect(rosterLayout.headingDisplay).toBe('block');
+  expect(rosterLayout.addButtonWidth).toBeLessThan(160);
   const mobileRosterCard = page.locator('#opsFrequentRosterList .ops-roster-player').first();
   const mobileRosterStyle = await mobileRosterCard.evaluate(card => {
     const style = getComputedStyle(card);
