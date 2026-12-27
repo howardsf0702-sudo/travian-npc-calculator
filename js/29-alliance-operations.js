@@ -408,19 +408,18 @@ function renderParticipantHeaderSettings(rows){
  const host=$('opsParticipantProfileSummary');
  if(!host)return;
  const source=(Array.isArray(rows)?rows:[]).filter(v=>v&&(
-  String(v.villageName||v.name||v.coord||'').trim()||
+  String(v.coord||'').trim()||
   v.arenaLevel!==undefined&&v.arenaLevel!==null&&v.arenaLevel!==''||
   v.artifactBoots!==undefined&&v.artifactBoots!==null||
   v.hasArtifactBoots===true
  ));
  const villages=source.map(normaliseVillage);
  const villageMarkup=villages.length?villages.map((v,i)=>{
-  const name=String(v.villageName||v.name||('Village '+(i+1))).trim();
   const coord=String(v.coord||'').trim();
   const arena=v.arenaLevel===undefined||v.arenaLevel===null||v.arenaLevel===''?'TS not set':'TS Lv.'+Math.min(20,num(v.arenaLevel));
   const boots=({none:'No Boots',large:'Large Boots ×1.5',small_unique:'Small / Unique Boots ×2',unspecified:'Boots not set'})[v.artifactBoots]||'Boots not set';
-  return '<span class="ops-participant-profile-village"><b>VILLAGE</b><strong>'+esc(name)+'</strong>'+(coord?'<span class="ops-profile-coordinate">'+esc(coord)+'</span>':'')+'<span class="ops-profile-setting">'+esc(arena)+'</span><span class="ops-profile-setting">'+esc(boots)+'</span></span>';
- }).join(''):'<span class="ops-participant-profile-village"><b>VILLAGE</b><strong>Not set</strong><span class="ops-profile-setting">TS not set</span><span class="ops-profile-setting">Boots not set</span></span>';
+  return '<span class="ops-participant-profile-village"><b>SEND FROM</b><strong>'+esc(coord||'Coordinates not set')+'</strong><span class="ops-profile-setting">'+esc(arena)+'</span><span class="ops-profile-setting">'+esc(boots)+'</span></span>';
+ }).join(''):'<span class="ops-participant-profile-village"><b>SEND FROM</b><strong>Not set</strong><span class="ops-profile-setting">TS not set</span><span class="ops-profile-setting">Boots not set</span></span>';
  host.innerHTML=villageMarkup+'<span class="ops-participant-profile-timer"><b>TIMER</b><strong>CataTime</strong></span>';
  host.hidden=false;
 }

@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 767) fail(`Expected version.json version 767, found ${version.version}`);
+  if (version.version !== 768) fail(`Expected version.json version 768, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '767.0.0') fail(`Expected package.json version 767.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V767');
+  if (packageMeta && packageMeta.version !== '768.0.0') fail(`Expected package.json version 768.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V768');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="767"') || !html.includes('V767')) fail('index.html version markers are not consistently set to V767');
+  if (!html.includes('content="768"') || !html.includes('V768')) fail('index.html version markers are not consistently set to V768');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -485,7 +485,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=767-player-profile-header-settings') &&
+    html.includes('js/29-alliance-operations.js?v=768-hide-village-names-in-header') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -592,12 +592,14 @@ function checkVersion() {
     operationsClient.includes('function mergeProfileAndArmyVillages') &&
     operationsClient.includes('function renderParticipantHeaderSettings') &&
     operationsClient.includes('CataTime') &&
+    operationsClient.includes('SEND FROM') &&
+    !operationsClient.includes("const name=String(v.villageName||v.name||('Village '+(i+1))).trim()") &&
     read('css/60-punch-theme-system.css').includes('.ops-participant-profile-summary') &&
     read('css/60-punch-theme-system.css').includes('var(--tt-theme-page-panel-raised)') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('Small / Unique Boots ×2') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('CataTime');
-  if (participantHeaderSettings) pass('V767 participant portal header displays each saved send village, TS level, Hero Boots and CataTime in the Punch identity panel');
-  else fail('V767 participant portal header must show saved send villages, TS level, Hero Boots and CataTime');
+  if (participantHeaderSettings) pass('V768 participant portal header shows source coordinates, TS level, Hero Boots and CataTime without non-editable village names');
+  else fail('V768 participant portal header must show source coordinates, TS level, Hero Boots and CataTime while hiding village names');
 
   const participantArrivalOffset =
     operationsClient.includes('function participantArrivalOffsetSeconds') &&
@@ -607,9 +609,9 @@ function checkVersion() {
     operationsClient.includes('participant?.plan_payload?.arrivalOffsetSeconds') &&
     operationsClient.includes('p_participant_plans:[generated]') &&
     operationsClient.includes('refreshParticipantAccessCells(dashboardSnapshot?.participants') &&
-    html.includes('js/29-alliance-operations.js?v=767-player-profile-header-settings') &&
+    html.includes('js/29-alliance-operations.js?v=768-hide-village-names-in-header') &&
     html.includes('arrival=766-compact-owner-actions-refresh-relocation') &&
-    html.includes('profile=767-player-header-settings') &&
+    html.includes('profile=768-send-coord-only') &&
     read('css/60-punch-theme-system.css').includes('width:min(100%,228px)') &&
     read('css/60-punch-theme-system.css').includes('height:30px') &&
     read('css/60-punch-theme-system.css').includes('font-size:14px') &&
@@ -714,7 +716,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=767-player-profile-header-settings"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=768-hide-village-names-in-header"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -1271,7 +1273,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=767-player-profile-header-settings');
+    html.includes('js/29-alliance-operations.js?v=768-hide-village-names-in-header');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1282,7 +1284,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=767-player-profile-header-settings');
+    html.includes('js/29-alliance-operations.js?v=768-hide-village-names-in-header');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1295,7 +1297,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=767-player-profile-header-settings');
+    html.includes('js/29-alliance-operations.js?v=768-hide-village-names-in-header');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
