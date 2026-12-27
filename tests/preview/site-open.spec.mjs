@@ -464,11 +464,11 @@ test('V774 renders cross-player totals and jumps from alert rows to the correct 
   const overview=page.locator('#enemyOverview');
   await expect(overview.locator('.enemy-dashboard-metric')).toHaveCount(4);
   await expect(overview).toContainText('監控玩家');
-  await expect(overview).toContainText('4');
-  await expect(overview).toContainText('監控村莊');
-  await expect(overview).toContainText('5');
-  await expect(overview).toContainText('追蹤總人口');
-  await expect(overview).toContainText('1,805');
+  await expect(overview.locator('.enemy-dashboard-metric').nth(0)).toContainText('4');
+  await expect(overview.locator('.enemy-dashboard-metric').nth(1)).toContainText('5');
+  await expect(overview.locator('.enemy-dashboard-metric').nth(2)).toContainText('1,805');
+  await expect(overview.locator('.enemy-dashboard-metric').nth(3)).toContainText('4 座 ↗');
+  await expect(overview.locator('.enemy-player-summary-table tbody tr').filter({hasText:'Alpha'})).toContainText('790');
   await expect(overview.locator('.enemy-player-summary-table tbody tr')).toHaveCount(4);
   await expect(overview.locator('.enemy-alert-table tbody tr.enemy-alert-row')).toHaveCount(4);
   await expect(overview.locator('.enemy-alert-row.red')).toHaveCount(2);
@@ -488,7 +488,7 @@ test('V774 renders cross-player totals and jumps from alert rows to the correct 
   await expect(page.locator('#enemySearch')).toHaveValue('');
   const targetRow=page.locator('#enemyList [data-enemy-village-record="'+targetIndex+'"]');
   await expect(targetRow).toHaveClass(/enemy-jump-highlight/);
-  await expect(targetRow.closest('details')).toHaveAttribute('open','');
+  await expect(targetRow.locator('xpath=ancestor::details[1]')).toHaveAttribute('open','');
   const history=page.locator('#enemyHist_'+targetIndex);
   await expect(history).toBeVisible();
   await expect(history).toContainText('玩家：Alpha');
