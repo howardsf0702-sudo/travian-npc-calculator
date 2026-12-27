@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 764) fail(`Expected version.json version 764, found ${version.version}`);
+  if (version.version !== 765) fail(`Expected version.json version 765, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '764.0.0') fail(`Expected package.json version 764.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V764');
+  if (packageMeta && packageMeta.version !== '765.0.0') fail(`Expected package.json version 765.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V765');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="764"') || !html.includes('V764')) fail('index.html version markers are not consistently set to V764');
+  if (!html.includes('content="765"') || !html.includes('V765')) fail('index.html version markers are not consistently set to V765');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -244,7 +244,10 @@ function checkVersion() {
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
-    html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune');
+    html.includes('css/60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all&rev=760-battle-campaign-delete&memoir=762-battle-memoir-real-wave-win-actions&arrival=765-compact-panel-readable-type') &&
+    read('css/60-punch-theme-system.css').includes('width:min(100%,228px)') &&
+    read('css/60-punch-theme-system.css').includes('font-size:14px') &&
+    read('css/60-punch-theme-system.css').includes('font-size:11.5px');
   const removedNavigationControls =
     !html.includes('id="opsRefreshOperations"') &&
     !html.includes('class="ops-workflow-steps"') &&
@@ -581,9 +584,14 @@ function checkVersion() {
     operationsClient.includes('p_participant_plans:[generated]') &&
     operationsClient.includes('refreshParticipantAccessCells(dashboardSnapshot?.participants') &&
     html.includes('js/29-alliance-operations.js?v=764-participant-arrival-offset-tune') &&
+    html.includes('arrival=765-compact-panel-readable-type') &&
+    read('css/60-punch-theme-system.css').includes('width:min(100%,228px)') &&
+    read('css/60-punch-theme-system.css').includes('height:30px') &&
+    read('css/60-punch-theme-system.css').includes('font-size:14px') &&
+    read('css/60-punch-theme-system.css').includes('font-size:11.5px') &&
     read('tests/preview/alliance-operations.spec.mjs').includes('owner adjusts one participant arrival and send times without changing other allies');
-  if (participantArrivalOffset) pass('V764 Owner can adjust one participant personal arrival by seconds; send times shift equally, offsets survive re-publish, and other participants remain unchanged');
-  else fail('V764 participant arrival offset must persist per participant, shift both send and arrival timestamps, survive re-publish, and be covered by browser regression');
+  if (participantArrivalOffset) pass('V765 keeps the per-player arrival tuner compact (228px max) with larger readable labels and buttons; V764 behavior is preserved');
+  else fail('V765 participant arrival tuner must stay compact and readable while preserving V764 per-participant schedule behavior');
 
   const participantLinkMigration = read('supabase/migrations/202612200004_travian_operation_participant_link_verify.sql');
   const operationsOriginalPrivateLinks =

@@ -1151,6 +1151,18 @@ test('Commander confirms the ally roster once and every reported ally automatica
   const mainOffsetCell=page.locator('#opsParticipantsTable [data-private-link-cell][data-participant-id="ally-b"]');
   const wallOffsetCell=page.locator('#opsParticipantsTable [data-private-link-cell][data-participant-id="ally-a"]');
   await expect(mainOffsetCell.locator('.ops-arrival-tune')).toBeVisible();
+  const tunerMetrics=await mainOffsetCell.locator('.ops-arrival-tune').evaluate(el=>({
+    width:el.getBoundingClientRect().width,
+    height:el.getBoundingClientRect().height,
+    headingSize:parseFloat(getComputedStyle(el.querySelector('.ops-arrival-tune-head')).fontSize),
+    valueSize:parseFloat(getComputedStyle(el.querySelector('[data-arrival-offset-value]')).fontSize),
+    buttonSize:parseFloat(getComputedStyle(el.querySelector('button')).fontSize)
+  }));
+  expect(tunerMetrics.width).toBeLessThanOrEqual(228.5);
+  expect(tunerMetrics.height).toBeLessThanOrEqual(80);
+  expect(tunerMetrics.headingSize).toBeGreaterThanOrEqual(11);
+  expect(tunerMetrics.valueSize).toBeGreaterThanOrEqual(14);
+  expect(tunerMetrics.buttonSize).toBeGreaterThanOrEqual(11.5);
   await expect(mainOffsetCell.locator('[data-arrival-offset-value]')).toHaveText('+0 秒');
   await expect(wallOffsetCell.locator('[data-arrival-offset-value]')).toHaveText('+0 秒');
   const mainBaseArrival=Date.parse(mainTasks[0].arrivalAtIso);

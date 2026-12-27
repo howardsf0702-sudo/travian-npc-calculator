@@ -248,7 +248,7 @@ function participantArrivalOffsetControlHtml(p){
    '<button type="button" class="secondary" data-arrival-offset-step="-1" data-participant-id="'+id+'" '+(offset<=-30?'disabled':'')+'>−1 秒</button>'+
    '<button type="button" class="secondary" data-arrival-offset-step="1" data-participant-id="'+id+'" '+(offset>=30?'disabled':'')+'>＋1 秒</button>'+
    '<button type="button" class="secondary" data-arrival-offset-reset data-participant-id="'+id+'" '+(offset===0?'disabled':'')+'>重設</button>'+
-  '</div><small>同步調整此玩家所有目標的抵達與發兵時間</small></div>';
+  '</div></div>';
 }
 function participantAccessHtml(p){
  if(p.revoked)return '—';
