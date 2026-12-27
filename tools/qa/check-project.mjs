@@ -165,9 +165,9 @@ function checkVersion() {
   const battleMemoirInlineActionToolbar =
     html.includes('memoirActionRail=779-inline-actions') &&
     read('css/60-punch-theme-system.css').includes('V779 — Battle Memoir controls become one clean inline toolbar') &&
-    read('css/60-punch-theme-system.css').includes('flex-wrap:nowrap !important;') &&
-    read('css/60-punch-theme-system.css').includes('background:transparent !important;') &&
-    read('css/60-punch-theme-system.css').includes('width:auto !important;') &&
+    read('css/60-punch-theme-system.css').includes('flex-wrap:nowrap;') &&
+    read('css/60-punch-theme-system.css').includes('background:transparent;') &&
+    read('css/60-punch-theme-system.css').includes('width:auto;') &&
     read('tests/preview/site-open.spec.mjs').includes('desktopToolbar.removeWidth') &&
     read('tests/preview/site-open.spec.mjs').includes('mobileToolbar.removeLeft');
   if(battleMemoirInlineActionToolbar) pass('V779 Battle Memoir campaign status and delete controls use a compact inline toolbar with no nested panel');
