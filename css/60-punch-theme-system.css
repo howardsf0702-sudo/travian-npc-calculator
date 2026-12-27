@@ -9849,10 +9849,6 @@ html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign
 
 /* V780 — compact, tiered dispatch card for each attack task. */
 html body:not(.light-mode) #atkResult table.attack-table tbody tr > td.attack-wave-action-cell {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  align-items:stretch;
-  gap:0;
   min-width:190px;
   max-width:270px;
   padding:0;
@@ -9864,7 +9860,7 @@ html body:not(.light-mode) #atkResult .attack-wave-action-cell .attack-row-actio
   align-items:stretch;
   gap:6px;
   width:100%;
-  min-width:0;
+  min-width:190px;
   padding:8px;
   border:1px solid var(--tt-theme-page-line);
   border-radius:12px;
@@ -9931,6 +9927,7 @@ html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-
   appearance:none;
   -webkit-appearance:none;
   display:flex;
+  flex:1 1 auto;
   align-items:center;
   justify-content:center;
   width:100%;
