@@ -1792,16 +1792,22 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   await page.setViewportSize({ width: 390, height: 844 });
   const rosterLayout = await page.locator('#opsFrequentRoster').evaluate(el => {
     const rect = el.getBoundingClientRect();
+    const heading = el.querySelector(':scope > .ops-roster-heading');
+    const headingStyle = getComputedStyle(heading);
     const summary = el.querySelector('#opsFrequentRosterDisclosure summary').getBoundingClientRect();
     const add = el.querySelector('#opsFrequentRosterAdd').getBoundingClientRect();
     return {
       width: rect.width, right: rect.right, viewport: document.documentElement.clientWidth,
-      addButtonTopOffset: add.top - summary.top
+      addButtonTopOffset: add.top - summary.top,
+      headingColumnCount: headingStyle.gridTemplateColumns.split(' ').length,
+      addButtonWidth: add.width
     };
   });
   expect(rosterLayout.width).toBeGreaterThan(0);
   expect(rosterLayout.right).toBeLessThanOrEqual(rosterLayout.viewport + 1);
   expect(Math.abs(rosterLayout.addButtonTopOffset)).toBeLessThan(12);
+  expect(rosterLayout.headingColumnCount).toBe(2);
+  expect(rosterLayout.addButtonWidth).toBeLessThan(160);
   const mobileRosterCard = page.locator('#opsFrequentRosterList .ops-roster-player').first();
   const mobileRosterStyle = await mobileRosterCard.evaluate(card => {
     const style = getComputedStyle(card);
