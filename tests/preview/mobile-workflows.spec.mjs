@@ -147,22 +147,31 @@ test('mobile attack planner accepts a pasted target and supports deleting one ta
   const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(attackOddRowImage).toContain('rgb(59, 44, 34)');
-  expect(attackEvenRowImage).toContain('rgb(28, 58, 78)');
+  expect(attackEvenRowImage).toContain('rgb(59, 44, 34)');
+  expect(attackEvenRowImage).toBe(attackOddRowImage);
 
   const mobileRealWaveFrame = await betaRow.evaluate(row => {
     const style = getComputedStyle(row);
     const rect = row.getBoundingClientRect();
     return {
       background: style.backgroundImage,
+      borderWidth: style.borderTopWidth,
+      borderColor: style.borderTopColor,
       outlineWidth: style.outlineWidth,
       outlineStyle: style.outlineStyle,
+      shadow: style.boxShadow,
+      badgeBackground: getComputedStyle(row.querySelector('.attack-type-btn.true')).backgroundImage,
       width: rect.width,
       viewportWidth: document.documentElement.clientWidth,
     };
   });
-  expect(mobileRealWaveFrame.background).toContain('rgb(28, 58, 78)');
-  expect(mobileRealWaveFrame.outlineWidth).toBe('2px');
-  expect(mobileRealWaveFrame.outlineStyle).toBe('solid');
+  expect(mobileRealWaveFrame.background).toContain('rgb(59, 44, 34)');
+  expect(mobileRealWaveFrame.background).toBe(attackOddRowImage);
+  expect(mobileRealWaveFrame.borderWidth).toBe('1px');
+  expect(mobileRealWaveFrame.borderColor).toContain('229, 178, 137');
+  expect(mobileRealWaveFrame.outlineStyle).toBe('none');
+  expect(mobileRealWaveFrame.shadow).not.toContain('35, 174, 255');
+  expect(mobileRealWaveFrame.badgeBackground).toContain('35, 174, 255');
   expect(mobileRealWaveFrame.width).toBeLessThanOrEqual(mobileRealWaveFrame.viewportWidth);
 
   await alphaRow.locator('.attack-delete-row-btn').click();
