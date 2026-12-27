@@ -181,7 +181,7 @@ test('Owner can view a Planner\'s operations, Participant reports, assignments a
     targets:[{id:'owner-target-1',operation_id:'owner-op-1',label:'Enemy Capital',player_name:'Enemy Chief',x:12,y:-34,population:2400,is_true:true}],
     participants:[{
       id:'owner-part-1',display_name:'Horrific',created_at:'2026-12-22T08:30:00Z',
-      profile_payload:{villages:[{coord:'-35|-4',tribe:'germanic',arenaLevel:20,artifactBoots:'small_unique'}]},
+      profile_payload:{villages:[{coord:'-35|-4',tribe:'germanic',arenaLevel:20,artifactBoots:'none'}]},
       army_payload:{villages:[{coord:'-35|-4',attackTroops:{club1:1000,knight1:200},rams:10,catapults:50}]},
       army_updated_at:'2026-12-22T08:45:00Z',report_edit_status:'pending',
       report_edit_requested_at:'2026-12-22T08:50:00Z',report_edit_reviewed_at:null,revoked_at:null
@@ -209,7 +209,6 @@ test('Owner can view a Planner\'s operations, Participant reports, assignments a
   await expect(page.locator('.owner-participant-report-card').getByText('Horrific',{exact:true})).toBeVisible();
   await expect(page.getByText('Club Swingers: 1,000')).toBeVisible();
   await expect(page.getByText('Catapults: 50')).toBeVisible();
-  await expect(page.getByText('Small Boots ×2')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Participant Assignments'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Commander Personal Plan'})).toBeVisible();
   await expect(page.getByText('Commander Capital')).toBeVisible();
@@ -748,7 +747,7 @@ test('Planner can approve or reject a pending participant report edit request',a
   const baseParticipant={
     operation_id:'op-1',token:'c'.repeat(64),revoked_at:null,army_updated_at:'2026-12-22T09:00:00Z',
     report_edit_status:'pending',report_edit_requested_at:'2026-12-22T10:00:00Z',report_edit_reviewed_at:null,
-    profile_payload:{villages:[{coord:'0|0',x:0,y:0,tribe:'germanic',arenaLevel:20,artifactBoots:'none'}]},
+    profile_payload:{villages:[{coord:'0|0',x:0,y:0,tribe:'germanic',arenaLevel:20,artifactBoots:'small_unique'}]},
     army_payload:{villages:[{coord:'0|0',tribe:'germanic',attackTroops:{club1:500},rams:0,catapults:50}]}
   };
   await installPwpMock(page,{participants:[
@@ -759,6 +758,7 @@ test('Planner can approve or reject a pending participant report edit request',a
   await page.getByRole('button',{name:'Open Operation Workspace'}).click();
   await expect(page.locator('[data-review-report-edit="approve"]')).toHaveCount(2);
   await expect(page.locator('.ops-report-edit-review').first()).toContainText('Participant requested permission to edit');
+  await expect(page.locator('.planner-card').filter({hasText:'Player One'})).toContainText('Small Boots ×2');
   await page.locator('[data-review-report-edit="approve"][data-participant-id="part-1"]').click();
   await expect(page.locator('[data-review-report-edit][data-participant-id="part-1"]')).toHaveCount(0);
   await expect(page.locator('.planner-card').filter({hasText:'Player One'})).toContainText('One edit approved');
