@@ -8851,15 +8851,22 @@ html body #allianceOpsPage .ops-arrival-tune-actions {
 }
 html body #allianceOpsPage .ops-arrival-tune-actions button {
   box-sizing:border-box;
-  min-height:28px;
-  padding:5px 3px;
+  width:100%;
+  height:30px;
+  min-height:30px;
+  max-height:30px;
+  margin:0;
+  padding:4px 3px;
   border-radius:6px;
   font-size:11.5px;
   line-height:1.1;
 }
 html body #allianceOpsPage .ops-arrival-tune > small {
+  overflow:hidden;
   font-size:9.2px;
   line-height:1.2;
+  white-space:nowrap;
+  text-overflow:ellipsis;
 }
 @media (max-width:560px) {
   html body #allianceOpsPage .ops-arrival-tune {
