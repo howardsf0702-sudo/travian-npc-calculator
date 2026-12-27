@@ -442,14 +442,12 @@ html body:not(.light-mode) .npc-history-restore {
 }
 html body:not(.light-mode) button:not(.oasis-send-link):not(.attack-send-row-btn):not(.train-calc-action):not(.enemy-player-jump),
 html body:not(.light-mode) .oasis-send-link,
-html body:not(.light-mode) .attack-send-row-btn,
 html body:not(.light-mode) #atkResult #attackWaveCalculate,
 html body:not(.light-mode) #trainingPage .train-actions .train-calc-action {
   color: var(--tt-theme-ui-dispatch-text) !important;
   border-color: var(--tt-theme-border-strong) !important;
 }
 html body:not(.light-mode) .oasis-send-link,
-html body:not(.light-mode) .attack-send-row-btn,
 html body:not(.light-mode) #atkResult #attackWaveCalculate {
   background: linear-gradient(180deg,var(--tt-theme-ui-dispatch-mid),var(--tt-theme-crimson-deep)) !important;
 }
@@ -1443,20 +1441,20 @@ html body:not(.light-mode) #attackTimerPage .attack-table tbody tr:not(.attack-r
 }
 html body:not(.light-mode) #attackTimerPage .attack-row-wave-plan,
 html body:not(.light-mode) #attackTimerPage .attack-row-send-hint {
-  color: var(--tt-theme-page-muted) !important;
-  background: rgba(52,37,27,.64) !important;
-  border-color: var(--tt-theme-page-line) !important;
+  color: var(--tt-theme-page-muted);
+  background: rgba(52,37,27,.64);
+  border-color: var(--tt-theme-page-line);
 }
 html body:not(.light-mode) #attackTimerPage .attack-send-row-btn,
 html body:not(.light-mode) #attackTimerPage .attack-type-btn {
-  color: var(--tt-theme-page-text) !important;
-  background: linear-gradient(180deg, var(--tt-theme-ui-button-top), var(--tt-theme-ui-button-bottom)) !important;
-  border-color: var(--tt-theme-page-line-strong) !important;
+  color: var(--tt-theme-page-text);
+  background: linear-gradient(180deg, var(--tt-theme-ui-button-top), var(--tt-theme-ui-button-bottom));
+  border-color: var(--tt-theme-page-line-strong);
 }
 html body:not(.light-mode) #attackTimerPage .attack-send-row-btn:not(:disabled):hover {
-  color: var(--tt-theme-brand-text) !important;
-  border-color: var(--tt-theme-crimson-bright) !important;
-  background: linear-gradient(180deg, var(--tt-theme-ui-dispatch-mid), var(--tt-theme-crimson-deep)) !important;
+  color: var(--tt-theme-brand-text);
+  border-color: var(--tt-theme-crimson-bright);
+  background: linear-gradient(180deg, var(--tt-theme-ui-dispatch-mid), var(--tt-theme-crimson-deep));
 }
 /* Countdown and error states stay distinct and readable. */
 html body:not(.light-mode) #attackTimerPage .attack-send-countdown,
@@ -2127,14 +2125,14 @@ html body:not(.light-mode) #atkResultCard .attack-table tbody tr:not(.attack-row
   border-color: var(--tt-theme-page-line-soft) !important;
 }
 html body:not(.light-mode) #atkResultCard :is(.attack-row-wave-plan, .attack-row-send-hint) {
-  color: var(--tt-theme-page-muted) !important;
-  background: rgba(52,37,27,.72) !important;
-  border-color: var(--tt-theme-page-line) !important;
+  color: var(--tt-theme-page-muted);
+  background: rgba(52,37,27,.72);
+  border-color: var(--tt-theme-page-line);
 }
 html body:not(.light-mode) #atkResultCard .attack-row-send-actions .attack-send-row-btn:not(:disabled) {
-  color: var(--tt-theme-ui-dispatch-text) !important;
-  background: linear-gradient(180deg, var(--tt-theme-ui-dispatch-mid), var(--tt-theme-crimson-deep)) !important;
-  border-color: var(--tt-theme-crimson-bright) !important;
+  color: var(--tt-theme-ui-dispatch-text);
+  background: linear-gradient(180deg, var(--tt-theme-ui-dispatch-mid), var(--tt-theme-crimson-deep));
+  border-color: var(--tt-theme-crimson-bright);
 }
 /* Server/Taiwan countdowns are operational signals: keep their existing green/orange meaning. */
 html body:not(.light-mode) #atkResultCard .attack-time-sub { color: var(--tt-theme-page-muted) !important; }
@@ -2872,20 +2870,20 @@ html body:not(.light-mode) #atkResultCard .attack-table tbody tr:not(.attack-row
   border-color: rgba(210,157,111,.24) !important;
 }
 html body:not(.light-mode) #atkResult :is(.attack-row-wave-plan, .attack-row-send-hint, .attack-row-wave-plan.pending) {
-  color: var(--punch-muted) !important;
-  background: rgba(78,54,37,.56) !important;
-  border-color: var(--punch-line) !important;
+  color: var(--punch-muted);
+  background: rgba(78,54,37,.56);
+  border-color: var(--punch-line);
 }
 html body:not(.light-mode) #atkResult :is(.attack-send-row-btn:not(:disabled), .attack-row-send-actions .attack-send-row-btn:not(:disabled)) {
-  color: var(--tt-raw-color-fff1e4) !important;
-  background: linear-gradient(180deg, #8f4a38, #512820) !important;
-  border-color: #bd795e !important;
+  color: var(--tt-raw-color-fff1e4);
+  background: linear-gradient(180deg, #8f4a38, #512820);
+  border-color: #bd795e;
 }
 html body:not(.light-mode) #atkResult :is(.attack-send-row-btn:disabled, .attack-row-send-actions .attack-send-row-btn:disabled) {
-  color: #bcae9f !important;
-  background: linear-gradient(180deg, #4b4038, #2b241f) !important;
-  border-color: rgba(210,157,111,.24) !important;
-  opacity: .78 !important;
+  color: #bcae9f;
+  background: linear-gradient(180deg, #4b4038, #2b241f);
+  border-color: rgba(210,157,111,.24);
+  opacity: .78;
 }
 
 /* 6. Battle database: preview, metric tiles and blue status strips. */
@@ -9851,154 +9849,154 @@ html body:not(.light-mode) #battleMemoirPage article.memoir-card.memoir-campaign
 
 /* V780 — compact, tiered dispatch card for each attack task. */
 html body:not(.light-mode) #atkResult table.attack-table tbody tr > td.attack-wave-action-cell {
-  display:flex !important;
-  flex-direction:column !important;
-  align-items:stretch !important;
-  gap:6px !important;
-  min-width:190px !important;
-  max-width:270px !important;
-  padding:8px !important;
-  border:1px solid var(--tt-theme-page-line) !important;
-  border-radius:12px !important;
-  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:stretch;
+  gap:6px;
+  min-width:190px;
+  max-width:270px;
+  padding:8px;
+  border:1px solid var(--tt-theme-page-line);
+  border-radius:12px;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
   box-shadow:inset 0 1px 0 rgba(255,237,215,.07);
 }
 html body:not(.light-mode) #atkResult .attack-row-wave-plan {
-  display:block !important;
-  width:100% !important;
-  min-width:0 !important;
-  margin:0 !important;
-  padding:7px 9px !important;
-  border:1px solid var(--tt-theme-page-line-soft) !important;
-  border-left:3px solid var(--tt-theme-page-line-strong) !important;
-  border-radius:8px !important;
-  color:var(--tt-theme-page-text) !important;
-  background:var(--tt-theme-page-inset) !important;
-  box-shadow:none !important;
-  font-size:10px !important;
-  font-weight:850 !important;
-  line-height:1.35 !important;
-  text-align:left !important;
+  display:block;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:7px 9px;
+  border:1px solid var(--tt-theme-page-line-soft);
+  border-left:3px solid var(--tt-theme-page-line-strong);
+  border-radius:8px;
+  color:var(--tt-theme-page-text);
+  background:var(--tt-theme-page-inset);
+  box-shadow:none;
+  font-size:10px;
+  font-weight:850;
+  line-height:1.35;
+  text-align:left;
   overflow-wrap:anywhere;
 }
 html body:not(.light-mode) #atkResult .attack-row-wave-plan.fake {
-  border-left-color:var(--tt-theme-page-line-strong) !important;
-  color:var(--tt-theme-page-muted) !important;
+  border-left-color:var(--tt-theme-page-line-strong);
+  color:var(--tt-theme-page-muted);
 }
 html body:not(.light-mode) #atkResult .attack-row-wave-plan.real {
-  border-color:var(--tt-theme-attack-real-wave-border) !important;
-  border-left-width:3px !important;
-  border-left-color:var(--tt-theme-attack-real-wave-border) !important;
-  color:var(--tt-theme-attack-real-wave-ink) !important;
-  background:linear-gradient(135deg,var(--tt-theme-attack-real-wave-accent-deep),var(--tt-theme-attack-real-wave-accent)) !important;
+  border-color:var(--tt-theme-attack-real-wave-border);
+  border-left-width:3px;
+  border-left-color:var(--tt-theme-attack-real-wave-border);
+  color:var(--tt-theme-attack-real-wave-ink);
+  background:linear-gradient(135deg,var(--tt-theme-attack-real-wave-accent-deep),var(--tt-theme-attack-real-wave-accent));
 }
 html body:not(.light-mode) #atkResult .attack-row-wave-plan.pending {
-  border-style:dashed !important;
-  color:var(--tt-theme-page-muted) !important;
-  background:var(--tt-theme-page-inset) !important;
+  border-style:dashed;
+  color:var(--tt-theme-page-muted);
+  background:var(--tt-theme-page-inset);
 }
 html body:not(.light-mode) #atkResult .attack-row-wave-plan small {
   display:block;
   margin-top:4px;
-  color:inherit !important;
-  font-size:9px !important;
-  font-weight:700 !important;
+  color:inherit;
+  font-size:9px;
+  font-weight:700;
   line-height:1.35;
   opacity:.82;
 }
 html body:not(.light-mode) #atkResult .attack-row-send-actions {
-  display:flex !important;
-  width:100% !important;
-  min-width:0 !important;
-  margin:0 !important;
-  padding:0 !important;
+  display:flex;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
 }
-html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn {
+html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn:not(:disabled) {
   appearance:none;
   -webkit-appearance:none;
-  display:flex !important;
+  display:flex;
   align-items:center;
   justify-content:center;
-  width:100% !important;
-  min-width:0 !important;
-  min-height:40px !important;
-  margin:0 !important;
-  padding:8px 10px !important;
-  border:1px solid var(--tt-theme-accent-bright) !important;
-  border-radius:10px !important;
-  color:var(--tt-theme-accent-ink) !important;
-  background:linear-gradient(180deg,var(--tt-theme-accent-bright),var(--tt-theme-accent-deep)) !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 3px 9px rgba(0,0,0,.2) !important;
-  font-size:12px !important;
-  font-weight:950 !important;
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  margin:0;
+  padding:8px 10px;
+  border:1px solid var(--tt-theme-accent-bright);
+  border-radius:10px;
+  color:var(--tt-theme-accent-ink);
+  background:linear-gradient(180deg,var(--tt-theme-accent-bright),var(--tt-theme-accent-deep));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 3px 9px rgba(0,0,0,.2);
+  font-size:12px;
+  font-weight:950;
   line-height:1.1;
-  text-shadow:none !important;
+  text-shadow:none;
   white-space:nowrap;
   transition:filter .14s ease,transform .14s ease,box-shadow .14s ease;
 }
 html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn:not(:disabled):hover {
   filter:brightness(1.07);
   transform:translateY(-1px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 5px 12px rgba(0,0,0,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 5px 12px rgba(0,0,0,.24);
 }
 html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn:focus-visible {
   outline:2px solid var(--tt-theme-accent-bright);
   outline-offset:2px;
 }
 html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn:disabled {
-  color:var(--tt-theme-page-muted) !important;
-  background:linear-gradient(180deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel)) !important;
-  border-color:var(--tt-theme-page-line) !important;
-  box-shadow:none !important;
+  color:var(--tt-theme-page-muted);
+  background:linear-gradient(180deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel));
+  border-color:var(--tt-theme-page-line);
+  box-shadow:none;
   filter:saturate(.35);
-  opacity:.72 !important;
+  opacity:.72;
   cursor:not-allowed;
 }
 html body:not(.light-mode) #atkResult .attack-delete-row-btn {
   appearance:none;
   -webkit-appearance:none;
-  display:inline-flex !important;
-  align-self:flex-end !important;
+  display:inline-flex;
+  justify-self:end;
   align-items:center;
   justify-content:center;
-  width:auto !important;
-  min-width:0 !important;
+  width:auto;
+  min-width:0;
   max-width:100%;
-  min-height:24px !important;
-  height:auto !important;
-  margin:0 !important;
-  padding:4px 8px !important;
-  border:1px solid var(--tt-theme-page-line-soft) !important;
-  border-radius:7px !important;
-  color:var(--tt-theme-page-muted) !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  font-size:9px !important;
-  font-weight:800 !important;
+  min-height:24px;
+  height:auto;
+  margin:0;
+  padding:4px 8px;
+  border:1px solid var(--tt-theme-page-line-soft);
+  border-radius:7px;
+  color:var(--tt-theme-page-muted);
+  background:transparent;
+  box-shadow:none;
+  font-size:9px;
+  font-weight:800;
   line-height:1.1;
-  text-shadow:none !important;
+  text-shadow:none;
   white-space:nowrap;
   cursor:pointer;
   transition:color .14s ease,border-color .14s ease,background-color .14s ease;
 }
 html body:not(.light-mode) #atkResult .attack-delete-row-btn:hover {
-  color:var(--tt-theme-crimson-bright) !important;
-  border-color:var(--tt-theme-crimson-bright) !important;
-  background:rgba(143,73,57,.12) !important;
+  color:var(--tt-theme-crimson-bright);
+  border-color:var(--tt-theme-crimson-bright);
+  background:rgba(143,73,57,.12);
   filter:none;
 }
 html body:not(.light-mode) #atkResult .attack-row-send-hint {
   display:block;
-  margin:0 !important;
-  padding:1px 2px 0 !important;
-  border:0 !important;
-  color:var(--tt-theme-page-muted) !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  font-size:9px !important;
+  margin:0;
+  padding:1px 2px 0;
+  border:0;
+  color:var(--tt-theme-page-muted);
+  background:transparent;
+  box-shadow:none;
+  font-size:9px;
   font-weight:650;
-  line-height:1.3 !important;
-  text-align:left !important;
+  line-height:1.3;
+  text-align:left;
 }
 html body:not(.light-mode) #atkResult .attack-row-send-hint::before {
   content:"ⓘ";
@@ -10007,14 +10005,14 @@ html body:not(.light-mode) #atkResult .attack-row-send-hint::before {
 }
 @media(max-width:760px) {
   html body:not(.light-mode) #atkResult table.attack-table tbody tr > td.attack-wave-action-cell {
-    min-width:0 !important;
-    max-width:none !important;
-    padding:8px !important;
-    gap:6px !important;
+    min-width:0;
+    max-width:none;
+    padding:8px;
+    gap:6px;
   }
   html body:not(.light-mode) #atkResult .attack-row-send-actions .attack-send-row-btn {
-    min-height:42px !important;
-    font-size:12px !important;
+    min-height:42px;
+    font-size:12px;
   }
 }
 @media(prefers-reduced-motion:reduce) {
