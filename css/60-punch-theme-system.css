@@ -9368,7 +9368,7 @@ html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arri
   align-items:center;
   justify-content:center;
   min-width:max-content;
-  padding:4px 9px;
+  padding:1px 8px;
   border:1px solid var(--tt-theme-page-line-strong);
   border-radius:7px;
   color:var(--tt-theme-page-accent-bright);
