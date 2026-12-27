@@ -255,12 +255,12 @@ function participantAccessHtml(p){
  const id=esc(p.participant_id);
  if(p.owner_player_portal_id){
   const portalId=esc(p.owner_player_portal_id);
-  return '<div class="ops-participant-access"><button class="secondary" type="button" data-copy-player-portal-id="'+portalId+'">複製固定個人網址</button><button class="secondary" type="button" data-revoke-player-portal="'+portalId+'">停用固定入口</button><button class="secondary" type="button" data-revoke="'+id+'">撤銷此場作戰</button>'+participantArrivalOffsetControlHtml(p)+'</div>';
+  return '<div class="ops-participant-access"><button class="secondary" type="button" data-copy-player-portal-id="'+portalId+'" title="複製固定個人網址" aria-label="複製固定個人網址">複製網址</button><button class="secondary" type="button" data-revoke-player-portal="'+portalId+'" title="停用固定入口" aria-label="停用固定入口">停用入口</button><button class="secondary" type="button" data-revoke="'+id+'" title="撤銷此場作戰" aria-label="撤銷此場作戰">撤銷作戰</button>'+participantArrivalOffsetControlHtml(p)+'</div>';
  }
  const url=savedPrivateUrl(p.participant_id),cloudSaved=cloudPrivateLinkIds.has(String(p.participant_id));
  const linkControl=url
-  ?'<button class="secondary" type="button" data-view-participant-link="'+id+'">查看原始網址</button><div class="ops-participant-link-detail" data-private-link-detail hidden><code>'+esc(url)+'</code><button class="secondary" type="button" data-copy-original-link="'+id+'">複製網址</button></div><small>'+(cloudSaved?'原始網址已加密同步至雲端':'原始網址目前只保存在這台裝置')+'</small>'+(cloudSaved?'':'<button class="secondary" type="button" data-sync-private-link="'+id+'">同步至雲端</button>')
-  :'<button class="secondary" type="button" data-register-original-link="'+id+'" data-participant-name="'+esc(p.display_name)+'">登錄原始網址</button><small>舊版單場私人網址；新邀請請改用固定個人入口。</small>';
+  ?'<button class="secondary" type="button" data-view-participant-link="'+id+'" title="查看原始網址" aria-label="查看原始網址">查看網址</button><div class="ops-participant-link-detail" data-private-link-detail hidden><code>'+esc(url)+'</code><button class="secondary" type="button" data-copy-original-link="'+id+'">複製網址</button></div><small>'+(cloudSaved?'原始網址已加密同步至雲端':'原始網址目前只保存在這台裝置')+'</small>'+(cloudSaved?'':'<button class="secondary" type="button" data-sync-private-link="'+id+'" title="同步至雲端" aria-label="同步至雲端">同步雲端</button>')
+  :'<button class="secondary" type="button" data-register-original-link="'+id+'" data-participant-name="'+esc(p.display_name)+'" title="登錄原始網址" aria-label="登錄原始網址">登錄網址</button><small>舊版單場私人網址；新邀請請改用固定個人入口。</small>';
  return '<div class="ops-participant-access">'+linkControl+'<button class="secondary" type="button" data-revoke="'+id+'">撤銷網址</button>'+participantArrivalOffsetControlHtml(p)+'</div>';
 }
 function refreshParticipantAccessCells(participants){
