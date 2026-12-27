@@ -241,7 +241,7 @@ function participantArrivalOffsetControlHtml(p){
  const plan=dashboardSnapshot?.planning_payload;
  const tasks=Array.isArray(p?.plan_payload?.tasks)?p.plan_payload.tasks:[];
  if(p?.revoked||plan?.source!=='attackTimerExport'||!tasks.length||dashboardSnapshot?.operation?.status==='closed')return '';
- const id=esc(p.participant_id),offset=participantArrivalOffsetSeconds(p),label=(offset>0?'+':'')+offset+' 秒';
+ const id=esc(p.participant_id),offset=participantArrivalOffsetSeconds(p),label=(offset>=0?'+':'')+offset+' 秒';
  return '<div class="ops-arrival-tune" data-arrival-offset-player="'+id+'">'+
   '<div class="ops-arrival-tune-head"><span>個人計畫抵達微調</span><b data-arrival-offset-value>'+label+'</b></div>'+
   '<div class="ops-arrival-tune-actions">'+
