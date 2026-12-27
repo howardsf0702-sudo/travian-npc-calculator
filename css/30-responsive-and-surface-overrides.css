@@ -113,7 +113,7 @@ body:not(.light-mode) #atkCalculate,
 body:not(.light-mode) #fakeWaveCalc,
 body:not(.light-mode) #enemyParse,
 body:not(.light-mode) #v288-cloud-bar > button,
-body:not(.light-mode) button:not(.tool-tab):not(.secondary):not(.oasis-mini-btn):not(.npc-select-action):not(.npc-history-clear):not(.npc-history-restore):not(.train-qty-preset):not(.train-remove):not(.enemy-mini) {
+body:not(.light-mode) button:not(.tool-tab):not(.secondary):not(.oasis-mini-btn):not(.npc-select-action):not(.npc-history-clear):not(.npc-history-restore):not(.train-qty-preset):not(.train-remove):not(.enemy-mini):not(.enemy-player-jump) {
   background:linear-gradient(180deg,var(--tt-raw-color-b29359) 0%,var(--tt-theme-ui-button-mid) 48%,var(--tt-theme-ui-button-deep) 100%) !important;
   border:1px solid #d8bb7b !important;
   color:#fff5df !important;
@@ -1783,7 +1783,7 @@ body:not(.light-mode) #v288-cloud-bar > #v301-export-all {
   background:linear-gradient(180deg,#393027 0%,#28221e 100%) !important;
   color:#e9d5ad !important;
 }
-body:not(.light-mode) #v288-cloud-bar > button:hover:not(:disabled) {
+body:not(.light-mode) #v288-cloud-bar > button:hover:not(.enemy-player-jump):not(:disabled) {
   filter:brightness(1.12) !important;
   transform:translateY(-1px) !important;
 }
@@ -1846,7 +1846,7 @@ body:not(.light-mode) #ttCommandCenter .tt-command button {
   color:var(--tt-raw-color-f0e4df) !important;
   box-shadow:inset 0 1px 0 rgba(255,230,222,.08),0 3px 7px rgba(0,0,0,.22) !important;
 }
-body:not(.light-mode) #ttCommandCenter .tt-command button:hover {
+body:not(.light-mode) #ttCommandCenter .tt-command button:hover:not(.enemy-player-jump) {
   border-color:#b36a6c !important;
   filter:brightness(1.1) !important;
 }
@@ -2113,7 +2113,7 @@ body:not(.light-mode) .tool-page input[type="radio"] {
 }
 
 /* ── Buttons: shared graphite secondary treatment ── */
-body:not(.light-mode) .tool-page button:not(.enemy-mini),
+body:not(.light-mode) .tool-page button:not(.enemy-mini):not(.enemy-player-jump),
 body:not(.light-mode) .tool-page .btn,
 body:not(.light-mode) .tool-page .button,
 body:not(.light-mode) .tool-page .secondary:not(.enemy-mini),
@@ -2128,9 +2128,9 @@ body:not(.light-mode) .tool-page .oasis-mini-btn {
   box-shadow:inset 0 1px 0 rgba(255,230,222,.075),0 2px 6px rgba(0,0,0,.22) !important;
   text-shadow:0 1px 2px rgba(0,0,0,.35) !important;
 }
-body:not(.light-mode) .tool-page button:hover:not(:disabled),
+body:not(.light-mode) .tool-page button:hover:not(.enemy-player-jump):not(:disabled),
 body:not(.light-mode) .tool-page .btn:hover,
-body:not(.light-mode) .tool-page .button:hover {
+body:not(.light-mode) .tool-page .button:hover:not(.enemy-player-jump) {
   filter:brightness(1.10) !important;
   border-color:#a96368 !important;
 }
@@ -3122,7 +3122,7 @@ body:not(.light-mode) [role="tab"][aria-selected="true"],body:not(.light-mode) .
 body:not(.light-mode) .nav-tab.active{
  background:linear-gradient(180deg,var(--tt-theme-navigation-active-gradient-top),var(--tt-theme-navigation-active-gradient-bottom))!important;color:var(--tt-theme-navigation-active-copy)!important;border-color:var(--tt-raw-color-d2b477)!important;
 }
-body:not(.light-mode) button:hover,body:not(.light-mode) [role="button"]:hover,
+body:not(.light-mode) button:hover:not(.enemy-player-jump),body:not(.light-mode) [role="button"]:hover,
 body:not(.light-mode) .btn:hover{filter:brightness(1.08);border-color:var(--tt-raw-color-c9a66b)!important}
 body:not(.light-mode) input:not([type=checkbox]):not([type=radio]),
 body:not(.light-mode) textarea,body:not(.light-mode) select{
@@ -3177,7 +3177,7 @@ html body:not(.light-mode) #usefulLinksPage .useful-link-card{
 html body:not(.light-mode) #npcPage button,
 html body:not(.light-mode) #oasisPage button:not(#oasisTroopInventoryUndoBtn),
 html body:not(.light-mode) #trainingPage button,
-html body:not(.light-mode) #enemyPage button:not(.enemy-mini),
+html body:not(.light-mode) #enemyPage button:not(.enemy-mini):not(.enemy-player-jump),
 html body:not(.light-mode) #fakeWavePage button,
 html body:not(.light-mode) #attackTimerPage button,
 html body:not(.light-mode) #oasisDatabasePage button,
@@ -3454,7 +3454,7 @@ html body:not(.light-mode) [role="button"]{
   color:#eeeae2!important;border:1px solid var(--tt-theme-legacy-control-frame-edge)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 5px rgba(0,0,0,.2)!important;
 }
-html body:not(.light-mode) button:hover,
+html body:not(.light-mode) button:hover:not(.enemy-player-jump),
 html body:not(.light-mode) .tool-tab:hover{filter:brightness(1.08)!important}
 html body:not(.light-mode) .tool-tab.active,
 html body:not(.light-mode) .tool-tab[aria-selected="true"]{
@@ -3521,12 +3521,12 @@ html body:not(.light-mode) .oasis-section-caption{color:#e4dfd6!important}
 
 html body:not(.light-mode){background-position:center top!important;background-size:cover!important;}
 
-html body:not(.light-mode) .card:not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="card"]:not(.enemy-player-card):not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="section"]:not(:where(#allianceOpsPage *)){background:linear-gradient(145deg,rgba(28,48,40,.96),rgba(17,31,26,.97))!important;color:var(--elf-text)!important;border-color:var(--elf-line)!important;box-shadow:inset 0 1px 0 rgba(232,242,231,.045),0 5px 16px rgba(0,0,0,.22)!important;}
+html body:not(.light-mode) .card:not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="card"]:not(.enemy-player-card):not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="panel"]:not(.oasis-inventory-panel):not(.train-building-level-panel):not(.enemy-import-panel):not(:where(#allianceOpsPage *)),html body:not(.light-mode) [class*="section"]:not(.enemy-overview-section):not(:where(#allianceOpsPage *)){background:linear-gradient(145deg,rgba(28,48,40,.96),rgba(17,31,26,.97))!important;color:var(--elf-text)!important;border-color:var(--elf-line)!important;box-shadow:inset 0 1px 0 rgba(232,242,231,.045),0 5px 16px rgba(0,0,0,.22)!important;}
 html body:not(.light-mode) .title:not(#oasisTroopInventory .title),html body:not(.light-mode) h1,html body:not(.light-mode) h2,html body:not(.light-mode) h3,html body:not(.light-mode) .tt-command-title{color:#e8e4d7!important;text-shadow:0 1px 8px rgba(0,0,0,.28)!important;}
 html body:not(.light-mode) .sub,html body:not(.light-mode) .small:not(#oasisTroopInventory .small),html body:not(.light-mode) .tt-command-sub,html body:not(.light-mode) label{color:var(--elf-muted)!important;}
 /* Shared controls: mithril steel with restrained gold edging. */
-html body:not(.light-mode) button:not(.enemy-mini),html body:not(.light-mode) .tool-tab,html body:not(.light-mode) .tab-button,html body:not(.light-mode) .nav-button{background:linear-gradient(180deg,#34463f 0%,#24362f 55%,#192a24 100%)!important;color:var(--tt-raw-color-f0eadb)!important;border:1px solid rgba(178,195,183,.48)!important;box-shadow:inset 0 1px 0 rgba(245,248,235,.12),0 3px 0 #0a1712,0 5px 12px rgba(0,0,0,.25)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important;}
-html body:not(.light-mode) button:hover,html body:not(.light-mode) .tool-tab:hover{filter:brightness(1.12)!important;border-color:rgba(224,203,151,.72)!important;}
+html body:not(.light-mode) button:not(.enemy-mini):not(.enemy-player-jump),html body:not(.light-mode) .tool-tab,html body:not(.light-mode) .tab-button,html body:not(.light-mode) .nav-button{background:linear-gradient(180deg,#34463f 0%,#24362f 55%,#192a24 100%)!important;color:var(--tt-raw-color-f0eadb)!important;border:1px solid rgba(178,195,183,.48)!important;box-shadow:inset 0 1px 0 rgba(245,248,235,.12),0 3px 0 #0a1712,0 5px 12px rgba(0,0,0,.25)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important;}
+html body:not(.light-mode) button:hover:not(.enemy-player-jump),html body:not(.light-mode) .tool-tab:hover{filter:brightness(1.12)!important;border-color:rgba(224,203,151,.72)!important;}
 html body:not(.light-mode) input:not(:where(#allianceOpsPage *)),html body:not(.light-mode) textarea:not(#oasisTroopInventoryPaste):not(:where(#allianceOpsPage *)),html body:not(.light-mode) select:not(:where(#allianceOpsPage *)){background:linear-gradient(180deg,#101d19,#0c1714)!important;color:var(--tt-raw-color-f0eadb)!important;border:1px solid rgba(166,190,174,.42)!important;box-shadow:inset 0 2px 7px rgba(0,0,0,.30)!important;}
 html body:not(.light-mode) input:focus,html body:not(.light-mode) textarea:focus,html body:not(.light-mode) select:focus{outline:2px solid rgba(201,173,112,.38)!important;border-color:var(--elf-gold)!important;}
 html body:not(.light-mode) .resource-field,html body:not(.light-mode) .tribe-select,html body:not(.light-mode) .oasis-tribe-select,html body:not(.light-mode) .oasis-safety-control{background:linear-gradient(145deg,#1b3028,#12231d)!important;border-color:rgba(166,190,174,.34)!important;color:var(--elf-text)!important;}
@@ -3605,7 +3605,7 @@ button,.tool-tab,.npc-select-action,.obd-btn-secondary,.npc-history-restore{
  border:1px solid #71836c!important;color:var(--tt-raw-color-f0ecdf)!important;
  box-shadow:inset 0 1px 0 rgba(231,222,190,.10),0 3px 8px rgba(0,0,0,.22)!important;
 }
-button:hover:not(.enemy-mini),.tool-tab:hover{background:linear-gradient(180deg,#405c47,#2b4534)!important;border-color:#c0a96f!important}
+button:hover:not(.enemy-player-jump):not(.enemy-mini),.tool-tab:hover{background:linear-gradient(180deg,#405c47,#2b4534)!important;border-color:#c0a96f!important}
 button:active,.btn-pressed{filter:brightness(.92)!important}
 button.primary,.btn-primary,.tool-tab.active,.npc-btn-primary,.obd-btn-primary,
 #calculateBtn,#calculateNpcBtn,#npcCalculateBtn,#startCalculateBtn{
@@ -3860,8 +3860,8 @@ html body:not(.light-mode) .npc-production-actions button{
  background:linear-gradient(180deg,var(--tt-theme-npc-action-gradient-top),var(--tt-theme-npc-action-gradient-bottom))!important;
  border:1px solid var(--tt-theme-npc-action-button-edge)!important;color:var(--tt-raw-color-f0ecdf)!important;
 }
-html body:not(.light-mode) #ttCommandCenter button:hover,
-html body:not(.light-mode) #npcPage button:hover{border-color:var(--tt-raw-color-c9ad70)!important;filter:brightness(1.08)!important}
+html body:not(.light-mode) #ttCommandCenter button:hover:not(.enemy-player-jump),
+html body:not(.light-mode) #npcPage button:hover:not(.enemy-player-jump){border-color:var(--tt-raw-color-c9ad70)!important;filter:brightness(1.08)!important}
 html body:not(.light-mode) #npcPage #calc,
 html body:not(.light-mode) #npcPage #npcCalculateBtn,
 html body:not(.light-mode) #npcPage button.primary{
@@ -4330,7 +4330,7 @@ html body:not(.light-mode) .train-qty-preset{
   text-shadow:none!important;
 }
 html body:not(.light-mode) button:not(.v494-feature-card):not(.tool-tab):hover,
-html body:not(.light-mode) .button:hover,
+html body:not(.light-mode) .button:hover:not(.enemy-player-jump),
 html body:not(.light-mode) .obd-import-label:hover{filter:brightness(1.16)!important;border-color:#70dcf4!important;box-shadow:0 0 12px rgba(66,205,255,.2)!important}
 /* V748 tab radius is supplied by css/60-punch-theme-system.css. */
 html body:not(.light-mode) #calc,
