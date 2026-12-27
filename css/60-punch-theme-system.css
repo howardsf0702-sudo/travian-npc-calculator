@@ -9215,10 +9215,10 @@ html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune {
   padding:5px 6px;
 }
 html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-head {
-  font-size:10.5px;
+  font-size:11px;
 }
 html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-head b {
-  font-size:13px;
+  font-size:14px;
 }
 html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-actions {
   gap:4px;
@@ -9231,7 +9231,7 @@ html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arri
   max-height:30px;
   margin:0;
   padding:4px 3px;
-  font-size:10.5px;
+  font-size:11.5px;
   line-height:1.1;
 }
 @media (max-width:700px) {
