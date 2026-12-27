@@ -435,7 +435,7 @@ test('imports a complete Travian player profile into the redesigned enemy monito
   }
 });
 
-test('V774 renders cross-player totals and jumps from alert rows to the correct village history', async ({ page, context }) => {
+test('V777 renders the Punch player overview and keeps name/alert controls compact while preserving history jumps', async ({ page, context }) => {
   await page.addInitScript(() => {
     const now=Date.now();
     const history=(oldPop,priorPop,latestPop)=>[
@@ -470,6 +470,38 @@ test('V774 renders cross-player totals and jumps from alert rows to the correct 
   await expect(overview.locator('.enemy-dashboard-metric').nth(3)).toContainText('4 座 ↗');
   await expect(overview.locator('.enemy-player-summary-table tbody tr').filter({hasText:'Alpha'})).toContainText('790');
   await expect(overview.locator('.enemy-player-summary-table tbody tr')).toHaveCount(4);
+  const visualStyle = await overview.evaluate(root => {
+    const section = root.querySelector('.enemy-overview-section');
+    const heading = section.querySelector('.enemy-overview-heading');
+    const name = root.querySelector('.enemy-player-summary-table tbody td:first-child .enemy-player-jump');
+    const alert = root.querySelector('.enemy-player-summary-table tbody .enemy-alert-count-jump');
+    const sectionStyle = getComputedStyle(section);
+    const headingStyle = getComputedStyle(heading);
+    const nameStyle = getComputedStyle(name);
+    const alertStyle = getComputedStyle(alert);
+    const nameRect = name.getBoundingClientRect();
+    const alertRect = alert.getBoundingClientRect();
+    return {
+      sectionBackground: sectionStyle.backgroundImage + ' ' + sectionStyle.backgroundColor,
+      headingBackground: headingStyle.backgroundImage + ' ' + headingStyle.backgroundColor,
+      nameBackground: nameStyle.backgroundImage + ' ' + nameStyle.backgroundColor,
+      nameBorder: nameStyle.borderTopWidth + ' ' + nameStyle.borderRightWidth + ' ' + nameStyle.borderBottomWidth + ' ' + nameStyle.borderLeftWidth,
+      nameWidth: nameRect.width,
+      alertBackground: alertStyle.backgroundImage + ' ' + alertStyle.backgroundColor,
+      alertBorderRadius: alertStyle.borderRadius,
+      alertWidth: alertRect.width,
+      alertHeight: alertRect.height
+    };
+  });
+  expect(visualStyle.sectionBackground).not.toContain('28, 48, 40');
+  expect(visualStyle.headingBackground).toContain('linear-gradient');
+  expect(visualStyle.headingBackground).not.toContain('28, 48, 40');
+  expect(visualStyle.nameBackground).toContain('rgba(0, 0, 0, 0)');
+  expect(visualStyle.nameBorder.split(' ').every(value => value === '0px')).toBe(true);
+  expect(visualStyle.nameWidth).toBeLessThan(140);
+  expect(visualStyle.alertBorderRadius).toContain('999');
+  expect(visualStyle.alertWidth).toBeLessThan(80);
+  expect(visualStyle.alertHeight).toBeLessThan(30);
   await expect(overview.locator('.enemy-alert-table tbody tr.enemy-alert-row')).toHaveCount(4);
   await expect(overview.locator('.enemy-alert-row.red')).toHaveCount(2);
   await expect(overview.locator('.enemy-alert-row.yellow')).toHaveCount(2);
