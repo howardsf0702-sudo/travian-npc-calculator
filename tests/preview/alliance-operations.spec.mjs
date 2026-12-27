@@ -1152,6 +1152,7 @@ test('owner adjusts one participant arrival and send times without changing othe
   const wallOffsetCell=page.locator('#opsParticipantsTable [data-private-link-cell][data-participant-id="ally-a"]');
   await expect(mainOffsetCell.locator('.ops-arrival-tune')).toBeVisible();
   await expect(mainOffsetCell.locator('[data-arrival-offset-value]')).toHaveText('+0 秒');
+  await expect(wallOffsetCell.locator('[data-arrival-offset-value]')).toHaveText('+0 秒');
   const mainBaseArrival=Date.parse(mainTasks[0].arrivalAtIso);
   const mainBaseSend=Date.parse(mainTasks[0].sendAtIso);
   const wallBaseArrival=Date.parse(wallTasks[0].arrivalAtIso);
