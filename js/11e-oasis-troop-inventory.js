@@ -508,11 +508,12 @@
     const clearDuplicates = document.getElementById("oasisTroopInventoryClearDuplicateBtn");
     const clearAllDuplicates = document.getElementById("oasisTroopInventoryClearAllDuplicateBtn");
 
-    function scrollToOasisArmyPaste() {
-      const target = document.getElementById("oasisTroopInventoryPaste") || document.getElementById("oasisTroopInventory");
+    function scrollToOasisInventoryAndPaste() {
+      // Bring the live troop summary and the oasis target paste box into view together.
+      const target = document.querySelector(".oasis-topflow") || document.getElementById("oasisTroopInventory");
       if (!target || typeof target.scrollIntoView !== "function") return;
       window.requestAnimationFrame(function () {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
       });
     }
 
@@ -525,7 +526,7 @@
       if (result.ok) {
         paste.value = "";
         render();
-        scrollToOasisArmyPaste();
+        scrollToOasisInventoryAndPaste();
       }
     }
 
@@ -543,7 +544,7 @@
         if (manualClub) manualClub.value = "";
         if (manualKnight) manualKnight.value = "";
         render();
-        scrollToOasisArmyPaste();
+        scrollToOasisInventoryAndPaste();
       }
     });
 
