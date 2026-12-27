@@ -265,7 +265,7 @@ function checkVersion() {
 
   const v743OperationNameCacheKeys =
     html.includes('30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge') &&
-    html.includes('40-latest-feature-overrides.css?v=749-training-queue-ahk-bridge') &&
+    html.includes('40-latest-feature-overrides.css?v=774-enemy-monitor-summary-alert-links') &&
     html.includes('50-theme-tokens.css?v=741-command-npc-legacy-color-tokens') &&
     html.includes('60-punch-theme-system.css?v=749-oasis-duplicate-log-clear-all') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name') &&
@@ -1693,7 +1693,7 @@ const playerProfilePunchPalette =
     !read('css/30-responsive-and-surface-overrides.css').includes('html body:not(.light-mode) .pp-section-head small{color:var(--cy-muted)!important}') &&
     read('css/40-latest-feature-overrides.css').includes('border-left:3px solid var(--tt-theme-punch-orange) !important;') &&
     html.includes('30-responsive-and-surface-overrides.css?v=749-training-queue-ahk-bridge') &&
-    html.includes('40-latest-feature-overrides.css?v=749-training-queue-ahk-bridge') &&
+    html.includes('40-latest-feature-overrides.css?v=774-enemy-monitor-summary-alert-links') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css');
   if (playerProfilePunchPalette) pass('V650 Player Dossier surfaces, borders and headings use Punch walnut/bronze rather than inherited cyan-blue accents');
   else fail('V650 Player Dossier must not retain legacy cyan-blue surface or heading accents');
