@@ -12,6 +12,7 @@ let operationId='',busy=false,dashboardSnapshot=null,planningTargets=[],planning
 let participantPlanTasks=[],participantPlanOperation={},participantPlanCountdownInterval=null;
 let participantReportRecord={};
 let cloudPrivateLinkIds=new Set();
+let arrivalOffsetBusy=false;
 const FREQUENT_ROSTER_DATA_KEY='travian_alliance_frequent_roster_v1';
 let frequentRoster=[],selectedFrequentPlayers=new Set(),selectedFrequentVillages=new Set(),rosterDraft=null,rosterSaving=false;
 const PRIVATE_LINK_STORE_PREFIX='ttAllianceOpsPrivateLinks:';
@@ -236,18 +237,31 @@ function savedPrivateUrl(participantId,opId=operationId){
  if(!entry||entry.operation_id!==opId||!/^[0-9a-f]{64}$/i.test(String(entry.token||'')))return '';
  return String(entry.url||makeUrl(entry.token));
 }
+function participantArrivalOffsetControlHtml(p){
+ const plan=dashboardSnapshot?.planning_payload;
+ const tasks=Array.isArray(p?.plan_payload?.tasks)?p.plan_payload.tasks:[];
+ if(p?.revoked||plan?.source!=='attackTimerExport'||!tasks.length||dashboardSnapshot?.operation?.status==='closed')return '';
+ const id=esc(p.participant_id),offset=participantArrivalOffsetSeconds(p),label=(offset>0?'+':'')+offset+' 秒';
+ return '<div class="ops-arrival-tune" data-arrival-offset-player="'+id+'">'+
+  '<div class="ops-arrival-tune-head"><span>個人計畫抵達微調</span><b data-arrival-offset-value>'+label+'</b></div>'+
+  '<div class="ops-arrival-tune-actions">'+
+   '<button type="button" class="secondary" data-arrival-offset-step="-1" data-participant-id="'+id+'" '+(offset<=-30?'disabled':'')+'>−1 秒</button>'+
+   '<button type="button" class="secondary" data-arrival-offset-step="1" data-participant-id="'+id+'" '+(offset>=30?'disabled':'')+'>＋1 秒</button>'+
+   '<button type="button" class="secondary" data-arrival-offset-reset data-participant-id="'+id+'" '+(offset===0?'disabled':'')+'>重設</button>'+
+  '</div><small>同步調整此玩家所有目標的抵達與發兵時間</small></div>';
+}
 function participantAccessHtml(p){
  if(p.revoked)return '—';
  const id=esc(p.participant_id);
  if(p.owner_player_portal_id){
   const portalId=esc(p.owner_player_portal_id);
-  return '<div class="ops-participant-access"><button class="secondary" type="button" data-copy-player-portal-id="'+portalId+'">複製固定個人網址</button><button class="secondary" type="button" data-revoke-player-portal="'+portalId+'">停用固定入口</button><button class="secondary" type="button" data-revoke="'+id+'">撤銷此場作戰</button></div>';
+  return '<div class="ops-participant-access"><button class="secondary" type="button" data-copy-player-portal-id="'+portalId+'">複製固定個人網址</button><button class="secondary" type="button" data-revoke-player-portal="'+portalId+'">停用固定入口</button><button class="secondary" type="button" data-revoke="'+id+'">撤銷此場作戰</button>'+participantArrivalOffsetControlHtml(p)+'</div>';
  }
  const url=savedPrivateUrl(p.participant_id),cloudSaved=cloudPrivateLinkIds.has(String(p.participant_id));
  const linkControl=url
   ?'<button class="secondary" type="button" data-view-participant-link="'+id+'">查看原始網址</button><div class="ops-participant-link-detail" data-private-link-detail hidden><code>'+esc(url)+'</code><button class="secondary" type="button" data-copy-original-link="'+id+'">複製網址</button></div><small>'+(cloudSaved?'原始網址已加密同步至雲端':'原始網址目前只保存在這台裝置')+'</small>'+(cloudSaved?'':'<button class="secondary" type="button" data-sync-private-link="'+id+'">同步至雲端</button>')
   :'<button class="secondary" type="button" data-register-original-link="'+id+'" data-participant-name="'+esc(p.display_name)+'">登錄原始網址</button><small>舊版單場私人網址；新邀請請改用固定個人入口。</small>';
- return '<div class="ops-participant-access">'+linkControl+'<button class="secondary" type="button" data-revoke="'+id+'">撤銷網址</button></div>';
+ return '<div class="ops-participant-access">'+linkControl+'<button class="secondary" type="button" data-revoke="'+id+'">撤銷網址</button>'+participantArrivalOffsetControlHtml(p)+'</div>';
 }
 function refreshParticipantAccessCells(participants){
  const table=$('opsParticipantsTable');
@@ -288,6 +302,46 @@ async function revokeFixedPlayerPortal(id,button){
  try{await rpc('owner_revoke_travian_player_portal',{p_player_portal_id:id});status('已停用固定個人入口；原有作戰資料與歷史紀錄仍保留。')}
  catch(error){status('停用固定入口失敗：'+(error.message||error),true)}
  finally{if(button)button.disabled=false}
+}
+async function adjustParticipantArrivalOffset(participantId,delta,button,reset=false){
+ if(arrivalOffsetBusy)return;
+ const snapshot=dashboardSnapshot,plan=snapshot?.planning_payload,operation=snapshot?.operation;
+ if(!snapshot||!operationId||operation?.status==='closed'||plan?.source!=='attackTimerExport'){
+  status('目前沒有可調整的已發布個人計畫。',true);return;
+ }
+ const participant=(snapshot.participants||[]).find(row=>String(row.participant_id)===String(participantId));
+ if(!participant||participant.revoked||!Array.isArray(participant.plan_payload?.tasks)||!participant.plan_payload.tasks.length){
+  status('找不到這位玩家已發布的個人計畫。',true);return;
+ }
+ const current=participantArrivalOffsetSeconds(participant);
+ const next=reset?0:Math.max(-30,Math.min(30,current+Math.trunc(Number(delta)||0)));
+ if(next===current){status(next===30?'已達 +30 秒上限。':next===-30?'已達 −30 秒下限。':'目前已是 0 秒，無需重設。');return}
+ const updatedParticipant={...participant,plan_payload:{...(participant.plan_payload||{}),arrivalOffsetSeconds:next}};
+ const generated=buildExportedParticipantPlans(plan,[updatedParticipant],operation)[0];
+ if(!generated||!(generated.plan_payload.tasks||[]).length||generated.plan_payload.tasks.some(task=>!task.estimated||!task.sendAtIso||!task.arrivalAtIso)){
+  status('無法重新計算這位玩家的個人時間；原計畫未變更。',true);return;
+ }
+ const tuner=button?.closest('.ops-arrival-tune');
+ arrivalOffsetBusy=true;
+ if(tuner)tuner.querySelectorAll('button').forEach(control=>control.disabled=true);
+ try{
+  await rpc('save_travian_operation_planning',{
+   p_operation_id:operationId,
+   p_planning_payload:plan,
+   p_participant_plans:[generated]
+  });
+  dashboardSnapshot={...snapshot,participants:(snapshot.participants||[]).map(row=>
+   String(row.participant_id)===String(participantId)?{...row,plan_payload:generated.plan_payload,plan_updated_at:new Date().toISOString()}:row
+  )};
+  const label=(next>0?'+':'')+next+' 秒';
+  const verb=next>current?'順延':'提前';
+  status('已將「'+participant.display_name+'」的個人計畫調整為 '+label+'；抵達與發兵時間已同步'+verb+' '+Math.abs(next-current)+' 秒，其他盟友不受影響。');
+ }catch(error){
+  status('個人抵達時間調整失敗：'+(error.message||error),true);
+ }finally{
+  arrivalOffsetBusy=false;
+  refreshParticipantAccessCells(dashboardSnapshot?.participants||snapshot.participants||[]);
+ }
 }
 async function syncParticipantPrivateLinkToCloud(id,button){
  if(linkActionBusy)return;
@@ -536,7 +590,7 @@ function renderPlan(plan,operation={},fallbackSourceCoord='',targetHostId='opsPa
    '</div>'+
    '<div class="ops-plan-times">'+
     '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
-    '<div class="ops-plan-time-cell is-arrival"><small>🏁 ARRIVE AT · SERVER TIME</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':'')+'</div>'+
+    '<div class="ops-plan-time-cell is-arrival"><small>🏁 ARRIVE AT · SERVER TIME</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':offset>0?'<small class="ops-plan-breach-note">+'+offset+' sec personal arrival adjustment</small>':'')+'</div>'+
    '</div>'+
    '<div class="ops-plan-countdown-row"><div><small>TIME UNTIL SEND</small><span>SERVER CLOCK</span></div><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
    (t.notes?'<div class="ops-plan-task-notes">'+esc(t.notes)+'</div>':'')+
@@ -868,15 +922,39 @@ list.innerHTML=ready.length?ready.map(participant=>{
  '</article>';
 }).join(''):'<div class="ops-empty">目前尚無盟友完成有效回報。請確認至少一位盟友已提交出兵村座標、兵量、競技場等級及神器靴。</div>';
 }
+function participantArrivalOffsetSeconds(participant){
+ const value=Number(participant?.plan_payload?.arrivalOffsetSeconds);
+ return Number.isFinite(value)?Math.max(-30,Math.min(30,Math.trunc(value))):0;
+}
+function shiftParticipantTaskSchedule(task,offsetSeconds,timezone){
+ const delta=Math.trunc(Number(offsetSeconds)||0);
+ if(!delta||!task?.estimated)return {...task,arrivalOffsetSeconds:(Number(task?.arrivalOffsetSeconds)||0)+delta};
+ const sendEpoch=Date.parse(task.sendAtIso||task.sendAt||'');
+ const arrivalEpoch=Date.parse(task.arrivalAtIso||task.arrivalAt||'');
+ if(!Number.isFinite(sendEpoch)||!Number.isFinite(arrivalEpoch))return {...task,arrivalOffsetSeconds:(Number(task?.arrivalOffsetSeconds)||0)+delta};
+ const sendAtIso=new Date(sendEpoch+delta*1000).toISOString();
+ const arrivalAtIso=new Date(arrivalEpoch+delta*1000).toISOString();
+ return {
+  ...task,
+  sendAtIso,
+  arrivalAtIso,
+  sendAt:formatServerDateTime(sendAtIso,timezone),
+  arrivalAt:formatServerDateTime(arrivalAtIso,timezone),
+  arrivalOffsetSeconds:(Number(task.arrivalOffsetSeconds)||0)+delta
+ };
+}
 function buildExportedParticipantPlans(plan,participants,operation={}){
 const tasks=Array.isArray(plan?.tasks)?plan.tasks:[];
 return (participants||[]).filter(p=>!p.revoked).map(participant=>{
  const village=reportedSourceVillage(participant);
  if(!village)return null;
+ const personalOffset=participantArrivalOffsetSeconds(participant);
+ const timezone=operation?.server_timezone||plan?.arrivalTimezone||'UTC';
  const assigned=tasks.map(task=>{
   const calculated=calculateExportTaskForVillage(task,village,plan,operation);
+  const shifted=shiftParticipantTaskSchedule(calculated,personalOffset,timezone);
   return {
-   ...calculated,
+   ...shifted,
    attackType:task.attackType==='假攻'?'假攻':'真波',
    role:task.role||(task.attackType==='假攻'?'假攻':'主攻'),
    estimated:calculated.estimated===true
@@ -885,7 +963,7 @@ return (participants||[]).filter(p=>!p.revoked).map(participant=>{
   const ae=Date.parse(a.sendAtIso||'')||0,be=Date.parse(b.sendAtIso||'')||0;
   return ae-be||Number(a.attackOrder||0)-Number(b.attackOrder||0);
  });
- return {participant_id:participant.participant_id,plan_payload:{schemaVersion:1,sourcePlanId:plan.sourcePlanId||'',tasks:assigned}};
+ return {participant_id:participant.participant_id,plan_payload:{schemaVersion:1,sourcePlanId:plan.sourcePlanId||'',arrivalOffsetSeconds:personalOffset,tasks:assigned}};
 }).filter(Boolean);
 }
 function attackPlanParticipantSyncChanged(participants,plans){
@@ -893,7 +971,7 @@ const byId=new Map((participants||[]).map(p=>[p.participant_id,p]));
 return (plans||[]).some(item=>{
  const current=byId.get(item.participant_id)?.plan_payload||{};
  const currentTasks=Array.isArray(current.tasks)?current.tasks:[];
- return JSON.stringify(currentTasks)!==JSON.stringify(item.plan_payload.tasks||[]);
+ return Number(current.arrivalOffsetSeconds||0)!==Number(item.plan_payload.arrivalOffsetSeconds||0)||JSON.stringify(currentTasks)!==JSON.stringify(item.plan_payload.tasks||[]);
 });
 }
 async function syncExportedPlanToParticipants(data){
@@ -1708,6 +1786,10 @@ card.dataset.tribeTroops=JSON.stringify(saved);card.dataset.currentTribe=next;
 $('opsOperationsList')?.addEventListener('click',e=>{const remove=e.target.closest('[data-delete-operation]');if(remove){deleteOperation(remove.dataset.deleteOperation,remove.dataset.operationName,remove);return}const b=e.target.closest('[data-open-operation]');if(b)dashboard(b.dataset.openOperation)});
 
 $('opsParticipantsTable')?.addEventListener('click',e=>{
+ const offsetStep=e.target.closest('[data-arrival-offset-step]');
+ if(offsetStep){adjustParticipantArrivalOffset(offsetStep.dataset.participantId,Number(offsetStep.dataset.arrivalOffsetStep),offsetStep,false);return}
+ const offsetReset=e.target.closest('[data-arrival-offset-reset]');
+ if(offsetReset){adjustParticipantArrivalOffset(offsetReset.dataset.participantId,0,offsetReset,true);return}
  const fixedCopy=e.target.closest('[data-copy-player-portal-id]');
  if(fixedCopy){copyFixedPlayerPortalLink(fixedCopy.dataset.copyPlayerPortalId,fixedCopy);return}
  const fixedRevoke=e.target.closest('[data-revoke-player-portal]');
