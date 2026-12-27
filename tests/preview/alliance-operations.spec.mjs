@@ -800,14 +800,6 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   expect(desktopVisualSizes.cardNonUnitTransforms.length).toBe(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobileRefreshMetrics=await reportManagementHeading.evaluate(heading=>{
-    const headingRect=heading.getBoundingClientRect();
-    const buttonRect=heading.querySelector('#opsRefreshDashboard').getBoundingClientRect();
-    return {headingRight:headingRect.right,buttonRight:buttonRect.right,buttonHeight:buttonRect.height};
-  });
-  expect(mobileRefreshMetrics.buttonRight).toBeLessThanOrEqual(mobileRefreshMetrics.headingRight+1);
-  expect(mobileRefreshMetrics.buttonHeight).toBeLessThanOrEqual(33);
-
   const mobileWaveFrames = await page.evaluate(() => {
     const real = document.querySelector('#opsParticipantPlan [data-participant-plan-task="1"]');
     const fake = document.querySelector('#opsParticipantPlan [data-participant-plan-task="0"]');
@@ -1091,6 +1083,15 @@ test('Commander confirms the ally roster once and every reported ally automatica
   await expect(page.locator('#opsPublishExportedPlan')).toBeEnabled();
   await expect(page.locator('#opsPublishExportedPlan')).toContainText('確認配對並發布到盟友個人頁');
   await page.setViewportSize({ width: 390, height: 844 });
+  const mobileRefreshMetrics=await reportManagementHeading.evaluate(heading=>{
+    const headingRect=heading.getBoundingClientRect();
+    const buttonRect=heading.querySelector('#opsRefreshDashboard').getBoundingClientRect();
+    return {headingRight:headingRect.right,buttonRight:buttonRect.right,buttonHeight:buttonRect.height};
+  });
+  expect(mobileRefreshMetrics.buttonRight).toBeLessThanOrEqual(mobileRefreshMetrics.headingRight+1);
+  expect(mobileRefreshMetrics.buttonHeight).toBeLessThanOrEqual(33);
+
+
   const publishLayout = await page.locator('#opsPublishExportedPlanWrap').evaluate(card => {
     const copy = card.querySelector('.ops-export-publish-copy');
     const title = copy.querySelector('b');
