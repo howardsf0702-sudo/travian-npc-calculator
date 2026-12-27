@@ -10053,3 +10053,44 @@ html body #atkResultCard #atkResult table.attack-table tbody tr.attack-row-real-
   background-color:var(--tt-theme-attack-action-card-deep) !important;
   border:1px solid var(--tt-theme-attack-action-card-border) !important;
 }
+
+
+/* V782 — unify the full attack task row surfaces.
+   The REAL WAVE badge remains cyan-blue; the table row, frame and cells stay Punch walnut.
+   This deliberately replaces the older V735/V736 row-level amber/blue frames. */
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-fake-wave,
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-fake-wave:nth-child(odd),
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-fake-wave:nth-child(even),
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-real-wave {
+  color:var(--tt-theme-page-text) !important;
+  background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel) 70%,var(--tt-theme-page-inset)) !important;
+  border:1px solid var(--tt-theme-page-line-strong) !important;
+  outline:none !important;
+  outline-offset:0 !important;
+  box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,230,205,.045) !important;
+}
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-fake-wave > td,
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-real-wave > td {
+  color:var(--tt-theme-page-text) !important;
+  background:transparent !important;
+  border-top:1px solid var(--tt-theme-page-line-soft) !important;
+  border-bottom:1px solid var(--tt-theme-page-line-soft) !important;
+}
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-fake-wave > td:first-child,
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-real-wave > td:first-child {
+  border-left:1px solid var(--tt-theme-page-line-strong) !important;
+  border-top-left-radius:10px;
+  border-bottom-left-radius:10px;
+}
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-fake-wave > td:last-child,
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-real-wave > td:last-child {
+  border-right:1px solid var(--tt-theme-page-line-strong) !important;
+  border-top-right-radius:10px;
+  border-bottom-right-radius:10px;
+}
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-real-wave .attack-target-cell,
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-real-wave .attack-coordinate-cell,
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-real-wave .attack-target-cell strong,
+html body:not(.light-mode) #atkResultCard #atkResult table.attack-table > tbody > tr.attack-row-real-wave .attack-coordinate-cell strong {
+  color:var(--tt-theme-page-text) !important;
+}

@@ -191,7 +191,8 @@ test('opens the local site with local styles and blocks live services', async ({
   const attackEvenRowImage = await page.locator('#atkResult table.attack-table tbody tr').nth(1)
     .evaluate(el => getComputedStyle(el).backgroundImage);
   expect(attackOddRowImage).toContain('rgb(59, 44, 34)');
-  expect(attackEvenRowImage).toContain('rgb(28, 58, 78)');
+  expect(attackEvenRowImage).toContain('rgb(59, 44, 34)');
+  expect(attackEvenRowImage).toBe(attackOddRowImage);
 
   const realWaveFrame = await betaRow.evaluate(row => {
     const badge = row.querySelector('.attack-type-btn');
@@ -204,22 +205,24 @@ test('opens the local site with local styles and blocks live services', async ({
       outlineStyle: style.outlineStyle,
       glow: style.boxShadow,
       badgeBackground: getComputedStyle(badge).backgroundImage,
+      badgeBorder: getComputedStyle(badge).borderColor,
     };
   });
-  expect(realWaveFrame.background).toContain('rgb(28, 58, 78)');
-  expect(realWaveFrame.borderWidth).toBe('4px');
-  expect(realWaveFrame.borderColor).toContain('35, 174, 255');
-  expect(realWaveFrame.outlineWidth).toBe('2px');
-  expect(realWaveFrame.outlineStyle).toBe('solid');
-  expect(realWaveFrame.glow).toContain('35, 174, 255');
+  expect(realWaveFrame.background).toContain('rgb(59, 44, 34)');
+  expect(realWaveFrame.borderWidth).toBe('1px');
+  expect(realWaveFrame.borderColor).toContain('229, 178, 137');
+  expect(realWaveFrame.outlineStyle).toBe('none');
+  expect(realWaveFrame.glow).not.toContain('35, 174, 255');
   expect(realWaveFrame.badgeBackground).toContain('35, 174, 255');
+  expect(realWaveFrame.badgeBorder).toContain('35, 174, 255');
 
   const fakeWaveFrame = await alphaRow.evaluate(row => {
     const style = getComputedStyle(row);
-    return { background: style.backgroundImage, outlineStyle: style.outlineStyle };
+    return { background: style.backgroundImage, outlineStyle: style.outlineStyle, borderWidth: style.borderTopWidth };
   });
-  expect(fakeWaveFrame.background).not.toContain('rgb(18, 51, 72)');
+  expect(fakeWaveFrame.background).toBe(realWaveFrame.background);
   expect(fakeWaveFrame.outlineStyle).toBe('none');
+  expect(fakeWaveFrame.borderWidth).toBe('1px');
 
   await alphaRow.locator('.attack-delete-row-btn').click();
   await expect(page.locator('#atkResult table.attack-table tbody tr')).toHaveCount(1);
@@ -903,7 +906,7 @@ test('V725 Taiwan send mode uses a dispatch date, preserves the first-wave arriv
   expect(countryTheme.result).not.toContain('23, 71, 102');
 });
 
-test('V781 attack task controls keep a consistent warm Punch surface for true and fake waves', async ({ page, context }) => {
+test('V782 attack row and dispatch controls keep a consistent warm Punch surface for true and fake waves', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => localStorage.clear());
   await context.route('**/*', async (route) => {
@@ -942,6 +945,44 @@ test('V781 attack task controls keep a consistent warm Punch surface for true an
   await expect(send).toBeEnabled();
   await expect(remove).toContainText('刪除此任務');
   await expect(action.locator('.attack-row-send-hint')).toContainText('只預填本波棍棒兵');
+  const trueRowSurface = await row.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const badge = el.querySelector('.attack-type-btn.true');
+    const cell = el.querySelector('.attack-target-cell');
+    return {
+      background: style.backgroundImage,
+      borderWidth: style.borderTopWidth,
+      borderColor: style.borderTopColor,
+      outline: style.outlineStyle,
+      shadow: style.boxShadow,
+      cellBackground: getComputedStyle(cell).backgroundColor,
+      badgeBackground: getComputedStyle(badge).backgroundImage
+    };
+  });
+  const fakeRowSurface = await fakeRow.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      background: style.backgroundImage,
+      borderWidth: style.borderTopWidth,
+      borderColor: style.borderTopColor,
+      outline: style.outlineStyle,
+      shadow: style.boxShadow,
+      cellBackground: getComputedStyle(el.querySelector('.attack-target-cell')).backgroundColor
+    };
+  });
+  expect(trueRowSurface.background).toContain('rgb(59, 44, 34)');
+  expect(trueRowSurface.background).toBe(fakeRowSurface.background);
+  expect(trueRowSurface.borderWidth).toBe('1px');
+  expect(trueRowSurface.borderColor).toContain('229, 178, 137');
+  expect(trueRowSurface.borderColor).toBe(fakeRowSurface.borderColor);
+  expect(trueRowSurface.outline).toBe('none');
+  expect(trueRowSurface.shadow).not.toContain('35, 174, 255');
+  expect(trueRowSurface.cellBackground).toBe('rgba(0, 0, 0, 0)');
+  expect(fakeRowSurface.outline).toBe('none');
+  expect(fakeRowSurface.cellBackground).toBe(trueRowSurface.cellBackground);
+  // real-wave badge remains blue while the complete task row stays warm Punch.
+  expect(trueRowSurface.badgeBackground).toContain('35, 174, 255');
+
 
   const desktop = await action.evaluate((el) => {
     const card = el.querySelector('.attack-row-action-card');
@@ -1008,9 +1049,13 @@ test('V781 attack task controls keep a consistent warm Punch surface for true an
       cardRight: card.right,
       sendHeight: getComputedStyle(sendButton).minHeight,
       sendWidth: sendRect.width,
-      cardWidth: card.width
+      cardWidth: card.width,
+      rowBackground: getComputedStyle(el.closest('tr')).backgroundImage
     };
   });
+  const mobileFakeRowBackground = await fakeRow.evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(mobile.rowBackground).toBe(mobileFakeRowBackground);
+  expect(mobile.rowBackground).toContain('rgb(59, 44, 34)');
   expect(mobile.cellRight).toBeLessThanOrEqual(mobile.viewportWidth + 1);
   expect(mobile.cardRight).toBeLessThanOrEqual(mobile.cellRight + 1);
   expect(mobile.sendHeight).toBe('42px');
