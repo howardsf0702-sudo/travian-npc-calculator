@@ -1029,9 +1029,9 @@ test('V769 commander report table hides revoked participants but preserves their
         participant_id: 'active-ally',
         display_name: 'Active Ally',
         revoked: false,
-        report_updated_at: null,
-        profile_payload: { villages: [] },
-        army_payload: { villages: [] },
+        report_updated_at: '2026-12-26T01:00:00.000Z',
+        profile_payload: { villages: [{ coord: '-10|20', arenaLevel: 12, artifactBoots: 'small_unique', tribe: 'germanic' }] },
+        army_payload: { villages: [{ coord: '-10|20', tribe: 'germanic', attackTroops: { club1: 1000 }, rams: 10, catapults: 5 }] },
         plan_payload: { tasks: [] }
       },
       {
@@ -1076,6 +1076,7 @@ test('V769 commander report table hides revoked participants but preserves their
   await expect(rows.first()).toContainText('Active Ally');
   await expect(page.locator('#opsParticipantsTable')).not.toContainText('Nadrak');
   await expect(page.locator('#opsParticipantsTable')).not.toContainText('已撤銷');
+  await expect(page.locator('#opsParticipantsTable')).toContainText('小型神器靴 ×2');
 
   const sourceRecords = await page.evaluate(() => ({
     count: window.__v769OriginalParticipants.length,
