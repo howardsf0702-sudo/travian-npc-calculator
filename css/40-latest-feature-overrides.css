@@ -2124,15 +2124,6 @@ html body #battleMemoirPage .memoir-card.memoir-campaign-card .memoir-card-head 
   width:100%;
   margin-top:6px;
 }
-#atkResult .attack-row-send-actions .attack-send-row-btn{
-  width:100%!important;
-  min-width:0!important;
-  min-height:34px!important;
-  padding:6px 10px!important;
-  border-radius:8px!important;
-  font-size:11px!important;
-  font-weight:950!important;
-}
 #atkResult .attack-row-send-hint{
   margin-top:4px;
   color:#8fb7ca;
