@@ -1531,9 +1531,10 @@ const tribeName=v=>TRIBE_UNITS[v.tribe]?.label||'日耳曼';
 renderTroopOverview(ps);
 $('opsParticipantsTable').innerHTML=live.length?live.map(p=>{
 const rows=reportVillages(p);
-const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village-meta"><b>'+esc(v.coord||'座標未填')+'</b><small>競技場 Lv.'+num(v.arenaLevel)+' · '+esc(artifactBootsLabel(v.artifactBoots))+' · '+esc(tribeName(v))+'</small></div>').join(''):'—';
-return '<tr><td><b>'+esc(p.display_name)+'</b>'+(p.revoked?'<small>已撤銷</small>':'')+'</td><td>'+villageHtml+'</td><td>'+(p.report_updated_at?esc(new Date(p.report_updated_at).toLocaleString()):'尚未回報')+'</td><td data-private-link-cell data-participant-id="'+esc(p.participant_id)+'">'+participantReportEditReviewHtml(p)+participantAccessHtml(p)+'</td></tr>';
-}).join(''):'<tr><td colspan="4">尚未新增參與者。</td></tr>';
+const villageHtml=rows.length?rows.map(v=>'<div class="ops-report-village-meta"><b class="ops-report-village-coordinate">'+esc(v.coord||'座標未填')+'</b><div class="ops-report-village-facts"><span>競技場 Lv.'+num(v.arenaLevel)+'</span><span>'+esc(artifactBootsLabel(v.artifactBoots))+'</span><span>'+esc(tribeName(v))+'</span></div></div>').join(''):'<span class="ops-report-no-village">尚無出兵村資料</span>';
+const reportCell=p.report_updated_at?'<div class="ops-report-status"><span class="ops-report-status-pill is-reported">已回報</span><time class="ops-report-status-time" datetime="'+esc(p.report_updated_at)+'">'+esc(new Date(p.report_updated_at).toLocaleString())+'</time></div>':'<div class="ops-report-status"><span class="ops-report-status-pill is-pending">尚未回報</span></div>';
+return '<tr class="ops-participant-row"><td class="ops-participant-name-cell" data-label="盟友"><b class="ops-participant-name">'+esc(p.display_name)+'</b></td><td class="ops-participant-villages-cell" data-label="出兵村／基本資料">'+villageHtml+'</td><td class="ops-participant-status-cell" data-label="回報狀態">'+reportCell+'</td><td class="ops-participant-access-cell" data-label="專屬連結／權限" data-private-link-cell data-participant-id="'+esc(p.participant_id)+'">'+participantReportEditReviewHtml(p)+participantAccessHtml(p)+'</td></tr>';
+}).join(''):'<tr class="ops-participant-empty-row"><td colspan="4">尚未新增參與者。</td></tr>';
 $('opsDashboardPanel').hidden=false;
 $('opsPlannerPanel').hidden=true;
 if($('opsTargetStep'))$('opsTargetStep').hidden=true;
