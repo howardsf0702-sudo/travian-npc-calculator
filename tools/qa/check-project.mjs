@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 770) fail(`Expected version.json version 770, found ${version.version}`);
+  if (version.version !== 771) fail(`Expected version.json version 771, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '770.0.0') fail(`Expected package.json version 770.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V770');
+  if (packageMeta && packageMeta.version !== '771.0.0') fail(`Expected package.json version 771.0.0 ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V771');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="770"') || !html.includes('V770')) fail('index.html version markers are not consistently set to V770');
+  if (!html.includes('content="771"') || !html.includes('V770')) fail('index.html version markers are not consistently set to V770');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -485,7 +485,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=770-small-boots-label') &&
+    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -608,6 +608,19 @@ function checkVersion() {
   if (bootsDisplayLabels) pass('V770 small Hero Boots are labelled Small Boots ×2 consistently without the Unique wording');
   else fail('V770 small Hero Boots display labels must say Small Boots ×2 and omit Unique');
   
+  const participantRosterLayout =
+    html.includes('class="ops-table ops-participant-roster"') &&
+    operationsClient.includes('class="ops-participant-row"') &&
+    operationsClient.includes('class="ops-report-status-pill is-reported"') &&
+    operationsClient.includes('class="ops-report-village-coordinate"') &&
+    read('css/60-punch-theme-system.css').includes('table-layout:fixed;') &&
+    read('css/60-punch-theme-system.css').includes('.ops-participant-roster tbody tr.ops-participant-row') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-areas:') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('desktopLayout.coordinateFont') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('mobileLayout.documentOverflow');
+  if (participantRosterLayout) pass('V771 commander roster uses balanced fixed-width columns, readable source/status typography and mobile participant cards');
+  else fail('V771 commander roster must use readable fixed-width desktop columns and stacked mobile participant cards');
+
   const participantHeaderSettings =
     html.includes('id="opsParticipantProfileSummary"') &&
     operationsClient.includes('function mergeProfileAndArmyVillages') &&
@@ -630,7 +643,7 @@ function checkVersion() {
     operationsClient.includes('participant?.plan_payload?.arrivalOffsetSeconds') &&
     operationsClient.includes('p_participant_plans:[generated]') &&
     operationsClient.includes('refreshParticipantAccessCells(dashboardSnapshot?.participants') &&
-    html.includes('js/29-alliance-operations.js?v=770-small-boots-label') &&
+    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign') &&
     html.includes('arrival=766-compact-owner-actions-refresh-relocation') &&
     html.includes('profile=768-send-coord-only') &&
     read('css/60-punch-theme-system.css').includes('width:min(100%,228px)') &&
@@ -737,7 +750,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=770-small-boots-label"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=771-ally-roster-redesign"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -1294,7 +1307,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=770-small-boots-label');
+    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1305,7 +1318,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=770-small-boots-label');
+    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1318,7 +1331,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=770-small-boots-label');
+    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
