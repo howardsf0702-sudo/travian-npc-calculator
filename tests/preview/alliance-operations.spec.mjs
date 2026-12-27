@@ -1077,6 +1077,36 @@ test('V769 commander report table hides revoked participants but preserves their
   await expect(page.locator('#opsParticipantsTable')).not.toContainText('Nadrak');
   await expect(page.locator('#opsParticipantsTable')).not.toContainText('已撤銷');
   await expect(page.locator('#opsParticipantsTable')).toContainText('小型神器靴 ×2');
+  await expect(page.locator('#opsParticipantsTable')).toContainText('已回報');
+  await expect(page.locator('#opsParticipantsTable')).toContainText('競技場 Lv.12');
+  const roster = page.locator('.ops-participant-roster');
+  const desktopLayout = await roster.evaluate(table => ({
+    tableLayout: getComputedStyle(table).tableLayout,
+    tableOverflow: table.scrollWidth > table.clientWidth,
+    playerFont: parseFloat(getComputedStyle(table.querySelector('.ops-participant-name')).fontSize),
+    coordinateFont: parseFloat(getComputedStyle(table.querySelector('.ops-report-village-coordinate')).fontSize),
+    factFont: parseFloat(getComputedStyle(table.querySelector('.ops-report-village-facts span')).fontSize),
+    reportTimeFont: parseFloat(getComputedStyle(table.querySelector('.ops-report-status-time')).fontSize)
+  }));
+  expect(desktopLayout.tableLayout).toBe('fixed');
+  expect(desktopLayout.tableOverflow).toBeFalsy();
+  expect(desktopLayout.playerFont).toBeGreaterThanOrEqual(15);
+  expect(desktopLayout.coordinateFont).toBeGreaterThanOrEqual(14);
+  expect(desktopLayout.factFont).toBeGreaterThanOrEqual(11);
+  expect(desktopLayout.reportTimeFont).toBeGreaterThanOrEqual(11.5);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileLayout = await roster.evaluate(table => ({
+    headerDisplay: getComputedStyle(table.querySelector('thead')).display,
+    rowDisplay: getComputedStyle(table.querySelector('tbody tr.ops-participant-row')).display,
+    documentOverflow: document.documentElement.scrollWidth > window.innerWidth,
+    cardRight: table.querySelector('tbody tr.ops-participant-row').getBoundingClientRect().right,
+    viewportWidth: window.innerWidth
+  }));
+  expect(mobileLayout.headerDisplay).toBe('none');
+  expect(mobileLayout.rowDisplay).toBe('grid');
+  expect(mobileLayout.documentOverflow).toBeFalsy();
+  expect(mobileLayout.cardRight).toBeLessThanOrEqual(mobileLayout.viewportWidth + 1);
 
   const sourceRecords = await page.evaluate(() => ({
     count: window.__v769OriginalParticipants.length,
