@@ -1758,6 +1758,7 @@ test('Owner can select a saved frequent ally and villages, then create one priva
   expect(desktopRosterLayout.disclosureWidth).toBeGreaterThan(600);
   expect(desktopRosterLayout.addWidth).toBeLessThanOrEqual(220);
   expect(desktopRosterLayout.cardWidth).toBeGreaterThan(desktopRosterLayout.listWidth * 0.9);
+  console.log('[V775 roster layout]', JSON.stringify(desktopRosterLayout));
   expect(desktopRosterLayout.cardHeight).toBeLessThan(160);
   expect(desktopRosterLayout.gridAreas).toContain('identity villages actions');
   expect(desktopRosterLayout.headDisplay).toBe('contents');
