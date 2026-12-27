@@ -181,7 +181,7 @@ test('Owner can view a Planner\'s operations, Participant reports, assignments a
     targets:[{id:'owner-target-1',operation_id:'owner-op-1',label:'Enemy Capital',player_name:'Enemy Chief',x:12,y:-34,population:2400,is_true:true}],
     participants:[{
       id:'owner-part-1',display_name:'Horrific',created_at:'2026-12-22T08:30:00Z',
-      profile_payload:{villages:[{coord:'-35|-4',tribe:'germanic',arenaLevel:20,artifactBoots:'none'}]},
+      profile_payload:{villages:[{coord:'-35|-4',tribe:'germanic',arenaLevel:20,artifactBoots:'small_unique'}]},
       army_payload:{villages:[{coord:'-35|-4',attackTroops:{club1:1000,knight1:200},rams:10,catapults:50}]},
       army_updated_at:'2026-12-22T08:45:00Z',report_edit_status:'pending',
       report_edit_requested_at:'2026-12-22T08:50:00Z',report_edit_reviewed_at:null,revoked_at:null
@@ -209,6 +209,7 @@ test('Owner can view a Planner\'s operations, Participant reports, assignments a
   await expect(page.locator('.owner-participant-report-card').getByText('Horrific',{exact:true})).toBeVisible();
   await expect(page.getByText('Club Swingers: 1,000')).toBeVisible();
   await expect(page.getByText('Catapults: 50')).toBeVisible();
+  await expect(page.getByText('Small Boots ×2')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Participant Assignments'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Commander Personal Plan'})).toBeVisible();
   await expect(page.getByText('Commander Capital')).toBeVisible();
