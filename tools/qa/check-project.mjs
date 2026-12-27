@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 781) fail(`Expected version.json version 781, found ${version.version}`);
+  if (version.version !== 782) fail(`Expected version.json version 782, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '781.0.0') fail(`Expected package.json version 781.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V781');
+  if (packageMeta && packageMeta.version !== '782.0.0') fail(`Expected package.json version 782.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V782');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="781"') || !html.includes('V781')) fail('index.html version markers are not consistently set to V780');
+  if (!html.includes('content="782"') || !html.includes('V782')) fail('index.html version markers are not consistently set to V780');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -175,7 +175,7 @@ function checkVersion() {
   else fail('V779 Battle Memoir campaign actions must be compact, horizontally aligned controls without an outer panel');
 
   const attackTaskDispatchCard =
-    html.includes('attackActions=781-warm-root-card-priority') &&
+    html.includes('attackActions=782-unified-wave-row-walnut') &&
     read('css/60-punch-theme-system.css').includes('V780 — compact, tiered dispatch card for each attack task') &&
     read('js/17-attack-timer.js').includes('class="attack-row-action-card"') &&
     read('css/60-punch-theme-system.css').includes('V781 — unify attack task cards on the warm Punch surface') &&
@@ -185,9 +185,20 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('border:1px solid var(--tt-theme-attack-action-card-border) !important;') &&
     !read('css/40-latest-feature-overrides.css').includes('min-height:34px!important;') &&
     (read('css/60-punch-theme-system.css').slice(read('css/60-punch-theme-system.css').indexOf('V781 — unify attack task cards')).match(/!important/g)||[]).length === 6 &&
-    read('tests/preview/site-open.spec.mjs').includes('V781 attack task controls keep a consistent warm Punch surface for true and fake waves');
+    read('tests/preview/site-open.spec.mjs').includes('V782 attack row and dispatch controls keep a consistent warm Punch surface for true and fake waves');
   if (attackTaskDispatchCard) pass('V781 attack task cards use one enforced warm Punch surface while true-wave blue stays on the compact loadout label');
   else fail('V781 attack task cards must enforce a consistent warm Punch surface independently of wave row styling');
+
+  const attackWaveRowSurfaces =
+    html.includes('attackActions=782-unified-wave-row-walnut') &&
+    read('css/60-punch-theme-system.css').includes('V782 — unify the full attack task row surfaces') &&
+    read('css/60-punch-theme-system.css').includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel) 70%,var(--tt-theme-page-inset)) !important;') &&
+    read('css/60-punch-theme-system.css').includes('border:1px solid var(--tt-theme-page-line-strong) !important;') &&
+    read('css/60-punch-theme-system.css').includes('outline:none !important;') &&
+    read('tests/preview/site-open.spec.mjs').includes('real-wave badge remains blue while the complete task row stays warm Punch') &&
+    read('tests/preview/site-open.spec.mjs').includes('expect(attackEvenRowImage).toBe(attackOddRowImage)');
+  if (attackWaveRowSurfaces) pass('V782 true/fake attack rows share the same walnut/champagne surface; only the true-wave badge remains blue');
+  else fail('V782 must remove row-level blue backgrounds, outlines and cell borders while retaining the blue true-wave badge');
 
   const enemyOverviewPunchRework =
     html.includes('enemyOverview=777-punch-table') &&
@@ -1460,22 +1471,18 @@ function checkVersion() {
     hasVersionedStylesheet(html, 'css/40-latest-feature-overrides.css') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
     html.includes('js/17-attack-timer.js?v=743-operation-nightfall-name');
-  if (realWaveFrameGuard) pass('V736 Attack Planner true waves use the participant-page cyan/blue identity while fake waves retain their Punch row');
+  if (realWaveFrameGuard) pass('V736 true-wave badge identity remains cyan/blue; V782 overrides the complete row surface to Punch walnut');
 
-  else fail('V736 must scope the participant-page blue real-wave identity to Attack Planner rows marked true and refresh the owning JS/CSS assets');
+  else fail('Attack Planner must retain the true-wave badge identity and refresh the owning JS/CSS assets');
 
   const attackPlannerBlueRealWave =
-    warmCanvasCss.includes('V736 — Attack Planner TRUE WAVES use the participant-page cyan/blue identity') &&
     semanticTokensCss.includes('--tt-theme-attack-real-wave-accent: rgb(35 174 255);') &&
-    warmCanvasCss.includes('var(--tt-theme-attack-real-wave-surface-raised)') &&
-    warmCanvasCss.includes('var(--tt-theme-attack-real-wave-border)') &&
-    warmCanvasCss.includes('var(--tt-theme-attack-real-wave-accent-deep)') &&
-    read('js/17-attack-timer.js').includes('var(--tt-theme-attack-real-wave-accent-deep)') &&
-    read('js/17-attack-timer.js').includes('var(--tt-theme-attack-real-wave-ink)') &&
-    warmCanvasCss.includes('tr.attack-row-fake-wave:nth-child(odd)') &&
-    warmCanvasCss.includes('border-left:5px solid var(--tt-theme-warning)');
-  if (attackPlannerBlueRealWave) pass('V736 Attack Planner true-wave rows and badge use the participant-page cyan/blue identity while fake-wave Punch cards stay unchanged');
-  else fail('V736 Attack Planner true-wave rows must use the participant-page blue palette and preserve the fake-wave card');
+    read('js/17-attack-timer.js').includes('background:linear-gradient(135deg,var(--tt-theme-attack-real-wave-accent-deep),var(--tt-theme-attack-real-wave-accent)) !important;') &&
+    warmCanvasCss.includes('V782 — unify the full attack task row surfaces') &&
+    warmCanvasCss.includes('outline:none !important;') &&
+    warmCanvasCss.includes('background:linear-gradient(145deg,var(--tt-theme-page-panel-raised),var(--tt-theme-page-panel) 70%,var(--tt-theme-page-inset)) !important;');
+  if (attackPlannerBlueRealWave) pass('Attack Planner true-wave badge retains cyan/blue while V782 normalizes the entire row to Punch walnut');
+  else fail('Attack Planner must keep cyan/blue on the true-wave badge only and use the same Punch row surface for true and fake waves');
   const allyPersonalBlueRealWave =
     semanticTokensCss.includes('--tt-theme-real-wave-accent: rgb(82 211 255);') &&
     semanticTokensCss.includes('--tt-theme-real-wave-surface: rgb(12 35 51);') &&
