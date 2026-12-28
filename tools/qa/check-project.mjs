@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 782) fail(`Expected version.json version 782, found ${version.version}`);
+  if (version.version !== 783) fail(`Expected version.json version 783, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '782.0.0') fail(`Expected package.json version 782.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V782');
+  if (packageMeta && packageMeta.version !== '783.0.0') fail(`Expected package.json version 783.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V783');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="782"') || !html.includes('V782')) fail('index.html version markers are not consistently set to V780');
+  if (!html.includes('content="783"') || !html.includes('V783')) fail('index.html version markers are not consistently set to V783');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -3051,6 +3051,20 @@ function checkTrainingImportPunchUx() {
     core.includes('其他可勾選兵種');
   if (sixUnitsAlwaysVisible) pass('Exactly six highest-priority troop choices remain visible regardless of checkbox state; remaining units stay in a collapsed disclosure');
   else fail('The troop picker must keep six selectable unit rows visible and fold every additional unit variant');
+
+
+  const compactSquareTroopPicker =
+    html.includes('troopPicker=783-compact-square-checkbox') &&
+    read('css/60-punch-theme-system.css').includes('V783 — compact square troop selection') &&
+    read('css/60-punch-theme-system.css').includes('width:20px;') &&
+    read('css/60-punch-theme-system.css').includes('height:20px;') &&
+    read('css/60-punch-theme-system.css').includes('appearance:none;') &&
+    read('css/60-punch-theme-system.css').includes('transform:rotate(-45deg) scale(1);') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:32px minmax(0,1fr) 100px;') &&
+    read('css/60-punch-theme-system.css').includes('grid-template-columns:30px minmax(0,1fr) 86px;') &&
+    read('tests/preview/site-open.spec.mjs').includes('V783 troop picker uses a compact square checkbox without an amber row rail');
+  if (compactSquareTroopPicker) pass('V783 troop picker uses an independent compact square checkbox and removes the full-height amber selection rail');
+  else fail('V783 troop picker must use a compact square checkbox while keeping the selected row surface calm and consistent');
 
   if (html.includes('id="trainVillageImportBtn"') || html.includes('id="trainVillageClearBtn"')) fail('Training village paste panel should not show manual parse or clear buttons');
   else pass('Training village paste panel has no redundant manual parse/clear buttons');
