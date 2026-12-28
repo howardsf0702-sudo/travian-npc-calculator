@@ -94,3 +94,11 @@
 - Alliance Operations 的手機指標格 `.ops-metrics` 保留最後一個 `repeat(2,minmax(0,1fr))`；作戰分配欄 `.ops-plan-assignment .ops-assignment-controls` 保留唯一的兩欄配置。
 - 盟友私人計畫座標字級在相同 `@media(max-width:700px)` context 出現 3 次相同的 `font-size:16px`，移除前兩次，保留最後一個手機規則。
 - 本批 4 個宣告均為正常宣告，`!important`、HEX、Token、selector specificity、media breakpoint、最終計算值與互動均不變。新增 PostCSS AST QA，確保每個 selector/context 只有一個 canonical owner。正式債務數據以 V786 CI 為準。
+
+
+## V787 更新（2026-12-28）
+
+- CSS60 cascade audit 找出同 selector／同完整 at-rule context、後段同等或更高重要性宣告已接手的不同值覆寫。本輪精簡兩組舊版元件樣式，共 35 個宣告。
+- PUNCHI 紀念橫幅：舊版卡片 display、min-height、padding、border-radius、background 及舊 artwork 的 position／尺寸／object-fit／object-position／opacity，共移除 11 個 base declarations；同一手機斷點舊 border-radius 再移除 1 個。保留後段完整圖片展示的 block／contain 設定與手機 12px 圓角。
+- 盟友個人頁面的 arrival-offset 控制：V764 舊尺寸、間距與文字設定已由 V765 及後續 V766／V772 最終規則接手，移除 23 個早期宣告；保留最終緊湊 Punch 控制外觀、按鈕高度與手機斷點設定。
+- 本批合計移除 35 個不同值但完全被後段接手的冗餘宣告；不改 selector、specificity、media query、互動或最終計算值，亦不動重要性標記、HEX、Token。QA 以 PostCSS AST 驗證 35 個舊值皆不存在且最終 owner 值仍完整存在。正式債務量以 V787 CI 為準。
