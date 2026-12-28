@@ -1937,12 +1937,26 @@ function checkCss() {
     mobileOpsMetricsDeclarations[0].prop === 'grid-template-columns' && mobileOpsMetricsDeclarations[0].value.trim() === 'repeat(2,minmax(0,1fr))';
   if (mobileOpsMetricsIsCanonical) pass('V786 Alliance Operations mobile metrics keeps one canonical two-column declaration');
   else fail(`V786 Alliance Operations mobile metrics duplicate declaration must have one final owner (rules: ${mobileOpsMetricsRules.length}; declarations: ${mobileOpsMetricsDeclarations.length})`);
-  const opsAssignmentControlsRules = rulesForSelector('html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls');
+  const opsAssignmentControlsSelector = 'html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls';
+  const opsAssignmentControlsRules = rulesForSelector(opsAssignmentControlsSelector).filter((rule) => {
+    let parent = rule.parent;
+    while (parent && parent.type !== 'root') {
+      if (parent.type === 'atrule' && parent.name === 'media') return false;
+      parent = parent.parent;
+    }
+    return true;
+  });
   const opsAssignmentControlsDeclarations = (opsAssignmentControlsRules[0]?.nodes || []).filter((node) => node.type === 'decl');
   const opsAssignmentControlsIsCanonical = opsAssignmentControlsRules.length === 1 && opsAssignmentControlsDeclarations.length === 1 &&
     opsAssignmentControlsDeclarations[0].prop === 'grid-template-columns' && opsAssignmentControlsDeclarations[0].value.trim() === 'repeat(2,minmax(0,1fr))';
-  if (opsAssignmentControlsIsCanonical) pass('V786 Alliance Operations assignment controls keeps one canonical two-column declaration');
-  else fail(`V786 Alliance Operations assignment-controls duplicate declaration must have one final owner (rules: ${opsAssignmentControlsRules.length}; declarations: ${opsAssignmentControlsDeclarations.length})`);
+  if (opsAssignmentControlsIsCanonical) pass('V786 Alliance Operations assignment controls keeps one canonical desktop two-column declaration');
+  else fail(`V786 Alliance Operations assignment-controls desktop owner must be one canonical two-column rule (rules: ${opsAssignmentControlsRules.length}; declarations: ${opsAssignmentControlsDeclarations.length})`);
+  const mobileOpsAssignmentRules = rulesWithinMedia(opsAssignmentControlsSelector, '(max-width:700px)');
+  const mobileOpsAssignmentDeclarations = (mobileOpsAssignmentRules[0]?.nodes || []).filter((node) => node.type === 'decl');
+  const mobileOpsAssignmentIsPreserved = mobileOpsAssignmentRules.length === 1 && mobileOpsAssignmentDeclarations.length === 1 &&
+    mobileOpsAssignmentDeclarations[0].prop === 'grid-template-columns' && mobileOpsAssignmentDeclarations[0].value.trim() === '1fr';
+  if (mobileOpsAssignmentIsPreserved) pass('V786 Alliance Operations single-column mobile assignment controls remain intact');
+  else fail(`V786 Alliance Operations mobile single-column assignment override must remain intact (rules: ${mobileOpsAssignmentRules.length}; declarations: ${mobileOpsAssignmentDeclarations.length})`);
   const privateCoordinateSelector = 'html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-target-coordinate';
   const mobilePrivateCoordinateRules = rulesWithinMedia(privateCoordinateSelector, '(max-width:700px)');
   const mobilePrivateCoordinateDeclarations = (mobilePrivateCoordinateRules[0]?.nodes || []).filter((node) => node.type === 'decl');
