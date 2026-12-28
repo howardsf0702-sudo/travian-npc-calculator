@@ -128,7 +128,8 @@ test('opens the local site with local styles and blocks live services', async ({
       height: rect.height,
       appearance: checkStyle.appearance,
       radius: checkStyle.borderRadius,
-      backgroundImage: checkStyle.backgroundImage,
+      backgroundColor: checkStyle.backgroundColor,
+      markTransform: getComputedStyle(check,'::after').transform,
       rowBackground: rowStyle.backgroundImage,
       rowShadow: rowStyle.boxShadow,
       gridColumns: rowStyle.gridTemplateColumns
@@ -138,7 +139,8 @@ test('opens the local site with local styles and blocks live services', async ({
   expect(checkedTroopPicker.height).toBe(20);
   expect(checkedTroopPicker.appearance).toBe('none');
   expect(checkedTroopPicker.radius).toBe('5px');
-  expect(checkedTroopPicker.backgroundImage).toContain('linear-gradient');
+  expect(checkedTroopPicker.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  expect(checkedTroopPicker.markTransform).not.toBe('matrix(0, 0, 0, 0, 0, 0)');
   expect(checkedTroopPicker.rowBackground).toContain('rgb(59, 44, 34)');
   expect(checkedTroopPicker.rowShadow).not.toContain('inset 4px');
   expect(checkedTroopPicker.gridColumns.startsWith('32px')).toBe(true);
