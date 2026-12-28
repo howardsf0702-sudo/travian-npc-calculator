@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 786) fail(`Expected version.json version 786, found ${version.version}`);
+  if (version.version !== 787) fail(`Expected version.json version 787, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '786.0.0') fail(`Expected package.json version 786.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V786');
+  if (packageMeta && packageMeta.version !== '787.0.0') fail(`Expected package.json version 787.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V787');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="786"') || !html.includes('V786')) fail('index.html version markers are not consistently set to V786');
+  if (!html.includes('content="787"') || !html.includes('V787')) fail('index.html version markers are not consistently set to V787');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1965,6 +1965,42 @@ function checkCss() {
     mobilePrivateCoordinateRuleDeclarations[1]?.length === 1 && mobilePrivateCoordinateRuleDeclarations[1][0].prop === 'font-size' && mobilePrivateCoordinateRuleDeclarations[1][0].value.trim() === '16px';
   if (mobilePrivateCoordinateIsCanonical) pass('V786 ally private-plan mobile coordinate preserves the earlier 13px layer and one final 16px override');
   else fail(`V786 ally private-plan mobile coordinate must preserve its ordered 13px-to-16px cascade (rules: ${mobilePrivateCoordinateRules.length}; declarations: ${mobilePrivateCoordinateRuleDeclarations.map((nodes) => nodes.length).join(',') || 'none'})`);
+  const ruleAtRuleContext = (rule) => {
+    const atRules = [];
+    for (let parent = rule.parent; parent; parent = parent.parent) {
+      if (parent.type === 'atrule') atRules.unshift({ name: parent.name, params: parent.params });
+    }
+    return atRules;
+  };
+  const matchingPunchDeclarations = (selector, atRules, property, value) => {
+    let count = 0;
+    punchThemeAst.walkRules((rule) => {
+      if (rule.selector.trim() !== selector || JSON.stringify(ruleAtRuleContext(rule)) !== JSON.stringify(atRules)) return;
+      for (const node of rule.nodes || []) {
+        if (node.type === 'decl' && node.prop === property && node.value.trim() === value) count += 1;
+      }
+    });
+    return count;
+  };
+  const v787ShadowCleanupGroups = [
+    { selector: '.punch-memorial-card', atRules: [], removed: [['display','flex'],['min-height','174px'],['padding','22px 24px'],['border-radius','17px'],['background','linear-gradient(120deg,var(--tt-theme-memorial-bg),var(--tt-theme-memorial-bg-soft) 62%,var(--tt-theme-brand-bg-soft))']], final: [['display','block'],['min-height','0'],['padding','0'],['border-radius','16px'],['background','var(--tt-theme-memorial-bg)']] },
+    { selector: '.punch-memorial-art', atRules: [], removed: [['position','absolute'],['width','70%'],['height','100%'],['object-fit','cover'],['object-position','70% 48%'],['opacity','.94']], final: [['position','static'],['width','100%'],['height','auto'],['object-fit','contain'],['object-position','center'],['opacity','1']] },
+    { selector: '.punch-memorial-card', atRules: [{ name:'media', params:'(max-width:600px)' }], removed: [['border-radius','14px']], final: [['border-radius','12px']] },
+    { selector: 'html body #allianceOpsPage .ops-arrival-tune', atRules: [], removed: [['gap','6px'],['margin-top','4px'],['padding','8px'],['border-radius','9px']], final: [['gap','3px'],['margin-top','2px'],['padding','5px 6px'],['border-radius','8px']] },
+    { selector: 'html body #allianceOpsPage .ops-arrival-tune-head', atRules: [], removed: [['gap','8px'],['font-size','9px']], final: [['gap','6px'],['font-size','11px']] },
+    { selector: 'html body #allianceOpsPage .ops-arrival-tune-head b', atRules: [], removed: [['font-size','11px']], final: [['font-size','14px']] },
+    { selector: 'html body #allianceOpsPage .ops-arrival-tune-actions', atRules: [], removed: [['gap','4px']], final: [['gap','3px']] },
+    { selector: 'html body #allianceOpsPage .ops-arrival-tune-actions button', atRules: [], removed: [['padding','5px 3px'],['font-size','9px'],['line-height','1.25']], final: [['padding','4px 3px'],['font-size','11.5px'],['line-height','1.1']] },
+    { selector: 'html body #allianceOpsPage .ops-arrival-tune > small', atRules: [], removed: [['font-size','8px'],['line-height','1.35']], final: [['font-size','9.2px'],['line-height','1.2']] },
+    { selector: 'html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune', atRules: [], removed: [['gap','2px'],['padding','4px 6px'],['grid-template-columns','minmax(0,1fr) minmax(0,1.5fr)'],['align-items','center'],['gap','8px'],['padding','5px 6px']], final: [['grid-template-columns','minmax(0,1fr)'],['align-items','stretch'],['gap','5px'],['padding','6px 8px']] },
+    { selector: 'html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-actions button', atRules: [], removed: [['height','28px'],['min-height','28px'],['max-height','28px']], final: [['height','30px'],['min-height','30px'],['max-height','30px']] },
+    { selector: 'html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-actions', atRules: [], removed: [['gap','4px']], final: [['gap','5px']] },
+  ];
+  const v787RemovedShadowCount = v787ShadowCleanupGroups.reduce((total, group) => total + group.removed.reduce((count, [property, value]) => count + matchingPunchDeclarations(group.selector, group.atRules, property, value), 0), 0);
+  const v787FinalOwnerCount = v787ShadowCleanupGroups.reduce((total, group) => total + group.final.reduce((count, [property, value]) => count + matchingPunchDeclarations(group.selector, group.atRules, property, value), 0), 0);
+  const v787CascadeCleanupIsSafe = v787RemovedShadowCount === 0 && v787FinalOwnerCount === 33;
+  if (v787CascadeCleanupIsSafe) pass('V787 removes 35 shadowed memorial-banner and arrival-offset declarations while retaining every final Punch owner');
+  else fail(`V787 cascade cleanup must remove all stale declarations and preserve 33 final owner values (stale remaining: ${v787RemovedShadowCount}; final values found: ${v787FinalOwnerCount})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
