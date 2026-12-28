@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 783) fail(`Expected version.json version 783, found ${version.version}`);
+  if (version.version !== 784) fail(`Expected version.json version 784, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '783.0.0') fail(`Expected package.json version 783.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V783');
+  if (packageMeta && packageMeta.version !== '784.0.0') fail(`Expected package.json version 784.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V784');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="783"') || !html.includes('V783')) fail('index.html version markers are not consistently set to V783');
+  if (!html.includes('content="784"') || !html.includes('V784')) fail('index.html version markers are not consistently set to V784');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1863,6 +1863,23 @@ function checkCss() {
   if (v702SupersededCountryZoneColorRemoved) pass('V702 removes the superseded CSS30 country-zone color while preserving the later Punch muted-copy owner');
   else fail('V702 must remove only the overridden CSS30 country-zone color and preserve the final Punch muted-copy rules');
   const themeTokensAst = postcss.parse(read('css/50-theme-tokens.css'));
+  const trainingFillCss = read('css/40-latest-feature-overrides.css');
+  const mutedTokenDeclarations = [];
+  themeTokensAst.walkRules((rule) => {
+    if (rule.selector.trim() !== ':root') return;
+    rule.walkDecls('--tt-theme-muted', (decl) => mutedTokenDeclarations.push(decl.value.trim()));
+  });
+  const trainingFillMutedOwners = [
+    /\.train-fill-village-copy span,\\s*\.train-fill-status\\s*\\{\\s*color:\\s*var\\(--tt-theme-muted\\);/s,
+    /\.train-fill-village-config label\\s*\\{[^}]*color:\\s*var\\(--tt-theme-muted\\);/s,
+    /\.train-queue-fill-unavailable\\s*\\{\\s*color:\\s*var\\(--tt-theme-muted\\);/s,
+  ];
+  const trainingFillMutedCentralized = mutedTokenDeclarations.length === 1 &&
+    mutedTokenDeclarations[0] === '#c7b4a3' &&
+    trainingFillMutedOwners.every((pattern) => pattern.test(trainingFillCss)) &&
+    !/var\\(--tt-theme-muted,\\s*#aaa\\)/i.test(trainingFillCss);
+  if (trainingFillMutedCentralized) pass('V784 training queue muted copy uses the shared Punch muted token without scattered #aaa fallbacks');
+  else fail(`V784 training queue muted copy must use the shared Punch muted token in all three selectors (token definitions: ${mutedTokenDeclarations.length}; values: ${mutedTokenDeclarations.join(', ') || 'none'})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
