@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 785) fail(`Expected version.json version 785, found ${version.version}`);
+  if (version.version !== 786) fail(`Expected version.json version 786, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '785.0.0') fail(`Expected package.json version 785.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V785');
+  if (packageMeta && packageMeta.version !== '786.0.0') fail(`Expected package.json version 786.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V786');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="785"') || !html.includes('V785')) fail('index.html version markers are not consistently set to V785');
+  if (!html.includes('content="786"') || !html.includes('V786')) fail('index.html version markers are not consistently set to V786');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1916,6 +1916,55 @@ function checkCss() {
     opsOperationListValues.get('display') === 'grid' && opsOperationListValues.get('gap') === '8px';
   if (opsOperationListOwnershipIsClean) pass('V785 Alliance Operations operation-list grid has one canonical rule with unchanged layout values');
   else fail(`V785 Alliance Operations operation-list must have one canonical grid rule (rules: ${opsOperationListRules.length}; declarations: ${opsOperationListDeclarations.length})`);
+  const rulesWithinMedia = (selector, mediaParams) => {
+    const matches = [];
+    const normalizedMediaParams = mediaParams.replace(/\s+/g, '');
+    punchThemeAst.walkRules((rule) => {
+      if (rule.selector.trim() !== selector) return;
+      let parent = rule.parent;
+      let mediaMatch = false;
+      while (parent && parent.type !== 'root') {
+        if (parent.type === 'atrule' && parent.name === 'media' && parent.params.replace(/\s+/g, '') === normalizedMediaParams) mediaMatch = true;
+        parent = parent.parent;
+      }
+      if (mediaMatch) matches.push(rule);
+    });
+    return matches;
+  };
+  const mobileOpsMetricsRules = rulesWithinMedia('html body #allianceOpsPage .ops-metrics', '(max-width:700px)');
+  const mobileOpsMetricsDeclarations = (mobileOpsMetricsRules[0]?.nodes || []).filter((node) => node.type === 'decl');
+  const mobileOpsMetricsIsCanonical = mobileOpsMetricsRules.length === 1 && mobileOpsMetricsDeclarations.length === 1 &&
+    mobileOpsMetricsDeclarations[0].prop === 'grid-template-columns' && mobileOpsMetricsDeclarations[0].value.trim() === 'repeat(2,minmax(0,1fr))';
+  if (mobileOpsMetricsIsCanonical) pass('V786 Alliance Operations mobile metrics keeps one canonical two-column declaration');
+  else fail(`V786 Alliance Operations mobile metrics duplicate declaration must have one final owner (rules: ${mobileOpsMetricsRules.length}; declarations: ${mobileOpsMetricsDeclarations.length})`);
+  const opsAssignmentControlsSelector = 'html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls';
+  const opsAssignmentControlsRules = rulesForSelector(opsAssignmentControlsSelector).filter((rule) => {
+    let parent = rule.parent;
+    while (parent && parent.type !== 'root') {
+      if (parent.type === 'atrule' && parent.name === 'media') return false;
+      parent = parent.parent;
+    }
+    return true;
+  });
+  const opsAssignmentControlsDeclarations = (opsAssignmentControlsRules[0]?.nodes || []).filter((node) => node.type === 'decl');
+  const opsAssignmentControlsIsCanonical = opsAssignmentControlsRules.length === 1 && opsAssignmentControlsDeclarations.length === 1 &&
+    opsAssignmentControlsDeclarations[0].prop === 'grid-template-columns' && opsAssignmentControlsDeclarations[0].value.trim() === 'repeat(2,minmax(0,1fr))';
+  if (opsAssignmentControlsIsCanonical) pass('V786 Alliance Operations assignment controls keeps one canonical desktop two-column declaration');
+  else fail(`V786 Alliance Operations assignment-controls desktop owner must be one canonical two-column rule (rules: ${opsAssignmentControlsRules.length}; declarations: ${opsAssignmentControlsDeclarations.length})`);
+  const mobileOpsAssignmentRules = rulesWithinMedia(opsAssignmentControlsSelector, '(max-width:700px)');
+  const mobileOpsAssignmentDeclarations = (mobileOpsAssignmentRules[0]?.nodes || []).filter((node) => node.type === 'decl');
+  const mobileOpsAssignmentIsPreserved = mobileOpsAssignmentRules.length === 1 && mobileOpsAssignmentDeclarations.length === 1 &&
+    mobileOpsAssignmentDeclarations[0].prop === 'grid-template-columns' && mobileOpsAssignmentDeclarations[0].value.trim() === '1fr';
+  if (mobileOpsAssignmentIsPreserved) pass('V786 Alliance Operations single-column mobile assignment controls remain intact');
+  else fail(`V786 Alliance Operations mobile single-column assignment override must remain intact (rules: ${mobileOpsAssignmentRules.length}; declarations: ${mobileOpsAssignmentDeclarations.length})`);
+  const privateCoordinateSelector = 'html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-target-coordinate';
+  const mobilePrivateCoordinateRules = rulesWithinMedia(privateCoordinateSelector, '(max-width:700px)');
+  const mobilePrivateCoordinateRuleDeclarations = mobilePrivateCoordinateRules.map((rule) => (rule.nodes || []).filter((node) => node.type === 'decl'));
+  const mobilePrivateCoordinateIsCanonical = mobilePrivateCoordinateRules.length === 2 &&
+    mobilePrivateCoordinateRuleDeclarations[0]?.length === 1 && mobilePrivateCoordinateRuleDeclarations[0][0].prop === 'font-size' && mobilePrivateCoordinateRuleDeclarations[0][0].value.trim() === '13px' &&
+    mobilePrivateCoordinateRuleDeclarations[1]?.length === 1 && mobilePrivateCoordinateRuleDeclarations[1][0].prop === 'font-size' && mobilePrivateCoordinateRuleDeclarations[1][0].value.trim() === '16px';
+  if (mobilePrivateCoordinateIsCanonical) pass('V786 ally private-plan mobile coordinate preserves the earlier 13px layer and one final 16px override');
+  else fail(`V786 ally private-plan mobile coordinate must preserve its ordered 13px-to-16px cascade (rules: ${mobilePrivateCoordinateRules.length}; declarations: ${mobilePrivateCoordinateRuleDeclarations.map((nodes) => nodes.length).join(',') || 'none'})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;

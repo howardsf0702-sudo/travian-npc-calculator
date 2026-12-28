@@ -5626,7 +5626,6 @@ html body #allianceOpsPage .ops-plan-times {
   html body #allianceOpsPage .ops-village-grid,
   html body #allianceOpsPage .ops-army-grid,
   html body #allianceOpsPage .ops-plan-times { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  html body #allianceOpsPage .ops-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
   html body #allianceOpsPage .ops-operation-row { align-items:flex-start; flex-direction:column; }
   html body #allianceOpsPage .ops-operation-row button { width:100%; }
 }
@@ -6017,9 +6016,6 @@ html body #allianceOpsPage .ops-shared-add-assignment {
   align-items:end;
   padding:0;
   border:0;
-}
-html body #allianceOpsPage .ops-plan-assignment .ops-assignment-controls {
-  grid-template-columns:repeat(2,minmax(0,1fr));
 }
 
 html body #allianceOpsPage .ops-shared-assignments-head { padding-top:10px; border-top:1px solid var(--tt-theme-page-line); }
@@ -7051,9 +7047,6 @@ html.alliance-participant-portal body #allianceOpsPage .ops-personal-plan-guidan
   html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-target-block > strong {
     font-size:20px;
   }
-  html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-target-coordinate {
-    font-size:16px;
-  }
   html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-unit-block b { font-size:12px; }
   html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-route-block,
   html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-times {
@@ -7412,7 +7405,6 @@ html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, 
 /* V639 — final coordinate sizing after legacy typography overrides. */
 html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-target-coordinate { font-size:13px; }
 @media(max-width:700px) {
-  html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-target-coordinate { font-size:16px; }
 }
 
 

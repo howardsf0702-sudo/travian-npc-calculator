@@ -86,3 +86,11 @@
 - Enemy Monitor 的 `html body:not(.light-mode) #enemyPage .enemy-player-jump:not(.enemy-alert-count-jump):not(.enemy-alert-open)` 舊規則已完全被後段相同 selector／條件／specificity、同樣 `!important` 的最終 Punch-gold 規則接手，移除舊規則 4 個宣告（含 4 個 `!important`）。最終 `--punch-gold` 文字、透明背景、無邊框／陰影保持不變。
 - 全域 `html body:not(.light-mode)` 的早期 `color` 與 `background-color` 由同 selector 後段重要宣告接手，移除 2 個正常宣告；保留原本的 background-image 與 fixed composition。Alliance Operations 的 `.ops-operation-list` 重複規則原樣出現兩次，移除後段重複的 `display:grid; gap:8px` 共 2 個宣告。
 - 本批合計移除 8 個 CSS 宣告，其中 4 個 `!important`；不改色碼、Token、selector、specificity、media query、最終版面值或互動。QA 以 PostCSS AST 固定三個最終樣式 owner。正式債務量以 V785 GitHub CI 量測為準。
+
+
+## V786 更新（2026-12-28）
+
+- CSS60 逐條比對 exact selector 與完整 media ancestry 後，移除 4 個完全相同且由後段同值宣告接手的重複宣告。
+- Alliance Operations 的手機指標格 `.ops-metrics` 保留最後一個 `repeat(2,minmax(0,1fr))`；作戰分配欄 `.ops-plan-assignment .ops-assignment-controls` 保留唯一的兩欄配置。
+- 盟友私人計畫座標字級在相同 `@media(max-width:700px)` context 出現 3 次相同的 `font-size:16px`，移除前兩次，保留最後一個手機規則。
+- 本批 4 個宣告均為正常宣告，`!important`、HEX、Token、selector specificity、media breakpoint、最終計算值與互動均不變。新增 PostCSS AST QA，確保每個 selector/context 只有一個 canonical owner。正式債務數據以 V786 CI 為準。
