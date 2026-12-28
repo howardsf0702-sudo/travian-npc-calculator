@@ -71,3 +71,10 @@
 修正攻擊計時頁卡片間隙仍露出海軍藍的底層原因：CSS30 舊共用 `.tool-page:not(#enemyPage)` 藍底規則將 `#attackTimerPage` 外層 shell 一併染藍。
 僅將攻擊計時頁排除於該舊共用底色 selector；保留原有透明頁面 shell 規則，讓 Punch 深棕色全站背景透出。頁面卡片與工具元件不改色。
 加入 computed-style 瀏覽器回歸，驗證攻擊計時頁外層背景透明。未新增宣告、HEX 或 `!important`，CSS 債務量保持 V592 數值。
+
+
+## V784 更新（2026-12-28）
+
+- CSS40 訓練資源貼上／佇列功能中，三處次要文字色原本都使用 `var(--tt-theme-muted, #aaa)`，現統一改用既有 `var(--tt-theme-muted)`。
+- CSS50 在 CSS40 之後載入，且唯一定義 `--tt-theme-muted: #c7b4a3`；因此正常 Punch 頁面實際解析色值不變。這批只移除三個重複 fallback HEX，不新增 token、不移動 selector、不改 specificity、順序或 `!important`。
+- CSS30 稽核仍有 46 組重複 selector、15 組重複 HEX、0 組完全重複宣告；6 個 shadow candidate 都是不同值，故沒有擅自刪除。正式全站債務數字以 V784 CI 的 PostCSS AST／HEX 統計為準。
