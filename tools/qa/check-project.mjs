@@ -1879,7 +1879,7 @@ function checkCss() {
     trainingFillMutedOwners.every((pattern) => pattern.test(trainingFillCss)) &&
     !/var\(--tt-theme-muted,\s*#aaa\)/i.test(trainingFillCss);
   if (trainingFillMutedCentralized) pass('V784 training queue muted copy uses the shared Punch muted token without scattered #aaa fallbacks');
-  else fail(\`V784 training queue muted copy must use the shared Punch muted token in all three selectors (token definitions: \${mutedTokenDeclarations.length}; values: \${mutedTokenDeclarations.join(', ') || 'none'})\`);
+  else fail(`V784 training queue muted copy must use the shared Punch muted token in all three selectors (token definitions: ${mutedTokenDeclarations.length}; values: ${mutedTokenDeclarations.join(', ') || 'none'})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
