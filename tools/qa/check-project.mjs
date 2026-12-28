@@ -1870,16 +1870,16 @@ function checkCss() {
     rule.walkDecls('--tt-theme-muted', (decl) => mutedTokenDeclarations.push(decl.value.trim()));
   });
   const trainingFillMutedOwners = [
-    /\.train-fill-village-copy span,\\s*\.train-fill-status\\s*\\{\\s*color:\\s*var\\(--tt-theme-muted\\);/s,
-    /\.train-fill-village-config label\\s*\\{[^}]*color:\\s*var\\(--tt-theme-muted\\);/s,
-    /\.train-queue-fill-unavailable\\s*\\{\\s*color:\\s*var\\(--tt-theme-muted\\);/s,
+    /\.train-fill-village-copy span,\s*\.train-fill-status\s*\{\s*color:\s*var\(--tt-theme-muted\);/s,
+    /\.train-fill-village-config label\s*\{[^}]*color:\s*var\(--tt-theme-muted\);/s,
+    /\.train-queue-fill-unavailable\s*\{\s*color:\s*var\(--tt-theme-muted\);/s,
   ];
   const trainingFillMutedCentralized = mutedTokenDeclarations.length === 1 &&
     mutedTokenDeclarations[0] === '#c7b4a3' &&
     trainingFillMutedOwners.every((pattern) => pattern.test(trainingFillCss)) &&
-    !/var\\(--tt-theme-muted,\\s*#aaa\\)/i.test(trainingFillCss);
+    !/var\(--tt-theme-muted,\s*#aaa\)/i.test(trainingFillCss);
   if (trainingFillMutedCentralized) pass('V784 training queue muted copy uses the shared Punch muted token without scattered #aaa fallbacks');
-  else fail(`V784 training queue muted copy must use the shared Punch muted token in all three selectors (token definitions: ${mutedTokenDeclarations.length}; values: ${mutedTokenDeclarations.join(', ') || 'none'})`);
+  else fail(\`V784 training queue muted copy must use the shared Punch muted token in all three selectors (token definitions: \${mutedTokenDeclarations.length}; values: \${mutedTokenDeclarations.join(', ') || 'none'})\`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
