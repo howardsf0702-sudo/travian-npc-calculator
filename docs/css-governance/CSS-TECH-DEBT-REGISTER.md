@@ -78,3 +78,11 @@
 - CSS40 訓練資源貼上／佇列功能中，三處次要文字色原本都使用 `var(--tt-theme-muted, #aaa)`，現統一改用既有 `var(--tt-theme-muted)`。
 - CSS50 在 CSS40 之後載入，且唯一定義 `--tt-theme-muted: #c7b4a3`；因此正常 Punch 頁面實際解析色值不變。這批只移除三個重複 fallback HEX，不新增 token、不移動 selector、不改 specificity、順序或 `!important`。
 - CSS30 稽核仍有 46 組重複 selector、15 組重複 HEX、0 組完全重複宣告；6 個 shadow candidate 都是不同值，故沒有擅自刪除。正式全站債務數字以 V784 CI 的 PostCSS AST／HEX 統計為準。
+
+
+## V785 更新（2026-12-28）
+
+- CSS60 PostCSS same-selector／same-at-rule 稽核顯示多組後段覆寫候選；本批只處理三組可證明的冗餘，不批次刪除其餘候選。
+- Enemy Monitor 的 `html body:not(.light-mode) #enemyPage .enemy-player-jump:not(.enemy-alert-count-jump):not(.enemy-alert-open)` 舊規則已完全被後段相同 selector／條件／specificity、同樣 `!important` 的最終 Punch-gold 規則接手，移除舊規則 4 個宣告（含 4 個 `!important`）。最終 `--punch-gold` 文字、透明背景、無邊框／陰影保持不變。
+- 全域 `html body:not(.light-mode)` 的早期 `color` 與 `background-color` 由同 selector 後段重要宣告接手，移除 2 個正常宣告；保留原本的 background-image 與 fixed composition。Alliance Operations 的 `.ops-operation-list` 重複規則原樣出現兩次，移除後段重複的 `display:grid; gap:8px` 共 2 個宣告。
+- 本批合計移除 8 個 CSS 宣告，其中 4 個 `!important`；不改色碼、Token、selector、specificity、media query、最終版面值或互動。QA 以 PostCSS AST 固定三個最終樣式 owner。正式債務量以 V785 GitHub CI 量測為準。

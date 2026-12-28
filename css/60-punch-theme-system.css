@@ -18,8 +18,6 @@
    Palette values live in css/50-theme-tokens.css; this file handles the visual composition. */
 html, body { min-height:100%; }
 html body:not(.light-mode) {
-  color:var(--tt-theme-text);
-  background-color:var(--tt-theme-bg-deep);
   background-image:
     radial-gradient(ellipse at 12% 0%, var(--tt-theme-page-glow), transparent 34%),
     radial-gradient(ellipse at 92% 14%, var(--tt-theme-page-glow-secondary), transparent 32%),
@@ -1563,12 +1561,7 @@ html body:not(.light-mode) #enemyPage .enemy-summary-table tbody tr:nth-child(ev
 html body:not(.light-mode) #enemyPage .enemy-table tbody tr:nth-child(even) td {
   background: rgba(34,25,19,.76) !important;
 }
-html body:not(.light-mode) #enemyPage .enemy-player-jump:not(.enemy-alert-count-jump):not(.enemy-alert-open) {
-  color: var(--tt-theme-brand-text) !important;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
+
 html body:not(.light-mode) #enemyPage .enemy-metric .k,
 html body:not(.light-mode) #enemyPage .enemy-metric .v {
   color: var(--tt-theme-page-text) !important;
@@ -6234,10 +6227,7 @@ html body #allianceOpsPage .ops-step-section .ops-form-actions {
 html body #allianceOpsPage .ops-step-section .ops-form-actions button {
   min-width:min(100%,280px);
 }
-html body #allianceOpsPage .ops-operation-list {
-  display:grid;
-  gap:8px;
-}
+
 html body #allianceOpsPage .ops-planner {
   margin-top:16px;
   scroll-margin-top:16px;

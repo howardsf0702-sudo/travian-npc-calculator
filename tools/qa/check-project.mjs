@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 784) fail(`Expected version.json version 784, found ${version.version}`);
+  if (version.version !== 785) fail(`Expected version.json version 785, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '784.0.0') fail(`Expected package.json version 784.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V784');
+  if (packageMeta && packageMeta.version !== '785.0.0') fail(`Expected package.json version 785.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V785');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="784"') || !html.includes('V784')) fail('index.html version markers are not consistently set to V784');
+  if (!html.includes('content="785"') || !html.includes('V785')) fail('index.html version markers are not consistently set to V785');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1880,6 +1880,42 @@ function checkCss() {
     !/var\(--tt-theme-muted,\s*#aaa\)/i.test(trainingFillCss);
   if (trainingFillMutedCentralized) pass('V784 training queue muted copy uses the shared Punch muted token without scattered #aaa fallbacks');
   else fail(`V784 training queue muted copy must use the shared Punch muted token in all three selectors (token definitions: ${mutedTokenDeclarations.length}; values: ${mutedTokenDeclarations.join(', ') || 'none'})`);
+  const punchThemeAst = postcss.parse(punchThemeSource, { from: 'css/60-punch-theme-system.css' });
+  const rulesForSelector = (selector) => {
+    const matches = [];
+    punchThemeAst.walkRules((rule) => {
+      if (rule.selector.trim() === selector) matches.push(rule);
+    });
+    return matches;
+  };
+  const enemyPlayerJumpRules = rulesForSelector('html body:not(.light-mode) #enemyPage .enemy-player-jump:not(.enemy-alert-count-jump):not(.enemy-alert-open)');
+  const enemyPlayerJumpDeclarations = (enemyPlayerJumpRules[0]?.nodes || []).filter((node) => node.type === 'decl');
+  const enemyPlayerJumpFinalValues = new Map(enemyPlayerJumpDeclarations.map((decl) => [decl.prop, { value: decl.value.trim(), important: decl.important }]));
+  const enemyPlayerJumpOwnershipIsClean = enemyPlayerJumpRules.length === 1 &&
+    enemyPlayerJumpDeclarations.length === 4 &&
+    enemyPlayerJumpFinalValues.get('color')?.value === 'var(--punch-gold)' && enemyPlayerJumpFinalValues.get('color')?.important === true &&
+    enemyPlayerJumpFinalValues.get('background')?.value === 'transparent' && enemyPlayerJumpFinalValues.get('background')?.important === true &&
+    enemyPlayerJumpFinalValues.get('border')?.value === '0' && enemyPlayerJumpFinalValues.get('border')?.important === true &&
+    enemyPlayerJumpFinalValues.get('box-shadow')?.value === 'none' && enemyPlayerJumpFinalValues.get('box-shadow')?.important === true;
+  if (enemyPlayerJumpOwnershipIsClean) pass('V785 removes the fully shadowed Enemy Monitor jump-link rule and retains the single final Punch-gold owner');
+  else fail(`V785 Enemy Monitor jump-link styles must have one final Punch rule with the four expected declarations (rules: ${enemyPlayerJumpRules.length}; declarations: ${enemyPlayerJumpDeclarations.length})`);
+  const globalPunchBodyRules = rulesForSelector('html body:not(.light-mode)');
+  const firstGlobalBodyProperties = new Set((globalPunchBodyRules[0]?.nodes || []).filter((node) => node.type === 'decl').map((decl) => decl.prop));
+  const finalGlobalBodyDeclarations = (globalPunchBodyRules[1]?.nodes || []).filter((node) => node.type === 'decl');
+  const finalGlobalBodyValues = new Map(finalGlobalBodyDeclarations.map((decl) => [decl.prop, { value: decl.value.trim(), important: decl.important }]));
+  const globalPunchBodyOwnershipIsClean = globalPunchBodyRules.length === 2 &&
+    !firstGlobalBodyProperties.has('color') && !firstGlobalBodyProperties.has('background-color') &&
+    finalGlobalBodyValues.get('color')?.value === 'var(--tt-theme-text)' && finalGlobalBodyValues.get('color')?.important === true &&
+    finalGlobalBodyValues.get('background-color')?.value === 'var(--tt-theme-bg-deep)' && finalGlobalBodyValues.get('background-color')?.important === true;
+  if (globalPunchBodyOwnershipIsClean) pass('V785 leaves global color and canvas fills to the later important Punch owner; the early background-image composition remains');
+  else fail(`V785 global Punch body cascade must keep only the final important color/canvas owner (matching rules: ${globalPunchBodyRules.length})`);
+  const opsOperationListRules = rulesForSelector('html body #allianceOpsPage .ops-operation-list');
+  const opsOperationListDeclarations = (opsOperationListRules[0]?.nodes || []).filter((node) => node.type === 'decl');
+  const opsOperationListValues = new Map(opsOperationListDeclarations.map((decl) => [decl.prop, decl.value.trim()]));
+  const opsOperationListOwnershipIsClean = opsOperationListRules.length === 1 && opsOperationListDeclarations.length === 2 &&
+    opsOperationListValues.get('display') === 'grid' && opsOperationListValues.get('gap') === '8px';
+  if (opsOperationListOwnershipIsClean) pass('V785 Alliance Operations operation-list grid has one canonical rule with unchanged layout values');
+  else fail(`V785 Alliance Operations operation-list must have one canonical grid rule (rules: ${opsOperationListRules.length}; declarations: ${opsOperationListDeclarations.length})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
