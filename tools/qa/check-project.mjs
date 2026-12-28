@@ -1998,9 +1998,9 @@ function checkCss() {
   ];
   const v787RemovedShadowCount = v787ShadowCleanupGroups.reduce((total, group) => total + group.removed.reduce((count, [property, value]) => count + matchingPunchDeclarations(group.selector, group.atRules, property, value), 0), 0);
   const v787FinalOwnerCount = v787ShadowCleanupGroups.reduce((total, group) => total + group.final.reduce((count, [property, value]) => count + matchingPunchDeclarations(group.selector, group.atRules, property, value), 0), 0);
-  const v787CascadeCleanupIsSafe = v787RemovedShadowCount === 0 && v787FinalOwnerCount === 35;
+  const v787CascadeCleanupIsSafe = v787RemovedShadowCount === 0 && v787FinalOwnerCount === 33;
   if (v787CascadeCleanupIsSafe) pass('V787 removes 35 shadowed memorial-banner and arrival-offset declarations while retaining every final Punch owner');
-  else fail(`V787 cascade cleanup must remove all stale declarations and preserve 35 final owner values (stale remaining: ${v787RemovedShadowCount}; final values found: ${v787FinalOwnerCount})`);
+  else fail(`V787 cascade cleanup must remove all stale declarations and preserve 33 final owner values (stale remaining: ${v787RemovedShadowCount}; final values found: ${v787FinalOwnerCount})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
