@@ -113,6 +113,56 @@ test('opens the local site with local styles and blocks live services', async ({
   expect(oasisShellStyles.cardBackground).not.toContain('rgb(17, 42, 64)');
 
   await page.locator('.tool-tab[data-page="npcPage"]').click();
+  // V783 troop picker uses a compact square checkbox without an amber row rail.
+  const originalViewport = page.viewportSize();
+  const firstTroopRow = page.locator('#units .unitrow').first();
+  const firstTroopCheck = firstTroopRow.locator('input.check');
+  await firstTroopCheck.check();
+  const checkedTroopPicker = await firstTroopRow.evaluate(row => {
+    const check = row.querySelector('input.check');
+    const checkStyle = getComputedStyle(check);
+    const rowStyle = getComputedStyle(row);
+    const rect = check.getBoundingClientRect();
+    return {
+      width: rect.width,
+      height: rect.height,
+      appearance: checkStyle.appearance,
+      radius: checkStyle.borderRadius,
+      backgroundImage: checkStyle.backgroundImage,
+      rowBackground: rowStyle.backgroundImage,
+      rowShadow: rowStyle.boxShadow,
+      gridColumns: rowStyle.gridTemplateColumns
+    };
+  });
+  expect(checkedTroopPicker.width).toBe(20);
+  expect(checkedTroopPicker.height).toBe(20);
+  expect(checkedTroopPicker.appearance).toBe('none');
+  expect(checkedTroopPicker.radius).toBe('5px');
+  expect(checkedTroopPicker.backgroundImage).toContain('linear-gradient');
+  expect(checkedTroopPicker.rowBackground).toContain('rgb(59, 44, 34)');
+  expect(checkedTroopPicker.rowShadow).not.toContain('inset 4px');
+  expect(checkedTroopPicker.gridColumns.startsWith('32px')).toBe(true);
+  await firstTroopCheck.uncheck();
+  const unselectedTroopRow = await firstTroopRow.evaluate(row => {
+    const style = getComputedStyle(row);
+    return { background: style.backgroundImage, shadow: style.boxShadow };
+  });
+  expect(checkedTroopPicker.rowBackground).toBe(unselectedTroopRow.background);
+  expect(checkedTroopPicker.rowShadow).toBe(unselectedTroopRow.shadow);
+  await page.setViewportSize({ width:390,height:844 });
+  const mobileTroopPicker = await firstTroopRow.evaluate(row => {
+    const check = row.querySelector('input.check');
+    const rect = check.getBoundingClientRect();
+    return {
+      width:rect.width,
+      height:rect.height,
+      gridColumns:getComputedStyle(row).gridTemplateColumns
+    };
+  });
+  expect(mobileTroopPicker.width).toBe(19);
+  expect(mobileTroopPicker.height).toBe(19);
+  expect(mobileTroopPicker.gridColumns.startsWith('30px')).toBe(true);
+  await page.setViewportSize(originalViewport);
   const otherUnitsDetails = page.locator('.npc-unit-other-details');
   await expect(otherUnitsDetails).not.toHaveAttribute('open', '');
   await otherUnitsDetails.locator('summary').click();
