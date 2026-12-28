@@ -1959,11 +1959,12 @@ function checkCss() {
   else fail(`V786 Alliance Operations mobile single-column assignment override must remain intact (rules: ${mobileOpsAssignmentRules.length}; declarations: ${mobileOpsAssignmentDeclarations.length})`);
   const privateCoordinateSelector = 'html.alliance-participant-portal body #allianceOpsPage :is(#opsParticipantPlan, #opsParticipantContent .ops-player-plan) .ops-plan-target-coordinate';
   const mobilePrivateCoordinateRules = rulesWithinMedia(privateCoordinateSelector, '(max-width:700px)');
-  const mobilePrivateCoordinateDeclarations = (mobilePrivateCoordinateRules[0]?.nodes || []).filter((node) => node.type === 'decl');
-  const mobilePrivateCoordinateIsCanonical = mobilePrivateCoordinateRules.length === 1 && mobilePrivateCoordinateDeclarations.length === 1 &&
-    mobilePrivateCoordinateDeclarations[0].prop === 'font-size' && mobilePrivateCoordinateDeclarations[0].value.trim() === '16px';
-  if (mobilePrivateCoordinateIsCanonical) pass('V786 ally private-plan mobile coordinate keeps one final 16px sizing declaration');
-  else fail(`V786 ally private-plan mobile coordinate must keep one 16px declaration in its 700px media context (rules: ${mobilePrivateCoordinateRules.length}; declarations: ${mobilePrivateCoordinateDeclarations.length})`);
+  const mobilePrivateCoordinateRuleDeclarations = mobilePrivateCoordinateRules.map((rule) => (rule.nodes || []).filter((node) => node.type === 'decl'));
+  const mobilePrivateCoordinateIsCanonical = mobilePrivateCoordinateRules.length === 2 &&
+    mobilePrivateCoordinateRuleDeclarations[0]?.length === 1 && mobilePrivateCoordinateRuleDeclarations[0][0].prop === 'font-size' && mobilePrivateCoordinateRuleDeclarations[0][0].value.trim() === '13px' &&
+    mobilePrivateCoordinateRuleDeclarations[1]?.length === 1 && mobilePrivateCoordinateRuleDeclarations[1][0].prop === 'font-size' && mobilePrivateCoordinateRuleDeclarations[1][0].value.trim() === '16px';
+  if (mobilePrivateCoordinateIsCanonical) pass('V786 ally private-plan mobile coordinate preserves the earlier 13px layer and one final 16px override');
+  else fail(`V786 ally private-plan mobile coordinate must preserve its ordered 13px-to-16px cascade (rules: ${mobilePrivateCoordinateRules.length}; declarations: ${mobilePrivateCoordinateRuleDeclarations.map((nodes) => nodes.length).join(',') || 'none'})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
