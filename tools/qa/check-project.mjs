@@ -141,6 +141,7 @@ function checkVersion() {
     oasisScreenOcrTests.includes('iPhone oasis paste does not cancel a partial ClipboardEvent snapshot while waiting for native paste completion') &&
     oasisScreenOcrSource.includes('function renderOasisClipboardRecoveryStatus(raw,coordMatch)') &&
     oasisScreenOcrSource.includes('navigator.clipboard.readText()') &&
+    oasisScreenOcrSource.includes('window.__ttCancelOasisPendingDispatch=') &&
     oasisScreenOcrTests.includes('incomplete iPhone oasis paste exposes exact received-text diagnostics and a clipboard reread recovery action') &&
     oasisScreenOcrTests.includes('clipboard reread restores the full oasis beast roster even when the initial paste was truncated') &&
     oasisScreenOcrTests.includes('clipboard reread rejects a beast roster without the OCR section end marker') &&
