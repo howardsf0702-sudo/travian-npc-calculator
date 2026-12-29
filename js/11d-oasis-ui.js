@@ -174,10 +174,10 @@ function parseOasisScreenOcrRosterCounts(text,beastAliases){
 
 function isCompleteOasisScreenClipboardPayload(raw){
   const normalized=String(raw||"")
-    .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF]/g,"")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
     .replace(/[−－]/g,"-");
   const hasOasisHeader=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(normalized);
-  const hasCoordinate=/[（(]\\s*([+-]?\\d+)\\s*[|｜]\\s*([+-]?\\d+)\\s*[）)]/.test(normalized);
+  const hasCoordinate=/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/.test(normalized);
   const hasRosterEnd=/掠奪模擬距離/.test(normalized);
   if(!hasOasisHeader||!hasCoordinate||!hasRosterEnd)return false;
 
@@ -196,7 +196,6 @@ function isCompleteOasisScreenClipboardPayload(raw){
   const counts=parseOasisScreenOcrRosterCounts(normalized,beastAliases);
   return !!(counts&&Object.keys(counts).length);
 }
-
 function parsePastedOasisInfo(){
   const raw=$("#oasisPaste")?.value||"";
   if(!raw.trim()){
