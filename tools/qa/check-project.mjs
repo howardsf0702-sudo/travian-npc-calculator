@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 791) fail(`Expected version.json version 791, found ${version.version}`);
+  if (version.version !== 792) fail(`Expected version.json version 792, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '791.0.0') fail(`Expected package.json version 791.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V791');
+  if (packageMeta && packageMeta.version !== '792.0.0') fail(`Expected package.json version 792.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V792');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="791"') || !html.includes('V791')) fail('index.html version markers are not consistently set to V791');
+  if (!html.includes('content="792"') || !html.includes('V792')) fail('index.html version markers are not consistently set to V792');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -133,8 +133,8 @@ function checkVersion() {
     oasisScreenOcrSource.includes('if(screenOcrCounts){') &&
     oasisScreenOcrTests.includes('iPhone screen-text OCR counts before each beast name') &&
     oasisScreenOcrTests.includes('existing oasis paste formats keep their original before-name and after-name parsing');
-  if (oasisScreenOcrRegression) pass('V791 adds a dedicated iPhone oasis OCR parser while retaining the original parser branch with before-name and after-name regression coverage');
-  else fail('V791 iPhone oasis OCR support must stay in a dedicated parser branch and include legacy before-name/after-name regression tests');
+  if (oasisScreenOcrRegression) pass('V792 adds a dedicated iPhone oasis OCR parser while retaining the original parser branch with before-name and after-name regression coverage');
+  else fail('V792 iPhone oasis OCR support must stay in a dedicated parser branch and include legacy before-name/after-name regression tests');
 
   const enemyMonitorSource=read('js/12-enemy-population-monitor.js');
   const enemySummaryAndAlertNavigation=
@@ -398,7 +398,7 @@ function checkVersion() {
 
   const v723OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=752-oasis-dispatch-source-village-id') &&
-    html.includes('js/11d-oasis-ui.js?v=791-iphone-oasis-invisible-char-normalizer');
+    html.includes('js/11d-oasis-ui.js?v=792-ios-oasis-paste-settle');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
  
