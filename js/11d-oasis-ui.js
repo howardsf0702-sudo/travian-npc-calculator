@@ -196,6 +196,71 @@ function isCompleteOasisScreenClipboardPayload(raw){
   const counts=parseOasisScreenOcrRosterCounts(normalized,beastAliases);
   return !!(counts&&Object.keys(counts).length);
 }
+function renderOasisClipboardRecoveryStatus(raw,coordMatch){
+  const status=$("#oasisParseStatus");
+  const input=$("#oasisPaste");
+  if(!status||!input)return;
+
+  status.innerHTML="";
+  const heading=document.createElement("div");
+  heading.className="small oasis-warn";
+  heading.textContent="⚠️ 已辨識座標 "+coordMatch[1]+"|"+coordMatch[2]+"，但野怪資料未完整（目前貼上文字可能被截斷）。";
+  const diagnostic=document.createElement("div");
+  diagnostic.className="small";
+  const compact=String(raw||"").replace(/\s+/g," ").trim();
+  const tail=compact.slice(-36);
+  diagnostic.textContent="目前收到 "+String(raw||"").length+" 字；最後內容：「"+tail+"」。";
+  status.append(heading,diagnostic);
+
+  if(!navigator.clipboard||typeof navigator.clipboard.readText!=="function"){
+    const unavailable=document.createElement("div");
+    unavailable.className="small";
+    unavailable.textContent="目前瀏覽器不支援直接重讀剪貼簿。";
+    status.appendChild(unavailable);
+    return;
+  }
+
+  const retry=document.createElement("button");
+  retry.type="button";
+  retry.id="oasisRetryClipboardBtn";
+  retry.className="oasis-mini-btn";
+  retry.textContent="📋 重新讀取完整剪貼簿";
+  retry.addEventListener("click",async()=>{
+    retry.disabled=true;
+    retry.textContent="正在讀取剪貼簿…";
+    try{
+      const clipboardText=String(await navigator.clipboard.readText()||"");
+      if(!isCompleteOasisScreenClipboardPayload(clipboardText)){
+        const flattened=clipboardText.replace(/\s+/g," ").trim();
+        diagnostic.textContent=clipboardText
+          ? "剪貼簿重讀仍只有 "+clipboardText.length+" 字；最後內容：「"+flattened.slice(-36)+"」。來源文字仍不完整。"
+          : "剪貼簿沒有可讀取的文字。請重新執行 iPhone 螢幕文字擷取。";
+        retry.disabled=false;
+        retry.textContent="再讀一次剪貼簿";
+        return;
+      }
+
+      input.value=clipboardText;
+      input.setSelectionRange(input.value.length,input.value.length);
+      // Recovery is a user-requested re-read, not approval to auto-open a Travian dispatch tab.
+      if(typeof window.__ttCancelOasisPendingDispatch==="function"){
+        window.__ttCancelOasisPendingDispatch();
+      }
+      const parsed=parsePastedOasisInfo();
+      if(parsed&&oasisReadBeastData().length){
+        runOasisCalculation({scrollToInventory:true});
+      }else{
+        renderOasisClipboardRecoveryStatus(clipboardText,clipboardText.match(/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/));
+      }
+    }catch(error){
+      diagnostic.textContent="Safari 未能讀取系統剪貼簿。請確認允許貼上後，再試一次。";
+      retry.disabled=false;
+      retry.textContent="再讀一次剪貼簿";
+    }
+  });
+  status.appendChild(retry);
+}
+
 function parsePastedOasisInfo(){
   const raw=$("#oasisPaste")?.value||"";
   if(!raw.trim()){
@@ -264,7 +329,13 @@ function parsePastedOasisInfo(){
     const parts=[];
     parts.push(coordMatch ? `座標 ${coordMatch[1]}|${coordMatch[2]}` : "未找到座標");
     parts.push(beastFound ? `野怪 ${beastFound} 種` : "未找到野怪");
-    $("#oasisParseStatus").innerHTML=`<span class="ocr-ok">✅ 已自動帶入：${parts.join("　")}</span>`;
+    const isOasisScreenText=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(text);
+    const hasOasisRosterEnd=/掠奪模擬距離/.test(text);
+    if(coordMatch&&isOasisScreenText&&(beastFound===0||!hasOasisRosterEnd)){
+      renderOasisClipboardRecoveryStatus(text,coordMatch);
+    }else{
+      $("#oasisParseStatus").innerHTML=`<span class="ocr-ok">✅ 已自動帶入：${parts.join("　")}</span>`;
+    }
     $("#oasisTopResult").innerHTML="";
     return true;
   }
@@ -337,6 +408,13 @@ function oasisPasteHasCompleteDispatchData(raw){
       window.closeOasisAutoDispatchTab(pendingDispatchTab);
     }
     pendingDispatchTab=null;
+  };
+  window.__ttCancelOasisPendingDispatch=()=>{
+    clearTimeout(parseTimer);
+    clearTimeout(pasteSettleTimer);
+    pastePending=false;
+    lastParsedText=input.value||"";
+    discardDispatchTab();
   };
   const runAutoCalculation=(autoDispatchTab=null,autoDispatchRequested=false)=>{
     if(autoCalcQueued){
