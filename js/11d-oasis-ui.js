@@ -437,12 +437,14 @@ function upsertOasisCoordinate(parsed,metadata={}){
     item.categoryKey=category.key;
     item.categoryLabel=category.label;
   }
-  item.lastScanAt=now;
-  if(metadata.scanResult)item.lastScanResult=String(metadata.scanResult);
+  if(metadata.scanResult){
+    item.lastScanAt=now;
+    item.lastScanResult=String(metadata.scanResult);
+  }
   if(Array.isArray(metadata.beasts))item.lastBeasts=metadata.beasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0);
   if(!saveOasisCoordinateRoster(items))return {status:"error",coord:parsed.coord};
   renderOasisCoordinateRoster();
-  return {status:isNew?"added":"updated",coord:parsed.coord,categoryKey:item.categoryKey,categoryLabel:item.categoryLabel};
+  return {status:isNew?"added":"updated",x:parsed.x,y:parsed.y,coord:parsed.coord,categoryKey:item.categoryKey,categoryLabel:item.categoryLabel};
 }
 
 function captureOasisCoordinateFromPageText(raw,metadata={}){
@@ -580,6 +582,7 @@ function renderOasisCoordinateRoster(){
 window.TTOasisCoordinateRoster=Object.freeze({
   classifyResourceBonus:parseOasisResourceCategory,
   captureFromPageText:captureOasisCoordinateFromPageText,
+  classifyResourceBonus:parseOasisResourceCategory,
   markScanResult:markOasisScanResult,
   markDispatch:markOasisDispatchOpened,
   resetScanHistory:resetOasisScanHistory,
