@@ -5484,20 +5484,15 @@ html body #allianceOpsPage .ops-operation-row small {
   color:var(--tt-theme-page-muted);
   font-size:10px;
 }
-html body #allianceOpsPage .ops-metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
 html body #allianceOpsPage .ops-metric {
   display:grid;
   gap:4px;
   padding:11px;
-  border:1px solid var(--tt-theme-page-line);
   border-radius:10px;
-  background:var(--tt-theme-page-inset);
 }
-html body #allianceOpsPage .ops-metric small { color:var(--tt-theme-page-muted); font-size:10px; }
 html body #allianceOpsPage .ops-metric b {
   color:var(--tt-theme-page-text);
   font-size:clamp(17px,3vw,22px);
-  font-variant-numeric:tabular-nums;
 }
 html body #allianceOpsPage .ops-table-wrap { overflow-x:auto; }
 html body #allianceOpsPage .ops-table {
@@ -5604,9 +5599,6 @@ html body #allianceOpsPage .ops-plan-task {
 }
 html body #allianceOpsPage .ops-plan-task b { color:var(--tt-theme-page-text); }
 html body #allianceOpsPage .ops-plan-times {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
   color:var(--tt-theme-page-text);
   font-weight:800;
   font-variant-numeric:tabular-nums;
