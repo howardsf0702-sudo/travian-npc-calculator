@@ -6,12 +6,12 @@
   const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};
   function refresh(){
     const memoir=safeArray('travian_battle_memoir_v1');
-    const oasis=safeArray('travian_oasis_battle_database_v1');
+    const oasisRoster=safeArray('travianToolkitOasisCoordinateRosterV1');
     const training=safeArray('travian_training_history_v89');
     const attackReports=memoir.filter(r=>(r.battleRole||'attack')==='attack'&&Number(r.attackPower)>0);
     const power=attackReports.reduce((sum,r)=>sum+(Number(r.attackPower)||0),0);
     set('ttMetricReports',fmt(memoir.length));
-    set('ttMetricOasis',fmt(oasis.length));
+    set('ttMetricOasis',fmt(oasisRoster.length));
     set('ttMetricTraining',fmt(training.length));
     // 戰績統計：沿用回憶錄中的攻守辨識、結果判斷與五分鐘戰役合併規則。
     const isDefense=r=>r.battleRole==='defense'||(r.defenderNames||[]).some(x=>/HowardSN/i.test(x));

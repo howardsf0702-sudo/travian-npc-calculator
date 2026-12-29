@@ -78,8 +78,8 @@ function checkRequiredFiles() {
     'index.html', 'version.json', 'package.json',
     'css/00-foundation.css', 'css/50-theme-tokens.css', 'css/60-punch-theme-system.css',
     'js/11b-oasis-engine.js', 'js/11c-oasis-dispatch.js', 'js/11d-oasis-ui.js', 'js/11e-oasis-troop-inventory.js',
-    'js/17-attack-timer.js', 'js/18-oasis-battle-database.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'supabase/migrations/20261224144248_travian_owner_frequent_roster.sql', 'supabase/migrations/20261224170000_travian_fixed_player_portals.sql', 'supabase/migrations/20261224173000_travian_player_portal_backfill_and_stable_upsert.sql', 'supabase/migrations/20261224174000_travian_player_portal_operation_name_readback.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
-    'data/oasis-battle-reports-v287.js', 'tests/preview/oasis-auto-dispatch.spec.mjs', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
+    'js/17-attack-timer.js', 'js/29-alliance-operations.js', 'supabase/migrations/202612190002_travian_operations.sql', 'supabase/migrations/202612200001_travian_operation_planning.sql', 'supabase/migrations/202612200002_travian_operation_delete.sql', 'supabase/migrations/202612200004_travian_operation_participant_link_verify.sql', 'supabase/migrations/202612200005_travian_operation_report_edit_approval.sql', 'supabase/migrations/20261224144248_travian_owner_frequent_roster.sql', 'supabase/migrations/20261224170000_travian_fixed_player_portals.sql', 'supabase/migrations/20261224173000_travian_player_portal_backfill_and_stable_upsert.sql', 'supabase/migrations/20261224174000_travian_player_portal_operation_name_readback.sql', 'js/26-travian-village-paste-parser.js', 'js/27-training-village-import.js', 'js/28-training-queue-optimizer.js',
+    'tests/preview/oasis-auto-dispatch.spec.mjs', 'tools/qa/check-project.mjs', 'tools/qa/theme-debt-budget.json',
     '.github/workflows/quality-check.yml'
   ];
   for (const file of required) if (!exists(file)) fail(`Missing required file: ${file}`);
@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 798) fail(`Expected version.json version 798, found ${version.version}`);
+  if (version.version !== 799) fail(`Expected version.json version 799, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '798.0.0') fail(`Expected package.json version 798.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V798');
+  if (packageMeta && packageMeta.version !== '799.0.0') fail(`Expected package.json version 799.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V799');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="798"') || !html.includes('V798')) fail('index.html version markers are not consistently set to V798');
+  if (!html.includes('content="799"') || !html.includes('V799')) fail('index.html version markers are not consistently set to V799');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -180,6 +180,14 @@ function checkVersion() {
     oasisScreenOcrTests.includes('F7 can save a validated oasis coordinate and category from incomplete text without marking it freshly scanned');
   if (oasisCoordinateRosterRegression) pass('V798 makes Toolkit the oasis data source with resource-bonus classification, scan history, the existing duplicate-dispatch log, AHK export bridge and cloud sync');
   else fail('V798 oasis roster must classify resource bonuses, persist scan and dispatch metadata, expose the AHK bridge and keep cloud sync');
+
+  const backupSource=read('js/22-full-backup-export.js');
+  const retiredBattleBackup =
+    !backupSource.includes("indexedDB.open('TravianOasisBattleDB'") &&
+    backupSource.includes("'travian_oasis_battle_database_v1'") &&
+    backupSource.includes("appVersion:'V799'");
+  if(retiredBattleBackup) pass('V799 full backup exports current personal data without reopening retired oasis battle-report storage');
+  else fail('V799 full backup must no longer open or export the retired oasis battle-report database');
 
   const enemyMonitorSource=read('js/12-enemy-population-monitor.js');
   const enemySummaryAndAlertNavigation=
@@ -304,7 +312,7 @@ function checkVersion() {
 
   const homepageShortcutFinish =
     (html.match(/class="v494-feature-card/g) || []).length === 3 &&
-    (html.match(/class="tool-tab(?: active)?"/g) || []).length === 9 &&
+    (html.match(/class="tool-tab(?: active)?"/g) || []).length === 8 &&
     read('css/40-latest-feature-overrides.css').includes('rgba(211,164,126,.62)') &&
     read('css/40-latest-feature-overrides.css').includes('rgba(226,184,126,.78)') &&
     read('css/60-punch-theme-system.css').includes('V748 — premium metallic finish for the homepage shortcuts and navigation keys') &&
@@ -315,7 +323,7 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('#v288-cloud-bar + .tool-tabs > button.tool-tab.active {') &&
     read('css/60-punch-theme-system.css').includes('.tool-tabs .tool-tab::before') &&
     read('css/60-punch-theme-system.css').includes('linear-gradient(180deg,#9a784e 0%,#79572f 54%,#5a3d24 100%) !important;');
-  if (homepageShortcutFinish) pass('V748 homepage shortcuts and navigation tabs use the coordinated Punch metallic finish');
+  if (homepageShortcutFinish) pass('V748 homepage shortcuts and the remaining eight navigation tabs use the coordinated Punch metallic finish after Oasis Database retirement');
   else fail('V748 homepage shortcuts need refined metallic cards, icon bezels, warm arrows and matched navigation-tab states');
 
   const homepageShortcutStyleIsolation =
@@ -415,10 +423,10 @@ function checkVersion() {
   const v739LegacyPageStart = v739LegacyPagePunchCss.indexOf(v739LegacyPageMarker);
   const v739LegacyPageBlock = v739LegacyPageStart >= 0 ? v739LegacyPagePunchCss.slice(v739LegacyPageStart) : '';
   const v739LegacyPageSurfaces =
-    ['#battleMemoirPage','#oasisDatabasePage','#usefulLinksPage','#playerProfilePage'].every(selector => v739LegacyPageBlock.includes(selector)) &&
+    ['#battleMemoirPage','#usefulLinksPage','#playerProfilePage'].every(selector => v739LegacyPageBlock.includes(selector)) &&
     ['--tt-theme-page-panel-raised','--tt-theme-page-line-strong','--tt-theme-page-chip','--tt-theme-page-inset','--tt-theme-page-row-a','--tt-theme-page-row-b'].every(token => v739LegacyPageBlock.includes(token)) &&
     !['#102b3e','#132b40','#17334a','rgba(76,151,190','rgba(74,166,206'].some(value => v739LegacyPageBlock.includes(value));
-  if (v739LegacyPageSurfaces) pass('V741 Battle Memoir, Oasis Database, Useful Links and Player Profile use warm Punch page surfaces; true-wave blue is untouched');
+  if (v739LegacyPageSurfaces) pass('V741 Battle Memoir, Useful Links and Player Profile use warm Punch page surfaces; true-wave blue is untouched');
   else fail('V741 legacy feature pages must use warm Punch surfaces without residual blue fills or borders');
 
   const v741LegacyColorCss = read('css/30-responsive-and-surface-overrides.css');
@@ -1934,7 +1942,6 @@ function checkCss() {
     !responsiveFocusCleanupSource.includes('.obd-btn-secondary,.obd-save-btn,.obd-import-label{background:linear-gradient(180deg,#34483a,#24372b)!important;color:var(--tt-raw-color-eee9dc)!important;border:1px solid #71836a!important}') &&
     punchThemeSource.includes('html body:not(.light-mode) #npcPage > #npcHistory .npc-history-clear') &&
     punchThemeSource.includes('background: linear-gradient(180deg,var(--tt-theme-ui-button-secondary),var(--tt-theme-ui-button-secondary-deep)) !important;') &&
-    punchThemeSource.includes('html body:not(.light-mode) #oasisDatabasePage :is(.obd-btn-secondary, .obd-import-label, .obd-save-btn)') &&
     punchThemeSource.includes('background: linear-gradient(180deg, var(--tt-raw-color-604735), var(--tt-raw-color-38291f)) !important;');
   if (v700LegacySecondaryButtonRulesRemoved) pass('V700 removes the six superseded green NPC History and Oasis DB button declarations while later Punch overrides remain');
   else fail('V700 must remove only the overridden legacy NPC History and Oasis DB secondary-button rules and preserve later Punch overrides');
@@ -2381,8 +2388,8 @@ function checkScriptOrderAndRegressionInvariants() {
   const inventory = read('js/11e-oasis-troop-inventory.js');
   const oasisUi = read('js/11d-oasis-ui.js');
   const enemy = read('js/12-enemy-population-monitor.js');
-  const battleDb = read('js/18-oasis-battle-database.js');
   const cloud = read('js/10-cloud-sync.js');
+  const commandCenter = read('js/20-command-center.js');
   const invariants = [
     [engine.includes('40*Math.max(0,clubswingers)') && engine.includes('150*Math.max(0,teutonicKnights)'), 'Oasis mixed-unit weight coefficients (40 / 150)'],
     [engine.includes('options.requireZeroTKDeaths===true') && engine.includes('e.knightDeaths===0') && engine.includes('requireZeroDeaths:true') && !engine.includes('TK_LOW_REWARD_CAP') && !engine.includes('maxTK'), 'Low-hero-reward TK zero-death safety retained without a troop-count cap'],
@@ -2394,7 +2401,8 @@ function checkScriptOrderAndRegressionInvariants() {
     [inventory.includes('reason: "insufficient"') && oasisUi.includes('dispatchPlanOrder') && oasisUi.includes('openTravianSendPage(p,dispatchPlanOrder)'), 'Oasis UI passes ranked complete candidates to the dispatch guard'],
     [oasisUi.includes('本次沒有符合完整安全條件的方案，無法安全派兵') && oasisUi.includes('無法提供安全派兵方案'), 'Oasis UI visibly explains when no safe troop plan can be generated'],
     [enemy.includes("const KEY='travianEnemyPopulationV99'") && enemy.includes('localStorage.setItem(KEY,serialized)'), 'Enemy village monitor storage key/save path'],
-    [battleDb.includes('TravianOasisBattleDB') && battleDb.includes("createObjectStore('reports'"), 'IndexedDB battle-report database/store'],
+    [commandCenter.includes("const oasisRoster=safeArray('travianToolkitOasisCoordinateRosterV1');") && commandCenter.includes("set('ttMetricOasis',fmt(oasisRoster.length));") && !commandCenter.includes('travian_oasis_battle_database_v1') && html.includes('📍 綠洲目標') && html.includes('Toolkit 座標清單'), 'Home overview counts Toolkit oasis targets instead of retired battle reports'],
+    [!html.includes('oasisDatabasePage') && !html.includes('v210-oasis-battle-database') && !exists('js/18-oasis-battle-database.js') && !exists('data/oasis-battle-reports-v287.js') && cloud.includes('LEGACY_BATTLE_DB_KEY') && cloud.includes("deleteIndexedDatabase('TravianOasisBattleDB')") && cloud.includes("deleteIndexedDatabase('TravianOasisBattleSafetyBackupDB')") && cloud.includes('cleanupLegacyOasisBattleCloudRows') && cloud.includes('scrubLegacyBattleFromCloudBackupDb') && !cloud.slice(cloud.indexOf('const SYNCABLE_KEYS'),cloud.indexOf('const isSyncableKey')).includes('travian_oasis_battle_database_v1'), 'V799 retires oasis battle report UI/assets/sync and cleans legacy local/cloud storage'],
     [cloud.includes('toolkit_sync_data') && cloud.includes('SYNCABLE_KEYS'), 'Supabase sync table and explicit sync allowlist']
   ];
   invariants.push([
@@ -2495,27 +2503,6 @@ function checkOasisLowHeroRewardTkPolicy() {
     fail('Low-hero-reward fallback regression test failed: ' + error.message);
   }
 }
-
-function checkBattleReportBundle() {
-  const source = read('data/oasis-battle-reports-v287.js');
-  const match = source.match(/window\.__TT_BUNDLED_OASIS_DATA_V287\s*=\s*({[\s\S]*})\s*;?\s*$/);
-  if (!match) { fail('Oasis battle report bundle wrapper not recognised'); return; }
-  let bundle;
-  try { bundle = JSON.parse(match[1]); }
-  catch (error) { fail(`Oasis battle report bundle JSON invalid: ${error.message}`); return; }
-  if (bundle.schemaVersion !== 1 || bundle.bundleVersion !== 287) fail('Oasis battle report bundle schema/version mismatch');
-  if (bundle.recordCount !== 543 || !Array.isArray(bundle.records) || bundle.records.length !== 543) {
-    fail(`Expected 543 bundled oasis battle reports; found ${bundle.records?.length ?? 'invalid'}`);
-  } else pass('Oasis battle report bundle valid (543 records)');
-  const ids = new Set();
-  for (const record of (bundle.records || [])) {
-    if (!record?.id) fail('Bundled battle report has a missing ID');
-    else if (ids.has(String(record.id))) fail(`Duplicate bundled battle report ID: ${record.id}`);
-    else ids.add(String(record.id));
-  }
-  if (bundle.records?.length === 543 && ids.size === 543) pass('Battle report IDs are present and unique');
-}
-
 
 function checkVisualRegressionHooks() {
   const theme = read('css/60-punch-theme-system.css');
@@ -4195,7 +4182,7 @@ checkCss();
 checkHtmlIdsAndReferences();
 checkCssAssetsAndThemeTokens();
 checkScriptOrderAndRegressionInvariants();
-checkBattleReportBundle();
+
 checkThemeAndVersionHooks();
 checkVisualRegressionHooks();
 checkVillagePasteParser();

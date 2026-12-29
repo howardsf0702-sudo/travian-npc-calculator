@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="798"/>
+<meta name="tt-build-version" content="799"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V798｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V799｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -292,7 +292,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <div class="brand-memorial-shade" aria-hidden="true"></div>
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V798</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V799</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -337,7 +337,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 </div>
 <div class="tt-command-metrics">
 <div class="tt-command-metric"><span>📜 戰報總數</span><b id="ttMetricReports">—</b><small>戰役回憶錄</small></div>
-<div class="tt-command-metric"><span>🌿 綠洲戰報</span><b id="ttMetricOasis">—</b><small>野怪資料庫</small></div>
+<div class="tt-command-metric"><span>📍 綠洲目標</span><b id="ttMetricOasis">—</b><small>Toolkit 座標清單</small></div>
 <div class="tt-command-metric"><span>🪖 訓練紀錄</span><b id="ttMetricTraining">—</b><small>最近保存紀錄</small></div>
 </div>
 <div class="tt-achievements" id="ttAchievements">
@@ -352,7 +352,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <div class="tt-command-bottom">
 <div class="tt-latest" id="ttLatestReport"><span class="tt-latest-label">最近戰報</span><b>尚無戰報資料</b></div>
 </div>
-<div class="tt-command-foot" id="ttDashboardStatus">數據取自本機已保存的戰報與計算紀錄</div>
+<div class="tt-command-foot" id="ttDashboardStatus">數據取自戰役回憶錄、Toolkit 綠洲座標與訓練紀錄</div>
 </section>
 
 <div id="v288-cloud-bar">
@@ -382,7 +382,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <button class="tool-tab" data-page="attackTimerPage" type="button">⚔️ 突襲計畫</button>
 <button class="tool-tab" data-page="allianceOpsPage" type="button">🛡️ 聯盟作戰</button>
 <button class="tool-tab" data-page="usefulLinksPage" type="button">🌐 實用網站</button>
-<button class="tool-tab" data-page="oasisDatabasePage" type="button">📊 野怪戰報資料庫</button>
+
 <button class="tool-tab" data-page="battleMemoirPage" type="button">📜 戰役回憶錄</button>
 <button class="tool-tab" data-page="playerProfilePage" type="button">👤 玩家檔案</button>
 </div>
@@ -404,7 +404,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 </div>
 <!-- V303 security: pin Supabase JS to an exact stable release; review upgrades before changing. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script id="v288-cloud-sync-script" src="./js/10-cloud-sync.js"></script>
+<script id="v288-cloud-sync-script" src="./js/10-cloud-sync.js?v=799-retire-oasis-battle-database"></script>
 <div class="tool-page" id="playerProfilePage">
 <section class="player-profile-hero">
 <div class="player-profile-kicker">PLAYER DOSSIER · ASIA 21 ×2</div>
@@ -746,47 +746,6 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <div class="useful-link-desc">開啟 NT Asia 21 的個人防守工具頁，方便查看與安排防守資訊。</div>
 <div class="useful-link-tag">防守協調｜TravcoTools</div>
 </a>
-</section>
-</div>
-<div class="tool-page" id="oasisDatabasePage">
-<section class="card">
-<div class="title">📊 野怪戰報資料庫</div>
-<div class="small">貼上 Travian 完整戰報，自動解析攻擊兵力、實際損失、野怪組成與戰鬥數據。資料保存在目前瀏覽器，可匯出備份。</div>
-<div class="obd-input-actions">
-<button class="obd-btn-primary" id="obdParseBtn" type="button">🔍 解析戰報</button>
-<button class="obd-btn-secondary" id="obdClearInputBtn" type="button">清空文字</button>
-</div>
-<textarea class="obd-textarea" id="obdRawInput" placeholder="將 Travian 戰報完整複製並貼在這裡……" rows="3"></textarea>
-<div aria-live="polite" class="obd-status" id="obdParseStatus"></div>
-<div class="obd-preview" id="obdPreview" style="display:none"></div>
-</section>
-<section class="card">
-<div class="obd-db-head">
-<div class="title" style="margin:0">📚 已收集戰報</div>
-<div class="obd-db-actions">
-<button class="obd-btn-secondary" id="obdExportBtn" type="button">⬇️ 匯出 JSON</button>
-<button class="obd-btn-secondary" id="obdExportSafetyBackupBtn" type="button">🛡️ 匯出雙來源備份</button>
-<select aria-label="JSON 匯入模式" class="obd-import-mode" id="obdImportMode">
-<option value="merge">合併匯入</option>
-<option value="replace">完整覆蓋</option>
-</select>
-<label class="obd-import-label" for="obdImportFile">⬆️ 選擇 JSON</label>
-<input accept="application/json,.json" id="obdImportFile" style="display:none" type="file"/>
-</div>
-</div>
-<div class="obd-metrics" id="obdMetrics"></div>
-<div class="obd-storage-status" id="obdStorageStatus">正在檢查資料庫……</div>
-<div class="obd-storage-status" id="obdIntegrityStatus">正在比對 IndexedDB 與本機快取……</div>
-<div id="obdBadRecordCleanup" style="display:none;margin-top:10px;padding:12px 14px;border:1px solid var(--tt-theme-border-strong);border-radius:10px;background:rgba(201,173,112,.12)">
-<div style="font-weight:800;color:var(--tt-theme-warning);margin-bottom:5px">⚠️ 發現疑似誤收錄的非戰報資料</div>
-<div class="small" id="obdBadRecordCleanupText" style="margin-bottom:9px;color:var(--tt-theme-muted)">只會刪除符合這筆誤收錄特徵的資料，不會清空其他戰報。</div>
-<button class="obd-btn-secondary" id="obdDeleteBadRecordBtn" type="button">🗑️ 刪除這筆誤收錄</button>
-</div>
-<div class="obd-compact-note" style="margin-top:12px;padding:12px 14px;border:1px solid var(--tt-theme-border);border-radius:10px;background:var(--tt-theme-surface);color:var(--tt-theme-muted);font-size:13px;line-height:1.6">
-      戰報已自動保存至本機資料庫。為避免頁面過長，這裡不逐筆顯示戰報；需要完整資料時可匯出 JSON 備份。
-    </div>
-<div class="obd-record-list" id="obdRecordList" style="display:none"></div>
-<div class="obd-footnote">戰報以 IndexedDB 作為本機主資料庫；登入雲端後可由電腦上傳、手機下載。仍建議定期匯出 JSON 備份。</div>
 </section>
 </div>
 <script id="v565-training-unit-selector" src="./js/11-toolkit-core.js?v=591-germanic-scout-unit-data"></script>
@@ -1174,11 +1133,11 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <script src="./js/16-button-feedback.js"></script>
 <script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=743-operation-nightfall-name"></script>
 <script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=771-ally-roster-redesign"></script>
-<script id="v210-oasis-battle-database" src="./js/18-oasis-battle-database.js"></script>
+
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js?v=761-ahk-battle-memoir-smart-read"></script>
-<script id="v265-command-center-script" src="./js/20-command-center.js"></script>
+<script id="v265-command-center-script" src="./js/20-command-center.js?v=799-toolkit-oasis-target-count"></script>
 <script id="v579-player-profile-script" src="./js/21-player-profile.js?v=579-player-dossier-personal-profile-name"></script>
-<script id="v301-full-backup-export" src="./js/22-full-backup-export.js"></script>
+<script id="v301-full-backup-export" src="./js/22-full-backup-export.js?v=799-localstorage-only-backup"></script>
 <!-- V549: low-hero-reward TK zero-death safety retained without troop cap. -->
 
 <script id="v455-command-center-collapse" src="./js/23-command-center-collapse.js"></script>
