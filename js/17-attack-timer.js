@@ -633,7 +633,7 @@ const countryPresets=[
     const a=latestWaveAllocation;
     if(!a)return '<div class="attack-wave-summary-empty">輸入目前兵力後，按「自動計算並分配兵力」，系統會依任務的真／假波標記自動配置。</div>';
     const status=a.enough
-      ? '<span class="attack-wave-status-ok">✅ 兵力足夠，可逐列出兵</span>'
+      ? '<span class="attack-wave-status-ok">✓ 兵力足夠，可逐列出兵</span>'
       : '<span class="attack-wave-status-bad">⚠️ 兵力不足，已暫停出兵按鈕</span>';
     return `
       <div class="attack-wave-summary-grid">

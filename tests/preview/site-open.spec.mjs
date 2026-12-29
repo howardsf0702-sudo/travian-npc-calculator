@@ -1004,7 +1004,8 @@ test('V806 attack-wave loadout uses compact paired Punch controls', async ({ pag
   expect(mobile.mainTop).toBeGreaterThan(mobile.fakeTop);
 });
 
-test('V782 attack row and dispatch controls keep a consistent warm Punch surface for true and fake waves', async ({ page, context }) => {
+// V782 attack row and dispatch controls keep a consistent warm Punch surface for true and fake waves.
+test('V807 Attack Planner allocation feedback stays in warm Punch colors', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => localStorage.clear());
   await context.route('**/*', async (route) => {
@@ -1033,6 +1034,43 @@ test('V782 attack row and dispatch controls keep a consistent warm Punch surface
   });
   await page.locator('#attackWaveCalculate').click();
   await expect(page.locator('#atkWaveAllocationStatus')).toHaveText('已載入上次兵力分配');
+
+  const warmFeedback = await page.evaluate(() => {
+    const allocation = document.querySelector('#atkWaveAllocationStatus');
+    const actions = allocation.parentElement;
+    const success = document.querySelector('#attackWaveSummary .attack-wave-status-ok');
+    return {
+      allocation: {
+        display:getComputedStyle(allocation).display,
+        background:getComputedStyle(allocation).backgroundColor,
+        backgroundImage:getComputedStyle(allocation).backgroundImage,
+        borderLeft:getComputedStyle(allocation).borderLeftColor,
+        width:allocation.getBoundingClientRect().width
+      },
+      actions: {
+        background:getComputedStyle(actions).backgroundColor,
+        backgroundImage:getComputedStyle(actions).backgroundImage
+      },
+      success: {
+        text:success.textContent,
+        color:getComputedStyle(success).color,
+        background:getComputedStyle(success).backgroundColor,
+        backgroundImage:getComputedStyle(success).backgroundImage
+      }
+    };
+  });
+  expect(['flex','inline-flex']).toContain(warmFeedback.allocation.display);
+  expect(warmFeedback.allocation.background).toBe('rgba(0, 0, 0, 0)');
+  expect(warmFeedback.allocation.backgroundImage).toBe('none');
+  expect(warmFeedback.allocation.width).toBeLessThan(260);
+  expect(warmFeedback.actions.background).toBe('rgba(0, 0, 0, 0)');
+  expect(warmFeedback.actions.backgroundImage).toBe('none');
+  expect(warmFeedback.success.text).toContain('✓ 兵力足夠');
+  expect(warmFeedback.success.text).not.toContain('✅');
+  expect(warmFeedback.success.color).not.toBe('rgb(99, 214, 154)');
+  expect(warmFeedback.success.color).not.toBe('rgb(142, 224, 176)');
+  expect(warmFeedback.success.background).toBe('rgba(0, 0, 0, 0)');
+  expect(warmFeedback.success.backgroundImage).toBe('none');
 
   const action = row.locator('.attack-wave-action-cell');
   const fakeAction = fakeRow.locator('.attack-wave-action-cell');
