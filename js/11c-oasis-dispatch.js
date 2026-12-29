@@ -96,6 +96,13 @@ function saveOasisDispatch(coord){
   }catch(e){
     console.warn("[Travian Oasis] could not save dispatch history",e);
   }
+  // V798: persist the existing duplicate-protection event in the Toolkit coordinate record too.
+  try{
+    const roster=window.TTOasisCoordinateRoster;
+    if(roster&&typeof roster.markDispatch==="function")roster.markDispatch(key,now);
+  }catch(error){
+    console.warn("[Travian Oasis] could not update Toolkit oasis dispatch timestamp",error);
+  }
 }
 
 /**
