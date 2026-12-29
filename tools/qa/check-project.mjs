@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 806) fail(`Expected version.json version 806, found ${version.version}`);
+  if (version.version !== 807) fail(`Expected version.json version 807, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '806.0.0') fail(`Expected package.json version 806.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V806');
+  if (packageMeta && packageMeta.version !== '807.0.0') fail(`Expected package.json version 807.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V807');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="806"') || !html.includes('V806')) fail('index.html version markers are not consistently set to V806');
+  if (!html.includes('content="807"') || !html.includes('V807')) fail('index.html version markers are not consistently set to V807');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -544,6 +544,18 @@ function checkVersion() {
     read('tests/preview/site-open.spec.mjs').includes('V806 attack-wave loadout uses compact paired Punch controls');
   if (compactAttackWaveDock) pass('V806 Attack Planner troop totals and wave settings use a compact responsive Punch command dock');
   else fail('V806 Attack Planner must retain the compact responsive wave loadout layout and browser regression guard');
+
+  const warmAttackWaveStatus =
+    html.includes('attackWaveStatus=807-warm-neutral') &&
+    read('js/17-attack-timer.js').includes('<span class="attack-wave-status-ok">✓ 兵力足夠，可逐列出兵</span>') &&
+    !read('js/17-attack-timer.js').includes('✅ 兵力足夠，可逐列出兵') &&
+    read('css/60-punch-theme-system.css').includes('V807 — Remove green success fills from Attack Planner allocation feedback') &&
+    read('css/60-punch-theme-system.css').includes('#atkWaveAllocationStatus') &&
+    read('css/60-punch-theme-system.css').includes('background:transparent !important;') &&
+    read('css/60-punch-theme-system.css').includes('color:var(--tt-theme-page-accent-bright) !important;') &&
+    read('tests/preview/site-open.spec.mjs').includes('V807 Attack Planner allocation feedback stays in warm Punch colors');
+  if (warmAttackWaveStatus) pass('V807 Attack Planner allocation status and success indicator use warm Punch accents without green fills or emoji');
+  else fail('V807 Attack Planner allocation feedback must be warm Punch champagne/bronze rather than green');
 
   const countryTimezoneResultsRefresh =
     read('js/17-attack-timer.js').includes("document.querySelectorAll('.atk-country-group-check').forEach(el=>{") &&
