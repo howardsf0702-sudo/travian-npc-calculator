@@ -671,6 +671,82 @@ test('iPhone oasis paste reads the full ClipboardEvent payload and parses the cu
   await expect(page.locator('#oasisY')).toHaveValue('81');
 });
 
+test('iPhone oasis paste prefers a complete HTML clipboard representation over a partial plain-text snapshot', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const partial = '未被佔領的綠州 (−78|88) 中心地圖\\n掠奪荒廢之綠州\\n加成';
+  const completeLines = [
+    '未被佔領的綠州 (−78|88) 中心地圖',
+    '掠奪荒廢之綠州',
+    '加入掠奪清單',
+    '加成',
+    '25% 木材軍隊：8 野豬10 野狼6 灰熊掠奪模擬距離 20.88 資源田 報告'
+  ];
+  const html = completeLines.map(line => '<div>' + line + '</div>').join('');
+
+  await page.evaluate(({ partial, html }) => {
+    const input = document.getElementById('oasisPaste');
+    input.value = '上一段未完成的 OCR：未被佔領的綠州 (-77|81)';
+    const transfer = new DataTransfer();
+    transfer.setData('text/plain', partial);
+    transfer.setData('text/html', html);
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: transfer
+    });
+    input.dispatchEvent(event);
+  }, { partial, html });
+
+  await expect.poll(() => page.locator('#beast-boar').inputValue()).toBe('8');
+  await expect(page.locator('#beast-wolf')).toHaveValue('10');
+  await expect(page.locator('#beast-bear')).toHaveValue('6');
+  await expect(page.locator('#oasisX')).toHaveValue('-78');
+  await expect(page.locator('#oasisY')).toHaveValue('88');
+});
+
+test('iPhone oasis paste does not cancel a partial ClipboardEvent snapshot while waiting for native paste completion', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const partial = '未被佔領的綠州 (−78|88) 中心地圖\\n掠奪荒廢之綠州\\n加成\\n25% 木材軍隊：';
+  const stale = '上一段未完成的 OCR：未被佔領的綠州 (-77|81)';
+  const eventState = await page.evaluate(({ partial, stale }) => {
+    const input = document.getElementById('oasisPaste');
+    input.value = stale;
+    const transfer = new DataTransfer();
+    transfer.setData('text/plain', partial);
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: transfer
+    });
+    input.dispatchEvent(event);
+    return {
+      prevented: event.defaultPrevented,
+      selectionStart: input.selectionStart,
+      selectionEnd: input.selectionEnd,
+      value: input.value
+    };
+  }, { partial, stale });
+
+  expect(eventState.prevented).toBe(false);
+  expect(eventState.selectionStart).toBe(0);
+  expect(eventState.selectionEnd).toBe(stale.length);
+  expect(eventState.value).toBe(stale);
+});
+
 test('existing oasis paste formats keep their original before-name and after-name parsing', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
