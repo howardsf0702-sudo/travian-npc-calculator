@@ -178,8 +178,7 @@ function isCompleteOasisScreenClipboardPayload(raw){
     .replace(/[−－]/g,"-");
   const hasOasisHeader=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(normalized);
   const hasCoordinate=/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/.test(normalized);
-  const hasRosterEnd=/掠奪模擬距離/.test(normalized);
-  if(!hasOasisHeader||!hasCoordinate||!hasRosterEnd)return false;
+  if(!hasOasisHeader||!hasCoordinate)return false;
 
   const beastAliases={
     rat:["老鼠","野鼠"],
@@ -196,6 +195,68 @@ function isCompleteOasisScreenClipboardPayload(raw){
   const counts=parseOasisScreenOcrRosterCounts(normalized,beastAliases);
   return !!(counts&&Object.keys(counts).length);
 }
+function renderOasisClipboardRecoveryStatus(raw,coordMatch){
+  const status=$("#oasisParseStatus");
+  const input=$("#oasisPaste");
+  if(!status||!input)return;
+
+  status.innerHTML="";
+  const heading=document.createElement("div");
+  heading.className="small oasis-warn";
+  heading.textContent="⚠️ 已辨識座標 "+coordMatch[1]+"|"+coordMatch[2]+"，但目前貼上內容沒有野怪數量。";
+  const diagnostic=document.createElement("div");
+  diagnostic.className="small";
+  const compact=String(raw||"").replace(/\\s+/g," ").trim();
+  const tail=compact.slice(-36);
+  diagnostic.textContent="目前收到 "+String(raw||"").length+" 字；最後內容：「"+tail+"」。";
+  status.append(heading,diagnostic);
+
+  if(!navigator.clipboard||typeof navigator.clipboard.readText!=="function"){
+    const unavailable=document.createElement("div");
+    unavailable.className="small";
+    unavailable.textContent="目前瀏覽器不支援直接重讀剪貼簿。";
+    status.appendChild(unavailable);
+    return;
+  }
+
+  const retry=document.createElement("button");
+  retry.type="button";
+  retry.id="oasisRetryClipboardBtn";
+  retry.className="oasis-mini-btn";
+  retry.textContent="📋 重新讀取完整剪貼簿";
+  retry.addEventListener("click",async()=>{
+    retry.disabled=true;
+    retry.textContent="正在讀取剪貼簿…";
+    try{
+      const clipboardText=String(await navigator.clipboard.readText()||"");
+      if(!isCompleteOasisScreenClipboardPayload(clipboardText)){
+        const flattened=clipboardText.replace(/\\s+/g," ").trim();
+        diagnostic.textContent=clipboardText
+          ? "剪貼簿重讀仍只有 "+clipboardText.length+" 字；最後內容：「"+flattened.slice(-36)+"」。來源文字仍不完整。"
+          : "剪貼簿沒有可讀取的文字。請重新執行 iPhone 螢幕文字擷取。";
+        retry.disabled=false;
+        retry.textContent="再讀一次剪貼簿";
+        return;
+      }
+
+      input.value=clipboardText;
+      input.setSelectionRange(input.value.length,input.value.length);
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+      const parsed=parsePastedOasisInfo();
+      if(parsed&&oasisReadBeastData().length){
+        runOasisCalculation({scrollToInventory:true});
+      }else{
+        renderOasisClipboardRecoveryStatus(clipboardText,clipboardText.match(/[（(]\\s*([+-]?\\d+)\\s*[|｜]\\s*([+-]?\\d+)\\s*[）)]/));
+      }
+    }catch(error){
+      diagnostic.textContent="Safari 未能讀取系統剪貼簿。請確認允許貼上後，再試一次。";
+      retry.disabled=false;
+      retry.textContent="再讀一次剪貼簿";
+    }
+  });
+  status.appendChild(retry);
+}
+
 function parsePastedOasisInfo(){
   const raw=$("#oasisPaste")?.value||"";
   if(!raw.trim()){
@@ -264,7 +325,11 @@ function parsePastedOasisInfo(){
     const parts=[];
     parts.push(coordMatch ? `座標 ${coordMatch[1]}|${coordMatch[2]}` : "未找到座標");
     parts.push(beastFound ? `野怪 ${beastFound} 種` : "未找到野怪");
-    $("#oasisParseStatus").innerHTML=`<span class="ocr-ok">✅ 已自動帶入：${parts.join("　")}</span>`;
+    if(coordMatch&&beastFound===0&&/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(text)){
+      renderOasisClipboardRecoveryStatus(text,coordMatch);
+    }else{
+      $("#oasisParseStatus").innerHTML=`<span class="ocr-ok">✅ 已自動帶入：${parts.join("　")}</span>`;
+    }
     $("#oasisTopResult").innerHTML="";
     return true;
   }
