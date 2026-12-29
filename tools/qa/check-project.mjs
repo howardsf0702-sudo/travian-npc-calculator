@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 787) fail(`Expected version.json version 787, found ${version.version}`);
+  if (version.version !== 788) fail(`Expected version.json version 788, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '787.0.0') fail(`Expected package.json version 787.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V787');
+  if (packageMeta && packageMeta.version !== '788.0.0') fail(`Expected package.json version 788.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V788');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="787"') || !html.includes('V787')) fail('index.html version markers are not consistently set to V787');
+  if (!html.includes('content="788"') || !html.includes('V788')) fail('index.html version markers are not consistently set to V788');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -2001,6 +2001,26 @@ function checkCss() {
   const v787CascadeCleanupIsSafe = v787RemovedShadowCount === 0 && v787FinalOwnerCount === 33;
   if (v787CascadeCleanupIsSafe) pass('V787 removes 35 shadowed memorial-banner and arrival-offset declarations while retaining every final Punch owner');
   else fail(`V787 cascade cleanup must remove all stale declarations and preserve 33 final owner values (stale remaining: ${v787RemovedShadowCount}; final values found: ${v787FinalOwnerCount})`);
+  const v788OpsMetricsOwnerChecks = [
+    ['html body #allianceOpsPage .ops-metrics', 'display', 'grid'],
+    ['html body #allianceOpsPage .ops-metrics', 'grid-template-columns', 'repeat(5,minmax(0,1fr))'],
+    ['html body #allianceOpsPage .ops-metrics', 'gap', '8px'],
+    ['html body #allianceOpsPage .ops-metric', 'border', '1px solid var(--tt-theme-page-line)'],
+    ['html body #allianceOpsPage .ops-metric', 'background', 'var(--tt-theme-page-inset)'],
+    ['html body #allianceOpsPage .ops-metric small', 'color', 'var(--tt-theme-page-muted)'],
+    ['html body #allianceOpsPage .ops-metric small', 'font-size', '10px'],
+    ['html body #allianceOpsPage .ops-metric b', 'font-variant-numeric', 'tabular-nums'],
+    ['html body #allianceOpsPage .ops-plan-times', 'display', 'grid'],
+    ['html body #allianceOpsPage .ops-plan-times', 'grid-template-columns', 'repeat(2,minmax(0,1fr))'],
+    ['html body #allianceOpsPage .ops-plan-times', 'gap', '8px'],
+  ];
+  const v788OpsMetricsOwnerCount = v788OpsMetricsOwnerChecks.reduce(
+    (total, [selector, property, value]) => total + matchingPunchDeclarations(selector, [], property, value),
+    0,
+  );
+  const v788OpsMetricsOwnersAreCanonical = v788OpsMetricsOwnerCount === 11;
+  if (v788OpsMetricsOwnersAreCanonical) pass('V788 Alliance Operations metric cards and plan-time grids retain one canonical owner for all 11 shared declarations');
+  else fail(`V788 Alliance Operations duplicate cleanup must retain exactly 11 canonical declarations (found: ${v788OpsMetricsOwnerCount})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
