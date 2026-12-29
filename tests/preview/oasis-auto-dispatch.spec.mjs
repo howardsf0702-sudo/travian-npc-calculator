@@ -625,6 +625,51 @@ test('iPhone oasis paste preserves an early coordinate-only snapshot until the f
   await expect(page.locator('#oasisParseStatus')).toContainText('野怪 3 種');
 });
 
+test('iPhone oasis paste reads the full ClipboardEvent payload and parses the current 10/8/6 roster', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const raw = [
+    '未被佔領的綠州 (−77|81) 中心地圖',
+    '掠奪荒廢之綠州',
+    '加入掠奪清單',
+    '加成',
+    '25%\t木材軍隊：10\t野豬8\t野狼6\t灰熊掠奪模擬距離\t19.03 資源田 報告',
+    '附近的情勢昨天, 08:362 日前, 13:422 日前, 09:4426/12/26, 15:0926/12/26, 09:429地圖100%',
+    '篩選X:-77Y:81確定小地圖概述',
+    '-83-82-81-80-79-78-77-76-75-74-739796959493929190898887868584838281807978ts21.x2.asia.travian.com 頁面選單'
+  ].join('\n');
+
+  const paste = await page.evaluate(value => {
+    const input = document.getElementById('oasisPaste');
+    const transfer = new DataTransfer();
+    transfer.setData('text/plain', value);
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: transfer
+    });
+    input.dispatchEvent(event);
+    return {
+      prevented: event.defaultPrevented,
+      value: input.value
+    };
+  }, raw);
+
+  expect(paste.prevented).toBe(true);
+  expect(paste.value).toBe(raw);
+  await expect.poll(() => page.locator('#beast-boar').inputValue()).toBe('10');
+  await expect(page.locator('#beast-wolf')).toHaveValue('8');
+  await expect(page.locator('#beast-bear')).toHaveValue('6');
+  await expect(page.locator('#oasisX')).toHaveValue('-77');
+  await expect(page.locator('#oasisY')).toHaveValue('81');
+});
+
 test('existing oasis paste formats keep their original before-name and after-name parsing', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
