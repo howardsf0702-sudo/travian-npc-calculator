@@ -180,7 +180,7 @@ function parsePastedOasisInfo(){
   }
 
   // 支援 Travian 複製內容、Markdown、方向控制字元與 Unicode 負號。
-  const text=raw.replace(/[\u202d\u202c\u200e\u200f]/g,"").replace(/[−－]/g,"-");
+  const text=raw.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"").replace(/[−－]/g,"-");
   const coordMatch=text.match(/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/);
   if(coordMatch){
     $("#oasisX").value=coordMatch[1];
