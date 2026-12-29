@@ -164,6 +164,8 @@ function checkVersion() {
     oasisCoordinateRosterSource.includes('function markOasisScanResult(coord,result,beasts=[])') &&
     oasisCoordinateRosterSource.includes('function markOasisDispatchOpened(coord,ts=Date.now())') &&
     oasisCoordinateRosterSource.includes('function exportOasisRosterForAhk()') &&
+    oasisCoordinateRosterSource.includes('OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000') &&
+    oasisCoordinateRosterSource.includes('classifyResourceBonus:parseOasisResourceCategory') &&
     oasisCoordinateRosterSource.includes('window.TTOasisCoordinateRoster=Object.freeze(') &&
     oasisCoordinateRosterSource.includes('travianToolkitOasisCoordinateRosterV1') &&
     oasisCoordinateRosterCloudSync.includes('travianToolkitOasisCoordinateRosterV1') &&
