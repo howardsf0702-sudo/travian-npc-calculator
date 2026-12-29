@@ -645,7 +645,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign') &&
+    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -812,7 +812,7 @@ function checkVersion() {
     operationsClient.includes('participant?.plan_payload?.arrivalOffsetSeconds') &&
     operationsClient.includes('p_participant_plans:[generated]') &&
     operationsClient.includes('refreshParticipantAccessCells(dashboardSnapshot?.participants') &&
-    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign') &&
+    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry') &&
     html.includes('arrival=766-compact-owner-actions-refresh-relocation') &&
     html.includes('profile=768-send-coord-only') &&
     read('css/60-punch-theme-system.css').includes('width:min(100%,228px)') &&
@@ -919,7 +919,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=771-ally-roster-redesign"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -1476,7 +1476,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign');
+    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1487,7 +1487,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign');
+    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1500,7 +1500,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=771-ally-roster-redesign');
+    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
