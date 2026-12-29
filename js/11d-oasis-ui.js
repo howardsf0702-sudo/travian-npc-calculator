@@ -948,6 +948,13 @@ document.querySelectorAll(".tool-tab").forEach(btn=>{
   },true);
 })();
 
+document.getElementById("oasisCoordinateRosterFilter")?.addEventListener("change",renderOasisCoordinateRoster);
+document.getElementById("oasisCoordinateRosterClear")?.addEventListener("click",()=>{
+  if(!loadOasisCoordinateRoster().length)return;
+  if(!confirm("確定清空 Toolkit 已記錄的全部綠洲座標？"))return;
+  if(saveOasisCoordinateRoster([]))renderOasisCoordinateRoster();
+});
+renderOasisCoordinateRoster();
 renderBeasts();
 renderOasisUnitInfo();
 render();
