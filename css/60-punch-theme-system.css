@@ -10210,3 +10210,26 @@ html body:not(.light-mode) #npcPage #trainingUnitSelector .unitrow {
     margin-top:2px;
   }
 }
+
+/* V805 — Keep Oasis troop-ledger feedback inside the warm Punch walnut/bronze palette.
+   A successful dispatch is still announced, but it should not create a full-width teal/green strip. */
+html body #oasisPage #oasisTroopInventoryStatus.oasis-inventory-status {
+  display:block;
+  margin:8px 0 0;
+  padding:7px 10px 7px 11px;
+  border:0;
+  border-left:2px solid var(--tt-theme-accent);
+  border-radius:0 7px 7px 0;
+  background:transparent;
+  background-image:none;
+  box-shadow:none;
+  color:var(--tt-theme-muted);
+  font-size:11px;
+  line-height:1.6;
+}
+html body #oasisPage #oasisTroopInventoryStatus.oasis-inventory-status:empty {
+  display:none;
+}
+html body #oasisPage #oasisTroopInventoryManualSyncBtn::first-letter {
+  color:var(--tt-theme-accent-bright);
+}

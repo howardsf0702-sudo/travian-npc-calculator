@@ -141,6 +141,21 @@ test('Oasis army paste auto-syncs without a parse button; manual troop setup rem
   await page.locator('#oasisTroopInventoryManualKnight').fill('9000');
   await page.locator('#oasisTroopInventoryManualSyncBtn').click();
   await expect(page.locator('#oasisTroopInventoryStatus')).toContainText('已手動設定本輪兵力');
+  const statusAppearance = await page.locator('#oasisTroopInventoryStatus').evaluate(element => {
+    const style = getComputedStyle(element);
+    return {
+      backgroundColor: style.backgroundColor,
+      backgroundImage: style.backgroundImage,
+      borderLeftWidth: style.borderLeftWidth,
+      paddingLeft: style.paddingLeft
+    };
+  });
+  expect(statusAppearance.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  expect(statusAppearance.backgroundImage).toBe('none');
+  expect(statusAppearance.borderLeftWidth).toBe('2px');
+  expect(statusAppearance.paddingLeft).toBe('11px');
+  await expect(page.locator('#oasisTroopInventoryManualSyncBtn')).toContainText('✓ 設定本輪兵力');
+  await expect(page.locator('#oasisTroopInventoryManualSyncBtn')).not.toContainText('✅');
   const manualInventory = await page.evaluate(() => window.OasisTroopInventory.getSnapshot());
   expect(manualInventory.initial.club1).toBe(35000);
   expect(manualInventory.initial.knight1).toBe(9000);
