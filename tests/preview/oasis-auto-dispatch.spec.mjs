@@ -871,6 +871,97 @@ test('clipboard reread reports when the system clipboard itself is still truncat
   await expect(page.locator('#oasisRetryClipboardBtn')).toBeEnabled();
 });
 
+test('iPhone OCR recovers a pipe misread as digit 1 and tolerates wrapped/typo roster-end text', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const raw = [
+    '12:02',
+    '91',
+    '99★',
+    '198',
+    '小地照',
+    '100%圖',
+    '篩選',
+    '未被佔領綠州（-78186）',
+    '加成',
+    '25%木材',
+    '▶中心地圖',
+    '▶掠奪荒廢之綠州',
+    '▶加入掠奪清單',
+    '軍隊：',
+    '各10 野豬',
+    '為8野狼',
+    '4灰熊',
+    '▶拣奪模擬',
+    '距離',
+    '20.4貨源田',
+    '附近約情勢',
+    'X昨天，08:40',
+    'X2日前，13:47',
+    '1.x2.asia.travian.com'
+  ].join('\n');
+
+  const parsed = await page.evaluate(value => {
+    const input = document.getElementById('oasisPaste');
+    input.value = value;
+    const ok = window.parsePastedOasisInfo();
+    return {
+      ok,
+      x: document.getElementById('oasisX').value,
+      y: document.getElementById('oasisY').value,
+      boar: document.getElementById('beast-boar').value,
+      wolf: document.getElementById('beast-wolf').value,
+      bear: document.getElementById('beast-bear').value,
+      status: document.getElementById('oasisParseStatus').textContent,
+      complete: window.isCompleteOasisScreenClipboardPayload(value),
+      dispatchReady: window.oasisPasteHasCompleteDispatchData(value)
+    };
+  }, raw);
+
+  expect(parsed.ok).toBe(true);
+  expect(parsed.x).toBe('-78');
+  expect(parsed.y).toBe('86');
+  expect(parsed.boar).toBe('10');
+  expect(parsed.wolf).toBe('8');
+  expect(parsed.bear).toBe('4');
+  expect(parsed.status).toContain('座標 -78|86');
+  expect(parsed.status).toContain('野怪 3 種');
+  expect(parsed.status).not.toContain('資料未完整');
+  expect(parsed.complete).toBe(true);
+  expect(parsed.dispatchReady).toBe(true);
+});
+
+test('iPhone OCR does not guess an ambiguous coordinate when the pipe-like digit could be a real coordinate digit', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const raw = '未被佔領綠州（-11188）\n軍隊：8野豬\n掠奪模擬距離';
+  const result = await page.evaluate(value => {
+    document.getElementById('oasisPaste').value = value;
+    window.parsePastedOasisInfo();
+    return {
+      x: document.getElementById('oasisX').value,
+      y: document.getElementById('oasisY').value,
+      status: document.getElementById('oasisParseStatus').textContent
+    };
+  }, raw);
+
+  expect(result.x).toBe('');
+  expect(result.y).toBe('');
+  expect(result.status).toContain('未找到座標');
+});
+
 test('existing oasis paste formats keep their original before-name and after-name parsing', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
