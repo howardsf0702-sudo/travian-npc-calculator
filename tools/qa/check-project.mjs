@@ -2014,13 +2014,13 @@ function checkCss() {
     ['html body #allianceOpsPage .ops-plan-times', 'grid-template-columns', 'repeat(2,minmax(0,1fr))'],
     ['html body #allianceOpsPage .ops-plan-times', 'gap', '8px'],
   ];
-  const v788OpsMetricsOwnerCount = v788OpsMetricsOwnerChecks.reduce(
-    (total, [selector, property, value]) => total + matchingPunchDeclarations(selector, [], property, value),
-    0,
+  const v788OpsMetricsOwnerCounts = v788OpsMetricsOwnerChecks.map(
+    ([selector, property, value]) => matchingPunchDeclarations(selector, [], property, value)
   );
-  const v788OpsMetricsOwnersAreCanonical = v788OpsMetricsOwnerCount === 11;
-  if (v788OpsMetricsOwnersAreCanonical) pass('V788 Alliance Operations metric cards and plan-time grids retain one canonical owner for all 11 shared declarations');
-  else fail(`V788 Alliance Operations duplicate cleanup must retain exactly 11 canonical declarations (found: ${v788OpsMetricsOwnerCount})`);
+  const v788OpsMetricsOwnersAreCanonical =
+    v788OpsMetricsOwnerCounts.length === 11 && v788OpsMetricsOwnerCounts.every((count) => count === 1);
+  if (v788OpsMetricsOwnersAreCanonical) pass('V788 Alliance Operations metric cards and plan-time grids retain exactly one canonical owner for each of the 11 shared declarations');
+  else fail(`V788 Alliance Operations duplicate cleanup must retain exactly one owner for each of the 11 declarations (counts: ${v788OpsMetricsOwnerCounts.join(',')})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
