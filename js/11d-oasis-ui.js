@@ -306,7 +306,8 @@ function renderOasisClipboardRecoveryStatus(raw,coordMatch){
 
 const OASIS_COORDINATE_ROSTER_STORAGE_KEY="travianToolkitOasisCoordinateRosterV1";
 const OASIS_DISPATCH_LOG_STORAGE_KEY="travianOasisDispatchLogV1";
-const OASIS_DUPLICATE_BLOCK_MS=3.5*60*60*1000;\nconst OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000;
+const OASIS_DUPLICATE_BLOCK_MS=3.5*60*60*1000;
+const OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000;
 
 function normalizeOasisRosterItem(item){
   const x=Number(item.x),y=Number(item.y);
