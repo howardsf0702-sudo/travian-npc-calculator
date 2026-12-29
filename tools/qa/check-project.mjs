@@ -398,7 +398,7 @@ function checkVersion() {
 
   const v723OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=752-oasis-dispatch-source-village-id') &&
-    html.includes('js/11d-oasis-ui.js?v=743-oasis-paste-auto-parse-only');
+    html.includes('js/11d-oasis-ui.js?v=790-iphone-oasis-screen-ocr');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
  
