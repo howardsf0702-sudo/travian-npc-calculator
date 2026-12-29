@@ -747,6 +747,93 @@ test('iPhone oasis paste does not cancel a partial ClipboardEvent snapshot while
   expect(eventState.value).toBe(stale);
 });
 
+test('incomplete iPhone oasis paste exposes exact received-text diagnostics and a clipboard reread recovery action', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const partial = [
+    '未被佔領的綠州 (−78|88) 中心地圖',
+    '掠奪荒廢之綠州',
+    '加入掠奪清單',
+    '加成',
+    '25% 木材軍隊：'
+  ].join('\\n');
+
+  await page.evaluate(value => {
+    document.getElementById('oasisPaste').value = value;
+    window.parsePastedOasisInfo();
+  }, partial);
+
+  await expect(page.locator('#oasisX')).toHaveValue('-78');
+  await expect(page.locator('#oasisY')).toHaveValue('88');
+  await expect(page.locator('#oasisParseStatus')).toContainText('目前收到');
+  await expect(page.locator('#oasisParseStatus')).toContainText('木材軍隊：');
+  await expect(page.locator('#oasisRetryClipboardBtn')).toBeVisible();
+});
+
+test('clipboard reread restores the full oasis beast roster even when the initial paste was truncated', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const partial = '未被佔領的綠州 (−78|88)\\n掠奪荒廢之綠州\\n加成\\n25% 木材軍隊：';
+  const complete = [
+    '未被佔領的綠州 (−78|88) 中心地圖',
+    '掠奪荒廢之綠州',
+    '加入掠奪清單',
+    '加成',
+    '25% 木材軍隊：8 野豬10 野狼6 灰熊掠奪模擬距離 20.88 資源田 報告'
+  ].join('\\n');
+
+  await page.evaluate(({ partial, complete }) => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { readText: async () => complete }
+    });
+    document.getElementById('oasisPaste').value = partial;
+    window.parsePastedOasisInfo();
+  }, { partial, complete });
+
+  await page.locator('#oasisRetryClipboardBtn').click();
+  await expect(page.locator('#beast-boar')).toHaveValue('8');
+  await expect(page.locator('#beast-wolf')).toHaveValue('10');
+  await expect(page.locator('#beast-bear')).toHaveValue('6');
+  await expect(page.locator('#oasisParseStatus')).toContainText('野怪 3 種');
+});
+
+test('clipboard reread reports when the system clipboard itself is still truncated', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const partial = '未被佔領的綠州 (−78|88)\\n掠奪荒廢之綠州\\n25% 木材軍隊：';
+  await page.evaluate(value => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { readText: async () => value }
+    });
+    document.getElementById('oasisPaste').value = value;
+    window.parsePastedOasisInfo();
+  }, partial);
+
+  await page.locator('#oasisRetryClipboardBtn').click();
+  await expect(page.locator('#oasisParseStatus')).toContainText('來源文字仍不完整');
+  await expect(page.locator('#oasisRetryClipboardBtn')).toBeEnabled();
+});
+
 test('existing oasis paste formats keep their original before-name and after-name parsing', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
