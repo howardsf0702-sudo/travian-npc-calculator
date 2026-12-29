@@ -1097,15 +1097,18 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
       beastCount: item?.lastBeasts?.[0]?.count,
       lastDispatchAt: item?.lastDispatchAt,
       exportHasCoord: exported.includes('-58|82\twood25\t木材 25%'),
-      dispatchGuard: exported.includes('dispatch_opened') && exported.includes('\t1\t')
+      dispatchGuard: exported.includes('dispatch_opened') && exported.includes('\t1\t'),
+      scanFresh: exported.split('\t')[8] === '1'
     };
     const reset = api.resetScanHistory();
     const afterReset = api.getAll().find(row => row.coord === '-58|82');
+    const afterResetExport = api.exportForAhk().split('\t');
     return {
       categories,
       beforeReset,
       reset,
       scanCleared: !afterReset?.lastScanAt && !afterReset?.lastScanResult,
+      scanFreshCleared: afterResetExport[8] === '0',
       dispatchTimestampPreserved: !!afterReset?.lastDispatchAt
     };
   });
@@ -1118,7 +1121,9 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
   expect(result.beforeReset.lastDispatchAt).not.toBe('');
   expect(result.beforeReset.exportHasCoord).toBe(true);
   expect(result.beforeReset.dispatchGuard).toBe(true);
+  expect(result.beforeReset.scanFresh).toBe(true);
   expect(result.reset.ok).toBe(true);
   expect(result.scanCleared).toBe(true);
+  expect(result.scanFreshCleared).toBe(true);
   expect(result.dispatchTimestampPreserved).toBe(true);
 });
