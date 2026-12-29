@@ -242,7 +242,10 @@ function renderOasisClipboardRecoveryStatus(raw,coordMatch){
 
       input.value=clipboardText;
       input.setSelectionRange(input.value.length,input.value.length);
-      input.dispatchEvent(new Event("input",{bubbles:true}));
+      // Recovery is a user-requested re-read, not approval to auto-open a Travian dispatch tab.
+      if(typeof window.__ttCancelOasisPendingDispatch==="function"){
+        window.__ttCancelOasisPendingDispatch();
+      }
       const parsed=parsePastedOasisInfo();
       if(parsed&&oasisReadBeastData().length){
         runOasisCalculation({scrollToInventory:true});
@@ -405,6 +408,13 @@ function oasisPasteHasCompleteDispatchData(raw){
       window.closeOasisAutoDispatchTab(pendingDispatchTab);
     }
     pendingDispatchTab=null;
+  };
+  window.__ttCancelOasisPendingDispatch=()=>{
+    clearTimeout(parseTimer);
+    clearTimeout(pasteSettleTimer);
+    pastePending=false;
+    lastParsedText=input.value||"";
+    discardDispatchTab();
   };
   const runAutoCalculation=(autoDispatchTab=null,autoDispatchRequested=false)=>{
     if(autoCalcQueued){
