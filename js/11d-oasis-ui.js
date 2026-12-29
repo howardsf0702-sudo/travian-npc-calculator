@@ -372,6 +372,8 @@ function parseOasisResourceCategory(raw){
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
     .replace(/[％]/g,"%")
     .toLowerCase();
+  const bonusMarker=text.match(/(?:加成|bonus)\\s*[:：]?\\s*([\\s\\S]{0,120})/i);
+  const scope=bonusMarker?bonusMarker[1]:(text.length<=80?text:text.slice(0,80));
   const aliases={
     wood:"(?:木材|木料|木頭|木头|wood|lumber)",
     clay:"(?:泥土|黏土|粘土|clay)",
@@ -385,7 +387,7 @@ function parseOasisResourceCategory(raw){
     for(const [key,pattern] of Object.entries(aliases))if(new RegExp("^"+pattern+"$","i").test(token))return key;
     return "";
   };
-  for(const match of text.matchAll(bonusPattern)){
+  for(const match of scope.matchAll(bonusPattern)){
     const pct=Number(match[1]||match[4]);
     const resource=resolveResource(match[2]||match[3]||"");
     if(resource&&[25,50].includes(pct)&&!found[resource].includes(pct))found[resource].push(pct);
