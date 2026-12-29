@@ -551,6 +551,13 @@ function renderOasisCoordinateRoster(){
     const scanLabels={no_beasts:"最近巡航：無野怪",has_beasts:"最近巡航：有野怪",no_safe_plan:"最近巡航：無安全方案",dispatch_opened:"最近巡航：已開啟派兵頁"};
     scan.textContent=item.lastScanResult?(scanLabels[item.lastScanResult]||"最近巡航："+item.lastScanResult):"尚未巡航";
     scan.style.cssText="font-size:11px;color:var(--tt-theme-muted);";
+    const beasts=document.createElement("span");
+    const beastSummary=(item.lastBeasts||[]).map(record=>{
+      const beast=BEASTS.find(entry=>entry.k===record.k);
+      return (beast?beast.n:record.k)+" ×"+Number(record.count||0).toLocaleString("zh-TW");
+    }).join("、");
+    beasts.textContent=beastSummary?"野怪："+beastSummary:"";
+    beasts.style.cssText="font-size:11px;color:var(--tt-theme-muted);";
     const scanDate=document.createElement("span");
     scanDate.textContent=item.lastScanAt?new Date(item.lastScanAt).toLocaleString("zh-TW",{hour12:false}):"";
     scanDate.style.cssText="font-size:11px;color:var(--tt-theme-muted);";
@@ -558,7 +565,7 @@ function renderOasisCoordinateRoster(){
     const dispatch=document.createElement("span");
     dispatch.textContent=guard.blocked?"防重複保護中（"+Math.ceil(guard.remainingMs/60000)+" 分）":(item.lastDispatchAt?"上次開啟派兵："+new Date(item.lastDispatchAt).toLocaleString("zh-TW",{hour12:false}):"尚無派兵頁紀錄");
     dispatch.style.cssText="font-size:11px;color:"+(guard.blocked?"var(--tt-theme-warning)":"var(--tt-theme-muted)")+";";
-    info.append(coord,category,scan,scanDate,dispatch);
+    info.append(coord,category,scan,beasts,scanDate,dispatch);
     const remove=document.createElement("button");
     remove.type="button";
     remove.className="oasis-mini-btn danger";
