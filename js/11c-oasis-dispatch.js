@@ -414,6 +414,7 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   }
 
   saveOasisDispatch(coord);
+  try{window.TTOasisCoordinateRoster?.markDispatch?.(coord,Date.now());}catch(error){console.warn('[Travian Oasis] Toolkit dispatch metadata update failed',error);}
   if(inventory)inventory.render();
   refreshOasisDispatchAvailability();
 
