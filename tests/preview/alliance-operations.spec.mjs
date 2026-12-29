@@ -108,7 +108,8 @@ test('V800 Alliance Operations handles a missing auth session, opens cloud login
     };
     window.__opsSignInForTest = user => {
       session = { user };
-      listeners[listeners.length - 1]?.('SIGNED_IN', session);
+      const operationsListener = listeners.find(callback => callback.toString().includes("['SIGNED_IN','SIGNED_OUT','USER_UPDATED']"));
+      operationsListener?.('SIGNED_IN', session);
     };
     window.supabase = { createClient: () => fakeClient };
     window.__travianSupabaseClient = fakeClient;
