@@ -141,16 +141,57 @@ window.calcOasis = function(){
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
 
+function isOasisScreenTextPayload(raw){
+  return /(?:未被佔領(?:的)?綠[洲州]|掠奪荒廢之綠[洲州])/.test(String(raw||""));
+}
+
+function hasOasisRosterEndMarker(raw){
+  // iPhone OCR may confuse 掠 with 拣 and place 距離 on the next line.
+  return /[掠拣捡]奪\s*模擬\s*距[離离]/.test(String(raw||""));
+}
+
+function parseOasisCoordinateMatch(raw){
+  const text=String(raw||"")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
+    .replace(/[−－]/g,"-");
+  const direct=text.match(/[（(]\s*([+-]?\d{1,3})\s*[|｜¦丨Il!]\s*([+-]?\d{1,3})\s*[）)]/);
+  if(direct)return direct;
+
+  // OCR sometimes reads the vertical coordinate separator as the digit "1".
+  // Only infer it inside a parenthesized oasis coordinate and only when there is
+  // exactly one valid 1–3 digit split, so a real coordinate digit is never guessed.
+  if(!isOasisScreenTextPayload(text))return null;
+  const wrapped=text.match(/(?:未被佔領(?:的)?綠[洲州]|掠奪荒廢之綠[洲州])[\s\S]{0,50}?[（(]\s*([+-]?)(\d{4,7})\s*[）)]/);
+  if(!wrapped)return null;
+
+  const sign=wrapped[1]==="-"?-1:1;
+  const digits=wrapped[2];
+  const candidates=[];
+  for(let split=1;split<digits.length-1;split++){
+    if(digits[split]!=="1")continue;
+    const left=digits.slice(0,split);
+    const right=digits.slice(split+1);
+    if(left.length<1||left.length>3||right.length<1||right.length>3)continue;
+    const x=sign*Number(left);
+    const y=Number(right);
+    if(Math.abs(x)>200||Math.abs(y)>200)continue;
+    candidates.push({x,y,left,right});
+  }
+  if(candidates.length!==1)return null;
+  const candidate=candidates[0];
+  return [wrapped[0],String(candidate.x),String(candidate.y)];
+}
+
 function parseOasisScreenOcrRosterCounts(text,beastAliases){
   // iPhone「取得螢幕上的文字」會把 Travian 野怪列攤平成「數量＋名稱」：
   // 軍隊：8 野豬 10 野狼 6 灰熊。此格式需獨立辨識，不能套用舊格式的名稱後數字優先規則。
-  const isOasisScreenText=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州]|掠奪模擬距離)/.test(text);
+  const isOasisScreenText=isOasisScreenTextPayload(text);
   const armyLabel=text.match(/軍隊\s*[:：]\s*/);
   if(!isOasisScreenText||!armyLabel)return null;
 
   const rosterStart=armyLabel.index+armyLabel[0].length;
   let rosterText=text.slice(rosterStart);
-  const sectionEnd=rosterText.search(/掠奪模擬距離|資源田|報告|附近的情勢|中心地圖|小地圖|頁面選單/);
+  const sectionEnd=rosterText.search(/[掠拣捡]奪\s*模擬\s*距[離离]|資源田|貨源田|報告|附近的情勢|中心地圖|小地圖|頁面選單/);
   if(sectionEnd>=0)rosterText=rosterText.slice(0,sectionEnd);
 
   const aliases=Object.entries(beastAliases).flatMap(([key,names])=>{
@@ -176,9 +217,9 @@ function isCompleteOasisScreenClipboardPayload(raw){
   const normalized=String(raw||"")
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
     .replace(/[−－]/g,"-");
-  const hasOasisHeader=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(normalized);
-  const hasCoordinate=/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/.test(normalized);
-  const hasRosterEnd=/掠奪模擬距離/.test(normalized);
+  const hasOasisHeader=isOasisScreenTextPayload(normalized);
+  const hasCoordinate=!!parseOasisCoordinateMatch(normalized);
+  const hasRosterEnd=hasOasisRosterEndMarker(normalized);
   if(!hasOasisHeader||!hasCoordinate||!hasRosterEnd)return false;
 
   const beastAliases={
@@ -270,7 +311,7 @@ function parsePastedOasisInfo(){
 
   // 支援 Travian 複製內容、Markdown、方向控制字元與 Unicode 負號。
   const text=raw.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"").replace(/[−－]/g,"-");
-  const coordMatch=text.match(/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/);
+  const coordMatch=parseOasisCoordinateMatch(text);
   if(coordMatch){
     $("#oasisX").value=coordMatch[1];
     $("#oasisY").value=coordMatch[2];
@@ -329,8 +370,8 @@ function parsePastedOasisInfo(){
     const parts=[];
     parts.push(coordMatch ? `座標 ${coordMatch[1]}|${coordMatch[2]}` : "未找到座標");
     parts.push(beastFound ? `野怪 ${beastFound} 種` : "未找到野怪");
-    const isOasisScreenText=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(text);
-    const hasOasisRosterEnd=/掠奪模擬距離/.test(text);
+    const isOasisScreenText=isOasisScreenTextPayload(text);
+    const hasOasisRosterEnd=hasOasisRosterEndMarker(text);
     if(coordMatch&&isOasisScreenText&&(beastFound===0||!hasOasisRosterEnd)){
       renderOasisClipboardRecoveryStatus(text,coordMatch);
     }else{
@@ -348,7 +389,7 @@ function parsePastedOasisInfo(){
 // and at least one successfully parsed beast count; never reuse stale form values.
 function oasisPasteHasCompleteDispatchData(raw){
   const normalized=String(raw||"").replace(/[\u202d\u202c\u200e\u200f]/g,"").replace(/[−－]/g,"-");
-  const hasCoordinate=/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/.test(normalized);
+  const hasCoordinate=!!parseOasisCoordinateMatch(normalized);
   return hasCoordinate&&!!parseOasisCoord()&&oasisReadBeastData().length>0;
 }
 
@@ -444,7 +485,7 @@ function oasisPasteHasCompleteDispatchData(raw){
       }
       // 只有看起來包含座標或野怪資料時才解析，避免輸入中的半成品造成錯誤提示。
       const normalized=raw.replace(/[−－]/g,"-");
-      const hasCoord=/[（(]\s*[+-]?\d+\s*[|｜]\s*[+-]?\d+\s*[）)]/.test(normalized);
+      const hasCoord=!!parseOasisCoordinateMatch(normalized);
       const hasBeast=BEASTS.some(b=>[b.n,...({rat:["老鼠","野鼠"],spider:["蜘蛛","野蜘蛛"],snake:["毒蛇","蛇","野蛇"],bat:["蝙蝠","野蝙蝠"],boar:["野豬"],wolf:["野狼"],bear:["灰熊"],croc:["鱷魚","鳄鱼"],tiger:["老虎"],elephant:["大象"]}[b.k]||[])].some(name=>raw.includes(name)));
       if(!hasCoord && !hasBeast){
         if(pastePending){
@@ -462,8 +503,8 @@ function oasisPasteHasCompleteDispatchData(raw){
       lastParsedText=raw;
       const parsed=parsePastedOasisInfo();
       if(parsed && pastePending){
-        const isScreenOcr=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州]|掠奪模擬距離)/.test(normalized);
-        const screenOcrSettled=!isScreenOcr||/掠奪模擬距離/.test(normalized);
+        const isScreenOcr=isOasisScreenTextPayload(normalized);
+        const screenOcrSettled=!isScreenOcr||hasOasisRosterEndMarker(normalized);
         const complete=screenOcrSettled&&oasisPasteHasCompleteDispatchData(raw);
         if(complete){
           clearTimeout(pasteSettleTimer);
@@ -511,7 +552,7 @@ function oasisPasteHasCompleteDispatchData(raw){
       pastePending=true;
       prepareDispatchTab();
     }
-    const isScreenOcrInput=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州]|掠奪模擬距離)/.test(input.value||"");
+    const isScreenOcrInput=isOasisScreenTextPayload(input.value||"");
     scheduleParse(isPasteInput?(isScreenOcrInput?450:100):260);
   });
   // 在原生貼上事件當下同步建立分頁，避免計算結束後才開窗遭瀏覽器封鎖。
@@ -541,9 +582,7 @@ function oasisPasteHasCompleteDispatchData(raw){
     }catch(error){
       console.warn("[Travian Oasis] Unable to read paste clipboard payload",error);
     }
-    const isOasisScreenClipboard=clipboardCandidates.some(candidate=>
-      /(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(candidate)
-    );
+    const isOasisScreenClipboard=clipboardCandidates.some(isOasisScreenTextPayload);
     const completeClipboardText=clipboardCandidates.find(isCompleteOasisScreenClipboardPayload);
     if(isOasisScreenClipboard){
       if(completeClipboardText){
