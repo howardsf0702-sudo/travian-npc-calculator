@@ -823,7 +823,7 @@ test('clipboard reread rejects a beast roster without the OCR section end marker
     '未被佔領的綠州 (−78|88) 中心地圖',
     '掠奪荒廢之綠州',
     '25% 木材軍隊：'
-  ].join('\\n');
+  ].join('\n');
   const rosterWithoutEnd = [
     '未被佔領的綠州 (−78|88) 中心地圖',
     '掠奪荒廢之綠州',
@@ -1010,9 +1010,9 @@ test('F7 oasis coordinate capture saves only the oasis heading coordinate in Too
     localStorage.removeItem(key);
     const roster = window.TTOasisCoordinateRoster;
     if (!roster || typeof roster.captureFromPageText !== 'function') throw new Error('Toolkit oasis coordinate bridge missing');
-    const source = '已被佔領的綠洲 (-59|81)\n中心地圖\nX: 70|70';
-    const added = roster.captureFromPageText(source, '自動記錄');
-    const duplicate = roster.captureFromPageText(source, '另一群組');
+    const source = '已被佔領的綠洲 (-59|81)\n中心地圖\nX: 70|70\n加成\n25%木材';
+    const added = roster.captureFromPageText(source, { scanResult: 'no_beasts', beasts: [] });
+    const duplicate = roster.captureFromPageText(source, { scanResult: 'no_beasts', beasts: [] });
     const unrelated = roster.captureFromPageText('村莊 A (-77|66)\n中心地圖', '不應加入');
     return {
       added,
@@ -1026,10 +1026,10 @@ test('F7 oasis coordinate capture saves only the oasis heading coordinate in Too
 
   expect(result.added.status).toBe('added');
   expect(result.added.coord).toBe('-59|81');
-  expect(result.duplicate.status).toBe('duplicate');
+  expect(result.duplicate.status).toBe('updated');
   expect(result.unrelated.status).toBe('invalid');
   expect(result.all).toHaveLength(1);
-  expect(result.all[0]).toMatchObject({ x: -59, y: 81, group: '自動記錄', source: 'F7' });
+  expect(result.all[0]).toMatchObject({ x: -59, y: 81, categoryKey: 'wood25', categoryLabel: '木材 25%', lastScanResult: 'no_beasts', source: 'F7' });
   expect(result.renderedCount).toBe('1');
   expect(result.renderedRows).toBe(1);
 });
@@ -1085,8 +1085,8 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
       lastScanResult: item?.lastScanResult,
       beastCount: item?.lastBeasts?.[0]?.count,
       lastDispatchAt: item?.lastDispatchAt,
-      exportHasCoord: exported.includes('-58|82\\twood25\\t木材 25%'),
-      dispatchGuard: exported.includes('dispatch_opened') && exported.includes('\\t1\\t')
+      exportHasCoord: exported.includes('-58|82\twood25\t木材 25%'),
+      dispatchGuard: exported.includes('dispatch_opened') && exported.includes('\t1\t')
     };
     const reset = api.resetScanHistory();
     const afterReset = api.getAll().find(row => row.coord === '-58|82');
