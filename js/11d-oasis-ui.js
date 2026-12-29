@@ -379,7 +379,7 @@ function parseOasisResourceCategory(raw){
   };
   const found={wood:[],clay:[],iron:[],crop:[]};
   const resourcePattern="("+Object.values(aliases).join("|")+")";
-  const bonusPattern=new RegExp("(\\\\d{1,2})\\\\s*%\\\\s*"+resourcePattern+"|"+resourcePattern+"\\\\s*(\\\\d{1,2})\\\\s*%","gi");
+  const bonusPattern=new RegExp("(\\d{1,2})\\s*%\\s*"+resourcePattern+"|"+resourcePattern+"\\s*(\\d{1,2})\\s*%","gi");
   const resolveResource=token=>{
     for(const [key,pattern] of Object.entries(aliases))if(new RegExp("^"+pattern+"$","i").test(token))return key;
     return "";
