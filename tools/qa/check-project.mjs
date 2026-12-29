@@ -136,12 +136,14 @@ function checkVersion() {
     oasisScreenOcrTests.includes('iPhone oasis paste reads the full ClipboardEvent payload and parses the current 10/8/6 roster') &&
     oasisScreenOcrSource.includes('clipboard?.getData("text/plain")') &&
     oasisScreenOcrSource.includes('function isCompleteOasisScreenClipboardPayload(raw)') &&
+    oasisScreenOcrSource.includes('const hasRosterEnd=/掠奪模擬距離/.test(normalized)') &&
     oasisScreenOcrTests.includes('iPhone oasis paste prefers a complete HTML clipboard representation over a partial plain-text snapshot') &&
     oasisScreenOcrTests.includes('iPhone oasis paste does not cancel a partial ClipboardEvent snapshot while waiting for native paste completion') &&
     oasisScreenOcrSource.includes('function renderOasisClipboardRecoveryStatus(raw,coordMatch)') &&
     oasisScreenOcrSource.includes('navigator.clipboard.readText()') &&
     oasisScreenOcrTests.includes('incomplete iPhone oasis paste exposes exact received-text diagnostics and a clipboard reread recovery action') &&
     oasisScreenOcrTests.includes('clipboard reread restores the full oasis beast roster even when the initial paste was truncated') &&
+    oasisScreenOcrTests.includes('clipboard reread rejects a beast roster without the OCR section end marker') &&
     oasisScreenOcrTests.includes('clipboard reread reports when the system clipboard itself is still truncated') &&
     oasisScreenOcrTests.includes('existing oasis paste formats keep their original before-name and after-name parsing') &&
     oasisScreenOcrSource.includes('Do not call calcOasis for coordinate-only or partial OCR snapshots');
