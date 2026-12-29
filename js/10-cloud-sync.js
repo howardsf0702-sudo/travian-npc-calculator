@@ -22,7 +22,7 @@
  // 只同步跨裝置真正需要的遊戲資料；外觀、表單記憶與暫存草稿留在各裝置。
  const SYNCABLE_KEYS = new Set([
    'travianEnemyPopulationV99','travianEnemyPopulationV98','travianEnemyPopulationV97','travianEnemyPopulationV96','travianEnemyPopulationV92',
-   'travianOasisDispatchLogV1','travianServerBase','travian_attack_tasks_v1','travian_attack_wave_loadout_v1',
+   'travianOasisDispatchLogV1','travianToolkitOasisCoordinateRosterV1','travianServerBase','travian_attack_tasks_v1','travian_attack_wave_loadout_v1',
    'travian_attack_wave_summary_v1','travian_battle_memoir_v1',
    BATTLE_DB_KEY,'travian_player_profile_v1','travian_training_available_resources_v1',
    'travian_training_history_v89','travian_training_templates_v344','travian_tribe'
