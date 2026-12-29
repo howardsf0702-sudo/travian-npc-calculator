@@ -1004,6 +1004,7 @@ test('V806 attack-wave loadout uses compact paired Punch controls', async ({ pag
   expect(mobile.mainTop).toBeGreaterThan(mobile.fakeTop);
 });
 
+// V782 attack row and dispatch controls keep a consistent warm Punch surface for true and fake waves.
 test('V807 Attack Planner allocation feedback stays in warm Punch colors', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => localStorage.clear());
