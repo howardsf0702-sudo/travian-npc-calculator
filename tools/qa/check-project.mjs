@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 800) fail(`Expected version.json version 800, found ${version.version}`);
+  if (version.version !== 801) fail(`Expected version.json version 801, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '800.0.0') fail(`Expected package.json version 800.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V800');
+  if (packageMeta && packageMeta.version !== '801.0.0') fail(`Expected package.json version 801.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V801');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="800"') || !html.includes('V800')) fail('index.html version markers are not consistently set to V800');
+  if (!html.includes('content="801"') || !html.includes('V801')) fail('index.html version markers are not consistently set to V801');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -180,6 +180,19 @@ function checkVersion() {
     oasisScreenOcrTests.includes('F7 can save a validated oasis coordinate and category from incomplete text without marking it freshly scanned');
   if (oasisCoordinateRosterRegression) pass('V798 makes Toolkit the oasis data source with resource-bonus classification, scan history, the existing duplicate-dispatch log, AHK export bridge and cloud sync');
   else fail('V798 oasis roster must classify resource bonuses, persist scan and dispatch metadata, expose the AHK bridge and keep cloud sync');
+
+  const oasisRosterCollapsedByDefault =
+    html.includes('id="oasisCoordinateRosterDetails"') &&
+    html.includes('<summary class="oasis-coordinate-roster-summary">') &&
+    html.includes('id="oasisCoordinateRosterFilter"') &&
+    html.includes('id="oasisCoordinateRosterCount"') &&
+    !/<details[^>]*id="oasisCoordinateRosterDetails"[^>]*open/.test(html) &&
+    read('css/60-punch-theme-system.css').includes('V801 — keep the long Oasis coordinate roster collapsed until requested') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('V801 Oasis coordinate roster stays collapsed by default') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes("await expect(details).not.toHaveAttribute('open', '')");
+  if (oasisRosterCollapsedByDefault) pass('V801 Oasis coordinate roster is collapsed on page load while count, category filter, saved rows and expansion controls remain available');
+  else fail('V801 Oasis coordinate roster must stay collapsed by default while keeping count, filter, saved rows and accessible expansion');
+
 
   const backupSource=read('js/22-full-backup-export.js');
   const retiredBattleBackup =
