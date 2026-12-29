@@ -1942,7 +1942,6 @@ function checkCss() {
     !responsiveFocusCleanupSource.includes('.obd-btn-secondary,.obd-save-btn,.obd-import-label{background:linear-gradient(180deg,#34483a,#24372b)!important;color:var(--tt-raw-color-eee9dc)!important;border:1px solid #71836a!important}') &&
     punchThemeSource.includes('html body:not(.light-mode) #npcPage > #npcHistory .npc-history-clear') &&
     punchThemeSource.includes('background: linear-gradient(180deg,var(--tt-theme-ui-button-secondary),var(--tt-theme-ui-button-secondary-deep)) !important;') &&
-    punchThemeSource.includes('html body:not(.light-mode) #oasisDatabasePage :is(.obd-btn-secondary, .obd-import-label, .obd-save-btn)') &&
     punchThemeSource.includes('background: linear-gradient(180deg, var(--tt-raw-color-604735), var(--tt-raw-color-38291f)) !important;');
   if (v700LegacySecondaryButtonRulesRemoved) pass('V700 removes the six superseded green NPC History and Oasis DB button declarations while later Punch overrides remain');
   else fail('V700 must remove only the overridden legacy NPC History and Oasis DB secondary-button rules and preserve later Punch overrides');
@@ -2390,6 +2389,7 @@ function checkScriptOrderAndRegressionInvariants() {
   const oasisUi = read('js/11d-oasis-ui.js');
   const enemy = read('js/12-enemy-population-monitor.js');
   const cloud = read('js/10-cloud-sync.js');
+  const commandCenter = read('js/20-command-center.js');
   const invariants = [
     [engine.includes('40*Math.max(0,clubswingers)') && engine.includes('150*Math.max(0,teutonicKnights)'), 'Oasis mixed-unit weight coefficients (40 / 150)'],
     [engine.includes('options.requireZeroTKDeaths===true') && engine.includes('e.knightDeaths===0') && engine.includes('requireZeroDeaths:true') && !engine.includes('TK_LOW_REWARD_CAP') && !engine.includes('maxTK'), 'Low-hero-reward TK zero-death safety retained without a troop-count cap'],
@@ -2401,6 +2401,7 @@ function checkScriptOrderAndRegressionInvariants() {
     [inventory.includes('reason: "insufficient"') && oasisUi.includes('dispatchPlanOrder') && oasisUi.includes('openTravianSendPage(p,dispatchPlanOrder)'), 'Oasis UI passes ranked complete candidates to the dispatch guard'],
     [oasisUi.includes('本次沒有符合完整安全條件的方案，無法安全派兵') && oasisUi.includes('無法提供安全派兵方案'), 'Oasis UI visibly explains when no safe troop plan can be generated'],
     [enemy.includes("const KEY='travianEnemyPopulationV99'") && enemy.includes('localStorage.setItem(KEY,serialized)'), 'Enemy village monitor storage key/save path'],
+    [commandCenter.includes("const oasisRoster=safeArray('travianToolkitOasisCoordinateRosterV1');") && commandCenter.includes("set('ttMetricOasis',fmt(oasisRoster.length));") && !commandCenter.includes('travian_oasis_battle_database_v1') && html.includes('📍 綠洲目標') && html.includes('Toolkit 座標清單'), 'Home overview counts Toolkit oasis targets instead of retired battle reports'],
     [!html.includes('oasisDatabasePage') && !html.includes('v210-oasis-battle-database') && !exists('js/18-oasis-battle-database.js') && !exists('data/oasis-battle-reports-v287.js') && cloud.includes('LEGACY_BATTLE_DB_KEY') && cloud.includes("deleteIndexedDatabase('TravianOasisBattleDB')") && cloud.includes("deleteIndexedDatabase('TravianOasisBattleSafetyBackupDB')") && cloud.includes('cleanupLegacyOasisBattleCloudRows') && cloud.includes('scrubLegacyBattleFromCloudBackupDb') && !cloud.slice(cloud.indexOf('const SYNCABLE_KEYS'),cloud.indexOf('const isSyncableKey')).includes('travian_oasis_battle_database_v1'), 'V799 retires oasis battle report UI/assets/sync and cleans legacy local/cloud storage'],
     [cloud.includes('toolkit_sync_data') && cloud.includes('SYNCABLE_KEYS'), 'Supabase sync table and explicit sync allowlist']
   ];
