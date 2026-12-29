@@ -1127,3 +1127,43 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
   expect(result.scanFreshCleared).toBe(true);
   expect(result.dispatchTimestampPreserved).toBe(true);
 });
+
+
+test('F7 can save a validated oasis coordinate and category from incomplete text without marking it freshly scanned', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const result = await page.evaluate(() => {
+    const api = window.TTOasisCoordinateRoster;
+    localStorage.removeItem('travianToolkitOasisCoordinateRosterV1');
+    const source = '未被佔領的綠洲 (-58|82)\n加成\n25%木材\n軍隊：';
+    const capture = api.captureFromPageText(source, {});
+    const item = api.getAll()[0];
+    const exportFields = api.exportForAhk().split('\t');
+    return {
+      capture,
+      item,
+      exportScanAt: exportFields[3],
+      exportScanResult: exportFields[4],
+      exportScanFresh: exportFields[8]
+    };
+  });
+
+  expect(result.capture.status).toBe('added');
+  expect(result.capture.coord).toBe('-58|82');
+  expect(result.item).toMatchObject({
+    coord: '-58|82',
+    categoryKey: 'wood25',
+    categoryLabel: '木材 25%',
+    lastScanAt: '',
+    lastScanResult: ''
+  });
+  expect(result.exportScanAt).toBe('');
+  expect(result.exportScanResult).toBe('');
+  expect(result.exportScanFresh).toBe('0');
+});
