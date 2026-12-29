@@ -486,9 +486,11 @@ function resetOasisScanHistory(){
 function exportOasisRosterForAhk(){
   return loadOasisCoordinateRoster().map(item=>{
     const guard=findOasisDispatchGuard(item.coord);
+    const scanAt=Date.parse(item.lastScanAt||"");
+    const scanFresh=Number.isFinite(scanAt)&&Date.now()>=scanAt&&Date.now()-scanAt<OASIS_DUPLICATE_BLOCK_MS;
     const fields=[
       item.coord,item.categoryKey,item.categoryLabel,item.lastScanAt,item.lastScanResult,
-      item.lastDispatchAt,guard.blocked?"1":"0",String(guard.remainingMs)
+      item.lastDispatchAt,guard.blocked?"1":"0",String(guard.remainingMs),scanFresh?"1":"0"
     ];
     return fields.map(value=>String(value??"").replace(/[\t\r\n]/g," ")).join("\t");
   }).join("\n")||"__TT_OASIS_ROSTER_EMPTY__";
