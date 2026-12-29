@@ -188,6 +188,12 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
     localStorage.setItem('travianOasisTroopInventoryV1', JSON.stringify(inventoryState));
     window.__ttGetTrainingVillageDid = village => village === 'CW Laser' ? '23401' : '';
 
+    const oasisRosterPage = '未被佔領的綠洲 (15|20)\n加成\n25%木材';
+    window.TTOasisCoordinateRoster.captureFromPageText(oasisRosterPage, {
+      scanResult: 'has_beasts',
+      beasts: [{ k: 'rat', count: 1 }]
+    });
+
     const fakeTab = {
       closed: false,
       opener: window,
@@ -230,7 +236,9 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
       tk: url.searchParams.get('troop[t6]'),
       club: url.searchParams.get('troop[t1]'),
       fakeTabClosed: window.__ttOasisAutoDispatchFakeTab.closed,
-      reserved: state.used.club1 + state.used.knight1
+      reserved: state.used.club1 + state.used.knight1,
+      rosterItem: window.TTOasisCoordinateRoster.getAll().find(item => item.coord === '15|20') || null,
+      duplicateLog: JSON.parse(localStorage.getItem('travianOasisDispatchLogV1') || '[]')
     };
   });
 
@@ -243,6 +251,9 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
   expect(Number(sent.tk) + Number(sent.club)).toBeGreaterThan(0);
   expect(sent.fakeTabClosed).toBe(false);
   expect(sent.reserved).toBeGreaterThan(0);
+  expect(sent.rosterItem?.lastScanResult).toBe('dispatch_opened');
+  expect(sent.rosterItem?.lastDispatchAt).not.toBe('');
+  expect(sent.duplicateLog.some(record => record.coord === '15|20')).toBe(true);
 
   await expect.poll(() => page.evaluate(() => {
     const inventory = document.getElementById('oasisTroopInventory');
