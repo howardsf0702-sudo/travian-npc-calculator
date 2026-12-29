@@ -157,6 +157,7 @@ function checkVersion() {
 
   const oasisCoordinateRosterSource = read('js/11d-oasis-ui.js');
   const oasisCoordinateRosterCloudSync = read('js/10-cloud-sync.js');
+  const oasisDispatchSource = read('js/11c-oasis-dispatch.js');
   const oasisCoordinateRosterRegression =
     oasisCoordinateRosterSource.includes('function parseOasisHeadingCoordinate(raw)') &&
     oasisCoordinateRosterSource.includes('function parseOasisResourceCategory(raw)') &&
@@ -171,6 +172,8 @@ function checkVersion() {
     oasisCoordinateRosterSource.includes('travianToolkitOasisCoordinateRosterV1') &&
     oasisCoordinateRosterCloudSync.includes('travianToolkitOasisCoordinateRosterV1') &&
     oasisCoordinateRosterCloudSync.includes('travianOasisDispatchLogV1') &&
+    oasisDispatchSource.includes('roster.markDispatch(key,now)') &&
+    oasisScreenOcrTests.includes('window.saveOasisDispatch({ x: -58, y: 82 })') &&
     html.includes('id="oasisCoordinateRosterPanel"') &&
     html.includes('綠洲種類') &&
     oasisScreenOcrTests.includes('Toolkit owns oasis resource classification, scan history and duplicate-dispatch metadata') &&
