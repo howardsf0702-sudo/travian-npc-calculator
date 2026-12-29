@@ -1068,7 +1068,7 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
       '軍隊：',
       '10 野豬',
       '掠奪模擬 距離'
-    ].join('\\n');
+    ].join('\n');
     const capture = api.captureFromPageText(pageText, {
       scanResult: 'has_beasts',
       beasts: [{ k: 'boar', count: 10 }]
