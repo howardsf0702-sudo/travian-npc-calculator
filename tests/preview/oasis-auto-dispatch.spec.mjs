@@ -1085,8 +1085,7 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
       beasts: [{ k: 'boar', count: 10 }]
     });
     api.markScanResult('-58|82', 'dispatch_opened', [{ k: 'boar', count: 10 }]);
-    api.markDispatch('-58|82', Date.now());
-    localStorage.setItem('travianOasisDispatchLogV1', JSON.stringify([{ coord: '-58|82', ts: Date.now() }]));
+    window.saveOasisDispatch({ x: -58, y: 82 });
     const item = api.getAll().find(row => row.coord === '-58|82');
     const exported = api.exportForAhk();
     const beforeReset = {
