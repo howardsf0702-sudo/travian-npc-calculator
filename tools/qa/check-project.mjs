@@ -410,14 +410,15 @@ function checkVersion() {
 
   const v723OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=752-oasis-dispatch-source-village-id') &&
-    html.includes('js/11d-oasis-ui.js?v=795-iphone-oasis-clipboard-completeness');
+    html.includes('js/11d-oasis-ui.js?v=795-iphone-oasis-clipboard-reread');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
  
   const oasisPasteAutoParseOnly =
     !html.includes('id="oasisClipboardPaste"') &&
     !read('js/11d-oasis-ui.js').includes('oasisClipboardPaste') &&
-    !read('js/11d-oasis-ui.js').includes('navigator.clipboard.readText') &&
+    read('js/11d-oasis-ui.js').includes('function renderOasisClipboardRecoveryStatus(raw,coordMatch)') &&
+    read('js/11d-oasis-ui.js').includes('navigator.clipboard.readText') &&
     read('js/11d-oasis-ui.js').includes('input.addEventListener("input"') &&
     read('js/11d-oasis-ui.js').includes('input.addEventListener("paste"') &&
     html.includes('系統便會自動辨識座標與野怪並計算最佳派兵');
