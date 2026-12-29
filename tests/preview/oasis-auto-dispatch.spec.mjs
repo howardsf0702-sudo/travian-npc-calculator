@@ -762,7 +762,7 @@ test('incomplete iPhone oasis paste exposes exact received-text diagnostics and 
     '加入掠奪清單',
     '加成',
     '25% 木材軍隊：'
-  ].join('\\n');
+  ].join('\n');
 
   await page.evaluate(value => {
     document.getElementById('oasisPaste').value = value;
@@ -785,14 +785,14 @@ test('clipboard reread restores the full oasis beast roster even when the initia
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="oasisPage"]').click();
 
-  const partial = '未被佔領的綠州 (−78|88)\\n掠奪荒廢之綠州\\n加成\\n25% 木材軍隊：';
+  const partial = '未被佔領的綠州 (−78|88)\n掠奪荒廢之綠州\n加成\n25% 木材軍隊：';
   const complete = [
     '未被佔領的綠州 (−78|88) 中心地圖',
     '掠奪荒廢之綠州',
     '加入掠奪清單',
     '加成',
     '25% 木材軍隊：8 野豬10 野狼6 灰熊掠奪模擬距離 20.88 資源田 報告'
-  ].join('\\n');
+  ].join('\n');
 
   await page.evaluate(({ partial, complete }) => {
     Object.defineProperty(navigator, 'clipboard', {
@@ -819,7 +819,7 @@ test('clipboard reread reports when the system clipboard itself is still truncat
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="oasisPage"]').click();
 
-  const partial = '未被佔領的綠州 (−78|88)\\n掠奪荒廢之綠州\\n25% 木材軍隊：';
+  const partial = '未被佔領的綠州 (−78|88)\n掠奪荒廢之綠州\n25% 木材軍隊：';
   await page.evaluate(value => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
