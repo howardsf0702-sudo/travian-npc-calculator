@@ -1067,6 +1067,9 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
       ['25%磚塊 25%糧食', 'clay25_crop25'],
       ['25%泥土 25%糧食', 'clay25_crop25'],
       ['25%鐵礦', 'iron25'],
+      ['25%鋼鐵', 'iron25'],
+      ['25%钢铁', 'iron25'],
+      ['25%鋼鐵 25%穀物', 'iron25_crop25'],
       ['25%鐵礦 25%糧食', 'iron25_crop25'],
       ['25%糧食', 'crop25'],
       ['50%糧食', 'crop50'],
@@ -1182,6 +1185,82 @@ test('Travian Taiwanese 25% 磚塊 oasis bonus is classified as clay and updates
   expect(result.categoryKey).toBe('clay25');
   expect(result.categoryLabel).toBe('泥土 25%');
   expect(result.rosterCount).toBe(1);
+});
+
+
+test('Travian Taiwanese 25% 鋼鐵 and 穀物 oasis bonuses classify as Iron and update existing unknown roster rows', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const result = await page.evaluate(() => {
+    const api = window.TTOasisCoordinateRoster;
+    if (!api) throw new Error('Toolkit oasis roster bridge is unavailable');
+    localStorage.removeItem('travianToolkitOasisCoordinateRosterV1');
+
+    const unknownSteelCrop = api.captureFromPageText('未被佔領的綠州 (−75|112)\n加成\n軍隊：');
+    const unknownSteel = api.captureFromPageText('未被佔領的綠州 (−88|116)\n加成\n軍隊：');
+
+    const directedSteel = String.fromCharCode(0x202D, 0x202D) + '25' +
+      String.fromCharCode(0x202C) + '%' + String.fromCharCode(0x202C) + ' 鋼鐵';
+    const directedCrop = String.fromCharCode(0x202D, 0x202D) + '25' +
+      String.fromCharCode(0x202C) + '%' + String.fromCharCode(0x202C) + ' 穀物';
+
+    const firstPage = [
+      '未被佔領的綠州 (−75|112)',
+      '中心地圖',
+      '掠奪荒廢之綠州',
+      '加入掠奪清單',
+      '加成',
+      directedSteel,
+      directedCrop,
+      '軍隊：',
+      '鼠 1 鼠',
+      '蜘蛛 1 蜘蛛',
+      '掠奪模擬',
+      '距離 9.85 資源田',
+      '報告',
+      '附近的情勢'
+    ].join('\n');
+    const secondPage = [
+      '未被佔領的綠州 (−88|116)',
+      '中心地圖',
+      '掠奪荒廢之綠州',
+      '加入掠奪清單',
+      '加成',
+      directedSteel,
+      '軍隊：',
+      '無',
+      '掠奪模擬',
+      '距離 15.81 資源田',
+      '報告',
+      '附近的情勢'
+    ].join('\n');
+
+    const firstUpdate = api.captureFromPageText(firstPage);
+    const secondUpdate = api.captureFromPageText(secondPage);
+    const rows = api.getAll();
+    const first = rows.find(row => row.coord === '-75|112');
+    const second = rows.find(row => row.coord === '-88|116');
+
+    return {
+      initialStatuses: [unknownSteelCrop.status, unknownSteel.status],
+      updateStatuses: [firstUpdate.status, secondUpdate.status],
+      first: { categoryKey: first?.categoryKey, categoryLabel: first?.categoryLabel },
+      second: { categoryKey: second?.categoryKey, categoryLabel: second?.categoryLabel },
+      count: rows.length
+    };
+  });
+
+  expect(result.initialStatuses).toEqual(['added', 'added']);
+  expect(result.updateStatuses).toEqual(['updated', 'updated']);
+  expect(result.first).toEqual({ categoryKey: 'iron25_crop25', categoryLabel: '鐵糧 25%＋糧食 25%' });
+  expect(result.second).toEqual({ categoryKey: 'iron25', categoryLabel: '鐵礦 25%' });
+  expect(result.count).toBe(2);
 });
 test('F7 can save a validated oasis coordinate and category from incomplete text without marking it freshly scanned', async ({ page, context }) => {
   await context.route('**/*', async route => {
