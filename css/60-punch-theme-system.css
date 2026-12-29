@@ -10415,7 +10415,7 @@ html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-summary-grid
 
 /* V807 — Remove green success fills from Attack Planner allocation feedback. */
 html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-actions {
-  background:transparent;
+  background:transparent !important;
   background-color:transparent;
   background-image:none;
   border:0;
