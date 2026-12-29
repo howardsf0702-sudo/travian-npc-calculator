@@ -369,7 +369,7 @@ function oasisPasteHasCompleteDispatchData(raw){
           pendingDispatchTab=null;
           pastePending=false;
           runAutoCalculation(tab,true);
-        }else{
+        }else if(isScreenOcr){
           // Do not call calcOasis for coordinate-only or partial OCR snapshots:
           // calcOasis clears #oasisPaste and can destroy later iOS clipboard updates.
           // Keep the original text and its placeholder tab until all OCR markers arrive.
@@ -384,6 +384,11 @@ function oasisPasteHasCompleteDispatchData(raw){
               }
             }
           },2500);
+        }else{
+          // Keep legacy non-OCR incomplete-paste behavior and close its placeholder immediately.
+          discardDispatchTab();
+          pastePending=false;
+          runAutoCalculation(null,false);
         }
       }else if(!parsed && pastePending){
         // Keep incomplete source text visible while iOS finishes updating the paste value.
