@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 788) fail(`Expected version.json version 788, found ${version.version}`);
+  if (version.version !== 789) fail(`Expected version.json version 789, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '788.0.0') fail(`Expected package.json version 788.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V788');
+  if (packageMeta && packageMeta.version !== '789.0.0') fail(`Expected package.json version 789.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V789');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="788"') || !html.includes('V788')) fail('index.html version markers are not consistently set to V788');
+  if (!html.includes('content="789"') || !html.includes('V789')) fail('index.html version markers are not consistently set to V789');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1807,6 +1807,38 @@ function stripCssCommentsAndStrings(source) {
 function checkCss() {
   checkCssFileRegistry();
   const responsiveSurfaceAst = postcss.parse(read('css/30-responsive-and-surface-overrides.css'));
+  const v789OldToolTabSelectors = [
+    'body:not(.light-mode) .tool-tabs > button.tool-tab',
+    'body:not(.light-mode) .tool-tabs > .tool-tab',
+  ];
+  const v789CanonicalToolTabSelectors = [
+    'body:not(.light-mode) .tool-tabs > button.tool-tab',
+    'body:not(.light-mode) .tool-tabs > .tool-tab',
+    'body:not(.light-mode) .tool-tabs > button.tool-tab:first-child',
+    'body:not(.light-mode) .tool-tabs > .tool-tab:first-child',
+  ];
+  const countResponsiveRuleDeclarations = (expectedSelectors, property, value) => {
+    let count = 0;
+    responsiveSurfaceAst.walkRules((rule) => {
+      const actualSelectors = rule.selector.split(',').map((selector) => selector.trim());
+      const exactSelectorSet = actualSelectors.length === expectedSelectors.length &&
+        expectedSelectors.every((selector) => actualSelectors.includes(selector));
+      if (!exactSelectorSet) return;
+      for (const node of rule.nodes || []) {
+        if (node.type === 'decl' && node.prop === property && node.value.trim() === value && node.important) count += 1;
+      }
+    });
+    return count;
+  };
+  const v789OldDuplicateOwnerCount = countResponsiveRuleDeclarations(
+    v789OldToolTabSelectors, 'text-shadow', '0 1px 2px rgba(0,0,0,.45)'
+  );
+  const v789CanonicalOwnerCount = countResponsiveRuleDeclarations(
+    v789CanonicalToolTabSelectors, 'text-shadow', '0 1px 2px rgba(0,0,0,.45)'
+  );
+  const v789ToolTabShadowCleanupIsSafe = v789OldDuplicateOwnerCount === 0 && v789CanonicalOwnerCount === 1;
+  if (v789ToolTabShadowCleanupIsSafe) pass('V789 removes the redundant CSS30 tool-tab text-shadow and retains one shared canonical important owner');
+  else fail(`V789 tool-tab text-shadow must have no old duplicate and exactly one canonical owner (old: ${v789OldDuplicateOwnerCount}; canonical: ${v789CanonicalOwnerCount})`);
   const emptyResponsiveRules = [];
   responsiveSurfaceAst.walkRules((rule) => {
     if (!rule.nodes || rule.nodes.length === 0) emptyResponsiveRules.push(rule.source?.start?.line ?? '?');
