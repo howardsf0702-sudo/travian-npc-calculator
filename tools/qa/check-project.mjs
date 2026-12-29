@@ -91,11 +91,11 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 787) fail(`Expected version.json version 787, found ${version.version}`);
+  if (version.version !== 788) fail(`Expected version.json version 788, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '787.0.0') fail(`Expected package.json version 787.0.0, found ${packageMeta.version}`);
+  if (packageMeta && packageMeta.version !== '788.0.0') fail(`Expected package.json version 788.0.0, found ${packageMeta.version}`);
   else if (packageMeta) pass('package.json version metadata matches V787');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="787"') || !html.includes('V787')) fail('index.html version markers are not consistently set to V787');
+  if (!html.includes('content="788"') || !html.includes('V788')) fail('index.html version markers are not consistently set to V788');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -2001,6 +2001,21 @@ function checkCss() {
   const v787CascadeCleanupIsSafe = v787RemovedShadowCount === 0 && v787FinalOwnerCount === 33;
   if (v787CascadeCleanupIsSafe) pass('V787 removes 35 shadowed memorial-banner and arrival-offset declarations while retaining every final Punch owner');
   else fail(`V787 cascade cleanup must remove all stale declarations and preserve 33 final owner values (stale remaining: ${v787RemovedShadowCount}; final values found: ${v787FinalOwnerCount})`);
+  const v788ExactDuplicateOwners = [
+    { selector: 'html body #allianceOpsPage .ops-metrics', declarations: [['display','grid'],['grid-template-columns','repeat(5,minmax(0,1fr))'],['gap','8px']] },
+    { selector: 'html body #allianceOpsPage .ops-metric', declarations: [['border','1px solid var(--tt-theme-page-line)'],['background','var(--tt-theme-page-inset)']] },
+    { selector: 'html body #allianceOpsPage .ops-metric small', declarations: [['color','var(--tt-theme-page-muted)'],['font-size','10px']] },
+    { selector: 'html body #allianceOpsPage .ops-metric b', declarations: [['font-variant-numeric','tabular-nums']] },
+    { selector: 'html body #allianceOpsPage .ops-plan-times', declarations: [['display','grid'],['grid-template-columns','repeat(2,minmax(0,1fr))'],['gap','8px']] },
+  ];
+  const v788CanonicalOwnerCounts = v788ExactDuplicateOwners.flatMap((group) =>
+    group.declarations.map(([property, value]) => matchingPunchDeclarations(group.selector, [], property, value))
+  );
+  const v788CanonicalOwnerCount = v788CanonicalOwnerCounts.filter((count) => count === 1).length;
+  const v788ExactDuplicateCleanupIsSafe =
+    v788CanonicalOwnerCounts.length === 11 && v788CanonicalOwnerCount === 11;
+  if (v788ExactDuplicateCleanupIsSafe) pass('V788 removes 11 exact duplicate Alliance Operations CSS60 declarations while retaining one canonical owner for every value');
+  else fail(`V788 Alliance Operations duplicate cleanup must leave exactly one canonical owner for all 11 values (valid owners: ${v788CanonicalOwnerCount}/${v788CanonicalOwnerCounts.length}; counts: ${v788CanonicalOwnerCounts.join(',')})`);
   const themeTokenRootProperties = new Set();
   themeTokensAst.walkRules((rule) => {
     if (rule.selector.trim() !== ':root') return;
