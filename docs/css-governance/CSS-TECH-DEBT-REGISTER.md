@@ -1,13 +1,13 @@
 # CSS Technical Debt Register
 
-盤點日期：2026-12-19（V592 候選基準；V587／V588／V589／V590／V592 變更已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
+盤點日期：2026-12-29（V788 正式基準；V785 至 V788 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
 
-本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V590 `!important` 基數目前仍為 **6,626 個 AST 宣告**，以下作為一項分批治理問題記錄，並非逐條列出所有宣告；逐條行號請以 `rg -n '!important' css` 取得。每項都列定位、影響與修改風險。沒有一項建議直接移除仍有用途的規則。
+本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V788 合併後 GitHub Actions 正式量測為 **16,826 個 CSS 宣告、6,578 個 AST `!important` 宣告、2,327 個散落 HEX（不含 CSS50）、496 個中央 Token HEX**；以下仍將重要性疊加作為一項分批治理問題記錄，而非逐條列出所有宣告。逐條行號請以 `rg -n '!important' css` 取得。沒有一項建議直接移除仍有用途的規則。
 
 | ID | 檔案／行號 | 類型與影響 | 嚴重度 | 建議處理 | 修改風險 | 影響 Punch |
 |---|---|---|---|---|---|---|
 | CSS-TD-01 | `css/00-foundation.css:6-9`；`css/60-punch-theme-system.css:1-30` | 基礎層保留淺色/舊色宣告，Punch 靠最後主題層覆蓋；新增規則插入位置錯誤會局部復舊色。 | 高 | 建 cascade layer／責任分區；把 Punch 作為唯一預設定義，逐段驗證後才移動宣告。 | 極高；容易改變全站背景、文字和元件對比。 | 是 |
-| CSS-TD-02 | 七份 CSS；`00:43`、`10:8`、`20:10`、`30:43`、`40:9`、`60:27` 為例 | `!important` 疊加；V586 正式 QA 計數為 6,626 個 AST 宣告。重要性與 specificity 互相交錯，難以預測覆蓋。 | 高 | 逐條建因果記錄（被覆蓋規則、目的、替代方案），先以 computed-style 驗證後改。只移除可證明冗餘者。 | 極高；可能破壞 Punch、狀態色、手機版或舊元件。 | 是 |
+| CSS-TD-02 | 七份 CSS；`00:43`、`10:8`、`20:10`、`30:43`、`40:9`、`60:27` 為例 | `!important` 疊加；V788 正式 QA 計數為 6,578 個 AST 宣告。重要性與 specificity 互相交錯，難以預測覆蓋。 | 高 | 逐條建因果記錄（被覆蓋規則、目的、替代方案），先以 computed-style 驗證後改。只移除可證明冗餘者。 | 極高；可能破壞 Punch、狀態色、手機版或舊元件。 | 是 |
 | CSS-TD-03 | `css/50-theme-tokens.css:1-34,134-350`；`352` 起 | Token alias 數量龐大、跨年代命名及原始色混在同一 `:root`，同一角色可能有多個名稱。 | 高 | 建語意 token 字典和 alias owner；以搜尋引用逐批遷移，alias 保留至無引用且視覺驗證通過。 | 高；引用未盤清會令元件變透明/錯色。 | 是 |
 | CSS-TD-04 | `css/50-theme-tokens.css:352-632`（raw 色表範圍）；`css/40-latest-feature-overrides.css:9-10` | 原始/歷史 HEX 與現行 Punch token 並存；部分最新覆寫仍硬編碼顏色。散落顏色在切換主題時可能遺漏。 | 高 | 保留圖表、旗幟及語意狀態等刻意例外；其餘逐一判定角色後映射語意 token。 | 高；有些顏色屬狀態或品牌，不宜機械替換。 | 是 |
 | CSS-TD-05 | `css/30-responsive-and-surface-overrides.css:1-5119`；`css/40-latest-feature-overrides.css:1-3173`；`css/60-punch-theme-system.css:1-3654` | 多檔同時承擔全站覆寫；相同/相近選擇器可能透過次序、specificity、media 分歧。 | 高 | 建 selector ownership 與分層規範；先產出重複 selector/屬性差異報告，按頁面小批整理。 | 高；cascade 順序是現行 Punch 的一部分。 | 是 |
@@ -110,4 +110,5 @@
 - 移除早期 .ops-metrics 的 display/grid-template-columns/gap 三個宣告；移除早期 .ops-metric 的重複 border/background、small 的重複 color/font-size、b 的重複 tabular-nums，以及 .ops-plan-times 的重複 display/grid-template-columns/gap。
 - 保留 .ops-metric 原有不同的 padding、border-radius、文字尺寸與後段正式樣式；保留 .ops-plan-times 的文字顏色、字重與數字對齊；手機 max-width:700px 覆寫完全不變。
 - 本批移除 11 個 CSS 宣告；0 個 !important、0 個 HEX、0 個 Token 變更。沒有移動 selector、specificity、載入順序、media query 或 DOM／互動邏輯。
-- 新增 PostCSS AST QA，逐項要求 11 個最終宣告各只保留一個 canonical owner。正式全站債務數值以 V788 GitHub Actions CI 為準。
+- 新增 PostCSS AST QA，逐項要求 11 個最終宣告各只保留一個 canonical owner；回歸檢查會逐一確認每個值的數量必須剛好為 1，而非只比較合計數。
+- V788 合併後 GitHub Actions 實測：16,826 個 CSS 宣告、6,578 個 `!important`、2,327 個散落 HEX、496 個中央 Token HEX。
