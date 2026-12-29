@@ -603,6 +603,24 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <div class="oasis-top-result" id="oasisTopResult"></div>
 </div>
 
+<section class="card oasis-coordinate-roster-card" id="oasisCoordinateRosterPanel" aria-label="已記錄的綠洲座標">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+    <div>
+      <div class="title">📍 綠洲座標清單 <span id="oasisCoordinateRosterCount" class="small" style="font-weight:700">0</span></div>
+      <div class="small" style="color:var(--tt-theme-muted)">由 F7 同步記錄；資料保存在 Toolkit，可依群組篩選或逐筆刪除。</div>
+    </div>
+    <label class="small" for="oasisCoordinateRosterFilter" style="display:flex;align-items:center;gap:7px;white-space:nowrap">群組
+      <select id="oasisCoordinateRosterFilter" style="min-width:120px;max-width:190px"></select>
+    </label>
+  </div>
+  <div id="oasisCoordinateRosterList" class="oasis-coordinate-roster-list" style="display:grid;gap:7px">
+    <div class="small" style="color:var(--tt-theme-muted)">尚未記錄綠洲座標。</div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px">
+    <button class="oasis-mini-btn danger" id="oasisCoordinateRosterClear" type="button">清空座標清單</button>
+  </div>
+</section>
+
 <section class="oasis-inventory-settings-panel" aria-label="兵力設定與派兵紀錄">
 <details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>
     <summary>🪖 本輪兵力同步與設定</summary>
