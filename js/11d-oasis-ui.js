@@ -172,6 +172,31 @@ function parseOasisScreenOcrRosterCounts(text,beastAliases){
   return Object.keys(counts).length?counts:null;
 }
 
+function isCompleteOasisScreenClipboardPayload(raw){
+  const normalized=String(raw||"")
+    .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF]/g,"")
+    .replace(/[−－]/g,"-");
+  const hasOasisHeader=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(normalized);
+  const hasCoordinate=/[（(]\\s*([+-]?\\d+)\\s*[|｜]\\s*([+-]?\\d+)\\s*[）)]/.test(normalized);
+  const hasRosterEnd=/掠奪模擬距離/.test(normalized);
+  if(!hasOasisHeader||!hasCoordinate||!hasRosterEnd)return false;
+
+  const beastAliases={
+    rat:["老鼠","野鼠"],
+    spider:["蜘蛛","野蜘蛛"],
+    snake:["毒蛇","蛇","野蛇"],
+    bat:["蝙蝠","野蝙蝠"],
+    boar:["野豬"],
+    wolf:["野狼"],
+    bear:["灰熊"],
+    croc:["鱷魚","鳄鱼"],
+    tiger:["老虎"],
+    elephant:["大象"]
+  };
+  const counts=parseOasisScreenOcrRosterCounts(normalized,beastAliases);
+  return !!(counts&&Object.keys(counts).length);
+}
+
 function parsePastedOasisInfo(){
   const raw=$("#oasisPaste")?.value||"";
   if(!raw.trim()){
@@ -421,20 +446,42 @@ function oasisPasteHasCompleteDispatchData(raw){
     // iOS Safari may expose the complete Shortcut clipboard payload on the paste event
     // before the textarea's native value/input event has settled. Read that payload
     // synchronously for oasis screen OCR so a partial textarea snapshot cannot win.
-    let clipboardText="";
+    const clipboardCandidates=[];
+    const addClipboardCandidate=value=>{
+      const candidate=String(value||"").trim();
+      if(candidate&&!clipboardCandidates.includes(candidate))clipboardCandidates.push(candidate);
+    };
     try{
-      clipboardText=event.clipboardData?.getData("text/plain")||event.clipboardData?.getData("text")||"";
+      const clipboard=event.clipboardData;
+      addClipboardCandidate(clipboard?.getData("text/plain"));
+      addClipboardCandidate(clipboard?.getData("text"));
+      const html=clipboard?.getData("text/html")||"";
+      if(html){
+        const template=document.createElement("template");
+        template.innerHTML=html;
+        addClipboardCandidate(template.content.textContent||"");
+      }
     }catch(error){
       console.warn("[Travian Oasis] Unable to read paste clipboard payload",error);
     }
-    const isOasisScreenClipboard=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(clipboardText);
-    if(isOasisScreenClipboard&&clipboardText.trim()){
-      event.preventDefault();
-      // This tool processes one oasis per paste; replace an earlier incomplete snapshot
-      // instead of appending the same clipboard text after it.
-      input.value=clipboardText;
-      input.setSelectionRange(input.value.length,input.value.length);
-      input.dispatchEvent(new Event("input",{bubbles:true}));
+    const isOasisScreenClipboard=clipboardCandidates.some(candidate=>
+      /(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(candidate)
+    );
+    const completeClipboardText=clipboardCandidates.find(isCompleteOasisScreenClipboardPayload);
+    if(isOasisScreenClipboard){
+      if(completeClipboardText){
+        // Only take over the paste when one clipboard representation contains the full
+        // coordinate, beast roster, and end marker. Prefer it over stale partial text.
+        event.preventDefault();
+        input.value=completeClipboardText;
+        input.setSelectionRange(input.value.length,input.value.length);
+        input.dispatchEvent(new Event("input",{bubbles:true}));
+      }else{
+        // A title-only/coordinate-only clipboard snapshot is not authoritative. Leave
+        // native paste enabled and select the old value so iOS can replace it with the
+        // settled clipboard payload instead of locking the textarea to a partial copy.
+        input.setSelectionRange(0,input.value.length);
+      }
     }
     scheduleParse(450);
   });
