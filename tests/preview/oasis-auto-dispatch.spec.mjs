@@ -1062,6 +1062,9 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
       ['25%木材', 'wood25'],
       ['25%木材 25%糧食', 'wood25_crop25'],
       ['25%泥土', 'clay25'],
+      ['25%磚塊', 'clay25'],
+      ['25%砖块', 'clay25'],
+      ['25%磚塊 25%糧食', 'clay25_crop25'],
       ['25%泥土 25%糧食', 'clay25_crop25'],
       ['25%鐵礦', 'iron25'],
       ['25%鐵礦 25%糧食', 'iron25_crop25'],
@@ -1128,6 +1131,58 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
 });
 
 
+
+
+test('Travian Taiwanese 25% 磚塊 oasis bonus is classified as clay and updates an existing unknown roster row', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const result = await page.evaluate(() => {
+    const api = window.TTOasisCoordinateRoster;
+    if (!api) throw new Error('Toolkit oasis roster bridge is unavailable');
+    localStorage.removeItem('travianToolkitOasisCoordinateRosterV1');
+
+    const oldRecord = api.captureFromPageText('未被佔領的綠州 (−75|141)\n加成\n軍隊：');
+    const directional = String.fromCharCode(0x202D, 0x202D) + '25' +
+      String.fromCharCode(0x202C) + '%' + String.fromCharCode(0x202C) + ' 磚塊';
+    const source = [
+      '未被佔領的綠州 (−75|141)',
+      '中心地圖',
+      '掠奪荒廢之綠州',
+      '加入掠奪清單',
+      '加成',
+      directional,
+      '軍隊：',
+      '鼠 20 老鼠',
+      '蜘蛛 12 蜘蛛',
+      '野豬 6 野豬',
+      '掠奪模擬',
+      '距離 61.4 資源田',
+      '報告',
+      '附近的情勢'
+    ].join('\n');
+    const classified = api.captureFromPageText(source);
+    const item = api.getAll().find(row => row.coord === '-75|141');
+    return {
+      oldStatus: oldRecord.status,
+      classifiedStatus: classified.status,
+      categoryKey: item?.categoryKey,
+      categoryLabel: item?.categoryLabel,
+      rosterCount: api.getAll().length
+    };
+  });
+
+  expect(result.oldStatus).toBe('added');
+  expect(result.classifiedStatus).toBe('updated');
+  expect(result.categoryKey).toBe('clay25');
+  expect(result.categoryLabel).toBe('泥土 25%');
+  expect(result.rosterCount).toBe(1);
+});
 test('F7 can save a validated oasis coordinate and category from incomplete text without marking it freshly scanned', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
