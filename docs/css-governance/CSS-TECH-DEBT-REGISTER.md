@@ -1,8 +1,8 @@
 # CSS Technical Debt Register
 
-盤點日期：2026-12-19（V592 候選基準；V587／V588／V589／V590／V592 變更已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
+盤點日期：2026-12-29（V788 正式基準；V785 至 V788 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
 
-本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V590 `!important` 基數目前仍為 **6,626 個 AST 宣告**，以下作為一項分批治理問題記錄，並非逐條列出所有宣告；逐條行號請以 `rg -n '!important' css` 取得。每項都列定位、影響與修改風險。沒有一項建議直接移除仍有用途的規則。
+本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V787 GitHub Actions 正式量測為 **6,578 個 AST `!important` 宣告、2,327 個散落 HEX（不含 CSS50）、496 個中央 Token HEX**；以下仍將重要性疊加作為一項分批治理問題記錄，而非逐條列出所有宣告。每項都列定位、影響與修改風險。沒有一項建議直接移除仍有用途的規則。
 
 | ID | 檔案／行號 | 類型與影響 | 嚴重度 | 建議處理 | 修改風險 | 影響 Punch |
 |---|---|---|---|---|---|---|
@@ -102,3 +102,11 @@
 - PUNCHI 紀念橫幅：舊版卡片 display、min-height、padding、border-radius、background 及舊 artwork 的 position／尺寸／object-fit／object-position／opacity，共移除 11 個 base declarations；同一手機斷點舊 border-radius 再移除 1 個。保留後段完整圖片展示的 block／contain 設定與手機 12px 圓角。
 - 盟友個人頁面的 arrival-offset 控制：V764 舊尺寸、間距與文字設定已由 V765 及後續 V766／V772 最終規則接手，移除 23 個早期宣告；保留最終緊湊 Punch 控制外觀、按鈕高度與手機斷點設定。
 - 本批合計移除 35 個不同值但完全被後段接手的冗餘宣告；不改 selector、specificity、media query、互動或最終計算值，亦不動重要性標記、HEX、Token。QA 以 PostCSS AST 驗證 35 個舊值皆不存在且最終 owner 值仍完整存在。正式債務量以 V787 CI 為準。
+
+
+## V788 更新（2026-12-29）
+
+- CSS60 Alliance Operations 清理 11 個可證明完全重複的宣告：ops-metrics 的 3 個 grid 宣告、ops-metric 的 border/background、ops-metric small 的 color/font-size、ops-metric b 的 tabular-nums，以及 ops-plan-times 的 3 個 grid 宣告。
+- 所有被移除值都在相同 selector 與相同 at-rule context 的後段規則中保留完全相同的宣告；只移除前段副本，不刪除不同的 padding、border-radius、色彩、字級或任何手機斷點規則。
+- 新增 PostCSS AST QA，逐項要求 11 個值在 CSS60 中都只剩一個 canonical owner。版本與 CSS60 cache key 同步更新至 V788。
+- V787 CI 正式基準：16,837 個 CSS 宣告、6,578 個 !important、2,327 個散落 HEX、496 個中央 Token HEX。V788 預期總宣告數減少 11；其餘三項不應變動，最後數據以 V788 CI 實測為準。
