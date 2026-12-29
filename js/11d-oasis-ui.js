@@ -206,7 +206,7 @@ function renderOasisClipboardRecoveryStatus(raw,coordMatch){
   heading.textContent="⚠️ 已辨識座標 "+coordMatch[1]+"|"+coordMatch[2]+"，但目前貼上內容沒有野怪數量。";
   const diagnostic=document.createElement("div");
   diagnostic.className="small";
-  const compact=String(raw||"").replace(/\\s+/g," ").trim();
+  const compact=String(raw||"").replace(/\s+/g," ").trim();
   const tail=compact.slice(-36);
   diagnostic.textContent="目前收到 "+String(raw||"").length+" 字；最後內容：「"+tail+"」。";
   status.append(heading,diagnostic);
@@ -230,7 +230,7 @@ function renderOasisClipboardRecoveryStatus(raw,coordMatch){
     try{
       const clipboardText=String(await navigator.clipboard.readText()||"");
       if(!isCompleteOasisScreenClipboardPayload(clipboardText)){
-        const flattened=clipboardText.replace(/\\s+/g," ").trim();
+        const flattened=clipboardText.replace(/\s+/g," ").trim();
         diagnostic.textContent=clipboardText
           ? "剪貼簿重讀仍只有 "+clipboardText.length+" 字；最後內容：「"+flattened.slice(-36)+"」。來源文字仍不完整。"
           : "剪貼簿沒有可讀取的文字。請重新執行 iPhone 螢幕文字擷取。";
@@ -246,7 +246,7 @@ function renderOasisClipboardRecoveryStatus(raw,coordMatch){
       if(parsed&&oasisReadBeastData().length){
         runOasisCalculation({scrollToInventory:true});
       }else{
-        renderOasisClipboardRecoveryStatus(clipboardText,clipboardText.match(/[（(]\\s*([+-]?\\d+)\\s*[|｜]\\s*([+-]?\\d+)\\s*[）)]/));
+        renderOasisClipboardRecoveryStatus(clipboardText,clipboardText.match(/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/));
       }
     }catch(error){
       diagnostic.textContent="Safari 未能讀取系統剪貼簿。請確認允許貼上後，再試一次。";
