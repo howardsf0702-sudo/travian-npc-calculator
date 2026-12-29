@@ -360,7 +360,7 @@ function oasisPasteHasCompleteDispatchData(raw){
       lastParsedText=raw;
       const parsed=parsePastedOasisInfo();
       if(parsed && pastePending){
-        const isScreenOcr=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州]|掠奪模擬距離)/.test(normalized)&&/軍隊\s*[:：]/.test(normalized);
+        const isScreenOcr=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州]|掠奪模擬距離)/.test(normalized);
         const screenOcrSettled=!isScreenOcr||/掠奪模擬距離/.test(normalized);
         const complete=screenOcrSettled&&oasisPasteHasCompleteDispatchData(raw);
         if(complete){
@@ -409,7 +409,8 @@ function oasisPasteHasCompleteDispatchData(raw){
       pastePending=true;
       prepareDispatchTab();
     }
-    scheduleParse(isPasteInput?450:260);
+    const isScreenOcrInput=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州]|掠奪模擬距離)/.test(input.value||"");
+    scheduleParse(isPasteInput?(isScreenOcrInput?450:100):260);
   });
   // 在原生貼上事件當下同步建立分頁，避免計算結束後才開窗遭瀏覽器封鎖。
   input.addEventListener("paste",()=>{
