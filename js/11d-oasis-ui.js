@@ -376,7 +376,7 @@ function parseOasisResourceCategory(raw){
   const scope=bonusMarker?bonusMarker[1]:(text.length<=80?text:text.slice(0,80));
   const aliases={
     wood:"(?:木材|木料|木頭|木头|wood|lumber)",
-    clay:"(?:泥土|黏土|粘土|clay)",
+    clay:"(?:磚塊|砖块|泥磚|泥砖|泥土|黏土|粘土|clay)",
     iron:"(?:鐵礦|铁矿|iron)",
     crop:"(?:糧食|粮食|穀物|谷物|作物|crop)"
   };

@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 802) fail(`Expected version.json version 802, found ${version.version}`);
+  if (version.version !== 803) fail(`Expected version.json version 803, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '802.0.0') fail(`Expected package.json version 802.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V802');
+  if (packageMeta && packageMeta.version !== '803.0.0') fail(`Expected package.json version 803.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V803');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="802"') || !html.includes('V802')) fail('index.html version markers are not consistently set to V802');
+  if (!html.includes('content="803"') || !html.includes('V803')) fail('index.html version markers are not consistently set to V803');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -168,6 +168,8 @@ function checkVersion() {
     oasisCoordinateRosterSource.includes('function exportOasisRosterForAhk()') &&
     oasisCoordinateRosterSource.includes('OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000') &&
     oasisCoordinateRosterSource.includes('classifyResourceBonus:parseOasisResourceCategory') &&
+    oasisCoordinateRosterSource.includes('磚塊|砖块|泥磚|泥砖') &&
+    oasisScreenOcrTests.includes('Travian Taiwanese 25% 磚塊 oasis bonus is classified as clay') &&
     oasisCoordinateRosterSource.includes('window.TTOasisCoordinateRoster=Object.freeze(') &&
     oasisCoordinateRosterSource.includes('travianToolkitOasisCoordinateRosterV1') &&
     oasisCoordinateRosterCloudSync.includes('travianToolkitOasisCoordinateRosterV1') &&
@@ -178,8 +180,8 @@ function checkVersion() {
     html.includes('綠洲種類') &&
     oasisScreenOcrTests.includes('Toolkit owns oasis resource classification, scan history and duplicate-dispatch metadata') &&
     oasisScreenOcrTests.includes('F7 can save a validated oasis coordinate and category from incomplete text without marking it freshly scanned');
-  if (oasisCoordinateRosterRegression) pass('V798 makes Toolkit the oasis data source with resource-bonus classification, scan history, the existing duplicate-dispatch log, AHK export bridge and cloud sync');
-  else fail('V798 oasis roster must classify resource bonuses, persist scan and dispatch metadata, expose the AHK bridge and keep cloud sync');
+  if (oasisCoordinateRosterRegression) pass('V803 keeps Toolkit as the oasis data source and recognizes Travian Taiwanese 磚塊 as clay, with scan history, duplicate-dispatch protection, AHK export and cloud sync');
+  else fail('V803 oasis roster must recognize the 磚塊 clay alias and preserve classification, scan/dispatch metadata, the AHK bridge and cloud sync');
 
   const oasisRosterCollapsedByDefault =
     html.includes('id="oasisCoordinateRosterDetails"') &&
