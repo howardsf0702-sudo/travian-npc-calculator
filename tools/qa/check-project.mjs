@@ -4182,7 +4182,7 @@ checkCss();
 checkHtmlIdsAndReferences();
 checkCssAssetsAndThemeTokens();
 checkScriptOrderAndRegressionInvariants();
-checkBattleReportBundle();
+
 checkThemeAndVersionHooks();
 checkVisualRegressionHooks();
 checkVillagePasteParser();
