@@ -994,3 +994,42 @@ test('existing oasis paste formats keep their original before-name and after-nam
     { ok: true, boar: '8', wolf: '', bear: '' }
   ]);
 });
+
+
+test('F7 oasis coordinate capture saves only the oasis heading coordinate in Toolkit storage', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const result = await page.evaluate(() => {
+    const key = 'travianToolkitOasisCoordinateRosterV1';
+    localStorage.removeItem(key);
+    const roster = window.TTOasisCoordinateRoster;
+    if (!roster || typeof roster.captureFromPageText !== 'function') throw new Error('Toolkit oasis coordinate bridge missing');
+    const source = '已被佔領的綠洲 (-59|81)\n中心地圖\nX: 70|70';
+    const added = roster.captureFromPageText(source, '自動記錄');
+    const duplicate = roster.captureFromPageText(source, '另一群組');
+    const unrelated = roster.captureFromPageText('村莊 A (-77|66)\n中心地圖', '不應加入');
+    return {
+      added,
+      duplicate,
+      unrelated,
+      all: roster.getAll(),
+      renderedCount: document.getElementById('oasisCoordinateRosterCount')?.textContent || '',
+      renderedRows: document.querySelectorAll('#oasisCoordinateRosterList .oasis-coordinate-roster-row').length
+    };
+  });
+
+  expect(result.added.status).toBe('added');
+  expect(result.added.coord).toBe('-59|81');
+  expect(result.duplicate.status).toBe('duplicate');
+  expect(result.unrelated.status).toBe('invalid');
+  expect(result.all).toHaveLength(1);
+  expect(result.all[0]).toMatchObject({ x: -59, y: 81, group: '自動記錄', source: 'F7' });
+  expect(result.renderedCount).toBe('1');
+  expect(result.renderedRows).toBe(1);
+});
