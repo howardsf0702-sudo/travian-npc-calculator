@@ -96,6 +96,13 @@ function saveOasisDispatch(coord){
   }catch(e){
     console.warn("[Travian Oasis] could not save dispatch history",e);
   }
+  // V798: persist the existing duplicate-protection event in the Toolkit coordinate record too.
+  try{
+    const roster=window.TTOasisCoordinateRoster;
+    if(roster&&typeof roster.markDispatch==="function")roster.markDispatch(key,now);
+  }catch(error){
+    console.warn("[Travian Oasis] could not update Toolkit oasis dispatch timestamp",error);
+  }
 }
 
 /**
@@ -414,6 +421,7 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
   }
 
   saveOasisDispatch(coord);
+  try{window.TTOasisCoordinateRoster?.markDispatch?.(coord,Date.now());}catch(error){console.warn('[Travian Oasis] Toolkit dispatch metadata update failed',error);}
   if(inventory)inventory.render();
   refreshOasisDispatchAvailability();
 

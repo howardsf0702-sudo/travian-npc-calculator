@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 797) fail(`Expected version.json version 797, found ${version.version}`);
+  if (version.version !== 798) fail(`Expected version.json version 798, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '797.0.0') fail(`Expected package.json version 797.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V797');
+  if (packageMeta && packageMeta.version !== '798.0.0') fail(`Expected package.json version 798.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V798');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="797"') || !html.includes('V797')) fail('index.html version markers are not consistently set to V797');
+  if (!html.includes('content="798"') || !html.includes('V798')) fail('index.html version markers are not consistently set to V798');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -157,17 +157,29 @@ function checkVersion() {
 
   const oasisCoordinateRosterSource = read('js/11d-oasis-ui.js');
   const oasisCoordinateRosterCloudSync = read('js/10-cloud-sync.js');
+  const oasisDispatchSource = read('js/11c-oasis-dispatch.js');
   const oasisCoordinateRosterRegression =
     oasisCoordinateRosterSource.includes('function parseOasisHeadingCoordinate(raw)') &&
-    oasisCoordinateRosterSource.includes('function captureOasisCoordinateFromPageText(raw,groupName=\"未分類\")') &&
-    oasisCoordinateRosterSource.includes('existing=items.find(item=>item.x===parsed.x&&item.y===parsed.y)') &&
+    oasisCoordinateRosterSource.includes('function parseOasisResourceCategory(raw)') &&
+    oasisCoordinateRosterSource.includes('function captureOasisCoordinateFromPageText(raw,metadata={})') &&
+    oasisCoordinateRosterSource.includes('function markOasisScanResult(coord,result,beasts=[])') &&
+    oasisCoordinateRosterSource.includes('if(metadata.scanResult){') &&
+    oasisCoordinateRosterSource.includes('function markOasisDispatchOpened(coord,ts=Date.now())') &&
+    oasisCoordinateRosterSource.includes('function exportOasisRosterForAhk()') &&
+    oasisCoordinateRosterSource.includes('OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000') &&
+    oasisCoordinateRosterSource.includes('classifyResourceBonus:parseOasisResourceCategory') &&
     oasisCoordinateRosterSource.includes('window.TTOasisCoordinateRoster=Object.freeze(') &&
     oasisCoordinateRosterSource.includes('travianToolkitOasisCoordinateRosterV1') &&
     oasisCoordinateRosterCloudSync.includes('travianToolkitOasisCoordinateRosterV1') &&
-    html.includes('id=\"oasisCoordinateRosterPanel\"') &&
-    oasisScreenOcrTests.includes('F7 oasis coordinate capture saves only the oasis heading coordinate in Toolkit storage');
-  if (oasisCoordinateRosterRegression) pass('V797 stores validated F7 oasis-heading coordinates in Toolkit, prevents duplicates, exposes group management and includes the data in cloud sync');
-  else fail('V797 F7 oasis coordinate capture must validate the oasis heading, deduplicate, persist in Toolkit and cloud-sync the coordinate roster');
+    oasisCoordinateRosterCloudSync.includes('travianOasisDispatchLogV1') &&
+    oasisDispatchSource.includes('roster.markDispatch(key,now)') &&
+    oasisScreenOcrTests.includes('window.saveOasisDispatch({ x: -58, y: 82 })') &&
+    html.includes('id="oasisCoordinateRosterPanel"') &&
+    html.includes('綠洲種類') &&
+    oasisScreenOcrTests.includes('Toolkit owns oasis resource classification, scan history and duplicate-dispatch metadata') &&
+    oasisScreenOcrTests.includes('F7 can save a validated oasis coordinate and category from incomplete text without marking it freshly scanned');
+  if (oasisCoordinateRosterRegression) pass('V798 makes Toolkit the oasis data source with resource-bonus classification, scan history, the existing duplicate-dispatch log, AHK export bridge and cloud sync');
+  else fail('V798 oasis roster must classify resource bonuses, persist scan and dispatch metadata, expose the AHK bridge and keep cloud sync');
 
   const enemyMonitorSource=read('js/12-enemy-population-monitor.js');
   const enemySummaryAndAlertNavigation=
@@ -430,8 +442,8 @@ function checkVersion() {
   else fail('V741 repeated legacy CSS30 color values must resolve through the exact existing aliases or dedicated CSS50 semantic tokens');
 
   const v723OasisPasteCacheKeys =
-    html.includes('js/11c-oasis-dispatch.js?v=752-oasis-dispatch-source-village-id') &&
-    html.includes('js/11d-oasis-ui.js?v=797-f7-oasis-coordinate-roster-toolkit-storage');
+    html.includes('js/11c-oasis-dispatch.js?v=798-toolkit-oasis-dispatch-history') &&
+    html.includes('js/11d-oasis-ui.js?v=798-resource-categorized-oasis-roster');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
  

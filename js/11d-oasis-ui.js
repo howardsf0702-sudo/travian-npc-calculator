@@ -305,20 +305,31 @@ function renderOasisClipboardRecoveryStatus(raw,coordMatch){
 
 
 const OASIS_COORDINATE_ROSTER_STORAGE_KEY="travianToolkitOasisCoordinateRosterV1";
+const OASIS_DISPATCH_LOG_STORAGE_KEY="travianOasisDispatchLogV1";
+const OASIS_DUPLICATE_BLOCK_MS=3.5*60*60*1000;
+const OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000;
+
+function normalizeOasisRosterItem(item){
+  const x=Number(item.x),y=Number(item.y);
+  return {
+    x,y,coord:String(item.coord||x+"|"+y),
+    categoryKey:String(item.categoryKey||"unknown"),
+    categoryLabel:String(item.categoryLabel||"未辨識種類"),
+    addedAt:String(item.addedAt||""),
+    source:String(item.source||"F7"),
+    lastScanAt:String(item.lastScanAt||""),
+    lastScanResult:String(item.lastScanResult||""),
+    lastBeasts:Array.isArray(item.lastBeasts)?item.lastBeasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0):[],
+    lastDispatchAt:String(item.lastDispatchAt||"")
+  };
+}
 
 function loadOasisCoordinateRoster(){
   try{
     const stored=JSON.parse(localStorage.getItem(OASIS_COORDINATE_ROSTER_STORAGE_KEY)||"[]");
     if(!Array.isArray(stored))return [];
     return stored.filter(item=>item&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y)))
-      .map(item=>({
-        x:Number(item.x),
-        y:Number(item.y),
-        coord:String(item.coord||String(Number(item.x))+"|"+String(Number(item.y))),
-        group:String(item.group||"未分類").slice(0,40),
-        addedAt:String(item.addedAt||""),
-        source:String(item.source||"F7")
-      }));
+      .map(normalizeOasisRosterItem);
   }catch(error){
     console.warn("[Travian Oasis] Unable to load coordinate roster",error);
     return [];
@@ -356,25 +367,138 @@ function parseOasisHeadingCoordinate(raw){
   return {x,y,coord:String(x)+"|"+String(y)};
 }
 
-function captureOasisCoordinateFromPageText(raw,groupName="未分類"){
-  const parsed=parseOasisHeadingCoordinate(raw);
-  if(!parsed)return {status:"invalid"};
-  const items=loadOasisCoordinateRoster();
-  const existing=items.find(item=>item.x===parsed.x&&item.y===parsed.y);
-  if(existing)return {status:"duplicate",coord:parsed.coord,group:existing.group};
+function parseOasisResourceCategory(raw){
+  const text=String(raw||"")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
+    .replace(/[％]/g,"%")
+    .toLowerCase();
+  const bonusMarker=text.match(/(?:加成|bonus)\s*[:：]?\s*([\s\S]{0,120})/i);
+  const scope=bonusMarker?bonusMarker[1]:(text.length<=80?text:text.slice(0,80));
+  const aliases={
+    wood:"(?:木材|木料|木頭|木头|wood|lumber)",
+    clay:"(?:泥土|黏土|粘土|clay)",
+    iron:"(?:鐵礦|铁矿|iron)",
+    crop:"(?:糧食|粮食|穀物|谷物|作物|crop)"
+  };
+  const found={wood:[],clay:[],iron:[],crop:[]};
+  const resourcePattern="("+Object.values(aliases).join("|")+")";
+  const bonusPattern=new RegExp("(\\d{1,2})\\s*%\\s*"+resourcePattern+"|"+resourcePattern+"\\s*(\\d{1,2})\\s*%","gi");
+  const resolveResource=token=>{
+    for(const [key,pattern] of Object.entries(aliases))if(new RegExp("^"+pattern+"$","i").test(token))return key;
+    return "";
+  };
+  for(const match of scope.matchAll(bonusPattern)){
+    const pct=Number(match[1]||match[4]);
+    const resource=resolveResource(match[2]||match[3]||"");
+    if(resource&&[25,50].includes(pct)&&!found[resource].includes(pct))found[resource].push(pct);
+  }
+  const primary=["wood","clay","iron"].filter(key=>found[key].length);
+  const crop=found.crop.includes(50)?50:found.crop.includes(25)?25:0;
+  if(primary.length===0){
+    if(crop===50)return {key:"crop50",label:"糧食 50%"};
+    if(crop===25)return {key:"crop25",label:"糧食 25%"};
+    return {key:"unknown",label:"未辨識種類"};
+  }
+  if(primary.length!==1)return {key:"unknown",label:"未辨識種類"};
+  const resource=primary[0];
+  const pct=found[resource].includes(50)?50:found[resource].includes(25)?25:0;
+  if(!pct)return {key:"unknown",label:"未辨識種類"};
+  const names={wood:"木材",clay:"泥土",iron:"鐵礦"};
+  if(pct===50)return {key:resource+"50",label:names[resource]+" 50%"};
+  if(crop===25)return {key:resource+"25_crop25",label:(resource==="wood"?"木糧":resource==="clay"?"泥糧":"鐵糧")+" 25%＋糧食 25%"};
+  if(crop===50)return {key:"unknown",label:"未辨識種類"};
+  return {key:resource+"25",label:names[resource]+" 25%"};
+}
 
-  const group=String(groupName||"未分類").trim().slice(0,40)||"未分類";
-  items.unshift({
-    x:parsed.x,
-    y:parsed.y,
-    coord:parsed.coord,
-    group,
-    addedAt:new Date().toISOString(),
-    source:"F7"
-  });
+function getOasisDispatchLog(){
+  const now=Date.now();
+  try{
+    const saved=JSON.parse(localStorage.getItem(OASIS_DISPATCH_LOG_STORAGE_KEY)||"[]");
+    return Array.isArray(saved)?saved.filter(record=>record&&Number.isFinite(Number(record.ts))&&now>=Number(record.ts)&&now-Number(record.ts)<OASIS_DUPLICATE_BLOCK_MS):[];
+  }catch(error){return [];}
+}
+
+function findOasisDispatchGuard(coord){
+  const key=String(coord||"");
+  const record=getOasisDispatchLog().filter(item=>item.coord===key).sort((a,b)=>Number(b.ts)-Number(a.ts))[0];
+  if(!record)return {blocked:false,remainingMs:0,ts:0};
+  const elapsed=Date.now()-Number(record.ts);
+  const remainingMs=Math.max(0,OASIS_DUPLICATE_BLOCK_MS-elapsed);
+  return {blocked:remainingMs>0,remainingMs,ts:Number(record.ts)};
+}
+
+function upsertOasisCoordinate(parsed,metadata={}){
+  const items=loadOasisCoordinateRoster();
+  let item=items.find(row=>row.x===parsed.x&&row.y===parsed.y);
+  const isNew=!item;
+  const category=parseOasisResourceCategory(metadata.pageText||"");
+  const now=new Date().toISOString();
+  if(!item){
+    item={x:parsed.x,y:parsed.y,coord:parsed.coord,categoryKey:category.key,categoryLabel:category.label,addedAt:now,source:"F7",lastScanAt:"",lastScanResult:"",lastBeasts:[],lastDispatchAt:""};
+    items.unshift(item);
+  }else if(category.key!=="unknown"){
+    item.categoryKey=category.key;
+    item.categoryLabel=category.label;
+  }
+  if(metadata.scanResult){
+    item.lastScanAt=now;
+    item.lastScanResult=String(metadata.scanResult);
+  }
+  if(Array.isArray(metadata.beasts))item.lastBeasts=metadata.beasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0);
   if(!saveOasisCoordinateRoster(items))return {status:"error",coord:parsed.coord};
   renderOasisCoordinateRoster();
-  return {status:"added",coord:parsed.coord,group};
+  return {status:isNew?"added":"updated",x:parsed.x,y:parsed.y,coord:parsed.coord,categoryKey:item.categoryKey,categoryLabel:item.categoryLabel};
+}
+
+function captureOasisCoordinateFromPageText(raw,metadata={}){
+  const parsed=parseOasisHeadingCoordinate(raw);
+  if(!parsed)return {status:"invalid"};
+  return upsertOasisCoordinate(parsed,{...metadata,pageText:raw});
+}
+
+function markOasisScanResult(coord,result,beasts=[]){
+  const key=typeof coord==="string"?coord:String(coord?.coord||Number(coord?.x)+"|"+Number(coord?.y));
+  const items=loadOasisCoordinateRoster();
+  const item=items.find(row=>row.coord===key);
+  if(!item)return {status:"not_found",coord:key};
+  item.lastScanAt=new Date().toISOString();
+  item.lastScanResult=String(result||"");
+  if(Array.isArray(beasts))item.lastBeasts=beasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0);
+  if(!saveOasisCoordinateRoster(items))return {status:"error",coord:key};
+  renderOasisCoordinateRoster();
+  return {status:"updated",coord:key};
+}
+
+function markOasisDispatchOpened(coord,ts=Date.now()){
+  const key=typeof coord==="string"?coord:String(coord?.coord||Number(coord?.x)+"|"+Number(coord?.y));
+  const items=loadOasisCoordinateRoster();
+  const item=items.find(row=>row.coord===key);
+  if(!item)return {status:"not_found",coord:key};
+  item.lastDispatchAt=new Date(Number(ts)).toISOString();
+  if(!saveOasisCoordinateRoster(items))return {status:"error",coord:key};
+  renderOasisCoordinateRoster();
+  return {status:"updated",coord:key};
+}
+
+function resetOasisScanHistory(){
+  const items=loadOasisCoordinateRoster();
+  items.forEach(item=>{item.lastScanAt="";item.lastScanResult="";item.lastBeasts=[];});
+  if(!saveOasisCoordinateRoster(items))return {ok:false,removed:0};
+  renderOasisCoordinateRoster();
+  return {ok:true,reset:items.length};
+}
+
+function exportOasisRosterForAhk(){
+  return loadOasisCoordinateRoster().map(item=>{
+    const guard=findOasisDispatchGuard(item.coord);
+    const scanAt=Date.parse(item.lastScanAt||"");
+    const scanFresh=Number.isFinite(scanAt)&&Date.now()>=scanAt&&Date.now()-scanAt<OASIS_SCAN_REPEAT_WINDOW_MS;
+    const fields=[
+      item.coord,item.categoryKey,item.categoryLabel,item.lastScanAt,item.lastScanResult,
+      item.lastDispatchAt,guard.blocked?"1":"0",String(guard.remainingMs),scanFresh?"1":"0"
+    ];
+    return fields.map(value=>String(value??"").replace(/[\t\r\n]/g," ")).join("\t");
+  }).join("\n")||"__TT_OASIS_ROSTER_EMPTY__";
 }
 
 function removeOasisCoordinateFromRoster(coord){
@@ -391,27 +515,27 @@ function renderOasisCoordinateRoster(){
 
   const items=loadOasisCoordinateRoster();
   const previousFilter=filter.value||"__all__";
-  const groups=[...new Set(items.map(item=>item.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
+  const categories=[...new Set(items.map(item=>item.categoryLabel).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
   filter.replaceChildren();
   const allOption=document.createElement("option");
   allOption.value="__all__";
-  allOption.textContent="全部群組";
+  allOption.textContent="全部種類";
   filter.appendChild(allOption);
-  groups.forEach(group=>{
+  categories.forEach(category=>{
     const option=document.createElement("option");
-    option.value=group;
-    option.textContent=group;
+    option.value=category;
+    option.textContent=category;
     filter.appendChild(option);
   });
-  filter.value=groups.includes(previousFilter)?previousFilter:"__all__";
+  filter.value=categories.includes(previousFilter)?previousFilter:"__all__";
   count.textContent=String(items.length);
   list.replaceChildren();
 
-  const visible=filter.value==="__all__"?items:items.filter(item=>item.group===filter.value);
+  const visible=filter.value==="__all__"?items:items.filter(item=>item.categoryLabel===filter.value);
   if(!visible.length){
     const empty=document.createElement("div");
     empty.className="small oasis-coordinate-roster-empty";
-    empty.textContent=items.length?"這個群組目前沒有座標。":"尚未記錄綠洲座標。可在 F6 開啟同步記錄後，選取綠洲按 F7。";
+    empty.textContent=items.length?"這個種類目前沒有座標。":"尚未記錄綠洲座標。使用 F7 辨識綠洲後，Toolkit 會自動新增並分類。";
     list.appendChild(empty);
     return;
   }
@@ -425,13 +549,28 @@ function renderOasisCoordinateRoster(){
     const coord=document.createElement("strong");
     coord.textContent="("+item.coord+")";
     coord.style.cssText="font-variant-numeric:tabular-nums;letter-spacing:.02em;";
-    const group=document.createElement("span");
-    group.textContent=item.group;
-    group.style.cssText="font-size:12px;color:var(--tt-theme-muted);";
-    const date=document.createElement("span");
-    date.textContent=item.addedAt?new Date(item.addedAt).toLocaleString("zh-TW",{hour12:false}):"";
-    date.style.cssText="font-size:11px;color:var(--tt-theme-muted);";
-    info.append(coord,group,date);
+    const category=document.createElement("span");
+    category.textContent=item.categoryLabel;
+    category.style.cssText="font-size:12px;color:var(--tt-theme-muted);";
+    const scan=document.createElement("span");
+    const scanLabels={no_beasts:"最近巡航：無野怪",has_beasts:"最近巡航：有野怪",no_safe_plan:"最近巡航：無安全方案",dispatch_opened:"最近巡航：已開啟派兵頁"};
+    scan.textContent=item.lastScanResult?(scanLabels[item.lastScanResult]||"最近巡航："+item.lastScanResult):"尚未巡航";
+    scan.style.cssText="font-size:11px;color:var(--tt-theme-muted);";
+    const beasts=document.createElement("span");
+    const beastSummary=(item.lastBeasts||[]).map(record=>{
+      const beast=BEASTS.find(entry=>entry.k===record.k);
+      return (beast?beast.n:record.k)+" ×"+Number(record.count||0).toLocaleString("zh-TW");
+    }).join("、");
+    beasts.textContent=beastSummary?"野怪："+beastSummary:"";
+    beasts.style.cssText="font-size:11px;color:var(--tt-theme-muted);";
+    const scanDate=document.createElement("span");
+    scanDate.textContent=item.lastScanAt?new Date(item.lastScanAt).toLocaleString("zh-TW",{hour12:false}):"";
+    scanDate.style.cssText="font-size:11px;color:var(--tt-theme-muted);";
+    const guard=findOasisDispatchGuard(item.coord);
+    const dispatch=document.createElement("span");
+    dispatch.textContent=guard.blocked?"防重複保護中（"+Math.ceil(guard.remainingMs/60000)+" 分）":(item.lastDispatchAt?"上次開啟派兵："+new Date(item.lastDispatchAt).toLocaleString("zh-TW",{hour12:false}):"尚無派兵頁紀錄");
+    dispatch.style.cssText="font-size:11px;color:"+(guard.blocked?"var(--tt-theme-warning)":"var(--tt-theme-muted)")+";";
+    info.append(coord,category,scan,beasts,scanDate,dispatch);
     const remove=document.createElement("button");
     remove.type="button";
     remove.className="oasis-mini-btn danger";
@@ -445,6 +584,11 @@ function renderOasisCoordinateRoster(){
 
 window.TTOasisCoordinateRoster=Object.freeze({
   captureFromPageText:captureOasisCoordinateFromPageText,
+  classifyResourceBonus:parseOasisResourceCategory,
+  markScanResult:markOasisScanResult,
+  markDispatch:markOasisDispatchOpened,
+  resetScanHistory:resetOasisScanHistory,
+  exportForAhk:exportOasisRosterForAhk,
   getAll:loadOasisCoordinateRoster,
   remove:removeOasisCoordinateFromRoster
 });

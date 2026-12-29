@@ -188,6 +188,12 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
     localStorage.setItem('travianOasisTroopInventoryV1', JSON.stringify(inventoryState));
     window.__ttGetTrainingVillageDid = village => village === 'CW Laser' ? '23401' : '';
 
+    const oasisRosterPage = '未被佔領的綠洲 (15|20)\n加成\n25%木材';
+    window.TTOasisCoordinateRoster.captureFromPageText(oasisRosterPage, {
+      scanResult: 'has_beasts',
+      beasts: [{ k: 'rat', count: 1 }]
+    });
+
     const fakeTab = {
       closed: false,
       opener: window,
@@ -230,7 +236,9 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
       tk: url.searchParams.get('troop[t6]'),
       club: url.searchParams.get('troop[t1]'),
       fakeTabClosed: window.__ttOasisAutoDispatchFakeTab.closed,
-      reserved: state.used.club1 + state.used.knight1
+      reserved: state.used.club1 + state.used.knight1,
+      rosterItem: window.TTOasisCoordinateRoster.getAll().find(item => item.coord === '15|20') || null,
+      duplicateLog: JSON.parse(localStorage.getItem('travianOasisDispatchLogV1') || '[]')
     };
   });
 
@@ -243,6 +251,9 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
   expect(Number(sent.tk) + Number(sent.club)).toBeGreaterThan(0);
   expect(sent.fakeTabClosed).toBe(false);
   expect(sent.reserved).toBeGreaterThan(0);
+  expect(sent.rosterItem?.lastScanResult).toBe('has_beasts');
+  expect(sent.rosterItem?.lastDispatchAt).not.toBe('');
+  expect(sent.duplicateLog.some(record => record.coord === '15|20')).toBe(true);
 
   await expect.poll(() => page.evaluate(() => {
     const inventory = document.getElementById('oasisTroopInventory');
@@ -823,7 +834,7 @@ test('clipboard reread rejects a beast roster without the OCR section end marker
     '未被佔領的綠州 (−78|88) 中心地圖',
     '掠奪荒廢之綠州',
     '25% 木材軍隊：'
-  ].join('\\n');
+  ].join('\n');
   const rosterWithoutEnd = [
     '未被佔領的綠州 (−78|88) 中心地圖',
     '掠奪荒廢之綠州',
@@ -1010,9 +1021,9 @@ test('F7 oasis coordinate capture saves only the oasis heading coordinate in Too
     localStorage.removeItem(key);
     const roster = window.TTOasisCoordinateRoster;
     if (!roster || typeof roster.captureFromPageText !== 'function') throw new Error('Toolkit oasis coordinate bridge missing');
-    const source = '已被佔領的綠洲 (-59|81)\n中心地圖\nX: 70|70';
-    const added = roster.captureFromPageText(source, '自動記錄');
-    const duplicate = roster.captureFromPageText(source, '另一群組');
+    const source = '已被佔領的綠洲 (-59|81)\n中心地圖\nX: 70|70\n加成\n25%木材';
+    const added = roster.captureFromPageText(source, { scanResult: 'no_beasts', beasts: [] });
+    const duplicate = roster.captureFromPageText(source, { scanResult: 'no_beasts', beasts: [] });
     const unrelated = roster.captureFromPageText('村莊 A (-77|66)\n中心地圖', '不應加入');
     return {
       added,
@@ -1026,10 +1037,132 @@ test('F7 oasis coordinate capture saves only the oasis heading coordinate in Too
 
   expect(result.added.status).toBe('added');
   expect(result.added.coord).toBe('-59|81');
-  expect(result.duplicate.status).toBe('duplicate');
+  expect(result.duplicate.status).toBe('updated');
   expect(result.unrelated.status).toBe('invalid');
   expect(result.all).toHaveLength(1);
-  expect(result.all[0]).toMatchObject({ x: -59, y: 81, group: '自動記錄', source: 'F7' });
+  expect(result.all[0]).toMatchObject({ x: -59, y: 81, categoryKey: 'wood25', categoryLabel: '木材 25%', lastScanResult: 'no_beasts', source: 'F7' });
   expect(result.renderedCount).toBe('1');
   expect(result.renderedRows).toBe(1);
+});
+
+
+test('Toolkit owns oasis resource classification, scan history and duplicate-dispatch metadata', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const result = await page.evaluate(() => {
+    const api = window.TTOasisCoordinateRoster;
+    if (!api) throw new Error('Toolkit oasis roster bridge is unavailable');
+    const categories = [
+      ['25%木材', 'wood25'],
+      ['25%木材 25%糧食', 'wood25_crop25'],
+      ['25%泥土', 'clay25'],
+      ['25%泥土 25%糧食', 'clay25_crop25'],
+      ['25%鐵礦', 'iron25'],
+      ['25%鐵礦 25%糧食', 'iron25_crop25'],
+      ['25%糧食', 'crop25'],
+      ['50%糧食', 'crop50'],
+      ['50%木材', 'wood50'],
+      ['50%泥土', 'clay50'],
+      ['50%鐵礦', 'iron50']
+    ].map(([text, expected]) => ({ expected, actual: api.classifyResourceBonus(text).key }));
+
+    const pageText = [
+      '未被佔領的綠洲 (-58|82)',
+      '加成',
+      '25%木材',
+      '軍隊：',
+      '10 野豬',
+      '掠奪模擬 距離'
+    ].join('\n');
+    const capture = api.captureFromPageText(pageText, {
+      scanResult: 'has_beasts',
+      beasts: [{ k: 'boar', count: 10 }]
+    });
+    api.markScanResult('-58|82', 'dispatch_opened', [{ k: 'boar', count: 10 }]);
+    window.saveOasisDispatch({ x: -58, y: 82 });
+    const item = api.getAll().find(row => row.coord === '-58|82');
+    const exported = api.exportForAhk();
+    const beforeReset = {
+      capture,
+      categoryKey: item?.categoryKey,
+      categoryLabel: item?.categoryLabel,
+      lastScanResult: item?.lastScanResult,
+      beastCount: item?.lastBeasts?.[0]?.count,
+      lastDispatchAt: item?.lastDispatchAt,
+      exportHasCoord: exported.includes('-58|82\twood25\t木材 25%'),
+      dispatchGuard: exported.includes('dispatch_opened') && exported.includes('\t1\t'),
+      scanFresh: exported.split('\t')[8] === '1'
+    };
+    const reset = api.resetScanHistory();
+    const afterReset = api.getAll().find(row => row.coord === '-58|82');
+    const afterResetExport = api.exportForAhk().split('\t');
+    return {
+      categories,
+      beforeReset,
+      reset,
+      scanCleared: !afterReset?.lastScanAt && !afterReset?.lastScanResult,
+      scanFreshCleared: afterResetExport[8] === '0',
+      dispatchTimestampPreserved: !!afterReset?.lastDispatchAt
+    };
+  });
+
+  expect(result.categories.every(item => item.expected === item.actual)).toBe(true);
+  expect(result.beforeReset.categoryKey).toBe('wood25');
+  expect(result.beforeReset.categoryLabel).toBe('木材 25%');
+  expect(result.beforeReset.lastScanResult).toBe('dispatch_opened');
+  expect(result.beforeReset.beastCount).toBe(10);
+  expect(result.beforeReset.lastDispatchAt).not.toBe('');
+  expect(result.beforeReset.exportHasCoord).toBe(true);
+  expect(result.beforeReset.dispatchGuard).toBe(true);
+  expect(result.beforeReset.scanFresh).toBe(true);
+  expect(result.reset.ok).toBe(true);
+  expect(result.scanCleared).toBe(true);
+  expect(result.scanFreshCleared).toBe(true);
+  expect(result.dispatchTimestampPreserved).toBe(true);
+});
+
+
+test('F7 can save a validated oasis coordinate and category from incomplete text without marking it freshly scanned', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const result = await page.evaluate(() => {
+    const api = window.TTOasisCoordinateRoster;
+    localStorage.removeItem('travianToolkitOasisCoordinateRosterV1');
+    const source = '未被佔領的綠洲 (-58|82)\n加成\n25%木材\n軍隊：';
+    const capture = api.captureFromPageText(source, {});
+    const item = api.getAll()[0];
+    const exportFields = api.exportForAhk().split('\t');
+    return {
+      capture,
+      item,
+      exportScanAt: exportFields[3],
+      exportScanResult: exportFields[4],
+      exportScanFresh: exportFields[8]
+    };
+  });
+
+  expect(result.capture.status).toBe('added');
+  expect(result.capture.coord).toBe('-58|82');
+  expect(result.item).toMatchObject({
+    coord: '-58|82',
+    categoryKey: 'wood25',
+    categoryLabel: '木材 25%',
+    lastScanAt: '',
+    lastScanResult: ''
+  });
+  expect(result.exportScanAt).toBe('');
+  expect(result.exportScanResult).toBe('');
+  expect(result.exportScanFresh).toBe('0');
 });
