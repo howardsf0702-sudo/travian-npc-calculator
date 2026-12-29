@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 804) fail(`Expected version.json version 804, found ${version.version}`);
+  if (version.version !== 805) fail(`Expected version.json version 805, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '804.0.0') fail(`Expected package.json version 804.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V804');
+  if (packageMeta && packageMeta.version !== '805.0.0') fail(`Expected package.json version 805.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V805');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -2598,6 +2598,17 @@ function checkOasisTroopInventory() {
   const html = read('index.html');
   if (html.includes('<details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>')) pass('Oasis manual troop entry and army paste area is expanded by default');
   else fail('Oasis manual troop entry and army paste area must remain expanded by default');
+  const inventoryTheme = read('css/60-punch-theme-system.css');
+  const warmInventoryFeedback =
+    html.includes('>✓ 設定本輪兵力</button>') &&
+    !html.includes('✅ 設定本輪兵力') &&
+    inventoryTheme.includes('V805 — Keep Oasis troop-ledger feedback inside the warm Punch walnut/bronze palette') &&
+    inventoryTheme.includes('#oasisTroopInventoryStatus.oasis-inventory-status') &&
+    inventoryTheme.includes('background:transparent;') &&
+    inventoryTheme.includes('border-left:2px solid var(--tt-theme-accent);') &&
+    inventoryTheme.includes('#oasisTroopInventoryManualSyncBtn::first-letter');
+  if (warmInventoryFeedback) pass('V805 Oasis inventory feedback uses neutral Punch styling instead of a green status strip or emoji');
+  else fail('V805 Oasis inventory feedback must stay in the warm Punch palette with a plain text checkmark');
   const inventorySettingsStart = html.indexOf('<details class="oasis-inventory-details" id="oasisTroopInventoryDetails" open>');
   const armyImportStart = html.indexOf('class="oasis-inventory-army-import"', inventorySettingsStart);
   const armyPasteField = html.indexOf('id="oasisTroopInventoryPaste"', inventorySettingsStart);
