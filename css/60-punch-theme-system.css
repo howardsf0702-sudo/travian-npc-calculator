@@ -10412,3 +10412,45 @@ html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-summary-grid
     display:none;
   }
 }
+
+/* V807 — Remove green success fills from Attack Planner allocation feedback. */
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-actions {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult #atkWaveAllocationStatus {
+  display:inline-flex !important;
+  flex:0 1 auto !important;
+  align-items:center;
+  width:auto !important;
+  max-width:100%;
+  min-height:0;
+  margin:0;
+  padding:3px 8px;
+  border:0 !important;
+  border-left:2px solid var(--tt-theme-page-accent-bright) !important;
+  border-radius:0 6px 6px 0 !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  color:var(--tt-theme-page-accent-bright) !important;
+  font-size:9px;
+  font-weight:850;
+  line-height:1.4;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-status-ok {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:var(--tt-theme-page-accent-bright) !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  font-weight:900;
+}
