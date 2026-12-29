@@ -1,8 +1,8 @@
 # CSS Technical Debt Register
 
-盤點日期：2026-12-29（V788 正式基準；V785 至 V788 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
+盤點日期：2026-12-29（V789 正式基準；V785 至 V789 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
 
-本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V788 合併後 GitHub Actions 正式量測為 **16,826 個 CSS 宣告、6,578 個 AST `!important` 宣告、2,327 個散落 HEX（不含 CSS50）、496 個中央 Token HEX**；以下仍將重要性疊加作為一項分批治理問題記錄，而非逐條列出所有宣告。逐條行號請以 `rg -n '!important' css` 取得。沒有一項建議直接移除仍有用途的規則。
+本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V789 GitHub Actions 預期量測為 **16,825 個 CSS 宣告、6,577 個 AST `!important` 宣告、2,327 個散落 HEX（不含 CSS50）、496 個中央 Token HEX**；這是由 V788 僅移除 1 個完全重複的 `!important` 宣告推算，最終以 V789 CI 實測為準。逐條行號請以 `rg -n '!important' css` 取得。沒有一項建議直接移除仍有用途的規則。
 
 | ID | 檔案／行號 | 類型與影響 | 嚴重度 | 建議處理 | 修改風險 | 影響 Punch |
 |---|---|---|---|---|---|---|
@@ -112,3 +112,12 @@
 - 本批移除 11 個 CSS 宣告；0 個 !important、0 個 HEX、0 個 Token 變更。沒有移動 selector、specificity、載入順序、media query 或 DOM／互動邏輯。
 - 新增 PostCSS AST QA，逐項要求 11 個最終宣告各只保留一個 canonical owner；回歸檢查會逐一確認每個值的數量必須剛好為 1，而非只比較合計數。
 - V788 合併後 GitHub Actions 實測：16,826 個 CSS 宣告、6,578 個 `!important`、2,327 個散落 HEX、496 個中央 Token HEX。
+
+
+## V789 更新（2026-12-29）
+
+- CSS30 導覽分頁區塊在早期規則與後段共用導覽樣式中，對相同兩個 selector 重複宣告相同的 `text-shadow:0 1px 2px rgba(0,0,0,.45) !important`。
+- 移除早期重複宣告；保留後段涵蓋相同兩個 selector 及 first-child 變體的唯一 canonical owner。陰影值、重要性、顏色、背景、邊框、尺寸及 hover／active 規則均不變。
+- 本批移除 1 個 CSS 宣告（其中 1 個 `!important`）；不變更任何 HEX、Token、selector、specificity、at-rule、breakpoint 或互動行為。
+- 新增 PostCSS AST QA，分別確認早期 selector 群組不再持有該宣告，且後段共享 selector 群組恰好保留一個 important owner。
+- CSS30 HEX 盤點中，15 個重複色值均只出現兩次，且落在不同元件／不同角色或複合漸層中；本批不做機械式顏色合併，避免把狀態色、品牌色及表面色混為單一 Token。
