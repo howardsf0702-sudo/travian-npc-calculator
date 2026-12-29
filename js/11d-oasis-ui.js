@@ -569,6 +569,7 @@ function renderOasisCoordinateRoster(){
 }
 
 window.TTOasisCoordinateRoster=Object.freeze({
+  classifyResourceBonus:parseOasisResourceCategory,
   captureFromPageText:captureOasisCoordinateFromPageText,
   markScanResult:markOasisScanResult,
   markDispatch:markOasisDispatchOpened,
