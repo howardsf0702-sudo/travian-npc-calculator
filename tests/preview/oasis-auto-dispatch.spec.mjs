@@ -251,7 +251,7 @@ test('complete oasis paste automatically redirects the pre-opened tab to the Tra
   expect(Number(sent.tk) + Number(sent.club)).toBeGreaterThan(0);
   expect(sent.fakeTabClosed).toBe(false);
   expect(sent.reserved).toBeGreaterThan(0);
-  expect(sent.rosterItem?.lastScanResult).toBe('dispatch_opened');
+  expect(sent.rosterItem?.lastScanResult).toBe('has_beasts');
   expect(sent.rosterItem?.lastDispatchAt).not.toBe('');
   expect(sent.duplicateLog.some(record => record.coord === '15|20')).toBe(true);
 
