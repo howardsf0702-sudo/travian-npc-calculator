@@ -1059,7 +1059,7 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
       ['50%木材', 'wood50'],
       ['50%泥土', 'clay50'],
       ['50%鐵礦', 'iron50']
-    ].map(([text, expected]) => ({ expected, actual: window.parseOasisResourceCategory(text).key }));
+    ].map(([text, expected]) => ({ expected, actual: api.classifyResourceBonus(text).key }));
 
     const pageText = [
       '未被佔領的綠洲 (-58|82)',
