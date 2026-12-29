@@ -958,6 +958,47 @@ test('V725 Taiwan send mode uses a dispatch date, preserves the first-wave arriv
   expect(countryTheme.result).not.toContain('23, 71, 102');
 });
 
+test('V806 attack-wave loadout uses compact paired Punch controls', async ({ page }) => {
+  await page.setViewportSize({width:1280,height:900});
+  await page.addInitScript(()=>localStorage.clear());
+  await page.goto('',{waitUntil:'domcontentloaded'});
+  await page.locator('.tool-tab[data-page="attackTimerPage"]').click();
+  await page.locator('#atkSourceCoord').fill('0/0');
+  const paste=page.locator('#atkTargetPaste');
+  await paste.fill('V806 compact target (10|10)');
+  await paste.evaluate(el=>el.dispatchEvent(new Event('paste',{bubbles:true})));
+  await expect(page.locator('#atkResult .attack-wave-command-panel')).toBeVisible();
+  const panel=page.locator('#atkResult .attack-wave-command-panel');
+  await expect(panel.locator('.attack-wave-availability-field')).toHaveCount(2);
+  await expect(panel.locator('.attack-wave-fake-count-row')).toBeVisible();
+  await expect(panel.locator('.attack-wave-main-cat-row')).toBeVisible();
+  const desktop=await panel.evaluate(el=>{
+    const rows=[el.querySelector('.attack-wave-fake-count-row'),el.querySelector('.attack-wave-main-cat-row')];
+    return {
+      display:getComputedStyle(el).display,
+      columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length,
+      cardWidths:rows.map(node=>node.getBoundingClientRect().width),
+      cardTops:rows.map(node=>node.getBoundingClientRect().top),
+      inventoryHeights:[...el.querySelectorAll('.attack-wave-availability-field')].map(node=>node.getBoundingClientRect().height),
+      waveInputHeights:['attackWaveWavesPerTarget','attackWaveMainCatPerTarget'].map(id=>document.getElementById(id).getBoundingClientRect().height)
+    };
+  });
+  expect(desktop.display).toBe('grid');
+  expect(desktop.columns).toBe(2);
+  expect(desktop.inventoryHeights.every(height=>height<=48)).toBe(true);
+  expect(desktop.waveInputHeights).toEqual([34,34]);
+  expect(Math.abs(desktop.cardWidths[0]-desktop.cardWidths[1])).toBeLessThan(3);
+  expect(Math.abs(desktop.cardTops[0]-desktop.cardTops[1])).toBeLessThan(2);
+  await page.setViewportSize({width:390,height:844});
+  const mobile=await panel.evaluate(el=>({
+    columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length,
+    fakeTop:el.querySelector('.attack-wave-fake-count-row').getBoundingClientRect().top,
+    mainTop:el.querySelector('.attack-wave-main-cat-row').getBoundingClientRect().top
+  }));
+  expect(mobile.columns).toBe(1);
+  expect(mobile.mainTop).toBeGreaterThan(mobile.fakeTop);
+});
+
 test('V782 attack row and dispatch controls keep a consistent warm Punch surface for true and fake waves', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => localStorage.clear());
@@ -979,6 +1020,47 @@ test('V782 attack row and dispatch controls keep a consistent warm Punch surface
   await fakeRow.locator('.attack-type-btn.true').click();
   await expect(row.locator('.attack-type-btn.true')).toBeVisible();
   await expect(fakeRow.locator('.attack-type-btn.false')).toBeVisible();
+
+  const desktopLoadout = await page.evaluate(() => {
+    const panel = document.querySelector('#atkResult .attack-wave-command-panel');
+    const availability = [...panel.querySelectorAll('.attack-wave-availability-field')];
+    const fakeRow = panel.querySelector('.attack-wave-fake-count-row');
+    const mainRow = panel.querySelector('.attack-wave-main-cat-row');
+    const inputIds = ['attackWaveClubAvailable','attackWaveCatapultAvailable','attackWaveWavesPerTarget','attackWaveMainCatPerTarget'];
+    return {
+      display:getComputedStyle(panel).display,
+      columns:getComputedStyle(panel).gridTemplateColumns,
+      panelPadding:getComputedStyle(panel).padding,
+      availabilityHeights:availability.map(el=>el.getBoundingClientRect().height),
+      availabilityInputHeights:availability.map(el=>el.querySelector('input').getBoundingClientRect().height),
+      miniCardWidths:[fakeRow,mainRow].map(el=>el.getBoundingClientRect().width),
+      miniCardTops:[fakeRow,mainRow].map(el=>el.getBoundingClientRect().top),
+      compactInputHeights:inputIds.slice(2).map(id=>document.getElementById(id).getBoundingClientRect().height)
+    };
+  });
+  expect(desktopLoadout.display).toBe('grid');
+  expect(desktopLoadout.columns.trim().split(/\\s+/)).toHaveLength(2);
+  expect(desktopLoadout.availabilityHeights.every(height=>height<=48)).toBe(true);
+  expect(desktopLoadout.availabilityInputHeights).toEqual([32,32]);
+  expect(Math.abs(desktopLoadout.miniCardWidths[0]-desktopLoadout.miniCardWidths[1])).toBeLessThan(3);
+  expect(Math.abs(desktopLoadout.miniCardTops[0]-desktopLoadout.miniCardTops[1])).toBeLessThan(2);
+  expect(desktopLoadout.compactInputHeights).toEqual([34,34]);
+
+  await page.setViewportSize({ width:390,height:844 });
+  const mobileLoadout = await page.evaluate(() => {
+    const panel = document.querySelector('#atkResult .attack-wave-command-panel');
+    const rows = [panel.querySelector('.attack-wave-fake-count-row'),panel.querySelector('.attack-wave-main-cat-row')];
+    return {
+      columns:getComputedStyle(panel).gridTemplateColumns.trim().split(/\\s+/).length,
+      rowWidths:rows.map(el=>el.getBoundingClientRect().width),
+      rowTops:rows.map(el=>el.getBoundingClientRect().top)
+    };
+  });
+  expect(mobileLoadout.columns).toBe(1);
+  expect(mobileLoadout.rowWidths[0]).toBeGreaterThan(mobileLoadout.rowWidths[1]-3);
+  expect(mobileLoadout.rowTops[1]).toBeGreaterThan(mobileLoadout.rowTops[0]);
+  await page.setViewportSize({ width:1280,height:900 });
+
   await page.evaluate(() => {
     document.querySelector('#attackWaveClubAvailable').value = '10000';
     document.querySelector('#attackWaveCatapultAvailable').value = '1000';
