@@ -10110,3 +10110,103 @@ html body:not(.light-mode) #npcPage #trainingUnitSelector .unitrow {
     min-height:19px;
   }
 }
+
+
+/* V801 — keep the long Oasis coordinate roster collapsed until requested. */
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:0;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-details {
+  flex:1 1 420px;
+  min-width:0;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  min-width:0;
+  padding:2px 0;
+  cursor:pointer;
+  list-style:none;
+  user-select:none;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-summary::-webkit-details-marker {
+  display:none;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-summary::marker {
+  content:"";
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-summary-copy {
+  display:grid;
+  gap:4px;
+  min-width:0;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-summary-hint {
+  color:var(--tt-theme-muted);
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-chevron {
+  width:10px;
+  height:10px;
+  flex:0 0 10px;
+  margin-right:3px;
+  border-right:2px solid var(--tt-theme-muted);
+  border-bottom:2px solid var(--tt-theme-muted);
+  transform:rotate(45deg) translateY(-2px);
+  transition:transform 160ms ease,border-color 160ms ease;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-details[open] > .oasis-coordinate-roster-summary .oasis-coordinate-roster-chevron {
+  transform:rotate(225deg) translateY(-2px);
+  border-color:var(--tt-theme-accent-bright);
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-summary:hover .oasis-coordinate-roster-summary-hint {
+  color:var(--tt-theme-text);
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-summary:focus-visible {
+  outline:2px solid var(--tt-theme-accent-bright);
+  outline-offset:4px;
+  border-radius:6px;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-content {
+  display:grid;
+  gap:7px;
+  margin-top:12px;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-clear {
+  display:flex;
+  justify-content:flex-end;
+  margin-top:3px;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-filter {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+#npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-filter select {
+  min-width:120px;
+  max-width:190px;
+}
+@media(max-width:600px) {
+  #npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-heading {
+    align-items:flex-start;
+  }
+  #npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-details {
+    flex-basis:100%;
+  }
+  #npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-summary {
+    gap:8px;
+  }
+  #npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-summary .title {
+    font-size:16px;
+  }
+  #npcPage #oasisCoordinateRosterPanel .oasis-coordinate-roster-filter {
+    margin-top:2px;
+  }
+}
