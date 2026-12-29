@@ -576,7 +576,7 @@ test('existing oasis paste formats keep their original before-name and after-nam
     };
     return [
       parse('綠洲 (-59|81)\n野豬 10\n野狼 6\n灰熊 2'),
-      parse('綠洲 (-60|82)\n8 野豬\n10 野狼\n6 灰熊')
+      parse('綠洲 (-60|82)\n8 野豬、10 野狼、6 灰熊')
     ];
   });
 
