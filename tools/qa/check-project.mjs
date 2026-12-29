@@ -323,7 +323,7 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('#v288-cloud-bar + .tool-tabs > button.tool-tab.active {') &&
     read('css/60-punch-theme-system.css').includes('.tool-tabs .tool-tab::before') &&
     read('css/60-punch-theme-system.css').includes('linear-gradient(180deg,#9a784e 0%,#79572f 54%,#5a3d24 100%) !important;');
-  if (homepageShortcutFinish) pass('V748 homepage shortcuts and navigation tabs use the coordinated Punch metallic finish');
+  if (homepageShortcutFinish) pass('V748 homepage shortcuts and the remaining eight navigation tabs use the coordinated Punch metallic finish after Oasis Database retirement');
   else fail('V748 homepage shortcuts need refined metallic cards, icon bezels, warm arrows and matched navigation-tab states');
 
   const homepageShortcutStyleIsolation =
