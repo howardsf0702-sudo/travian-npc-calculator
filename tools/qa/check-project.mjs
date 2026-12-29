@@ -132,7 +132,9 @@ function checkVersion() {
     oasisScreenOcrSource.includes('parseOasisScreenOcrRosterCounts(text,beastAliases)') &&
     oasisScreenOcrSource.includes('if(screenOcrCounts){') &&
     oasisScreenOcrTests.includes('iPhone screen-text OCR counts before each beast name') &&
-    oasisScreenOcrTests.includes('existing oasis paste formats keep their original before-name and after-name parsing');
+    oasisScreenOcrTests.includes('iPhone oasis paste preserves an early coordinate-only snapshot until the full beast roster arrives') &&
+    oasisScreenOcrTests.includes('existing oasis paste formats keep their original before-name and after-name parsing') &&
+    oasisScreenOcrSource.includes('Do not call calcOasis for coordinate-only or partial OCR snapshots');
   if (oasisScreenOcrRegression) pass('V792 adds a dedicated iPhone oasis OCR parser while retaining the original parser branch with before-name and after-name regression coverage');
   else fail('V792 iPhone oasis OCR support must stay in a dedicated parser branch and include legacy before-name/after-name regression tests');
 
