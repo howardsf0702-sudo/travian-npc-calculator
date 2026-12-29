@@ -82,6 +82,57 @@ test('Alliance Operations is a separate page and does not alter the personal att
   expect(reportHeaderBackground).toBe('rgb(73, 53, 42)');
 });
 
+test('V800 Alliance Operations handles a missing auth session, opens cloud login and refreshes after sign-in', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.addInitScript(() => {
+    let session = null;
+    const listeners = [];
+    const fakeClient = {
+      auth: {
+        // getUser deliberately reproduces the Supabase AuthSessionMissingError seen in the field.
+        getUser: async () => ({ data: { user: null }, error: { message: 'Auth session missing!' } }),
+        getSession: async () => ({ data: { session }, error: null }),
+        onAuthStateChange: callback => {
+          listeners.push(callback);
+          return { data: { subscription: { unsubscribe() {} } } };
+        }
+      },
+      rpc: async name => {
+        if (name === 'list_travian_operations') return { data: [], error: null };
+        return { data: null, error: null };
+      }
+    };
+    window.__opsSignInForTest = user => {
+      session = { user };
+      const operationsListener = listeners.find(callback => callback.toString().includes("['SIGNED_IN','SIGNED_OUT','USER_UPDATED']"));
+      operationsListener?.('SIGNED_IN', session);
+    };
+    window.supabase = { createClient: () => fakeClient };
+    window.__travianSupabaseClient = fakeClient;
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="allianceOpsPage"]').click();
+
+  await expect(page.locator('#opsGate')).toBeVisible();
+  await expect(page.locator('#opsGateMessage')).toContainText('尚未登入');
+  await expect(page.locator('#opsGateMessage')).not.toContainText('Auth session missing!');
+  const loginEntry = page.locator('#opsOpenCloudLogin');
+  await expect(loginEntry).toBeVisible();
+  await loginEntry.click();
+  await expect(page.locator('#v288-auth-modal')).toBeVisible();
+
+  await page.evaluate(() => window.__opsSignInForTest({ id: 'v800-commander', email: 'commander@example.test' }));
+  await expect(page.locator('#opsCommanderPanel')).toBeVisible();
+  await expect(page.locator('#opsGate')).toBeHidden();
+  await expect(page.locator('#opsOperationsList')).toContainText('尚未建立作戰計畫');
+  await expect(loginEntry).toBeHidden();
+});
+
 test('V599 preserves Punch colors on Oasis, training and attack planner pages', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
