@@ -505,3 +505,83 @@ test('incomplete oasis paste closes the placeholder tab and never dispatches', a
   await expect(page.locator('.oasis-rec-send')).toHaveCount(0);
   expect(await page.evaluate(() => window.__ttOasisAutoDispatchCapturedUrl || '')).toBe('');
 });
+
+
+test('Oasis paste parses iPhone screen-text OCR counts before each beast name', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const raw = [
+    '未被佔領的綠州 (−78|88) 中心地圖',
+    '掠奪荒廢之綠州',
+    '加入掠奪清單',
+    '加成',
+    '25%\t木材軍隊：8\t野豬10\t野狼6\t灰熊掠奪模擬距離\t20.88 資源田 報告',
+    '附近的情勢2 日前, 07:0226/12/25, 03:1226/12/25, 02:4926/12/24, 00:5537地圖100%',
+    '篩選X:-78Y:88確定小地圖概述',
+    '-81-80-79-78-77-76-75-74-73-72-719998979695949392919089888786858483828180',
+    'ts21.x2.asia.travian.com 頁面選單'
+  ].join('\n');
+
+  const parsed = await page.evaluate(value => {
+    const input = document.getElementById('oasisPaste');
+    input.value = value;
+    const ok = window.parsePastedOasisInfo();
+    const valueOf = key => document.getElementById('beast-' + key).value;
+    return {
+      ok,
+      x: document.getElementById('oasisX').value,
+      y: document.getElementById('oasisY').value,
+      boar: valueOf('boar'),
+      wolf: valueOf('wolf'),
+      bear: valueOf('bear'),
+      status: document.getElementById('oasisParseStatus').textContent
+    };
+  }, raw);
+
+  expect(parsed.ok).toBe(true);
+  expect(parsed.x).toBe('-78');
+  expect(parsed.y).toBe('88');
+  expect(parsed.boar).toBe('8');
+  expect(parsed.wolf).toBe('10');
+  expect(parsed.bear).toBe('6');
+  expect(parsed.status).toContain('野怪 3 種');
+});
+
+test('existing oasis paste formats keep their original before-name and after-name parsing', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const results = await page.evaluate(() => {
+    const input = document.getElementById('oasisPaste');
+    const parse = raw => {
+      input.value = raw;
+      const ok = window.parsePastedOasisInfo();
+      return {
+        ok,
+        boar: document.getElementById('beast-boar').value,
+        wolf: document.getElementById('beast-wolf').value,
+        bear: document.getElementById('beast-bear').value
+      };
+    };
+    return [
+      parse('綠洲 (-59|81)\n野豬 10\n野狼 6\n灰熊 2'),
+      parse('綠洲 (-60|82)\n8 野豬\n10 野狼\n6 灰熊')
+    ];
+  });
+
+  expect(results).toEqual([
+    { ok: true, boar: '10', wolf: '6', bear: '2' },
+    { ok: true, boar: '8', wolf: '10', bear: '6' }
+  ]);
+});
