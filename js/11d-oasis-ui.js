@@ -141,6 +141,37 @@ window.calcOasis = function(){
   // V224：由外層計算按鈕統一捲動，避免重複觸發造成畫面跳動。
 };
 
+function parseOasisScreenOcrRosterCounts(text,beastAliases){
+  // iPhone「取得螢幕上的文字」會把 Travian 野怪列攤平成「數量＋名稱」：
+  // 軍隊：8 野豬 10 野狼 6 灰熊。此格式需獨立辨識，不能套用舊格式的名稱後數字優先規則。
+  const isOasisScreenText=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州]|掠奪模擬距離)/.test(text);
+  const armyLabel=text.match(/軍隊\s*[:：]\s*/);
+  if(!isOasisScreenText||!armyLabel)return null;
+
+  const rosterStart=armyLabel.index+armyLabel[0].length;
+  let rosterText=text.slice(rosterStart);
+  const sectionEnd=rosterText.search(/掠奪模擬距離|資源田|報告|附近的情勢|中心地圖|小地圖|頁面選單/);
+  if(sectionEnd>=0)rosterText=rosterText.slice(0,sectionEnd);
+
+  const aliases=Object.entries(beastAliases).flatMap(([key,names])=>{
+    const formalName=BEASTS.find(beast=>beast.k===key)?.n;
+    return [...new Set([...(names||[]),formalName].filter(Boolean))].map(name=>({key,name}));
+  }).sort((a,b)=>b.name.length-a.name.length);
+  // Beast names in this alias table are Chinese text and need no extra escaping.
+  const namePattern=aliases.map(({name})=>name).join("|");
+  if(!namePattern)return null;
+
+  const countBeforeName=new RegExp("(\\d+)\\s*(?:隻|只)?\\s*("+namePattern+")","g");
+  const counts={};
+  let match;
+  while((match=countBeforeName.exec(rosterText))){
+    const count=Number(match[1]);
+    const beast=aliases.find(alias=>alias.name===match[2]);
+    if(beast&&Number.isSafeInteger(count)&&count>=0)counts[beast.key]=count;
+  }
+  return Object.keys(counts).length?counts:null;
+}
+
 function parsePastedOasisInfo(){
   const raw=$("#oasisPaste")?.value||"";
   if(!raw.trim()){
@@ -170,26 +201,40 @@ function parsePastedOasisInfo(){
     elephant:["大象"]
   };
 
-  BEASTS.forEach(b=>{
-    // 同時支援「毒蛇 34」、「34 毒蛇」及「毒蛇：34」等 Travian 複製格式。
-    // 一併納入 b.n，避免別名設定意外漏掉兵種正式名稱。
-    const names=[...new Set([...(beastAliases[b.k]||[]),b.n])];
-    let found=null;
-    for(const name of names){
-      const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      const afterName=new RegExp(escaped+"\\s*[:：x×]?\\s*(\\d+)");
-      const beforeName=new RegExp("(\\d+)\\s*(?:隻|只)?\\s*"+escaped);
-      const mAfter=text.match(afterName);
-      const mBefore=text.match(beforeName);
-      if(mAfter){found=Number(mAfter[1]);break;}
-      if(mBefore){found=Number(mBefore[1]);break;}
-    }
-    const el=$("#beast-"+b.k);
-    if(el){
-      el.value=found!==null?String(found):"";
-      if(found!==null)beastFound++;
-    }
-  });
+  const screenOcrCounts=parseOasisScreenOcrRosterCounts(text,beastAliases);
+  if(screenOcrCounts){
+    // iPhone 螢幕文字 OCR：只讀取「軍隊：」後面、下一個頁面區段前的數量＋野怪名稱。
+    // 採用專屬分支，保留既有 Travian／GetterTools 貼上格式原有的解析優先順序。
+    BEASTS.forEach(b=>{
+      const found=Object.prototype.hasOwnProperty.call(screenOcrCounts,b.k)?screenOcrCounts[b.k]:null;
+      const el=$("#beast-"+b.k);
+      if(el){
+        el.value=found!==null?String(found):"";
+        if(found!==null)beastFound++;
+      }
+    });
+  }else{
+    BEASTS.forEach(b=>{
+      // 同時支援「毒蛇 34」、「34 毒蛇」及「毒蛇：34」等 Travian 複製格式。
+      // 一併納入 b.n，避免別名設定意外漏掉兵種正式名稱。
+      const names=[...new Set([...(beastAliases[b.k]||[]),b.n])];
+      let found=null;
+      for(const name of names){
+        const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        const afterName=new RegExp(escaped+"\\s*[:：x×]?\\s*(\\d+)");
+        const beforeName=new RegExp("(\\d+)\\s*(?:隻|只)?\\s*"+escaped);
+        const mAfter=text.match(afterName);
+        const mBefore=text.match(beforeName);
+        if(mAfter){found=Number(mAfter[1]);break;}
+        if(mBefore){found=Number(mBefore[1]);break;}
+      }
+      const el=$("#beast-"+b.k);
+      if(el){
+        el.value=found!==null?String(found):"";
+        if(found!==null)beastFound++;
+      }
+    });
+  }
 
   if(coordMatch || beastFound){
     const parts=[];
