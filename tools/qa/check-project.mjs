@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 801) fail(`Expected version.json version 801, found ${version.version}`);
+  if (version.version !== 802) fail(`Expected version.json version 802, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '801.0.0') fail(`Expected package.json version 801.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V801');
+  if (packageMeta && packageMeta.version !== '802.0.0') fail(`Expected package.json version 802.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V802');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="801"') || !html.includes('V801')) fail('index.html version markers are not consistently set to V801');
+  if (!html.includes('content="802"') || !html.includes('V802')) fail('index.html version markers are not consistently set to V802');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -1775,16 +1775,17 @@ const foundationButtonCss = read('css/00-foundation.css');
   if (hasSingleSmartPaste && detectsBothPageTypes && clearsOnlyOnSuccess && mergesCurrentVillageStocks) {
     pass('V570 uses one auto-detecting paste box for resource/training pages, merges parsed village data, clears success only and preserves failures');
   } else fail('V570 unified smart paste must keep one no-button input, detect both page types, merge data and clear only successful imports');
-  const oasisDetailsStart = html.indexOf('class="oasis-data-basis-details"');
-  const oasisDetailsEnd = html.indexOf('</details>', oasisDetailsStart);
+  const retiredOasisCalibrationPanel =
+    html.includes('class="oasis-data-basis-details"') ||
+    html.includes('實戰校準資料') ||
+    html.includes('662 份有效戰報');
   const oasisInventoryPos = html.indexOf('id="oasisTroopInventory"');
-  const oasisTopFlowPos = html.indexOf('class="oasis-topflow"', oasisDetailsEnd);
+  const oasisTopFlowPos = html.indexOf('class="oasis-topflow"');
   const oasisPastePos = html.indexOf('id="oasisPaste"', oasisInventoryPos);
-  if (oasisDetailsEnd >= 0 && oasisInventoryPos > oasisDetailsEnd &&
-      oasisTopFlowPos > oasisDetailsEnd && oasisInventoryPos > oasisTopFlowPos &&
-      oasisPastePos > oasisInventoryPos) {
-    pass('Oasis troop inventory panel stays inside the top-flow card, immediately above the oasis paste input');
-  } else fail('Oasis troop inventory panel must remain inside the Oasis top-flow card and above the paste/calculation controls');
+  if (!retiredOasisCalibrationPanel && oasisTopFlowPos >= 0 &&
+      oasisInventoryPos > oasisTopFlowPos && oasisPastePos > oasisInventoryPos) {
+    pass('V802 removes the retired Oasis battle-calibration panel while keeping troop inventory above the paste input');
+  } else fail('V802 must not display retired Oasis battle-calibration data; the troop inventory must remain above the Oasis paste input');
   if (!html.includes('js/11-toolkit-core.js?v=591-germanic-scout-unit-data') ||
       !html.includes('js/13-training-calculator.js?v=591-germanic-scout')) {
     fail('Unified training core cache-buster must match V571; calculator remains on V569');
