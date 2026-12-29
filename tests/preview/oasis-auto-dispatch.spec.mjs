@@ -647,6 +647,7 @@ test('iPhone oasis paste reads the full ClipboardEvent payload and parses the cu
 
   const paste = await page.evaluate(value => {
     const input = document.getElementById('oasisPaste');
+    input.value = '上一段未完成的 OCR：未被佔領的綠州 (-78|88)';
     const transfer = new DataTransfer();
     transfer.setData('text/plain', value);
     const event = new ClipboardEvent('paste', {
