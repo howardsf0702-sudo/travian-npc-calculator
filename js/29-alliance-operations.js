@@ -61,10 +61,23 @@ const makeUrl=t=>location.origin+location.pathname+location.search+'#alliance/'+
 const makePlayerUrl=t=>location.origin+location.pathname+location.search+'#player/'+t;
 const obj=d=>Array.isArray(d)?d[0]||{}:d||{};
 function status(s,error=false){const n=$('opsStatus');if(!n)return;n.textContent=s||'';n.classList.toggle('is-error',!!error);n.classList.toggle('is-success',!!s&&!error)}
-function mode(m){$('opsGate').hidden=m!=='gate';$('opsCommanderPanel').hidden=m!=='commander';$('opsParticipantPanel').hidden=m!=='participant'}
+function mode(m){$('opsGate').hidden=m!=='gate';$('opsCommanderPanel').hidden=m!=='commander';$('opsParticipantPanel').hidden=m!=='participant';const login=$('opsOpenCloudLogin');if(login)login.hidden=m!=='gate'||!!(token()||playerToken())}
 function activate(){document.querySelector('.tool-tab[data-page="allianceOpsPage"]')?.click()}
 async function rpc(name,args={}){if(!client)throw Error(token()?'Cloud service is unavailable. Please refresh this page.':'雲端服務尚未載入。');const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'Database error');return data}
-async function user(){if(!client?.auth?.getUser)return null;const {data,error}=await client.auth.getUser();if(error)throw Error(error.message);return data?.user||null}
+async function user(){
+ if(!client?.auth)return null;
+ if(typeof client.auth.getSession==='function'){
+  const {data,error}=await client.auth.getSession();
+  if(error){if(/auth session missing/i.test(String(error.message||error)))return null;throw Error(error.message||'Unable to read login session')}
+  return data?.session?.user||null;
+ }
+ if(typeof client.auth.getUser==='function'){
+  const {data,error}=await client.auth.getUser();
+  if(error){if(/auth session missing/i.test(String(error.message||error)))return null;throw Error(error.message||'Unable to read login session')}
+  return data?.user||null;
+ }
+ return null;
+}
 async function loadFrequentRoster({silent=false}={}){
  if(!client?.from||!commanderUserId)return false;
  try{
@@ -1753,14 +1766,33 @@ async function initCommander(){
   // A participant may open a private URL while commander auth is still resolving.
   // Never let a late auth response overwrite that participant portal.
   if(token()||playerToken())return;
-  if(!u){mode('gate');$('opsGateMessage').textContent='請先使用頁面上方「雲端同步」登入。參與者不需要登入，使用個人專屬網址即可。';return}
+  if(!u){mode('gate');$('opsGateMessage').textContent='尚未登入。請按「前往雲端登入」登入 Toolkit 雲端帳號；盟友參與者不需要登入，使用個人專屬網址即可。';return}
   commanderUserId=u.id||'';mode('commander');await loadFrequentRoster({silent:true});await refreshOps();
  }catch(e){
   if(token()||playerToken())return;
   mode('gate');$('opsGateMessage').textContent=e.message;
  }
 }
+
+// Keep the commander view in sync with cloud login/logout without requiring a page reload.
+try{
+ client?.auth?.onAuthStateChange?.((event,session)=>{
+  if(!['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))return;
+  setTimeout(()=>{
+   if(token()||playerToken())return;
+   if(event==='SIGNED_OUT'||!session?.user){
+    commanderUserId='';
+    mode('gate');
+    const message=$('opsGateMessage');
+    if(message)message.textContent='尚未登入。請按「前往雲端登入」登入 Toolkit 雲端帳號；盟友參與者不需要登入，使用個人專屬網址即可。';
+    return;
+   }
+   initCommander();
+  },0);
+ });
+}catch(error){console.warn('[Alliance Operations] Auth state listener unavailable:',error)}
 // 作戰資料只能由突襲計畫匯出建立；此頁不再提供獨立建立計畫入口。
+$('opsOpenCloudLogin')?.addEventListener('click',()=>{$('v288-login-open')?.click()});
 $('opsAddParticipants')?.addEventListener('click',addParticipants);
 $('opsFrequentRosterAdd')?.addEventListener('click',()=>openFrequentRosterEditor());
 $('opsFrequentRosterSearch')?.addEventListener('input',renderFrequentRoster);
