@@ -178,7 +178,8 @@ function isCompleteOasisScreenClipboardPayload(raw){
     .replace(/[−－]/g,"-");
   const hasOasisHeader=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(normalized);
   const hasCoordinate=/[（(]\s*([+-]?\d+)\s*[|｜]\s*([+-]?\d+)\s*[）)]/.test(normalized);
-  if(!hasOasisHeader||!hasCoordinate)return false;
+  const hasRosterEnd=/掠奪模擬距離/.test(normalized);
+  if(!hasOasisHeader||!hasCoordinate||!hasRosterEnd)return false;
 
   const beastAliases={
     rat:["老鼠","野鼠"],
@@ -203,7 +204,7 @@ function renderOasisClipboardRecoveryStatus(raw,coordMatch){
   status.innerHTML="";
   const heading=document.createElement("div");
   heading.className="small oasis-warn";
-  heading.textContent="⚠️ 已辨識座標 "+coordMatch[1]+"|"+coordMatch[2]+"，但目前貼上內容沒有野怪數量。";
+  heading.textContent="⚠️ 已辨識座標 "+coordMatch[1]+"|"+coordMatch[2]+"，但野怪資料未完整（目前貼上文字可能被截斷）。";
   const diagnostic=document.createElement("div");
   diagnostic.className="small";
   const compact=String(raw||"").replace(/\s+/g," ").trim();
@@ -325,7 +326,9 @@ function parsePastedOasisInfo(){
     const parts=[];
     parts.push(coordMatch ? `座標 ${coordMatch[1]}|${coordMatch[2]}` : "未找到座標");
     parts.push(beastFound ? `野怪 ${beastFound} 種` : "未找到野怪");
-    if(coordMatch&&beastFound===0&&/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(text)){
+    const isOasisScreenText=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(text);
+    const hasOasisRosterEnd=/掠奪模擬距離/.test(text);
+    if(coordMatch&&isOasisScreenText&&(beastFound===0||!hasOasisRosterEnd)){
       renderOasisClipboardRecoveryStatus(text,coordMatch);
     }else{
       $("#oasisParseStatus").innerHTML=`<span class="ocr-ok">✅ 已自動帶入：${parts.join("　")}</span>`;
