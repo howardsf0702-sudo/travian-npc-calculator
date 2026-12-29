@@ -102,3 +102,12 @@
 - PUNCHI 紀念橫幅：舊版卡片 display、min-height、padding、border-radius、background 及舊 artwork 的 position／尺寸／object-fit／object-position／opacity，共移除 11 個 base declarations；同一手機斷點舊 border-radius 再移除 1 個。保留後段完整圖片展示的 block／contain 設定與手機 12px 圓角。
 - 盟友個人頁面的 arrival-offset 控制：V764 舊尺寸、間距與文字設定已由 V765 及後續 V766／V772 最終規則接手，移除 23 個早期宣告；保留最終緊湊 Punch 控制外觀、按鈕高度與手機斷點設定。
 - 本批合計移除 35 個不同值但完全被後段接手的冗餘宣告；不改 selector、specificity、media query、互動或最終計算值，亦不動重要性標記、HEX、Token。QA 以 PostCSS AST 驗證 35 個舊值皆不存在且最終 owner 值仍完整存在。正式債務量以 V787 CI 為準。
+
+
+## V788 更新（2026-12-29）
+
+- CSS60 Alliance Operations 指標卡與計畫時間列找到 11 個完全重複宣告；比較依據為相同 selector、相同 at-rule context、相同 property/value，且後段已有相同值的最終 owner。
+- 移除早期 .ops-metrics 的 display/grid-template-columns/gap 三個宣告；移除早期 .ops-metric 的重複 border/background、small 的重複 color/font-size、b 的重複 tabular-nums，以及 .ops-plan-times 的重複 display/grid-template-columns/gap。
+- 保留 .ops-metric 原有不同的 padding、border-radius、文字尺寸與後段正式樣式；保留 .ops-plan-times 的文字顏色、字重與數字對齊；手機 max-width:700px 覆寫完全不變。
+- 本批移除 11 個 CSS 宣告；0 個 !important、0 個 HEX、0 個 Token 變更。沒有移動 selector、specificity、載入順序、media query 或 DOM／互動邏輯。
+- 新增 PostCSS AST QA，逐項要求 11 個最終宣告各只保留一個 canonical owner。正式全站債務數值以 V788 GitHub Actions CI 為準。
