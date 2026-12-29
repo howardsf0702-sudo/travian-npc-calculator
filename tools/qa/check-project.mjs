@@ -466,11 +466,11 @@ function checkVersion() {
   if (v741LegacyColorTokenization) pass('V741 centralizes seven repeated CSS30 HEX uses across five exact color groups without changing computed colors or collapsing distinct semantic roles');
   else fail('V741 repeated legacy CSS30 color values must resolve through the exact existing aliases or dedicated CSS50 semantic tokens');
 
-  const v723OasisPasteCacheKeys =
+  const v804OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=798-toolkit-oasis-dispatch-history') &&
-    html.includes('js/11d-oasis-ui.js?v=798-resource-categorized-oasis-roster');
-  if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
-  else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
+    html.includes('js/11d-oasis-ui.js?v=804-travian-iron-steel-bonus-alias');
+  if (v804OasisPasteCacheKeys) pass('V804 Oasis dispatch and classifier scripts use their current synchronized cache keys');
+  else fail('V804 Oasis dispatch and classifier scripts must use the current synchronized cache keys');
  
   const oasisPasteAutoParseOnly =
     !html.includes('id="oasisClipboardPaste"') &&
