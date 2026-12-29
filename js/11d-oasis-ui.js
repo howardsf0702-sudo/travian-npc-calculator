@@ -430,9 +430,10 @@ function oasisPasteHasCompleteDispatchData(raw){
     const isOasisScreenClipboard=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(clipboardText);
     if(isOasisScreenClipboard&&clipboardText.trim()){
       event.preventDefault();
-      const start=Number.isInteger(input.selectionStart)?input.selectionStart:input.value.length;
-      const end=Number.isInteger(input.selectionEnd)?input.selectionEnd:start;
-      input.setRangeText(clipboardText,start,end,"end");
+      // This tool processes one oasis per paste; replace an earlier incomplete snapshot
+      // instead of appending the same clipboard text after it.
+      input.value=clipboardText;
+      input.setSelectionRange(input.value.length,input.value.length);
       input.dispatchEvent(new Event("input",{bubbles:true}));
     }
     scheduleParse(450);
