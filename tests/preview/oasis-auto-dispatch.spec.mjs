@@ -1180,7 +1180,9 @@ test('V801 Oasis coordinate roster stays collapsed by default while count, filte
     { x: -60, y: 80, coord: '-60|80', categoryKey: 'wood25', categoryLabel: '木材 25%', addedAt: '2026-12-29T10:02:00.000Z', source: 'F7', lastScanAt: '', lastScanResult: '', lastBeasts: [], lastDispatchAt: '' }
   ];
   await page.addInitScript(roster => {
+    if (localStorage.getItem('__v801OasisRosterSeeded') === '1') return;
     localStorage.setItem('travianToolkitOasisCoordinateRosterV1', JSON.stringify(roster));
+    localStorage.setItem('__v801OasisRosterSeeded', '1');
   }, seededRoster);
 
   await page.goto('', { waitUntil: 'domcontentloaded' });
