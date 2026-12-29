@@ -10233,3 +10233,182 @@ html body #oasisPage #oasisTroopInventoryStatus.oasis-inventory-status:empty {
 html body #oasisPage #oasisTroopInventoryManualSyncBtn::first-letter {
   color:var(--tt-theme-accent-bright);
 }
+
+/* V806 — Compact Punch command dock for the Attack Planner wave loadout.
+   Reduce nested card height, align troop totals as slim rows and pair the two wave controls. */
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-command-panel {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  align-items:start;
+  gap:8px 9px !important;
+  margin:0 0 10px !important;
+  padding:10px !important;
+  border:1px solid var(--punch-line-strong) !important;
+  border-radius:12px !important;
+  background:linear-gradient(145deg,var(--punch-surface-3),var(--punch-surface-1)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,213,.045),0 3px 10px rgba(0,0,0,.13) !important;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-heading,
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-availability-grid,
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-config,
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-actions,
+html body:not(.light-mode) #attackTimerPage #atkResult #attackWaveSummary {
+  grid-column:1 / -1 !important;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-heading {
+  align-items:center;
+  gap:8px;
+  margin:0;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-title {
+  font-size:13px;
+  line-height:1.25;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-sub {
+  margin-top:2px;
+  font-size:9px;
+  line-height:1.35;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-tag {
+  padding:3px 6px;
+  font-size:7px;
+  letter-spacing:.8px;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-availability-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  margin:0;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-availability-field {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) 112px;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  min-height:43px;
+  padding:6px 8px;
+  border:1px solid var(--punch-line) !important;
+  border-radius:9px;
+  background:linear-gradient(145deg,var(--punch-surface-2),var(--punch-surface-1)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,213,.025);
+  color:var(--punch-muted) !important;
+  font-size:10px;
+  line-height:1.25;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-availability-field input {
+  width:100%;
+  min-width:0;
+  height:32px;
+  min-height:32px !important;
+  padding:4px 7px;
+  border:1px solid var(--punch-line-strong) !important;
+  border-radius:7px;
+  background:linear-gradient(180deg,var(--punch-surface-0),var(--tt-raw-color-120e0b)) !important;
+  color:var(--punch-text) !important;
+  font-size:15px;
+  line-height:1;
+  font-weight:900;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-fake-count-row,
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-main-cat-row {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:5px;
+  min-width:0;
+  margin:0;
+  padding:8px;
+  border:1px solid var(--punch-line) !important;
+  border-radius:9px;
+  background:linear-gradient(145deg,var(--punch-surface-2),var(--punch-surface-1)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,235,213,.025);
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-fake-count-field,
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-main-cat-field {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) 88px;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  color:var(--punch-muted) !important;
+  font-size:10px;
+  line-height:1.3;
+  font-weight:850;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-fake-count-field input,
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-main-cat-field input {
+  width:100%;
+  min-width:0;
+  height:34px;
+  min-height:34px !important;
+  padding:4px 7px;
+  border:1px solid var(--punch-line-strong) !important;
+  border-radius:7px;
+  background:linear-gradient(180deg,var(--punch-surface-0),var(--tt-raw-color-120e0b)) !important;
+  color:var(--punch-text) !important;
+  font-size:15px;
+  line-height:1;
+  font-weight:900;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-fake-count-hint,
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-main-cat-hint {
+  margin:0;
+  color:var(--punch-muted) !important;
+  font-size:9px;
+  line-height:1.4;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-config {
+  margin:0;
+  padding:6px 8px;
+  border-left:2px solid var(--punch-orange) !important;
+  border-radius:0 7px 7px 0;
+  background:rgba(77,54,38,.25) !important;
+  color:var(--punch-muted) !important;
+  font-size:9px;
+  line-height:1.4;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-actions {
+  align-items:center;
+  gap:8px;
+  margin:0;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult #attackWaveCalculate {
+  flex:0 1 auto;
+  min-height:36px;
+  padding:6px 11px;
+  border-radius:8px;
+  font-size:11px;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult #atkWaveAllocationStatus {
+  font-size:9px;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-summary-empty {
+  margin:0;
+  padding:7px 8px;
+}
+html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-summary-grid {
+  margin-top:0;
+}
+@media(max-width:650px) {
+  html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-command-panel {
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:7px !important;
+    padding:9px !important;
+  }
+  html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-heading,
+  html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-availability-grid,
+  html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-config,
+  html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-actions,
+  html body:not(.light-mode) #attackTimerPage #atkResult #attackWaveSummary,
+  html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-fake-count-row,
+  html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-main-cat-row {
+    grid-column:1 / -1 !important;
+  }
+  html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-availability-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  html body:not(.light-mode) #attackTimerPage #atkResult .attack-wave-panel-tag {
+    display:none;
+  }
+}
