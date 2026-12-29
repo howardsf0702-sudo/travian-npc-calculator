@@ -553,6 +553,42 @@ test('Oasis paste parses iPhone screen-text OCR counts before each beast name', 
   expect(parsed.status).toContain('野怪 3 種');
 });
 
+test('iPhone oasis OCR paste strips invisible clipboard formatting marks before parsing beasts', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const raw = [
+    '未被佔領的綠州 (−78|88) 中心地圖',
+    '掠奪荒廢之綠州',
+    '加成',
+    '25%\t木材軍隊：8\u200b\t野豬\u200b10\u200b\t野狼6\u200b\t灰熊掠奪模擬距離\t20.88 資源田 報告'
+  ].join('\n');
+
+  const parsed = await page.evaluate(value => {
+    const input = document.getElementById('oasisPaste');
+    input.value = value;
+    const ok = window.parsePastedOasisInfo();
+    return {
+      ok,
+      boar: document.getElementById('beast-boar').value,
+      wolf: document.getElementById('beast-wolf').value,
+      bear: document.getElementById('beast-bear').value,
+      status: document.getElementById('oasisParseStatus').textContent
+    };
+  }, raw);
+
+  expect(parsed.ok).toBe(true);
+  expect(parsed.boar).toBe('8');
+  expect(parsed.wolf).toBe('10');
+  expect(parsed.bear).toBe('6');
+  expect(parsed.status).toContain('野怪 3 種');
+});
+
 test('existing oasis paste formats keep their original before-name and after-name parsing', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
