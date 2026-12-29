@@ -306,7 +306,7 @@ function renderOasisClipboardRecoveryStatus(raw,coordMatch){
 
 const OASIS_COORDINATE_ROSTER_STORAGE_KEY="travianToolkitOasisCoordinateRosterV1";
 const OASIS_DISPATCH_LOG_STORAGE_KEY="travianOasisDispatchLogV1";
-const OASIS_DUPLICATE_BLOCK_MS=3.5*60*60*1000;
+const OASIS_DUPLICATE_BLOCK_MS=3.5*60*60*1000;\nconst OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000;
 
 function normalizeOasisRosterItem(item){
   const x=Number(item.x),y=Number(item.y);
@@ -368,18 +368,18 @@ function parseOasisHeadingCoordinate(raw){
 
 function parseOasisResourceCategory(raw){
   const text=String(raw||"")
-    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
+    .replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF]/g,"")
     .replace(/[％]/g,"%")
     .toLowerCase();
   const aliases={
-    wood:"(?:木材|木料|wood|lumber)",
+    wood:"(?:木材|木料|木頭|木头|wood|lumber)",
     clay:"(?:泥土|黏土|粘土|clay)",
     iron:"(?:鐵礦|铁矿|iron)",
     crop:"(?:糧食|粮食|穀物|谷物|作物|crop)"
   };
   const found={wood:[],clay:[],iron:[],crop:[]};
   const resourcePattern="("+Object.values(aliases).join("|")+")";
-  const bonusPattern=new RegExp("(\\d{1,2})\\s*%\\s*"+resourcePattern+"|"+resourcePattern+"\\s*(\\d{1,2})\\s*%","gi");
+  const bonusPattern=new RegExp("(\\\\d{1,2})\\\\s*%\\\\s*"+resourcePattern+"|"+resourcePattern+"\\\\s*(\\\\d{1,2})\\\\s*%","gi");
   const resolveResource=token=>{
     for(const [key,pattern] of Object.entries(aliases))if(new RegExp("^"+pattern+"$","i").test(token))return key;
     return "";
@@ -387,7 +387,7 @@ function parseOasisResourceCategory(raw){
   for(const match of text.matchAll(bonusPattern)){
     const pct=Number(match[1]||match[4]);
     const resource=resolveResource(match[2]||match[3]||"");
-    if(resource&&[25,50].includes(pct))found[resource].push(pct);
+    if(resource&&[25,50].includes(pct)&&!found[resource].includes(pct))found[resource].push(pct);
   }
   const primary=["wood","clay","iron"].filter(key=>found[key].length);
   const crop=found.crop.includes(50)?50:found.crop.includes(25)?25:0;
@@ -487,7 +487,7 @@ function exportOasisRosterForAhk(){
   return loadOasisCoordinateRoster().map(item=>{
     const guard=findOasisDispatchGuard(item.coord);
     const scanAt=Date.parse(item.lastScanAt||"");
-    const scanFresh=Number.isFinite(scanAt)&&Date.now()>=scanAt&&Date.now()-scanAt<OASIS_DUPLICATE_BLOCK_MS;
+    const scanFresh=Number.isFinite(scanAt)&&Date.now()>=scanAt&&Date.now()-scanAt<OASIS_SCAN_REPEAT_WINDOW_MS;
     const fields=[
       item.coord,item.categoryKey,item.categoryLabel,item.lastScanAt,item.lastScanResult,
       item.lastDispatchAt,guard.blocked?"1":"0",String(guard.remainingMs),scanFresh?"1":"0"
