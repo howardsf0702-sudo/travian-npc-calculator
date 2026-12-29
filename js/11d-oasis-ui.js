@@ -295,6 +295,7 @@ function oasisPasteHasCompleteDispatchData(raw){
   const input=document.getElementById("oasisPaste");
   if(!input) return;
   let parseTimer=null;
+  let pasteSettleTimer=null;
   let lastParsedText="";
   let pastePending=false;
   let autoCalcQueued=false;
@@ -324,13 +325,19 @@ function oasisPasteHasCompleteDispatchData(raw){
       runOasisCalculation({autoDispatchTab,autoDispatchRequested,scrollToInventory:true});
     },40);
   };
-  const scheduleParse=(delay=220)=>{
+  const scheduleParse=(delay=260)=>{
     clearTimeout(parseTimer);
     parseTimer=setTimeout(()=>{
       const raw=input.value||"";
-      if(!raw.trim() || raw===lastParsedText){
+      if(!raw.trim()){
         if(pastePending)discardDispatchTab();
         pastePending=false;
+        clearTimeout(pasteSettleTimer);
+        return;
+      }
+      if(raw===lastParsedText){
+        // iOS Shortcuts can deliver clipboard text in more than one input update.
+        // Keep the pending paste alive; never calculate from an unchanged partial snapshot.
         return;
       }
       // 只有看起來包含座標或野怪資料時才解析，避免輸入中的半成品造成錯誤提示。
@@ -338,22 +345,56 @@ function oasisPasteHasCompleteDispatchData(raw){
       const hasCoord=/[（(]\s*[+-]?\d+\s*[|｜]\s*[+-]?\d+\s*[）)]/.test(normalized);
       const hasBeast=BEASTS.some(b=>[b.n,...({rat:["老鼠","野鼠"],spider:["蜘蛛","野蜘蛛"],snake:["毒蛇","蛇","野蛇"],bat:["蝙蝠","野蝙蝠"],boar:["野豬"],wolf:["野狼"],bear:["灰熊"],croc:["鱷魚","鳄鱼"],tiger:["老虎"],elephant:["大象"]}[b.k]||[])].some(name=>raw.includes(name)));
       if(!hasCoord && !hasBeast){
-        discardDispatchTab();
-        pastePending=false;
+        if(pastePending){
+          clearTimeout(pasteSettleTimer);
+          pasteSettleTimer=setTimeout(()=>{
+            if(pastePending && input.value===raw){
+              pastePending=false;
+              discardDispatchTab();
+            }
+          },2500);
+        }
         return;
       }
+
       lastParsedText=raw;
       const parsed=parsePastedOasisInfo();
       if(parsed && pastePending){
-        const complete=oasisPasteHasCompleteDispatchData(raw);
-        const tab=complete?pendingDispatchTab:null;
-        if(!complete)discardDispatchTab();
-        else pendingDispatchTab=null;
-        runAutoCalculation(tab,complete);
-      }else if(!parsed){
-        discardDispatchTab();
+        const isScreenOcr=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州]|掠奪模擬距離)/.test(normalized)&&/軍隊\s*[:：]/.test(normalized);
+        const screenOcrSettled=!isScreenOcr||/掠奪模擬距離/.test(normalized);
+        const complete=screenOcrSettled&&oasisPasteHasCompleteDispatchData(raw);
+        if(complete){
+          clearTimeout(pasteSettleTimer);
+          const tab=pendingDispatchTab;
+          pendingDispatchTab=null;
+          pastePending=false;
+          runAutoCalculation(tab,true);
+        }else{
+          // Do not call calcOasis for coordinate-only or partial OCR snapshots:
+          // calcOasis clears #oasisPaste and can destroy later iOS clipboard updates.
+          // Keep the original text and its placeholder tab until all OCR markers arrive.
+          clearTimeout(pasteSettleTimer);
+          pasteSettleTimer=setTimeout(()=>{
+            if(pastePending && input.value===raw){
+              pastePending=false;
+              discardDispatchTab();
+              const status=document.getElementById("oasisParseStatus");
+              if(status && !/資料未完整/.test(status.textContent||"")){
+                status.textContent=(status.textContent||"已解析部分綠洲資料。")+"；野怪資料未完整，原文已保留。";
+              }
+            }
+          },2500);
+        }
+      }else if(!parsed && pastePending){
+        // Keep incomplete source text visible while iOS finishes updating the paste value.
+        clearTimeout(pasteSettleTimer);
+        pasteSettleTimer=setTimeout(()=>{
+          if(pastePending && input.value===raw){
+            pastePending=false;
+            discardDispatchTab();
+          }
+        },2500);
       }
-      pastePending=false;
     },delay);
   };
   input.addEventListener("input",(event)=>{
@@ -363,14 +404,14 @@ function oasisPasteHasCompleteDispatchData(raw){
       pastePending=true;
       prepareDispatchTab();
     }
-    scheduleParse(isPasteInput?100:260);
+    scheduleParse(isPasteInput?450:260);
   });
   // 在原生貼上事件當下同步建立分頁，避免計算結束後才開窗遭瀏覽器封鎖。
   input.addEventListener("paste",()=>{
     pastePending=true;
     lastParsedText="";
     prepareDispatchTab();
-    scheduleParse(100);
+    scheduleParse(450);
   });
 })();
 
