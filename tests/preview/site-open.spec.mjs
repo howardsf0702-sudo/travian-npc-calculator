@@ -981,7 +981,7 @@ test('V806 attack-wave loadout uses compact paired Punch controls', async ({ pag
     const rows=[el.querySelector('.attack-wave-fake-count-row'),el.querySelector('.attack-wave-main-cat-row')];
     return {
       display:getComputedStyle(el).display,
-      columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length,
+      columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,
       cardWidths:rows.map(node=>node.getBoundingClientRect().width),
       cardTops:rows.map(node=>node.getBoundingClientRect().top),
       inventoryHeights:[...el.querySelectorAll('.attack-wave-availability-field')].map(node=>node.getBoundingClientRect().height),
@@ -996,7 +996,7 @@ test('V806 attack-wave loadout uses compact paired Punch controls', async ({ pag
   expect(Math.abs(desktop.cardTops[0]-desktop.cardTops[1])).toBeLessThan(2);
   await page.setViewportSize({width:390,height:844});
   const mobile=await panel.evaluate(el=>({
-    columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length,
+    columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,
     fakeTop:el.querySelector('.attack-wave-fake-count-row').getBoundingClientRect().top,
     mainTop:el.querySelector('.attack-wave-main-cat-row').getBoundingClientRect().top
   }));
