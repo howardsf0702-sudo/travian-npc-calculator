@@ -1166,3 +1166,105 @@ test('F7 can save a validated oasis coordinate and category from incomplete text
   expect(result.exportScanResult).toBe('');
   expect(result.exportScanFresh).toBe('0');
 });
+
+
+test('V799 removes retired oasis battle report data while preserving roster, troop inventory and other local backups', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+
+  await page.evaluate(async () => {
+    const createDb = async (name, storeName, rows) => new Promise((resolve, reject) => {
+      const request = indexedDB.open(name, 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains(storeName)) {
+          request.result.createObjectStore(storeName, { keyPath: 'id' });
+        }
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction(storeName, 'readwrite');
+        rows.forEach(row => tx.objectStore(storeName).put(row));
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error || new Error('seed transaction failed')); };
+        tx.onabort = () => { db.close(); reject(tx.error || new Error('seed transaction aborted')); };
+      };
+      request.onerror = () => reject(request.error || new Error('seed database open failed'));
+    });
+
+    localStorage.setItem('travian_oasis_battle_database_v1', JSON.stringify([{ id: 'legacy-report-1', raw: 'old report' }]));
+    localStorage.setItem('travian_cloud_sync_meta_v291', JSON.stringify({
+      travian_oasis_battle_database_v1: { updated_at: '2026-12-01T00:00:00.000Z', snapshot: '[legacy report payload]' },
+      _v305_cloud_sync_stats: { day: '2026-12-29', syncs: 3, bytes: 1234, uploads: 2, downloads: 1 }
+    }));
+    const roster = [{ x: -58, y: 82, coord: '-58|82', categoryKey: 'wood25', categoryLabel: '木材 25%' }];
+    const troopInventory = { version: 1, source: { player: 'HowardSN' }, initial: { club1: 100, knight1: 25 }, used: { club1: 10, knight1: 5 }, records: [], archives: [] };
+    localStorage.setItem('travianToolkitOasisCoordinateRosterV1', JSON.stringify(roster));
+    localStorage.setItem('travianOasisTroopInventoryV1', JSON.stringify(troopInventory));
+    localStorage.setItem('travianOasisDispatchLogV1', JSON.stringify([{ coord: '-58|82', ts: Date.now() }]));
+
+    await createDb('TravianOasisBattleDB', 'reports', [{ id: 'legacy-report-1', raw: 'old report' }]);
+    await createDb('TravianOasisBattleSafetyBackupDB', 'snapshots', [{ id: 'legacy-safety-1', indexedDBRecords: [{ id: 'legacy-report-1' }] }]);
+    await createDb('TravianCloudSyncBackupDB', 'backups', [{
+      id: 'before-cloud-init-legacy',
+      savedAt: '2026-12-01T00:00:00.000Z',
+      data: {
+        travian_oasis_battle_database_v1: [{ id: 'legacy-report-1' }],
+        travianToolkitOasisCoordinateRosterV1: roster,
+        travianOasisTroopInventoryV1: troopInventory,
+        travianOasisDispatchLogV1: [{ coord: '-58|82', ts: Date.now() }]
+      }
+    }]);
+  });
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('travian_oasis_battle_database_v1'))).toBe(null);
+
+  const result = await page.evaluate(async () => {
+    const dbNames = (await indexedDB.databases()).map(db => db.name);
+    const meta = JSON.parse(localStorage.getItem('travian_cloud_sync_meta_v291') || '{}');
+    const roster = JSON.parse(localStorage.getItem('travianToolkitOasisCoordinateRosterV1') || '[]');
+    const inventory = JSON.parse(localStorage.getItem('travianOasisTroopInventoryV1') || 'null');
+    const dispatch = JSON.parse(localStorage.getItem('travianOasisDispatchLogV1') || '[]');
+    const backups = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('TravianCloudSyncBackupDB');
+      request.onerror = () => reject(request.error || new Error('backup db could not be reopened'));
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction('backups', 'readonly');
+        const get = tx.objectStore('backups').get('before-cloud-init-legacy');
+        get.onsuccess = () => { const row = get.result || null; db.close(); resolve(row); };
+        get.onerror = () => { db.close(); reject(get.error || new Error('backup row could not be read')); };
+      };
+    });
+    return {
+      dbNames,
+      metaHasLegacyReport: Object.prototype.hasOwnProperty.call(meta, 'travian_oasis_battle_database_v1'),
+      syncStatsPreserved: meta._v305_cloud_sync_stats?.syncs === 3,
+      roster: roster.map(item => item.coord),
+      inventoryInitial: inventory?.initial,
+      dispatch: dispatch.map(item => item.coord),
+      backupStillExists: Boolean(backups),
+      backupHasLegacyReport: Object.prototype.hasOwnProperty.call(backups?.data || {}, 'travian_oasis_battle_database_v1'),
+      backupRoster: backups?.data?.travianToolkitOasisCoordinateRosterV1?.map(item => item.coord),
+      backupTroopBaseline: backups?.data?.travianOasisTroopInventoryV1?.initial?.club1,
+      backupDispatch: backups?.data?.travianOasisDispatchLogV1?.map(item => item.coord)
+    };
+  });
+
+  expect(result.dbNames).not.toContain('TravianOasisBattleDB');
+  expect(result.dbNames).not.toContain('TravianOasisBattleSafetyBackupDB');
+  expect(result.metaHasLegacyReport).toBe(false);
+  expect(result.syncStatsPreserved).toBe(true);
+  expect(result.roster).toEqual(['-58|82']);
+  expect(result.inventoryInitial).toEqual({ club1: 100, knight1: 25 });
+  expect(result.dispatch).toEqual(['-58|82']);
+  expect(result.backupStillExists).toBe(true);
+  expect(result.backupHasLegacyReport).toBe(false);
+  expect(result.backupRoster).toEqual(['-58|82']);
+  expect(result.backupTroopBaseline).toBe(100);
+  expect(result.backupDispatch).toEqual(['-58|82']);
+});
