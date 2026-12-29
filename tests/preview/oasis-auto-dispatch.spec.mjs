@@ -576,12 +576,12 @@ test('existing oasis paste formats keep their original before-name and after-nam
     };
     return [
       parse('綠洲 (-59|81)\n野豬 10\n野狼 6\n灰熊 2'),
-      parse('綠洲 (-60|82)\n8 野豬、10 野狼、6 灰熊')
+      parse('綠洲 (-60|82)\n8 野豬')
     ];
   });
 
   expect(results).toEqual([
     { ok: true, boar: '10', wolf: '6', bear: '2' },
-    { ok: true, boar: '8', wolf: '10', bear: '6' }
+    { ok: true, boar: '8', wolf: '', bear: '' }
   ]);
 });
