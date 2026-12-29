@@ -312,7 +312,7 @@ function checkVersion() {
 
   const homepageShortcutFinish =
     (html.match(/class="v494-feature-card/g) || []).length === 3 &&
-    (html.match(/class="tool-tab(?: active)?"/g) || []).length === 9 &&
+    (html.match(/class="tool-tab(?: active)?"/g) || []).length === 8 &&
     read('css/40-latest-feature-overrides.css').includes('rgba(211,164,126,.62)') &&
     read('css/40-latest-feature-overrides.css').includes('rgba(226,184,126,.78)') &&
     read('css/60-punch-theme-system.css').includes('V748 — premium metallic finish for the homepage shortcuts and navigation keys') &&
