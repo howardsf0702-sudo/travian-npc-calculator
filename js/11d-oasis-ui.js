@@ -372,7 +372,7 @@ function parseOasisResourceCategory(raw){
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
     .replace(/[％]/g,"%")
     .toLowerCase();
-  const bonusMarker=text.match(/(?:加成|bonus)\\s*[:：]?\\s*([\\s\\S]{0,120})/i);
+  const bonusMarker=text.match(/(?:加成|bonus)\s*[:：]?\s*([\s\S]{0,120})/i);
   const scope=bonusMarker?bonusMarker[1]:(text.length<=80?text:text.slice(0,80));
   const aliases={
     wood:"(?:木材|木料|木頭|木头|wood|lumber)",
