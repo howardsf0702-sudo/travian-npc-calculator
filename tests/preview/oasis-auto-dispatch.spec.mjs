@@ -819,25 +819,32 @@ test('clipboard reread rejects a beast roster without the OCR section end marker
   await page.goto('', { waitUntil: 'domcontentloaded' });
   await page.locator('.tool-tab[data-page="oasisPage"]').click();
 
-  const partialRoster = [
+  const partial = [
+    '未被佔領的綠州 (−78|88) 中心地圖',
+    '掠奪荒廢之綠州',
+    '25% 木材軍隊：'
+  ].join('\\n');
+  const rosterWithoutEnd = [
     '未被佔領的綠州 (−78|88) 中心地圖',
     '掠奪荒廢之綠州',
     '25% 木材軍隊：8 野豬10 野狼6 灰熊'
-  ].join('\n');
+  ].join('\\n');
 
-  await page.evaluate(value => {
+  await page.evaluate(({ partial, rosterWithoutEnd }) => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: { readText: async () => value }
+      value: { readText: async () => rosterWithoutEnd }
     });
-    document.getElementById('oasisPaste').value = value;
+    document.getElementById('oasisPaste').value = partial;
     window.parsePastedOasisInfo();
-  }, partialRoster);
+  }, { partial, rosterWithoutEnd });
 
-  await expect(page.locator('#oasisParseStatus')).toContainText('野怪資料未完整');
+  await expect(page.locator('#oasisRetryClipboardBtn')).toBeVisible();
   await page.locator('#oasisRetryClipboardBtn').click();
   await expect(page.locator('#oasisParseStatus')).toContainText('來源文字仍不完整');
-  await expect(page.locator('#oasisRetryClipboardBtn')).toBeEnabled();
+  await expect(page.locator('#beast-boar')).toHaveValue('');
+  await expect(page.locator('#beast-wolf')).toHaveValue('');
+  await expect(page.locator('#beast-bear')).toHaveValue('');
 });
 
 test('clipboard reread reports when the system clipboard itself is still truncated', async ({ page, context }) => {
