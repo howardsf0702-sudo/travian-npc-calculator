@@ -427,6 +427,7 @@ function findOasisDispatchGuard(coord){
 function upsertOasisCoordinate(parsed,metadata={}){
   const items=loadOasisCoordinateRoster();
   let item=items.find(row=>row.x===parsed.x&&row.y===parsed.y);
+  const isNew=!item;
   const category=parseOasisResourceCategory(metadata.pageText||"");
   const now=new Date().toISOString();
   if(!item){
@@ -441,7 +442,7 @@ function upsertOasisCoordinate(parsed,metadata={}){
   if(Array.isArray(metadata.beasts))item.lastBeasts=metadata.beasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0);
   if(!saveOasisCoordinateRoster(items))return {status:"error",coord:parsed.coord};
   renderOasisCoordinateRoster();
-  return {status:items[0]===item?"added":"updated",coord:parsed.coord,categoryKey:item.categoryKey,categoryLabel:item.categoryLabel};
+  return {status:isNew?"added":"updated",coord:parsed.coord,categoryKey:item.categoryKey,categoryLabel:item.categoryLabel};
 }
 
 function captureOasisCoordinateFromPageText(raw,metadata={}){
@@ -490,7 +491,7 @@ function exportOasisRosterForAhk(){
       item.lastDispatchAt,guard.blocked?"1":"0",String(guard.remainingMs)
     ];
     return fields.map(value=>String(value??"").replace(/[\t\r\n]/g," ")).join("\t");
-  }).join("\n");
+  }).join("\n")||"__TT_OASIS_ROSTER_EMPTY__";
 }
 
 function removeOasisCoordinateFromRoster(coord){
