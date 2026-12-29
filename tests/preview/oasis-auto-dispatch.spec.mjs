@@ -1033,3 +1033,81 @@ test('F7 oasis coordinate capture saves only the oasis heading coordinate in Too
   expect(result.renderedCount).toBe('1');
   expect(result.renderedRows).toBe(1);
 });
+
+
+test('Toolkit owns oasis resource classification, scan history and duplicate-dispatch metadata', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const result = await page.evaluate(() => {
+    const api = window.TTOasisCoordinateRoster;
+    if (!api) throw new Error('Toolkit oasis roster bridge is unavailable');
+    const categories = [
+      ['25%木材', 'wood25'],
+      ['25%木材 25%糧食', 'wood25_crop25'],
+      ['25%泥土', 'clay25'],
+      ['25%泥土 25%糧食', 'clay25_crop25'],
+      ['25%鐵礦', 'iron25'],
+      ['25%鐵礦 25%糧食', 'iron25_crop25'],
+      ['25%糧食', 'crop25'],
+      ['50%糧食', 'crop50'],
+      ['50%木材', 'wood50'],
+      ['50%泥土', 'clay50'],
+      ['50%鐵礦', 'iron50']
+    ].map(([text, expected]) => ({ expected, actual: window.parseOasisResourceCategory(text).key }));
+
+    const pageText = [
+      '未被佔領的綠洲 (-58|82)',
+      '加成',
+      '25%木材',
+      '軍隊：',
+      '10 野豬',
+      '掠奪模擬 距離'
+    ].join('\\n');
+    const capture = api.captureFromPageText(pageText, {
+      scanResult: 'has_beasts',
+      beasts: [{ k: 'boar', count: 10 }]
+    });
+    api.markScanResult('-58|82', 'dispatch_opened', [{ k: 'boar', count: 10 }]);
+    api.markDispatch('-58|82', Date.now());
+    localStorage.setItem('travianOasisDispatchLogV1', JSON.stringify([{ coord: '-58|82', ts: Date.now() }]));
+    const item = api.getAll().find(row => row.coord === '-58|82');
+    const exported = api.exportForAhk();
+    const beforeReset = {
+      capture,
+      categoryKey: item?.categoryKey,
+      categoryLabel: item?.categoryLabel,
+      lastScanResult: item?.lastScanResult,
+      beastCount: item?.lastBeasts?.[0]?.count,
+      lastDispatchAt: item?.lastDispatchAt,
+      exportHasCoord: exported.includes('-58|82\\twood25\\t木材 25%'),
+      dispatchGuard: exported.includes('dispatch_opened') && exported.includes('\\t1\\t')
+    };
+    const reset = api.resetScanHistory();
+    const afterReset = api.getAll().find(row => row.coord === '-58|82');
+    return {
+      categories,
+      beforeReset,
+      reset,
+      scanCleared: !afterReset?.lastScanAt && !afterReset?.lastScanResult,
+      dispatchTimestampPreserved: !!afterReset?.lastDispatchAt
+    };
+  });
+
+  expect(result.categories.every(item => item.expected === item.actual)).toBe(true);
+  expect(result.beforeReset.categoryKey).toBe('wood25');
+  expect(result.beforeReset.categoryLabel).toBe('木材 25%');
+  expect(result.beforeReset.lastScanResult).toBe('dispatch_opened');
+  expect(result.beforeReset.beastCount).toBe(10);
+  expect(result.beforeReset.lastDispatchAt).not.toBe('');
+  expect(result.beforeReset.exportHasCoord).toBe(true);
+  expect(result.beforeReset.dispatchGuard).toBe(true);
+  expect(result.reset.ok).toBe(true);
+  expect(result.scanCleared).toBe(true);
+  expect(result.dispatchTimestampPreserved).toBe(true);
+});
