@@ -1168,6 +1168,64 @@ test('F7 can save a validated oasis coordinate and category from incomplete text
 });
 
 
+test('V801 Oasis coordinate roster stays collapsed by default while count, filter and saved rows remain usable', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  const seededRoster = [
+    { x: -58, y: 82, coord: '-58|82', categoryKey: 'wood25', categoryLabel: '木材 25%', addedAt: '2026-12-29T10:00:00.000Z', source: 'F7', lastScanAt: '', lastScanResult: '', lastBeasts: [], lastDispatchAt: '' },
+    { x: -59, y: 81, coord: '-59|81', categoryKey: 'crop25', categoryLabel: '糧食 25%', addedAt: '2026-12-29T10:01:00.000Z', source: 'F7', lastScanAt: '', lastScanResult: '', lastBeasts: [], lastDispatchAt: '' },
+    { x: -60, y: 80, coord: '-60|80', categoryKey: 'wood25', categoryLabel: '木材 25%', addedAt: '2026-12-29T10:02:00.000Z', source: 'F7', lastScanAt: '', lastScanResult: '', lastBeasts: [], lastDispatchAt: '' }
+  ];
+  await page.addInitScript(roster => {
+    localStorage.setItem('travianToolkitOasisCoordinateRosterV1', JSON.stringify(roster));
+  }, seededRoster);
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const details = page.locator('#oasisCoordinateRosterDetails');
+  const summary = details.locator(':scope > summary');
+  const list = page.locator('#oasisCoordinateRosterList');
+  const filter = page.locator('#oasisCoordinateRosterFilter');
+
+  await expect(summary).toBeVisible();
+  await expect(page.locator('#oasisCoordinateRosterCount')).toHaveText('3');
+  await expect(filter).toBeVisible();
+  await expect(details).not.toHaveAttribute('open', '');
+  await expect(list).toBeHidden();
+  await expect(page.locator('#oasisCoordinateRosterClear')).toBeHidden();
+
+  await summary.click();
+  await expect(details).toHaveAttribute('open', '');
+  await expect(list).toBeVisible();
+  await expect(list.locator('.oasis-coordinate-roster-row')).toHaveCount(3);
+
+  await filter.selectOption('木材 25%');
+  await expect(list.locator('.oasis-coordinate-roster-row')).toHaveCount(2);
+  await expect(list).toContainText('-58|82');
+  await expect(list).toContainText('-60|80');
+  await filter.selectOption('__all__');
+  await expect(list.locator('.oasis-coordinate-roster-row')).toHaveCount(3);
+
+  const added = await page.evaluate(() => window.TTOasisCoordinateRoster.captureFromPageText(
+    '已被佔領的綠洲 (-61|79)\n中心地圖\n加成\n25%木材',
+    { scanResult: 'no_beasts', beasts: [] }
+  ));
+  expect(added.status).toBe('added');
+  await expect(page.locator('#oasisCoordinateRosterCount')).toHaveText('4');
+  await expect(list.locator('.oasis-coordinate-roster-row')).toHaveCount(4);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('travianToolkitOasisCoordinateRosterV1') || '[]').length)).toBe(4);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+  await expect(page.locator('#oasisCoordinateRosterCount')).toHaveText('4');
+  await expect(details).not.toHaveAttribute('open', '');
+  await expect(list).toBeHidden();
+});
+
 test('V799 removes retired oasis battle report data while preserving roster, troop inventory and other local backups', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
