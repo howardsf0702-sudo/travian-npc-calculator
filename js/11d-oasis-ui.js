@@ -413,10 +413,29 @@ function oasisPasteHasCompleteDispatchData(raw){
     scheduleParse(isPasteInput?(isScreenOcrInput?450:100):260);
   });
   // 在原生貼上事件當下同步建立分頁，避免計算結束後才開窗遭瀏覽器封鎖。
-  input.addEventListener("paste",()=>{
+  input.addEventListener("paste",(event)=>{
     pastePending=true;
     lastParsedText="";
     prepareDispatchTab();
+
+    // iOS Safari may expose the complete Shortcut clipboard payload on the paste event
+    // before the textarea's native value/input event has settled. Read that payload
+    // synchronously for oasis screen OCR so a partial textarea snapshot cannot win.
+    let clipboardText="";
+    try{
+      clipboardText=event.clipboardData?.getData("text/plain")||event.clipboardData?.getData("text")||"";
+    }catch(error){
+      console.warn("[Travian Oasis] Unable to read paste clipboard payload",error);
+    }
+    const isOasisScreenClipboard=/(?:未被佔領的綠[洲州]|掠奪荒廢之綠[洲州])/.test(clipboardText);
+    if(isOasisScreenClipboard&&clipboardText.trim()){
+      event.preventDefault();
+      // This tool processes one oasis per paste; replace an earlier incomplete snapshot
+      // instead of appending the same clipboard text after it.
+      input.value=clipboardText;
+      input.setSelectionRange(input.value.length,input.value.length);
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+    }
     scheduleParse(450);
   });
 })();
