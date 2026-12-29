@@ -162,6 +162,7 @@ function checkVersion() {
     oasisCoordinateRosterSource.includes('function parseOasisResourceCategory(raw)') &&
     oasisCoordinateRosterSource.includes('function captureOasisCoordinateFromPageText(raw,metadata={})') &&
     oasisCoordinateRosterSource.includes('function markOasisScanResult(coord,result,beasts=[])') &&
+    oasisCoordinateRosterSource.includes('if(metadata.scanResult){') &&
     oasisCoordinateRosterSource.includes('function markOasisDispatchOpened(coord,ts=Date.now())') &&
     oasisCoordinateRosterSource.includes('function exportOasisRosterForAhk()') &&
     oasisCoordinateRosterSource.includes('OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000') &&
@@ -172,7 +173,8 @@ function checkVersion() {
     oasisCoordinateRosterCloudSync.includes('travianOasisDispatchLogV1') &&
     html.includes('id="oasisCoordinateRosterPanel"') &&
     html.includes('綠洲種類') &&
-    oasisScreenOcrTests.includes('Toolkit owns oasis resource classification, scan history and duplicate-dispatch metadata');
+    oasisScreenOcrTests.includes('Toolkit owns oasis resource classification, scan history and duplicate-dispatch metadata') &&
+    oasisScreenOcrTests.includes('F7 can save a validated oasis coordinate and category from incomplete text without marking it freshly scanned');
   if (oasisCoordinateRosterRegression) pass('V798 makes Toolkit the oasis data source with resource-bonus classification, scan history, the existing duplicate-dispatch log, AHK export bridge and cloud sync');
   else fail('V798 oasis roster must classify resource bonuses, persist scan and dispatch metadata, expose the AHK bridge and keep cloud sync');
 
