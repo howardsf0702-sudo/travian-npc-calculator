@@ -589,6 +589,42 @@ test('iPhone oasis OCR paste strips invisible clipboard formatting marks before 
   expect(parsed.status).toContain('野怪 3 種');
 });
 
+test('iPhone oasis paste preserves an early coordinate-only snapshot until the full beast roster arrives', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  const partial = '未被佔領的綠州 (−78|88) 中心地圖\\n掠奪荒廢之綠州\\n加成\\n25% 木材軍隊：';
+  const complete = partial + '8 野豬10 野狼6 灰熊掠奪模擬距離 20.88 資源田 報告';
+
+  await page.evaluate(value => {
+    const input = document.getElementById('oasisPaste');
+    input.value = value;
+    input.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, partial);
+
+  await expect.poll(() => page.locator('#oasisX').inputValue()).toBe('-78');
+  await expect(page.locator('#oasisPaste')).toHaveValue(partial);
+  await expect(page.locator('#beast-boar')).toHaveValue('');
+  await expect(page.locator('#oasisTopResult')).toBeEmpty();
+
+  await page.evaluate(value => {
+    const input = document.getElementById('oasisPaste');
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, complete);
+
+  await expect.poll(() => page.locator('#beast-boar').inputValue()).toBe('8');
+  await expect(page.locator('#beast-wolf')).toHaveValue('10');
+  await expect(page.locator('#beast-bear')).toHaveValue('6');
+  await expect(page.locator('#oasisParseStatus')).toContainText('野怪 3 種');
+});
+
 test('existing oasis paste formats keep their original before-name and after-name parsing', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
