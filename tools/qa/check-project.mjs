@@ -134,7 +134,7 @@ function checkVersion() {
     oasisScreenOcrTests.includes('iPhone screen-text OCR counts before each beast name') &&
     oasisScreenOcrTests.includes('iPhone oasis paste preserves an early coordinate-only snapshot until the full beast roster arrives') &&
     oasisScreenOcrTests.includes('iPhone oasis paste reads the full ClipboardEvent payload and parses the current 10/8/6 roster') &&
-    oasisScreenOcrSource.includes('event.clipboardData?.getData("text/plain")') &&
+    oasisScreenOcrSource.includes('clipboard?.getData("text/plain")') &&
     oasisScreenOcrSource.includes('function isCompleteOasisScreenClipboardPayload(raw)') &&
     oasisScreenOcrTests.includes('iPhone oasis paste prefers a complete HTML clipboard representation over a partial plain-text snapshot') &&
     oasisScreenOcrTests.includes('iPhone oasis paste does not cancel a partial ClipboardEvent snapshot while waiting for native paste completion') &&
@@ -405,7 +405,7 @@ function checkVersion() {
 
   const v723OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=752-oasis-dispatch-source-village-id') &&
-    html.includes('js/11d-oasis-ui.js?v=794-iphone-oasis-clipboard-payload');
+    html.includes('js/11d-oasis-ui.js?v=794-iphone-oasis-clipboard-completeness');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
  
