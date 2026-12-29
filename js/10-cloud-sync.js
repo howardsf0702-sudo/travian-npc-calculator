@@ -112,6 +112,14 @@
    }
    return keys;
  }
+ async function applyCloudValue(key,value){
+   if(!isSyncableKey(key))return;
+   applyLocalData({[key]:value});
+ }
+ async function readSyncValue(key){
+   if(!isSyncableKey(key))return {exists:false,value:null,snapshot:null};
+   return localValue(key);
+ }
  async function fetchCloudRows(){const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id);if(error)throw error;const rows=data||[];recordTransfer('down',rows.length,byteSize(rows));return rows;}
  async function fetchCloudIndex(){const {data,error}=await client.from(TABLE).select('data_key,updated_at').eq('user_id',activeUser.id);if(error)throw error;const rows=data||[];recordTransfer(null,0,byteSize(rows));return rows;}
  async function fetchCloudRowsForKeys(keys){if(!keys.length)return [];const {data,error}=await client.from(TABLE).select('data_key,payload,updated_at').eq('user_id',activeUser.id).in('data_key',keys);if(error)throw error;const rows=data||[];recordTransfer('down',rows.length,byteSize(rows));return rows;}
@@ -183,6 +191,11 @@
    return {skipped:false,changed:changed.length};
  }
  async function retireLegacyOasisBattleLocalData(){
+   try{
+     if(localStorage.getItem(LEGACY_BATTLE_CLEANUP_MARKER)==='1'&&localStorage.getItem(LEGACY_BATTLE_DB_KEY)===null){
+       return {ok:true,removedLocalCache:false,deletedMain:false,deletedSafety:false,prunedBackups:{changed:0,alreadyDone:true}};
+     }
+   }catch(error){}
    let removedLocalCache=false;
    try{
      removedLocalCache=localStorage.getItem(LEGACY_BATTLE_DB_KEY)!==null;
@@ -369,6 +382,7 @@ async function reconcileCloudRows(rows,initial=false){
  // a non-toolkit backup key, then make this device's local Travian keys canonical.
  async function initializeThisDeviceAsPrimary(){
    if(!client||!activeUser||busy)return;
+   try{if(!IS_MOBILE_READER)await cleanupLegacyOasisBattleCloudRows();}catch(error){status('雲端舊戰報清理未完成：'+(error.message||error),true);return;}
    const local=await collectLocalData();
    const entries=Object.entries(local);
    if(!entries.length){status('這台電腦沒有可初始化的 Travian 資料。',true);return;}
