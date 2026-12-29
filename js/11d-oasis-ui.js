@@ -302,6 +302,154 @@ function renderOasisClipboardRecoveryStatus(raw,coordMatch){
   status.appendChild(retry);
 }
 
+
+
+const OASIS_COORDINATE_ROSTER_STORAGE_KEY="travianToolkitOasisCoordinateRosterV1";
+
+function loadOasisCoordinateRoster(){
+  try{
+    const stored=JSON.parse(localStorage.getItem(OASIS_COORDINATE_ROSTER_STORAGE_KEY)||"[]");
+    if(!Array.isArray(stored))return [];
+    return stored.filter(item=>item&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y)))
+      .map(item=>({
+        x:Number(item.x),
+        y:Number(item.y),
+        coord:String(item.coord||String(Number(item.x))+"|"+String(Number(item.y))),
+        group:String(item.group||"未分類").slice(0,40),
+        addedAt:String(item.addedAt||""),
+        source:String(item.source||"F7")
+      }));
+  }catch(error){
+    console.warn("[Travian Oasis] Unable to load coordinate roster",error);
+    return [];
+  }
+}
+
+function saveOasisCoordinateRoster(items){
+  try{
+    localStorage.setItem(OASIS_COORDINATE_ROSTER_STORAGE_KEY,JSON.stringify(items));
+    return true;
+  }catch(error){
+    console.error("[Travian Oasis] Unable to save coordinate roster",error);
+    return false;
+  }
+}
+
+function parseOasisHeadingCoordinate(raw){
+  const text=String(raw||"")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
+    .replace(/[−－]/g,"-");
+  const heading=/((?:已被佔領(?:的)?綠[洲州]|未被佔領(?:的)?綠[洲州]|掠奪荒廢之綠[洲州]))/;
+  const match=heading.exec(text);
+  if(!match)return null;
+
+  const afterHeading=text.slice(match.index+match[0].length);
+  const firstBreak=afterHeading.indexOf("\n");
+  const secondBreak=firstBreak>=0?afterHeading.indexOf("\n",firstBreak+1):-1;
+  const nearby=afterHeading.slice(0,secondBreak>=0?secondBreak:Math.min(afterHeading.length,80));
+  const coordinateMatch=parseOasisCoordinateMatch(match[0]+nearby);
+  if(!coordinateMatch)return null;
+
+  const x=Number(coordinateMatch[1]);
+  const y=Number(coordinateMatch[2]);
+  if(!Number.isInteger(x)||!Number.isInteger(y)||Math.abs(x)>200||Math.abs(y)>200)return null;
+  return {x,y,coord:String(x)+"|"+String(y)};
+}
+
+function captureOasisCoordinateFromPageText(raw,groupName="未分類"){
+  const parsed=parseOasisHeadingCoordinate(raw);
+  if(!parsed)return {status:"invalid"};
+  const items=loadOasisCoordinateRoster();
+  const existing=items.find(item=>item.x===parsed.x&&item.y===parsed.y);
+  if(existing)return {status:"duplicate",coord:parsed.coord,group:existing.group};
+
+  const group=String(groupName||"未分類").trim().slice(0,40)||"未分類";
+  items.unshift({
+    x:parsed.x,
+    y:parsed.y,
+    coord:parsed.coord,
+    group,
+    addedAt:new Date().toISOString(),
+    source:"F7"
+  });
+  if(!saveOasisCoordinateRoster(items))return {status:"error",coord:parsed.coord};
+  renderOasisCoordinateRoster();
+  return {status:"added",coord:parsed.coord,group};
+}
+
+function removeOasisCoordinateFromRoster(coord){
+  const next=loadOasisCoordinateRoster().filter(item=>item.coord!==coord);
+  if(saveOasisCoordinateRoster(next))renderOasisCoordinateRoster();
+}
+
+function renderOasisCoordinateRoster(){
+  const panel=document.getElementById("oasisCoordinateRosterPanel");
+  const list=document.getElementById("oasisCoordinateRosterList");
+  const count=document.getElementById("oasisCoordinateRosterCount");
+  const filter=document.getElementById("oasisCoordinateRosterFilter");
+  if(!panel||!list||!count||!filter)return;
+
+  const items=loadOasisCoordinateRoster();
+  const previousFilter=filter.value||"__all__";
+  const groups=[...new Set(items.map(item=>item.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
+  filter.replaceChildren();
+  const allOption=document.createElement("option");
+  allOption.value="__all__";
+  allOption.textContent="全部群組";
+  filter.appendChild(allOption);
+  groups.forEach(group=>{
+    const option=document.createElement("option");
+    option.value=group;
+    option.textContent=group;
+    filter.appendChild(option);
+  });
+  filter.value=groups.includes(previousFilter)?previousFilter:"__all__";
+  count.textContent=String(items.length);
+  list.replaceChildren();
+
+  const visible=filter.value==="__all__"?items:items.filter(item=>item.group===filter.value);
+  if(!visible.length){
+    const empty=document.createElement("div");
+    empty.className="small oasis-coordinate-roster-empty";
+    empty.textContent=items.length?"這個群組目前沒有座標。":"尚未記錄綠洲座標。可在 F6 開啟同步記錄後，選取綠洲按 F7。";
+    list.appendChild(empty);
+    return;
+  }
+
+  visible.forEach(item=>{
+    const row=document.createElement("div");
+    row.className="oasis-coordinate-roster-row";
+    row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--tt-theme-page-line);border-radius:10px;background:var(--tt-theme-page-panel-soft);";
+    const info=document.createElement("div");
+    info.style.cssText="display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap;";
+    const coord=document.createElement("strong");
+    coord.textContent="("+item.coord+")";
+    coord.style.cssText="font-variant-numeric:tabular-nums;letter-spacing:.02em;";
+    const group=document.createElement("span");
+    group.textContent=item.group;
+    group.style.cssText="font-size:12px;color:var(--tt-theme-muted);";
+    const date=document.createElement("span");
+    date.textContent=item.addedAt?new Date(item.addedAt).toLocaleString("zh-TW",{hour12:false}):"";
+    date.style.cssText="font-size:11px;color:var(--tt-theme-muted);";
+    info.append(coord,group,date);
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="oasis-mini-btn danger";
+    remove.textContent="刪除";
+    remove.setAttribute("aria-label","刪除綠洲座標 "+item.coord);
+    remove.addEventListener("click",()=>removeOasisCoordinateFromRoster(item.coord));
+    row.append(info,remove);
+    list.appendChild(row);
+  });
+}
+
+window.TTOasisCoordinateRoster=Object.freeze({
+  captureFromPageText:captureOasisCoordinateFromPageText,
+  getAll:loadOasisCoordinateRoster,
+  remove:removeOasisCoordinateFromRoster
+});
+
+
 function parsePastedOasisInfo(){
   const raw=$("#oasisPaste")?.value||"";
   if(!raw.trim()){
