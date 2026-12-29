@@ -2906,7 +2906,7 @@ function checkVillagePasteParser() {
 13,223
 245,000
 129,974
-4,795
+4,794
 切換為代管的頭像
 英雄
 伺服器標準時間： 3:34:20 (UTC)
@@ -2943,7 +2943,7 @@ Silicon Photonics
     else pass('Village parser identifies player, village, population and coordinates');
     if (parsed.stocks.wood !== 4500 || parsed.stocks.clay !== 3422 || parsed.stocks.iron !== 13223 || parsed.stocks.crop !== 129974) fail('Village parser should map icon-only resource values to wood, clay, iron and crop stock');
     else pass('Village parser maps icon-only top-bar values while retaining crop for preview');
-    if (parsed.topBar?.warehouseCapacity !== 240000 || parsed.topBar?.granaryCapacity !== 245000 || parsed.topBar?.cropBarExtra !== 4795) fail('Village parser should keep capacities and extra crop icon separate from stock');
+    if (parsed.topBar?.warehouseCapacity !== 240000 || parsed.topBar?.granaryCapacity !== 245000 || parsed.topBar?.cropBarExtra !== 4794) fail('Village parser should keep capacities and extra crop icon separate from stock');
     else pass('Village parser separates storage capacities and extra crop icon value from stock');
     const nineValueHeader = `Privacy settings
 2,128
