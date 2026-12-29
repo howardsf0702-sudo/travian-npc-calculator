@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 794) fail(`Expected version.json version 794, found ${version.version}`);
+  if (version.version !== 795) fail(`Expected version.json version 795, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '794.0.0') fail(`Expected package.json version 794.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V794');
+  if (packageMeta && packageMeta.version !== '795.0.0') fail(`Expected package.json version 795.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V795');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="794"') || !html.includes('V794')) fail('index.html version markers are not consistently set to V794');
+  if (!html.includes('content="795"') || !html.includes('V795')) fail('index.html version markers are not consistently set to V795');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -138,10 +138,15 @@ function checkVersion() {
     oasisScreenOcrSource.includes('function isCompleteOasisScreenClipboardPayload(raw)') &&
     oasisScreenOcrTests.includes('iPhone oasis paste prefers a complete HTML clipboard representation over a partial plain-text snapshot') &&
     oasisScreenOcrTests.includes('iPhone oasis paste does not cancel a partial ClipboardEvent snapshot while waiting for native paste completion') &&
+    oasisScreenOcrSource.includes('function renderOasisClipboardRecoveryStatus(raw,coordMatch)') &&
+    oasisScreenOcrSource.includes('navigator.clipboard.readText()') &&
+    oasisScreenOcrTests.includes('incomplete iPhone oasis paste exposes exact received-text diagnostics and a clipboard reread recovery action') &&
+    oasisScreenOcrTests.includes('clipboard reread restores the full oasis beast roster even when the initial paste was truncated') &&
+    oasisScreenOcrTests.includes('clipboard reread reports when the system clipboard itself is still truncated') &&
     oasisScreenOcrTests.includes('existing oasis paste formats keep their original before-name and after-name parsing') &&
     oasisScreenOcrSource.includes('Do not call calcOasis for coordinate-only or partial OCR snapshots');
-  if (oasisScreenOcrRegression) pass('V794 adds a dedicated iPhone oasis OCR parser while retaining the original parser branch with before-name and after-name regression coverage');
-  else fail('V794 iPhone oasis OCR support must stay in a dedicated parser branch and include legacy before-name/after-name regression tests');
+  if (oasisScreenOcrRegression) pass('V795 adds a dedicated iPhone oasis OCR parser while retaining the original parser branch with before-name and after-name regression coverage');
+  else fail('V795 iPhone oasis OCR support must stay in a dedicated parser branch and include legacy before-name/after-name regression tests');
 
   const enemyMonitorSource=read('js/12-enemy-population-monitor.js');
   const enemySummaryAndAlertNavigation=
@@ -405,7 +410,7 @@ function checkVersion() {
 
   const v723OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=752-oasis-dispatch-source-village-id') &&
-    html.includes('js/11d-oasis-ui.js?v=794-iphone-oasis-clipboard-completeness');
+    html.includes('js/11d-oasis-ui.js?v=795-iphone-oasis-clipboard-completeness');
   if (v723OasisPasteCacheKeys) pass('V723 oasis dispatch and auto-paste scripts use synchronized scroll-to-inventory cache keys');
   else fail('V723 oasis dispatch and auto-paste scripts must use the synchronized scroll-to-inventory cache keys');
  
@@ -2900,7 +2905,7 @@ function checkVillagePasteParser() {
 13,223
 245,000
 129,974
-4,794
+4,795
 切換為代管的頭像
 英雄
 伺服器標準時間： 3:34:20 (UTC)
@@ -2937,7 +2942,7 @@ Silicon Photonics
     else pass('Village parser identifies player, village, population and coordinates');
     if (parsed.stocks.wood !== 4500 || parsed.stocks.clay !== 3422 || parsed.stocks.iron !== 13223 || parsed.stocks.crop !== 129974) fail('Village parser should map icon-only resource values to wood, clay, iron and crop stock');
     else pass('Village parser maps icon-only top-bar values while retaining crop for preview');
-    if (parsed.topBar?.warehouseCapacity !== 240000 || parsed.topBar?.granaryCapacity !== 245000 || parsed.topBar?.cropBarExtra !== 4794) fail('Village parser should keep capacities and extra crop icon separate from stock');
+    if (parsed.topBar?.warehouseCapacity !== 240000 || parsed.topBar?.granaryCapacity !== 245000 || parsed.topBar?.cropBarExtra !== 4795) fail('Village parser should keep capacities and extra crop icon separate from stock');
     else pass('Village parser separates storage capacities and extra crop icon value from stock');
     const nineValueHeader = `Privacy settings
 2,128
