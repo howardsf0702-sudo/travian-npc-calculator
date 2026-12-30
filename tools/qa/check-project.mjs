@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 807) fail(`Expected version.json version 807, found ${version.version}`);
+  if (version.version !== 808) fail(`Expected version.json version 808, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '807.0.0') fail(`Expected package.json version 807.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V807');
+  if (packageMeta && packageMeta.version !== '808.0.0') fail(`Expected package.json version 808.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V808');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="807"') || !html.includes('V807')) fail('index.html version markers are not consistently set to V807');
+  if (!html.includes('content="808"') || !html.includes('V808')) fail('index.html version markers are not consistently set to V808');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -684,7 +684,7 @@ function checkVersion() {
   const operationsSql = read('supabase/migrations/202612190002_travian_operations.sql');
   const operationsSeparatePage = html.includes('data-page="allianceOpsPage"') &&
     html.includes('id="allianceOpsPage"') &&
-    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry') &&
+    html.includes('js/29-alliance-operations.js?v=808-alliance-direct-publish-no-troop-report') &&
     !html.includes('raidRoomPanel') &&
     !html.includes('29-alliance-raid-room.js');
   const operationsPrivatePortal = [
@@ -775,8 +775,8 @@ function checkVersion() {
     !operationsClient.includes('第二次確認') &&
     operationsClient.includes('所有專屬網址將立即失效');
   const compactParticipantActions =
-    html.includes('回報狀態與私人連結管理') &&
-    html.indexOf('id="opsRefreshDashboard"') > html.indexOf('回報狀態與私人連結管理') &&
+    html.includes('盟友基本資料與私人連結管理') &&
+    html.indexOf('id="opsRefreshDashboard"') > html.indexOf('盟友基本資料與私人連結管理') &&
     !html.slice(html.indexOf('id="opsReportsStep"'), html.indexOf('id="opsReportsStep"') + 900).includes('id="opsRefreshDashboard"') &&
     operationsClient.includes('複製網址') && operationsClient.includes('停用入口') && operationsClient.includes('撤銷作戰') &&
     read('css/60-punch-theme-system.css').includes('grid-template-columns:repeat(3,minmax(0,1fr))') &&
@@ -851,7 +851,7 @@ function checkVersion() {
     operationsClient.includes('participant?.plan_payload?.arrivalOffsetSeconds') &&
     operationsClient.includes('p_participant_plans:[generated]') &&
     operationsClient.includes('refreshParticipantAccessCells(dashboardSnapshot?.participants') &&
-    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry') &&
+    html.includes('js/29-alliance-operations.js?v=808-alliance-direct-publish-no-troop-report') &&
     html.includes('arrival=766-compact-owner-actions-refresh-relocation') &&
     html.includes('profile=768-send-coord-only') &&
     read('css/60-punch-theme-system.css').includes('width:min(100%,228px)') &&
@@ -958,7 +958,7 @@ function checkVersion() {
     html.includes('id="opsPortalBootstrap"') &&
     html.includes('id="opsParticipantPanel" hidden') &&
     html.includes('id="opsParticipantTitle"></div>') &&
-    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry"></script>');
+    html.includes('<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=808-alliance-direct-publish-no-troop-report"></script>');
   const loadPortalStart = operationsClient.indexOf("async function loadPortal(t)");
   const loadPortalEnd = operationsClient.indexOf("async function submitReport()", loadPortalStart);
   const loadPortalSource = operationsClient.slice(loadPortalStart, loadPortalEnd);
@@ -1096,7 +1096,7 @@ function checkVersion() {
     operationsClient.includes('function buildExportedParticipantPlans(plan,participants,operation={})') &&
     operationsClient.includes('const slowestUnitKey=defaultSlowestUnit(village||{})') &&
     operationsClient.includes('const assigned=tasks.map(task=>{') &&
-    operationsClient.includes("assignmentMode:'allTargetsForEachReportedAlly'") &&
+    operationsClient.includes("assignmentMode:'allTargetsForEachConfiguredAlly'") &&
     operationsClient.includes('function operationServerLabel(op={})') &&
     operationsClient.includes('const hasMultiplier=/[x×][ ]*[0-9]+([.][0-9]+)?[ ]*$/i.test(label)') &&
     operationsClient.includes('function buildExportTaskMappingSummary(plan,participants)') &&
@@ -1116,7 +1116,7 @@ function checkVersion() {
     html.includes('id="v635-attack-timer-script"') &&
     html.includes('id="opsExportTaskMappingWrap"') &&
     html.includes('id="opsExportTaskMappingList"') &&
-    html.includes('確認配對並發布到盟友個人頁') &&
+    html.includes('直接發布行動計劃給盟友') &&
     !html.includes('opsExportMappingSlowSpeed') &&
     !html.includes('id="opsCreateForm"') &&
     !html.includes('id="opsOperationName"') &&
@@ -1131,13 +1131,16 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('writing-mode:horizontal-tb') &&
     read('css/60-punch-theme-system.css').includes(':active {\n  transform:translateY(2px) scale(.985)') &&
     read('css/60-punch-theme-system.css').includes('touch-action:manipulation') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes('Commander confirms the ally roster once and every reported ally automatically receives all exported targets') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('Commander publishes to configured allies without troop reports; reported allies use actual units and unreported allies use tribe defaults') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(personalTasks).toHaveLength(3)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(allyCGamma.slowestUnitKey).toBe('imperian')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(wallTasks[0].slowestUnitKey).toBe('catapults')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(reportsAfterSync.find(p => p.id === 'ally-pending').tasks.map(t => t.taskId)).toEqual(['previous-task'])") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("await page.locator('#opsPublishExportedPlan').click()") &&
-    read('docs/ops/SUPABASE-ALLIANCE-OPERATIONS-SETUP.md').includes('每位完成有效回報的盟友都會自動收到整份共同目標清單');
+    read('docs/ops/SUPABASE-ALLIANCE-OPERATIONS-SETUP.md').includes('未回報兵量者使用種族預設慢速兵種估算') &&
+    operationsClient.includes('function commanderSourceVillage(participant)') &&
+    operationsClient.includes("troopDataBasis:village.planningBasis") &&
+    operationsClient.includes('function buildExportTaskMappingSummary(plan,participants)');
   if (operationsAttackPlanExport) pass('V636 assigns every exported target to each fully reported ally, uses each ally actual slowest unit and village data to recalculate send times, and confirms all personal plans in one action');
   else fail('V636 must automatically give every exported target to each eligible ally, recalculate send times from their actual village reports, preserve existing reports, and publish all personal plans with one action');
   const operationsDeleteStyle = (read('css/60-punch-theme-system.css').split('/* V603 — explicit destructive action for deleting a complete alliance operation. */')[1] || '').split('/* V605 —')[0] || '';
@@ -1515,7 +1518,7 @@ function checkVersion() {
     !html.includes('Your Personal Operation Plan') &&
     warmCanvasCss.includes('V639 — compact ally private plan cards') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry');
+    html.includes('js/29-alliance-operations.js?v=808-alliance-direct-publish-no-troop-report');
   if (operationsCompactPrivatePlan) pass('V639 ally private plans use concise wave labels, source and unit time, larger target coordinates, no wave numbers, and Teuton Axemen');
   else fail('V639 ally private plan cards must stay compact and Germanic unit options must include Axemen');
 
@@ -1526,7 +1529,7 @@ function checkVersion() {
     warmCanvasCss.includes('font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;') &&
     warmCanvasCss.includes('font-variant-numeric:tabular-nums;') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry');
+    html.includes('js/29-alliance-operations.js?v=808-alliance-direct-publish-no-troop-report');
   if (operationsPlanTimeCoordinateTypography) pass('V641 separates slowest-unit labels from travel times and uses clear monospaced target coordinates');
   else fail('V641 ally private plan must keep unit time on a separate line and use readable target-coordinate typography');
 
@@ -1539,7 +1542,7 @@ function checkVersion() {
     warmCanvasCss.includes('.ops-participant-watermark') &&
     html.includes('ALLIANCE MEMBER') &&
     hasVersionedStylesheet(html, 'css/60-punch-theme-system.css') &&
-    html.includes('js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry');
+    html.includes('js/29-alliance-operations.js?v=808-alliance-direct-publish-no-troop-report');
   if (operationsParticipantIdentityHeader) pass('V641 member identity is the main portal heading, with operation/server context and a restrained NT watermark');
   else fail('V641 private portal must highlight the participant name and preserve the operation/server context');
 
