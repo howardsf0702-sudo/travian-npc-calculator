@@ -1,4 +1,4 @@
-/* V808 — publish imported action plans without requiring ally troop reports; use saved village profile and disclose tribe-default estimates. */
+/* V809 — unreported allies always use CATA Time while retaining saved frequent-roster TS and Hero Boots. */
 /* V639 — compact ally private plan cards: only wave type, source, target, concise slowest-unit time and execution times. */
 /* V640 — render the slowest unit label and travel duration as separate, readable lines. */
 /* V641 — make the participant identity the portal headline; operation and server become supporting context. */
@@ -627,7 +627,7 @@ function renderPlan(plan,operation={},fallbackSourceCoord='',targetHostId='opsPa
     '<div class="ops-plan-source-block"><small>SOURCE VILLAGE</small><b>'+esc(sourceCoord)+'</b></div>'+
     '<div class="ops-plan-unit-block"><small class="ops-plan-unit-label">'+esc(slowestTimeLabel)+'</small><b class="ops-plan-unit-time">'+esc(t.estimated&&t.travelLabel?t.travelLabel:'—')+'</b></div>'+
    '</div>'+
-   (t.troopDataBasis==='tribe-default'?'<div class="ops-plan-task-notes">Timing estimate uses your tribe default unit because no troop report was submitted. Confirm your slowest unit before sending.</div>':'')+
+   (t.troopDataBasis==='cata-default'?'<div class="ops-plan-task-notes">Timing estimate: CATA Time is used when no troop report is submitted. Tournament Square and Hero Boots follow the saved frequent-roster settings. Confirm your actual slowest unit before sending.</div>':'')+
    '<div class="ops-plan-times">'+
     '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
     '<div class="ops-plan-time-cell is-arrival"><small>🏁 ARRIVE AT · SERVER TIME</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':offset>0?'<small class="ops-plan-breach-note">+'+offset+' sec personal arrival adjustment</small>':'')+'</div>'+
@@ -909,7 +909,8 @@ function commanderSourceVillage(participant){
   rams:0,
   catapults:0,
   artifactBoots:saved.artifactBoots==='unspecified'?'none':saved.artifactBoots,
-  planningBasis:'tribe-default'
+  planningSlowestUnitKey:'catapults',
+  planningBasis:'cata-default'
  };
 }
 function reportVillageTroopSummary(village){
@@ -922,7 +923,7 @@ return units.join(' · ')||'尚未填寫有效兵量';
 function calculateExportTaskForVillage(task,village,plan,operation){
 const sourceCoord=sourceCoordKey(village?.coord),source=coordOf(sourceCoord),target=coordOf(task.targetCoord);
 const originalSourceCoord=sourceCoordKey(task.originalSourceCoord||task.sourceCoord);
-const slowestUnitKey=defaultSlowestUnit(village||{}),slowestUnit=UNIT_SPEEDS[slowestUnitKey]||UNIT_SPEEDS.club1;
+const slowestUnitKey=village?.planningSlowestUnitKey||defaultSlowestUnit(village||{}),slowestUnit=UNIT_SPEEDS[slowestUnitKey]||UNIT_SPEEDS.catapults;
 if(!source||!target)return {...task,sourceCoord,originalSourceCoord,slowestUnitKey,slowestUnitLabel:slowestUnit.label,estimated:false,notes:'出發村或目標座標無效，請檢查座標。'};
 const mapSize=Number(operation?.map_size)||Number(plan?.mapSize)||401,limit=(mapSize-1)/2;
 if(Math.abs(source.x)>limit||Math.abs(source.y)>limit||Math.abs(target.x)>limit||Math.abs(target.y)>limit)
@@ -985,10 +986,10 @@ const tasks=Array.isArray(plan.tasks)?plan.tasks:[];
 const ready=(data.participants||[]).map(participant=>({participant,village:commanderSourceVillage(participant)})).filter(row=>row.village);
 list.innerHTML=ready.length?ready.map(({participant,village})=>{
  const hasReport=village.planningBasis==='reported';
- const slowestKey=defaultSlowestUnit(village),slowest=UNIT_SPEEDS[slowestKey]||UNIT_SPEEDS.club1;
+ const slowestKey=village.planningSlowestUnitKey||defaultSlowestUnit(village),slowest=UNIT_SPEEDS[slowestKey]||UNIT_SPEEDS.catapults;
  const tribe=TRIBE_UNITS[village.tribe]?.label||'未指定種族';
- const troopLine=hasReport?reportVillageTroopSummary(village):'未回報兵量（依種族預設估算）';
- const speedLine=hasReport?'最慢兵種：':'預設慢速兵種：';
+ const troopLine=hasReport?reportVillageTroopSummary(village):'未回報兵量（統一使用 CATA Time）';
+ const speedLine=hasReport?'最慢兵種：':'未回報預設：';
  return '<article class="ops-export-task-map-row" data-troop-basis="'+(hasReport?'reported':'tribe-default')+'">'+
   '<div class="ops-export-task-map-info"><b>'+esc(participant.display_name||'盟友')+'</b>'+
   '<small>出兵村：'+esc(sourceCoordKey(village.coord))+' · '+esc(tribe)+' · 競技場 Lv.'+num(village.arenaLevel)+'</small>'+
@@ -1090,12 +1091,12 @@ const pending=attackPlanParticipantSyncChanged(people,proposedPlans);
 const invalidRoutes=proposedPlans.reduce((count,item)=>count+(item.plan_payload.tasks||[]).filter(task=>!task.estimated||!task.sendAtIso||!task.arrivalAtIso).length,0);
 node.hidden=false;
 const releaseState=!tasks.length?'尚未匯入共同目標。':(!counts.participants?'等待盟友保存出兵村基本資料。':(pending?'待確認配對／發布。':'已發布。'));
-node.textContent='匯入 '+tasks.length+' 個共同目標；可發布盟友 '+counts.participants+' 位；將自動建立 '+counts.totalPersonalTasks+' 筆個人任務（每位盟友收到全部 '+tasks.length+' 個目標）。'+(counts.unconfigured?'另有 '+counts.unconfigured+' 位尚未保存有效出兵村座標，暫時無法自動計時。':'')+(counts.estimatedDefaults?'其中 '+counts.estimatedDefaults+' 位未回報兵量，將使用種族預設慢速兵種估算。':'')+(invalidRoutes?'另有 '+invalidRoutes+' 筆任務時間無法計算。':'')+'目前狀態：'+releaseState;
+node.textContent='匯入 '+tasks.length+' 個共同目標；可發布盟友 '+counts.participants+' 位；將自動建立 '+counts.totalPersonalTasks+' 筆個人任務（每位盟友收到全部 '+tasks.length+' 個目標）。'+(counts.unconfigured?'另有 '+counts.unconfigured+' 位尚未保存有效出兵村座標，暫時無法自動計時。':'')+(counts.estimatedDefaults?'其中 '+counts.estimatedDefaults+' 位未回報兵量，一律使用 CATA Time；TS 與神器靴沿用常用名單設定。':'')+(invalidRoutes?'另有 '+invalidRoutes+' 筆任務時間無法計算。':'')+'目前狀態：'+releaseState;
 if(button)button.disabled=counts.totalPersonalTasks===0||invalidRoutes>0||data?.operation?.status==='closed';
 if(actionStatus)actionStatus.textContent=invalidRoutes
  ?'有 '+invalidRoutes+' 筆個人任務無法計算完整發兵時間，請檢查座標及抵達時間，修正後再發布。'
  :counts.totalPersonalTasks
-  ?'不必等待盟友回報兵量即可發布。已回報兵量的盟友會依實際最慢兵種計算；未回報者使用種族預設慢速兵種，並依已保存的出兵座標、競技場及神器靴估算時間。請盟友出兵前自行確認實際最慢兵種及發兵時間，再按一次「直接發布行動計劃給盟友」。'
+  ?'不必等待盟友回報兵量即可發布。已回報兵量者依實際最慢兵種計算；未回報兵量者一律使用 CATA Time，TS 與神器靴直接套用常用名單設定。請盟友出兵前確認實際兵種及時間，再按一次「直接發布行動計劃給盟友」。'
   :'目前沒有可發布的個人任務。請先在常用發兵名單保存盟友的出兵村座標；不必回報兵量。';
 }
 const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','攻城','支援'];
