@@ -1094,7 +1094,7 @@ function checkVersion() {
     operationsClient.includes('function reportVillageTroopSummary(village)') &&
     operationsClient.includes('function calculateExportTaskForVillage(task,village,plan,operation)') &&
     operationsClient.includes('function buildExportedParticipantPlans(plan,participants,operation={})') &&
-    operationsClient.includes('const slowestUnitKey=defaultSlowestUnit(village||{})') &&
+    operationsClient.includes('const slowestUnitKey=village?.planningSlowestUnitKey||defaultSlowestUnit(village||{})') &&
     operationsClient.includes('const assigned=tasks.map(task=>{') &&
     operationsClient.includes("assignmentMode:'allTargetsForEachConfiguredAlly'") &&
     operationsClient.includes('function operationServerLabel(op={})') &&
@@ -1131,7 +1131,7 @@ function checkVersion() {
     read('css/60-punch-theme-system.css').includes('writing-mode:horizontal-tb') &&
     read('css/60-punch-theme-system.css').includes(':active {\n  transform:translateY(2px) scale(.985)') &&
     read('css/60-punch-theme-system.css').includes('touch-action:manipulation') &&
-    read('tests/preview/alliance-operations.spec.mjs').includes('Commander publishes to configured allies without troop reports; reported allies use actual units and unreported allies use tribe defaults') &&
+    read('tests/preview/alliance-operations.spec.mjs').includes('V809 publishes to configured allies without troop reports; reported allies use actual units and every unreported tribe uses CATA Time with saved TS and Hero Boots') &&
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(personalTasks).toHaveLength(3)") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(allyCGamma.slowestUnitKey).toBe('imperian')") &&
     read('tests/preview/alliance-operations.spec.mjs').includes("expect(wallTasks[0].slowestUnitKey).toBe('catapults')") &&
