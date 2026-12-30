@@ -1222,7 +1222,7 @@ test('Commander publishes to configured allies without troop reports; reported a
   await expect(page.locator('#opsDashboardPanel')).toBeVisible();
   await expect(page.locator('#opsReportsStep > .ops-step-heading #opsRefreshDashboard')).toHaveCount(0);
   const reportManagementHeading=page.locator('#opsReportsStep .ops-section-heading');
-  await expect(reportManagementHeading).toContainText('回報狀態與私人連結管理');
+  await expect(reportManagementHeading).toContainText('盟友基本資料與私人連結管理');
   await expect(reportManagementHeading.locator('#opsRefreshDashboard')).toBeVisible();
   const refreshButtonMetrics=await reportManagementHeading.locator('#opsRefreshDashboard').evaluate(el=>({
     height:el.getBoundingClientRect().height,
