@@ -1,3 +1,4 @@
+/* V808 — publish imported action plans without requiring ally troop reports; use saved village profile and disclose tribe-default estimates. */
 /* V639 — compact ally private plan cards: only wave type, source, target, concise slowest-unit time and execution times. */
 /* V640 — render the slowest unit label and travel duration as separate, readable lines. */
 /* V641 — make the participant identity the portal headline; operation and server become supporting context. */
@@ -626,6 +627,7 @@ function renderPlan(plan,operation={},fallbackSourceCoord='',targetHostId='opsPa
     '<div class="ops-plan-source-block"><small>SOURCE VILLAGE</small><b>'+esc(sourceCoord)+'</b></div>'+
     '<div class="ops-plan-unit-block"><small class="ops-plan-unit-label">'+esc(slowestTimeLabel)+'</small><b class="ops-plan-unit-time">'+esc(t.estimated&&t.travelLabel?t.travelLabel:'—')+'</b></div>'+
    '</div>'+
+   (t.troopDataBasis==='tribe-default'?'<div class="ops-plan-task-notes">Timing estimate uses your tribe default unit because no troop report was submitted. Confirm your slowest unit before sending.</div>':'')+
    '<div class="ops-plan-times">'+
     '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
     '<div class="ops-plan-time-cell is-arrival"><small>🏁 ARRIVE AT · SERVER TIME</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':offset>0?'<small class="ops-plan-breach-note">+'+offset+' sec personal arrival adjustment</small>':'')+'</div>'+
@@ -892,6 +894,24 @@ return reportVillages(participant).find(v=>{
  return !!coordOf(v.coord)&&v.artifactBoots!=='unspecified'&&hasTroops;
 })||null;
 }
+// Commander can publish using saved village profile data even when the ally has
+// not submitted troop counts. In that case, estimate with the tribe's default
+// slow unit and no hero boots when the boots type is still unspecified.
+function commanderSourceVillage(participant){
+ if(!participant||participant.revoked)return null;
+ const reported=reportedSourceVillage(participant);
+ if(reported)return {...reported,planningBasis:'reported'};
+ const saved=reportVillages(participant).find(v=>!!coordOf(v.coord)&&!!TRIBE_UNITS[v.tribe]);
+ if(!saved)return null;
+ return {
+  ...saved,
+  attackTroops:{},
+  rams:0,
+  catapults:0,
+  artifactBoots:saved.artifactBoots==='unspecified'?'none':saved.artifactBoots,
+  planningBasis:'tribe-default'
+ };
+}
 function reportVillageTroopSummary(village){
 const units=(TRIBE_UNITS[village.tribe]?.units||[]).filter(unit=>num(village.attackTroops?.[unit.key])>0)
  .map(unit=>unit.label+' '+num(village.attackTroops[unit.key]).toLocaleString());
@@ -945,8 +965,16 @@ return {
 }
 function buildExportTaskMappingSummary(plan,participants){
 const tasks=Array.isArray(plan?.tasks)?plan.tasks:[];
-const ready=(participants||[]).filter(p=>reportedSourceVillage(p));
-return {participants:ready.length,targets:tasks.length,totalPersonalTasks:ready.length*tasks.length,unreported:Math.max(0,(participants||[]).filter(p=>!p.revoked).length-ready.length)};
+const live=(participants||[]).filter(p=>!p.revoked);
+const ready=live.filter(p=>commanderSourceVillage(p));
+const estimatedDefaults=ready.filter(p=>!reportedSourceVillage(p)).length;
+return {
+ participants:ready.length,
+ targets:tasks.length,
+ totalPersonalTasks:ready.length*tasks.length,
+ unconfigured:Math.max(0,live.length-ready.length),
+ estimatedDefaults
+};
 }
 function renderExportTaskMappings(data){
 const wrap=$('opsExportTaskMappingWrap'),list=$('opsExportTaskMappingList'),plan=data?.planning_payload;
@@ -954,18 +982,21 @@ if(!wrap||!list)return;
 if(plan?.source!=='attackTimerExport'){wrap.hidden=true;list.innerHTML='';return}
 wrap.hidden=false;
 const tasks=Array.isArray(plan.tasks)?plan.tasks:[];
-const ready=(data.participants||[]).filter(p=>reportedSourceVillage(p));
-list.innerHTML=ready.length?ready.map(participant=>{
- const village=reportedSourceVillage(participant),slowestKey=defaultSlowestUnit(village),slowest=UNIT_SPEEDS[slowestKey]||UNIT_SPEEDS.club1;
+const ready=(data.participants||[]).map(participant=>({participant,village:commanderSourceVillage(participant)})).filter(row=>row.village);
+list.innerHTML=ready.length?ready.map(({participant,village})=>{
+ const hasReport=village.planningBasis==='reported';
+ const slowestKey=defaultSlowestUnit(village),slowest=UNIT_SPEEDS[slowestKey]||UNIT_SPEEDS.club1;
  const tribe=TRIBE_UNITS[village.tribe]?.label||'未指定種族';
- return '<article class="ops-export-task-map-row">'+
+ const troopLine=hasReport?reportVillageTroopSummary(village):'未回報兵量（依種族預設估算）';
+ const speedLine=hasReport?'最慢兵種：':'預設慢速兵種：';
+ return '<article class="ops-export-task-map-row" data-troop-basis="'+(hasReport?'reported':'tribe-default')+'">'+
   '<div class="ops-export-task-map-info"><b>'+esc(participant.display_name||'盟友')+'</b>'+
   '<small>出兵村：'+esc(sourceCoordKey(village.coord))+' · '+esc(tribe)+' · 競技場 Lv.'+num(village.arenaLevel)+'</small>'+
-  '<small>兵量：'+esc(reportVillageTroopSummary(village))+'</small>'+
-  '<small>神器靴：'+esc(artifactBootsLabel(village.artifactBoots))+' · 最慢兵種：'+esc(slowest.label)+'（'+slowest.speed+' 格／小時）</small></div>'+
-  '<div class="ops-export-task-map-mode">'+esc(tasks.length)+' 個目標全部套用至此盟友<br/><small>依此村莊條件逐筆計算發兵時間</small></div>'+
+  '<small>兵量：'+esc(troopLine)+'</small>'+
+  '<small>神器靴：'+esc(artifactBootsLabel(village.artifactBoots))+' · '+speedLine+esc(slowest.label)+'（'+slowest.speed+' 格／小時）</small></div>'+
+  '<div class="ops-export-task-map-mode">'+esc(tasks.length)+' 個目標全部套用至此盟友<br/><small>依已保存的村莊條件逐筆計算發兵時間</small></div>'+
  '</article>';
-}).join(''):'<div class="ops-empty">目前尚無盟友完成有效回報。請確認至少一位盟友已提交出兵村座標、兵量、競技場等級及神器靴。</div>';
+}).join(''):'<div class="ops-empty">目前沒有可自動計時的盟友。請先在常用發兵名單保存有效出兵村座標；不必回報兵量。</div>';
 }
 function participantArrivalOffsetSeconds(participant){
  const value=Number(participant?.plan_payload?.arrivalOffsetSeconds);
@@ -991,7 +1022,7 @@ function shiftParticipantTaskSchedule(task,offsetSeconds,timezone){
 function buildExportedParticipantPlans(plan,participants,operation={}){
 const tasks=Array.isArray(plan?.tasks)?plan.tasks:[];
 return (participants||[]).filter(p=>!p.revoked).map(participant=>{
- const village=reportedSourceVillage(participant);
+ const village=commanderSourceVillage(participant);
  if(!village)return null;
  const personalOffset=participantArrivalOffsetSeconds(participant);
  const timezone=operation?.server_timezone||plan?.arrivalTimezone||'UTC';
@@ -1002,6 +1033,7 @@ return (participants||[]).filter(p=>!p.revoked).map(participant=>{
    ...shifted,
    attackType:task.attackType==='假攻'?'假攻':'真波',
    role:task.role||(task.attackType==='假攻'?'假攻':'主攻'),
+   troopDataBasis:village.planningBasis||'tribe-default',
    estimated:calculated.estimated===true
   };
  }).sort((a,b)=>{
@@ -1057,14 +1089,14 @@ const matchedPeople=proposedPlans.filter(item=>(item.plan_payload.tasks||[]).len
 const pending=attackPlanParticipantSyncChanged(people,proposedPlans);
 const invalidRoutes=proposedPlans.reduce((count,item)=>count+(item.plan_payload.tasks||[]).filter(task=>!task.estimated||!task.sendAtIso||!task.arrivalAtIso).length,0);
 node.hidden=false;
-const releaseState=!counts.participants?'等待盟友完成回報。':(pending?'待確認配對／發布。':'已發布。');
-node.textContent='匯入 '+tasks.length+' 個共同目標；可用盟友 '+counts.participants+' 位；將自動建立 '+counts.totalPersonalTasks+' 筆個人任務（每位盟友收到全部 '+tasks.length+' 個目標）。'+(counts.unreported?'另有 '+counts.unreported+' 位盟友尚未完成有效回報。':'')+(invalidRoutes?'另有 '+invalidRoutes+' 筆任務時間無法計算。':'')+'目前狀態：'+releaseState;
+const releaseState=!tasks.length?'尚未匯入共同目標。':(!counts.participants?'等待盟友保存出兵村基本資料。':(pending?'待確認配對／發布。':'已發布。'));
+node.textContent='匯入 '+tasks.length+' 個共同目標；可發布盟友 '+counts.participants+' 位；將自動建立 '+counts.totalPersonalTasks+' 筆個人任務（每位盟友收到全部 '+tasks.length+' 個目標）。'+(counts.unconfigured?'另有 '+counts.unconfigured+' 位尚未保存有效出兵村座標，暫時無法自動計時。':'')+(counts.estimatedDefaults?'其中 '+counts.estimatedDefaults+' 位未回報兵量，將使用種族預設慢速兵種估算。':'')+(invalidRoutes?'另有 '+invalidRoutes+' 筆任務時間無法計算。':'')+'目前狀態：'+releaseState;
 if(button)button.disabled=counts.totalPersonalTasks===0||invalidRoutes>0||data?.operation?.status==='closed';
 if(actionStatus)actionStatus.textContent=invalidRoutes
  ?'有 '+invalidRoutes+' 筆個人任務無法計算完整發兵時間，請檢查座標及抵達時間，修正後再發布。'
  :counts.totalPersonalTasks
-  ?'不需逐筆分配任務。每位完成回報的盟友都會自動收到全部 '+tasks.length+' 個目標；系統依他回報的出兵村、已填兵量中的最慢兵種、競技場及神器靴計算發兵時間，保留原定抵達時間。檢查下方盟友資料後，按一次「確認配對並發布到盟友個人頁」。'
-  :'目前沒有可發布的個人任務。請先讓盟友完成出兵村座標、兵量、競技場及神器靴回報。';
+  ?'不必等待盟友回報兵量即可發布。已回報兵量的盟友會依實際最慢兵種計算；未回報者使用種族預設慢速兵種，並依已保存的出兵座標、競技場及神器靴估算時間。請盟友出兵前自行確認實際最慢兵種及發兵時間，再按一次「直接發布行動計劃給盟友」。'
+  :'目前沒有可發布的個人任務。請先在常用發兵名單保存盟友的出兵村座標；不必回報兵量。';
 }
 const ROLE_OPTIONS=['破牆','主攻','後續攻擊','清兵','攻城','支援'];
 const ATTACK_TYPE_OPTIONS=['真波','假攻'];
@@ -1551,7 +1583,7 @@ return '<tr class="ops-participant-row"><td class="ops-participant-name-cell" da
 $('opsDashboardPanel').hidden=false;
 $('opsPlannerPanel').hidden=true;
 if($('opsTargetStep'))$('opsTargetStep').hidden=true;
-$('opsPlanningStatus').textContent=isAttackTimerExport?'突襲計畫提供共同目標；每位完成有效回報的盟友都會自動取得整份目標清單，並以自己的村莊資料計算發兵時間。':'此作戰保留舊版計畫資料；新計畫請從突襲計畫匯出。';
+$('opsPlanningStatus').textContent=isAttackTimerExport?'突襲計畫提供共同目標；所有已保存有效出兵村資料的盟友都會自動取得整份目標清單。未回報兵量者以種族預設慢速兵種估算發兵時間。':'此作戰保留舊版計畫資料；新計畫請從突襲計畫匯出。';
 $('opsPublishPlanning').disabled=true;
 updateWorkflowCounts(data);
 restorePrivateLinks(ps);
@@ -1564,7 +1596,7 @@ if(!operationId||!data||plan?.source!=='attackTimerExport'){status('目前沒有
 if(data.operation?.status==='closed'){status('這場作戰已關閉，無法再發布更新。',true);return}
 const plans=buildExportedParticipantPlans(plan,(data.participants||[]).filter(p=>!p.revoked),data.operation||{});
 const matched=plans.reduce((count,item)=>count+(item.plan_payload.tasks||[]).length,0);
-if(!matched){status('目前沒有完成有效回報的盟友，無法建立個人作戰計畫。請先更新盟友回報。',true);return}
+if(!matched){status('目前沒有保存有效出兵村基本資料的盟友，無法計算個人行動時間。請先在常用發兵名單設定出兵村座標；不必回報兵量。',true);return}
 const invalid=plans.flatMap(item=>item.plan_payload.tasks).find(task=>!task.estimated||!task.sendAtIso||!task.arrivalAtIso);
 if(invalid){status('有任務無法計算發兵時間：'+(invalid.notes||invalid.taskLabel||'請檢查出兵村與目標座標。'),true);return}
 const button=$('opsPublishExportedPlan');
@@ -1653,7 +1685,7 @@ try{
   schemaVersion:3,source:'attackTimerExport',sourcePlanId:String(plan.planId),
   operationName:String(plan.operationName||('OPERATION NIGHTFALL · '+new Date().toLocaleString('zh-TW',{hour12:false}))),serverLabel:String(plan.serverLabel||''),
   worldSpeed:Number(plan.worldSpeed)||2,mapSize:[401,801].includes(Number(plan.mapSize))?Number(plan.mapSize):401,
-  arrivalTimezone:String(plan.serverTimezone||'UTC'),assignmentMode:'allTargetsForEachReportedAlly',exportedAt:new Date().toISOString(),
+  arrivalTimezone:String(plan.serverTimezone||'UTC'),assignmentMode:'allTargetsForEachConfiguredAlly',exportedAt:new Date().toISOString(),
   tasks:tasks.map((t,index)=>({...t,taskId:String(t.taskId||('task-'+(index+1))),attackOrder:index+1}))
  };
  const participants=Array.isArray(existing.participants)?existing.participants:[];
