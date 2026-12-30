@@ -1296,7 +1296,7 @@ test('V809 publishes to configured allies without troop reports; reported allies
   const saveCallsBeforePublish = await page.evaluate(() => window.__opsAutoMatchCalls.filter(call => call.name === 'save_travian_operation_planning'));
   expect(saveCallsBeforePublish).toHaveLength(0);
   await page.locator('#opsPublishExportedPlan').click();
-  await expect(page.locator('#opsStatus')).toContainText('已確認配對並發布 4 位盟友、共 18 筆個人任務');
+  await expect(page.locator('#opsStatus')).toContainText('已確認配對並發布 6 位盟友、共 18 筆個人任務');
 
   const assigned = await page.evaluate(() => window.__autoMatchedPlans);
   expect(assigned).toHaveLength(6);
