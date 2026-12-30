@@ -1166,7 +1166,7 @@ test('V769 commander report table hides revoked participants but preserves their
   expect(sourceRecords).toEqual({ count: 2, revoked: true });
 });
 
-test('Commander publishes to configured allies without troop reports; reported allies use actual units and unreported allies use tribe defaults; owner adjusts one participant arrival and send times without changing other allies', async ({ page, context }) => {
+test('V809 publishes to configured allies without troop reports; reported allies use actual units and every unreported tribe uses CATA Time with saved TS and Hero Boots; owner adjusts one participant arrival and send times without changing other allies', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -1190,6 +1190,8 @@ test('Commander publishes to configured allies without troop reports; reported a
       { participant_id: 'ally-b', display_name: 'Main Attacker', owner_player_portal_id: 'main-attacker-portal', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '-21|36', arenaLevel: 10, artifactBoots: 'none', tribe: 'gaul' }] }, army_payload: { villages: [{ coord: '-21|36', tribe: 'gaul', attackTroops: { swordsman: 800 } }] }, plan_payload: { tasks: [] } },
       { participant_id: 'ally-c', display_name: 'Follow-up Attacker', report_updated_at: '2026-12-20T12:00:00.000Z', revoked: false, profile_payload: { villages: [{ coord: '1|1', arenaLevel: 0, artifactBoots: 'none', tribe: 'roman' }] }, army_payload: { villages: [{ coord: '1|1', tribe: 'roman', attackTroops: { imperian: 100 } }] }, plan_payload: { tasks: [] } },
       { participant_id: 'ally-no-report', display_name: 'Configured Ally', report_updated_at: null, revoked: false, profile_payload: { villages: [{ coord: '-12|18', arenaLevel: 8, artifactBoots: 'none', tribe: 'germanic' }] }, army_payload: { villages: [] }, plan_payload: { tasks: [] } },
+      { participant_id: 'ally-no-report-gaul', display_name: 'Configured Gaul', report_updated_at: null, revoked: false, profile_payload: { villages: [{ coord: '-13|19', arenaLevel: 17, artifactBoots: 'large', tribe: 'gaul' }] }, army_payload: { villages: [] }, plan_payload: { tasks: [] } },
+      { participant_id: 'ally-no-report-roman', display_name: 'Configured Roman', report_updated_at: null, revoked: false, profile_payload: { villages: [{ coord: '-14|20', arenaLevel: 12, artifactBoots: 'small_unique', tribe: 'roman' }] }, army_payload: { villages: [] }, plan_payload: { tasks: [] } },
       { participant_id: 'ally-pending', display_name: 'NoName', report_updated_at: null, revoked: false, profile_payload: { villages: [] }, army_payload: { villages: [] }, plan_payload: { tasks: [{ taskId: 'previous-task' }] } }
     ];
     window.__opsAutoMatchParticipants = participants;
@@ -1234,16 +1236,16 @@ test('Commander publishes to configured allies without troop reports; reported a
   await expect(page.locator('.ops-workflow-steps')).toHaveCount(0);
   await expect(page.locator('[data-ops-jump]')).toHaveCount(0);
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('匯入 3 個共同目標');
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('可發布盟友 4 位');
-  await expect(page.locator('#opsImportedPlanSummary')).toContainText('12 筆個人任務');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('可發布盟友 6 位');
+  await expect(page.locator('#opsImportedPlanSummary')).toContainText('18 筆個人任務');
   await expect(page.locator('#opsExportTaskMappingWrap')).toBeVisible();
-  await expect(page.locator('.ops-export-task-map-row')).toHaveCount(4);
+  await expect(page.locator('.ops-export-task-map-row')).toHaveCount(6);
   await expect(page.locator('#opsExportTaskMappingList')).toContainText('Wall Breaker');
   await expect(page.locator('#opsExportTaskMappingList')).toContainText('衝撞車 200');
   await expect(page.locator('#opsExportTaskMappingList')).toContainText('投石車 100');
   await expect(page.locator('#opsExportTaskMappingList')).toContainText('Configured Ally');
-  await expect(page.locator('[data-troop-basis="tribe-default"]')).toHaveCount(1);
-  await expect(page.locator('#opsExportTaskMappingList')).toContainText('未回報兵量（依種族預設估算）');
+  await expect(page.locator('[data-troop-basis="cata-default"]')).toHaveCount(3);
+  await expect(page.locator('#opsExportTaskMappingList')).toContainText('未回報兵量（統一使用 CATA Time）');
   await expect(page.locator('[data-export-task-mapping]')).toHaveCount(0);
   await expect(page.locator('#opsDashboardMeta')).toContainText('Asia 21 ×2 · UTC');
   await expect(page.locator('#opsDashboardMeta')).not.toContainText('×2 · x2');
@@ -1294,11 +1296,11 @@ test('Commander publishes to configured allies without troop reports; reported a
   const saveCallsBeforePublish = await page.evaluate(() => window.__opsAutoMatchCalls.filter(call => call.name === 'save_travian_operation_planning'));
   expect(saveCallsBeforePublish).toHaveLength(0);
   await page.locator('#opsPublishExportedPlan').click();
-  await expect(page.locator('#opsStatus')).toContainText('已確認配對並發布 4 位盟友、共 12 筆個人任務');
+  await expect(page.locator('#opsStatus')).toContainText('已確認配對並發布 6 位盟友、共 18 筆個人任務');
 
   const assigned = await page.evaluate(() => window.__autoMatchedPlans);
-  expect(assigned).toHaveLength(4);
-  for (const [participantId, sourceCoord] of [['ally-a', '-20|35'], ['ally-b', '-21|36'], ['ally-c', '1|1'], ['ally-no-report', '-12|18']]) {
+  expect(assigned).toHaveLength(6);
+  for (const [participantId, sourceCoord] of [['ally-a', '-20|35'], ['ally-b', '-21|36'], ['ally-c', '1|1'], ['ally-no-report', '-12|18'], ['ally-no-report-gaul', '-13|19'], ['ally-no-report-roman', '-14|20']]) {
     const personalTasks = assigned.find(p => p.participant_id === participantId).plan_payload.tasks;
     expect(personalTasks).toHaveLength(3);
     expect(personalTasks.map(t => t.taskId).sort()).toEqual(['task-a', 'task-b', 'task-c']);
@@ -1313,9 +1315,22 @@ test('Commander publishes to configured allies without troop reports; reported a
   const mainTasks = assigned.find(p => p.participant_id === 'ally-b').plan_payload.tasks;
   expect(mainTasks[0].slowestUnitKey).toBe('swordsman');
   const noReportTasks = assigned.find(p => p.participant_id === 'ally-no-report').plan_payload.tasks;
-  expect(noReportTasks[0].slowestUnitKey).toBe('club1');
-  expect(noReportTasks[0].troopDataBasis).toBe('tribe-default');
+  expect(noReportTasks[0].slowestUnitKey).toBe('catapults');
+  expect(noReportTasks[0].troopDataBasis).toBe('cata-default');
+  expect(noReportTasks[0].artifactBoots).toBe('none');
+  expect(noReportTasks[0].arenaLevel).toBe(8);
   expect(noReportTasks.every(t => t.estimated === true)).toBe(true);
+  const gaulNoReportTasks = assigned.find(p => p.participant_id === 'ally-no-report-gaul').plan_payload.tasks;
+  expect(gaulNoReportTasks[0].slowestUnitKey).toBe('catapults');
+  expect(gaulNoReportTasks[0].slowestUnitLabel).toBe('投石車');
+  expect(gaulNoReportTasks[0].troopDataBasis).toBe('cata-default');
+  expect(gaulNoReportTasks[0].artifactBoots).toBe('large');
+  expect(gaulNoReportTasks[0].arenaLevel).toBe(17);
+  const romanNoReportTasks = assigned.find(p => p.participant_id === 'ally-no-report-roman').plan_payload.tasks;
+  expect(romanNoReportTasks[0].slowestUnitKey).toBe('catapults');
+  expect(romanNoReportTasks[0].troopDataBasis).toBe('cata-default');
+  expect(romanNoReportTasks[0].artifactBoots).toBe('small_unique');
+  expect(romanNoReportTasks[0].arenaLevel).toBe(12);
   const followupTasks = assigned.find(p => p.participant_id === 'ally-c').plan_payload.tasks;
   const allyCGamma = followupTasks.find(t => t.taskId === 'task-c');
   expect(allyCGamma.sourceCoord).toBe('1|1');
@@ -1329,13 +1344,15 @@ test('Commander publishes to configured allies without troop reports; reported a
   expect(reportsAfterSync[0].army.villages[0].attackTroops.club1).toBe(1000);
   expect(reportsAfterSync.find(p => p.id === 'ally-pending').tasks.map(t => t.taskId)).toEqual(['previous-task']);
   expect(reportsAfterSync.find(p => p.id === 'ally-no-report').tasks).toHaveLength(3);
+  expect(reportsAfterSync.find(p => p.id === 'ally-no-report-gaul').tasks).toHaveLength(3);
+  expect(reportsAfterSync.find(p => p.id === 'ally-no-report-roman').tasks).toHaveLength(3);
 
   const saveCall = await page.evaluate(() => window.__opsAutoMatchCalls.find(call => call.name === 'save_travian_operation_planning'));
   expect(saveCall.args.p_planning_payload.source).toBe('attackTimerExport');
   expect(saveCall.args.p_planning_payload.assignmentMode).toBe('allTargetsForEachConfiguredAlly');
   expect(saveCall.args.p_planning_payload.manualAssignments).toBeUndefined();
   expect(saveCall.args.p_planning_payload.matchingSlowSpeed).toBeUndefined();
-  expect(saveCall.args.p_participant_plans).toHaveLength(4);
+  expect(saveCall.args.p_participant_plans).toHaveLength(6);
   await expect(page.locator('#opsImportedPlanSummary')).toContainText('目前狀態：已發布');
   await expect(page.locator('#opsTargetStep')).toBeHidden();
   await expect(page.locator('#opsPlannerPanel')).toBeHidden();

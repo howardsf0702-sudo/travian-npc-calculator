@@ -1,6 +1,6 @@
 # V629 聯盟作戰：突襲計畫匯出與盟友整份目標自動配對
 
-「突襲計畫」是唯一的作戰計畫來源。指揮官可在突襲計畫自行建立目標，或沿用既有 GetterTools 匯入功能；整理完成後按「匯出至聯盟作戰」。聯盟作戰不再建立或編輯第二份目標／波次計畫，只負責盟友邀請、私人回報、所有保存有效出兵村基本資料的盟友都會自動收到整份共同目標清單；已回報兵量者依實際最慢兵種計算，未回報兵量者使用種族預設慢速兵種估算，並在私人計畫中顯示估算提醒。；不需逐筆指派目標。系統依盟友回報的出兵村座標、兵種數量（含衝撞車與投石車）、競技場與神器靴，判斷此兵力組合中的最慢兵種，為每個目標重新計算發兵時間，並發送至該盟友自己的私人頁。兵量仍只供指揮官概估，不會進行兵力分配、跨任務扣除或超額限制。
+「突襲計畫」是唯一的作戰計畫來源。指揮官可在突襲計畫自行建立目標，或沿用既有 GetterTools 匯入功能；整理完成後按「匯出至聯盟作戰」。聯盟作戰不再建立或編輯第二份目標／波次計畫，只負責盟友邀請、私人回報、所有保存有效出兵村基本資料的盟友都會自動收到整份共同目標清單；已回報兵量者依實際最慢兵種計算，未回報兵量者一律使用 CATA Time，TS 與神器靴直接沿用常用名單設定，並在私人計畫中標示估算提醒。；不需逐筆指派目標。系統依盟友回報的出兵村座標、兵種數量（含衝撞車與投石車）、競技場與神器靴，判斷此兵力組合中的最慢兵種，為每個目標重新計算發兵時間，並發送至該盟友自己的私人頁。兵量仍只供指揮官概估，不會進行兵力分配、跨任務扣除或超額限制。
 
 ## 首次啟用／升級
 
@@ -29,9 +29,9 @@
 4. 開啟「聯盟作戰」，輸入盟友名稱並為每位盟友產生獨立私人網址。
 5. 盟友打開自己的私人網址，填寫出兵村座標、競技場等級、神器靴、種族、兵力與攻城器。
 6. 指揮官按「更新盟友回報」，重新讀取所有盟友最新提交的村莊座標、兵量、競技場與神器靴。
-7. 檢查「盟友自動配對預覽」：每位完成有效回報的盟友會自動配到整份共同目標清單。系統依該盟友實際回報的兵量找出最慢兵種（包含衝撞車／投石車），並按其出兵村、競技場、神器靴與世界倍速逐一計算各目標的發兵時間；每個目標保留原定抵達時間。
-8. 確認盟友資料無誤後，按一次「確認配對並發布到盟友個人頁」。所有已完成有效回報的盟友會同時收到整份目標清單；未回報或資料不完整的盟友會暫時略過，既有私人資料與連結不變。
-9. 修改突襲計畫後，再按一次「匯出至聯盟作戰」；盟友回報更新後，只需再按一次「確認配對並發布到盟友個人頁」。
+7. 檢查「盟友自動配對預覽」：每位已保存有效出兵村基本資料的盟友會自動配到整份共同目標清單。已回報兵量者依實際回報的最慢兵種計算；未回報兵量者一律以 CATA Time 計算，不分種族。TS 等級與神器靴沿用盟友已選入作戰的常用名單設定。
+8. 確認盟友資料無誤後，按一次「直接發布行動計劃給盟友」。所有已保存有效出兵村基本資料的盟友會同時收到整份目標清單；只有沒有有效出兵村座標的盟友才會暫時略過，既有私人資料與連結不變。
+9. 修改突襲計畫後，再按一次「匯出至聯盟作戰」；盟友回報更新後，只需再按一次「直接發布行動計劃給盟友」。
 
 ## 重要：不做兵力庫存計算
 
@@ -50,6 +50,6 @@
 - 突襲計畫是唯一編輯來源；聯盟作戰只負責盟友邀請、回報、來源村配對與私人執行頁。
 
 
-## V808: Publish alliance action plans without troop reports
+## V809: CATA Time default for unreported allies
 
-Commanders may publish imported attack-timer plans to any active ally who has a valid saved source-village coordinate and tribe in the frequent roster/profile. A troop report is optional. When a valid troop report exists, scheduling uses the reported slowest unit, tournament square and boots. When no troop report exists, scheduling uses the tribe's default slow unit and the saved tournament square; unspecified boots are conservatively treated as no boots. The ally's private plan marks these send times as estimates and instructs the ally to confirm the actual slowest unit before sending. Allies without a valid saved source-village coordinate are excluded from automatic timing rather than assigned guessed coordinates.
+All active allies with valid saved source-village profiles may receive the imported action plan without submitting troop counts. For every ally without a valid troop report, the send-time calculator uses Catapult (CATA Time), regardless of tribe. Tournament Square level and Hero Boots are taken directly from the ally's saved frequent-roster village settings and applied unchanged. Allies with valid troop reports continue to use their actual slowest reported unit. The private plan labels the CATA-based time as an estimate and asks the ally to confirm their actual slowest unit before sending.
