@@ -9,10 +9,10 @@
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Travian Toolkit" name="apple-mobile-web-app-title"/>
-<meta name="tt-build-version" content="807"/>
+<meta name="tt-build-version" content="808"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <link rel="icon" type="image/webp" href="./assets/images/nt-untouchable-watermark-v656.webp?v=656-nt-tab-icon"/>
-<title>Travian Toolkit V807｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
+<title>Travian Toolkit V808｜Punch Memorial Edition · Alliance Wave Planning｜HowardSN</title>
 <script id="v607-early-private-portal-mode">
 (() => {
   if (location.hash.toLowerCase().startsWith('#alliance/')) {
@@ -292,7 +292,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 <div class="brand-memorial-shade" aria-hidden="true"></div>
 <div class="brand-topline">
 <div class="brand-kicker">A LITTLE LIGHT · ALWAYS REMEMBERED</div>
-<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V807</span></div>
+<div class="brand-edition">ASIA 21 ×2 <span class="brand-version" id="brandVersion">V808</span></div>
 </div>
 <div class="brand-main">
 <div aria-hidden="true" class="brand-emblem">♡</div>
@@ -810,11 +810,11 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
       </section>
 
       <div class="ops-metrics">
-        <div class="ops-metric"><small>已回報玩家</small><b id="opsMetricReported">—</b></div>
-        <div class="ops-metric"><small>出兵村莊回報</small><b id="opsMetricVillages">—</b></div>
+        <div class="ops-metric"><small>已回報兵量</small><b id="opsMetricReported">—</b></div>
+        <div class="ops-metric"><small>已保存出兵村</small><b id="opsMetricVillages">—</b></div>
         <div class="ops-metric"><small>匯入出兵任務</small><b id="opsMetricTasks">—</b></div>
         <div class="ops-metric"><small>已配對盟友</small><b id="opsMetricAssignments">—</b></div>
-        <div class="ops-metric"><small>等待盟友回報</small><b id="opsMetricPending">—</b></div>
+        <div class="ops-metric"><small>未回報兵量（可略過）</small><b id="opsMetricPending">—</b></div>
       </div>
 
       <section class="ops-step-section" id="opsInviteStep">
@@ -872,7 +872,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
           <div class="ops-troop-overview-note">兵力總數不含衝撞車與投石車；回報內容僅供指揮官概估，不代表實際出兵承諾，也不會扣除或鎖定玩家兵力。</div>
         </section>
         <div class="ops-table-wrap">
-          <div class="ops-section-heading"><div class="ops-section-heading-copy"><b>回報狀態與私人連結管理</b><span class="small">此區只管理回報狀態、修改核准及個人入口。</span></div><div class="ops-report-heading-actions"><button class="secondary" id="opsRefreshDashboard" type="button">↻ 更新盟友回報</button><span class="ops-muted ops-report-progress"><b id="opsReportReadyCount">0</b> / <b id="opsInviteCount">0</b> 位已回報</span></div></div>
+          <div class="ops-section-heading"><div class="ops-section-heading-copy"><b>盟友基本資料與私人連結管理</b><span class="small">兵量回報僅供指揮官參考；未回報不會阻擋你直接發布行動計劃。</span></div><div class="ops-report-heading-actions"><button class="secondary" id="opsRefreshDashboard" type="button">↻ 更新盟友回報</button><span class="ops-muted ops-report-progress"><b id="opsReportReadyCount">0</b> / <b id="opsInviteCount">0</b> 位已回報兵量（非發布必要）</span></div></div>
           <table class="ops-table ops-participant-roster">
             <thead><tr><th>盟友</th><th>出兵村／基本資料</th><th>回報狀態</th><th>專屬連結／權限</th></tr></thead>
             <tbody id="opsParticipantsTable"><tr><td colspan="4">尚未新增盟友。</td></tr></tbody>
@@ -880,7 +880,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
         </div>
         <section class="ops-export-mapping-card" id="opsExportTaskMappingWrap" hidden>
           <div class="ops-export-mapping-heading">
-            <div><b>⚔️ 盟友自動配對預覽</b><div class="small">不需要逐筆指定任務。每位盟友完成資料回報後，系統會把整份共同目標清單自動套用給他，並依該盟友的出兵村、實際兵量、競技場與神器靴逐筆計算發兵時間。</div></div>
+            <div><b>⚔️ 盟友自動配對預覽</b><div class="small">不需要逐筆指定任務。有保存出兵村基本資料的盟友都會收到整份共同目標清單。已回報兵量者依實際最慢兵種計算；未回報者以種族預設慢速兵種估算。</div></div>
           </div>
           <div id="opsExportTaskMappingList" class="ops-export-task-mapping-list"></div>
         </section>
@@ -888,9 +888,9 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
         <div class="ops-export-publish-card" id="opsPublishExportedPlanWrap" hidden>
           <div class="ops-export-publish-copy">
             <b>下一步：確認配對並發布作戰計畫</b>
-            <span class="small" id="opsPublishExportedStatus">更新盟友回報後，確認上方配對筆數；按下發布後才會將任務更新到盟友私人頁面。</span>
+            <span class="small" id="opsPublishExportedStatus">不必等待盟友回報兵量。確認出兵村資料與預設速度估算後，按下即可發布到盟友私人頁面。</span>
           </div>
-          <button id="opsPublishExportedPlan" type="button" disabled>確認配對並發布到盟友個人頁</button>
+          <button id="opsPublishExportedPlan" type="button" disabled>直接發布行動計劃給盟友</button>
         </div>
       </section>
 
@@ -1130,7 +1130,7 @@ html.alliance-participant-portal body > .wrap > #allianceOpsPage #opsParticipant
 </div>
 <script src="./js/16-button-feedback.js"></script>
 <script id="v635-attack-timer-script" src="./js/17-attack-timer.js?v=743-operation-nightfall-name"></script>
-<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=800-auth-session-recovery-login-entry"></script>
+<script id="v636-alliance-operations-script" src="./js/29-alliance-operations.js?v=808-alliance-direct-publish-no-troop-report"></script>
 
 <script id="battle-memoir-script" src="./js/19-battle-memoir.js?v=761-ahk-battle-memoir-smart-read"></script>
 <script id="v265-command-center-script" src="./js/20-command-center.js?v=799-toolkit-oasis-target-count"></script>
