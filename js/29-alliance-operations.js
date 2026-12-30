@@ -990,7 +990,7 @@ list.innerHTML=ready.length?ready.map(({participant,village})=>{
  const tribe=TRIBE_UNITS[village.tribe]?.label||'未指定種族';
  const troopLine=hasReport?reportVillageTroopSummary(village):'未回報兵量（統一使用 CATA Time）';
  const speedLine=hasReport?'最慢兵種：':'未回報預設：';
- return '<article class="ops-export-task-map-row" data-troop-basis="'+(hasReport?'reported':'tribe-default')+'">'+
+ return '<article class="ops-export-task-map-row" data-troop-basis="'+(hasReport?'reported':'cata-default')+'">'+
   '<div class="ops-export-task-map-info"><b>'+esc(participant.display_name||'盟友')+'</b>'+
   '<small>出兵村：'+esc(sourceCoordKey(village.coord))+' · '+esc(tribe)+' · 競技場 Lv.'+num(village.arenaLevel)+'</small>'+
   '<small>兵量：'+esc(troopLine)+'</small>'+
@@ -1034,7 +1034,7 @@ return (participants||[]).filter(p=>!p.revoked).map(participant=>{
    ...shifted,
    attackType:task.attackType==='假攻'?'假攻':'真波',
    role:task.role||(task.attackType==='假攻'?'假攻':'主攻'),
-   troopDataBasis:village.planningBasis||'tribe-default',
+   troopDataBasis:village.planningBasis||'cata-default',
    estimated:calculated.estimated===true
   };
  }).sort((a,b)=>{
@@ -1584,7 +1584,7 @@ return '<tr class="ops-participant-row"><td class="ops-participant-name-cell" da
 $('opsDashboardPanel').hidden=false;
 $('opsPlannerPanel').hidden=true;
 if($('opsTargetStep'))$('opsTargetStep').hidden=true;
-$('opsPlanningStatus').textContent=isAttackTimerExport?'突襲計畫提供共同目標；所有已保存有效出兵村資料的盟友都會自動取得整份目標清單。未回報兵量者以種族預設慢速兵種估算發兵時間。':'此作戰保留舊版計畫資料；新計畫請從突襲計畫匯出。';
+$('opsPlanningStatus').textContent=isAttackTimerExport?'突襲計畫提供共同目標；所有已保存有效出兵村資料的盟友都會自動取得整份目標清單。未回報兵量者一律以 CATA Time 估算，TS 與神器靴沿用常用名單設定。':'此作戰保留舊版計畫資料；新計畫請從突襲計畫匯出。';
 $('opsPublishPlanning').disabled=true;
 updateWorkflowCounts(data);
 restorePrivateLinks(ps);
