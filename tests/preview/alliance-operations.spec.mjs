@@ -1166,7 +1166,7 @@ test('V769 commander report table hides revoked participants but preserves their
   expect(sourceRecords).toEqual({ count: 2, revoked: true });
 });
 
-test('Commander publishes to configured allies without troop reports; reported allies use actual units and unreported allies use tribe defaults', async ({ page, context }) => {
+test('Commander publishes to configured allies without troop reports; reported allies use actual units and unreported allies use tribe defaults; owner adjusts one participant arrival and send times without changing other allies', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
