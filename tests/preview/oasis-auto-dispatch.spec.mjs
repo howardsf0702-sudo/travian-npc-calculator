@@ -1479,7 +1479,7 @@ test('V799 removes retired oasis battle report data while preserving roster, tro
 });
 
 
-test('automatic oasis patrol treats total troop shortage as a skipped oasis without a blocking alert', async ({ page, context }) => {
+test('automatic patrol and option-free dispatch treat total troop shortage as a skipped oasis without a blocking alert', async ({ page, context }) => {
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4173') return route.continue();
@@ -1545,4 +1545,41 @@ test('automatic oasis patrol treats total troop shortage as a skipped oasis with
   expect(outcome.dispatchUrl).toBe('');
   expect(outcome.used.club1).toBe(0);
   expect(outcome.used.knight1).toBe(0);
+
+  // Re-run the same shortage through the dispatch entry point without passing
+  // silentOnShortage. The warning must remain inline even on this legacy/manual call path.
+  const optionFreeOutcome = await page.evaluate(() => {
+    const candidates = window.__ttOasisDispatchCandidatePlans || [];
+    if (!candidates.length || typeof window.openTravianSendPage !== "function") {
+      throw new Error("The oasis dispatch bridge is not available for the option-free regression.");
+    }
+    window.__ttOasisLastDispatchAttemptAt = 0;
+    const secondTab = {
+      closed: false,
+      location: {},
+      blur() {},
+      focus() {},
+      close() { this.closed = true; }
+    };
+    const result = window.openTravianSendPage(candidates[0], candidates, secondTab);
+    const notice = document.querySelector("#oasisNoSafePlanNotice");
+    return {
+      reason: result?.reason || "",
+      tabClosed: secondTab.closed,
+      noticeCount: document.querySelectorAll("#oasisNoSafePlanNotice").length,
+      noticeText: notice?.textContent || "",
+      noticeFontSize: notice ? Number.parseFloat(getComputedStyle(notice).fontSize) : 99,
+      used: window.OasisTroopInventory.getSnapshot().used
+    };
+  });
+
+  expect(optionFreeOutcome.reason).toBe("NO_SAFE_PLAN");
+  expect(optionFreeOutcome.tabClosed).toBe(true);
+  expect(optionFreeOutcome.noticeCount).toBe(1);
+  expect(optionFreeOutcome.noticeText).toContain("沒有完整安全方案可派出");
+  expect(optionFreeOutcome.noticeText).toContain("未建立派兵頁");
+  expect(optionFreeOutcome.noticeFontSize).toBeLessThanOrEqual(13);
+  expect(optionFreeOutcome.used.club1).toBe(0);
+  expect(optionFreeOutcome.used.knight1).toBe(0);
+  expect(dialogs).toEqual([]);
 });

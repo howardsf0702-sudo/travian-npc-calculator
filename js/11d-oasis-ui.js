@@ -32,6 +32,11 @@ function formatPct(v){
 }
 
 window.calcOasis = function(){
+  const previousResult=$("#oasisTopResult");
+  if(previousResult){
+    delete previousResult.dataset.ttAutoDispatchResult;
+    delete previousResult.dataset.ttAutoDispatchMessage;
+  }
   window.__ttOasisDispatchCandidatePlans=[];
   const plan=findBestOasisPlan();
   const pasteBox=$("#oasisPaste"); if(pasteBox) pasteBox.value="";
@@ -923,10 +928,8 @@ function runOasisCalculation(options={}){
   const result=$("#oasisTopResult");
   if(!result) return;
 
-  if(autoDispatchRequested){
-    delete result.dataset.ttAutoDispatchResult;
-    delete result.dataset.ttAutoDispatchMessage;
-  }
+  delete result.dataset.ttAutoDispatchResult;
+  delete result.dataset.ttAutoDispatchMessage;
 
   oasisCalculationInProgress=true;
   result.innerHTML='<div class="oasis-result-card"><div class="oasis-badge">⏳ 正在自動比較兵種與最低派兵量…</div></div>';
