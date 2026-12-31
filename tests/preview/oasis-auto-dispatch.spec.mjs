@@ -1477,3 +1477,72 @@ test('V799 removes retired oasis battle report data while preserving roster, tro
   expect(result.backupTroopBaseline).toBe(100);
   expect(result.backupDispatch).toEqual(['-58|82']);
 });
+
+
+test('automatic oasis patrol treats total troop shortage as a skipped oasis without a blocking alert', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+
+  const dialogs = [];
+  page.on('dialog', async dialog => {
+    dialogs.push({ type: dialog.type(), message: dialog.message() });
+    await dialog.accept();
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+
+  await page.evaluate(() => {
+    const seeded = window.OasisTroopInventory.syncFromManual('1', '1');
+    if (!seeded.ok) throw new Error(seeded.message);
+
+    const oasisRosterPage = '未被佔領的綠洲 (15|20)\n加成\n25%木材';
+    window.TTOasisCoordinateRoster.captureFromPageText(oasisRosterPage, {
+      scanResult: 'has_beasts',
+      beasts: [{ k: 'rat', count: 1 }]
+    });
+
+    const fakeTab = {
+      closed: false,
+      opener: window,
+      document: { title: '' },
+      location: {},
+      blur() {},
+      close() { this.closed = true; }
+    };
+    Object.defineProperty(fakeTab.location, 'href', {
+      set(value) { window.__ttOasisAutoDispatchCapturedUrl = value; }
+    });
+    window.open = url => {
+      if (url !== 'about:blank') throw new Error('An insufficient troop plan must not navigate to Travian.');
+      window.__ttOasisAutoDispatchFakeTab = fakeTab;
+      return fakeTab;
+    };
+
+    const paste = document.getElementById('oasisPaste');
+    paste.value = '綠洲（15|20）\n老鼠 1\n蜘蛛 1\n毒蛇 1\n蝙蝠 1\n野豬 1';
+    paste.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
+    paste.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  await expect.poll(() => page.evaluate(() =>
+    document.querySelector('#oasisTopResult')?.dataset.ttAutoDispatchResult || ''
+  )).toBe('NO_SAFE_PLAN');
+
+  const outcome = await page.evaluate(() => ({
+    message: document.querySelector('#oasisTopResult')?.dataset.ttAutoDispatchMessage || '',
+    fakeTabClosed: window.__ttOasisAutoDispatchFakeTab?.closed,
+    dispatchUrl: window.__ttOasisAutoDispatchCapturedUrl || '',
+    used: window.OasisTroopInventory.getSnapshot().used
+  }));
+
+  expect(dialogs).toEqual([]);
+  expect(outcome.message).toContain('本輪剩餘兵力不足');
+  expect(outcome.fakeTabClosed).toBe(true);
+  expect(outcome.dispatchUrl).toBe('');
+  expect(outcome.used.club1).toBe(0);
+  expect(outcome.used.knight1).toBe(0);
+});
