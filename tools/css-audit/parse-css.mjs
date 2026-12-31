@@ -201,10 +201,10 @@ export async function parseProjectCss() {
     ...owner,
     count: declarations.filter((declaration) =>
       declaration.file === owner.file &&
-      declaration.selector === owner.selector &&
+      String(declaration.selector || '').replace(/\\s+/g, ' ').trim() === owner.selector &&
       declaration.property === owner.property &&
-      declaration.value === owner.value &&
-      declaration.important === false &&
+      String(declaration.value || '').trim() === owner.value &&
+      !declaration.important &&
       declaration.atRules.length === 0 &&
       declaration.layers.length === 0
     ).length,
