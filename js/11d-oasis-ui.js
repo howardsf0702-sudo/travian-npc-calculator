@@ -440,7 +440,8 @@ function upsertOasisCoordinate(parsed,metadata={}){
   const now=new Date().toISOString();
   if(!item){
     item={x:parsed.x,y:parsed.y,coord:parsed.coord,categoryKey:category.key,categoryLabel:category.label,addedAt:now,source:"F7",lastScanAt:"",lastScanResult:"",lastBeasts:[],lastDispatchAt:""};
-    items.unshift(item);
+    // Preserve the current patrol order: newly discovered coordinates join the end of the roster.
+    items.push(item);
   }else if(category.key!=="unknown"){
     item.categoryKey=category.key;
     item.categoryLabel=category.label;
