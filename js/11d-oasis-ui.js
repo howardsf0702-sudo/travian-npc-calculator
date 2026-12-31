@@ -923,6 +923,11 @@ function runOasisCalculation(options={}){
   const result=$("#oasisTopResult");
   if(!result) return;
 
+  if(autoDispatchRequested){
+    delete result.dataset.ttAutoDispatchResult;
+    delete result.dataset.ttAutoDispatchMessage;
+  }
+
   oasisCalculationInProgress=true;
   result.innerHTML='<div class="oasis-result-card"><div class="oasis-badge">⏳ 正在自動比較兵種與最低派兵量…</div></div>';
   setTimeout(()=>{
@@ -946,7 +951,7 @@ function runOasisCalculation(options={}){
           $("#oasisParseStatus").textContent=message;
           if(window.OasisTroopInventory)window.OasisTroopInventory.setStatus(message);
         }else{
-          openTravianSendPage(recommended,candidates,autoDispatchTab);
+          openTravianSendPage(recommended,candidates,autoDispatchTab,{silentOnShortage:autoDispatchRequested});
         }
       }
       // 貼上解析／匯入完成後，回到本輪可用兵力面板；一般手動計算仍定位推薦操作。
