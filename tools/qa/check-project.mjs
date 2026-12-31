@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 816) fail(`Expected version.json version 816, found ${version.version}`);
+  if (version.version !== 817) fail(`Expected version.json version 817, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '816.0.0') fail(`Expected package.json version 816.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V815');
+  if (packageMeta && packageMeta.version !== '817.0.0') fail(`Expected package.json version 817.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V817');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="816"') || !html.includes('V816')) fail('index.html version markers are not consistently set to V816');
+  if (!html.includes('content="817"') || !html.includes('V817')) fail('index.html version markers are not consistently set to V817');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
