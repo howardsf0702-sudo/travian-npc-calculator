@@ -1685,13 +1685,13 @@ test('new oasis coordinates are appended to the end of Toolkit and AHK patrol or
     if (!api) throw new Error('Toolkit oasis coordinate roster bridge is unavailable');
     localStorage.removeItem('travianToolkitOasisCoordinateRosterV1');
 
-    const first = api.captureFromPageText('未被佔領的綠洲 (-58|82)\\n加成\\n25%木材');
-    const second = api.captureFromPageText('未被佔領的綠洲 (-59|81)\\n加成\\n25%泥土');
-    const updateFirst = api.captureFromPageText('未被佔領的綠洲 (-58|82)\\n加成\\n25%木材\\n軍隊：\\n老鼠 1');
+    const first = api.captureFromPageText('未被佔領的綠洲 (-58|82)\n加成\n25%木材');
+    const second = api.captureFromPageText('未被佔領的綠洲 (-59|81)\n加成\n25%泥土');
+    const updateFirst = api.captureFromPageText('未被佔領的綠洲 (-58|82)\n加成\n25%木材\n軍隊：\n老鼠 1');
 
-    const beforeNew = api.exportForAhk().split('\\n').map(line => line.split('\\t')[0]);
-    const third = api.captureFromPageText('未被佔領的綠洲 (-60|80)\\n加成\\n25%鐵礦');
-    const afterNew = api.exportForAhk().split('\\n').map(line => line.split('\\t')[0]);
+    const beforeNew = api.exportForAhk().split('\n').map(line => line.split('\t')[0]);
+    const third = api.captureFromPageText('未被佔領的綠洲 (-60|80)\n加成\n25%鐵礦');
+    const afterNew = api.exportForAhk().split('\n').map(line => line.split('\t')[0]);
     const stored = api.getAll().map(item => item.coord);
 
     return {
