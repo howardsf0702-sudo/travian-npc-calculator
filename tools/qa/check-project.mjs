@@ -2771,6 +2771,7 @@ function checkOasisTroopInventory() {
     setItem(key, value) { storage.set(key, String(value)); },
     removeItem(key) { storage.delete(key); }
   };
+  let confirmCalls = 0;
   const context = {
     document: fakeDocument,
     localStorage: fakeStorage,
@@ -2778,7 +2779,7 @@ function checkOasisTroopInventory() {
     Event: function(){},
     setTimeout: fn => fn(),
     requestAnimationFrame: fn => fn(),
-    confirm: () => true,
+    confirm: () => { confirmCalls += 1; return true; },
     alert: () => {},
     console,
     Date,
@@ -2913,6 +2914,35 @@ function checkOasisTroopInventory() {
       if (pasteField.value !== '' || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90) {
         fail('Successful army paste should parse the troop counts and clear the pasted text');
       } else pass('Pasting a complete army page automatically parses and synchronizes troop counts');
+
+      // Exercise the one-shot context written by the AHK F7 smart-read bridge.
+      const beforeF7ConfirmCalls = confirmCalls;
+      const f7ArmySample = nextSample.replace('棍棒兵 6 棍棒兵', '棍棒兵 8 棍棒兵').replace('條頓騎士 90 條頓騎士', '條頓騎士 92 條頓騎士');
+      context.__ttArmySyncOptions = {
+        skipConfirm: true,
+        expectedSource: { village: 'CW Laser', coordinates: '-58|82' }
+      };
+      pasteField.value = f7ArmySample;
+      pasteField.listeners.paste();
+      snapshot = context.OasisTroopInventory.getSnapshot();
+      if (pasteField.value !== '' || snapshot.initial.club1 !== 8 || snapshot.initial.knight1 !== 92 ||
+          confirmCalls !== beforeF7ConfirmCalls || context.__ttArmySyncOptions !== null) {
+        fail('AHK F7 army paste must sync the selected village without a second confirmation and consume its one-shot context');
+      } else pass('AHK F7 army paste synchronizes the verified village without a duplicate confirmation');
+
+      const beforeMismatchSession = snapshot.sessionId;
+      context.__ttArmySyncOptions = {
+        skipConfirm: true,
+        expectedSource: { village: 'Sivers', coordinates: '-59|83' }
+      };
+      pasteField.value = f7ArmySample;
+      pasteField.listeners.paste();
+      snapshot = context.OasisTroopInventory.getSnapshot();
+      if (snapshot.sessionId !== beforeMismatchSession || snapshot.initial.club1 !== 8 ||
+          context.__ttArmySyncOptions !== null) {
+        fail('AHK F7 army sync must reject a village mismatch without replacing the current ledger');
+      } else pass('AHK F7 army sync rejects a mismatched selected village without changing the ledger');
+
       const oasisTopFlow = fakeDocument.querySelector('.oasis-topflow');
       if (!oasisTopFlow?.scrolledIntoView || oasisTopFlow.scrollOptions?.block !== 'start') fail('Successful army paste should scroll to the Oasis live troop summary and target paste section');
       else pass('Successful army paste scrolls to the Oasis live troop summary and target paste section');
