@@ -584,7 +584,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
                   arrivalAt: '2026-12-21 09:19:59',
                   sendAtIso: '2026-12-21T01:00:00.000Z',
                   arrivalAtIso: '2026-12-21T01:19:59.000Z',
-                  arrivalOffsetSeconds: -1,
+                  arrivalOffsetSeconds: -2,
                   estimated: true
                 },{
                   attackOrder: 2,
@@ -600,6 +600,7 @@ test('Private operation plan shows dated send and arrival times, live countdown,
                   arrivalAt: '2026-12-21 09:20:00',
                   sendAtIso: '2026-12-21T01:01:00.000Z',
                   arrivalAtIso: '2026-12-21T01:20:00.000Z',
+                  arrivalOffsetSeconds: -1,
                   estimated: true
                 },{
                   attackOrder: 3,
@@ -688,8 +689,10 @@ test('Private operation plan shows dated send and arrival times, live countdown,
   await expect(task.locator('.ops-plan-time-cell').nth(0)).toContainText('09:00:00');
   await expect(task.locator('.ops-plan-time-cell').nth(1)).toContainText('ARRIVE AT · SERVER TIME');
   await expect(task.locator('.ops-plan-time-cell').nth(1)).toContainText('09:19:59');
+  await expect(task.locator('.ops-plan-breach-note')).toHaveText('2 secs before main attack');
   const realTask = page.locator('#opsParticipantPlan [data-participant-plan-task="1"]');
   await expect(realTask.locator('.ops-plan-type-badge.is-real')).toContainText('REAL WAVE');
+  await expect(realTask.locator('.ops-plan-breach-note')).toHaveText('1 sec before main attack');
   await expect(realTask.locator('.ops-plan-type-badge small')).toHaveCount(0);
   await expect(task).not.toContainText('Taiwan:');
   const countdown = task.locator('[data-plan-send-countdown]');
