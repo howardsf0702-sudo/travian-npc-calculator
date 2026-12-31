@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 811) fail(`Expected version.json version 811, found ${version.version}`);
+  if (version.version !== 812) fail(`Expected version.json version 812, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '811.0.0') fail(`Expected package.json version 811.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V811');
+  if (packageMeta && packageMeta.version !== '812.0.0') fail(`Expected package.json version 812.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V812');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="811"') || !html.includes('V811')) fail('index.html version markers are not consistently set to V811');
+  if (!html.includes('content="812"') || !html.includes('V812')) fail('index.html version markers are not consistently set to V812');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -467,8 +467,8 @@ function checkVersion() {
   else fail('V741 repeated legacy CSS30 color values must resolve through the exact existing aliases or dedicated CSS50 semantic tokens');
 
   const v804OasisPasteCacheKeys =
-    html.includes('js/11c-oasis-dispatch.js?v=810-oasis-no-safe-plan-silent-auto') &&
-    html.includes('js/11d-oasis-ui.js?v=810-oasis-no-safe-plan-outcome');
+    html.includes('js/11c-oasis-dispatch.js?v=812-oasis-no-safe-plan-inline-notice') &&
+    html.includes('js/11d-oasis-ui.js?v=812-oasis-no-safe-plan-inline-status');
   if (v804OasisPasteCacheKeys) pass('V810 Oasis dispatch and classifier scripts use their current synchronized cache keys');
   else fail('V810 Oasis dispatch and classifier scripts must use the current synchronized cache keys');
  
@@ -2444,12 +2444,13 @@ function checkScriptOrderAndRegressionInvariants() {
     [engine.includes('options.requireZeroTKDeaths===true') && engine.includes('e.knightDeaths===0') && engine.includes('requireZeroDeaths:true') && !engine.includes('TK_LOW_REWARD_CAP') && !engine.includes('maxTK'), 'Low-hero-reward TK zero-death safety retained without a troop-count cap'],
     [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 3.5 * 60 * 60 * 1000') && dispatch.includes('最近 3 小時 30 分鐘內已開啟過派兵頁') && dispatch.includes('3 小時 30 分鐘紀錄'), 'Oasis duplicate-dispatch reminder window (3.5 hours)'],
     [dispatch.includes('attempt.reason==="insufficient"') && dispatch.includes('selectedPlan=candidate') && dispatch.includes('window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability'), 'Oasis dispatch auto-selects a complete available fallback plan'],
-    [dispatch.includes('button.disabled=false') && dispatch.includes('⚠️ 點擊查看不足原因') && dispatch.includes('alert(reservation.message)'), 'Oasis no-troop actions remain clickable and alert with the exact shortage details'],
+    [dispatch.includes('button.disabled=false') && dispatch.includes('⚠️ 點擊查看不足原因') && dispatch.includes('oasisNoSafePlanNotice') && !dispatch.includes('alert(reservation.message)'), 'Oasis insufficient-troop outcomes use a compact inline notice and never a blocking alert'],
     [dispatch.includes('window.prepareOasisAutoDispatchTab=function()') && dispatch.includes('preopenedTab.location.href=url') && dispatch.includes('closePreparedTab()'), 'Oasis automatic dispatch reuses a gesture-authorized tab and closes it on blocked paths'],
     [oasisUi.includes('oasisPasteHasCompleteDispatchData(raw)') && oasisUi.includes('runOasisCalculation({autoDispatchTab,autoDispatchRequested,scrollToInventory:true})') && oasisUi.includes('openTravianSendPage(recommended,candidates,autoDispatchTab,{silentOnShortage:autoDispatchRequested})') &&
-    dispatch.includes('options.silentOnShortage===true&&allCandidatesShortOnTroops') &&
+    dispatch.includes('allCandidatesShortOnTroops') &&
     dispatch.includes('ttAutoDispatchResult="NO_SAFE_PLAN"') &&
-    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('automatic oasis patrol treats total troop shortage as a skipped oasis without a blocking alert') && oasisUi.includes('瀏覽器封鎖了自動分頁'), 'Complete oasis paste auto-dispatches after calculation while preserving the manual fallback'],
+    dispatch.includes('oasisNoSafePlanNotice') &&
+    read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('option-free dispatch treat total troop shortage as a skipped oasis without a blocking alert') && oasisUi.includes('瀏覽器封鎖了自動分頁'), 'Complete oasis paste auto-dispatches after calculation while preserving the manual fallback'],
     [inventory.includes('reason: "insufficient"') && oasisUi.includes('dispatchPlanOrder') && oasisUi.includes('openTravianSendPage(p,dispatchPlanOrder)'), 'Oasis UI passes ranked complete candidates to the dispatch guard'],
     [oasisUi.includes('本次沒有符合完整安全條件的方案，無法安全派兵') && oasisUi.includes('無法提供安全派兵方案'), 'Oasis UI visibly explains when no safe troop plan can be generated'],
     [enemy.includes("const KEY='travianEnemyPopulationV99'") && enemy.includes('localStorage.setItem(KEY,serialized)'), 'Enemy village monitor storage key/save path'],
