@@ -437,8 +437,10 @@ function findOasisDispatchGuard(coord){
 function findOasisNoBeastsGuard(item){
   const ts=Date.parse(item?.lastNoBeastsAt||"");
   const now=Date.now();
-  if(!Number.isFinite(ts)||now<ts)return {blocked:false,remainingMs:0,ts:0};
-  const remainingMs=Math.max(0,OASIS_NO_BEASTS_COOLDOWN_MS-(now-ts));
+  if(!Number.isFinite(ts))return {blocked:false,remainingMs:0,ts:0};
+  // A local clock moving backwards must not silently cancel an active cooldown.
+  const elapsedMs=Math.max(0,now-ts);
+  const remainingMs=Math.max(0,OASIS_NO_BEASTS_COOLDOWN_MS-elapsedMs);
   return {blocked:remainingMs>0,remainingMs,ts};
 }
 
