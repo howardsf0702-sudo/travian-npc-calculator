@@ -121,3 +121,10 @@
 - 本批移除 1 個 CSS 宣告（其中 1 個 `!important`）；不變更任何 HEX、Token、selector、specificity、at-rule、breakpoint 或互動行為。
 - 新增 PostCSS AST QA，分別確認早期 selector 群組不再持有該宣告，且後段共享 selector 群組恰好保留一個 important owner。
 - CSS30 HEX 盤點中，15 個重複色值均只出現兩次，且落在不同元件／不同角色或複合漸層中；本批不做機械式顏色合併，避免把狀態色、品牌色及表面色混為單一 Token。
+
+## V816 更新（2026-12-31）
+
+- CSS60 Alliance Operations 參與者操作區整理 5 組可證明重複的宣告：`.ops-participant-access` 的 `display:grid`、其直接按鈕的 `width:100%`／`min-width:0`，以及 `.ops-arrival-tune` 的 `width:100%`／`max-width:228px`。
+- 每組均位於相同完整 selector、相同 at-rule ancestry（無額外 at-rule）及相同重要性；後段已有相同值的最終 owner。因此移除前兩個舊副本，保留 CSS60 最後一個 canonical owner，共移除 10 個宣告。
+- 未移動規則、未改 selector／specificity／載入順序／media query、Punch token、色值或互動邏輯；既有 Alliance Operations 桌面／手機幾何回歸測試保留，並新增 owner-specific computed-style assertions。PostCSS AST 新增 5 個 owner 數量檢查，要求每個目標宣告恰好保留 1 次。
+- 本批不動 `!important`、散落 HEX 或中央 Token；V816 CI 實測數據及全站回歸結果以合併後品質檢查紀錄為準。

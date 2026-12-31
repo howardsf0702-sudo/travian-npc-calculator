@@ -17,6 +17,14 @@ export const cssFiles = [
   'css/60-punch-theme-system.css',
 ];
 
+const canonicalOwnerRequirements = [
+  { file: 'css/60-punch-theme-system.css', selector: 'html body #allianceOpsPage .ops-participant-access', property: 'display', value: 'grid' },
+  { file: 'css/60-punch-theme-system.css', selector: 'html body #allianceOpsPage .ops-participant-access > button', property: 'width', value: '100%' },
+  { file: 'css/60-punch-theme-system.css', selector: 'html body #allianceOpsPage .ops-participant-access > button', property: 'min-width', value: '0' },
+  { file: 'css/60-punch-theme-system.css', selector: 'html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune', property: 'width', value: '100%' },
+  { file: 'css/60-punch-theme-system.css', selector: 'html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune', property: 'max-width', value: '228px' },
+];
+
 function atRuleContextFor(node) {
   const atRules = [];
   for (let parent = node.parent; parent; parent = parent.parent) {
@@ -189,6 +197,18 @@ export async function parseProjectCss() {
     });
     files.push({ file: relativeFile, declarations: fileDeclarationCount });
   }
+  const canonicalOwnerAudit = canonicalOwnerRequirements.map((owner) => ({
+    ...owner,
+    count: declarations.filter((declaration) =>
+      declaration.file === owner.file &&
+      String(declaration.selector || '').replace(/\\s+/g, ' ').trim() === owner.selector &&
+      declaration.property === owner.property &&
+      String(declaration.value || '').trim() === owner.value &&
+      !declaration.important &&
+      declaration.atRules.length === 0 &&
+      declaration.layers.length === 0
+    ).length,
+  }));
   const duplicateMap = new Map();
   for (const decl of declarations) {
     const key = JSON.stringify([decl.selector, decl.property, decl.value, decl.important, decl.atRules, decl.layers]);
@@ -273,6 +293,7 @@ export async function parseProjectCss() {
     declarationCount: declarations.length,
     importantCount,
     duplicateGroups,
+    canonicalOwnerAudit,
     syntaxErrors,
     declarations,
   };
@@ -304,6 +325,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`CSS 40 repeated HEX color values (report only): ${report.featureOverrideAudit.repeatedHexColorGroups.length}`);
     console.log(`CSS 40 exact duplicate declaration groups: ${report.featureOverrideAudit.exactDuplicateDeclarationGroups.length}`);
     console.log(`CSS 40 shadowed declaration candidates (same selector/context, winning importance): ${report.featureOverrideAudit.shadowedDeclarationCandidates.length}`);
+    const canonicalOwnersPassing = report.canonicalOwnerAudit.filter((owner) => owner.count === 1).length;
+    console.log(`CSS canonical declaration owners: ${canonicalOwnersPassing}/${report.canonicalOwnerAudit.length}`);
+    for (const owner of report.canonicalOwnerAudit) {
+      if (owner.count !== 1) {
+        console.error(`CSS canonical owner mismatch: ${owner.selector} ${owner.property}:${owner.value}; expected 1, found ${owner.count}`);
+        process.exitCode = 1;
+      }
+    }
     if (report.syntaxErrors.length) {
       console.error(JSON.stringify(report.syntaxErrors, null, 2));
       process.exitCode = 1;

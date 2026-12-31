@@ -1368,11 +1368,13 @@ test('V809 publishes to configured allies without troop reports; reported allies
   const accessMetrics=await mainOffsetCell.locator('.ops-participant-access').evaluate(el=>{
     const buttons=[...el.querySelectorAll(':scope > button')].map(button=>{
       const rect=button.getBoundingClientRect();
-      return {top:rect.top,height:rect.height,width:rect.width};
+      return {top:rect.top,height:rect.height,width:rect.width,minWidth:getComputedStyle(button).minWidth};
     });
     const rect=el.getBoundingClientRect();
-    return {width:rect.width,height:rect.height,buttons};
+    return {display:getComputedStyle(el).display,width:rect.width,height:rect.height,buttons};
   });
+  expect(accessMetrics.display).toBe('grid');
+  expect(accessMetrics.buttons.every(button=>button.minWidth==='0px')).toBeTruthy();
   expect(accessMetrics.width).toBeLessThanOrEqual(228.5);
   expect(accessMetrics.height).toBeLessThanOrEqual(110);
   expect(accessMetrics.buttons).toHaveLength(3);
@@ -1395,6 +1397,7 @@ test('V809 publishes to configured allies without troop reports; reported allies
     const buttons=[...actions.querySelectorAll('button')];
     return {
       width:el.getBoundingClientRect().width,
+      maxWidth:getComputedStyle(el).maxWidth,
       height:el.getBoundingClientRect().height,
       headingSize:parseFloat(getComputedStyle(head).fontSize),
       headingWrap:getComputedStyle(head).flexWrap,
@@ -1410,6 +1413,7 @@ test('V809 publishes to configured allies without troop reports; reported allies
   await page.setViewportSize({width:1440,height:960});
   const desktopTunerMetrics=await readArrivalTunerMetrics();
   expect(desktopTunerMetrics.width).toBeLessThanOrEqual(228.5);
+  expect(desktopTunerMetrics.maxWidth).toBe('228px');
   expect(desktopTunerMetrics.height).toBeLessThanOrEqual(80);
   expect(desktopTunerMetrics.headingSize).toBeGreaterThanOrEqual(11);
   expect(desktopTunerMetrics.headingWrap).toBe('nowrap');
