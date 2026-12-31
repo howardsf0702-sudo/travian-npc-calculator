@@ -1583,3 +1583,88 @@ test('automatic patrol and option-free dispatch treat total troop shortage as a 
   expect(optionFreeOutcome.used.knight1).toBe(0);
   expect(dialogs).toEqual([]);
 });
+
+
+test('F6 patrol bypasses the 3.5-hour duplicate-dispatch confirmation and skips safely', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  const dialogs = [];
+  page.on('dialog', async dialog => {
+    dialogs.push({ type: dialog.type(), message: dialog.message() });
+    await dialog.accept();
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+  const outcome = await page.evaluate(() => {
+    document.getElementById('oasisX').value = '15';
+    document.getElementById('oasisY').value = '20';
+    window.__ttOasisPatrolActive = true;
+    window.__ttOasisLastDispatchAttemptAt = 0;
+    localStorage.setItem('travianOasisDispatchLogV1', JSON.stringify([
+      { coord: '15|20', ts: Date.now() }
+    ]));
+    const tab = {
+      closed: false,
+      close() { this.closed = true; }
+    };
+    const result = window.openTravianSendPage(null, [], tab);
+    return {
+      reason: result?.reason || '',
+      tabClosed: tab.closed,
+      resultCode: document.getElementById('oasisTopResult')?.dataset.ttAutoDispatchResult || '',
+      notice: document.getElementById('oasisPatrolInlineNotice')?.textContent || '',
+      dispatchCount: JSON.parse(localStorage.getItem('travianOasisDispatchLogV1') || '[]').length
+    };
+  });
+
+  expect(dialogs).toEqual([]);
+  expect(outcome.reason).toBe('DUPLICATE_DISPATCH');
+  expect(outcome.resultCode).toBe('DUPLICATE_DISPATCH');
+  expect(outcome.tabClosed).toBe(true);
+  expect(outcome.notice).toContain('3 小時 30 分鐘');
+  expect(outcome.notice).toContain('安全跳過本座');
+  expect(outcome.dispatchCount).toBe(1);
+});
+
+test('F6 patrol reports the short-interval duplicate-click guard inline without a native alert', async ({ page, context }) => {
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'http://127.0.0.1:4173') return route.continue();
+    return route.abort('blockedbyclient');
+  });
+  const dialogs = [];
+  page.on('dialog', async dialog => {
+    dialogs.push({ type: dialog.type(), message: dialog.message() });
+    await dialog.accept();
+  });
+
+  await page.goto('', { waitUntil: 'domcontentloaded' });
+  await page.locator('.tool-tab[data-page="oasisPage"]').click();
+  const outcome = await page.evaluate(() => {
+    document.getElementById('oasisX').value = '15';
+    document.getElementById('oasisY').value = '20';
+    window.__ttOasisPatrolActive = true;
+    window.__ttOasisLastDispatchAttemptAt = Date.now();
+    const tab = {
+      closed: false,
+      close() { this.closed = true; }
+    };
+    const result = window.openTravianSendPage(null, [], tab);
+    return {
+      reason: result?.reason || '',
+      tabClosed: tab.closed,
+      resultCode: document.getElementById('oasisTopResult')?.dataset.ttAutoDispatchResult || '',
+      notice: document.getElementById('oasisPatrolInlineNotice')?.textContent || ''
+    };
+  });
+
+  expect(dialogs).toEqual([]);
+  expect(outcome.reason).toBe('DISPATCH_THROTTLED');
+  expect(outcome.resultCode).toBe('DISPATCH_THROTTLED');
+  expect(outcome.tabClosed).toBe(true);
+  expect(outcome.notice).toContain('短時間重複派兵呼叫');
+});
