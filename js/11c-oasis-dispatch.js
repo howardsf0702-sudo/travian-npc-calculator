@@ -240,7 +240,7 @@ function refreshOasisDispatchAvailability(){
 }
 window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability;
 
-function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
+function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}){
   const closePreparedTab=()=>{
     if(preopenedTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(preopenedTab);
   };
@@ -336,6 +336,26 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null){
     closePreparedTab();
     if(inventory)inventory.setStatus(reservation.message);
     refreshOasisDispatchAvailability();
+
+    // Automated F7 patrol must never be blocked by a native alert. When every
+    // complete safe candidate failed only because of insufficient troops,
+    // report a machine-readable outcome so AHK can mark this oasis as skipped
+    // and continue to the next coordinate. Manual dispatch keeps the alert.
+    const allCandidatesShortOnTroops =
+      shortageFailures.length > 0 &&
+      shortageFailures.length === queue.length &&
+      queue.length > 0;
+    if(options&&options.silentOnShortage===true&&allCandidatesShortOnTroops){
+      const resultPanel=document.getElementById("oasisTopResult");
+      if(resultPanel){
+        resultPanel.dataset.ttAutoDispatchResult="NO_SAFE_PLAN";
+        resultPanel.dataset.ttAutoDispatchMessage=String(reservation.message||"");
+      }
+      const status=document.getElementById("oasisParseStatus");
+      if(status)status.textContent=reservation.message||"本輪剩餘兵力不足，沒有完整安全方案可派出。";
+      return {ok:false,reason:"NO_SAFE_PLAN",message:reservation.message||""};
+    }
+
     alert(reservation.message);
     return false;
   }
