@@ -529,7 +529,12 @@
 
     function syncPastedArmy() {
       if (!paste || !String(paste.value || "").trim()) return;
-      const result = syncFromText(paste.value);
+      // AHK F7 sets a one-shot, validated context so automated army refreshes
+      // do not show a second confirmation dialog. Manual paste remains unchanged.
+      const syncOptions = window.__ttArmySyncOptions && typeof window.__ttArmySyncOptions === "object"
+        ? window.__ttArmySyncOptions : undefined;
+      window.__ttArmySyncOptions = null;
+      const result = syncFromText(paste.value, syncOptions);
       setStatus(result.message || (result.ok
         ? "✅ 已同步 " + result.source.village + "：棍棒兵 " + formatCount(result.initial.club1) + "、條頓騎士 " + formatCount(result.initial.knight1) + "。"
         : ""));
