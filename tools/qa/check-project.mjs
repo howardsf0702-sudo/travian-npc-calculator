@@ -470,9 +470,9 @@ function checkVersion() {
 
   const v804OasisPasteCacheKeys =
     html.includes('js/11c-oasis-dispatch.js?v=813-f6-nonblocking-patrol-dialogs') &&
-    html.includes('js/11d-oasis-ui.js?v=812-oasis-no-safe-plan-inline-status');
-  if (v804OasisPasteCacheKeys) pass('V810 Oasis dispatch and classifier scripts use their current synchronized cache keys');
-  else fail('V810 Oasis dispatch and classifier scripts must use the current synchronized cache keys');
+    html.includes('js/11d-oasis-ui.js?v=814-oasis-roster-newest-last');
+  if (v804OasisPasteCacheKeys) pass('V814 Oasis dispatch and classifier scripts use their current synchronized cache keys');
+  else fail('V814 Oasis dispatch and classifier scripts must use the current synchronized cache keys');
  
   const oasisPasteAutoParseOnly =
     !html.includes('id="oasisClipboardPaste"') &&
