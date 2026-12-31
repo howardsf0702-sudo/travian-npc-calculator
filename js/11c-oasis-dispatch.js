@@ -223,7 +223,7 @@ function refreshOasisDispatchAvailability(){
       if(availability.blocked&&availability.failures.length){
         unavailableMessage="派兵已鎖定："+availability.failures[availability.failures.length-1].message;
       }else if(availability.failures.length&&availability.failures.every(item=>item.result&&item.result.reason==="insufficient")){
-        unavailableMessage="⚠️ 本輪剩餘兵力不足，沒有任何完整安全方案可派出。派兵按鈕仍可點擊，點擊後會列出各兵種需求、剩餘數量與不足數量。";
+        unavailableMessage="⚠️ 本輪剩餘兵力不足，沒有完整安全方案可派出；不會建立派兵頁。請同步兵力後再試。";
       }else{
         unavailableMessage="⚠️ 尚未同步或無法讀取本村兵力。點擊派兵按鈕會顯示具體原因；請先同步軍隊資訊。";
       }
@@ -334,28 +334,46 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
 
   if(!reservation.ok){
     closePreparedTab();
-    if(inventory)inventory.setStatus(reservation.message);
     refreshOasisDispatchAvailability();
 
-    // Automated F7 patrol must never be blocked by a native alert. When every
-    // complete safe candidate failed only because of insufficient troops,
-    // report a machine-readable outcome so AHK can mark this oasis as skipped
-    // and continue to the next coordinate. Manual dispatch keeps the alert.
+    // Every complete safe candidate failed solely because the remaining
+    // troop ledger is insufficient. Never use a blocking native alert here:
+    // show a compact notice in the analysis card and expose NO_SAFE_PLAN for AHK.
     const allCandidatesShortOnTroops =
       shortageFailures.length > 0 &&
       shortageFailures.length === queue.length &&
       queue.length > 0;
-    if(options&&options.silentOnShortage===true&&allCandidatesShortOnTroops){
+    if(allCandidatesShortOnTroops){
+      const shortMessage="⚠️ 本輪剩餘兵力不足，沒有完整安全方案可派出；本座未建立派兵頁。";
+      if(inventory)inventory.setStatus(shortMessage);
+
       const resultPanel=document.getElementById("oasisTopResult");
       if(resultPanel){
         resultPanel.dataset.ttAutoDispatchResult="NO_SAFE_PLAN";
-        resultPanel.dataset.ttAutoDispatchMessage=String(reservation.message||"");
+        resultPanel.dataset.ttAutoDispatchMessage=String(reservation.message||shortMessage);
+
+        const card=resultPanel.querySelector(".oasis-result-card")||resultPanel;
+        let notice=resultPanel.querySelector("#oasisNoSafePlanNotice");
+        if(!notice){
+          notice=document.createElement("div");
+          notice.id="oasisNoSafePlanNotice";
+          notice.className="small oasis-warn";
+          notice.setAttribute("role","status");
+          notice.setAttribute("aria-live","polite");
+          notice.style.cssText="margin:5px 0 10px;font-size:12px;line-height:1.45;font-weight:500;";
+        }
+        notice.textContent=shortMessage;
+        const title=card.querySelector(".oasis-result-title");
+        if(title&&title.nextElementSibling!==notice)title.insertAdjacentElement("afterend",notice);
+        else if(!notice.parentNode)card.insertBefore(notice,card.firstChild);
       }
+
       const status=document.getElementById("oasisParseStatus");
-      if(status)status.textContent=reservation.message||"本輪剩餘兵力不足，沒有完整安全方案可派出。";
-      return {ok:false,reason:"NO_SAFE_PLAN",message:reservation.message||""};
+      if(status)status.textContent="本座剩餘兵力不足，沒有完整安全方案；已跳過本座。";
+      return {ok:false,reason:"NO_SAFE_PLAN",message:reservation.message||shortMessage};
     }
 
+    if(inventory)inventory.setStatus(reservation.message);
     alert(reservation.message);
     return false;
   }
