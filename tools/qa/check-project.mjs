@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 817) fail(`Expected version.json version 817, found ${version.version}`);
+  if (version.version !== 818) fail(`Expected version.json version 818, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '817.0.0') fail(`Expected package.json version 817.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V817');
+  if (packageMeta && packageMeta.version !== '818.0.0') fail(`Expected package.json version 818.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V818');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="817"') || !html.includes('V817')) fail('index.html version markers are not consistently set to V817');
+  if (!html.includes('content="818"') || !html.includes('V818')) fail('index.html version markers are not consistently set to V818');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -2631,6 +2631,12 @@ function checkThemeAndVersionHooks() {
 
 
 
+const oasisSourceDidGuard = read('js/11c-oasis-dispatch.js');
+  if (oasisSourceDidGuard.includes('const ledgerVillageDid=String(troopSource.villageId||"").trim()') &&
+      oasisSourceDidGuard.includes('ledgerVillageDid!==mappedSourceVillageDid')) {
+    pass('F9 binds the send form to the F7-selected village ID and blocks a Toolkit ID-map mismatch');
+  } else fail('F9 must use the F7-selected village ID and block a mismatched Toolkit village ID map');
+
 function checkOasisTroopInventory() {
   const source = read('js/11e-oasis-troop-inventory.js');
   const html = read('index.html');
@@ -2771,6 +2777,7 @@ function checkOasisTroopInventory() {
     setItem(key, value) { storage.set(key, String(value)); },
     removeItem(key) { storage.delete(key); }
   };
+  let confirmCalls = 0;
   const context = {
     document: fakeDocument,
     localStorage: fakeStorage,
@@ -2778,7 +2785,7 @@ function checkOasisTroopInventory() {
     Event: function(){},
     setTimeout: fn => fn(),
     requestAnimationFrame: fn => fn(),
-    confirm: () => true,
+    confirm: () => { confirmCalls += 1; return true; },
     alert: () => {},
     console,
     Date,
@@ -2913,6 +2920,35 @@ function checkOasisTroopInventory() {
       if (pasteField.value !== '' || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90) {
         fail('Successful army paste should parse the troop counts and clear the pasted text');
       } else pass('Pasting a complete army page automatically parses and synchronizes troop counts');
+
+      // Exercise the one-shot context written by the AHK F7 smart-read bridge.
+      const beforeF7ConfirmCalls = confirmCalls;
+      const f7ArmySample = nextSample.replace('棍棒兵 6 棍棒兵', '棍棒兵 8 棍棒兵').replace('條頓騎士 90 條頓騎士', '條頓騎士 92 條頓騎士');
+      context.__ttArmySyncOptions = {
+        skipConfirm: true,
+        expectedSource: { village: 'CW Laser', coordinates: '-58|82', villageId: '23401' }
+      };
+      pasteField.value = f7ArmySample;
+      pasteField.listeners.paste();
+      snapshot = context.OasisTroopInventory.getSnapshot();
+      if (pasteField.value !== '' || snapshot.initial.club1 !== 8 || snapshot.initial.knight1 !== 92 ||
+          confirmCalls !== beforeF7ConfirmCalls || context.__ttArmySyncOptions !== null || snapshot.source.villageId !== '23401') {
+        fail('AHK F7 army paste must sync the selected village without a second confirmation and consume its one-shot context');
+      } else pass('AHK F7 army paste synchronizes the verified village without a duplicate confirmation');
+
+      const beforeMismatchSession = snapshot.sessionId;
+      context.__ttArmySyncOptions = {
+        skipConfirm: true,
+        expectedSource: { village: 'Sivers', coordinates: '-59|83' }
+      };
+      pasteField.value = f7ArmySample;
+      pasteField.listeners.paste();
+      snapshot = context.OasisTroopInventory.getSnapshot();
+      if (snapshot.sessionId !== beforeMismatchSession || snapshot.initial.club1 !== 8 ||
+          context.__ttArmySyncOptions !== null) {
+        fail('AHK F7 army sync must reject a village mismatch without replacing the current ledger');
+      } else pass('AHK F7 army sync rejects a mismatched selected village without changing the ledger');
+
       const oasisTopFlow = fakeDocument.querySelector('.oasis-topflow');
       if (!oasisTopFlow?.scrolledIntoView || oasisTopFlow.scrollOptions?.block !== 'start') fail('Successful army paste should scroll to the Oasis live troop summary and target paste section');
       else pass('Successful army paste scrolls to the Oasis live troop summary and target paste section');

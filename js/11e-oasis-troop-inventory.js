@@ -176,6 +176,13 @@
         (expectedSource.coordinates && String(parsed.source.coordinates) !== String(expectedSource.coordinates))) {
       return { ok: false, message: "讀取的村莊與手機面板選定的出兵村莊不一致，原兵力帳本未變更。" };
     }
+    if (expectedSource.villageId !== undefined && expectedSource.villageId !== null) {
+      const expectedVillageId = String(expectedSource.villageId).trim();
+      if (!/^\d{1,12}$/.test(expectedVillageId)) {
+        return { ok: false, message: "手機面板提供的村莊 ID 無效，原兵力帳本未變更。" };
+      }
+      parsed.source.villageId = expectedVillageId;
+    }
 
     let current = null;
     try { current = readState(); } catch (error) {
@@ -529,7 +536,12 @@
 
     function syncPastedArmy() {
       if (!paste || !String(paste.value || "").trim()) return;
-      const result = syncFromText(paste.value);
+      // AHK F7 uses this one-shot context to skip only the redundant confirmation.
+      // Manual paste continues to use the normal confirmation path.
+      const syncOptions = window.__ttArmySyncOptions && typeof window.__ttArmySyncOptions === "object"
+        ? window.__ttArmySyncOptions : undefined;
+      window.__ttArmySyncOptions = null;
+      const result = syncFromText(paste.value, syncOptions);
       setStatus(result.message || (result.ok
         ? "✅ 已同步 " + result.source.village + "：棍棒兵 " + formatCount(result.initial.club1) + "、條頓騎士 " + formatCount(result.initial.knight1) + "。"
         : ""));
