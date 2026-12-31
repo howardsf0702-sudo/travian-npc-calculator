@@ -333,6 +333,7 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
     const remaining=Math.max(1,Math.ceil((OASIS_DISPATCH_BLOCK_MS-elapsed)/60000));
     const when=new Date(Number(previous.ts)).toLocaleTimeString("zh-TW",{hour12:false});
     if(isOasisPatrolReadActive()){
+      closePreparedTab();
       const message="⚠️ 本座最近 3 小時 30 分鐘內已有派兵頁紀錄（上次 "+when+"，保護剩餘約 "+remaining+" 分鐘）；F6 已安全跳過本座，沒有再次派兵。";
       return showOasisPatrolInlineResult("DUPLICATE_DISPATCH",message);
     }
