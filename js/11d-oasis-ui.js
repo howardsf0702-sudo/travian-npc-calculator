@@ -313,6 +313,7 @@ const OASIS_COORDINATE_ROSTER_STORAGE_KEY="travianToolkitOasisCoordinateRosterV1
 const OASIS_DISPATCH_LOG_STORAGE_KEY="travianOasisDispatchLogV1";
 const OASIS_DUPLICATE_BLOCK_MS=3.5*60*60*1000;
 const OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000;
+const OASIS_NO_BEASTS_COOLDOWN_MS=90*60*1000;
 
 function normalizeOasisRosterItem(item){
   const x=Number(item.x),y=Number(item.y);
@@ -325,6 +326,7 @@ function normalizeOasisRosterItem(item){
     lastScanAt:String(item.lastScanAt||""),
     lastScanResult:String(item.lastScanResult||""),
     lastBeasts:Array.isArray(item.lastBeasts)?item.lastBeasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0):[],
+    lastNoBeastsAt:String(item.lastNoBeastsAt||""),
     lastDispatchAt:String(item.lastDispatchAt||"")
   };
 }
@@ -432,6 +434,14 @@ function findOasisDispatchGuard(coord){
   return {blocked:remainingMs>0,remainingMs,ts:Number(record.ts)};
 }
 
+function findOasisNoBeastsGuard(item){
+  const ts=Date.parse(item?.lastNoBeastsAt||"");
+  const now=Date.now();
+  if(!Number.isFinite(ts)||now<ts)return {blocked:false,remainingMs:0,ts:0};
+  const remainingMs=Math.max(0,OASIS_NO_BEASTS_COOLDOWN_MS-(now-ts));
+  return {blocked:remainingMs>0,remainingMs,ts};
+}
+
 function upsertOasisCoordinate(parsed,metadata={}){
   const items=loadOasisCoordinateRoster();
   let item=items.find(row=>row.x===parsed.x&&row.y===parsed.y);
@@ -439,7 +449,7 @@ function upsertOasisCoordinate(parsed,metadata={}){
   const category=parseOasisResourceCategory(metadata.pageText||"");
   const now=new Date().toISOString();
   if(!item){
-    item={x:parsed.x,y:parsed.y,coord:parsed.coord,categoryKey:category.key,categoryLabel:category.label,addedAt:now,source:"F7",lastScanAt:"",lastScanResult:"",lastBeasts:[],lastDispatchAt:""};
+    item={x:parsed.x,y:parsed.y,coord:parsed.coord,categoryKey:category.key,categoryLabel:category.label,addedAt:now,source:"F7",lastScanAt:"",lastScanResult:"",lastBeasts:[],lastNoBeastsAt:"",lastDispatchAt:""};
     // Preserve the current patrol order: newly discovered coordinates join the end of the roster.
     items.push(item);
   }else if(category.key!=="unknown"){
@@ -449,6 +459,7 @@ function upsertOasisCoordinate(parsed,metadata={}){
   if(metadata.scanResult){
     item.lastScanAt=now;
     item.lastScanResult=String(metadata.scanResult);
+    item.lastNoBeastsAt=String(metadata.scanResult)==="no_beasts"?now:"";
   }
   if(Array.isArray(metadata.beasts))item.lastBeasts=metadata.beasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0);
   if(!saveOasisCoordinateRoster(items))return {status:"error",coord:parsed.coord};
@@ -469,6 +480,7 @@ function markOasisScanResult(coord,result,beasts=[]){
   if(!item)return {status:"not_found",coord:key};
   item.lastScanAt=new Date().toISOString();
   item.lastScanResult=String(result||"");
+  item.lastNoBeastsAt=item.lastScanResult==="no_beasts"?item.lastScanAt:"";
   if(Array.isArray(beasts))item.lastBeasts=beasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0);
   if(!saveOasisCoordinateRoster(items))return {status:"error",coord:key};
   renderOasisCoordinateRoster();
@@ -488,7 +500,7 @@ function markOasisDispatchOpened(coord,ts=Date.now()){
 
 function resetOasisScanHistory(){
   const items=loadOasisCoordinateRoster();
-  items.forEach(item=>{item.lastScanAt="";item.lastScanResult="";item.lastBeasts=[];});
+  items.forEach(item=>{item.lastScanAt="";item.lastScanResult="";item.lastBeasts=[];item.lastNoBeastsAt="";});
   if(!saveOasisCoordinateRoster(items))return {ok:false,removed:0};
   renderOasisCoordinateRoster();
   return {ok:true,reset:items.length};
@@ -499,9 +511,11 @@ function exportOasisRosterForAhk(){
     const guard=findOasisDispatchGuard(item.coord);
     const scanAt=Date.parse(item.lastScanAt||"");
     const scanFresh=Number.isFinite(scanAt)&&Date.now()>=scanAt&&Date.now()-scanAt<OASIS_SCAN_REPEAT_WINDOW_MS;
+    const noBeastsGuard=findOasisNoBeastsGuard(item);
     const fields=[
       item.coord,item.categoryKey,item.categoryLabel,item.lastScanAt,item.lastScanResult,
-      item.lastDispatchAt,guard.blocked?"1":"0",String(guard.remainingMs),scanFresh?"1":"0"
+      item.lastDispatchAt,guard.blocked?"1":"0",String(guard.remainingMs),scanFresh?"1":"0",
+      noBeastsGuard.blocked?"1":"0",String(noBeastsGuard.remainingMs)
     ];
     return fields.map(value=>String(value??"").replace(/[\t\r\n]/g," ")).join("\t");
   }).join("\n")||"__TT_OASIS_ROSTER_EMPTY__";
@@ -576,7 +590,12 @@ function renderOasisCoordinateRoster(){
     const dispatch=document.createElement("span");
     dispatch.textContent=guard.blocked?"防重複保護中（"+Math.ceil(guard.remainingMs/60000)+" 分）":(item.lastDispatchAt?"上次開啟派兵："+new Date(item.lastDispatchAt).toLocaleString("zh-TW",{hour12:false}):"尚無派兵頁紀錄");
     dispatch.style.cssText="font-size:11px;color:"+(guard.blocked?"var(--tt-theme-warning)":"var(--tt-theme-muted)")+";";
-    info.append(coord,category,scan,beasts,scanDate,dispatch);
+    const noBeastsGuard=findOasisNoBeastsGuard(item);
+    const noBeasts=document.createElement("span");
+    noBeasts.textContent=noBeastsGuard.blocked
+      ?"無野怪冷卻中（"+Math.ceil(noBeastsGuard.remainingMs/60000)+" 分）":"";
+    noBeasts.style.cssText="font-size:11px;color:var(--tt-theme-warning);";
+    info.append(coord,category,scan,beasts,scanDate,dispatch,noBeasts);
     const remove=document.createElement("button");
     remove.type="button";
     remove.className="oasis-mini-btn danger";
