@@ -1499,7 +1499,7 @@ test('automatic oasis patrol treats total troop shortage as a skipped oasis with
     const seeded = window.OasisTroopInventory.syncFromManual('1', '1');
     if (!seeded.ok) throw new Error(seeded.message);
 
-    const oasisRosterPage = '未被佔領的綠洲 (15|20)\\n加成\\n25%木材';
+    const oasisRosterPage = '未被佔領的綠洲 (15|20)\n加成\n25%木材';
     window.TTOasisCoordinateRoster.captureFromPageText(oasisRosterPage, {
       scanResult: 'has_beasts',
       beasts: [{ k: 'rat', count: 1 }]
@@ -1523,7 +1523,7 @@ test('automatic oasis patrol treats total troop shortage as a skipped oasis with
     };
 
     const paste = document.getElementById('oasisPaste');
-    paste.value = '綠洲（15|20）\\n老鼠 1\\n蜘蛛 1\\n毒蛇 1\\n蝙蝠 1\\n野豬 1';
+    paste.value = '綠洲（15|20）\n老鼠 1\n蜘蛛 1\n毒蛇 1\n蝙蝠 1\n野豬 1';
     paste.dispatchEvent(new Event('paste', { bubbles: true, cancelable: true }));
     paste.dispatchEvent(new Event('input', { bubbles: true }));
   });
