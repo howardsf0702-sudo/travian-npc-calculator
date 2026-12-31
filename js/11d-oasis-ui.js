@@ -500,7 +500,8 @@ function markOasisDispatchOpened(coord,ts=Date.now()){
 
 function resetOasisScanHistory(){
   const items=loadOasisCoordinateRoster();
-  items.forEach(item=>{item.lastScanAt="";item.lastScanResult="";item.lastBeasts=[];item.lastNoBeastsAt="";});
+  // Keep the independent 90-minute no-beasts protection even when scan display history is reset.
+  items.forEach(item=>{item.lastScanAt="";item.lastScanResult="";item.lastBeasts=[];});
   if(!saveOasisCoordinateRoster(items))return {ok:false,removed:0};
   renderOasisCoordinateRoster();
   return {ok:true,reset:items.length};
