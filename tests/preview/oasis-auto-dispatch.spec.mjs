@@ -1108,6 +1108,27 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
     api.markScanResult('-58|82', 'dispatch_opened', [{ k: 'boar', count: 10 }]);
     window.saveOasisDispatch({ x: -58, y: 82 });
     const item = api.getAll().find(row => row.coord === '-58|82');
+    const noBeastsPageText = ['未被佔領的綠洲 (-59|81)', '加成', '25%泥土'].join('\n');
+    const noBeastsCapture = api.captureFromPageText(noBeastsPageText, { scanResult: 'no_beasts', beasts: [] });
+    const noBeastsItem = api.getAll().find(row => row.coord === '-59|81');
+    const noBeastsExportLine = api.exportForAhk().split('\n').find(line => line.startsWith('-59|81\t')) || '';
+    const noBeastsExportFields = noBeastsExportLine.split('\t');
+    const noBeastsActive = noBeastsExportFields[9] === '1';
+    const noBeastsRemainingMs = Number(noBeastsExportFields[10] || 0);
+
+    // An expired no-beasts record must stop blocking the oasis.
+    const storageKey = 'travianToolkitOasisCoordinateRosterV1';
+    const storedRows = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const emptyRow = storedRows.find(row => row.coord === '-59|81');
+    emptyRow.lastNoBeastsAt = new Date(Date.now() - 90 * 60 * 1000 - 1000).toISOString();
+    localStorage.setItem(storageKey, JSON.stringify(storedRows));
+    const expiredExportLine = api.exportForAhk().split('\n').find(line => line.startsWith('-59|81\t')) || '';
+    const expiredExportFields = expiredExportLine.split('\t');
+
+    // Restore a fresh cooldown before resetting the display-only scan history.
+    emptyRow.lastNoBeastsAt = new Date().toISOString();
+    localStorage.setItem(storageKey, JSON.stringify(storedRows));
+
     const exported = api.exportForAhk();
     const beforeReset = {
       capture,
@@ -1118,17 +1139,26 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
       lastDispatchAt: item?.lastDispatchAt,
       exportHasCoord: exported.includes('-58|82\twood25\t木材 25%'),
       dispatchGuard: exported.includes('dispatch_opened') && exported.includes('\t1\t'),
-      scanFresh: exported.split('\t')[8] === '1'
+      scanFresh: exported.split('\t')[8] === '1',
+      noBeastsCapture,
+      noBeastsRecordedAt: noBeastsItem?.lastNoBeastsAt || '',
+      noBeastsActive,
+      noBeastsRemainingMs,
+      noBeastsExpired: expiredExportFields[9] === '0'
     };
     const reset = api.resetScanHistory();
     const afterReset = api.getAll().find(row => row.coord === '-58|82');
-    const afterResetExport = api.exportForAhk().split('\t');
+    const afterResetNoBeasts = api.getAll().find(row => row.coord === '-59|81');
+    const afterResetExport = api.exportForAhk().split('\n').find(line => line.startsWith('-59|81\t')) || '';
+    const afterResetNoBeastsFields = afterResetExport.split('\t');
     return {
       categories,
       beforeReset,
       reset,
       scanCleared: !afterReset?.lastScanAt && !afterReset?.lastScanResult,
-      scanFreshCleared: afterResetExport[8] === '0',
+      scanFreshCleared: api.exportForAhk().split('\n')[0].split('\t')[8] === '0',
+      noBeastsCooldownPreserved: !!afterResetNoBeasts?.lastNoBeastsAt,
+      noBeastsCooldownStillActive: afterResetNoBeastsFields[9] === '1',
       dispatchTimestampPreserved: !!afterReset?.lastDispatchAt
     };
   });
@@ -1142,9 +1172,17 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
   expect(result.beforeReset.exportHasCoord).toBe(true);
   expect(result.beforeReset.dispatchGuard).toBe(true);
   expect(result.beforeReset.scanFresh).toBe(true);
+  expect(result.beforeReset.noBeastsCapture.status).toBe('added');
+  expect(result.beforeReset.noBeastsRecordedAt).not.toBe('');
+  expect(result.beforeReset.noBeastsActive).toBe(true);
+  expect(result.beforeReset.noBeastsRemainingMs).toBeGreaterThan(5_200_000);
+  expect(result.beforeReset.noBeastsRemainingMs).toBeLessThanOrEqual(5_400_000);
+  expect(result.beforeReset.noBeastsExpired).toBe(true);
   expect(result.reset.ok).toBe(true);
   expect(result.scanCleared).toBe(true);
   expect(result.scanFreshCleared).toBe(true);
+  expect(result.noBeastsCooldownPreserved).toBe(true);
+  expect(result.noBeastsCooldownStillActive).toBe(true);
   expect(result.dispatchTimestampPreserved).toBe(true);
 });
 
