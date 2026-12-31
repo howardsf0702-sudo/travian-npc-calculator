@@ -240,6 +240,41 @@ function refreshOasisDispatchAvailability(){
 }
 window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability;
 
+function isOasisPatrolReadActive(){
+  return window.__ttOasisPatrolActive===true;
+}
+
+// During F6, replace native dialogs with a compact message in the analysis card.
+// The result code is consumed by AHK: expected duplicate cooldowns are skipped;
+// other blocked/error outcomes pause the patrol for inspection.
+function showOasisPatrolInlineResult(code,message){
+  const resultPanel=document.getElementById("oasisTopResult");
+  const detail=String(message||"本座派兵操作已安全阻擋。");
+  if(resultPanel){
+    resultPanel.dataset.ttAutoDispatchResult=String(code||"DISPATCH_BLOCKED");
+    resultPanel.dataset.ttAutoDispatchMessage=detail;
+    const card=resultPanel.querySelector(".oasis-result-card")||resultPanel;
+    let notice=resultPanel.querySelector("#oasisPatrolInlineNotice");
+    if(!notice){
+      notice=document.createElement("div");
+      notice.id="oasisPatrolInlineNotice";
+      notice.className="small oasis-warn";
+      notice.setAttribute("role","status");
+      notice.setAttribute("aria-live","polite");
+      notice.style.cssText="margin:5px 0 10px;font-size:12px;line-height:1.45;font-weight:500;";
+    }
+    notice.textContent=detail;
+    const title=card.querySelector(".oasis-result-title");
+    if(title&&title.nextElementSibling!==notice)title.insertAdjacentElement("afterend",notice);
+    else if(!notice.parentNode)card.insertBefore(notice,card.firstChild);
+  }
+  const status=document.getElementById("oasisParseStatus");
+  if(status)status.textContent=detail;
+  const inventory=window.OasisTroopInventory;
+  if(inventory&&typeof inventory.setStatus==="function")inventory.setStatus(detail);
+  return {ok:false,reason:String(code||"DISPATCH_BLOCKED"),message:detail};
+}
+
 function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}){
   const closePreparedTab=()=>{
     if(preopenedTab&&typeof window.closeOasisAutoDispatchTab==="function")window.closeOasisAutoDispatchTab(preopenedTab);
@@ -249,13 +284,21 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
   const previousDispatchAttempt=Number(window.__ttOasisLastDispatchAttemptAt||0);
   if(dispatchAttemptNow-previousDispatchAttempt<1200){
     closePreparedTab();
+    const message="⚠️ 偵測到短時間重複派兵呼叫；本次操作已攔截，請檢查上一筆派兵狀態。";
+    if(isOasisPatrolReadActive())return showOasisPatrolInlineResult("DISPATCH_THROTTLED",message);
     alert("偵測到短時間重複點擊，這次操作已阻擋。請確認上一趟派兵頁後再繼續。");
     return false;
   }
   window.__ttOasisLastDispatchAttemptAt=dispatchAttemptNow;
 
   const coord=parseOasisCoord();
-  if(!coord){closePreparedTab();alert("請先輸入綠洲 X、Y 座標。");return false;}
+  if(!coord){
+    closePreparedTab();
+    const message="⚠️ 綠洲座標缺失或格式錯誤；本座未建立派兵頁。";
+    if(isOasisPatrolReadActive())return showOasisPatrolInlineResult("INVALID_COORDINATE",message);
+    alert("請先輸入綠洲 X、Y 座標。");
+    return false;
+  }
 
   // V752：將本輪兵力帳本來源村綁定到 Travian newdid，避免派兵頁沿用其他作用中村莊。
   // 手動輸入兵力沒有村莊身分，維持既有行為；Travian 軍隊同步來源則必須能解析 DID。
@@ -277,6 +320,7 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
       const message="已停止開啟派兵頁：本輪兵力來源村「"+sourceVillageName+"」尚未設定有效的 Travian 村莊 ID。請先在兵力訓練工具的村莊 ID 設定區保存此村 ID，再重新同步兵力。";
       closePreparedTab();
       if(inventoryForVillage)inventoryForVillage.setStatus(message);
+      if(isOasisPatrolReadActive())return showOasisPatrolInlineResult("VILLAGE_ID_MISSING",message);
       alert(message);
       return false;
     }
@@ -288,6 +332,10 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
     const elapsed=Math.max(0,Date.now()-Number(previous.ts));
     const remaining=Math.max(1,Math.ceil((OASIS_DISPATCH_BLOCK_MS-elapsed)/60000));
     const when=new Date(Number(previous.ts)).toLocaleTimeString("zh-TW",{hour12:false});
+    if(isOasisPatrolReadActive()){
+      const message="⚠️ 本座最近 3 小時 30 分鐘內已有派兵頁紀錄（上次 "+when+"，保護剩餘約 "+remaining+" 分鐘）；F6 已安全跳過本座，沒有再次派兵。";
+      return showOasisPatrolInlineResult("DUPLICATE_DISPATCH",message);
+    }
     const proceed=confirm(`⚠️ 這座綠洲最近已經開啟過派兵頁！\n\n座標：(${coord.x}|${coord.y})\n上次開啟：${when}\n距離上次操作：約 ${Math.floor(elapsed/60000)} 分鐘\n紀錄剩餘時間：約 ${remaining} 分鐘\n\n可能是另一個村莊已經安排攻擊。\n\n要仍然繼續前往派兵嗎？\n\n【確定】繼續派兵　【取消】返回工具`);
     if(!proceed){closePreparedTab();return false;}
   }
@@ -373,6 +421,9 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
       return {ok:false,reason:"NO_SAFE_PLAN",message:reservation.message||shortMessage};
     }
 
+    if(isOasisPatrolReadActive()){
+      return showOasisPatrolInlineResult("DISPATCH_BLOCKED",reservation.message||"⚠️ 兵力帳本檢查未通過；已安全阻擋本座派兵，巡航暫停檢查。");
+    }
     if(inventory)inventory.setStatus(reservation.message);
     alert(reservation.message);
     return false;
@@ -390,7 +441,9 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
     if(tribe!=="germanic"){
       if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
       closePreparedTab();
-      alert("混合方案目前僅支援日耳曼人。");
+      const message="混合方案目前僅支援日耳曼人。";
+      if(isOasisPatrolReadActive())return showOasisPatrolInlineResult("DISPATCH_BLOCKED",message);
+      alert(message);
       return false;
     }
     params.set("troop[t1]",String(selectedPlan.clubswingers));
@@ -400,7 +453,9 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
     if(!tk){
       if(reservation.recordId&&inventory)inventory.rollbackReservation(reservation.recordId);
       closePreparedTab();
-      alert("找不到這個兵種的 Travian URL 代碼。");
+      const message="找不到這個兵種的 Travian URL 代碼。";
+      if(isOasisPatrolReadActive())return showOasisPatrolInlineResult("DISPATCH_BLOCKED",message);
+      alert(message);
       return false;
     }
     params.set(`troop[${tk}]`,String(selectedPlan.n));
@@ -443,6 +498,10 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
       feedback.textContent="";
     }
     refreshOasisDispatchAvailability();
+    if(isOasisPatrolReadActive()){
+      showOasisPatrolInlineResult("POPUP_BLOCKED",message+" F6 巡航不會重試派兵，請檢查瀏覽器分頁權限後再繼續。");
+      return {ok:false,reason:"POPUP_BLOCKED",message:message};
+    }
     alert(message);
     return;
   }
