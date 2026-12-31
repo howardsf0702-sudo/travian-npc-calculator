@@ -1125,6 +1125,10 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
     const expiredExportLine = api.exportForAhk().split('\n').find(line => line.startsWith('-59|81\t')) || '';
     const expiredExportFields = expiredExportLine.split('\t');
 
+    // Restore a fresh cooldown before resetting the display-only scan history.
+    emptyRow.lastNoBeastsAt = new Date().toISOString();
+    localStorage.setItem(storageKey, JSON.stringify(storedRows));
+
     const exported = api.exportForAhk();
     const beforeReset = {
       capture,
@@ -1153,8 +1157,8 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
       reset,
       scanCleared: !afterReset?.lastScanAt && !afterReset?.lastScanResult,
       scanFreshCleared: api.exportForAhk().split('\n')[0].split('\t')[8] === '0',
-      noBeastsCleared: !afterResetNoBeasts?.lastNoBeastsAt,
-      noBeastsCooldownCleared: afterResetNoBeastsFields[9] === '0',
+      noBeastsCooldownPreserved: !!afterResetNoBeasts?.lastNoBeastsAt,
+      noBeastsCooldownStillActive: afterResetNoBeastsFields[9] === '1',
       dispatchTimestampPreserved: !!afterReset?.lastDispatchAt
     };
   });
@@ -1177,8 +1181,8 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
   expect(result.reset.ok).toBe(true);
   expect(result.scanCleared).toBe(true);
   expect(result.scanFreshCleared).toBe(true);
-  expect(result.noBeastsCleared).toBe(true);
-  expect(result.noBeastsCooldownCleared).toBe(true);
+  expect(result.noBeastsCooldownPreserved).toBe(true);
+  expect(result.noBeastsCooldownStillActive).toBe(true);
   expect(result.dispatchTimestampPreserved).toBe(true);
 });
 
