@@ -2631,6 +2631,12 @@ function checkThemeAndVersionHooks() {
 
 
 
+const oasisSourceDidGuard = read('js/11c-oasis-dispatch.js');
+  if (oasisSourceDidGuard.includes('const ledgerVillageDid=String(troopSource.villageId||"").trim()') &&
+      oasisSourceDidGuard.includes('ledgerVillageDid!==mappedSourceVillageDid')) {
+    pass('F9 binds the send form to the F7-selected village ID and blocks a Toolkit ID-map mismatch');
+  } else fail('F9 must use the F7-selected village ID and block a mismatched Toolkit village ID map');
+
 function checkOasisTroopInventory() {
   const source = read('js/11e-oasis-troop-inventory.js');
   const html = read('index.html');
@@ -2920,13 +2926,13 @@ function checkOasisTroopInventory() {
       const f7ArmySample = nextSample.replace('棍棒兵 6 棍棒兵', '棍棒兵 8 棍棒兵').replace('條頓騎士 90 條頓騎士', '條頓騎士 92 條頓騎士');
       context.__ttArmySyncOptions = {
         skipConfirm: true,
-        expectedSource: { village: 'CW Laser', coordinates: '-58|82' }
+        expectedSource: { village: 'CW Laser', coordinates: '-58|82', villageId: '23401' }
       };
       pasteField.value = f7ArmySample;
       pasteField.listeners.paste();
       snapshot = context.OasisTroopInventory.getSnapshot();
       if (pasteField.value !== '' || snapshot.initial.club1 !== 8 || snapshot.initial.knight1 !== 92 ||
-          confirmCalls !== beforeF7ConfirmCalls || context.__ttArmySyncOptions !== null) {
+          confirmCalls !== beforeF7ConfirmCalls || context.__ttArmySyncOptions !== null || snapshot.source.villageId !== '23401') {
         fail('AHK F7 army paste must sync the selected village without a second confirmation and consume its one-shot context');
       } else pass('AHK F7 army paste synchronizes the verified village without a duplicate confirmation');
 
