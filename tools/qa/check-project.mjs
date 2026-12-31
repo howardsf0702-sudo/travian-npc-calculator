@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 812) fail(`Expected version.json version 812, found ${version.version}`);
+  if (version.version !== 813) fail(`Expected version.json version 813, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '812.0.0') fail(`Expected package.json version 812.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V812');
+  if (packageMeta && packageMeta.version !== '813.0.0') fail(`Expected package.json version 813.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V813');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="812"') || !html.includes('V812')) fail('index.html version markers are not consistently set to V812');
+  if (!html.includes('content="813"') || !html.includes('V813')) fail('index.html version markers are not consistently set to V813');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -467,7 +467,7 @@ function checkVersion() {
   else fail('V741 repeated legacy CSS30 color values must resolve through the exact existing aliases or dedicated CSS50 semantic tokens');
 
   const v804OasisPasteCacheKeys =
-    html.includes('js/11c-oasis-dispatch.js?v=812-oasis-no-safe-plan-inline-notice') &&
+    html.includes('js/11c-oasis-dispatch.js?v=813-f6-nonblocking-patrol-dialogs') &&
     html.includes('js/11d-oasis-ui.js?v=812-oasis-no-safe-plan-inline-status');
   if (v804OasisPasteCacheKeys) pass('V810 Oasis dispatch and classifier scripts use their current synchronized cache keys');
   else fail('V810 Oasis dispatch and classifier scripts must use the current synchronized cache keys');
@@ -2445,6 +2445,7 @@ function checkScriptOrderAndRegressionInvariants() {
     [dispatch.includes('OASIS_DISPATCH_BLOCK_MS = 3.5 * 60 * 60 * 1000') && dispatch.includes('最近 3 小時 30 分鐘內已開啟過派兵頁') && dispatch.includes('3 小時 30 分鐘紀錄'), 'Oasis duplicate-dispatch reminder window (3.5 hours)'],
     [dispatch.includes('attempt.reason==="insufficient"') && dispatch.includes('selectedPlan=candidate') && dispatch.includes('window.refreshOasisDispatchAvailability=refreshOasisDispatchAvailability'), 'Oasis dispatch auto-selects a complete available fallback plan'],
     [dispatch.includes('button.disabled=false') && dispatch.includes('⚠️ 點擊查看不足原因') && dispatch.includes('oasisNoSafePlanNotice') && dispatch.includes('return {ok:false,reason:"NO_SAFE_PLAN"') && dispatch.indexOf('if(allCandidatesShortOnTroops){') < dispatch.indexOf('alert(reservation.message)'), 'Oasis insufficient-troop outcomes return before any blocking alert and use a compact inline notice'],
+    [dispatch.includes('function isOasisPatrolReadActive()') && dispatch.includes('window.__ttOasisPatrolActive===true') && dispatch.includes('function showOasisPatrolInlineResult(code,message)') && dispatch.includes('showOasisPatrolInlineResult("DUPLICATE_DISPATCH",message)') && dispatch.includes('showOasisPatrolInlineResult("DISPATCH_THROTTLED",message)') && dispatch.includes('showOasisPatrolInlineResult("VILLAGE_ID_MISSING",message)') && dispatch.includes('showOasisPatrolInlineResult("POPUP_BLOCKED"') && read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('bypasses the 3.5-hour duplicate-dispatch confirmation and skips safely') && read('tests/preview/oasis-auto-dispatch.spec.mjs').includes('short-interval duplicate-click guard inline without a native alert'), 'F6 patrol uses inline non-blocking results for modal dispatch guards while preserving manual dialogs'],
     [dispatch.includes('window.prepareOasisAutoDispatchTab=function()') && dispatch.includes('preopenedTab.location.href=url') && dispatch.includes('closePreparedTab()'), 'Oasis automatic dispatch reuses a gesture-authorized tab and closes it on blocked paths'],
     [oasisUi.includes('oasisPasteHasCompleteDispatchData(raw)') && oasisUi.includes('runOasisCalculation({autoDispatchTab,autoDispatchRequested,scrollToInventory:true})') && oasisUi.includes('openTravianSendPage(recommended,candidates,autoDispatchTab,{silentOnShortage:autoDispatchRequested})') &&
     dispatch.includes('allCandidatesShortOnTroops') &&
