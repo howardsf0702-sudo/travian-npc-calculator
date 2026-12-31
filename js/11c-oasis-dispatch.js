@@ -313,11 +313,17 @@ function openTravianSendPage(plan,candidatePlans=[],preopenedTab=null,options={}
   let sourceVillageName="";
   if(troopSource&&troopSource.mode!=="manual"&&troopSource.village){
     sourceVillageName=String(troopSource.village).trim();
+    let mappedSourceVillageDid="";
     if(typeof window.__ttGetTrainingVillageDid==="function"){
-      sourceVillageDid=String(window.__ttGetTrainingVillageDid(sourceVillageName)||"").trim();
+      mappedSourceVillageDid=String(window.__ttGetTrainingVillageDid(sourceVillageName)||"").trim();
     }
-    if(!/^\d{1,12}$/.test(sourceVillageDid)){
-      const message="已停止開啟派兵頁：本輪兵力來源村「"+sourceVillageName+"」尚未設定有效的 Travian 村莊 ID。請先在兵力訓練工具的村莊 ID 設定區保存此村 ID，再重新同步兵力。";
+    const ledgerVillageDid=String(troopSource.villageId||"").trim();
+    sourceVillageDid=ledgerVillageDid||mappedSourceVillageDid;
+    if(!/^\d{1,12}$/.test(sourceVillageDid) ||
+       (ledgerVillageDid && mappedSourceVillageDid && ledgerVillageDid!==mappedSourceVillageDid)){
+      const message=ledgerVillageDid&&mappedSourceVillageDid&&ledgerVillageDid!==mappedSourceVillageDid
+        ? "已停止開啟派兵頁：F7 紀錄的出兵村 ID（"+ledgerVillageDid+"）與 Toolkit 對照表（"+mappedSourceVillageDid+"）不一致。請重新選村並更新兵力。"
+        : "已停止開啟派兵頁：本輪兵力來源村「"+sourceVillageName+"」尚未設定有效的 Travian 村莊 ID。請先在兵力訓練工具的村莊 ID 設定區保存此村 ID，再重新同步兵力。";
       closePreparedTab();
       if(inventoryForVillage)inventoryForVillage.setStatus(message);
       if(isOasisPatrolReadActive())return showOasisPatrolInlineResult("VILLAGE_ID_MISSING",message);
