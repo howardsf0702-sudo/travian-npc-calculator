@@ -159,7 +159,8 @@
     };
   }
 
-  function syncFromText(raw) {
+  function syncFromText(raw, options) {
+    const syncOptions = options && typeof options === "object" ? options : {};
     let parsed;
     try {
       parsed = parseVillageArmy(raw);
@@ -167,12 +168,21 @@
       return { ok: false, message: String(error && error.message || error) };
     }
 
+    // The AHK F7 bridge may supply the village selected in the mobile patrol panel.
+    // Reject a mismatch before touching the current inventory ledger.
+    const expectedSource = syncOptions.expectedSource && typeof syncOptions.expectedSource === "object"
+      ? syncOptions.expectedSource : {};
+    if ((expectedSource.village && String(parsed.source.village) !== String(expectedSource.village)) ||
+        (expectedSource.coordinates && String(parsed.source.coordinates) !== String(expectedSource.coordinates))) {
+      return { ok: false, message: "讀取的村莊與手機面板選定的出兵村莊不一致，原兵力帳本未變更。" };
+    }
+
     let current = null;
     try { current = readState(); } catch (error) {
       return { ok: false, message: String(error && error.message || error) };
     }
 
-    if (current) {
+    if (current && syncOptions.skipConfirm !== true) {
       const changed = !sameSource(current.source, parsed.source);
       const prompt = changed
         ? "目前兵力來源是 " + describeSource(current.source) + "。\n新資料來源是 " + describeSource(parsed.source) + "。\n\n同步會重設本輪兵力；舊紀錄會封存。確定繼續嗎？"
