@@ -5758,14 +5758,11 @@ html body #allianceOpsPage .ops-operation-actions .ops-delete-operation:focus-vi
 
 /* V605 — persistent, owner-only participant private-link recovery controls. */
 html body #allianceOpsPage .ops-participant-access {
-  display:grid;
   gap:6px;
   min-width:128px;
   align-items:start;
 }
 html body #allianceOpsPage .ops-participant-access > button {
-  width:100%;
-  min-width:0;
   padding:7px 9px;
   font-size:10px;
 }
@@ -8784,7 +8781,6 @@ html body #allianceOpsPage .ops-arrival-tune > small {
 
 /* V766 — compact owner controls in participant rows; refresh action sits beside the report-management heading. */
 html body #allianceOpsPage .ops-participant-access {
-  display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:4px;
   width:min(100%,228px);
@@ -8794,8 +8790,6 @@ html body #allianceOpsPage .ops-participant-access {
 }
 html body #allianceOpsPage .ops-participant-access > button {
   box-sizing:border-box;
-  width:100%;
-  min-width:0;
   height:30px;
   min-height:30px;
   max-height:30px;
@@ -8824,8 +8818,6 @@ html body #allianceOpsPage .ops-participant-access > .ops-participant-link-detai
 }
 html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune {
   box-sizing:border-box;
-  width:100%;
-  max-width:228px;
 }
 
 html body #allianceOpsPage .ops-section-heading-copy {
@@ -9106,8 +9098,6 @@ html body #allianceOpsPage .ops-participant-access > .ops-participant-link-detai
 html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune {
   box-sizing:border-box;
   display:grid;
-  width:100%;
-  max-width:228px;
   margin:0;
 }
 html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune .ops-arrival-tune-head {
