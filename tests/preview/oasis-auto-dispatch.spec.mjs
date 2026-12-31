@@ -1168,9 +1168,17 @@ test('Toolkit owns oasis resource classification, scan history and duplicate-dis
   expect(result.beforeReset.exportHasCoord).toBe(true);
   expect(result.beforeReset.dispatchGuard).toBe(true);
   expect(result.beforeReset.scanFresh).toBe(true);
+  expect(result.beforeReset.noBeastsCapture.status).toBe('added');
+  expect(result.beforeReset.noBeastsRecordedAt).not.toBe('');
+  expect(result.beforeReset.noBeastsActive).toBe(true);
+  expect(result.beforeReset.noBeastsRemainingMs).toBeGreaterThan(5_200_000);
+  expect(result.beforeReset.noBeastsRemainingMs).toBeLessThanOrEqual(5_400_000);
+  expect(result.beforeReset.noBeastsExpired).toBe(true);
   expect(result.reset.ok).toBe(true);
   expect(result.scanCleared).toBe(true);
   expect(result.scanFreshCleared).toBe(true);
+  expect(result.noBeastsCleared).toBe(true);
+  expect(result.noBeastsCooldownCleared).toBe(true);
   expect(result.dispatchTimestampPreserved).toBe(true);
 });
 
