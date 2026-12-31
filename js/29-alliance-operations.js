@@ -630,7 +630,7 @@ function renderPlan(plan,operation={},fallbackSourceCoord='',targetHostId='opsPa
    (t.troopDataBasis==='cata-default'?'<div class="ops-plan-task-notes">Timing estimate: CATA Time is used when no troop report is submitted. Tournament Square and Hero Boots follow the saved frequent-roster settings. Confirm your actual slowest unit before sending.</div>':'')+
    '<div class="ops-plan-times">'+
     '<div class="ops-plan-time-cell is-send"><small>🚀 SEND AT · SERVER TIME</small><b>'+esc(sendParts[0]||'—')+'</b><strong>'+esc(sendParts[1]||'Not scheduled')+'</strong></div>'+
-    '<div class="ops-plan-time-cell is-arrival"><small>🏁 ARRIVE AT · SERVER TIME</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong>'+(offset<0?'<small class="ops-plan-breach-note">1 sec before main attack</small>':offset>0?'<small class="ops-plan-breach-note">+'+offset+' sec personal arrival adjustment</small>':'')+'</div>'+
+    '<div class="ops-plan-time-cell is-arrival"><small>🏁 ARRIVE AT · SERVER TIME</small><b>'+esc(arrivalParts[0]||'—')+'</b><strong>'+esc(arrivalParts[1]||'Not scheduled')+'</strong>'+(offset<0?'<small class="ops-plan-breach-note">'+esc(participantArrivalOffsetCopy(offset))+'</small>':offset>0?'<small class="ops-plan-breach-note">+'+offset+' sec personal arrival adjustment</small>':'')+'</div>'+
    '</div>'+
    '<div class="ops-plan-countdown-row"><div><small>TIME UNTIL SEND</small><span>SERVER CLOCK</span></div><strong data-plan-send-countdown data-send-epoch="'+esc(sendEpoch)+'">'+(sendEpoch!==''?participantCountdownText(sendEpoch*1000):'Not scheduled')+'</strong></div>'+
    (t.notes?'<div class="ops-plan-task-notes">'+esc(t.notes)+'</div>':'')+
@@ -1003,6 +1003,10 @@ function participantArrivalOffsetSeconds(participant){
  const value=Number(participant?.plan_payload?.arrivalOffsetSeconds);
  return Number.isFinite(value)?Math.max(-30,Math.min(30,Math.trunc(value))):0;
 }
+function participantArrivalOffsetCopy(offset){
+ const seconds=Math.abs(Math.trunc(Number(offset)||0));
+ return seconds+' sec'+(seconds===1?'':'s')+' before main attack';
+}
 function shiftParticipantTaskSchedule(task,offsetSeconds,timezone){
  const delta=Math.trunc(Number(offsetSeconds)||0);
  if(!delta||!task?.estimated)return {...task,arrivalOffsetSeconds:(Number(task?.arrivalOffsetSeconds)||0)+delta};
@@ -1312,7 +1316,7 @@ const tribe=source?.tribe||assignment.tribe||'germanic';
 const assignmentId=esc(assignment.id);
 const schedules=planningTargets.map((target,targetIndex)=>{
  const calc=scheduleForTarget(target,assignment);
- return '<tr data-schedule-target="'+esc(target.id)+'"><td><b>'+(targetIndex+1)+'. '+esc(target.name||'Target')+'</b><small>('+esc(target.coord.x+'|'+target.coord.y)+')</small></td><td>'+ (calc.error?'<span class="ops-schedule-error">'+esc(calc.error)+'</span>':esc(calc.sendLabel))+'</td><td>'+ (calc.error?'—':esc(calc.arrivalLabel)+(calc.arrivalOffsetSeconds<0?'<small class="ops-breach-offset">1 second before main attack</small>':''))+'</td></tr>';
+ return '<tr data-schedule-target="'+esc(target.id)+'"><td><b>'+(targetIndex+1)+'. '+esc(target.name||'Target')+'</b><small>('+esc(target.coord.x+'|'+target.coord.y)+')</small></td><td>'+ (calc.error?'<span class="ops-schedule-error">'+esc(calc.error)+'</span>':esc(calc.sendLabel))+'</td><td>'+ (calc.error?'—':esc(calc.arrivalLabel)+(calc.arrivalOffsetSeconds<0?'<small class="ops-breach-offset">'+esc(participantArrivalOffsetCopy(calc.arrivalOffsetSeconds))+'</small>':''))+'</td></tr>';
 }).join('');
 return '<article class="ops-plan-assignment" data-plan-assignment="'+assignmentId+'"><div class="ops-plan-assignment-head"><div><b>'+esc(participant?.display_name||assignment.participantName||'Participant')+' · '+esc(assignment.sourceCoord)+'</b><small>'+esc(artifactBootsLabel(source?.artifactBoots||'unspecified'))+' · 競技場 Lv.'+num(source?.arenaLevel)+'</small></div><button type="button" class="secondary" data-remove-plan-assignment="'+assignmentId+'">移除</button></div>'+
 '<div class="ops-assignment-controls"><label>作戰角色<select data-plan-assignment-field="role" data-assignment-id="'+assignmentId+'">'+roleOptions(assignment.role)+'</select></label><label>本村最慢兵種<select data-plan-assignment-field="slowestUnitKey" data-assignment-id="'+assignmentId+'">'+unitOptions(tribe,assignment.slowestUnitKey)+'</select></label></div>'+
