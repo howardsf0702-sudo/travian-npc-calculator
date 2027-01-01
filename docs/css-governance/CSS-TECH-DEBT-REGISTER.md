@@ -1,6 +1,6 @@
 # CSS Technical Debt Register
 
-盤點日期：2027-01-01（V823 正式基準；V785 至 V789、V816、V820 至 V823 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
+盤點日期：2027-01-01（V824 正式基準；V785 至 V789、V816、V820 至 V824 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
 
 本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V789 GitHub Actions 預期量測為 **16,825 個 CSS 宣告、6,577 個 AST `!important` 宣告、2,327 個散落 HEX（不含 CSS50）、496 個中央 Token HEX**；這是由 V788 僅移除 1 個完全重複的 `!important` 宣告推算，最終以 V789 CI 實測為準。逐條行號請以 `rg -n '!important' css` 取得。沒有一項建議直接移除仍有用途的規則。
 
@@ -158,3 +158,10 @@
 - CSS50 主題 Token 檔移除 9 個較早重複的 `:root` 自訂屬性定義：`--elf-green`、`--me-emerald`、`--tt-gold`、`--elf-silver`、`--elf-gold-hi`、`--elven-green`、`--elf-emerald`、`--riv-emerald`、`--plan-accent-soft`。
 - 每個變數均有完全相同的後段定義，且 selector 均為 `:root`、無 at-rule；只移除較早副本，保留最後 owner 與原本的 `var(--tt-theme-*)` 對應值。
 - 不更改任何實際色值、語意 Token、HEX、selector、specificity、media query 或 `!important`。新增 9 個 PostCSS canonical-owner assertions，確保每個 Token 只保留一個正式定義。
+
+
+## V824 更新（2027-01-01）
+
+- CSS30 的 Alliance Operations 三個區塊移除 8 個完全重複宣告：報告標題操作列的 `display`、`align-items`、`justify-content`、`flex`；常用玩家名單新增按鈕的 `justify-self`、`flex`；報告村莊資訊列的 `display`、`flex-wrap`。
+- 每項均與最後載入的 CSS60 在完整 selector、空 at-rule context、property/value/importance 完全相同；只移除 CSS30 較早副本，保留 CSS60 canonical owner。其他不同值的 `gap`、`margin`、`padding`、`align-items` 等版面規則均原樣保留。
+- 本批不動 `!important`、HEX、Token、selector、specificity、media query、載入順序或互動邏輯；新增 8 項 PostCSS owner assertions 與 8 項 CSS30 duplicate-absence assertions。

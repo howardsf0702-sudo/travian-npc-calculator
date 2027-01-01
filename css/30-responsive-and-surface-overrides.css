@@ -4973,12 +4973,12 @@ html body #npcPage > div#npcHistory.npc-history-card .npc-history-clear:hover {
 
 /* V705 — keep the ally report refresh action beside the report section heading. */
 html body #allianceOpsPage .ops-report-heading-actions {
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
+
+
+
   gap:10px;
   margin-left:auto;
-  flex:0 0 auto;
+
   min-width:0;
 }
 html body #allianceOpsPage #opsRefreshDashboard {
@@ -5078,8 +5078,8 @@ html body #allianceOpsPage #opsFrequentRoster #opsFrequentRosterAdd {
   min-width:160px;
   max-width:210px;
   min-height:38px;
-  justify-self:end;
-  flex:0 0 auto;
+
+
   white-space:nowrap;
 }
 @media (max-width:700px) {
@@ -5238,8 +5238,8 @@ html body #allianceOpsPage .ops-troop-overview-note {
   line-height:1.5;
 }
 html body #allianceOpsPage .ops-report-village-meta {
-  display:flex;
-  flex-wrap:wrap;
+
+
   align-items:baseline;
   gap:3px 8px;
   padding:3px 0;
