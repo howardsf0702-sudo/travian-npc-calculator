@@ -22,7 +22,7 @@
 .memoir-filter-row input,.memoir-filter-row select{min-width:0}
 .memoir-list{display:grid;gap:10px}
 .memoir-card{border:1px solid #34495b;border-radius:13px;background:linear-gradient(145deg,#17232e,var(--tt-raw-color-111a23));padding:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 4px 12px rgba(0,0,0,.18)}
-.memoir-card-head{align-items:flex-start}
+
 .memoir-card-title{font-size:15px;font-weight:950;color:#e9f4ff}
 .memoir-meta{font-size:11px;color:#94a9bb;margin-top:4px}
 .memoir-tags{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
@@ -82,7 +82,7 @@
 
 /* Preserved source style block 053 of 168. */
 
-.memoir-defender-group-title{color:#c7dceb}
+
 
 
 /* Preserved source style block 054 of 168. */
@@ -131,9 +131,9 @@ body.light-mode .memoir-report-item{background:var(--tt-raw-color-fff)}
 .memoir-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .memoir-result-pill{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:950;line-height:1.35;border:1px solid}
 .memoir-result-win{color:#b9ffd1;background:#123d2b;border-color:#2d9b61}
-.memoir-result-wall{border-color:var(--tt-raw-color-c65b64)}
+
 .memoir-result-mixed{color:#ffe3a4;background:#493817;border-color:#b78b35}
-.memoir-result-unknown{border-color:#718395}
+
 .memoir-report-title .memoir-result-pill{margin-left:6px;padding:3px 7px;font-size:10px}
 body.light-mode .memoir-result-win{color:#176b3b;background:#e6f7ed}
 body.light-mode .memoir-result-wall{color:#9b2935;background:var(--tt-raw-color-fff0f0)}
@@ -144,7 +144,7 @@ body.light-mode .memoir-result-unknown{color:#4d5c6b;background:#edf2f6}
 /* Preserved source style block 058 of 168. */
 
 .memoir-visibility-note{margin-top:7px;padding:7px 9px;border-radius:8px;background:#3b321f;border:1px solid #8d7137;color:#ffe0a0;font-size:11px;font-weight:800;line-height:1.5}
-.memoir-result-wall{border-color:var(--tt-raw-color-c65b64)}
+
 .memoir-result-unknown{color:#d4dce5;background:#293744;border-color:#718395}
 body.light-mode .memoir-visibility-note{background:#fff8e7;color:#805b16;border-color:#d6b76d}
 
