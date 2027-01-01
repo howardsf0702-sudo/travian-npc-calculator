@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 818) fail(`Expected version.json version 818, found ${version.version}`);
+  if (version.version !== 819) fail(`Expected version.json version 819, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '818.0.0') fail(`Expected package.json version 818.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V818');
+  if (packageMeta && packageMeta.version !== '819.0.0') fail(`Expected package.json version 819.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V819');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="818"') || !html.includes('V818')) fail('index.html version markers are not consistently set to V818');
+  if (!html.includes('content="819"') || !html.includes('V819')) fail('index.html version markers are not consistently set to V819');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -2866,12 +2866,14 @@ function checkOasisTroopInventory() {
     else pass('Popup-blocked dispatch rollback restores the reserved troops');
 
     const nextSample = sample.replace('棍棒兵 4 棍棒兵', '棍棒兵 6 棍棒兵').replace('條頓騎士 83 條頓騎士', '條頓騎士 90 條頓騎士');
+    const beforeSilentResyncConfirmCalls = confirmCalls;
     const resync = context.OasisTroopInventory.syncFromText(nextSample);
     snapshot = context.OasisTroopInventory.getSnapshot();
     if (!resync.ok || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90 ||
-        snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 1) {
-      fail('Resync should reset the new source counts and archive the previous session');
-    } else pass('Resync resets the new inventory baseline and archives the previous session');
+        snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 1 ||
+        confirmCalls !== beforeSilentResyncConfirmCalls) {
+      fail('Travian army-page resync must reset and archive the previous session without opening a confirmation dialog');
+    } else pass('Travian army-page resync silently resets the inventory baseline and archives the previous session');
 
     const manualEmpty = context.OasisTroopInventory.syncFromManual('', '9');
     const manualDecimal = context.OasisTroopInventory.syncFromManual('12.5', '9');
@@ -2902,24 +2904,27 @@ function checkOasisTroopInventory() {
       fail('Manual inventory should restore the latest dispatch using the existing undo action');
     } else pass('Manual inventory supports the existing undo-last-dispatch action');
 
+    const beforeManualResyncConfirmCalls = confirmCalls;
     const manualResync = context.OasisTroopInventory.syncFromManual('35000', '9000');
     snapshot = context.OasisTroopInventory.getSnapshot();
     if (!manualResync.ok || snapshot.initial.club1 !== 35000 || snapshot.initial.knight1 !== 9000 ||
-        snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 3) {
-      fail('Manual resync should reset both troop counts and archive the prior session');
-
-    } else pass('Manual resync resets counts and archives the prior inventory session');
+        snapshot.used.club1 !== 0 || snapshot.used.knight1 !== 0 || snapshot.archives.length < 3 ||
+        confirmCalls !== beforeManualResyncConfirmCalls + 1) {
+      fail('Manual numeric resync should retain its separate confirmation, reset both troop counts and archive the prior session');
+    } else pass('Manual numeric resync keeps its explicit confirmation, resets counts and archives the prior inventory session');
 
     const pasteField = fakeDocument.getElementById('oasisTroopInventoryPaste');
     pasteField.value = nextSample;
     if (typeof pasteField.listeners.paste !== 'function') {
       fail('Pasting an army page should automatically trigger parsing');
     } else {
+      const beforePagePasteConfirmCalls = confirmCalls;
       pasteField.listeners.paste();
       snapshot = context.OasisTroopInventory.getSnapshot();
-      if (pasteField.value !== '' || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90) {
-        fail('Successful army paste should parse the troop counts and clear the pasted text');
-      } else pass('Pasting a complete army page automatically parses and synchronizes troop counts');
+      if (pasteField.value !== '' || snapshot.initial.club1 !== 6 || snapshot.initial.knight1 !== 90 ||
+          confirmCalls !== beforePagePasteConfirmCalls) {
+        fail('Pasting a complete army page must synchronize troop counts without a confirmation dialog');
+      } else pass('Pasting a complete army page automatically parses and synchronizes troop counts without a confirmation dialog');
 
       // Exercise the one-shot context written by the AHK F7 smart-read bridge.
       const beforeF7ConfirmCalls = confirmCalls;
