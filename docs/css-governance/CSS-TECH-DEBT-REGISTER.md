@@ -165,3 +165,10 @@
 - CSS30 的 Alliance Operations 三個區塊移除 8 個完全重複宣告：報告標題操作列的 `display`、`align-items`、`justify-content`、`flex`；常用玩家名單新增按鈕的 `justify-self`、`flex`；報告村莊資訊列的 `display`、`flex-wrap`。
 - 每項均與最後載入的 CSS60 在完整 selector、空 at-rule context、property/value/importance 完全相同；只移除 CSS30 較早副本，保留 CSS60 canonical owner。其他不同值的 `gap`、`margin`、`padding`、`align-items` 等版面規則均原樣保留。
 - 本批不動 `!important`、HEX、Token、selector、specificity、media query、載入順序或互動邏輯；新增 8 項 PostCSS owner assertions 與 8 項 CSS30 duplicate-absence assertions。
+
+## V825 更新（2027-01-01）
+
+- CSS20 Battle Memoir 元件移除 5 個較早的完全重複宣告：.memoir-card-head 的 align-items、.memoir-defender-group-title 的 color、.memoir-result-wall 的兩個重複 border-color，以及 .memoir-result-unknown 的重複 border-color。
+- 每個移除項目均依完整 selector、相同 at-rule ancestry、相同 property/value/importance 比對；只移除較早副本，保留同一 CSS 檔案中最後的 canonical owner。
+- 未改變 Memoir 結果色彩、背景、邊框值、Punch token、selector、specificity、載入順序、media query、!important 或互動。新增 4 項 PostCSS canonical-owner assertions，要求這四個屬性各恰好保留一次。
+- 本批合計移除 5 個 CSS 宣告；正式 AST 宣告數、重複宣告群組數、!important／HEX 數與 QA／Playwright 結果以 V825 GitHub Actions 實測為準。
