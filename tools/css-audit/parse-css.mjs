@@ -86,6 +86,15 @@ const canonicalOwnerRequirements = [
   { file: 'css/20-feature-components.css', selector: ".memoir-result-wall", property: "background", value: "var(--tt-raw-color-482329)" },
   { file: 'css/20-feature-components.css', selector: ".memoir-result-unknown", property: "color", value: "#d4dce5" },
   { file: 'css/20-feature-components.css', selector: ".memoir-result-unknown", property: "background", value: "#293744" },
+  { file: 'css/50-theme-tokens.css', selector: ':root', property: "--elf-green", value: "var(--tt-theme-punch-moss)" },
+  { file: 'css/50-theme-tokens.css', selector: ':root', property: "--me-emerald", value: "var(--tt-theme-punch-moss)" },
+  { file: 'css/50-theme-tokens.css', selector: ':root', property: "--tt-gold", value: "var(--tt-theme-accent)" },
+  { file: 'css/50-theme-tokens.css', selector: ':root', property: "--elf-silver", value: "var(--tt-theme-steel)" },
+  { file: 'css/50-theme-tokens.css', selector: ':root', property: "--elf-gold-hi", value: "var(--tt-theme-accent-bright)" },
+  { file: 'css/50-theme-tokens.css', selector: ':root', property: "--elven-green", value: "var(--tt-theme-punch-moss)" },
+  { file: 'css/50-theme-tokens.css', selector: ':root', property: "--elf-emerald", value: "var(--tt-theme-punch-moss)" },
+  { file: 'css/50-theme-tokens.css', selector: ':root', property: "--riv-emerald", value: "var(--tt-theme-punch-moss)" },
+  { file: 'css/50-theme-tokens.css', selector: ':root', property: "--plan-accent-soft", value: "var(--tt-theme-punch-blossom-glow)" },
 ];
 
 function atRuleContextFor(node) {
