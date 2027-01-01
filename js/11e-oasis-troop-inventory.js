@@ -184,20 +184,7 @@
       parsed.source.villageId = expectedVillageId;
     }
 
-    let current = null;
-    try { current = readState(); } catch (error) {
-      return { ok: false, message: String(error && error.message || error) };
-    }
-
-    if (current && syncOptions.skipConfirm !== true) {
-      const changed = !sameSource(current.source, parsed.source);
-      const prompt = changed
-        ? "目前兵力來源是 " + describeSource(current.source) + "。\n新資料來源是 " + describeSource(parsed.source) + "。\n\n同步會重設本輪兵力；舊紀錄會封存。確定繼續嗎？"
-        : "目前已有本輪兵力及派兵紀錄。\n重新同步會以貼上的遊戲內數量重設本輪可用兵力，並封存目前紀錄。\n\n請確認貼上的是最新村莊軍隊資料。確定重新同步嗎？";
-      if (typeof confirm === "function" && !confirm(prompt)) {
-        return { ok: false, cancelled: true, message: "已取消同步，原本兵力帳本保持不變。" };
-      }
-    }
+    // Travian army-page syncs are direct; the previous inventory is archived under the lock.
 
     return withLock(function () {
       const latest = readState();
@@ -536,8 +523,8 @@
 
     function syncPastedArmy() {
       if (!paste || !String(paste.value || "").trim()) return;
-      // AHK F7 uses this one-shot context to skip only the redundant confirmation.
-      // Manual paste continues to use the normal confirmation path.
+      // AHK F7 uses this one-shot context to validate the selected village.
+      // Travian page syncs are direct; manual numeric entry keeps its separate confirmation.
       const syncOptions = window.__ttArmySyncOptions && typeof window.__ttArmySyncOptions === "object"
         ? window.__ttArmySyncOptions : undefined;
       window.__ttArmySyncOptions = null;
