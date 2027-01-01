@@ -95,6 +95,25 @@ const canonicalOwnerRequirements = [
   { file: 'css/50-theme-tokens.css', selector: ':root', property: "--elf-emerald", value: "var(--tt-theme-punch-moss)" },
   { file: 'css/50-theme-tokens.css', selector: ':root', property: "--riv-emerald", value: "var(--tt-theme-punch-moss)" },
   { file: 'css/50-theme-tokens.css', selector: ':root', property: "--plan-accent-soft", value: "var(--tt-theme-punch-blossom-glow)" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage .ops-report-heading-actions", property: "display", value: "flex" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage .ops-report-heading-actions", property: "align-items", value: "center" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage .ops-report-heading-actions", property: "justify-content", value: "flex-end" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage .ops-report-heading-actions", property: "flex", value: "0 0 auto" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage #opsFrequentRoster #opsFrequentRosterAdd", property: "justify-self", value: "end" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage #opsFrequentRoster #opsFrequentRosterAdd", property: "flex", value: "0 0 auto" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage .ops-report-village-meta", property: "display", value: "flex" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage .ops-report-village-meta", property: "flex-wrap", value: "wrap" },
+];
+
+const exactDuplicateRemovalRequirements = [
+  { file: 'css/30-responsive-and-surface-overrides.css', selector: "html body #allianceOpsPage .ops-report-heading-actions", property: "display", value: "flex", important: false },
+  { file: 'css/30-responsive-and-surface-overrides.css', selector: "html body #allianceOpsPage .ops-report-heading-actions", property: "align-items", value: "center", important: false },
+  { file: 'css/30-responsive-and-surface-overrides.css', selector: "html body #allianceOpsPage .ops-report-heading-actions", property: "justify-content", value: "flex-end", important: false },
+  { file: 'css/30-responsive-and-surface-overrides.css', selector: "html body #allianceOpsPage .ops-report-heading-actions", property: "flex", value: "0 0 auto", important: false },
+  { file: 'css/30-responsive-and-surface-overrides.css', selector: "html body #allianceOpsPage #opsFrequentRoster #opsFrequentRosterAdd", property: "justify-self", value: "end", important: false },
+  { file: 'css/30-responsive-and-surface-overrides.css', selector: "html body #allianceOpsPage #opsFrequentRoster #opsFrequentRosterAdd", property: "flex", value: "0 0 auto", important: false },
+  { file: 'css/30-responsive-and-surface-overrides.css', selector: "html body #allianceOpsPage .ops-report-village-meta", property: "display", value: "flex", important: false },
+  { file: 'css/30-responsive-and-surface-overrides.css', selector: "html body #allianceOpsPage .ops-report-village-meta", property: "flex-wrap", value: "wrap", important: false },
 ];
 
 function atRuleContextFor(node) {
@@ -284,6 +303,18 @@ export async function parseProjectCss() {
       declaration.layers.length === 0
     ).length,
   }));
+  const exactDuplicateRemovalAudit = exactDuplicateRemovalRequirements.map((requirement) => ({
+    ...requirement,
+    count: declarations.filter((declaration) =>
+      declaration.file === requirement.file &&
+      String(declaration.selector || '').replace(/\s+/g, ' ').trim() === requirement.selector &&
+      declaration.property === requirement.property &&
+      String(declaration.value || '').trim() === requirement.value &&
+      declaration.important === requirement.important &&
+      declaration.atRules.length === 0 &&
+      declaration.layers.length === 0
+    ).length,
+  }));
   const duplicateMap = new Map();
   for (const decl of declarations) {
     const key = JSON.stringify([decl.selector, decl.property, decl.value, decl.important, decl.atRules, decl.layers]);
@@ -369,6 +400,7 @@ export async function parseProjectCss() {
     importantCount,
     duplicateGroups,
     canonicalOwnerAudit,
+    exactDuplicateRemovalAudit,
     syntaxErrors,
     declarations,
   };
@@ -405,6 +437,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const owner of report.canonicalOwnerAudit) {
       if (owner.count !== 1) {
         console.error(`CSS canonical owner mismatch: ${owner.selector} ${owner.property}:${owner.value}; expected 1, found ${owner.count}`);
+        process.exitCode = 1;
+      }
+    }
+    const duplicateRemovalsPassing = report.exactDuplicateRemovalAudit.filter((item) => item.count === 0).length;
+    console.log(`CSS exact-duplicate removal assertions: ${duplicateRemovalsPassing}/${report.exactDuplicateRemovalAudit.length}`);
+    for (const item of report.exactDuplicateRemovalAudit) {
+      if (item.count !== 0) {
+        console.error(`CSS duplicate-removal mismatch: ${item.selector} ${item.property}:${item.value}; expected 0 in ${item.file}, found ${item.count}`);
         process.exitCode = 1;
       }
     }
