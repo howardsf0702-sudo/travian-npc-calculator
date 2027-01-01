@@ -91,12 +91,12 @@ function checkVersion() {
   let version;
   try { version = JSON.parse(read('version.json')); }
   catch (error) { fail(`version.json is invalid JSON: ${error.message}`); return; }
-  if (version.version !== 825) fail(`Expected version.json version 825, found ${version.version}`);
+  if (version.version !== 826) fail(`Expected version.json version 826, found ${version.version}`);
   let packageMeta;
   try { packageMeta = JSON.parse(read('package.json')); }
   catch (error) { fail(`package.json is invalid JSON: ${error.message}`); }
-  if (packageMeta && packageMeta.version !== '825.0.0') fail(`Expected package.json version 825.0.0, found ${packageMeta.version}`);
-  else if (packageMeta) pass('package.json version metadata matches V825');
+  if (packageMeta && packageMeta.version !== '826.0.0') fail(`Expected package.json version 826.0.0, found ${packageMeta.version}`);
+  else if (packageMeta) pass('package.json version metadata matches V826');
   if (!String(version.build || '').includes('unified-smart-paste-auto-detection-resource-and-training')) fail('version.json build should retain the unified smart paste auto-detection capability');
   const html = read('index.html');
 // V761: Battle Memoir uses automatic paste-save while preserving duplicate and invalid drafts.
@@ -116,7 +116,7 @@ function checkVersion() {
   if (battleMemoirAutoPaste) pass('V761 Battle Memoir auto-saves on paste, exposes the canonical parser for AHK smart recognition, protects duplicates and invalid drafts, and supports confirmed campaign deletion');
   else fail('V761 Battle Memoir must auto-save valid pasted reports, expose the canonical parser bridge and support confirmed campaign deletion without weakening duplicate/error safeguards');
 
-  if (!html.includes('content="825"') || !html.includes('V825')) fail('index.html version markers are not consistently set to V825');
+  if (!html.includes('content="826"') || !html.includes('V826')) fail('index.html version markers are not consistently set to V826');
   const htmlMetaVersion = html.match(/<meta name="tt-build-version" content="(\d+)"/)?.[1];
   const titleVersion = html.match(/<title>Travian Toolkit V(\d+)/)?.[1];
   const brandVersion = html.match(/id="brandVersion">V(\d+)<\/span>/)?.[1];
@@ -124,6 +124,14 @@ function checkVersion() {
       brandVersion !== String(version.version) || packageMeta?.version !== String(version.version) + '.0.0') {
     fail('version.json, package.json, page title, build meta and brand badge must all match exactly');
   } else pass('All five formal version markers match the same release number');
+
+  const oasisRosterPanelIndex = html.indexOf('id="oasisCoordinateRosterPanel"');
+  const oasisCalculationResultIndex = html.indexOf('id="oasisTopResult"');
+  if (oasisRosterPanelIndex >= 0 && oasisCalculationResultIndex > oasisRosterPanelIndex) {
+    pass('V826 oasis coordinate roster renders before the calculation result area');
+  } else {
+    fail('V826 oasis coordinate roster must appear before the calculation result area');
+  }
 
   const oasisScreenOcrSource = read('js/11d-oasis-ui.js');
   const oasisScreenOcrTests = read('tests/preview/oasis-auto-dispatch.spec.mjs');
