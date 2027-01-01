@@ -79,6 +79,13 @@ const canonicalOwnerRequirements = [
   { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage .ops-participant-access > button", property: "border-radius", value: "7px" },
   { file: 'css/60-punch-theme-system.css', selector: "html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune", property: "box-sizing", value: "border-box" },
   { file: 'css/60-punch-theme-system.css', selector: "html body:not(.light-mode) #attackTimerPage #atkResult #atkWaveAllocationStatus", property: "font-size", value: "9px" },
+  { file: 'css/20-feature-components.css', selector: ".memoir-card-head", property: "display", value: "flex" },
+  { file: 'css/20-feature-components.css', selector: ".memoir-card-head", property: "justify-content", value: "space-between" },
+  { file: 'css/20-feature-components.css', selector: ".memoir-card-head", property: "gap", value: "10px" },
+  { file: 'css/20-feature-components.css', selector: ".memoir-result-wall", property: "color", value: "var(--tt-raw-color-ffd0d0)" },
+  { file: 'css/20-feature-components.css', selector: ".memoir-result-wall", property: "background", value: "var(--tt-raw-color-482329)" },
+  { file: 'css/20-feature-components.css', selector: ".memoir-result-unknown", property: "color", value: "#d4dce5" },
+  { file: 'css/20-feature-components.css', selector: ".memoir-result-unknown", property: "background", value: "#293744" },
 ];
 
 function atRuleContextFor(node) {
