@@ -23,6 +23,20 @@ const canonicalOwnerRequirements = [
   { file: 'css/60-punch-theme-system.css', selector: 'html body #allianceOpsPage .ops-participant-access > button', property: 'min-width', value: '0' },
   { file: 'css/60-punch-theme-system.css', selector: 'html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune', property: 'width', value: '100%' },
   { file: 'css/60-punch-theme-system.css', selector: 'html body #allianceOpsPage .ops-participant-access > .ops-arrival-tune', property: 'max-width', value: '228px' },
+  { file: 'css/60-punch-theme-system.css', selector: ".punch-memorial-card", property: "margin", value: "0 0 16px" },
+  { file: 'css/60-punch-theme-system.css', selector: ".punch-memorial-card", property: "overflow", value: "hidden" },
+  { file: 'css/60-punch-theme-system.css', selector: ".punch-memorial-card", property: "border", value: "1px solid var(--tt-theme-border-strong)" },
+  { file: 'css/60-punch-theme-system.css', selector: ".punch-memorial-card", property: "box-shadow", value: "0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,232,211,.07)" },
+  { file: 'css/60-punch-theme-system.css', selector: ".punch-memorial-card", property: "margin-bottom", value: "13px", atRules: [{"name":"media","params":"(max-width:600px)"}] },
+  { file: 'css/60-punch-theme-system.css', selector: "html body:not(.light-mode) #playerProfilePage .pp-history-values span", property: "color", value: "var(--tt-theme-brand-text)" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body:not(.light-mode) #oasisPage #oasisTroopInventoryPaste", property: "color", value: "var(--tt-theme-text)" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #oasisPage .oasis-inventory-manual", property: "padding", value: "12px" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #oasisPage .oasis-inventory-manual", property: "background", value: "linear-gradient(145deg,var(--tt-theme-surface),var(--tt-theme-inset))" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #trainBuildingLevelPanel.train-building-level-panel", property: "border-color", value: "var(--tt-theme-page-line-strong)" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #trainBuildingLevelPanel.train-building-level-panel", property: "background-color", value: "var(--tt-theme-page-panel)" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #trainBuildingLevelPanel.train-building-level-panel", property: "color", value: "var(--tt-theme-page-text)" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #trainBuildingLevelPanel.train-building-level-panel .train-building-level-field select", property: "border-color", value: "var(--tt-theme-page-line)" },
+  { file: 'css/60-punch-theme-system.css', selector: "html body #trainBuildingLevelPanel.train-building-level-panel .train-building-level-field select", property: "color", value: "var(--tt-theme-page-text)" },
 ];
 
 function atRuleContextFor(node) {
@@ -205,7 +219,10 @@ export async function parseProjectCss() {
       declaration.property === owner.property &&
       String(declaration.value || '').trim() === owner.value &&
       !declaration.important &&
-      declaration.atRules.length === 0 &&
+      declaration.atRules.length === (owner.atRules || []).length &&
+      declaration.atRules.every((rule, index) =>
+        rule.name === owner.atRules?.[index]?.name && rule.params === owner.atRules?.[index]?.params
+      ) &&
       declaration.layers.length === 0
     ).length,
   }));

@@ -1,6 +1,6 @@
 # CSS Technical Debt Register
 
-盤點日期：2026-12-29（V789 正式基準；V785 至 V789 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
+盤點日期：2027-01-01（V820 正式基準；V785 至 V789、V816 及 V820 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
 
 本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V789 GitHub Actions 預期量測為 **16,825 個 CSS 宣告、6,577 個 AST `!important` 宣告、2,327 個散落 HEX（不含 CSS50）、496 個中央 Token HEX**；這是由 V788 僅移除 1 個完全重複的 `!important` 宣告推算，最終以 V789 CI 實測為準。逐條行號請以 `rg -n '!important' css` 取得。沒有一項建議直接移除仍有用途的規則。
 
@@ -128,3 +128,11 @@
 - 每組均位於相同完整 selector、相同 at-rule ancestry（無額外 at-rule）及相同重要性；後段已有相同值的最終 owner。因此移除前兩個舊副本，保留 CSS60 最後一個 canonical owner，共移除 10 個宣告。
 - 未移動規則、未改 selector／specificity／載入順序／media query、Punch token、色值或互動邏輯；既有 Alliance Operations 桌面／手機幾何回歸測試保留，並新增 owner-specific computed-style assertions。PostCSS AST 新增 5 個 owner 數量檢查，要求每個目標宣告恰好保留 1 次。
 - 本批不動 `!important`、散落 HEX 或中央 Token；V816 CI 實測數據及全站回歸結果以合併後品質檢查紀錄為準。
+
+
+## V820 更新（2027-01-01）
+
+- CSS60 主題系統中，針對 14 個可證明完全重複的宣告進行去重：PUNCHI 首頁橫幅 4 個 base declarations 與 1 個手機 margin、Player Profile history value 文字色、Oasis 兵力貼上欄文字色、Oasis 手動兵力卡 padding/background、訓練中心面板及其 select 的 5 個宣告。
+- 每個移除項目均以完整 selector、相同 at-rule ancestry、相同 property/value/importance 比對；保留來源順序中最後一個 canonical owner。未合併不同值覆寫，未改 selector、specificity、media breakpoint、Punch token、HEX、!important 或互動邏輯。
+- PostCSS CSS audit 新增 14 個 canonical-owner assertions（含手機 max-width:600px context），每項都必須恰好保留一個正常宣告。既有 CSS parser、quality gate、CSS audit 及 Playwright preview regression 全數照常執行。
+- 本批為 CSS60 exact duplicate declaration cleanup；最終 AST 宣告數與 !important／HEX 指標以 V820 GitHub Actions 實測為準。
