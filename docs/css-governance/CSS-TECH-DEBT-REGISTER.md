@@ -1,6 +1,6 @@
 # CSS Technical Debt Register
 
-盤點日期：2027-01-01（V820 正式基準；V785 至 V789、V816 及 V820 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
+盤點日期：2027-01-01（V821 正式基準；V785 至 V789、V816、V820 及 V821 的增量已列於更新紀錄）。嚴重度：高＝跨頁主題、互動或可讀性回歸風險；中＝持續增加維護成本；低＝文件／治理一致性。風險描述均以靜態檢視為基礎。行號為目前工作副本參考點；在檔案變動後應重新定位。
 
 本登錄共 **12 項治理問題**，不是 12 條 CSS 宣告。V789 GitHub Actions 預期量測為 **16,825 個 CSS 宣告、6,577 個 AST `!important` 宣告、2,327 個散落 HEX（不含 CSS50）、496 個中央 Token HEX**；這是由 V788 僅移除 1 個完全重複的 `!important` 宣告推算，最終以 V789 CI 實測為準。逐條行號請以 `rg -n '!important' css` 取得。沒有一項建議直接移除仍有用途的規則。
 
@@ -136,3 +136,11 @@
 - 每個移除項目均以完整 selector、相同 at-rule ancestry、相同 property/value/importance 比對；保留來源順序中最後一個 canonical owner。未合併不同值覆寫，未改 selector、specificity、media breakpoint、Punch token、HEX、!important 或互動邏輯。
 - PostCSS CSS audit 新增 14 個 canonical-owner assertions（含手機 max-width:600px context），每項都必須恰好保留一個正常宣告。既有 CSS parser、quality gate、CSS audit 及 Playwright preview regression 全數照常執行。
 - 本批為 CSS60 exact duplicate declaration cleanup；最終 AST 宣告數與 !important／HEX 指標以 V820 GitHub Actions 實測為準。
+
+
+## V821 更新（2027-01-01）
+
+- CSS60 主題系統再移除 42 個完全重複宣告，涵蓋 Alliance Operations／盟友私人計畫顯示、參與者身份與名單、出兵操作按鈕，以及攻擊結果 real-wave 列等元件。
+- 每一項均以相同完整 selector、相同 at-rule ancestry、相同 property/value/importance 比對；只移除來源順序較早的副本，保留最後一個 canonical owner。包含一組 `@media (max-width:700px)` 手機版宣告，斷點原樣保留。
+- 未變更 selector、specificity、載入順序、media query、Punch token、HEX、`!important`、DOM 或互動邏輯。PostCSS canonical-owner 稽核新增 42 項要求，並驗證各宣告在完整 at-rule context 下恰好保留一次。
+- V821 CSS60 exact duplicate cleanup；CSS AST、`!important`、HEX 與總宣告數以 GitHub Actions 實測為準。
