@@ -314,6 +314,7 @@ const OASIS_DISPATCH_LOG_STORAGE_KEY="travianOasisDispatchLogV1";
 const OASIS_DUPLICATE_BLOCK_MS=3.5*60*60*1000;
 const OASIS_SCAN_REPEAT_WINDOW_MS=60*60*1000;
 const OASIS_NO_BEASTS_COOLDOWN_MS=90*60*1000;
+const OASIS_FEW_BEASTS_COOLDOWN_MS=60*60*1000;
 
 function normalizeOasisRosterItem(item){
   const x=Number(item.x),y=Number(item.y);
@@ -327,6 +328,7 @@ function normalizeOasisRosterItem(item){
     lastScanResult:String(item.lastScanResult||""),
     lastBeasts:Array.isArray(item.lastBeasts)?item.lastBeasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0):[],
     lastNoBeastsAt:String(item.lastNoBeastsAt||""),
+    lastFewBeastsAt:String(item.lastFewBeastsAt||""),
     lastDispatchAt:String(item.lastDispatchAt||"")
   };
 }
@@ -357,7 +359,7 @@ function parseOasisHeadingCoordinate(raw){
   const text=String(raw||"")
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
     .replace(/[−－]/g,"-");
-  const heading=/((?:已被佔領(?:的)?綠[洲州]|未被佔領(?:的)?綠[洲州]|掠奪荒廢之綠[洲州]))/;
+  const heading=/((?:(?:已被佔領|未被佔領)(?:的)?|掠奪荒廢(?:之|的)?)?綠[洲州])/;
   const match=heading.exec(text);
   if(!match)return null;
 
@@ -444,6 +446,16 @@ function findOasisNoBeastsGuard(item){
   return {blocked:remainingMs>0,remainingMs,ts};
 }
 
+function findOasisFewBeastsGuard(item){
+  const ts=Date.parse(item?.lastFewBeastsAt||"");
+  const now=Date.now();
+  if(!Number.isFinite(ts))return {blocked:false,remainingMs:0,ts:0};
+  // A local clock moving backwards must not silently cancel an active cooldown.
+  const elapsedMs=Math.max(0,now-ts);
+  const remainingMs=Math.max(0,OASIS_FEW_BEASTS_COOLDOWN_MS-elapsedMs);
+  return {blocked:remainingMs>0,remainingMs,ts};
+}
+
 function upsertOasisCoordinate(parsed,metadata={}){
   const items=loadOasisCoordinateRoster();
   let item=items.find(row=>row.x===parsed.x&&row.y===parsed.y);
@@ -451,7 +463,7 @@ function upsertOasisCoordinate(parsed,metadata={}){
   const category=parseOasisResourceCategory(metadata.pageText||"");
   const now=new Date().toISOString();
   if(!item){
-    item={x:parsed.x,y:parsed.y,coord:parsed.coord,categoryKey:category.key,categoryLabel:category.label,addedAt:now,source:"F7",lastScanAt:"",lastScanResult:"",lastBeasts:[],lastNoBeastsAt:"",lastDispatchAt:""};
+    item={x:parsed.x,y:parsed.y,coord:parsed.coord,categoryKey:category.key,categoryLabel:category.label,addedAt:now,source:"F7",lastScanAt:"",lastScanResult:"",lastBeasts:[],lastNoBeastsAt:"",lastFewBeastsAt:"",lastDispatchAt:""};
     // Preserve the current patrol order: newly discovered coordinates join the end of the roster.
     items.push(item);
   }else if(category.key!=="unknown"){
@@ -462,6 +474,7 @@ function upsertOasisCoordinate(parsed,metadata={}){
     item.lastScanAt=now;
     item.lastScanResult=String(metadata.scanResult);
     item.lastNoBeastsAt=String(metadata.scanResult)==="no_beasts"?now:"";
+    item.lastFewBeastsAt=String(metadata.scanResult)==="few_beasts"?now:"";
   }
   if(Array.isArray(metadata.beasts))item.lastBeasts=metadata.beasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0);
   if(!saveOasisCoordinateRoster(items))return {status:"error",coord:parsed.coord};
@@ -483,6 +496,7 @@ function markOasisScanResult(coord,result,beasts=[]){
   item.lastScanAt=new Date().toISOString();
   item.lastScanResult=String(result||"");
   item.lastNoBeastsAt=item.lastScanResult==="no_beasts"?item.lastScanAt:"";
+  item.lastFewBeastsAt=item.lastScanResult==="few_beasts"?item.lastScanAt:"";
   if(Array.isArray(beasts))item.lastBeasts=beasts.map(beast=>({k:String(beast.k||""),count:Math.max(0,Number(beast.count)||0)})).filter(beast=>beast.k&&beast.count>0);
   if(!saveOasisCoordinateRoster(items))return {status:"error",coord:key};
   renderOasisCoordinateRoster();
@@ -502,7 +516,7 @@ function markOasisDispatchOpened(coord,ts=Date.now()){
 
 function resetOasisScanHistory(){
   const items=loadOasisCoordinateRoster();
-  // Keep the independent 90-minute no-beasts protection even when scan display history is reset.
+  // Keep both independent cooldown protections (90m no-beasts, 60m few-beasts) when scan display history is reset.
   items.forEach(item=>{item.lastScanAt="";item.lastScanResult="";item.lastBeasts=[];});
   if(!saveOasisCoordinateRoster(items))return {ok:false,removed:0};
   renderOasisCoordinateRoster();
@@ -515,10 +529,12 @@ function exportOasisRosterForAhk(){
     const scanAt=Date.parse(item.lastScanAt||"");
     const scanFresh=Number.isFinite(scanAt)&&Date.now()>=scanAt&&Date.now()-scanAt<OASIS_SCAN_REPEAT_WINDOW_MS;
     const noBeastsGuard=findOasisNoBeastsGuard(item);
+    const fewBeastsGuard=findOasisFewBeastsGuard(item);
     const fields=[
       item.coord,item.categoryKey,item.categoryLabel,item.lastScanAt,item.lastScanResult,
       item.lastDispatchAt,guard.blocked?"1":"0",String(guard.remainingMs),scanFresh?"1":"0",
-      noBeastsGuard.blocked?"1":"0",String(noBeastsGuard.remainingMs)
+      noBeastsGuard.blocked?"1":"0",String(noBeastsGuard.remainingMs),
+      fewBeastsGuard.blocked?"1":"0",String(fewBeastsGuard.remainingMs)
     ];
     return fields.map(value=>String(value??"").replace(/[\t\r\n]/g," ")).join("\t");
   }).join("\n")||"__TT_OASIS_ROSTER_EMPTY__";
@@ -598,7 +614,12 @@ function renderOasisCoordinateRoster(){
     noBeasts.textContent=noBeastsGuard.blocked
       ?"無野怪冷卻中（"+Math.ceil(noBeastsGuard.remainingMs/60000)+" 分）":"";
     noBeasts.style.cssText="font-size:11px;color:var(--tt-theme-warning);";
-    info.append(coord,category,scan,beasts,scanDate,dispatch,noBeasts);
+    const fewBeastsGuard=findOasisFewBeastsGuard(item);
+    const fewBeasts=document.createElement("span");
+    fewBeasts.textContent=fewBeastsGuard.blocked
+      ?"少於5隻冷卻中（"+Math.ceil(fewBeastsGuard.remainingMs/60000)+" 分）":"";
+    fewBeasts.style.cssText="font-size:11px;color:var(--tt-theme-warning);";
+    info.append(coord,category,scan,beasts,scanDate,dispatch,noBeasts,fewBeasts);
     const remove=document.createElement("button");
     remove.type="button";
     remove.className="oasis-mini-btn danger";
