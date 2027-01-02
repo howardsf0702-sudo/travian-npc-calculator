@@ -359,7 +359,7 @@ function parseOasisHeadingCoordinate(raw){
   const text=String(raw||"")
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,"")
     .replace(/[−－]/g,"-");
-  const heading=/((?:已被佔領(?:的)?綠[洲州]|未被佔領(?:的)?綠[洲州]|掠奪荒廢之綠[洲州]))/;
+  const heading=/((?:(?:已被佔領|未被佔領)(?:的)?|掠奪荒廢(?:之|的)?)?綠[洲州])/;
   const match=heading.exec(text);
   if(!match)return null;
 
